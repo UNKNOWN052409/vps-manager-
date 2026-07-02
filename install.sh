@@ -75,7 +75,7 @@ install_binary() {
   if command -v go &>/dev/null; then
     # Build from source
     SRC_DIR=$(mktemp -d)
-    git clone --depth=1 https://github.com/omega-vps/omegavps.git "$SRC_DIR" 2>/dev/null || {
+    git clone --depth=1 https://github.com/UNKNOWN052409/vps-manager-.git "$SRC_DIR" 2>/dev/null || {
       warn "Git not available or repo not found. Using local source."
       SRC_DIR="$(dirname "$0")"
     }
