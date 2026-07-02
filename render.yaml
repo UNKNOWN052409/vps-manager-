@@ -1,0 +1,34 @@
+# ═══════════════════════════════════════════════════════════════
+# Render Blueprint — Deploy OmegaVPS Nexus with one click
+# ═══════════════════════════════════════════════════════════════
+services:
+  - type: web
+    name: omegavps-nexus
+    env: go
+    repo: https://github.com/omega-vps/omegavps
+    branch: main
+    buildCommand: cd nexus && go build -o nexus_server ./cmd/server/
+    startCommand: ./nexus/nexus_server
+    healthCheckPath: /health
+    envVars:
+      - key: NEXUS_AUTH_TOKEN
+        generateValue: true
+        sync: false
+      - key: NEXUS_PORT
+        value: "9090"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ADMIN_CHAT_IDS
+        sync: false
+      - key: TUNNEL_PROVIDER
+        sync: false
+      - key: TUNNEL_DOMAIN
+        sync: false
+      - key: TUNNEL_TOKEN
+        sync: false
+      - key: DIGITALOCEAN_TOKEN
+        sync: false
+      - key: LINODE_TOKEN
+        sync: false
+      - key: VULTR_API_KEY
+        sync: false
