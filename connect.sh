@@ -5,7 +5,7 @@
 #   to the OmegaVPS mesh. Works on 0.1 core / 256MB RAM.
 #
 # Usage (pick one):
-#   curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/connect.sh | bash -s <NEXUS> <TOKEN> [NODE_ID] [GROUP]
+#   curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/connect.sh | bash -s <NEXUS> <TOKEN> [NODE_ID] [GROUP]
 #   git clone --depth=1 https://github.com/UNKNOWN052409/vps-manager-.git /tmp/ovps && bash /tmp/ovps/connect.sh <NEXUS> <TOKEN> [NODE_ID] [GROUP]
 #   bash connect.sh                  # if you already have the file
 #
@@ -38,7 +38,7 @@ if [ -z "$NEXUS_ADDR" ] || [ -z "$AUTH_TOKEN" ]; then
   echo -e "${YELLOW}OmegaVPS Connect — Universal VPS Connector${NC}"
   echo ""
   echo "Usage:"
-  echo "  bash <(curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/connect.sh) \\"
+  echo "  bash <(curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/connect.sh) \\"
   echo "        <NEXUS_ADDR> <AUTH_TOKEN> [NODE_ID] [GROUP]"
   echo ""
   echo "Examples:"
@@ -47,7 +47,7 @@ if [ -z "$NEXUS_ADDR" ] || [ -z "$AUTH_TOKEN" ]; then
   echo "  bash connect.sh my-nexus.com:9092 secret render-node render"
   echo ""
   echo "Share this with friends — they just need curl + bash + git:"
-  echo "  curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/connect.sh | bash -s <NEXUS> <TOKEN> <ID> <GROUP>"
+  echo "  curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/connect.sh | bash -s <NEXUS> <TOKEN> <ID> <GROUP>"
   exit 1
 fi
 
