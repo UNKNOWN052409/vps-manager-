@@ -187,6 +187,13 @@ NEXUS_ADDR=${NEXUS_ADDR}
 NEXUS_AUTH_TOKEN=${AUTH_TOKEN}
 SENTRY_EXEC_WHITELIST=*
 SENTRY_OFFERING=type=full
+
+# Auto-detect WebSocket scheme (wss for HTTPS tunnels, ws otherwise)
+if echo "${NEXUS_ADDR}" | grep -qiE "(trycloudflare|localhost|127.0.0.1)" 2>/dev/null; then
+  if echo "${NEXUS_ADDR}" | grep -qi "trycloudflare"; then
+    echo "SENTRY_WS_SCHEME=wss" >> "${INSTALL_DIR}/sentry.env"
+  fi
+fi
 ENVEOF
 
 # Disable heavy features on low-resource VPS
