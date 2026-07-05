@@ -1,6 +1,7 @@
 package fleet
 
 import (
+	"fmt"
 	"log"
 	"sync"
 	"sync/atomic"
@@ -17,24 +18,40 @@ type ConnEntry struct {
 	mu     sync.Mutex
 }
 
+// pendingResult tracks a command that's been sent and is awaiting a response.
+type pendingResult struct {
+	ch     chan protocol.CommandResult
+	timer  *time.Timer
+	cmdID  string
+	nodeID string
+}
+
 // ConnRegistry tracks all active node connections for command dispatch.
+// Supports stream multiplexing: multiple commands can be in-flight on a single
+// WebSocket connection without head-of-line blocking.
 type ConnRegistry struct {
 	mu      sync.RWMutex
 	byID    map[string]*ConnEntry
 	byConn  map[*websocket.Conn]*ConnEntry
 	limit   int64
 	current atomic.Int64
+
+	// Multiplexing: pending results keyed by CmdID
+	pendingMu    sync.Mutex
+	pending      map[string]*pendingResult
 }
 
 func NewConnRegistry(limit int) *ConnRegistry {
 	return &ConnRegistry{
-		byID:   make(map[string]*ConnEntry),
-		byConn: make(map[*websocket.Conn]*ConnEntry),
-		limit:  int64(limit),
+		byID:    make(map[string]*ConnEntry),
+		byConn:  make(map[*websocket.Conn]*ConnEntry),
+		limit:   int64(limit),
+		pending: make(map[string]*pendingResult),
 	}
 }
 
 // Register adds a connection. Returns false if at capacity.
+// If the node already has a connection, the old one is replaced and closed.
 func (r *ConnRegistry) Register(nodeID string, conn *websocket.Conn) bool {
 	if r.limit > 0 {
 		cur := r.current.Load()
@@ -49,6 +66,8 @@ func (r *ConnRegistry) Register(nodeID string, conn *websocket.Conn) bool {
 	// Remove any old entry for this node ID
 	if old := r.byID[nodeID]; old != nil {
 		delete(r.byConn, old.Conn)
+		old.Conn.Close()
+		r.current.Add(-1)
 	}
 	r.byID[nodeID] = entry
 	r.byConn[conn] = entry
@@ -62,6 +81,18 @@ func (r *ConnRegistry) Unregister(conn *websocket.Conn) {
 	r.mu.Lock()
 	entry := r.byConn[conn]
 	if entry != nil {
+		// Cancel any pending results for this node
+		r.pendingMu.Lock()
+		for cmdID, pr := range r.pending {
+			if pr.nodeID == entry.NodeID {
+				if pr.timer != nil {
+					pr.timer.Stop()
+				}
+				delete(r.pending, cmdID)
+			}
+		}
+		r.pendingMu.Unlock()
+
 		delete(r.byID, entry.NodeID)
 		delete(r.byConn, conn)
 	}
@@ -79,7 +110,8 @@ func (r *ConnRegistry) Limit() int64 {
 	return r.limit
 }
 
-// SendCommand sends a command to a specific node and returns an error channel.
+// SendCommand sends a command to a specific node and returns an error channel
+// for the WRITE operation. Use SendCommandMultiplexed to await the execution result.
 func (r *ConnRegistry) SendCommand(nodeID string, cmd protocol.Command) <-chan error {
 	ch := make(chan error, 1)
 
@@ -104,10 +136,137 @@ func (r *ConnRegistry) SendCommand(nodeID string, cmd protocol.Command) <-chan e
 		if err != nil {
 			log.Printf("[Registry] Send to %s failed: %v", nodeID, err)
 		}
-		ch <- err
+
+		select {
+		case ch <- err:
+		default:
+		}
 	}()
 
 	return ch
+}
+
+// SendCommandMultiplexed sends a command and returns a channel that receives
+// the EXECUTION RESULT when the sentry processes it. Multiple commands can be
+// in-flight simultaneously — results are matched by CmdID.
+//
+// The returned channel receives exactly one result (or timeout error).
+// If the node is offline, the channel receives ErrNodeOffline immediately.
+func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Command) <-chan protocol.CommandResult {
+	ch := make(chan protocol.CommandResult, 1)
+
+	r.mu.RLock()
+	entry := r.byID[nodeID]
+	r.mu.RUnlock()
+
+	if entry == nil {
+		ch <- protocol.CommandResult{
+			CmdID:   cmd.CmdID,
+			Success: false,
+			Output:  fmt.Sprintf("node %s is offline", nodeID),
+		}
+		return ch
+	}
+
+	// Register pending result
+	pr := &pendingResult{
+		ch:     ch,
+		cmdID:  cmd.CmdID,
+		nodeID: nodeID,
+	}
+
+	r.pendingMu.Lock()
+	// Cancel existing pending with same CmdID (shouldn't happen, but be safe)
+	if old := r.pending[cmd.CmdID]; old != nil {
+		if old.timer != nil {
+			old.timer.Stop()
+		}
+		old.ch <- protocol.CommandResult{
+			CmdID:   cmd.CmdID,
+			Success: false,
+			Output:  "superseded by new command with same ID",
+		}
+	}
+	r.pending[cmd.CmdID] = pr
+	r.pendingMu.Unlock()
+
+	// Timeout: if no result arrives within 60s, send timeout error
+	pr.timer = time.AfterFunc(60*time.Second, func() {
+		r.pendingMu.Lock()
+		delete(r.pending, cmd.CmdID)
+		r.pendingMu.Unlock()
+		select {
+		case ch <- protocol.CommandResult{
+			CmdID:   cmd.CmdID,
+			Success: false,
+			Output:  "command timed out after 60s",
+		}:
+		default:
+		}
+	})
+
+	go func() {
+		env := protocol.NewEnvelope(protocol.TypeCommand, cmd)
+		data := protocol.MarshalEnv(env)
+
+		entry.mu.Lock()
+		entry.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+		err := entry.Conn.WriteMessage(websocket.TextMessage, data)
+		entry.mu.Unlock()
+
+		if err != nil {
+			log.Printf("[Registry] Send to %s failed: %v", nodeID, err)
+			r.pendingMu.Lock()
+			if pr := r.pending[cmd.CmdID]; pr != nil {
+				if pr.timer != nil {
+					pr.timer.Stop()
+				}
+				delete(r.pending, cmd.CmdID)
+				ch <- protocol.CommandResult{
+					CmdID:   cmd.CmdID,
+					Success: false,
+					Output:  fmt.Sprintf("write failed: %v", err),
+				}
+			}
+			r.pendingMu.Unlock()
+		}
+	}()
+
+	return ch
+}
+
+// DeliverResult routes a command result back to the waiting caller.
+// Called by the server's WebSocket read loop when a TypeResult arrives.
+// Returns true if the result was delivered to a waiting caller.
+func (r *ConnRegistry) DeliverResult(result protocol.CommandResult) bool {
+	r.pendingMu.Lock()
+	pr, ok := r.pending[result.CmdID]
+	if ok {
+		if pr.timer != nil {
+			pr.timer.Stop()
+		}
+		delete(r.pending, result.CmdID)
+	}
+	r.pendingMu.Unlock()
+
+	if !ok {
+		// No one waiting — result is stale or unregistered
+		return false
+	}
+
+	select {
+	case pr.ch <- result:
+		return true
+	default:
+		return false
+	}
+}
+
+// PendingCount returns how many commands are awaiting results (for metrics).
+func (r *ConnRegistry) PendingCount() int {
+	r.pendingMu.Lock()
+	defer r.pendingMu.Unlock()
+	return len(r.pending)
 }
 
 // BroadcastCommand sends a command to all connected nodes.
@@ -216,5 +375,3 @@ func (rl *RateLimiter) PeriodicReaper(ctx interface{ Done() <-chan struct{} }) {
 		}
 	}
 }
-
-

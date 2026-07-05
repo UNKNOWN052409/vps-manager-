@@ -9,6 +9,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -108,14 +109,18 @@ func (t *Tunnel) WaitForURL(ctx context.Context, timeout time.Duration) (string,
 func (t *Tunnel) startCloudflare(ctx context.Context) error {
 	args := []string{"tunnel", "--url", fmt.Sprintf("http://localhost:%d", t.localPort)}
 	if t.domain != "" {
+		args = append(args, "--hostname", t.domain)
 		log.Printf("[Tunnel] Cloudflare → %s (permanent)", t.domain)
-	}
-	if t.token != "" {
-		args = append(args, "--token", t.token)
 	}
 
 	cmd := exec.CommandContext(ctx, "cloudflared", args...)
 	t.cmd = cmd
+
+	// SECURITY: Use TUNNEL_TOKEN env var instead of --token CLI arg to prevent
+	// the token from being visible in `ps aux`. Inherit parent env plus token.
+	if t.token != "" {
+		cmd.Env = append(os.Environ(), "TUNNEL_TOKEN="+t.token)
+	}
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -150,12 +155,15 @@ func (t *Tunnel) startNgrok(ctx context.Context) error {
 		args = append(args, "--domain", t.domain)
 		log.Printf("[Tunnel] ngrok → %s (permanent)", t.domain)
 	}
-	if t.token != "" {
-		args = append(args, "--authtoken", t.token)
-	}
 
 	cmd := exec.CommandContext(ctx, "ngrok", args...)
 	t.cmd = cmd
+
+	// SECURITY: Use NGROK_AUTHTOKEN env var instead of --authtoken CLI arg to prevent
+	// the token from being visible in `ps aux`. Inherit parent env plus token.
+	if t.token != "" {
+		cmd.Env = append(os.Environ(), "NGROK_AUTHTOKEN="+t.token)
+	}
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

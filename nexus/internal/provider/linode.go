@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -67,5 +68,33 @@ func (l *linode) reboot(ctx context.Context, linodeID int) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("Linode API: %s", resp.Status)
 	}
+	return nil
+}
+
+func (l *linode) Create(ctx context.Context, name, group string) error {
+	region := envOrDefault("LINODE_REGION", "us-east")
+	size := envOrDefault("LINODE_SIZE", "g6-nanode-1")
+	image := envOrDefault("LINODE_IMAGE", "linode/ubuntu22.04")
+
+	body := map[string]interface{}{
+		"label":  name,
+		"region": region,
+		"type":   size,
+		"image":  image,
+		"tags":   []string{group},
+	}
+	bodyJSON, _ := json.Marshal(body)
+
+	resp, err := l.doReq(ctx, "POST", "/linode/instances", bodyJSON)
+	if err != nil {
+		return fmt.Errorf("Linode create: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return fmt.Errorf("Linode create API: %s", resp.Status)
+	}
+	log.Printf("[Provider] Linode created instance %s (%s/%s/%s, group=%s)",
+		name, region, size, image, group)
 	return nil
 }

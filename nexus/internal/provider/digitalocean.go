@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 )
@@ -99,5 +100,39 @@ func (d *digitalOcean) reboot(ctx context.Context, dropletID int) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("DO API: %s", resp.Status)
 	}
+	return nil
+}
+
+func (d *digitalOcean) Create(ctx context.Context, name, group string) error {
+	region := envOrDefault("DO_REGION", "nyc1")
+	size := envOrDefault("DO_SIZE", "s-1vcpu-1gb")
+	image := envOrDefault("DO_IMAGE", "ubuntu-22-04-x64")
+
+	body := fmt.Sprintf(`{
+		"name":"%s",
+		"region":"%s",
+		"size":"%s",
+		"image":"%s",
+		"tags":["%s"],
+		"ssh_keys":[]
+	}`, name, region, size, image, group)
+
+	req, _ := http.NewRequestWithContext(ctx, "POST",
+		"https://api.digitalocean.com/v2/droplets",
+		strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+d.token)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("DO create: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return fmt.Errorf("DO create API: %s", resp.Status)
+	}
+	log.Printf("[Provider] DigitalOcean created droplet %s (%s/%s/%s, group=%s)",
+		name, region, size, image, group)
 	return nil
 }

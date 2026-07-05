@@ -1,9 +1,11 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -65,5 +67,39 @@ func (v *vultrImpl) reboot(ctx context.Context, instanceID string) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("Vultr API: %s", resp.Status)
 	}
+	return nil
+}
+
+func (v *vultrImpl) Create(ctx context.Context, name, group string) error {
+	region := envOrDefault("VULTR_REGION", "ewr")
+	plan := envOrDefault("VULTR_PLAN", "vc2-1c-1gb")
+	image := envOrDefault("VULTR_IMAGE", "ubuntu-22-04-x64")
+
+	body := map[string]interface{}{
+		"label":    name,
+		"region":   region,
+		"plan":     plan,
+		"image_id": image,
+		"tags":     []string{group},
+	}
+	bodyJSON, _ := json.Marshal(body)
+
+	req, _ := http.NewRequestWithContext(ctx, "POST",
+		"https://api.vultr.com/v2/instances",
+		bytes.NewReader(bodyJSON))
+	req.Header.Set("Authorization", "Bearer "+v.token)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("Vultr create: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return fmt.Errorf("Vultr create API: %s", resp.Status)
+	}
+	log.Printf("[Provider] Vultr created instance %s (%s/%s/%s, group=%s)",
+		name, region, plan, image, group)
 	return nil
 }
