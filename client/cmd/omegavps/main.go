@@ -1,0 +1,630 @@
+package main
+
+// ═══════════════════════════════════════════════════════════════
+// OmegaVPS CLI — SSH Replacement for Any Machine
+//
+// One binary, one command — connect to ANY VPS without SSH.
+// Works with Render, Zo Computer, Oracle, Hetzner, any VPS.
+//
+// Build:  go build -ldflags="-s -w" -o omegavps main.go
+// Usage:  omegavps connect <nexus> <token>     # Interactive shell mode
+//         omegavps exec <node> <cmd>            # Run one command
+//         omegavps ls                           # List connected nodes
+//         omegavps install <nexus> <token>      # Install sentry on THIS machine
+//
+// Where SSH fails, OmegaVPS works.
+// ═══════════════════════════════════════════════════════════════
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/tls"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+// ── Config ──
+const Version = "2.0.0"
+
+type Config struct {
+	NexusAddr string `json:"nexus_addr"`
+	Token     string `json:"token"`
+	UseTLS    bool   `json:"use_tls"`
+}
+
+func (c *Config) BaseURL() string {
+	scheme := "http"
+	if c.UseTLS {
+		scheme = "https"
+	}
+	return fmt.Sprintf("%s://%s", scheme, c.NexusAddr)
+}
+
+func (c *Config) WSURL() string {
+	scheme := "ws"
+	if c.UseTLS {
+		scheme = "wss"
+	}
+	return fmt.Sprintf("%s://%s/ws", scheme, c.NexusAddr)
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAIN
+// ═══════════════════════════════════════════════════════════════
+
+func main() {
+	log.SetFlags(0)
+	log.SetPrefix("")
+
+	if len(os.Args) < 2 {
+		// No args → Launch TUI
+		cfg := loadConfig()
+		runTUI(cfg)
+		return
+	}
+
+	cmd := os.Args[1]
+	switch cmd {
+	case "exec":
+		cmdExec(os.Args[2:])
+	case "ls", "list":
+		cmdList(os.Args[2:])
+	case "shell", "ssh":
+		cmdShell(os.Args[2:])
+	case "connect":
+		cmdConnect(os.Args[2:])
+	case "install":
+		cmdInstall(os.Args[2:])
+	case "help", "--help", "-h":
+		printHelp()
+	default:
+		// Try to run as SSH-like: omegavps <user@host:port> <command>
+		if strings.Contains(cmd, "@") || strings.Contains(cmd, ":") || len(os.Args) > 2 {
+			sshLike(os.Args[1:])
+			return
+		}
+		fmt.Printf("Unknown command: %s\n\n", cmd)
+		printHelp()
+		os.Exit(1)
+	}
+}
+
+func printHelp() {
+	fmt.Println(`OmegaVPS CLI v` + Version + ` — SSH Replacement
+  Works where SSH is blocked. Connect any VPS from any terminal.
+
+USAGE:
+  omegavps exec <node-id> <command>     Run a command on a node
+  omegavps shell <node-id>              Interactive shell session
+  omegavps ls                           List connected nodes
+  omegavps connect <nexus> <token>      Start interactive session picker
+  omegavps install <nexus> <token>      Install sentry on THIS machine
+  omegavps help                         Show this help
+
+SSH-LIKE SYNTAX:
+  omegavps <node-id>                    SSH to a node (interactive)
+  omegavps <node-id> <command>          SSH + run command
+
+ENV VARS:
+  OMEGAVPS_NEXUS   Nexus address (default: localhost:9092)
+  OMEGAVPS_TOKEN   Auth token
+  OMEGAVPS_TLS     Set to "true" for HTTPS/WSS
+
+EXAMPLES:
+  omegavps exec my-vps "systemctl restart cloudflared"
+  omegavps shell my-vps
+  omegavps ls
+  OMEGAVPS_NEXUS=144.24.44.183:9092 omegavps exec zo-vps uptime
+  omegavps install render.omegavps.com:9092 my-token
+`)
+}
+
+// ── Config loading ──
+
+func loadConfig() Config {
+	return Config{
+		NexusAddr: getEnv("OMEGAVPS_NEXUS", "localhost:9092"),
+		Token:     getEnv("OMEGAVPS_TOKEN", ""),
+		UseTLS:    getEnv("OMEGAVPS_TLS", "false") == "true",
+	}
+}
+
+func getEnv(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
+
+func httpClient(cfg Config) *http.Client {
+	if cfg.UseTLS {
+		return &http.Client{
+			Transport: &http.Transport{
+				TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+			},
+			Timeout: 30 * time.Second,
+		}
+	}
+	return &http.Client{Timeout: 30 * time.Second}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND: exec — Run command on a node
+// ═══════════════════════════════════════════════════════════════
+
+func cmdExec(args []string) {
+	if len(args) < 2 {
+		fmt.Println("Usage: omegavps exec <node-id> <command>")
+		fmt.Println("  OMEGAVPS_NEXUS=host:port omegavps exec my-node 'ls -la'")
+		os.Exit(1)
+	}
+
+	nodeID := args[0]
+	command := strings.Join(args[1:], " ")
+
+	cfg := loadConfig()
+	client := httpClient(cfg)
+
+	payload := map[string]string{
+		"node_id": nodeID,
+		"command": command,
+		"timeout": "60s",
+	}
+	body, _ := json.Marshal(payload)
+
+	resp, err := client.Post(cfg.BaseURL()+"/api/nodes/exec", "application/json", bytes.NewReader(body))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result struct {
+		Success bool   `json:"success"`
+		Output  string `json:"output"`
+		Error   string `json:"error"`
+	}
+	json.NewDecoder(resp.Body).Decode(&result)
+
+	if result.Error != "" {
+		fmt.Fprintf(os.Stderr, "Error: %s\n", result.Error)
+		os.Exit(1)
+	}
+
+	fmt.Print(result.Output)
+
+	if !result.Success {
+		os.Exit(1)
+	}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND: ls — List connected nodes
+// ═══════════════════════════════════════════════════════════════
+
+func cmdList(args []string) {
+	cfg := loadConfig()
+	client := httpClient(cfg)
+
+	resp, err := client.Get(cfg.BaseURL() + "/api/nodes")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var nodes []struct {
+		ID       string  `json:"id"`
+		Group    string  `json:"group"`
+		Status   string  `json:"status"`
+		Platform string  `json:"platform"`
+		CPUUsage float64 `json:"cpu_usage"`
+		RAMUsage float64 `json:"ram_usage"`
+		IP       string  `json:"ip,omitempty"`
+	}
+	json.NewDecoder(resp.Body).Decode(&nodes)
+
+	if len(nodes) == 0 {
+		fmt.Println("No nodes connected.")
+		return
+	}
+
+	fmt.Printf("%-20s %-10s %-8s %-12s %-8s %s\n", "NODE ID", "STATUS", "PLATFORM", "CPU%", "RAM(MB)", "IP")
+	fmt.Println(strings.Repeat("─", 80))
+	for _, n := range nodes {
+		ramStr := fmt.Sprintf("%.0f", n.RAMUsage)
+		cpuStr := fmt.Sprintf("%.1f", n.CPUUsage)
+		ip := n.IP
+		if ip == "" {
+			ip = "-"
+		}
+		fmt.Printf("%-20s %-10s %-8s %-12s %-8s %s\n",
+			n.ID, n.Status, n.Platform, cpuStr, ramStr, ip)
+	}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND: shell — Interactive shell via WebSocket
+// ═══════════════════════════════════════════════════════════════
+
+func cmdShell(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: omegavps shell <node-id>")
+		os.Exit(1)
+	}
+
+	nodeID := args[0]
+	cfg := loadConfig()
+
+	fmt.Printf("Connecting to %s via Nexus %s...\n", nodeID, cfg.NexusAddr)
+	fmt.Println("Type 'exit' or Ctrl+C to quit.\n")
+
+	// Connect to Nexus WebSocket
+	dialer := websocket.DefaultDialer
+	if cfg.UseTLS {
+		dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+
+	wsURL := cfg.WSURL() + "?mode=shell&node=" + nodeID + "&token=" + cfg.Token
+	conn, _, err := dialer.Dial(wsURL, nil)
+	if err != nil {
+		// Fallback: use exec API in a loop (polling mode)
+		fmt.Fprintf(os.Stderr, "WebSocket fallback (shell mode via polling): %v\n", err)
+		shellPolling(nodeID, cfg)
+		return
+	}
+	defer conn.Close()
+
+	// Interactive: read stdin, send to WS, print output
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	go func() {
+		<-sigCh
+		fmt.Println("\nDisconnecting...")
+		cancel()
+		conn.Close()
+	}()
+
+	// Read from WebSocket and print
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
+
+			_, msg, err := conn.ReadMessage()
+			if err != nil {
+				return
+			}
+			fmt.Print(string(msg))
+		}
+	}()
+
+	// Read stdin and send to WebSocket
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+		}
+
+		line := scanner.Text()
+		if line == "exit" || line == "quit" {
+			break
+		}
+
+		err := conn.WriteMessage(websocket.TextMessage, []byte(line+"\n"))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Write error: %v\n", err)
+			break
+		}
+	}
+
+	fmt.Println("Disconnected.")
+}
+
+// shellPolling — fallback interactive shell using exec API polling
+func shellPolling(nodeID string, cfg Config) {
+	client := httpClient(cfg)
+	scanner := bufio.NewScanner(os.Stdin)
+	history := []string{}
+
+	fmt.Println("Interactive shell (polling mode). Type 'exit' to quit.")
+	fmt.Print("$ ")
+
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "exit" || line == "quit" {
+			break
+		}
+		if line == "" {
+			fmt.Print("$ ")
+			continue
+		}
+
+		history = append(history, line)
+
+		payload := map[string]string{
+			"node_id": nodeID,
+			"command": line,
+			"timeout": "30s",
+		}
+		body, _ := json.Marshal(payload)
+
+		resp, err := client.Post(cfg.BaseURL()+"/api/nodes/exec", "application/json", bytes.NewReader(body))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			fmt.Print("$ ")
+			continue
+		}
+
+		var result struct {
+			Success bool   `json:"success"`
+			Output  string `json:"output"`
+			Error   string `json:"error"`
+		}
+		json.NewDecoder(resp.Body).Decode(&result)
+		resp.Body.Close()
+
+		if result.Error != "" {
+			fmt.Fprintf(os.Stderr, "Error: %s\n", result.Error)
+		} else {
+			if !result.Success {
+				fmt.Fprint(os.Stderr, result.Output)
+			} else {
+				fmt.Print(result.Output)
+			}
+		}
+
+		fmt.Print("$ ")
+	}
+	fmt.Println()
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND: connect — List nodes and open shell
+// ═══════════════════════════════════════════════════════════════
+
+func cmdConnect(args []string) {
+	if len(args) >= 1 {
+		os.Setenv("OMEGAVPS_NEXUS", args[0])
+	}
+	if len(args) >= 2 {
+		os.Setenv("OMEGAVPS_TOKEN", args[1])
+	}
+
+	// List nodes
+	fmt.Println("OmegaVPS Mesh — Connected Nodes\n")
+	cmdList(nil)
+
+	fmt.Println("\nEnter node ID to connect (or 'q' to quit): ")
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Scan()
+	nodeID := strings.TrimSpace(scanner.Text())
+	if nodeID == "" || nodeID == "q" {
+		return
+	}
+
+	cmdShell([]string{nodeID})
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND: install — Install sentry on THIS machine (like connect.sh)
+// ═══════════════════════════════════════════════════════════════
+
+func cmdInstall(args []string) {
+	if len(args) < 2 {
+		fmt.Println("Usage: omegavps install <nexus-addr> <token> [node-id] [group]")
+		os.Exit(1)
+	}
+
+	nexusAddr := args[0]
+	token := args[1]
+	nodeID := ""
+	if len(args) > 2 {
+		nodeID = args[2]
+	}
+	group := "default"
+	if len(args) > 3 {
+		group = args[3]
+	}
+	if nodeID == "" {
+		hostname, _ := os.Hostname()
+		nodeID = hostname + "-" + strconv.FormatInt(time.Now().Unix()%100000, 10)
+	}
+
+	// Generate node ID
+	fmt.Printf("Installing OmegaVPS sentry...\n")
+	fmt.Printf("  Node:  %s\n", nodeID)
+	fmt.Printf("  Group: %s\n", group)
+	fmt.Printf("  Nexus: %s\n", nexusAddr)
+
+	// Determine install dir
+	installDir := "/opt/omegavps"
+	if runtime.GOOS == "windows" {
+		home, _ := os.UserHomeDir()
+		installDir = home + "/.omegavps"
+	}
+	binDir := installDir + "/bin"
+	dataDir := installDir + "/data"
+	os.MkdirAll(binDir, 0755)
+	os.MkdirAll(dataDir, 0755)
+
+	// Write config
+	envFile := installDir + "/sentry.env"
+	envContent := fmt.Sprintf(`SENTRY_NODE_ID=%s
+SENTRY_GROUP=%s
+NEXUS_ADDR=%s
+NEXUS_AUTH_TOKEN=%s
+SENTRY_EXEC_WHITELIST=*
+SENTRY_OFFERING=type=full
+`, nodeID, group, nexusAddr, token)
+	os.WriteFile(envFile, []byte(envContent), 0644)
+	fmt.Printf("  Config: %s\n", envFile)
+
+	// Find our own binary or the sentry-agent
+	selfPath, _ := os.Executable()
+	// If this binary is "omegavps", we need the sentry-agent
+	// Try to find sentry-agent next to us or in the repo
+	_ = selfPath // we may need it later
+	candidates := []string{
+		filepathJoin(filepathDir(selfPath), "sentry-agent"),
+		filepathJoin(filepathDir(selfPath), "sentry-agent.exe"),
+		"/opt/omegavps/bin/sentry-agent",
+		installDir + "/sentry-agent",
+	}
+
+	var sentryBin string
+	for _, c := range candidates {
+		if _, err := os.Stat(c); err == nil {
+			sentryBin = c
+			break
+		}
+	}
+
+	if sentryBin == "" {
+		// Try to download or build
+		fmt.Println("  Sentry binary not found locally. Installing from GitHub...")
+		sentryBin = binDir + "/sentry-agent"
+
+		// Try curl download first
+		osStr := runtime.GOOS
+		archStr := runtime.GOARCH
+		if archStr == "x86_64" {
+			archStr = "amd64"
+		}
+
+		url := fmt.Sprintf("https://github.com/UNKNOWN052409/vps-manager-/releases/latest/download/sentry-agent-%s-%s", osStr, archStr)
+		cmd := exec.Command("curl", "-fsSL", "-o", sentryBin, url)
+		if err := cmd.Run(); err != nil {
+			// Try building from source
+			fmt.Println("  Download failed. Building from source...")
+			tmpDir, _ := os.MkdirTemp("", "omegavps-build")
+			defer os.RemoveAll(tmpDir)
+
+			gitCmd := exec.Command("git", "clone", "--depth=1",
+				"https://github.com/UNKNOWN052409/vps-manager-.git", tmpDir+"/repo")
+			if err := gitCmd.Run(); err != nil {
+				fmt.Fprintf(os.Stderr, "Error: cannot get sentry binary. Install Go+git or download manually.\n")
+				os.Exit(1)
+			}
+
+			build := exec.Command("go", "build", "-ldflags=-s -w", "-o", sentryBin, "./cmd/agent/")
+			build.Dir = tmpDir + "/repo/sentry"
+			build.Stdout = os.Stdout
+			build.Stderr = os.Stderr
+			if err := build.Run(); err != nil {
+				fmt.Fprintf(os.Stderr, "Error: build failed: %v\n", err)
+				os.Exit(1)
+			}
+		}
+	}
+
+	if sentryBin == "" {
+		fmt.Fprintf(os.Stderr, "Error: sentry-agent binary not available\n")
+		os.Exit(1)
+	}
+
+	// Install systemd service
+	if runtime.GOOS == "linux" {
+		svc := fmt.Sprintf(`[Unit]
+Description=OmegaVPS Sentry Agent
+After=network.target
+[Service]
+Type=simple
+ExecStart=%s
+EnvironmentFile=%s
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+`, sentryBin, envFile)
+
+		if err := os.WriteFile("/etc/systemd/system/omegavps-sentry.service", []byte(svc), 0644); err == nil {
+			exec.Command("systemctl", "daemon-reload").Run()
+			exec.Command("systemctl", "enable", "omegavps-sentry").Run()
+			exec.Command("systemctl", "restart", "omegavps-sentry").Run()
+			fmt.Println("  Service installed via systemd")
+		} else {
+			// Run directly
+			cmd := exec.Command(sentryBin)
+			cmd.Env = os.Environ()
+			cmd.Env = append(cmd.Env, "SENTRY_NODE_ID="+nodeID)
+			cmd.Env = append(cmd.Env, "NEXUS_ADDR="+nexusAddr)
+			cmd.Env = append(cmd.Env, "NEXUS_AUTH_TOKEN="+token)
+			cmd.Env = append(cmd.Env, "SENTRY_EXEC_WHITELIST=*")
+			cmd.Env = append(cmd.Env, "SENTRY_DISABLE_STORAGE=true")
+			cmd.Env = append(cmd.Env, "SENTRY_DISABLE_PROXY=true")
+			cmd.Start()
+			fmt.Printf("  Sentry started (PID: %d)\n", cmd.Process.Pid)
+		}
+	} else if runtime.GOOS == "windows" {
+		ws := exec.Command(sentryBin)
+		ws.Env = os.Environ()
+		ws.Env = append(ws.Env, "SENTRY_NODE_ID="+nodeID)
+		ws.Env = append(ws.Env, "NEXUS_ADDR="+nexusAddr)
+		ws.Env = append(ws.Env, "SENTRY_EXEC_WHITELIST=*")
+		ws.Env = append(ws.Env, "SENTRY_DISABLE_STORAGE=true")
+		ws.Env = append(ws.Env, "SENTRY_DISABLE_PROXY=true")
+		ws.Start()
+		fmt.Printf("  Sentry started (PID: %d)\n", ws.Process.Pid)
+	}
+
+	fmt.Println("\n✅ OmegaVPS sentry installed!")
+	fmt.Println("  Run 'omegavps ls' to see this node")
+	fmt.Println("  Run 'omegavps shell <node-id>' for interactive shell")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SSH-LIKE SYNTAX: omegavps <node-id> [command]
+// ═══════════════════════════════════════════════════════════════
+
+func sshLike(args []string) {
+	if len(args) == 0 {
+		printHelp()
+		return
+	}
+
+	nodeID := args[0]
+
+	if len(args) >= 2 {
+		// omegavps <node-id> <command...>
+		cmdExec(args)
+	} else {
+		// omegavps <node-id>
+		cmdShell([]string{nodeID})
+	}
+}
+
+// ── Filepath helpers (avoid importing path/filepath for tiny binary) ──
+func filepathDir(path string) string {
+	idx := strings.LastIndexAny(path, "/\\")
+	if idx < 0 {
+		return "."
+	}
+	return path[:idx]
+}
+
+func filepathJoin(parts ...string) string {
+	return strings.Join(parts, string(os.PathSeparator))
+}
