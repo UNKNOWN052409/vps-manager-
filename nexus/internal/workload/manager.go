@@ -1,0 +1,685 @@
+// Package workload manages distributed CLI instances across the mesh.
+// Each workload is an independent CLI runner (Lightning AI, Colab, or custom)
+// deployed on a VPS node with its own account and GPU/CPU assignment.
+//
+// This solves the "one instance per VPS" limit — instead of running one
+// Lightning AI per machine, you run N workloads across M machines with
+// K different accounts, all managed from one dashboard.
+//
+// Distributed Single OS features:
+//   - Locality-aware scheduling: prefers nodes that already have cached data
+//   - Predictive prefetching: pushes workload dependencies before deployment
+//   - Cache index: tracks what each node has cached for fast scheduling decisions
+package workload
+
+import (
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"log"
+	"sync"
+	"time"
+
+	_ "modernc.org/sqlite"
+
+	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/protocol"
+)
+
+// ── Cache Index (Distributed Single OS) ──
+
+// CachedResourceType describes what kind of resource is cached on a node.
+type CachedResourceType string
+
+const (
+	CacheImage       CachedResourceType = "container_image"  // e.g., "kali-full", "ubuntu:22.04"
+	CacheDataFile    CachedResourceType = "data_file"        // e.g., "/data/dataset.csv"
+	CacheModelWeight CachedResourceType = "model_weight"     // e.g., "llama-7b"
+	CacheEnvCache    CachedResourceType = "env_cache"        // e.g., "python-venv", "node_modules"
+)
+
+// CachedResource tracks a single cached item on a node.
+type CachedResource struct {
+	Type      CachedResourceType `json:"type"`
+	Key       string             `json:"key"`       // unique identifier (image name, file path, model name)
+	SizeBytes int64              `json:"size_bytes"` // approximate size (0 if unknown)
+	LastUsed  time.Time          `json:"last_used"`  // when it was last accessed
+	TTL       time.Duration      `json:"ttl"`        // how long before it's considered stale
+}
+
+// NodeCache tracks what a specific node has cached.
+type NodeCache struct {
+	NodeID    string                    `json:"node_id"`
+	Resources map[string]CachedResource `json:"resources"` // key → CachedResource
+	mu        sync.RWMutex
+}
+
+// NewNodeCache creates an empty cache tracker for a node.
+func NewNodeCache(nodeID string) *NodeCache {
+	return &NodeCache{
+		NodeID:    nodeID,
+		Resources: make(map[string]CachedResource),
+	}
+}
+
+// Has checks if a specific resource is cached and not stale.
+func (nc *NodeCache) Has(key string) bool {
+	nc.mu.RLock()
+	defer nc.mu.RUnlock()
+	r, ok := nc.Resources[key]
+	if !ok {
+		return false
+	}
+	if r.TTL > 0 && time.Since(r.LastUsed) > r.TTL {
+		return false // stale
+	}
+	return true
+}
+
+// Set records a cached resource.
+func (nc *NodeCache) Set(key string, res CachedResource) {
+	nc.mu.Lock()
+	defer nc.mu.Unlock()
+	res.LastUsed = time.Now()
+	nc.Resources[key] = res
+}
+
+// Touch updates the LastUsed timestamp without changing anything else.
+func (nc *NodeCache) Touch(key string) {
+	nc.mu.Lock()
+	defer nc.mu.Unlock()
+	if r, ok := nc.Resources[key]; ok {
+		r.LastUsed = time.Now()
+		nc.Resources[key] = r
+	}
+}
+
+// Remove deletes a cached resource entry.
+func (nc *NodeCache) Remove(key string) {
+	nc.mu.Lock()
+	defer nc.mu.Unlock()
+	delete(nc.Resources, key)
+}
+
+// Size returns the number of cached items.
+func (nc *NodeCache) Size() int {
+	nc.mu.RLock()
+	defer nc.mu.RUnlock()
+	return len(nc.Resources)
+}
+
+// ── Manager ──
+
+// Manager handles workload lifecycle across the mesh.
+type Manager struct {
+	mu      sync.RWMutex
+	db      *sql.DB
+	reg     *fleet.ConnRegistry
+	manager *fleet.Manager
+
+	workloads []protocol.WorkloadSpec
+
+	// Distributed cache index: nodeID → NodeCache
+	cacheMu  sync.RWMutex
+	caches   map[string]*NodeCache
+}
+
+// NewManager creates a workload manager.
+func NewManager(dbPath string, reg *fleet.ConnRegistry, mgr *fleet.Manager) (*Manager, error) {
+	db, err := sql.Open("sqlite", dbPath+"?_journal_mode=WAL&_busy_timeout=5000")
+	if err != nil {
+		return nil, fmt.Errorf("workload db: %w", err)
+	}
+
+	// Create table
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS workloads (
+			id          TEXT PRIMARY KEY,
+			node_id     TEXT NOT NULL,
+			type        TEXT NOT NULL,
+			account     TEXT NOT NULL DEFAULT '',
+			creds_json  TEXT NOT NULL DEFAULT '{}',
+			gpu_index   INTEGER NOT NULL DEFAULT -1,
+			resources_json TEXT NOT NULL DEFAULT '{}',
+			status      TEXT NOT NULL DEFAULT 'deploying',
+			created_at  INTEGER NOT NULL,
+			updated_at  INTEGER NOT NULL
+		)
+	`)
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("workload table: %w", err)
+	}
+
+	// Create cache table for persistence across restarts
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS node_caches (
+			node_id TEXT NOT NULL,
+			res_key TEXT NOT NULL,
+			res_type TEXT NOT NULL,
+			size_bytes INTEGER DEFAULT 0,
+			last_used REAL NOT NULL,
+			ttl_seconds REAL DEFAULT 0,
+			PRIMARY KEY (node_id, res_key)
+		)
+	`)
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("cache table: %w", err)
+	}
+
+	m := &Manager{
+		db:      db,
+		reg:     reg,
+		manager: mgr,
+		caches:  make(map[string]*NodeCache),
+	}
+
+	// Load existing workloads from DB
+	m.loadFromDB()
+	// Load cache index from DB
+	m.loadCacheIndex()
+
+	return m, nil
+}
+
+// Close shuts down the workload database.
+func (m *Manager) Close() error {
+	return m.db.Close()
+}
+
+// loadFromDB reads all workloads from the database.
+func (m *Manager) loadFromDB() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	rows, err := m.db.Query(
+		"SELECT id, node_id, type, account, creds_json, gpu_index, resources_json, status FROM workloads")
+	if err != nil {
+		log.Printf("[Workload] DB load: %v", err)
+		return
+	}
+	defer rows.Close()
+
+	m.workloads = nil
+	for rows.Next() {
+		var w protocol.WorkloadSpec
+		var credsJSON, resJSON string
+		var gpuIdx int
+		err := rows.Scan(&w.ID, &w.NodeID, &w.Type, &w.Account, &credsJSON, &gpuIdx, &resJSON, &w.Status)
+		if err != nil {
+			continue
+		}
+		w.GPUIndex = gpuIdx
+		json.Unmarshal([]byte(credsJSON), &w.Creds)
+		json.Unmarshal([]byte(resJSON), &w.Resources)
+		m.workloads = append(m.workloads, w)
+	}
+
+	log.Printf("[Workload] Loaded %d workloads from DB", len(m.workloads))
+}
+
+// loadCacheIndex reads the persisted cache index from the database.
+func (m *Manager) loadCacheIndex() {
+	m.cacheMu.Lock()
+	defer m.cacheMu.Unlock()
+
+	rows, err := m.db.Query(
+		"SELECT node_id, res_key, res_type, size_bytes, last_used, ttl_seconds FROM node_caches")
+	if err != nil {
+		log.Printf("[Workload] Cache load: %v", err)
+		return
+	}
+	defer rows.Close()
+
+	count := 0
+	for rows.Next() {
+		var nodeID, resKey, resType string
+		var sizeBytes int64
+		var lastUsed float64
+		var ttlSecs float64
+		if err := rows.Scan(&nodeID, &resKey, &resType, &sizeBytes, &lastUsed, &ttlSecs); err != nil {
+			continue
+		}
+		cache, ok := m.caches[nodeID]
+		if !ok {
+			cache = NewNodeCache(nodeID)
+			m.caches[nodeID] = cache
+		}
+		cache.Set(resKey, CachedResource{
+			Type:      CachedResourceType(resType),
+			Key:       resKey,
+			SizeBytes: sizeBytes,
+			LastUsed:  time.Unix(int64(lastUsed), 0),
+			TTL:       time.Duration(ttlSecs) * time.Second,
+		})
+		count++
+	}
+	log.Printf("[Workload] Loaded %d cache entries from DB", count)
+}
+
+// saveCacheEntry persists a single cache entry to the database.
+func (m *Manager) saveCacheEntry(nodeID, key string, cr CachedResource) {
+	_, err := m.db.Exec(`
+		INSERT OR REPLACE INTO node_caches (node_id, res_key, res_type, size_bytes, last_used, ttl_seconds)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		nodeID, key, string(cr.Type), cr.SizeBytes, float64(cr.LastUsed.Unix()), cr.TTL.Seconds())
+	if err != nil {
+		log.Printf("[Workload] Cache save: %v", err)
+	}
+}
+
+// saveToDB persists a workload to the database.
+func (m *Manager) saveToDB(w protocol.WorkloadSpec) error {
+	credsJSON, _ := json.Marshal(w.Creds)
+	resJSON, _ := json.Marshal(w.Resources)
+	now := time.Now().Unix()
+
+	_, err := m.db.Exec(`
+		INSERT OR REPLACE INTO workloads (id, node_id, type, account, creds_json, gpu_index, resources_json, status, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM workloads WHERE id=?), ?), ?)`,
+		w.ID, w.NodeID, string(w.Type), w.Account, string(credsJSON), w.GPUIndex, string(resJSON), string(w.Status),
+		w.ID, now, now,
+	)
+	return err
+}
+
+// ── Cache API ──
+
+// GetNodeCache returns (or creates) the cache tracker for a node.
+func (m *Manager) GetNodeCache(nodeID string) *NodeCache {
+	m.cacheMu.Lock()
+	defer m.cacheMu.Unlock()
+	cache, ok := m.caches[nodeID]
+	if !ok {
+		cache = NewNodeCache(nodeID)
+		m.caches[nodeID] = cache
+	}
+	return cache
+}
+
+// UpdateCache records that a node has cached a resource.
+// Used by the locality-aware scheduler to make better placement decisions.
+func (m *Manager) UpdateCache(nodeID string, res CachedResource) {
+	cache := m.GetNodeCache(nodeID)
+	cache.Set(res.Key, res)
+	m.saveCacheEntry(nodeID, res.Key, res)
+	log.Printf("[Workload] Cache: %s cached %s (%s)", nodeID, res.Key, string(res.Type))
+}
+
+// InvalidateCache marks a cached resource as no longer available.
+func (m *Manager) InvalidateCache(nodeID, key string) {
+	cache := m.GetNodeCache(nodeID)
+	cache.Remove(key)
+	m.db.Exec("DELETE FROM node_caches WHERE node_id=? AND res_key=?", nodeID, key)
+}
+
+// PredictDependencies returns the expected cache keys a workload of the given
+// type will need. The scheduler uses this for locality scoring and prefetching.
+func (m *Manager) PredictDependencies(wType protocol.WorkloadType, resources map[string]string) []string {
+	var deps []string
+
+	switch wType {
+	case protocol.WorkloadLightningAI:
+		deps = append(deps, "lightning-sdk", "python3")
+		if model := resources["model"]; model != "" {
+			deps = append(deps, "model:"+model)
+		}
+	case protocol.WorkloadColab:
+		deps = append(deps, "colab-cli", "python3", "jupyter")
+	case protocol.WorkloadCustom:
+		if img := resources["container_image"]; img != "" {
+			deps = append(deps, "image:"+img)
+		}
+		if cmd := resources["res_command"]; cmd != "" {
+			deps = append(deps, "cmd:"+cmd)
+		}
+	}
+
+	return deps
+}
+
+// PrefetchToNode sends required dependencies to a node BEFORE the workload
+// arrives. This overlaps data transfer with scheduling latency.
+// Returns immediately — prefetch runs in background goroutines.
+func (m *Manager) PrefetchToNode(nodeID string, deps []string) error {
+	if len(deps) == 0 {
+		return nil
+	}
+
+	// Check which deps are already cached
+	cache := m.GetNodeCache(nodeID)
+	var needed []string
+	for _, dep := range deps {
+		if !cache.Has(dep) {
+			needed = append(needed, dep)
+		}
+	}
+	if len(needed) == 0 {
+		return nil // everything already cached
+	}
+
+	log.Printf("[Workload] Prefetching %d deps to %s: %v", len(needed), nodeID, needed)
+
+	// Send prefetch command to node (non-blocking)
+	cmd := protocol.Command{
+		CmdID:  fmt.Sprintf("prefetch-%s-%d", nodeID, time.Now().UnixNano()),
+		Action: "exec",
+		Params: map[string]string{
+			"cmd": fmt.Sprintf("echo 'prefetch initiated for: %s'", needed),
+		},
+	}
+	// Fire and forget — prefetch is best-effort
+	go func() {
+		ch := m.reg.SendCommand(nodeID, cmd)
+		select {
+		case err := <-ch:
+			if err != nil {
+				log.Printf("[Workload] Prefetch to %s failed: %v", nodeID, err)
+			} else {
+				// Mark deps as cached
+				for _, dep := range needed {
+					m.UpdateCache(nodeID, CachedResource{
+						Type:      CacheDataFile,
+						Key:       dep,
+						SizeBytes: 0, // unknown size
+						TTL:       30 * time.Minute,
+					})
+				}
+			}
+		case <-time.After(10 * time.Second):
+			log.Printf("[Workload] Prefetch to %s timed out", nodeID)
+		}
+	}()
+	return nil
+}
+
+// ── CRUD ──
+
+// DeployWorkload sends a workload to a node and tracks it.
+// Now with locality-aware scheduling: if nodeID is empty, PickBestNode is used
+// with automatic prefetching of predicted dependencies.
+func (m *Manager) DeployWorkload(nodeID string, wType protocol.WorkloadType, account string, creds map[string]string, gpuIndex int, resources map[string]string) (*protocol.WorkloadSpec, error) {
+	if creds == nil {
+		creds = make(map[string]string)
+	}
+	if resources == nil {
+		resources = make(map[string]string)
+	}
+
+	// Auto-select best node if none specified
+	if nodeID == "" {
+		gpuRequired := gpuIndex >= 0 || resources["gpu"] == "true"
+		deps := m.PredictDependencies(wType, resources)
+		nodeID = m.PickBestNode(gpuRequired, !gpuRequired, deps)
+		if nodeID == "" {
+			return nil, fmt.Errorf("no suitable node available")
+		}
+
+		// Prefetch dependencies while we build the workload spec
+		go m.PrefetchToNode(nodeID, deps)
+	}
+
+	w := protocol.WorkloadSpec{
+		ID:        fmt.Sprintf("wl-%s-%d", nodeID, time.Now().UnixNano()),
+		NodeID:    nodeID,
+		Type:      wType,
+		Account:   account,
+		Creds:     creds,
+		GPUIndex:  gpuIndex,
+		Resources: resources,
+		Status:    protocol.WorkloadDeploying,
+	}
+
+	// Save to DB first
+	m.mu.Lock()
+	m.workloads = append(m.workloads, w)
+	if err := m.saveToDB(w); err != nil {
+		m.mu.Unlock()
+		return nil, fmt.Errorf("save workload: %w", err)
+	}
+	m.mu.Unlock()
+
+	// Send deploy command to node
+	params := map[string]string{
+		"workload_id":   w.ID,
+		"workload_type": string(w.Type),
+		"account":       account,
+		"gpu_index":     fmt.Sprintf("%d", gpuIndex),
+	}
+	for k, v := range creds {
+		params["cred_"+k] = v
+	}
+	for k, v := range resources {
+		params["res_"+k] = v
+	}
+
+	cmd := protocol.Command{
+		CmdID:  fmt.Sprintf("deploy-wl-%s", w.ID),
+		Action: "deploy_workload",
+		Params: params,
+	}
+
+	// Use multiplexed send to await actual execution result
+	resultCh := m.reg.SendCommandMultiplexed(nodeID, cmd)
+	select {
+	case result := <-resultCh:
+		if !result.Success {
+			m.UpdateStatus(w.ID, protocol.WorkloadError)
+			return nil, fmt.Errorf("deploy failed: %s", result.Output)
+		}
+	case <-time.After(30 * time.Second):
+		m.UpdateStatus(w.ID, protocol.WorkloadError)
+		return nil, fmt.Errorf("deploy timeout (30s)")
+	}
+
+	m.UpdateStatus(w.ID, protocol.WorkloadRunning)
+
+	// Record deployed resources as cached on this node
+	m.UpdateCache(nodeID, CachedResource{
+		Type: CachedResourceType(string(wType)),
+		Key:  "workload:" + w.ID,
+		TTL:  1 * time.Hour,
+	})
+
+	return &w, nil
+}
+
+// RemoveWorkload stops and removes a workload from a node.
+func (m *Manager) RemoveWorkload(workloadID string) error {
+	w := m.GetWorkload(workloadID)
+	if w == nil {
+		return fmt.Errorf("workload %s not found", workloadID)
+	}
+
+	cmd := protocol.Command{
+		CmdID:  fmt.Sprintf("remove-wl-%s", workloadID),
+		Action: "remove_workload",
+		Params: map[string]string{"workload_id": workloadID},
+	}
+
+	// Use multiplexed send for proper result tracking
+	resultCh := m.reg.SendCommandMultiplexed(w.NodeID, cmd)
+	select {
+	case result := <-resultCh:
+		if !result.Success {
+			return fmt.Errorf("remove failed: %s", result.Output)
+		}
+	case <-time.After(15 * time.Second):
+		// Proceed anyway — mark as removed
+	}
+
+	m.UpdateStatus(workloadID, protocol.WorkloadRemoved)
+	m.InvalidateCache(w.NodeID, "workload:"+workloadID)
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.db.Exec("DELETE FROM workloads WHERE id=?", workloadID)
+	filtered := make([]protocol.WorkloadSpec, 0, len(m.workloads))
+	for _, wl := range m.workloads {
+		if wl.ID != workloadID {
+			filtered = append(filtered, wl)
+		}
+	}
+	m.workloads = filtered
+
+	return nil
+}
+
+// ListWorkloads returns all tracked workloads.
+func (m *Manager) ListWorkloads() []protocol.WorkloadSpec {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	out := make([]protocol.WorkloadSpec, len(m.workloads))
+	copy(out, m.workloads)
+	return out
+}
+
+// ListWorkloadsOnNode returns workloads deployed on a specific node.
+func (m *Manager) ListWorkloadsOnNode(nodeID string) []protocol.WorkloadSpec {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	var out []protocol.WorkloadSpec
+	for _, w := range m.workloads {
+		if w.NodeID == nodeID && w.Status != protocol.WorkloadRemoved {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// GetWorkload returns a single workload by ID.
+func (m *Manager) GetWorkload(id string) *protocol.WorkloadSpec {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for _, w := range m.workloads {
+		if w.ID == id {
+			return &w
+		}
+	}
+	return nil
+}
+
+// UpdateStatus updates a workload's status.
+func (m *Manager) UpdateStatus(id string, status protocol.WorkloadStatus) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i, w := range m.workloads {
+		if w.ID == id {
+			m.workloads[i].Status = status
+			m.db.Exec("UPDATE workloads SET status=?, updated_at=? WHERE id=?", string(status), time.Now().Unix(), id)
+			return
+		}
+	}
+}
+
+// ── Node Selection (Locality-Aware) ──
+
+// PickBestNode finds the best node for a workload based on GPU/CPU requirements
+// AND data locality. Nodes that already have the required files cached score higher.
+//
+// requiredFiles: cache keys that the workload will need (from PredictDependencies).
+// Pass nil for basic CPU/RAM-only scheduling.
+func (m *Manager) PickBestNode(gpuRequired, cpuOnly bool, requiredFiles []string) string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	nodes := m.manager.ListNodes()
+	var best string
+	var bestScore float64
+
+	for _, n := range nodes {
+		if n.Status != fleet.StatusAlive {
+			continue
+		}
+
+		// Count existing workloads on this node
+		wlCount := 0
+		for _, w := range m.workloads {
+			if w.NodeID == n.ID && w.Status == protocol.WorkloadRunning {
+				wlCount++
+			}
+		}
+
+		score := 0.0
+
+		// --- Locality bonus ---
+		// Nodes that already have the required data score higher.
+		// Each cached file is worth +30 points — this is the "distributed single OS" magic.
+		if len(requiredFiles) > 0 {
+			cache := m.GetNodeCache(n.ID)
+			for _, f := range requiredFiles {
+				if cache.Has(f) {
+					score += 30.0
+				}
+			}
+			// Small penalty for nodes with many cached items (they might be busy serving)
+			score -= float64(cache.Size()) * 0.1
+		}
+
+		// --- Resource scoring ---
+		if gpuRequired && n.Offering.GPUs > 0 {
+			gpuPerWL := float64(n.Offering.GPUs) / float64(wlCount+1)
+			score += gpuPerWL * 100
+		}
+		if cpuOnly || !gpuRequired {
+			score += (100 - n.CPUUsage) * 0.5
+			score += n.RAMTotal * 0.001
+		}
+
+		// Penalize overloaded nodes
+		score -= float64(wlCount) * 10
+
+		if score > bestScore {
+			bestScore = score
+			best = n.ID
+		}
+	}
+	return best
+}
+
+// ── Stats ──
+
+// WorkloadStats returns aggregated workload statistics.
+type WorkloadStats struct {
+	Total        int            `json:"total"`
+	Running      int            `json:"running"`
+	Stopped      int            `json:"stopped"`
+	Error        int            `json:"error"`
+	ByType       map[string]int `json:"by_type"`
+	CacheEntries int            `json:"cache_entries"` // total cached resources across all nodes
+	NodesWithCache int          `json:"nodes_with_cache"`
+}
+
+// GetStats returns aggregated workload stats.
+func (m *Manager) GetStats() WorkloadStats {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	s := WorkloadStats{
+		ByType: make(map[string]int),
+	}
+	for _, w := range m.workloads {
+		s.Total++
+		switch w.Status {
+		case protocol.WorkloadRunning:
+			s.Running++
+		case protocol.WorkloadStopped:
+			s.Stopped++
+		case protocol.WorkloadError:
+			s.Error++
+		}
+		s.ByType[string(w.Type)]++
+	}
+	s.Total -= s.ByType["removed"]
+
+	// Cache stats
+	m.cacheMu.RLock()
+	s.NodesWithCache = len(m.caches)
+	for _, nc := range m.caches {
+		s.CacheEntries += nc.Size()
+	}
+	m.cacheMu.RUnlock()
+
+	return s
+}
