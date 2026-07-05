@@ -9,8 +9,8 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"encoding/pem"
 	"encoding/json"
+	"encoding/pem"
 	"fmt"
 	"io"
 	"log"
@@ -116,19 +116,19 @@ var validWorkloadID = regexp.MustCompile(`^[a-zA-Z0-9_\-\.]+$`)
 // ── Executor: platform-aware command execution ──
 
 type Executor struct {
-	nodeID         string
-	token          string
-	resultCh       chan protocol.CommandResult
-	statsCol       *platform.Collector
-	distro         *platform.DistroInfo // detected at startup — knows Ubuntu vs Arch vs Alpine
-	execWhitelist  []string              // allowed commands for exec; nil = allow all
-	stateEventFn   func(protocol.StateEvent) // called when a meaningful state change is detected
+	nodeID        string
+	token         string
+	resultCh      chan protocol.CommandResult
+	statsCol      *platform.Collector
+	distro        *platform.DistroInfo      // detected at startup — knows Ubuntu vs Arch vs Alpine
+	execWhitelist []string                  // allowed commands for exec; nil = allow all
+	stateEventFn  func(protocol.StateEvent) // called when a meaningful state change is detected
 }
 
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent)) *Executor {
 	execWhitelist := parseSentryExecWhitelist()
 	if execWhitelist == nil {
-		log.Println("[Executor] Exec whitelist: ALL commands allowed (SENTRY_EXEC_WHITELIST=*)")
+		log.Println("[Executor] Exec policy: unrestricted admin mode enabled by explicit configuration")
 	} else {
 		log.Printf("[Executor] Exec whitelist: %d commands", len(execWhitelist))
 	}
@@ -328,8 +328,7 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 			log.Printf("[Executor] BLOCKED exec from %s: %q (not in whitelist)", e.nodeID, script)
 			return protocol.CommandResult{
 				Success: false,
-				Output: fmt.Sprintf("command %q is not in the exec whitelist. "+
-					"Set SENTRY_EXEC_WHITELIST=* to allow all, or add it to the list.", script),
+				Output:  fmt.Sprintf("command %q is not in the exec whitelist. Add it to SENTRY_EXEC_WHITELIST for this trusted Cell.", script),
 			}
 		}
 	}
@@ -949,14 +948,14 @@ type agent struct {
 	connMu sync.RWMutex
 	conn   *websocket.Conn
 
-	stateEventCh  chan protocol.StateEvent      // push-based state events for low-latency detection
-	resultCh      chan protocol.CommandResult    // command results from executor
+	stateEventCh chan protocol.StateEvent    // push-based state events for low-latency detection
+	resultCh     chan protocol.CommandResult // command results from executor
 
 	// Distributed computer daemons
-	proxyPort    int    // forward proxy port (for bandwidth aggregation)
-	storagePort  int    // WebDAV storage server port (for unified filesystem)
-	storageDir   string // local directory exposed as WebDAV
-	tlsConf      *tls.Config // TLS config for storage server (nil = HTTP)
+	proxyPort   int         // forward proxy port (for bandwidth aggregation)
+	storagePort int         // WebDAV storage server port (for unified filesystem)
+	storageDir  string      // local directory exposed as WebDAV
+	tlsConf     *tls.Config // TLS config for storage server (nil = HTTP)
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -1055,23 +1054,23 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 	tlsConf := ensureTLSConfig(storageDir)
 
 	a := &agent{
-		id:       id,
-		token:    token,
-		group:    group,
-		services: parseServices(servicesRaw),
-		offering: off,
-		baseHost: host,
-		basePort: port,
-		nexusURL: url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
-		statsCol: platform.NewCollector(),
+		id:           id,
+		token:        token,
+		group:        group,
+		services:     parseServices(servicesRaw),
+		offering:     off,
+		baseHost:     host,
+		basePort:     port,
+		nexusURL:     url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
+		statsCol:     platform.NewCollector(),
 		stateEventCh: make(chan protocol.StateEvent, 1024),
 		resultCh:     resultCh,
 		proxyPort:    proxyPort,
 		storagePort:  storagePort,
 		storageDir:   storageDir,
-		tlsConf:  tlsConf,
-		ctx:      ctx,
-		cancel:   cancel,
+		tlsConf:      tlsConf,
+		ctx:          ctx,
+		cancel:       cancel,
 	}
 	// Wire up state event channel to executor
 	a.exec = newExecutor(id, token, a.resultCh, func(evt protocol.StateEvent) {

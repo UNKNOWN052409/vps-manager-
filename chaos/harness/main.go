@@ -3,15 +3,17 @@
 // then applies chaos scenarios while measuring convergence.
 //
 // Usage:
-//   go run . \
-//     --core ws://localhost:9090/ws \
-//     --nodes 100 \
-//     --rate 10s \
-//     --chaos 0.1 \
-//     --duration 5m
+//
+//	go run . \
+//	  --core ws://localhost:9090/ws \
+//	  --nodes 100 \
+//	  --rate 10s \
+//	  --chaos 0.1 \
+//	  --duration 5m
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
@@ -35,6 +37,7 @@ var (
 	flagChaos    = flag.Float64("chaos", 0.05, "Chaos probability (0.0-1.0) per 10s epoch")
 	flagDuration = flag.String("duration", "3m", "Test duration")
 	flagOut      = flag.String("out", "chaos-report.json", "Output report path")
+	flagDegrade  = flag.Duration("degrade", 0, "Graceful degradation test: kill all connections and measure time-to-recover (e.g. 30s)")
 )
 
 func main() {
@@ -55,6 +58,9 @@ func main() {
 	log.Printf("Rate:        %s", hbInterval)
 	log.Printf("Chaos:       %.0f%%", *flagChaos*100)
 	log.Printf("Duration:    %s", duration)
+	if *flagDegrade > 0 {
+		log.Printf("Degrade:     %s (graceful degradation test)", *flagDegrade)
+	}
 	log.Println()
 
 	// ── Phase 1: Spin up sentinels ──
@@ -89,11 +95,75 @@ func main() {
 	log.Printf("  Connected: %d / %d sentinels", connected, *flagNodes)
 	log.Println()
 
-	// ── Phase 2: Chaos + Metrics ──
-	log.Println("─── Phase 2: Chaos testing ───")
-
 	stopCh := make(chan struct{})
 	var chaosEvents []ChaosEvent
+
+	// ── Phase 2: Graceful Degradation Test (optional) ──
+	// Tests Core crash recovery: kill all connections, wait, measure reconnection.
+	if *flagDegrade > 0 {
+		log.Println("─── Phase 2: Graceful degradation test ───")
+		log.Printf("  Killing all %d connections (simulating Core crash)...", connected)
+
+		for _, s := range sentinels {
+			if s.IsAlive() {
+				s.KillForcefully()
+			}
+		}
+
+		log.Printf("  Waiting %v for Core to come back...", *flagDegrade)
+		reconnectStart := time.Now()
+		reconnected := 0
+		reconnectMu := sync.Mutex{}
+
+		// Try reconnecting in waves until timeout
+		for elapsed := time.Duration(0); elapsed < *flagDegrade; elapsed = time.Since(reconnectStart) {
+			var wg2 sync.WaitGroup
+			for _, s := range sentinels {
+				if s.IsAlive() {
+					continue
+				}
+				wg2.Add(1)
+				go func(sim *harness.SentinelSim) {
+					defer wg2.Done()
+					if err := sim.Connect(5 * time.Second); err == nil {
+						sim.Start()
+						reconnectMu.Lock()
+						reconnected++
+						reconnectMu.Unlock()
+					}
+				}(s)
+			}
+			wg2.Wait()
+
+			if reconnected >= connected {
+				break
+			}
+
+			select {
+			case <-time.After(2 * time.Second):
+			case <-stopCh:
+				return
+			}
+		}
+
+		ttr := time.Since(reconnectStart)
+		log.Printf("  Degradation: %d/%d reconnected in %v (TTR)", reconnected, connected, ttr)
+
+		chaosEvents = append(chaosEvents, ChaosEvent{
+			Round:  0,
+			Type:   "degrade",
+			NodeID: "*ALL*",
+			Detail: fmt.Sprintf("TTR=%v, reconnected=%d/%d", ttr, reconnected, connected),
+		})
+
+		if reconnected < connected {
+			log.Printf("  ⚠ %d nodes failed to reconnect before timeout", connected-reconnected)
+		}
+		log.Println()
+	}
+
+	// ── Phase 3: Chaos + Metrics ──
+	log.Println("─── Phase 3: Chaos testing ───")
 	var metricsMu sync.Mutex
 
 	// Metrics ticker (every 30s)
@@ -151,9 +221,9 @@ func main() {
 
 	close(stopCh)
 
-	// ── Phase 3: Cleanup ──
+	// ── Phase 4: Cleanup ──
 	log.Println()
-	log.Println("─── Phase 3: Cleanup ───")
+	log.Println("─── Phase 4: Cleanup ───")
 
 	for _, s := range sentinels {
 		if s.IsAlive() {
@@ -162,9 +232,9 @@ func main() {
 	}
 	log.Println("All sentinels stopped.")
 
-	// ── Phase 4: Report ──
+	// ── Phase 5: Report ──
 	log.Println()
-	log.Println("─── Phase 4: Chaos Report ───")
+	log.Println("─── Phase 5: Chaos Report ───")
 
 	totalHBs := int64(0)
 	totalCmds := int64(0)
@@ -178,14 +248,14 @@ func main() {
 	}
 
 	report := ChaosReport{
-		CoreURL:       *flagCore,
-		TotalNodes:    *flagNodes,
-		Duration:      duration.String(),
-		AliveAtEnd:    alive,
+		CoreURL:         *flagCore,
+		TotalNodes:      *flagNodes,
+		Duration:        duration.String(),
+		AliveAtEnd:      alive,
 		TotalHeartbeats: totalHBs,
-		TotalCommands: totalCmds,
-		ChaosEvents:   chaosEvents,
-		Convergence:   estimateConvergence(chaosEvents),
+		TotalCommands:   totalCmds,
+		ChaosEvents:     chaosEvents,
+		Convergence:     estimateConvergence(chaosEvents),
 	}
 
 	// Print summary
@@ -211,15 +281,32 @@ func main() {
 	log.Println()
 
 	// Write report file
-	// Note: For now, just print. JSON output can be added.
-	_ = flagOut
+	// Write report to file as JSON
+	if reportFile, err := os.Create(*flagOut); err == nil {
+		enc := json.NewEncoder(reportFile)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(report); err != nil {
+			log.Printf("Failed to write report: %v", err)
+		} else {
+			log.Printf("Report written to %s", *flagOut)
+		}
+		reportFile.Close()
+	} else {
+		log.Printf("Failed to create report file %s: %v", *flagOut, err)
+	}
+
+	// Exit with code 1 if too many nodes died
+	if report.AliveAtEnd < report.TotalNodes/2 {
+		log.Fatalf("❌ FATAL: Only %d/%d nodes alive at end — system failed chaos test",
+			report.AliveAtEnd, report.TotalNodes)
+	}
 }
 
 // ── Chaos Scenarios ──
 
 type ChaosEvent struct {
 	Round  int    `json:"round"`
-	Type   string `json:"type"`   // "kill", "corrupt", "partition", "revive"
+	Type   string `json:"type"` // "kill", "corrupt", "partition", "revive"
 	NodeID string `json:"node_id"`
 	Detail string `json:"detail"`
 }
@@ -305,14 +392,14 @@ func aliveNodes(sentinels []*harness.SentinelSim) []*harness.SentinelSim {
 // ── Report ──
 
 type ChaosReport struct {
-	CoreURL        string        `json:"core_url"`
-	TotalNodes     int           `json:"total_nodes"`
-	Duration       string        `json:"duration"`
-	AliveAtEnd     int           `json:"alive_at_end"`
+	CoreURL         string       `json:"core_url"`
+	TotalNodes      int          `json:"total_nodes"`
+	Duration        string       `json:"duration"`
+	AliveAtEnd      int          `json:"alive_at_end"`
 	TotalHeartbeats int64        `json:"total_heartbeats"`
-	TotalCommands  int64         `json:"total_commands"`
-	ChaosEvents    []ChaosEvent  `json:"chaos_events"`
-	Convergence    string        `json:"estimated_convergence"`
+	TotalCommands   int64        `json:"total_commands"`
+	ChaosEvents     []ChaosEvent `json:"chaos_events"`
+	Convergence     string       `json:"estimated_convergence"`
 }
 
 func estimateConvergence(events []ChaosEvent) string {

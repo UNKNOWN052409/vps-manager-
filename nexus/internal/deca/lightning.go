@@ -33,7 +33,7 @@ func (e *LightningEngine) Name() string     { return "Lightning AI" }
 
 func (e *LightningEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     true,
 		SupportsFiles:      true,
 		SupportsGPU:        true,
@@ -61,7 +61,7 @@ func (e *LightningEngine) Connect(ctx context.Context, creds Credentials) (*Node
 		Provider:       "lightning.ai",
 		ConnectedSince: time.Now(),
 		LastHeartbeat:  time.Now(),
-		GPUs:           1, // default — Lightning gives 1 GPU usually
+		GPUs:           1,      // default — Lightning gives 1 GPU usually
 		GPUModel:       "A100", // typical Lightning AI workspace
 		VRAMGB:         40,
 		CPUCores:       8,
@@ -99,10 +99,9 @@ func (e *LightningEngine) Exec(ctx context.Context, nodeID string, command strin
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[Lightning] Would exec via SDK on %s: %s", n.info.Name, command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("lightning engine exec is unavailable until Lightning runtime adapter is configured")
 }
 
 func (e *LightningEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

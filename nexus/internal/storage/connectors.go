@@ -18,17 +18,17 @@ import (
 
 // ConnectorState tracks a mounted external storage.
 type ConnectorState struct {
-	Mount      protocol.StorageMount
-	NodeID     string   // which node the mount is on
-	Status     string   // "mounting", "mounted", "error", "unmounted"
-	MountedAt  time.Time
-	ErrorMsg   string
+	Mount     protocol.StorageMount
+	NodeID    string // which node the mount is on
+	Status    string // "mounting", "mounted", "error", "unmounted"
+	MountedAt time.Time
+	ErrorMsg  string
 }
 
 // ConnectorManager manages external storage mounts across the mesh.
 type ConnectorManager struct {
-	mu      sync.RWMutex
-	mounts  map[string]*ConnectorState // mountID → state
+	mu     sync.RWMutex
+	mounts map[string]*ConnectorState // mountID → state
 }
 
 // NewConnectorManager creates a storage connector manager.
@@ -161,12 +161,8 @@ func (cm *ConnectorManager) mountGoogleDrive(state *ConnectorState) error {
 	}
 
 	_ = clientSecret
-	log.Printf("[Storage] Google Drive mounted at %s (client=%s)", state.Mount.MountPoint, clientID)
-
-	// In production, this would spawn rclone or a FUSE mount with the OAuth token.
-	// For now, we log the mount intent and return success — the actual mount
-	// happens on the node when the sentry receives the mount command.
-	return nil
+	log.Printf("[Storage] Google Drive mount requested at %s (client=%s)", state.Mount.MountPoint, clientID)
+	return fmt.Errorf("google drive core connector disabled: use the Cell storage mount workflow")
 }
 
 func (cm *ConnectorManager) mountS3(state *ConnectorState) error {
@@ -177,11 +173,11 @@ func (cm *ConnectorManager) mountS3(state *ConnectorState) error {
 	}
 	bucket := auth["bucket"]
 
-	log.Printf("[Storage] S3 mount: bucket=%s region=%s point=%s", bucket, region, state.Mount.MountPoint)
-
-	// In production, this would use s3fs-fuse or rclone to mount the S3 bucket.
-	// The sentry agent handles the actual filesystem mount.
-	return nil
+	if bucket == "" {
+		return fmt.Errorf("s3 bucket required")
+	}
+	log.Printf("[Storage] S3 mount requested: bucket=%s region=%s point=%s", bucket, region, state.Mount.MountPoint)
+	return fmt.Errorf("s3 core connector disabled: use the Cell storage mount workflow")
 }
 
 func (cm *ConnectorManager) mountWebDAV(state *ConnectorState) error {
@@ -193,11 +189,8 @@ func (cm *ConnectorManager) mountWebDAV(state *ConnectorState) error {
 		return fmt.Errorf("webdav url required")
 	}
 
-	log.Printf("[Storage] WebDAV mount: %s user=%s point=%s", url, username, state.Mount.MountPoint)
-
-	// In production, this would use davfs2 or rclone to mount the WebDAV share.
-	// The sentry agent handles the actual mount.
-	return nil
+	log.Printf("[Storage] WebDAV mount requested: %s user=%s point=%s", url, username, state.Mount.MountPoint)
+	return fmt.Errorf("webdav core connector disabled: use the Cell storage mount workflow")
 }
 
 func (cm *ConnectorManager) mountDatabase(state *ConnectorState) error {
@@ -217,11 +210,8 @@ func (cm *ConnectorManager) mountDatabase(state *ConnectorState) error {
 		connStr = fmt.Sprintf("%s://%s@%s:%s/%s", dbType, username, host, port, dbName)
 	}
 
-	log.Printf("[Storage] DB mount: type=%s conn=%s", dbType, connStr)
-
-	// In production, this sets up a proxy connection pool that the
-	// mesh nodes can use to query the database.
-	return nil
+	log.Printf("[Storage] DB connector requested: type=%s conn=%s", dbType, connStr)
+	return fmt.Errorf("database core connector disabled: use a Blueprint secret and Cell-side client")
 }
 
 func (cm *ConnectorManager) mountDropbox(state *ConnectorState) error {
@@ -231,8 +221,8 @@ func (cm *ConnectorManager) mountDropbox(state *ConnectorState) error {
 		return fmt.Errorf("dropbox access_token required")
 	}
 
-	log.Printf("[Storage] Dropbox mount at %s", state.Mount.MountPoint)
-	return nil
+	log.Printf("[Storage] Dropbox mount requested at %s", state.Mount.MountPoint)
+	return fmt.Errorf("dropbox core connector disabled: use the Cell storage mount workflow")
 }
 
 // ── Serialization ──

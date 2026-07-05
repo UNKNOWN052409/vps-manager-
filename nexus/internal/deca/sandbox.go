@@ -33,7 +33,7 @@ func (e *SandboxEngine) Name() string     { return "gVisor Sandbox" }
 
 func (e *SandboxEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     true,
 		SupportsFiles:      true,
 		SupportsGPU:        false, // gVisor GPU support is limited
@@ -94,10 +94,9 @@ func (e *SandboxEngine) Exec(ctx context.Context, nodeID string, command string,
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[Sandbox] Would exec on %s: %s", n.image, command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("sandbox engine exec is unavailable until sandbox runtime adapter is configured")
 }
 
 func (e *SandboxEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

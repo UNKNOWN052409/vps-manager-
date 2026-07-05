@@ -1,18 +1,18 @@
 package main
 
 // ═══════════════════════════════════════════════════════════════
-// OmegaVPS CLI — SSH Replacement for Any Machine
+// Fabric CLI — Universal Compute OS
 //
-// One binary, one command — connect to ANY VPS without SSH.
-// Works with Render, Zo Computer, Oracle, Hetzner, any VPS.
+// One binary, one command — connect any compute surface into a Fabric.
+// Works with Render, Zo Computer, Oracle, Hetzner, notebooks, laptops, and edge boxes.
 //
 // Build:  go build -ldflags="-s -w" -o omegavps main.go
 // Usage:  omegavps connect <nexus> <token>     # Interactive shell mode
-//         omegavps exec <node> <cmd>            # Run one command
-//         omegavps ls                           # List connected nodes
+//         omegavps exec <cell> <cmd>            # Run one command
+//         omegavps ls                           # List connected cells
 //         omegavps install <nexus> <token>      # Install sentry on THIS machine
 //
-// Where SSH fails, OmegaVPS works.
+// Where manual infrastructure breaks down, Fabric resolves capability and intent.
 // ═══════════════════════════════════════════════════════════════
 
 import (
@@ -103,32 +103,32 @@ func main() {
 }
 
 func printHelp() {
-	fmt.Println(`OmegaVPS CLI v` + Version + ` — SSH Replacement
-  Works where SSH is blocked. Connect any VPS from any terminal.
+	fmt.Println(`Fabric CLI v` + Version + ` — Universal Compute OS
+  Connect any compute surface, then execute by Cell today and by Intent next.
 
 USAGE:
-  omegavps exec <node-id> <command>     Run a command on a node
-  omegavps shell <node-id>              Interactive shell session
-  omegavps ls                           List connected nodes
-  omegavps connect <nexus> <token>      Start interactive session picker
-  omegavps install <nexus> <token>      Install sentry on THIS machine
+  omegavps exec <cell-id> <command>     Run a command on a Cell
+  omegavps shell <cell-id>              Interactive shell session
+  omegavps ls                           List connected Cells
+  omegavps connect <core> <token>       Start interactive session picker
+  omegavps install <core> <token>       Install Cell agent on THIS machine
   omegavps help                         Show this help
 
-SSH-LIKE SYNTAX:
-  omegavps <node-id>                    SSH to a node (interactive)
-  omegavps <node-id> <command>          SSH + run command
+COMPATIBILITY SYNTAX:
+  omegavps <cell-id>                    Open a Cell shell
+  omegavps <cell-id> <command>          Run command on a Cell
 
 ENV VARS:
-  OMEGAVPS_NEXUS   Nexus address (default: localhost:9092)
+  OMEGAVPS_NEXUS   Core address (default: localhost:9092)
   OMEGAVPS_TOKEN   Auth token
   OMEGAVPS_TLS     Set to "true" for HTTPS/WSS
 
 EXAMPLES:
-  omegavps exec my-vps "systemctl restart cloudflared"
-  omegavps shell my-vps
+  omegavps exec gpu-cell "python train.py"
+  omegavps shell home-pc
   omegavps ls
-  OMEGAVPS_NEXUS=144.24.44.183:9092 omegavps exec zo-vps uptime
-  omegavps install render.omegavps.com:9092 my-token
+  OMEGAVPS_NEXUS=core.example.com:443 OMEGAVPS_TLS=true omegavps exec cell-a uptime
+  omegavps install core.example.com:443 my-token
 `)
 }
 
@@ -162,13 +162,13 @@ func httpClient(cfg Config) *http.Client {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// COMMAND: exec — Run command on a node
+// COMMAND: exec — Run command on a Cell
 // ═══════════════════════════════════════════════════════════════
 
 func cmdExec(args []string) {
 	if len(args) < 2 {
-		fmt.Println("Usage: omegavps exec <node-id> <command>")
-		fmt.Println("  OMEGAVPS_NEXUS=host:port omegavps exec my-node 'ls -la'")
+		fmt.Println("Usage: omegavps exec <cell-id> <command>")
+		fmt.Println("  OMEGAVPS_NEXUS=host:port omegavps exec my-cell 'ls -la'")
 		os.Exit(1)
 	}
 
@@ -212,7 +212,7 @@ func cmdExec(args []string) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// COMMAND: ls — List connected nodes
+// COMMAND: ls — List connected Cells
 // ═══════════════════════════════════════════════════════════════
 
 func cmdList(args []string) {
@@ -238,7 +238,7 @@ func cmdList(args []string) {
 	json.NewDecoder(resp.Body).Decode(&nodes)
 
 	if len(nodes) == 0 {
-		fmt.Println("No nodes connected.")
+		fmt.Println("No Cells connected.")
 		return
 	}
 
@@ -262,14 +262,14 @@ func cmdList(args []string) {
 
 func cmdShell(args []string) {
 	if len(args) < 1 {
-		fmt.Println("Usage: omegavps shell <node-id>")
+		fmt.Println("Usage: omegavps shell <cell-id>")
 		os.Exit(1)
 	}
 
 	nodeID := args[0]
 	cfg := loadConfig()
 
-	fmt.Printf("Connecting to %s via Nexus %s...\n", nodeID, cfg.NexusAddr)
+	fmt.Printf("Connecting to Cell %s via Core %s...\n", nodeID, cfg.NexusAddr)
 	fmt.Println("Type 'exit' or Ctrl+C to quit.\n")
 
 	// Connect to Nexus WebSocket
@@ -402,7 +402,7 @@ func shellPolling(nodeID string, cfg Config) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// COMMAND: connect — List nodes and open shell
+// COMMAND: connect — List Cells and open shell
 // ═══════════════════════════════════════════════════════════════
 
 func cmdConnect(args []string) {
@@ -413,11 +413,11 @@ func cmdConnect(args []string) {
 		os.Setenv("OMEGAVPS_TOKEN", args[1])
 	}
 
-	// List nodes
-	fmt.Println("OmegaVPS Mesh — Connected Nodes\n")
+	// List Cells
+	fmt.Println("Fabric — Connected Cells\n")
 	cmdList(nil)
 
-	fmt.Println("\nEnter node ID to connect (or 'q' to quit): ")
+	fmt.Println("\nEnter Cell ID to connect (or 'q' to quit): ")
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	nodeID := strings.TrimSpace(scanner.Text())
@@ -434,7 +434,7 @@ func cmdConnect(args []string) {
 
 func cmdInstall(args []string) {
 	if len(args) < 2 {
-		fmt.Println("Usage: omegavps install <nexus-addr> <token> [node-id] [group]")
+		fmt.Println("Usage: omegavps install <core-addr> <token> [cell-id] [weave]")
 		os.Exit(1)
 	}
 
@@ -453,9 +453,9 @@ func cmdInstall(args []string) {
 		nodeID = hostname + "-" + strconv.FormatInt(time.Now().Unix()%100000, 10)
 	}
 
-	// Generate node ID
-	fmt.Printf("Installing OmegaVPS sentry...\n")
-	fmt.Printf("  Node:  %s\n", nodeID)
+	// Generate Cell ID
+	fmt.Printf("Installing Fabric Cell agent...\n")
+	fmt.Printf("  Cell:  %s\n", nodeID)
 	fmt.Printf("  Group: %s\n", group)
 	fmt.Printf("  Nexus: %s\n", nexusAddr)
 
@@ -476,7 +476,7 @@ func cmdInstall(args []string) {
 SENTRY_GROUP=%s
 NEXUS_ADDR=%s
 NEXUS_AUTH_TOKEN=%s
-SENTRY_EXEC_WHITELIST=*
+# SENTRY_EXEC_WHITELIST intentionally unset: safe default allowlist applies.
 SENTRY_OFFERING=type=full
 `, nodeID, group, nexusAddr, token)
 	os.WriteFile(envFile, []byte(envContent), 0644)
@@ -548,7 +548,7 @@ SENTRY_OFFERING=type=full
 	// Install systemd service
 	if runtime.GOOS == "linux" {
 		svc := fmt.Sprintf(`[Unit]
-Description=OmegaVPS Sentry Agent
+Description=Fabric Cell Agent
 After=network.target
 [Service]
 Type=simple
@@ -572,7 +572,7 @@ WantedBy=multi-user.target
 			cmd.Env = append(cmd.Env, "SENTRY_NODE_ID="+nodeID)
 			cmd.Env = append(cmd.Env, "NEXUS_ADDR="+nexusAddr)
 			cmd.Env = append(cmd.Env, "NEXUS_AUTH_TOKEN="+token)
-			cmd.Env = append(cmd.Env, "SENTRY_EXEC_WHITELIST=*")
+			// SENTRY_EXEC_WHITELIST intentionally unset: safe default allowlist applies.
 			cmd.Env = append(cmd.Env, "SENTRY_DISABLE_STORAGE=true")
 			cmd.Env = append(cmd.Env, "SENTRY_DISABLE_PROXY=true")
 			cmd.Start()
@@ -583,20 +583,20 @@ WantedBy=multi-user.target
 		ws.Env = os.Environ()
 		ws.Env = append(ws.Env, "SENTRY_NODE_ID="+nodeID)
 		ws.Env = append(ws.Env, "NEXUS_ADDR="+nexusAddr)
-		ws.Env = append(ws.Env, "SENTRY_EXEC_WHITELIST=*")
+		// SENTRY_EXEC_WHITELIST intentionally unset: safe default allowlist applies.
 		ws.Env = append(ws.Env, "SENTRY_DISABLE_STORAGE=true")
 		ws.Env = append(ws.Env, "SENTRY_DISABLE_PROXY=true")
 		ws.Start()
 		fmt.Printf("  Sentry started (PID: %d)\n", ws.Process.Pid)
 	}
 
-	fmt.Println("\n✅ OmegaVPS sentry installed!")
-	fmt.Println("  Run 'omegavps ls' to see this node")
-	fmt.Println("  Run 'omegavps shell <node-id>' for interactive shell")
+	fmt.Println("\n✅ Fabric Cell agent installed!")
+	fmt.Println("  Run 'omegavps ls' to see this Cell")
+	fmt.Println("  Run 'omegavps shell <cell-id>' for interactive shell")
 }
 
 // ═══════════════════════════════════════════════════════════════
-// SSH-LIKE SYNTAX: omegavps <node-id> [command]
+// COMPATIBILITY SYNTAX: omegavps <cell-id> [command]
 // ═══════════════════════════════════════════════════════════════
 
 func sshLike(args []string) {

@@ -584,7 +584,7 @@ func (dh *DecaHandler) handleNexusCookieConnect(w http.ResponseWriter, r *http.R
 		"node":         node,
 		"engine":       engine,
 		"cookie_count": len(cookieMap[req.Domain]),
-		"message":      fmt.Sprintf("Connected via %s cookies — %s", len(cookieMap[req.Domain]), engine),
+		"message":      fmt.Sprintf("Connected via %d cookies — %s", len(cookieMap[req.Domain]), engine),
 	})
 }
 

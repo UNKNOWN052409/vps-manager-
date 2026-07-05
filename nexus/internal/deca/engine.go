@@ -21,16 +21,16 @@ import (
 type EngineType string
 
 const (
-	EngineSSH      EngineType = "ssh"       // #1  SSH key/password
-	EngineWSAgent  EngineType = "wsagent"   // #2  WebSocket sentry agent
+	EngineSSH       EngineType = "ssh"       // #1  SSH key/password
+	EngineWSAgent   EngineType = "wsagent"   // #2  WebSocket sentry agent
 	EngineLightning EngineType = "lightning" // #3  Lightning AI account
-	EngineColab    EngineType = "colab"     // #4  Google Colab
-	EngineRender   EngineType = "render"    // #5  Render farm (Blender etc.)
-	EngineCustom   EngineType = "custom"    // #6  User-provided script
-	EngineAPI      EngineType = "api"       // #7  Generic GPU cloud API
-	EngineDocker   EngineType = "docker"    // #8  Remote Docker daemon
-	EngineSandbox  EngineType = "sandbox"   // #9  gVisor sandbox
-	EngineTunnel   EngineType = "tunnel"    // #10 Proxy/tunnel (WireGuard, FRP, ngrok)
+	EngineColab     EngineType = "colab"     // #4  Google Colab
+	EngineRender    EngineType = "render"    // #5  Render farm (Blender etc.)
+	EngineCustom    EngineType = "custom"    // #6  User-provided script
+	EngineAPI       EngineType = "api"       // #7  Generic GPU cloud API
+	EngineDocker    EngineType = "docker"    // #8  Remote Docker daemon
+	EngineSandbox   EngineType = "sandbox"   // #9  gVisor sandbox
+	EngineTunnel    EngineType = "tunnel"    // #10 Proxy/tunnel (WireGuard, FRP, ngrok)
 )
 
 var AllEngines = []EngineType{
@@ -52,26 +52,26 @@ const (
 
 // NodeInfo describes a connected compute resource.
 type NodeInfo struct {
-	ID            string            `json:"id"`
-	Name          string            `json:"name"`
-	Engine        EngineType        `json:"engine"`
-	Status        EngineStatus      `json:"status"`
-	Provider      string            `json:"provider"` // e.g. "lightning.ai", "vast.ai", "zo.computer"
-	Region        string            `json:"region,omitempty"`
-	CPUCores      int               `json:"cpu_cores"`
-	RAMGB         float64           `json:"ram_gb"`
-	DiskGB        uint64            `json:"disk_gb"`
-	GPUs          int               `json:"gpus"`
-	GPUModel      string            `json:"gpu_model,omitempty"`
-	VRAMGB        float64           `json:"vram_gb,omitempty"`
-	BWGB          uint64            `json:"bw_gb,omitempty"`
-	IP            string            `json:"ip,omitempty"`
-	Country       string            `json:"country,omitempty"`
-	PricePerHour  float64           `json:"price_per_hour,omitempty"`
-	ConnectedSince time.Time        `json:"connected_since"`
-	LastHeartbeat time.Time         `json:"last_heartbeat"`
-	Metadata      map[string]string `json:"metadata,omitempty"`
-	SSHAvailable  bool              `json:"ssh_available"`
+	ID             string            `json:"id"`
+	Name           string            `json:"name"`
+	Engine         EngineType        `json:"engine"`
+	Status         EngineStatus      `json:"status"`
+	Provider       string            `json:"provider"` // e.g. "lightning.ai", "vast.ai", "zo.computer"
+	Region         string            `json:"region,omitempty"`
+	CPUCores       int               `json:"cpu_cores"`
+	RAMGB          float64           `json:"ram_gb"`
+	DiskGB         uint64            `json:"disk_gb"`
+	GPUs           int               `json:"gpus"`
+	GPUModel       string            `json:"gpu_model,omitempty"`
+	VRAMGB         float64           `json:"vram_gb,omitempty"`
+	BWGB           uint64            `json:"bw_gb,omitempty"`
+	IP             string            `json:"ip,omitempty"`
+	Country        string            `json:"country,omitempty"`
+	PricePerHour   float64           `json:"price_per_hour,omitempty"`
+	ConnectedSince time.Time         `json:"connected_since"`
+	LastHeartbeat  time.Time         `json:"last_heartbeat"`
+	Metadata       map[string]string `json:"metadata,omitempty"`
+	SSHAvailable   bool              `json:"ssh_available"`
 }
 
 // Credentials holds auth data for connecting to a resource.
@@ -81,7 +81,7 @@ type Credentials struct {
 	SSHPort     int    `json:"ssh_port,omitempty"`
 	SSHUser     string `json:"ssh_user,omitempty"`
 	SSHKeyPath  string `json:"ssh_key_path,omitempty"`
-	SSHKeyData  string `json:"ssh_key_data,omitempty"`  // PEM-encoded key
+	SSHKeyData  string `json:"ssh_key_data,omitempty"` // PEM-encoded key
 	SSHPassword string `json:"ssh_password,omitempty"`
 
 	// Agent
@@ -99,16 +99,16 @@ type Credentials struct {
 	ColabRuntimeID string `json:"colab_runtime_id,omitempty"`
 
 	// Render
-	RenderURL   string `json:"render_url,omitempty"`
+	RenderURL    string `json:"render_url,omitempty"`
 	RenderAPIKey string `json:"render_api_key,omitempty"`
 
 	// Custom Script
-	CustomScript  string `json:"custom_script,omitempty"`
-	CustomEnv     map[string]string `json:"custom_env,omitempty"`
+	CustomScript string            `json:"custom_script,omitempty"`
+	CustomEnv    map[string]string `json:"custom_env,omitempty"`
 
 	// Generic API
-	APIEndpoint string `json:"api_endpoint,omitempty"`
-	APIKey      string `json:"api_key,omitempty"`
+	APIEndpoint  string `json:"api_endpoint,omitempty"`
+	APIKey       string `json:"api_key,omitempty"`
 	ProviderName string `json:"provider_name,omitempty"` // "vast", "runpod", "tensordock", etc.
 
 	// Docker
@@ -119,7 +119,7 @@ type Credentials struct {
 	SandboxImage string `json:"sandbox_image,omitempty"`
 
 	// Tunnel
-	TunnelType   string `json:"tunnel_type,omitempty"`  // "wireguard", "frp", "ngrok"
+	TunnelType   string `json:"tunnel_type,omitempty"` // "wireguard", "frp", "ngrok"
 	TunnelConfig string `json:"tunnel_config,omitempty"`
 }
 
@@ -167,22 +167,22 @@ type Engine interface {
 
 // EngineCaps describes engine abilities.
 type EngineCaps struct {
-	SupportsExec      bool `json:"supports_exec"`
-	SupportsTunnel    bool `json:"supports_tunnel"`
-	SupportsFiles     bool `json:"supports_files"`
-	SupportsGPU       bool `json:"supports_gpu"`
+	SupportsExec       bool `json:"supports_exec"`
+	SupportsTunnel     bool `json:"supports_tunnel"`
+	SupportsFiles      bool `json:"supports_files"`
+	SupportsGPU        bool `json:"supports_gpu"`
 	SupportsPersistent bool `json:"supports_persistent"`
-	MaxConcurrent     int  `json:"max_concurrent"` // 0 = unlimited
-	NeedsBinaryDeploy bool `json:"needs_binary_deploy"`
+	MaxConcurrent      int  `json:"max_concurrent"` // 0 = unlimited
+	NeedsBinaryDeploy  bool `json:"needs_binary_deploy"`
 }
 
 // ── Executor ──
 
 // Executor manages all 10 engines and provides a unified API.
 type Executor struct {
-	engines      map[EngineType]Engine
-	slotManager  *SlotManager
-	pool         *BandwidthPool
+	engines     map[EngineType]Engine
+	slotManager *SlotManager
+	pool        *BandwidthPool
 }
 
 // NewExecutor creates a new Deca engine executor.

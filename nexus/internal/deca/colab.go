@@ -32,7 +32,7 @@ func (e *ColabEngine) Name() string     { return "Google Colab" }
 
 func (e *ColabEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     false,
 		SupportsFiles:      true,
 		SupportsGPU:        true,
@@ -97,10 +97,9 @@ func (e *ColabEngine) Exec(ctx context.Context, nodeID string, command string, t
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[Colab] Would exec on runtime: %s", command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("colab engine exec is unavailable until notebook runtime adapter is configured")
 }
 
 func (e *ColabEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

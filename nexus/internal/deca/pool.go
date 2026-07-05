@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -131,13 +132,13 @@ func (p *BandwidthPool) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"port":       p.port,
-		"total_nodes": len(p.nodes),
-		"alive_nodes": aliveCount,
-		"total_bw_gb": totalBW,
-		"used_bw_gb":  totalUsed,
+		"port":         p.port,
+		"total_nodes":  len(p.nodes),
+		"alive_nodes":  aliveCount,
+		"total_bw_gb":  totalBW,
+		"used_bw_gb":   totalUsed,
 		"available_gb": totalBW - totalUsed,
-		"nodes":      nodes,
+		"nodes":        nodes,
 	}
 }
 
@@ -233,7 +234,7 @@ func (p *BandwidthPool) handleSOCKS5(conn net.Conn) {
 	}
 
 	// Connect to target through the best node's proxy
-	proxyAddr := fmt.Sprintf("%s:%d", best.IP, best.ProxyPort)
+	proxyAddr := net.JoinHostPort(best.IP, strconv.Itoa(best.ProxyPort))
 	targetConn, err := net.DialTimeout("tcp", proxyAddr, 10*time.Second)
 	if err != nil {
 		log.Printf("[BandwidthPool] Can't reach %s via %s: %v", targetAddr, best.ID, err)

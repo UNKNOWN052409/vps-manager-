@@ -9,6 +9,11 @@
 //	                    Multiplexes across
 //	                    multiple VNC backends
 //	                    (resource-aware routing)
+//
+// Permission model:
+//   - screen.view    → user can see the remote desktop (read-only WebSocket)
+//   - screen.control → user can send mouse/keyboard (read-write WebSocket)
+//   - The permission checker is injected at construction time.
 package vnc
 
 import (
@@ -25,6 +30,12 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/fleet"
 )
+
+// PermissionChecker is a function that checks if a user has a specific
+// permission for a given device.
+// The userLabel is the authenticated user's label (e.g., "admin", "guest-abc123").
+// Returns true if the action is allowed.
+type PermissionChecker func(userLabel, deviceID, permission string) bool
 
 //go:embed vnc.html
 var vncHTML string
@@ -93,6 +104,9 @@ type Proxy struct {
 	// Node → VNC port mapping (discovered from sentinel heartbeats)
 	nodeVNC   map[string]string // nodeID → "host:port"
 	nodeVNCMu sync.RWMutex
+
+	// Permission checker (injected; nil = allow all for backward compatibility)
+	checkPerm PermissionChecker
 }
 
 // session represents an active VNC proxy session.
@@ -104,11 +118,17 @@ type session struct {
 }
 
 // NewProxy creates a VNC proxy.
-func NewProxy(manager *fleet.Manager) *Proxy {
+// If checkPerm is nil, all VNC access is allowed (backward compatibility).
+func NewProxy(manager *fleet.Manager, checkPerm PermissionChecker) *Proxy {
+	if checkPerm == nil {
+		// Default: allow all (backward compatible)
+		checkPerm = func(userID, deviceID, permission string) bool { return true }
+	}
 	return &Proxy{
-		manager:  manager,
-		sessions: make(map[string]*session),
-		nodeVNC:  make(map[string]string),
+		manager:   manager,
+		sessions:  make(map[string]*session),
+		nodeVNC:   make(map[string]string),
+		checkPerm: checkPerm,
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  bufferSize,
 			WriteBufferSize: bufferSize,
@@ -135,14 +155,35 @@ func (p *Proxy) UnregisterVNCServer(nodeID string) {
 
 // HandleWebSocket handles an incoming WebSocket VNC connection.
 // The node ID is passed as a query parameter: /vnc/ws?node=<nodeID>
+// Permission check: requires screen.view (read-only) or screen.control (full).
+// The user ID is extracted from the request context (set by AuthMiddleware).
 func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	nodeID := r.URL.Query().Get("node")
 	group := r.URL.Query().Get("group")
+
+	// Extract user label from context (set by AuthMiddleware in main.go)
+	// The auth package stores the user label under ContextKeyUser = "user".
+	userLabel := ""
+	if ul, ok := r.Context().Value("user").(string); ok {
+		userLabel = ul
+	}
 
 	// Resolve target node
 	targetNode := p.resolveTarget(nodeID, group)
 	if targetNode == "" {
 		http.Error(w, "no available VNC target", http.StatusServiceUnavailable)
+		return
+	}
+
+	// ── Permission Check ──
+	// First check screen.control (implies screen.view too).
+	// If user has screen.view but NOT screen.control, we connect read-only.
+	hasControl := p.checkPerm(userLabel, targetNode, "screen.control")
+	hasView := hasControl || p.checkPerm(userLabel, targetNode, "screen.view")
+
+	if !hasView {
+		http.Error(w, fmt.Sprintf("access denied: you do not have permission to view device %s", targetNode),
+			http.StatusForbidden)
 		return
 	}
 
@@ -199,23 +240,38 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	var wg sync.WaitGroup
 	wg.Add(2)
 
-	// WebSocket → TCP
-	go func() {
-		defer wg.Done()
-		for {
-			_, msg, err := ws.ReadMessage()
-			if err != nil {
-				return
+	// WebSocket → TCP (only if user has screen.control permission)
+	if hasControl {
+		go func() {
+			defer wg.Done()
+			for {
+				_, msg, err := ws.ReadMessage()
+				if err != nil {
+					return
+				}
+				// VNC protocol messages are binary (RFB protocol)
+				conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+				if _, err := conn.Write(msg); err != nil {
+					return
+				}
 			}
-			// VNC protocol messages are binary (RFB protocol)
-			conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-			if _, err := conn.Write(msg); err != nil {
-				return
+		}()
+	} else {
+		// Read-only: don't forward WebSocket messages to TCP
+		// But still need to drain to prevent WebSocket buffer buildup
+		go func() {
+			defer wg.Done()
+			for {
+				if _, _, err := ws.ReadMessage(); err != nil {
+					return
+				}
+				// Silently drop input — view-only mode
 			}
-		}
-	}()
+		}()
+		log.Printf("[VNC] Read-only session for %s → %s", userLabel, targetNode)
+	}
 
-	// TCP → WebSocket
+	// TCP → WebSocket (always allowed — screen display)
 	go func() {
 		defer wg.Done()
 		buf := make([]byte, bufferSize)

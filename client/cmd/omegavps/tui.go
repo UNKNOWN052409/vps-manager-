@@ -1,7 +1,7 @@
 package main
 
 // ═══════════════════════════════════════════════════════════════
-// OmegaVPS TUI — Premium Terminal Interface
+// Fabric TUI — Premium Terminal Interface
 // FANCIDE-inspired: monochrome, pixel art, keyboard-only
 // Cross-platform (Windows, Linux, macOS)
 // ═══════════════════════════════════════════════════════════════
@@ -243,8 +243,8 @@ type NodeInfo struct {
 var homeMenu = []string{"Support", "Web UI", "Connectors", "Notebooks", "Exit"}
 
 var connectorMenu = []string{
-	"Render", "SSH VPS", "VPS <1 Core",
-	"VPS >1 Core", "Notebooks", "Back",
+	"Render", "SSH Cell", "Tiny Cell",
+	"Large Cell", "Notebooks", "Back",
 }
 
 var notebookMenu = []string{
@@ -404,7 +404,7 @@ func (t *TUI) openWebUI() {
 
 func (t *TUI) openEmail() {
 	// Try to open mailto
-	mailto := "mailto:support@omegavps.dev"
+	mailto := "mailto:support@fancide.com"
 	switch runtime.GOOS {
 	case "windows":
 		exec.Command("rundll32", "url.dll,FileProtocolHandler", mailto).Start()
@@ -439,7 +439,7 @@ func (t *TUI) fetchNodes() {
 			alive++
 		}
 	}
-	t.statusLine = fmt.Sprintf("Connected — %d/%d nodes alive", alive, len(nodes))
+	t.statusLine = fmt.Sprintf("Connected — %d/%d Cells alive", alive, len(nodes))
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -620,7 +620,7 @@ func (t *TUI) renderConnectors(out *strings.Builder, w, h int) {
 	}
 
 	out.WriteString(ansiPos(menuStart+len(connectorMenu)+2, 1))
-	out.WriteString(fmt.Sprintf("  Total: %d nodes  ·  ↑↓ Navigate  ·  ESC Back", len(t.nodes)))
+	out.WriteString(fmt.Sprintf("  Total: %d Cells  ·  ↑↓ Navigate  ·  ESC Back", len(t.nodes)))
 }
 
 func (t *TUI) renderNotebooks(out *strings.Builder, w, h int) {
@@ -660,7 +660,7 @@ func (t *TUI) renderNotebooks(out *strings.Builder, w, h int) {
 }
 
 func (t *TUI) renderNodeDetail(out *strings.Builder, w, h int) {
-	header := "  CONNECTED NODES"
+	header := "  CONNECTED CELLS"
 	pad := (w - len(header)) / 2
 
 	out.WriteString(ansiPos(2, 1))
@@ -671,7 +671,7 @@ func (t *TUI) renderNodeDetail(out *strings.Builder, w, h int) {
 
 	// Column headers
 	out.WriteString(ansiPos(5, 1))
-	out.WriteString(fmt.Sprintf("  %-24s %-8s %-10s %-8s %s", "NODE", "STATUS", "PLATFORM", "CPU", "RAM"))
+	out.WriteString(fmt.Sprintf("  %-24s %-8s %-10s %-8s %s", "CELL", "STATUS", "PLATFORM", "CPU", "RAM"))
 	out.WriteString("\n")
 	out.WriteString(ansiPos(6, 1))
 	out.WriteString("  " + strings.Repeat("─", 65))
@@ -698,7 +698,7 @@ func (t *TUI) renderNodeDetail(out *strings.Builder, w, h int) {
 	out.WriteString("  " + strings.Repeat("─", 65))
 	out.WriteString("\n")
 	out.WriteString(ansiPos(footerRow+1, 1))
-	out.WriteString(fmt.Sprintf("  %d nodes total  ·  ESC Back", len(t.nodes)))
+	out.WriteString(fmt.Sprintf("  %d Cells total  ·  ESC Back", len(t.nodes)))
 }
 
 func (t *TUI) renderLoading(out *strings.Builder, w, h int) {
@@ -731,10 +731,10 @@ func (t *TUI) renderSupport(out *strings.Builder, w, h int) {
 
 	lines := []string{
 		"",
-		"  OmegaVPS v" + Version,
-		"  Distributed Compute Mesh",
+		"  Fabric by Fancide v" + Version,
+		"  Universal Compute OS",
 		"",
-		"  ▶ Press ENTER to open email: support@omegavps.dev",
+		"  ▶ Press ENTER to open email: support@fancide.com",
 		"",
 		"  GitHub: github.com/UNKNOWN052409/vps-manager-",
 		"",

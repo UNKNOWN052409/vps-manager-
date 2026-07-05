@@ -38,7 +38,7 @@ func (e *APIEngine) Name() string     { return "Cloud GPU API" }
 
 func (e *APIEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     true,
 		SupportsFiles:      true,
 		SupportsGPU:        true,
@@ -134,10 +134,9 @@ func (e *APIEngine) Exec(ctx context.Context, nodeID string, command string, tim
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[API:%s] Would exec: %s", n.provider, command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("api engine exec is unavailable until provider-specific execution adapters are configured")
 }
 
 func (e *APIEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

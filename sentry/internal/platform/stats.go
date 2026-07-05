@@ -289,8 +289,8 @@ type Stats struct {
 	Distro      string // "ubuntu 22.04", "Windows Server 2022"
 	Arch        string
 
-	// GPU stats (real detection, not mock)
-	GPU     *GPUInfo `json:"gpu,omitempty"`
+	// GPU stats from local hardware/runtime detection.
+	GPU *GPUInfo `json:"gpu,omitempty"`
 }
 
 // Collector periodically samples system stats.

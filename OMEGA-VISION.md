@@ -1,254 +1,162 @@
-# OmegaVPS — The Distributed Resource Mesh
+# Fabric by Fancide — Vision
 
-> **Every machine contributes. The mesh orchestrates. You control it all from one terminal.**
+> **The operating system for internet-scale compute.**
+
+Fabric by Fancide turns scattered compute into one programmable runtime. A user can
+bring Render, Zo Computer, a home PC, Raspberry Pi, Google Colab, Kaggle, AWS Spot,
+Azure, or an old laptop. Fabric discovers what each surface can do and creates a live
+capability graph.
+
+The user should not think about providers, IPs, regions, SSH, containers, schedulers,
+or infrastructure primitives. The user should express an outcome:
+
+```bash
+fabric run train.py --budget 8 --deadline "8 AM"
+```
+
+Fabric decides where, how, and when to execute.
 
 ---
 
-## The Core Idea
+## Core Abstraction
 
-Instead of managing 20 VPS individually, **pool them into a single resource mesh**.
-Each VPS declares what it offers — CPU, GPU, bandwidth, storage — and the system
-uses those resources as one unified pool.
+```
+Resources
+   ↓
+Capability Graph
+   ↓
+Intent
+   ↓
+Execution
+```
 
-Like pooling computers for a render farm, except it works across **any provider,
-any tier, any OS** — Oracle Free, Render, DigitalOcean, your home PC, a Raspberry Pi.
-Keep them alive, healthy, and connected. Diagnose problems. Adapt automatically.
-
-**No Kubernetes. No pods. No containers. Just nodes contributing to a mesh.**
+That is the product. Not manual server control. Not provider dashboards. Not legacy
+orchestration vocabulary. Fabric is the layer above those systems.
 
 ---
 
-## Naming (Professional, Unique, Doesn't Exist Elsewhere)
+## Product Language
 
-| Concept | Old Name | New Name | Why |
-|---|---|---|---|
-| The whole system | VPS Manager | **The Mesh** | Interconnected fabric of nodes |
-| One machine | VPS / Pod | **A Node** | Simple, universal |
-| Node agent | Sentry Agent | **Sentinel** | Keeps watch, reports, executes |
-| Control plane | Nexus | **The Core** | Central intelligence |
-| Group of nodes | Group / Namespace | **A Circuit** | Nodes working together in a loop |
-| Resource capability | — | **An Offering** | What a node contributes |
-| Pooled resources | — | **The Reservoir** | Combined capacity of all nodes |
-| Node-to-node links | — | **The Weave** | Encrypted mesh connections |
-| Desired state | Desired Replicas | **Blueprint** | Design for what the mesh should be |
-| Self-healing loop | Reconciler | **Harmonizer** | Keeps actual → blueprint aligned |
-| Auto-scaling | AutoScaler | **Adapt** | Grows/shrinks based on demand |
-| Load balancer | LB | **Distributor** | Routes work to right nodes |
-| Health check | Heartbeat monitor | **Vigil** | Always watching |
-| Capacity | — | **Headroom** | Available resource slack |
-| Diagnosis | — | **Trace** | Follow the problem to its root |
+| Fabric term | Meaning |
+|---|---|
+| **Fabric** | The full universal compute environment |
+| **Core** | The control brain and invite gate |
+| **Cell** | Any joined compute surface |
+| **Weave** | A trusted set of Cells |
+| **Reservoir** | Pooled resources across a Weave |
+| **Pulse** | Live health and capability signal from a Cell |
+| **Intent** | Desired outcome plus constraints |
+| **Blueprint** | Reusable work definition |
+| **Thread** | Running execution created from an Intent |
+| **Trace** | Explanation of placement, execution, recovery, and result |
 
 ---
 
-## Architecture: The Resource Mesh
+## Example User Story
 
-```
-                        ┌─────────────────────┐
-                        │     THE CORE         │
-                        │  (Control Plane)     │
-                        │                      │
-                        │  • Harmonizer        │
-                        │  • Adapt             │
-                        │  • Vigil             │
-                        │  • Distributor       │
-                        │  • Blueprint Store   │
-                        │  • Reservoir Ledger  │
-                        └──────────┬───────────┘
-                                   │
-               ┌───────────────────┼───────────────────┐
-               │                   │                   │
-          ┌────▼────┐        ┌────▼────┐        ┌────▼────┐
-          │Sentinel │◄──────►│Sentinel │◄──────►│Sentinel │
-          │(Node-1) │ Weave  │(Node-2) │ Weave  │(Node-N) │
-          │         │  mesh  │         │  mesh  │         │
-          ├─────────┤        ├─────────┤        ├─────────┤
-          │Offers:  │        │Offers:  │        │Offers:  │
-          │  CPU    │        │  GPU    │        │  BW     │
-          │  RAM    │        │  RAM    │        │  STOR   │
-          │  STOR   │        │  STOR   │        │         │
-          ├─────────┤        ├─────────┤        ├─────────┤
-          │Provider:│        │Provider:│        │Provider:│
-          │ Render  │        │ Oracle  │        │  DO     │
-          └─────────┘        └─────────┘        └─────────┘
+Tomorrow I have:
+
+- Render
+- Zo Computer
+- Home PC
+- Raspberry Pi
+- Google Colab
+- Kaggle
+- AWS Spot
+- Azure
+- Old laptop
+
+I install one binary. Fabric discovers everything automatically. Then I type:
+
+```bash
+fabric run train.py
 ```
 
-### How It Works
-
-1. **Each Node runs a Sentinel** — a tiny binary that:
-   - Connects to The Core via a lightweight encrypted channel
-   - Declares its **Offering** (CPU cores, GPU model, bandwidth, storage)
-   - Reports health every 10s (heartbeat)
-   - Accepts work via The Core
-
-2. **The Core tracks the Reservoir** — a live ledger of:
-   - Total available CPU (cores × GHz)
-   - Total available GPU (model × VRAM)
-   - Total available bandwidth
-   - Total available storage
-   - Per-node: what's in use vs free
-
-3. **Circuits** are logical groupings of nodes for specific purposes:
-   - `web-circuit` → 3 nodes with web serving capability
-   - `ml-circuit` → 2 nodes with GPU
-   - `storage-circuit` → 5 nodes with large disk
-
-4. **The Weave** is an encrypted mesh between Sentinels:
-   - Nodes discover each other via The Core
-   - Direct WireGuard/SSH tunnels between nodes
-   - No central proxy for node-to-node traffic
+I never mention provider, IP, region, SSH, Docker, scheduler, or runtime details.
 
 ---
 
-## Node Offering (What Each VPS Contributes)
+## Capability Discovery
 
-Every node declares its **Offering** — what resources it brings to the mesh.
-The user can restrict what a node offers:
+Each Cell emits a Pulse:
 
+```json
+{
+  "cell": "cell-home-4090",
+  "cpu": 16,
+  "ram_gb": 64,
+  "gpu": "RTX 4090",
+  "vram_gb": 24,
+  "disk_gb": 900,
+  "bandwidth_gb": 5000,
+  "capabilities": ["python", "cuda", "notebook", "web"],
+  "cost_per_hour": 0.0
+}
 ```
-Offering:
-  CPU:    4 cores @ 2.5 GHz     ← full compute
-  GPU:    RTX 4090 24GB         ← optional
-  RAM:    16 GB                 ← system memory
-  Disk:   100 GB SSD            ← storage
-  BW:     unmetered @ 1 Gbps    ← bandwidth
-  TYPE:   full                  ← "full" | "cpu-only" | "gpu-only" | "bandwidth" | "storage"
-```
 
-**Scenarios:**
-
-```
-Node A (Render free)      Node B (Oracle free)     Node C (Home PC)
-────────────────────      ────────────────────     ────────────────────
-Offering:                 Offering:                Offering:
-  TYPE: bandwidth-only       TYPE: cpu-only           TYPE: gpu-only
-  BW: 512 GB/mo             CPU: 4 cores             GPU: RTX 3070 8GB
-  STOR: 50 GB               RAM: 24 GB               RAM: 32 GB
-                              STOR: 200 GB
-
-Combined Reservoir:
-  CPU:    4 cores
-  GPU:    RTX 3070 8GB
-  RAM:    56 GB
-  STOR:   250 GB
-  BW:     512 GB/mo
-```
+The Core builds the live capability graph and solves Intents against it.
 
 ---
 
-## Privacy — Like Blockchain, But Faster
+## Intent Examples
 
-No central auth server. No API tokens needed for the mesh.
-
-```
-1. Admin generates a mesh key on The Core:
-   $ omegavps mesh init          → outputs a one-time "weave seed"
-
-2. Each Sentinel connects via SSH with the weave seed:
-   $ ssh user@vps-ip 'curl -fsSL https://get.omegavps.dev | bash -s join <weave-seed>'
-   
-3. The weave seed establishes a Noise Protocol encrypted channel:
-   - Curve25519 key exchange (like WireGuard)
-   - AES-256-GCM encrypted node-to-core communication
-   - Node-to-node tunnels via WireGuard (kernel, zero-overhead)
-   
-4. No central database of nodes — The Core keeps a CRDT state:
-   - Each node has its state
-   - Nodes can verify each other's offerings
-   - Mesh health is gossiped, not polled
+```bash
+fabric run train.py --budget 8 --deadline "8 AM"
+fabric open notebook --gpu best --max-cost 2/hr
+fabric publish api ./server --latency low
+fabric backup ./data --durability high
 ```
 
-This gives **blockchain-grade privacy** (no central trust, encrypted everything)
-with **sub-millisecond latency** (direct WireGuard tunnels, no consensus overhead).
+Fabric turns each Intent into a Thread and records a Trace explaining every decision.
 
 ---
 
-## The Harmonizer (Desired State Controller)
+## Security Direction
 
-Like a ReplicaSet in spirit, but with resource awareness:
-
-```
-Blueprint "web-circuit":
-  3 nodes × (CPU: 2 cores, RAM: 4 GB)
-  → Harmonizer finds 3 nodes with ≥ 2 free cores + 4 GB free RAM
-  → If a node crashes, Harmonizer picks another with matching headroom
-  → If no node has headroom, it alerts: "need more CPU in the mesh"
-```
+- Signed invite claims
+- No credentials embedded in invite codes
+- One-time invite redemption
+- Persistent redeemed-invite ledger
+- Fresh recovery invite minted after join
+- Policy per Weave and role
+- Audit Trace for execution decisions
 
 ---
 
-## The Distributor (Resource-Aware Load Balancer)
+## Roadmap
 
-Instead of round-robin, the Distributor routes work based on **current headroom**:
+### Foundation
 
-```
-Request: "run this ML inference"
-  → Distributor checks Reservoir for nodes with GPU offering + free VRAM
-  → Routes to best-fit node
-  → If no GPU available, falls back to CPU node
+- [x] Core + Cell outbound connection
+- [x] Live Pulse reporting
+- [x] Remote execution path
+- [x] Signed invite redemption
+- [x] Repo-less join through Core-served installer
+- [x] Recovery invite for wipe-prone platforms
 
-Request: "serve this video"
-  → Distributor checks for nodes with bandwidth offering
-  → Routes to node with most headroom
-```
+### Fabric Layer
 
----
+- [ ] `fabric run` Intent CLI
+- [ ] Capability graph scoring
+- [ ] Budget/deadline planner
+- [ ] File staging and output collection
+- [ ] Trace UI explaining placement and recovery
+- [ ] Policy/RBAC per Weave
 
-## Trace (Self-Diagnosis)
+### Compute OS Layer
 
-When something breaks, the user runs `Trace`:
-
-```
-$ omegavps trace node-3
-  → Shows:
-    - Last 10 heartbeats (timing, metrics)
-    - Offering status (what it declared vs what's actually available)
-    - Weave connections (which nodes it's connected to)
-    - Recent errors (resource exhaustion, connection drops)
-    - Suggested fix: "Node-3 is out of disk. Run: ssh node-3 'docker system prune'"
-```
+- [ ] Blueprint registry
+- [ ] Notebook launch and migration
+- [ ] GPU-aware training execution
+- [ ] Data locality planner
+- [ ] Multi-provider cost optimizer
+- [ ] Pluggable runtime adapters for existing systems
 
 ---
 
-## Implementation Plan
+## Brand Promise
 
-### Phase 1 — Resource Mesh Foundation
-- [ ] Add **Offering** declaration to Sentinel (CPU/GPU/RAM/Disk/BW/Type)
-- [ ] Add **Reservoir** tracking to Core (aggregate all offerings)
-- [ ] Add **Offering-based routing** to Distributor
-- [ ] Add **Weave seed** generation and mesh setup
-- [ ] Add **`/offer`** command to set per-node offering type
-- [ ] Replace all "group" terminology with "circuit"
+Fabric by Fancide is not a provider dashboard and not a clone of legacy orchestration
+systems. It is an intent-driven compute OS that can use those systems as substrates.
 
-### Phase 2 — Privacy & Mesh Networking
-- [ ] WireGuard tunnel setup between Sentinels
-- [ ] Noise Protocol for Core↔Sentinel
-- [ ] CRDT-based mesh state
-- [ ] No-auth SSH setup
-
-### Phase 3 — Trace & Self-Diagnosis
-- [ ] `/trace` command in Telegram bot
-- [ ] Error suggestion engine
-- [ ] Historical state replay
-
----
-
-## Command Reference (New Naming)
-
-```
-/mesh             → Show mesh health (Reservoir + node count)
-/circuits         → List all circuits and their nodes
-/circuit create   → Create a new circuit with blueprint
-/nodes            → List all nodes and their offerings
-/node <id>        → Show node details + trace
-/offer <id> <type> → Set node offering type (full, cpu, gpu, bw, storage)
-/distribute       → Show how Distributor is routing work
-/adapt <circuit>  → Show Adapt status (auto-scaling)
-/blueprint <c>    → Show desired blueprint for a circuit
-/trace <node>     → Run diagnosis on a node
-/vigil            → Show health status
-/harmonize        → Trigger manual harmonization (reconcile)
-```
-
----
-
-*No Kubernetes. No pods. No containers. Just nodes contributing to a mesh.*
+**Final line:** Fabric by Fancide — the operating system for internet-scale compute.

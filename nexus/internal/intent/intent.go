@@ -1,0 +1,383 @@
+// Package intent implements the Intent Engine — the core abstraction where users
+// specify only the desired outcome, and the runtime decides execution.
+//
+// Users express intents like:
+//
+//	"Run this model, budget $4, need answer in 5 minutes"
+//	"Deploy this web service, <10ms p99 latency, us-east region"
+//	"Train this model, 8 GPUs, checkpoint every hour"
+//
+// The Intent Engine compiles these into execution plans, negotiates resources,
+// and manages the full lifecycle — placement, execution, monitoring, recovery.
+package intent
+
+import (
+	"context"
+	"fmt"
+	"sync"
+	"time"
+)
+
+// ── Intent ──
+
+// Status represents the lifecycle state of an intent.
+type Status string
+
+const (
+	StatusPending    Status = "pending"
+	StatusCompiling  Status = "compiling"
+	StatusNegotiating Status = "negotiating"
+	StatusDeploying  Status = "deploying"
+	StatusRunning    Status = "running"
+	StatusMigrating  Status = "migrating"
+	StatusCompleted  Status = "completed"
+	StatusFailed     Status = "failed"
+	StatusCancelled  Status = "cancelled"
+)
+
+// Intent is a user's desired outcome. It is the top-level abstraction in the runtime.
+type Intent struct {
+	ID        string            `json:"id"`
+	Label     string            `json:"label"`     // user-friendly name
+	Goal      string            `json:"goal"`      // what to achieve ("run model", "serve web app")
+	Payload   string            `json:"payload"`   // what to run (model path, container image, command)
+	Budget    *Budget           `json:"budget,omitempty"`
+	Deadline  *time.Time        `json:"deadline,omitempty"`
+	Tags      map[string]string `json:"tags,omitempty"`
+	CreatedAt time.Time         `json:"created_at"`
+	Status    Status            `json:"status"`
+	Owner     string            `json:"owner"` // user label who submitted this
+	Priority  int               `json:"priority"` // 0=normal, 1=high, 2=critical
+
+	// Compiled plan (set by the engine)
+	Plan *ExecutionPlan `json:"plan,omitempty"`
+}
+
+// Budget constrains resource usage for an intent.
+type Budget struct {
+	MaxCostUSD   float64 `json:"max_cost_usd,omitempty"`
+	MaxRAMGB     float64 `json:"max_ram_gb,omitempty"`
+	MaxGPUs      int     `json:"max_gpus,omitempty"`
+	MaxDuration  string  `json:"max_duration,omitempty"` // e.g. "30m", "2h"
+	MaxNodes     int     `json:"max_nodes,omitempty"`
+}
+
+// ── Execution Plan ──
+
+// ExecutionPlan is the compiled output of an intent — a DAG of steps.
+type ExecutionPlan struct {
+	IntentID  string           `json:"intent_id"`
+	Steps     []ExecutionStep  `json:"steps"`
+	TotalCost float64          `json:"total_cost_est"`
+	TotalTime time.Duration    `json:"total_time_est"`
+	CreatedAt time.Time        `json:"created_at"`
+	Version   int              `json:"version"` // bumped on re-plan
+}
+
+// ExecutionStep is a single unit of work in the plan.
+type ExecutionStep struct {
+	ID       string            `json:"id"`
+	Action   string            `json:"action"`   // "provision", "deploy", "execute", "monitor", "cleanup"
+	Target   string            `json:"target"`   // node ID or "any"
+	Payload  string            `json:"payload"`  // command or spec
+	DependsOn []string         `json:"depends_on"` // step IDs that must complete first
+	Status   Status            `json:"status"`
+	Result   string            `json:"result,omitempty"`
+	StartedAt *time.Time       `json:"started_at,omitempty"`
+	CompletedAt *time.Time     `json:"completed_at,omitempty"`
+	Retries  int               `json:"retries"`
+	MaxRetries int             `json:"max_retries"`
+}
+
+// ── Engine ──
+
+// Engine compiles intents into execution plans and manages their lifecycle.
+type Engine struct {
+	mu       sync.RWMutex
+	intents  map[string]*Intent
+	plans    map[string]*ExecutionPlan
+	handlers map[string]StepHandler // action → handler
+}
+
+// StepHandler executes a single step of an execution plan.
+type StepHandler func(ctx context.Context, step *ExecutionStep, intent *Intent) error
+
+// NewEngine creates an intent engine.
+func NewEngine() *Engine {
+	return &Engine{
+		intents:  make(map[string]*Intent),
+		plans:    make(map[string]*ExecutionPlan),
+		handlers: make(map[string]StepHandler),
+	}
+}
+
+// RegisterHandler registers a handler for a specific action type.
+func (e *Engine) RegisterHandler(action string, handler StepHandler) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.handlers[action] = handler
+}
+
+// SubmitIntent registers a new intent for execution.
+func (e *Engine) SubmitIntent(intent *Intent) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	if _, exists := e.intents[intent.ID]; exists {
+		return fmt.Errorf("intent %s already exists", intent.ID)
+	}
+
+	intent.Status = StatusPending
+	intent.CreatedAt = time.Now()
+	e.intents[intent.ID] = intent
+	return nil
+}
+
+// Compile generates an execution plan from an intent.
+func (e *Engine) Compile(intentID string) (*ExecutionPlan, error) {
+	e.mu.Lock()
+	intent, ok := e.intents[intentID]
+	if !ok {
+		e.mu.Unlock()
+		return nil, fmt.Errorf("intent %s not found", intentID)
+	}
+	intent.Status = StatusCompiling
+	e.mu.Unlock()
+
+	plan := &ExecutionPlan{
+		IntentID:  intentID,
+		CreatedAt: time.Now(),
+		Version:   1,
+	}
+
+	// Compile intent goal into execution steps
+	// The compiler translates high-level goals into concrete actions.
+	steps := e.compileGoal(intent)
+	plan.Steps = steps
+
+	// Estimate cost and time
+	plan.TotalCost = estimateCost(steps)
+	plan.TotalTime = estimateTime(steps)
+
+	e.mu.Lock()
+	e.plans[intentID] = plan
+	intent.Plan = plan
+	intent.Status = StatusNegotiating
+	e.mu.Unlock()
+
+	return plan, nil
+}
+
+// Execute runs an execution plan by dispatching each step to its handler.
+func (e *Engine) Execute(ctx context.Context, intentID string) error {
+	e.mu.RLock()
+	plan, ok := e.plans[intentID]
+	intent, iok := e.intents[intentID]
+	e.mu.RUnlock()
+
+	if !ok || !iok {
+		return fmt.Errorf("plan/intent %s not found", intentID)
+	}
+
+	intent.Status = StatusDeploying
+
+	// Track completed steps
+	completed := make(map[string]bool)
+
+	for _, step := range plan.Steps {
+		// Check dependencies
+		allDepsMet := true
+		for _, dep := range step.DependsOn {
+			if !completed[dep] {
+				allDepsMet = false
+				break
+			}
+		}
+		if !allDepsMet {
+			continue
+		}
+
+		// Find handler
+		e.mu.RLock()
+		handler, ok := e.handlers[step.Action]
+		e.mu.RUnlock()
+
+		if !ok {
+			step.Status = StatusFailed
+			step.Result = fmt.Sprintf("no handler for action: %s", step.Action)
+			return fmt.Errorf("step %s: %s", step.ID, step.Result)
+		}
+
+		// Execute step with retries
+		now := time.Now()
+		step.StartedAt = &now
+		step.Status = StatusRunning
+
+		var lastErr error
+		for attempt := 0; attempt <= step.MaxRetries; attempt++ {
+			if err := handler(ctx, &step, intent); err != nil {
+				lastErr = err
+				step.Retries++
+				continue
+			}
+			lastErr = nil
+			break
+		}
+
+		if lastErr != nil {
+			step.Status = StatusFailed
+			step.Result = lastErr.Error()
+			intent.Status = StatusFailed
+			return fmt.Errorf("step %s failed after %d retries: %w", step.ID, step.Retries, lastErr)
+		}
+
+		now2 := time.Now()
+		step.CompletedAt = &now2
+		step.Status = StatusCompleted
+		completed[step.ID] = true
+	}
+
+	intent.Status = StatusCompleted
+	return nil
+}
+
+// GetIntent returns an intent by ID.
+func (e *Engine) GetIntent(id string) *Intent {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	return e.intents[id]
+}
+
+// ListIntents returns all intents.
+func (e *Engine) ListIntents() []*Intent {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	out := make([]*Intent, 0, len(e.intents))
+	for _, v := range e.intents {
+		out = append(out, v)
+	}
+	return out
+}
+
+// CancelIntent cancels a running intent.
+func (e *Engine) CancelIntent(id string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	intent, ok := e.intents[id]
+	if !ok {
+		return fmt.Errorf("intent %s not found", id)
+	}
+	intent.Status = StatusCancelled
+	return nil
+}
+
+// ── Compilation Logic ──
+
+// compileGoal translates a high-level intent into concrete execution steps.
+// This is the "Execution Compiler" — it transforms applications into optimized
+// distributed execution plans.
+func (e *Engine) compileGoal(intent *Intent) []ExecutionStep {
+	var steps []ExecutionStep
+
+	switch intent.Goal {
+	case "run", "execute", "train":
+		steps = append(steps,
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-provision", intent.ID),
+				Action:     "provision",
+				DependsOn:  []string{},
+				MaxRetries: 2,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-deploy", intent.ID),
+				Action:     "deploy",
+				DependsOn:  []string{fmt.Sprintf("%s-provision", intent.ID)},
+				Payload:    intent.Payload,
+				MaxRetries: 2,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-execute", intent.ID),
+				Action:     "execute",
+				DependsOn:  []string{fmt.Sprintf("%s-deploy", intent.ID)},
+				Payload:    intent.Payload,
+				MaxRetries: 1,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-monitor", intent.ID),
+				Action:     "monitor",
+				DependsOn:  []string{fmt.Sprintf("%s-execute", intent.ID)},
+				MaxRetries: 0,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-cleanup", intent.ID),
+				Action:     "cleanup",
+				DependsOn:  []string{fmt.Sprintf("%s-monitor", intent.ID)},
+				MaxRetries: 0,
+			},
+		)
+
+	case "serve", "deploy", "host":
+		steps = append(steps,
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-provision", intent.ID),
+				Action:     "provision",
+				DependsOn:  []string{},
+				MaxRetries: 3,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-deploy", intent.ID),
+				Action:     "deploy",
+				DependsOn:  []string{fmt.Sprintf("%s-provision", intent.ID)},
+				Payload:    intent.Payload,
+				MaxRetries: 2,
+			},
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-healthcheck", intent.ID),
+				Action:     "monitor",
+				DependsOn:  []string{fmt.Sprintf("%s-deploy", intent.ID)},
+				MaxRetries: 5,
+			},
+		)
+
+	default:
+		// Generic: just execute
+		steps = append(steps,
+			ExecutionStep{
+				ID:         fmt.Sprintf("%s-execute", intent.ID),
+				Action:     "execute",
+				Payload:    intent.Payload,
+				MaxRetries: 2,
+			},
+		)
+	}
+
+	return steps
+}
+
+// ── Cost / Time Estimators ──
+
+func estimateCost(steps []ExecutionStep) float64 {
+	// In production, this would use historical data + provider pricing.
+	// For now, use a simple per-step heuristic.
+	cost := 0.0
+	for _, s := range steps {
+		switch s.Action {
+		case "provision":
+			cost += 0.10 // $0.10 per provision
+		case "deploy":
+			cost += 0.05
+		case "execute":
+			cost += 1.00
+		case "monitor":
+			cost += 0.01
+		case "cleanup":
+			cost += 0.01
+		}
+	}
+	return cost
+}
+
+func estimateTime(steps []ExecutionStep) time.Duration {
+	// In production, this would use historical execution times.
+	return 30 * time.Second
+}

@@ -45,13 +45,14 @@ type OSSpec struct {
 
 // CommonOSSpecs provides ready-to-use OS specs for common distributions.
 var CommonOSSpecs = map[string]OSSpec{
-	"ubuntu-22.04":  {Distro: "ubuntu", Version: "22.04", Arch: "amd64", MinRAM: 512, MinDisk: 5},
-	"ubuntu-24.04":  {Distro: "ubuntu", Version: "24.04", Arch: "amd64", MinRAM: 512, MinDisk: 5},
-	"debian-12":     {Distro: "debian", Version: "12", Arch: "amd64", MinRAM: 256, MinDisk: 4},
-	"alpine-3.20":   {Distro: "alpine", Version: "3.20", Arch: "amd64", MinRAM: 128, MinDisk: 2},
-	"arch-latest":   {Distro: "arch", Version: "latest", Arch: "amd64", MinRAM: 512, MinDisk: 5},
-	"fedora-40":     {Distro: "fedora", Version: "40", Arch: "amd64", MinRAM: 512, MinDisk: 5},
+	"ubuntu-22.04": {Distro: "ubuntu", Version: "22.04", Arch: "amd64", MinRAM: 512, MinDisk: 5},
+	"ubuntu-24.04": {Distro: "ubuntu", Version: "24.04", Arch: "amd64", MinRAM: 512, MinDisk: 5},
+	"debian-12":    {Distro: "debian", Version: "12", Arch: "amd64", MinRAM: 256, MinDisk: 4},
+	"alpine-3.20":  {Distro: "alpine", Version: "3.20", Arch: "amd64", MinRAM: 128, MinDisk: 2},
+	"arch-latest":  {Distro: "arch", Version: "latest", Arch: "amd64", MinRAM: 512, MinDisk: 5},
+	"fedora-40":    {Distro: "fedora", Version: "40", Arch: "amd64", MinRAM: 512, MinDisk: 5},
 }
+
 // ── Host Validation ──
 
 // validIPOrHostname checks whether the given host is a valid IPv4 address
@@ -101,12 +102,12 @@ func validPort(port string) bool {
 // ReImager handles OS re-imaging of mesh nodes.
 // It selects the best method based on node type and provider.
 type ReImager struct {
-	SSHKeyPath           string // path to SSH private key
-	SSHUser              string // SSH user (usually "root")
-	DefaultOS            OSSpec
-	ReimageInProg        map[string]bool // track nodes being re-imaged
+	SSHKeyPath            string // path to SSH private key
+	SSHUser               string // SSH user (usually "root")
+	DefaultOS             OSSpec
+	ReimageInProg         map[string]bool // track nodes being re-imaged
 	StrictHostKeyChecking string          // "no" (default), "accept-new", or "yes" (for production)
-	mu                   sync.Mutex      // protects ReimageInProg
+	mu                    sync.Mutex      // protects ReimageInProg
 }
 
 // NewReImager creates a re-imager.
@@ -129,7 +130,7 @@ func NewReImager() *ReImager {
 		SSHUser:               sshUser,
 		StrictHostKeyChecking: sshStrict,
 		DefaultOS:             CommonOSSpecs["ubuntu-22.04"],
-		ReimageInProg: make(map[string]bool),
+		ReimageInProg:         make(map[string]bool),
 	}
 }
 
@@ -220,8 +221,9 @@ func (r *ReImager) DetectOSSSH(host, port string) (*OSSpec, error) {
 //  5. Reboot into the new OS
 //
 // For nodes that don't support kexec, we use a two-stage approach:
-//  Stage 1: Install a small bootstrap system (Alpine)
-//  Stage 2: Use the bootstrap to download and install the target OS
+//
+//	Stage 1: Install a small bootstrap system (Alpine)
+//	Stage 2: Use the bootstrap to download and install the target OS
 func (r *ReImager) ReimageViaSSH(host, port string, target OSSpec) error {
 	if !validHost(host) {
 		return fmt.Errorf("invalid host %q: must be a valid IP or FQDN", host)
@@ -294,7 +296,7 @@ func (r *ReImager) ReimageViaSSH(host, port string, target OSSpec) error {
 }
 
 // buildReimageScript creates the shell script that will be run on the target VPS
-// to install a new OS. This is a real, working script — not a mock.
+// to install a new OS.
 func (r *ReImager) buildReimageScript(target OSSpec) string {
 	distro := target.Distro
 	version := target.Version

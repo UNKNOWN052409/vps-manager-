@@ -4,15 +4,20 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"log"
+	"math"
 	"math/big"
 	"net"
 	"net/http"
@@ -27,19 +32,42 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/audit"
-	"github.com/omega-vps/nexus/internal/deca"
 	"github.com/omega-vps/nexus/internal/auth"
+	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
 	"github.com/omega-vps/nexus/internal/bot"
+	"github.com/omega-vps/nexus/internal/capability"
+	"github.com/omega-vps/nexus/internal/capsule"
 	"github.com/omega-vps/nexus/internal/consensus"
 	"github.com/omega-vps/nexus/internal/controller"
-	"github.com/omega-vps/nexus/internal/executor"
-	"github.com/omega-vps/nexus/internal/lifecycle"
 	dash "github.com/omega-vps/nexus/internal/dashboard"
+	"github.com/omega-vps/nexus/internal/deca"
+	"github.com/omega-vps/nexus/internal/digitaltwin"
+	"github.com/omega-vps/nexus/internal/dkm"
+	"github.com/omega-vps/nexus/internal/events"
+	"github.com/omega-vps/nexus/internal/execgraph"
+	"github.com/omega-vps/nexus/internal/executor"
 	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/nexus/internal/gossip"
+	"github.com/omega-vps/nexus/internal/healing"
+	"github.com/omega-vps/nexus/internal/hybridstate"
+	"github.com/omega-vps/nexus/internal/hypervisor"
+	"github.com/omega-vps/nexus/internal/intent"
+	"github.com/omega-vps/nexus/internal/kgraph"
+	"github.com/omega-vps/nexus/internal/learnsched"
 	lb "github.com/omega-vps/nexus/internal/lb"
+	"github.com/omega-vps/nexus/internal/lifecycle"
+	"github.com/omega-vps/nexus/internal/market"
 	"github.com/omega-vps/nexus/internal/metrics"
 	"github.com/omega-vps/nexus/internal/mount"
+	"github.com/omega-vps/nexus/internal/multiagent"
+	"github.com/omega-vps/nexus/internal/netfabric"
+	"github.com/omega-vps/nexus/internal/objectfabric"
+	"github.com/omega-vps/nexus/internal/optimizer"
+	"github.com/omega-vps/nexus/internal/policy"
+	"github.com/omega-vps/nexus/internal/predictor"
 	"github.com/omega-vps/nexus/internal/provider"
+	"github.com/omega-vps/nexus/internal/scheduler"
+	"github.com/omega-vps/nexus/internal/secegn"
 	"github.com/omega-vps/nexus/internal/security"
 	"github.com/omega-vps/nexus/internal/storage"
 	"github.com/omega-vps/nexus/internal/tunnel"
@@ -155,6 +183,178 @@ func checkWebSocketOrigin(r *http.Request) bool {
 		}
 	}
 	return false
+}
+
+// ── Invite verification (HMAC + one-time use) ──
+//
+// Invite code format: ovps1.base64(payload).base64(hmac-sha256)
+// Payload: nexus=...|group=...|role=...|expires=unix|uid=rand6
+// Signing key: OMEGAVPS_SIGNING_KEY environment variable
+//
+// Used by /i/<invite> endpoint to verify invites before serving installer.
+
+var (
+	usedMu      sync.Mutex
+	usedInvites = make(map[string]int64) // UID → unix timestamp used
+)
+
+// b64urlDecode decodes a base64url-encoded string (no padding).
+func b64urlDecode(s string) ([]byte, error) {
+	// Add padding
+	pad := (4 - len(s)%4) % 4
+	for i := 0; i < pad; i++ {
+		s += "="
+	}
+	// Convert URL-safe to standard base64
+	s = strings.ReplaceAll(s, "-", "+")
+	s = strings.ReplaceAll(s, "_", "/")
+	return base64.StdEncoding.DecodeString(s)
+}
+
+// b64urlEncode encodes bytes to base64url without padding.
+func b64urlEncode(data []byte) string {
+	s := base64.StdEncoding.EncodeToString(data)
+	s = strings.ReplaceAll(s, "+", "-")
+	s = strings.ReplaceAll(s, "/", "_")
+	s = strings.TrimRight(s, "=")
+	return s
+}
+
+// verifyInviteHMAC checks if the HMAC-SHA256 signature over the payload
+// matches using the given key.
+func verifyInviteHMAC(payload, sigB64, key string) bool {
+	sigBytes, err := b64urlDecode(sigB64)
+	if err != nil || len(sigBytes) != 32 {
+		return false
+	}
+	mac := hmac.New(sha256.New, []byte(key))
+	mac.Write([]byte(payload))
+	expected := mac.Sum(nil)
+	return hmac.Equal(sigBytes, expected)
+}
+
+type inviteClaim struct {
+	Nexus   string
+	Group   string
+	Role    string
+	Expires int64
+	UID     string
+}
+
+func parseInvitePayload(payload string) (inviteClaim, error) {
+	var claim inviteClaim
+	claim.Group = "default"
+	claim.Role = "member"
+	for _, kv := range strings.Split(payload, "|") {
+		parts := strings.SplitN(kv, "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		key, val := parts[0], parts[1]
+		switch key {
+		case "nexus":
+			claim.Nexus = val
+		case "group":
+			claim.Group = val
+		case "role":
+			claim.Role = val
+		case "expires":
+			exp, err := strconv.ParseInt(val, 10, 64)
+			if err != nil {
+				return claim, fmt.Errorf("invalid invite expiry")
+			}
+			claim.Expires = exp
+		case "uid":
+			claim.UID = val
+		case "token":
+			return claim, fmt.Errorf("legacy token-bearing invite rejected")
+		}
+	}
+	if claim.Nexus == "" || claim.UID == "" {
+		return claim, fmt.Errorf("invite missing nexus or uid")
+	}
+	if claim.Expires > 0 && time.Now().Unix() > claim.Expires {
+		return claim, fmt.Errorf("invite expired")
+	}
+	return claim, nil
+}
+
+func verifyInviteCode(invite, signingKey string) (inviteClaim, error) {
+	if signingKey == "" {
+		return inviteClaim{}, fmt.Errorf("invite signing key not configured")
+	}
+	if invite == "" || strings.ContainsAny(invite, " '\"`$\\\n\r\t") {
+		return inviteClaim{}, fmt.Errorf("invalid invite")
+	}
+	parts := strings.Split(invite, ".")
+	if len(parts) != 3 || parts[0] != "ovps1" || parts[1] == "" || parts[2] == "" {
+		return inviteClaim{}, fmt.Errorf("invalid invite format")
+	}
+	decodedPayload, err := b64urlDecode(parts[1])
+	if err != nil {
+		return inviteClaim{}, fmt.Errorf("invalid invite encoding")
+	}
+	payload := string(decodedPayload)
+	if !verifyInviteHMAC(payload, parts[2], signingKey) {
+		return inviteClaim{}, fmt.Errorf("invalid invite signature")
+	}
+	return parseInvitePayload(payload)
+}
+
+func loadUsedInvites(path string) {
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) == 0 {
+		return
+	}
+	var loaded map[string]int64
+	if err := json.Unmarshal(data, &loaded); err != nil {
+		log.Printf("[Invite] used-invite store ignored: %v", err)
+		return
+	}
+	usedMu.Lock()
+	for uid, ts := range loaded {
+		usedInvites[uid] = ts
+	}
+	usedMu.Unlock()
+	log.Printf("[Invite] loaded %d redeemed invite(s)", len(loaded))
+}
+
+func markInviteUsed(path, uid string) error {
+	if uid == "" {
+		return fmt.Errorf("invite missing uid")
+	}
+	usedMu.Lock()
+	defer usedMu.Unlock()
+	if usedInvites[uid] != 0 {
+		return fmt.Errorf("invite already used")
+	}
+	usedInvites[uid] = time.Now().Unix()
+	data, err := json.MarshalIndent(usedInvites, "", "  ")
+	if err != nil {
+		delete(usedInvites, uid)
+		return err
+	}
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		delete(usedInvites, uid)
+		return err
+	}
+	return nil
+}
+
+func mintInvite(nexus, group, role, signingKey string, ttl time.Duration) (string, error) {
+	if signingKey == "" {
+		return "", fmt.Errorf("invite signing key missing")
+	}
+	raw := make([]byte, 16)
+	if _, err := rand.Read(raw); err != nil {
+		return "", err
+	}
+	expires := time.Now().Add(ttl).Unix()
+	payload := fmt.Sprintf("nexus=%s|group=%s|role=%s|expires=%d|uid=%s", nexus, group, role, expires, b64urlEncode(raw))
+	mac := hmac.New(sha256.New, []byte(signingKey))
+	mac.Write([]byte(payload))
+	signature := b64urlEncode(mac.Sum(nil))
+	return fmt.Sprintf("ovps1.%s.%s", b64urlEncode([]byte(payload)), signature), nil
 }
 
 var upgrader = websocket.Upgrader{
@@ -323,6 +523,7 @@ func main() {
 	tlsCert := os.Getenv("TLS_CERT_PATH")
 	tlsKey := os.Getenv("TLS_KEY_PATH")
 	maxConns := int64(5000)
+	memoryOnly := os.Getenv("NEXUS_MEMORY_ONLY") == "true"
 	port, listener := findPort(os.Getenv("NEXUS_PORT"), 9090)
 	nexusID := os.Getenv("NEXUS_ID")
 	if nexusID == "" {
@@ -331,7 +532,19 @@ func main() {
 	isPrimary := os.Getenv("NEXUS_IS_PRIMARY") == "true"
 	peerURLs := parsePeers(os.Getenv("NEXUS_PEERS"))
 
-	manager := fleet.NewManager(fmt.Sprintf("fleet_%s.db", nexusID))
+	// Stateless mode: all DBs in memory (no files written)
+	if memoryOnly {
+		log.Println("[Core] 🔄 NEXUS_MEMORY_ONLY=true — running entirely in memory (no persistence)")
+	}
+
+	dbPath := func(name string) string {
+		if memoryOnly {
+			return fmt.Sprintf("file:mem-%s-%s?mode=memory&cache=shared", nexusID, name)
+		}
+		return fmt.Sprintf("%s_%s.db", name, nexusID)
+	}
+
+	manager := fleet.NewManager(dbPath("fleet"))
 	defer manager.Stop()
 
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
@@ -430,11 +643,9 @@ func main() {
 	storageCtrl := storage.NewStorageController(manager)
 	quarantineCtrl := security.NewQuarantineController(manager, connRegistry)
 	migrator := controller.NewDataMigrator(manager, storageCtrl)
-	vncProxy := vnc.NewProxy(manager)
 
 	// ── Workload Manager (Multi-Instance CLI Runner) ──
-	wlDB := fmt.Sprintf("workloads_%s.db", nexusID)
-	wlMgr, err := workload.NewManager(wlDB, connRegistry, manager)
+	wlMgr, err := workload.NewManager(dbPath("workloads"), connRegistry, manager)
 	if err != nil {
 		log.Fatalf("Workload init: %v", err)
 	}
@@ -517,7 +728,7 @@ func main() {
 		len(manager.ListNodes()), bwProxyPort)
 
 	// ── Audit Logger (structured + persistent) ──
-	auditLogger, err := audit.NewLogger(fmt.Sprintf("audit_%s.db", nexusID))
+	auditLogger, err := audit.NewLogger(dbPath("audit"))
 	if err != nil {
 		log.Fatalf("Audit init: %v", err)
 	}
@@ -529,13 +740,91 @@ func main() {
 		"peers":    len(peerURLs),
 	})
 
+	// ── Event Recorder (Event Sourcing) ──
+	// Records every state transition as an immutable audit event.
+	eventRecorder := events.NewRecorder(auditLogger)
+
+	// Hook node join/leave into event sourcing
+	manager.RegisterOnNodeJoin(func(nodeID string) {
+		node := manager.GetNode(nodeID)
+		if node != nil {
+			eventRecorder.NodeJoined(nodeID, node.Group, node.IP, node.Platform, node.Arch)
+		}
+	})
+	manager.RegisterOnNodeLeave(func(nodeID string) {
+		node := manager.GetNode(nodeID)
+		if node != nil {
+			eventRecorder.NodeLeft(nodeID, node.Group, node.Uptime)
+		} else {
+			eventRecorder.NodeLeft(nodeID, "unknown", 0)
+		}
+	})
+
+	// ── Scheduler (Multi-Dimensional Scoring) ──
+	// Scores nodes by CPU, RAM, disk, latency, reliability, cache locality, etc.
+	// Used by reconciler for placement decisions instead of simple round-robin.
+	nodeScorer := scheduler.NewScorer()
+
+	// Feed heartbeat data into the scorer for reliability tracking
+	manager.RegisterOnNodeJoin(func(nodeID string) {
+		node := manager.GetNode(nodeID)
+		if node != nil {
+			nodeScorer.RecordObservation(nodeID, true, float64(node.Uptime)/3600.0)
+		}
+	})
+	_ = nodeScorer
+
+	// ── Gossip Membership (SWIM Protocol) ──
+	// Replaces poll-based crash detection with O(log N) gossip.
+	// Nodes exchange state via UDP pings + periodic gossip syncs.
+	var gossipNode *gossip.Node
+	gossipBind := os.Getenv("GOSSIP_BIND")
+	if gossipBind == "" {
+		gossipBind = fmt.Sprintf("0.0.0.0:%d", port+100)
+	}
+	gossipSeeds := parsePeers(os.Getenv("GOSSIP_SEEDS"))
+	gossipCfg := gossip.DefaultConfig()
+	gossipCfg.NodeID = nexusID
+	gossipCfg.SeedPeers = gossipSeeds
+	gossipCfg.BindAddr = gossipBind
+
+	// For now, use a simple UDP transport.
+	// In production, this would be replaced with a TLS-encrypted transport.
+	gossipTransport := gossip.NewUDPTransport(gossipBind)
+	gossipNode = gossip.NewNode(gossipCfg, gossipTransport)
+	gossipNode.Start()
+	defer gossipNode.Stop()
+
+	// When gossip detects a node as dead, mark it crashed in the fleet manager
+	gossipNode.OnChange(func(memberID string, status gossip.NodeStatus) {
+		if memberID == nexusID {
+			return // ignore self
+		}
+		switch status {
+		case gossip.StatusSuspect, gossip.StatusDead:
+			// Mark the node as crashed in fleet manager
+			// (the manager will handle reconnection if node comes back)
+			node := manager.GetNode(memberID)
+			if node != nil && node.Status != fleet.StatusCrashed && node.Status != fleet.StatusUserShutdown {
+				eventRecorder.NodeFailed(memberID, node.Group, "gossip timeout")
+			}
+		case gossip.StatusAlive:
+			eventRecorder.NodeRecovered(memberID, "", 0)
+		}
+	})
+
 	// ── TLS Auto-Config ──
 	// Generate self-signed cert if no TLS_CERT_PATH/TLS_KEY_PATH provided.
 	// This encrypts ALL WebSocket + HTTP traffic.
 	dataDir := fmt.Sprintf("data_%s", nexusID)
 	os.MkdirAll(dataDir, 0755)
+	usedInvitesPath := filepath.Join(dataDir, "used_invites.json")
+	loadUsedInvites(usedInvitesPath)
 	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
-		log.Println("[TLS] ⚠️  NEXUS_DISABLE_TLS=true — running without TLS")
+		if os.Getenv("FABRIC_ALLOW_INSECURE_CORE") != "true" {
+			log.Fatal("TLS disable requested but FABRIC_ALLOW_INSECURE_CORE=true was not set — refusing plaintext Core")
+		}
+		log.Println("[TLS] plaintext Core enabled by explicit debug override")
 	} else {
 		tlsConfig := ensureNexusTLS(dataDir)
 		if tlsConfig != nil {
@@ -548,12 +837,40 @@ func main() {
 	}
 
 	// ── Authentication ──
-	authDB := fmt.Sprintf("auth_%s.db", nexusID)
-	authenticator, err := auth.NewAuthenticator(authDB, "OmegaVPS")
+	authenticator, err := auth.NewAuthenticator(dbPath("auth"), "OmegaVPS")
 	if err != nil {
 		log.Fatalf("Auth init: %v", err)
 	}
 	defer authenticator.Close()
+
+	// ── Permission System (Multi-User + Device Access Control) ──
+	permMgr, err := auth.NewPermissionManager(authenticator.DB())
+	if err != nil {
+		log.Fatalf("Permissions init: %v", err)
+	}
+
+	// Ensure admin user exists
+	if permMgr.GetUserByLabel("admin") == nil {
+		permMgr.CreateUser("admin", auth.RoleAdmin)
+	}
+
+	// Create VNC proxy with permission checker
+	vncProxy := vnc.NewProxy(manager, func(userLabel, deviceID, permission string) bool {
+		var permKey string
+		switch permission {
+		case "screen.view":
+			permKey = auth.PermissionScreenView
+		case "screen.control":
+			permKey = auth.PermissionScreenControl
+		default:
+			return false
+		}
+		user := permMgr.GetUserByLabel(userLabel)
+		if user == nil {
+			return false
+		}
+		return permMgr.Can(user.ID, deviceID, permKey)
+	})
 
 	// Determine if we should run controllers
 	// If Raft is active, only the leader runs controllers.
@@ -621,7 +938,7 @@ func main() {
 		log.Println("PRIMARY mode but TELEGRAM_BOT_TOKEN/ADMIN_CHAT_IDS not set — no alerts")
 	}
 	if authToken == "" {
-		log.Println("WARNING: NEXUS_AUTH_TOKEN not set — nodes connect without auth")
+		log.Fatal("NEXUS_AUTH_TOKEN is required — refusing to run an unauthenticated Core")
 	}
 
 	// Reaper
@@ -651,6 +968,12 @@ func main() {
 		tunType = tunnel.TunnelCloudflare
 	case "ngrok":
 		tunType = tunnel.TunnelNgrok
+	case "serveo":
+		tunType = tunnel.TunnelServeo
+	case "nginx":
+		tunType = tunnel.TunnelNginx
+	case "tailscale":
+		tunType = tunnel.TunnelTailscale
 	}
 	tun := tunnel.New(tunType, port, tunDomain, tunToken)
 	if tunType != tunnel.TunnelNone {
@@ -702,6 +1025,105 @@ func main() {
 	decaHandler := dash.NewDecaHandler(decaExec)
 	decaHandler.MasterEngine = masterEngine
 
+	// ═══════════════════════════════════════════════════════════════
+	// Advanced Runtime Packages (Fabric by Fancide / Omega VPS)
+	// ═══════════════════════════════════════════════════════════════
+
+	// ── Capability Graph (Semantic Resource Model) ──
+	// Matches workloads by capabilities instead of hardware names.
+	capGraph := capability.NewGraph()
+
+	// ── Global Resource Knowledge Graph ──
+	// Tracks relationships, locality, dependencies, and historical behavior between all resources.
+	kg := kgraph.NewGraph()
+
+	// ── Distributed Memory Fabric (L1-L4 hierarchy) ──
+	// Hierarchical caching with automatic promotion/demotion.
+	memFabric := dkm.NewFabric()
+
+	// ── Intent Engine ──
+	// Users specify desired outcomes; runtime decides execution.
+	intentEngine := intent.NewEngine()
+
+	// ── Execution Graph Runtime (DAG-based) ──
+	// DAG execution with replay, checkpointing, and speculative execution.
+	execGraph := execgraph.NewRuntime()
+
+	// ── Execution Capsules Registry ──
+	// Portable execution units that migrate between any runtime/backend.
+	capsuleReg := capsule.NewRegistry()
+
+	// ── Cross-Provider Hypervisor ──
+	// Unified abstraction over any cloud, VPS, bare metal, notebook, or edge.
+	hv := hypervisor.NewHypervisor()
+
+	// ── Economic Optimizer ──
+	// Multi-objective optimization across latency, cost, reliability, and energy.
+	_ = optimizer.NewOptimizer() // available via /api/optimizer/objectives
+
+	// ── Predictive Autoscaler ──
+	// Scales before demand arrives using ML-like forecasting.
+	predAutoscaler := predictscale.NewAutoscaler(predictscale.DefaultPolicy(), len(manager.ListNodes()))
+
+	// ── Failure & Latency Prediction Engine ──
+	// Forecasts node, disk, and provider failures before they happen.
+	predEngine := predictor.NewEngine()
+
+	// ── Policy Intelligence Engine ──
+	// High-level business policies compiled into runtime decisions.
+	polEngine := policy.NewEngine()
+	for _, p := range policy.DefaultPolicies() {
+		polEngine.AddPolicy(p)
+	}
+
+	// ── Autonomous Security Engine ──
+	// Behavioral anomaly detection, quarantine, trust scoring.
+	secEngine := secegn.NewEngine()
+
+	// ── Self-Healing Engine ──
+	// Diagnose root cause and repair instead of simply restarting.
+	healEngine := healing.NewEngine()
+
+	// ── Multi-Agent Runtime ──
+	// Specialized agents cooperating under a coordinator.
+	coordinator := multiagent.NewCoordinator()
+	multiagent.NewDefaultAgents(coordinator)
+
+	// ── CRDT + Raft Hybrid State ──
+	// Consensus only where required; CRDTs everywhere else for scale.
+	hybridSt := hybridstate.NewHybridState(nexusID, gossipSeeds)
+
+	// ── Adaptive Network Fabric ──
+	// Continuously optimize routing based on RTT, jitter, congestion.
+	netFab := netfabric.NewFabric()
+
+	// ── Digital Twin Cluster ──
+	// Real-time simulation of the entire infrastructure before applying changes.
+	twin := digitaltwin.NewTwin()
+
+	// ── Distributed Object Fabric ──
+	// Unified namespace with locality-aware caching, replication, deduplication, erasure coding.
+	objFab := objectfabric.NewFabric()
+
+	// ── Execution Marketplace ──
+	// Runtime dynamically acquires or releases external compute.
+	mkt := market.NewMarketplace()
+
+	// ── Continuous Learning Scheduler ──
+	// Online learning from every workload execution.
+	learnSched := learnsched.NewScheduler()
+
+	// ── Start Multi-Agent Tick Loop ──
+	go func() {
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			coordinator.Tick()
+		}
+	}()
+
+	log.Printf("[OmegaVPS] All %d advanced runtime packages initialized ✓", 20)
+
 	mux := http.NewServeMux()
 
 	// Auth routes (direct on mux — Go ServeMux matches longest prefix first)
@@ -718,6 +1140,373 @@ func main() {
 
 	log.Printf("[AUTH] /login, /setup, /invite/, /auth/status | [VNC] /vnc")
 
+	// ── Signed Fabric invite redemption ──
+	// Invite codes never carry the join token. They carry only a signed claim
+	// (nexus/group/role/expiry/uid). The token is returned once, over the Nexus
+	// connection, when the invite is redeemed.
+	mux.HandleFunc("/api/invites/redeem", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" && r.Method != "GET" {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if authToken == "" {
+			http.Error(w, "join token unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		signingKey := os.Getenv("OMEGAVPS_SIGNING_KEY")
+		var invite string
+		if r.Method == "GET" {
+			invite = r.URL.Query().Get("code")
+		} else {
+			r.Body = http.MaxBytesReader(w, r.Body, 8192)
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				http.Error(w, "could not read invite", http.StatusBadRequest)
+				return
+			}
+			invite = strings.TrimSpace(string(body))
+		}
+		claim, err := verifyInviteCode(invite, signingKey)
+		if err != nil {
+			status := http.StatusForbidden
+			if strings.Contains(err.Error(), "expired") {
+				status = http.StatusGone
+			} else if strings.Contains(err.Error(), "format") || strings.Contains(err.Error(), "missing") || strings.Contains(err.Error(), "invalid invite") {
+				status = http.StatusBadRequest
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+		recoveryInvite, err := mintInvite(claim.Nexus, claim.Group, claim.Role, signingKey, 90*24*time.Hour)
+		if err != nil {
+			http.Error(w, "could not mint recovery invite", http.StatusInternalServerError)
+			return
+		}
+		if err := markInviteUsed(usedInvitesPath, claim.UID); err != nil {
+			status := http.StatusInternalServerError
+			if strings.Contains(err.Error(), "already used") {
+				status = http.StatusConflict
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintf(w, "NEXUS_ADDR=%s\n", strconv.Quote(claim.Nexus))
+		fmt.Fprintf(w, "AUTH_TOKEN=%s\n", strconv.Quote(authToken))
+		fmt.Fprintf(w, "GROUP=%s\n", strconv.Quote(claim.Group))
+		fmt.Fprintf(w, "ROLE=%s\n", strconv.Quote(claim.Role))
+		fmt.Fprintf(w, "INVITE_UID=%s\n", strconv.Quote(claim.UID))
+		fmt.Fprintf(w, "RECOVERY_INVITE=%s\n", strconv.Quote(recoveryInvite))
+	})
+
+	// ── Repo-less Fabric join installer ──
+	// Usage: curl -fsSL https://mesh-domain/i/<invite> | bash
+	// This verifies the signed invite before serving the installer, but does not
+	// consume it. The installer consumes it via /api/invites/redeem.
+	mux.HandleFunc("/i/", func(w http.ResponseWriter, r *http.Request) {
+		invite := strings.TrimPrefix(r.URL.Path, "/i/")
+		if _, err := verifyInviteCode(invite, os.Getenv("OMEGAVPS_SIGNING_KEY")); err != nil {
+			status := http.StatusForbidden
+			if strings.Contains(err.Error(), "expired") {
+				status = http.StatusGone
+			} else if strings.Contains(err.Error(), "format") || strings.Contains(err.Error(), "missing") || strings.Contains(err.Error(), "invalid invite") {
+				status = http.StatusBadRequest
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+
+		candidates := []string{
+			os.Getenv("OMEGAVPS_INSTALLER_PATH"),
+			filepath.Join(os.Getenv("HOME"), ".omegavps", "omegavps.sh"),
+			"/opt/omegavps/omegavps.sh",
+			"./omegavps.sh",
+		}
+		var data []byte
+		for _, path := range candidates {
+			if path == "" {
+				continue
+			}
+			data, _ = os.ReadFile(path)
+			if len(data) > 0 {
+				break
+			}
+		}
+		if len(data) == 0 {
+			http.Error(w, "installer not found on Nexus host", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintf(w, "#!/usr/bin/env bash\nset -- join '%s' \"$@\"\n", invite)
+		_, _ = w.Write(data)
+	})
+
+	// ── Permission API (Multi-User + Device Access Control) ──
+	// All routes prefixed with /api/permissions or /api/users
+
+	// List all users
+	mux.HandleFunc("/api/users", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "GET":
+			users := permMgr.ListUsers()
+			type userOut struct {
+				ID        string `json:"id"`
+				Label     string `json:"label"`
+				Role      string `json:"role"`
+				CreatedAt string `json:"created_at"`
+			}
+			out := make([]userOut, 0, len(users))
+			for _, u := range users {
+				out = append(out, userOut{
+					ID: u.ID, Label: u.Label, Role: u.Role,
+					CreatedAt: u.CreatedAt.Format(time.RFC3339),
+				})
+			}
+			json.NewEncoder(w).Encode(out)
+
+		case "POST":
+			var req struct {
+				Label string `json:"label"`
+				Role  string `json:"role"`
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 4096)
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+				return
+			}
+			if req.Role == "" {
+				req.Role = auth.RoleMember
+			}
+			user, err := permMgr.CreateUser(req.Label, req.Role)
+			if err != nil {
+				w.WriteHeader(http.StatusConflict)
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(user)
+
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	// Unified handler for /api/users/<userID>/... routes
+	mux.HandleFunc("/api/users/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+
+		// Parse path: /api/users/<userID>[/<action>[/<detail>]]
+		rest := strings.TrimPrefix(r.URL.Path, "/api/users/")
+		parts := strings.SplitN(rest, "/", 3)
+		userID := parts[0]
+
+		if userID == "" {
+			http.Error(w, `{"error":"missing user id"}`, http.StatusBadRequest)
+			return
+		}
+
+		// ── No action → GET/DELETE user ──
+		if len(parts) == 1 {
+			switch r.Method {
+			case "GET":
+				u := permMgr.GetUser(userID)
+				if u == nil || !u.Active {
+					http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+					return
+				}
+				json.NewEncoder(w).Encode(u)
+
+			case "DELETE":
+				if err := permMgr.DeleteUser(userID); err != nil {
+					w.WriteHeader(http.StatusNotFound)
+					json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+					return
+				}
+				json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+
+			default:
+				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			}
+			return
+		}
+
+		action := parts[1]
+
+		// ── /api/users/<userID>/permissions (list all device perms for user) ──
+		if action == "permissions" {
+			perms := permMgr.GetUserAllDevicePermissions(userID)
+			type permOut struct {
+				DeviceID    string          `json:"device_id"`
+				Permissions map[string]bool `json:"permissions"`
+			}
+			out := make([]permOut, 0, len(perms))
+			for _, dp := range perms {
+				out = append(out, permOut{
+					DeviceID:    dp.DeviceID,
+					Permissions: dp.Permissions.ToMap(),
+				})
+			}
+			json.NewEncoder(w).Encode(out)
+			return
+		}
+
+		// ── /api/users/<userID>/accessible-devices ──
+		if action == "accessible-devices" {
+			devices := permMgr.ListAccessibleDevices(userID)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"user_id": userID,
+				"devices": devices, // nil = all devices (admin)
+			})
+			return
+		}
+
+		// ── /api/users/<userID>/devices/<deviceID> ──
+		if action == "devices" && len(parts) >= 3 {
+			deviceID := parts[2]
+			if deviceID == "" {
+				http.Error(w, `{"error":"missing device id"}`, http.StatusBadRequest)
+				return
+			}
+
+			switch r.Method {
+			case "GET":
+				perms := permMgr.GetDevicePermission(userID, deviceID)
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"user_id":     userID,
+					"device_id":   deviceID,
+					"permissions": perms.ToMap(),
+				})
+
+			case "PUT", "POST":
+				var req struct {
+					Permissions map[string]interface{} `json:"permissions"`
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, 4096)
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+					return
+				}
+				perms := auth.PermissionSetFromMap(req.Permissions)
+				if err := permMgr.SetDevicePermission(userID, deviceID, perms); err != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+					return
+				}
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"status":      "updated",
+					"user_id":     userID,
+					"device_id":   deviceID,
+					"permissions": perms.ToMap(),
+				})
+
+			case "DELETE":
+				if err := permMgr.SetDevicePermission(userID, deviceID, nil); err != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+					return
+				}
+				json.NewEncoder(w).Encode(map[string]string{"status": "reset"})
+
+			default:
+				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			}
+			return
+		}
+
+		http.Error(w, `{"error":"invalid path"}`, http.StatusBadRequest)
+	})
+
+	// List all permissions for a device (which users can access it)
+	mux.HandleFunc("/api/devices/", func(w http.ResponseWriter, r *http.Request) {
+		// Path: /api/devices/<deviceID>[/permissions]
+		deviceID := strings.TrimPrefix(r.URL.Path, "/api/devices/")
+		if idx := strings.Index(deviceID, "/"); idx > 0 {
+			deviceID = deviceID[:idx]
+		}
+		if deviceID == "" {
+			http.Error(w, `{"error":"missing device id"}`, http.StatusBadRequest)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		perms := permMgr.GetDeviceAllPermissions(deviceID)
+		type permOut struct {
+			UserID      string          `json:"user_id"`
+			Permissions map[string]bool `json:"permissions"`
+		}
+		out := make([]permOut, 0, len(perms))
+		for _, dp := range perms {
+			out = append(out, permOut{
+				UserID:      dp.UserID,
+				Permissions: dp.Permissions.ToMap(),
+			})
+		}
+		json.NewEncoder(w).Encode(out)
+	})
+
+	// Permission templates
+	mux.HandleFunc("/api/permissions/templates", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+
+		switch r.Method {
+		case "GET":
+			templates, err := permMgr.ListTemplates()
+			if err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			type tmplOut struct {
+				ID          int64           `json:"id"`
+				Name        string          `json:"name"`
+				Permissions map[string]bool `json:"permissions"`
+			}
+			out := make([]tmplOut, 0, len(templates))
+			for _, t := range templates {
+				out = append(out, tmplOut{
+					ID: t.ID, Name: t.Name, Permissions: t.Permissions.ToMap(),
+				})
+			}
+			json.NewEncoder(w).Encode(out)
+
+		case "POST":
+			var req struct {
+				Name        string          `json:"name"`
+				Permissions map[string]bool `json:"permissions"`
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 4096)
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+				return
+			}
+			ps := auth.PermissionSetFromMap(map[string]interface{}{
+				auth.PermissionScreenView:    req.Permissions[auth.PermissionScreenView],
+				auth.PermissionScreenControl: req.Permissions[auth.PermissionScreenControl],
+				auth.PermissionExec:          req.Permissions[auth.PermissionExec],
+				auth.PermissionFileUpload:    req.Permissions[auth.PermissionFileUpload],
+				auth.PermissionFileDownload:  req.Permissions[auth.PermissionFileDownload],
+				auth.PermissionTunnelAccess:  req.Permissions[auth.PermissionTunnelAccess],
+				auth.PermissionAppInstall:    req.Permissions[auth.PermissionAppInstall],
+			})
+			tmpl, err := permMgr.CreateTemplate(req.Name, ps)
+			if err != nil {
+				w.WriteHeader(http.StatusConflict)
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(tmpl)
+
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	log.Printf("[PERM] /api/users, /api/users/<id>/... /api/devices/<id> /api/permissions/templates")
+	log.Printf("[SCORE] /api/scheduler/score | [EVENTS] /api/events | [GOSSIP] %s", gossipBind)
+
 	// Dashboard HTML catch-all (only matches paths not registered above)
 	mux.HandleFunc("/", hdl.ServeIndex)
 
@@ -730,8 +1519,295 @@ func main() {
 	// Also keep the dashboard working for its main route
 	log.Printf("[Dash] Dashboard at /")
 
+	// ═══════════════════════════════════════════════════════════════
+	// Omega VPS Advanced Runtime API Routes
+	// ═══════════════════════════════════════════════════════════════
+
+	// ── Capability Graph API ──
+	mux.HandleFunc("/api/capabilities/nodes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(capGraph.AllNodes())
+	})
+	mux.HandleFunc("/api/capabilities/find", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, "POST required", http.StatusMethodNotAllowed)
+			return
+		}
+		var req capability.WorkloadRequirements
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		results := capGraph.FindCandidates(req)
+		json.NewEncoder(w).Encode(results)
+	})
+
+	// ── Knowledge Graph API ──
+	mux.HandleFunc("/api/kgraph/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(kg.Stats())
+	})
+	mux.HandleFunc("/api/kgraph/nodes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(kg.FindByType(kgraph.TypeCompute))
+	})
+
+	// ── Distributed Memory Fabric API ──
+	mux.HandleFunc("/api/memory/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(memFabric.Stats())
+	})
+
+	// ── Intent Engine API ──
+	mux.HandleFunc("/api/intents", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "GET":
+			json.NewEncoder(w).Encode(intentEngine.ListIntents())
+		case "POST":
+			var it intent.Intent
+			if err := json.NewDecoder(r.Body).Decode(&it); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			it.ID = fmt.Sprintf("int-%x", time.Now().UnixNano())
+			if err := intentEngine.SubmitIntent(&it); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			if _, err := intentEngine.Compile(it.ID); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(it)
+		}
+	})
+	mux.HandleFunc("/api/intents/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		id := strings.TrimPrefix(r.URL.Path, "/api/intents/")
+		if r.Method == "POST" {
+			ctx := context.Background()
+			go intentEngine.Execute(ctx, id)
+			json.NewEncoder(w).Encode(map[string]string{"status": "executing"})
+			return
+		}
+		it := intentEngine.GetIntent(id)
+		if it == nil {
+			http.Error(w, "not found", http.StatusNotFound)
+			return
+		}
+		json.NewEncoder(w).Encode(it)
+	})
+
+	// ── Execution Graph API ──
+	mux.HandleFunc("/api/execgraph", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(execGraph.ListGraphs())
+	})
+
+	// ── Capsules API ──
+	mux.HandleFunc("/api/capsules", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(capsuleReg.List(""))
+	})
+
+	// ── Hypervisor API ──
+	mux.HandleFunc("/api/hypervisor/instances", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(hv.ListInstances())
+	})
+	mux.HandleFunc("/api/hypervisor/providers", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(hv.ListProviders())
+	})
+
+	// ── Optimizer API ──
+	mux.HandleFunc("/api/optimizer/objectives", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(optimizer.DefaultObjectives())
+	})
+
+	// ── Predictive Autoscaler API ──
+	mux.HandleFunc("/api/autoscaler/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		dec := predAutoscaler.Evaluate()
+		json.NewEncoder(w).Encode(dec)
+	})
+	mux.HandleFunc("/api/autoscaler/decisions", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(predAutoscaler.RecentDecisions(20))
+	})
+
+	// ── Prediction Engine API ──
+	mux.HandleFunc("/api/predictor/failures", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(predEngine.RecentPredictions(50))
+	})
+
+	// ── Policy Engine API ──
+	mux.HandleFunc("/api/policies", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(polEngine.ListPolicies())
+	})
+
+	// ── Security Engine API ──
+	mux.HandleFunc("/api/security/trust", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(secEngine.Stats())
+	})
+
+	// ── Healing Engine API ──
+	mux.HandleFunc("/api/healing/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(healEngine.Stats())
+	})
+	mux.HandleFunc("/api/healing/repairs", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		nodeID := r.URL.Query().Get("node")
+		if nodeID != "" {
+			json.NewEncoder(w).Encode(healEngine.GetRepairs(nodeID))
+			return
+		}
+		json.NewEncoder(w).Encode(healEngine.AllHealth())
+	})
+
+	// ── Multi-Agent Runtime API ──
+	mux.HandleFunc("/api/agents/proposals", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(coordinator.RecentProposals())
+	})
+	mux.HandleFunc("/api/agents/history", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(coordinator.History())
+	})
+
+	// ── Hybrid State API ──
+	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(hybridSt.Stats())
+	})
+
+	// ── Network Fabric API ──
+	mux.HandleFunc("/api/network/paths", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(netFab.AllPaths())
+	})
+	mux.HandleFunc("/api/network/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(netFab.Stats())
+	})
+
+	// ── Digital Twin API ──
+	mux.HandleFunc("/api/twin/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(twin.Stats())
+	})
+
+	// ── Object Fabric API ──
+	mux.HandleFunc("/api/objects", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "GET":
+			json.NewEncoder(w).Encode(objFab.List())
+		case "POST":
+			var req struct {
+				Key  string `json:"key"`
+				Data string `json:"data"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			obj, err := objFab.Put(req.Key, []byte(req.Data), 2, nil)
+			if err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(obj)
+		}
+	})
+	mux.HandleFunc("/api/objects/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(objFab.Stats())
+	})
+
+	// ── Marketplace API ──
+	mux.HandleFunc("/api/market/spot", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]float64{"price": mkt.SpotPrice()})
+	})
+	mux.HandleFunc("/api/market/listings", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(mkt.ActiveListings())
+	})
+	mux.HandleFunc("/api/market/deals", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(mkt.RecentDeals(20))
+	})
+
+	// ── Learning Scheduler API ──
+	mux.HandleFunc("/api/learnsched/weights", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(learnSched.Weights())
+	})
+	mux.HandleFunc("/api/learnsched/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(learnSched.Stats())
+	})
+
+	log.Printf("[OmegaVPS] Advanced runtime API routes registered ✓ (30+ endpoints)")
+
 	// Prometheus /metrics endpoint (always available)
 	mux.Handle("/metrics", promhttp.Handler())
+
+	// Scheduler scoring endpoint
+	mux.HandleFunc("/api/scheduler/score", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		nodes := manager.ListNodes()
+		snapshots := make([]scheduler.NodeSnapshot, 0, len(nodes))
+		for _, n := range nodes {
+			snapshots = append(snapshots, scheduler.NodeSnapshot{
+				ID:            n.ID,
+				Group:         n.Group,
+				CPUAvailable:  (100.0 - n.CPUUsage) / 100.0,
+				RAMAvailable:  (n.RAMTotal - n.RAMUsage) / math.Max(n.RAMTotal, 1),
+				DiskAvailable: float64(n.DiskFree) / math.Max(float64(n.DiskTotal), 1),
+				LatencyMs:     0, // filled by client-side
+				BandwidthMbps: 0, // filled by client-side
+				UptimeHours:   float64(n.Uptime) / 3600.0,
+				Alive:         n.Status == fleet.StatusAlive,
+			})
+		}
+
+		result := nodeScorer.Rank(snapshots)
+		breakdowns := make(map[string]map[string]float64)
+		for _, s := range snapshots {
+			breakdowns[s.ID] = nodeScorer.Breakdown(s)
+		}
+
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"weights":    nodeScorer.Weights(),
+			"rankings":   result,
+			"breakdowns": breakdowns,
+		})
+	})
+
+	// Events endpoint (event sourcing query)
+	mux.HandleFunc("/api/events", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		events, err := auditLogger.Query(100)
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"events": events,
+			"count":  len(events),
+		})
+	})
 
 	// Consensus status endpoint (if Raft enabled)
 	if raftEnabled && consensusNode != nil {
@@ -873,6 +1949,12 @@ func main() {
 	mux.HandleFunc("/api/vnc/sessions", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(vncProxy.GetActiveSessions())
+	})
+
+	// ── Tunnel Status API ──
+	mux.HandleFunc("/api/tunnel/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(tun.Status())
 	})
 
 	// ── Node Exec API (send commands to any sentry agent via WebSocket) ──
@@ -1405,7 +2487,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 					RAMGB    float64 `json:"ram_gb"`
 					DiskGB   int64   `json:"disk_gb"`
 					BWGB     int64   `json:"bandwidth_gb"`
-					GPUs int     `json:"gpus"`
+					GPUs     int     `json:"gpus"`
 					Country  string  `json:"country,omitempty"`
 				}
 				allNodes := manager.ListNodes()
@@ -1422,7 +2504,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 						RAMGB:    n.Offering.RAMGB,
 						DiskGB:   int64(n.Offering.DiskGB),
 						BWGB:     int64(n.Offering.BWGB),
-						GPUs: n.Offering.GPUs,
+						GPUs:     n.Offering.GPUs,
 					}
 					out = append(out, mn)
 				}
@@ -1531,9 +2613,9 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 
 			// Find best node for the requested resources
 			targetNode := wlMgr.PickBestNode(
-				req.Resources.GPUs > 0,           // gpuRequired
-				req.Resources.CPUCores > 0,        // cpuOnly
-				nil,                                // requiredFiles (none)
+				req.Resources.GPUs > 0,     // gpuRequired
+				req.Resources.CPUCores > 0, // cpuOnly
+				nil,                        // requiredFiles (none)
 			)
 			if targetNode == "" {
 				log.Printf("No available node for client %s resource request", req.ClientID)

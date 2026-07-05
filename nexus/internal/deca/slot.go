@@ -16,20 +16,20 @@ import (
 
 // DefaultSlotLimits defines the per-provider slot caps.
 var DefaultSlotLimits = map[string]int{
-	"render":         10,
-	"vps_low":        10,  // ≤1 core
-	"vps_high":        5,  // >1 core
-	"gpu_same_co":     2,  // same GPU company
-	"gpu_other_co":    0,  // 0 = unlimited
-	"api":             0,  // 0 = unlimited
-	"lightning":       2,  // Lightning AI GPU sessions
-	"colab":           2,  // Google Colab runtimes
-	"custom":          5,  // Custom script hosts
-	"docker":          5,  // Remote Docker hosts
-	"sandbox":         5,  // gVisor sandboxes
-	"tunnel":         10,  // Proxy tunnels
-	"ssh":            10,  // Direct SSH connections
-	"wsagent":        10,  // WS agent connections
+	"render":       10,
+	"vps_low":      10, // ≤1 core
+	"vps_high":     5,  // >1 core
+	"gpu_same_co":  2,  // same GPU company
+	"gpu_other_co": 0,  // 0 = unlimited
+	"api":          0,  // 0 = unlimited
+	"lightning":    2,  // Lightning AI GPU sessions
+	"colab":        2,  // Google Colab runtimes
+	"custom":       5,  // Custom script hosts
+	"docker":       5,  // Remote Docker hosts
+	"sandbox":      5,  // gVisor sandboxes
+	"tunnel":       10, // Proxy tunnels
+	"ssh":          10, // Direct SSH connections
+	"wsagent":      10, // WS agent connections
 }
 
 // SlotUsage tracks current usage for a provider category.
@@ -41,10 +41,10 @@ type SlotUsage struct {
 
 // SlotManager manages concurrent connection limits per category.
 type SlotManager struct {
-	mu      sync.RWMutex
-	limits  map[string]int
-	used    map[string]int
-	slots   map[string]map[string]bool // category → {slotID: taken}
+	mu     sync.RWMutex
+	limits map[string]int
+	used   map[string]int
+	slots  map[string]map[string]bool // category → {slotID: taken}
 }
 
 // NewSlotManager creates a slot manager with default limits.

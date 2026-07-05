@@ -23,30 +23,30 @@ import (
 type Severity string
 
 const (
-	Debug   Severity = "debug"
-	Info    Severity = "info"
-	Warning Severity = "warning"
-	Error   Severity = "error"
+	Debug    Severity = "debug"
+	Info     Severity = "info"
+	Warning  Severity = "warning"
+	Error    Severity = "error"
 	Critical Severity = "critical" // security breach, immediate attention
 )
 
 // Event is a structured audit event.
 type Event struct {
-	Timestamp time.Time `json:"ts"`
-	Severity  Severity  `json:"severity"`
-	Component string    `json:"component"` // e.g. "auth", "ws", "fleet", "lifecycle"
-	Action    string    `json:"action"`    // e.g. "login", "node_join", "quarantine"
-	Source    string    `json:"source"`    // e.g. "192.168.1.5", "node-42"
-	Target    string    `json:"target,omitempty"` // e.g. "node-99"
-	Message   string    `json:"message"`
+	Timestamp time.Time              `json:"ts"`
+	Severity  Severity               `json:"severity"`
+	Component string                 `json:"component"`        // e.g. "auth", "ws", "fleet", "lifecycle"
+	Action    string                 `json:"action"`           // e.g. "login", "node_join", "quarantine"
+	Source    string                 `json:"source"`           // e.g. "192.168.1.5", "node-42"
+	Target    string                 `json:"target,omitempty"` // e.g. "node-99"
+	Message   string                 `json:"message"`
 	Fields    map[string]interface{} `json:"fields,omitempty"`
 }
 
 // Logger provides structured logging + persistent audit trail.
 type Logger struct {
-	mu       sync.Mutex
-	db       *sql.DB // persistent audit trail
-	jsonLog  *log.Logger // structured JSON output to stderr
+	mu      sync.Mutex
+	db      *sql.DB     // persistent audit trail
+	jsonLog *log.Logger // structured JSON output to stderr
 }
 
 // NewLogger creates an audit logger. dbPath is the SQLite file for the audit trail.
@@ -175,12 +175,12 @@ func (l *Logger) Query(limit int, severities ...Severity) ([]Event, error) {
 	args := []interface{}{}
 
 	if len(severities) > 0 {
-		placeholders := make([]string, len(severities))
+		binds := make([]string, len(severities))
 		for i, s := range severities {
-			placeholders[i] = "?"
+			binds[i] = "?"
 			args = append(args, string(s))
 		}
-		query += " WHERE severity IN (" + strings.Join(placeholders, ",") + ")"
+		query += " WHERE severity IN (" + strings.Join(binds, ",") + ")"
 	}
 
 	query += " ORDER BY id DESC LIMIT ?"

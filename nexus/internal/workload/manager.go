@@ -17,6 +17,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -126,7 +127,14 @@ type Manager struct {
 
 // NewManager creates a workload manager.
 func NewManager(dbPath string, reg *fleet.ConnRegistry, mgr *fleet.Manager) (*Manager, error) {
-	db, err := sql.Open("sqlite", dbPath+"?_journal_mode=WAL&_busy_timeout=5000")
+	// Append query params; if DSN already has a query (e.g. in-memory URI), use & instead of ?
+	dsn := dbPath
+	if strings.Contains(dbPath, "?") {
+		dsn += "&_journal_mode=WAL&_busy_timeout=5000"
+	} else {
+		dsn += "?_journal_mode=WAL&_busy_timeout=5000"
+	}
+	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("workload db: %w", err)
 	}

@@ -3,16 +3,18 @@
 // and results are merged. This is how N VPS act as ONE distributed computer.
 //
 // Architecture:
-//   Splitter  →  Dispatches chunks to N nodes via multiplexed commands
-//   Collector →  Waits for all chunks, merges results
-//   Reducer   →  Optional: combine results (sum, grep, sort, etc.)
+//
+//	Splitter  →  Dispatches chunks to N nodes via multiplexed commands
+//	Collector →  Waits for all chunks, merges results
+//	Reducer   →  Optional: combine results (sum, grep, sort, etc.)
 //
 // Chunk strategies:
-//   SplitByCount:  divides work into N equal chunks (e.g., "process files 1-100, 101-200...")
-//   SplitByNode:   each node gets the full workload (for idempotent tasks)
-//   SplitByInput:  workload contains N sub-tasks (e.g., array of URLs to fetch)
 //
-// This is NOT a mock — it ships real tasks to nodes and collects real results.
+//	SplitByCount:  divides work into N equal chunks (e.g., "process files 1-100, 101-200...")
+//	SplitByNode:   each node gets the full workload (for idempotent tasks)
+//	SplitByInput:  workload contains N sub-tasks (e.g., array of URLs to fetch)
+//
+// It ships tasks to Cells and collects real results.
 package executor
 
 import (
@@ -38,23 +40,23 @@ const (
 
 // DistributedTask describes one chunk of work for one node.
 type DistributedTask struct {
-	NodeID       string            `json:"node_id"`
-	ChunkIndex   int               `json:"chunk_index"`
-	TotalChunks  int               `json:"total_chunks"`
-	Command      string            `json:"command"`       // shell command to run
-	Params       map[string]string `json:"params"`        // named parameters
-	InputFile    string            `json:"input_file,omitempty"`
-	OutputFile   string            `json:"output_file,omitempty"`
+	NodeID      string            `json:"node_id"`
+	ChunkIndex  int               `json:"chunk_index"`
+	TotalChunks int               `json:"total_chunks"`
+	Command     string            `json:"command"` // shell command to run
+	Params      map[string]string `json:"params"`  // named parameters
+	InputFile   string            `json:"input_file,omitempty"`
+	OutputFile  string            `json:"output_file,omitempty"`
 }
 
 // ChunkResult is the result of one task chunk from one node.
 type ChunkResult struct {
-	NodeID    string `json:"node_id"`
-	Index     int    `json:"index"`
-	Success   bool   `json:"success"`
-	Output    string `json:"output"`
-	Error     string `json:"error,omitempty"`
-	DurationMs int64 `json:"duration_ms"`
+	NodeID     string `json:"node_id"`
+	Index      int    `json:"index"`
+	Success    bool   `json:"success"`
+	Output     string `json:"output"`
+	Error      string `json:"error,omitempty"`
+	DurationMs int64  `json:"duration_ms"`
 }
 
 // MergeFunc combines chunk results into a single output.
@@ -62,9 +64,9 @@ type MergeFunc func(results []ChunkResult) string
 
 // DistributedExecutor distributes work across mesh nodes.
 type DistributedExecutor struct {
-	manager   *fleet.Manager
-	registry  *fleet.ConnRegistry
-	mergeFns  map[string]MergeFunc
+	manager  *fleet.Manager
+	registry *fleet.ConnRegistry
+	mergeFns map[string]MergeFunc
 }
 
 // New creates a distributed executor.
@@ -91,7 +93,8 @@ func (de *DistributedExecutor) RegisterMergeFunc(name string, fn MergeFunc) {
 // Returns merged output (all chunks combined).
 //
 // Example:
-//   result, _ := executor.RunDistributed(ctx, nodes, "grep ERROR *.log", SplitByCount, "concat", timeout)
+//
+//	result, _ := executor.RunDistributed(ctx, nodes, "grep ERROR *.log", SplitByCount, "concat", timeout)
 func (de *DistributedExecutor) RunDistributed(
 	ctx context.Context,
 	nodeIDs []string,
@@ -247,36 +250,36 @@ func (de *DistributedExecutor) dispatchOne(ctx context.Context, task Distributed
 	case err := <-errCh:
 		if err != nil {
 			return ChunkResult{
-				NodeID:    task.NodeID,
-				Index:     task.ChunkIndex,
-				Success:   false,
-				Error:     err.Error(),
+				NodeID:     task.NodeID,
+				Index:      task.ChunkIndex,
+				Success:    false,
+				Error:      err.Error(),
 				DurationMs: time.Since(start).Milliseconds(),
 			}
 		}
 	case <-time.After(timeout):
 		return ChunkResult{
-			NodeID:    task.NodeID,
-			Index:     task.ChunkIndex,
-			Success:   false,
-			Error:     "timeout",
+			NodeID:     task.NodeID,
+			Index:      task.ChunkIndex,
+			Success:    false,
+			Error:      "timeout",
 			DurationMs: time.Since(start).Milliseconds(),
 		}
 	case <-ctx.Done():
 		return ChunkResult{
-			NodeID:    task.NodeID,
-			Index:     task.ChunkIndex,
-			Success:   false,
-			Error:     ctx.Err().Error(),
+			NodeID:     task.NodeID,
+			Index:      task.ChunkIndex,
+			Success:    false,
+			Error:      ctx.Err().Error(),
 			DurationMs: time.Since(start).Milliseconds(),
 		}
 	}
 
 	return ChunkResult{
-		NodeID:    task.NodeID,
-		Index:     task.ChunkIndex,
-		Success:   true,
-		Output:    "dispatched",
+		NodeID:     task.NodeID,
+		Index:      task.ChunkIndex,
+		Success:    true,
+		Output:     "dispatched",
 		DurationMs: time.Since(start).Milliseconds(),
 	}
 }
@@ -307,15 +310,15 @@ func mergeFirst(results []ChunkResult) string {
 
 func mergeJSONList(results []ChunkResult) string {
 	type entry struct {
-		NodeID string `json:"node_id"`
-		Output string `json:"output"`
-		Success bool `json:"success"`
+		NodeID  string `json:"node_id"`
+		Output  string `json:"output"`
+		Success bool   `json:"success"`
 	}
 	entries := make([]entry, 0, len(results))
 	for _, r := range results {
 		entries = append(entries, entry{
-			NodeID: r.NodeID,
-			Output: r.Output,
+			NodeID:  r.NodeID,
+			Output:  r.Output,
 			Success: r.Success,
 		})
 	}

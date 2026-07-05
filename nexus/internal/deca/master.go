@@ -33,10 +33,10 @@ import (
 type MethodTier int
 
 const (
-	TierStandard  MethodTier = iota // Normal connection (SSH, direct API)
-	TierObfuscated                  // TLS-wrapped, padded, fingerprinted
-	TierStealth                     // Domain fronting, CDN hopping
-	TierDeepStealth                 // Decoy traffic, timing randomization
+	TierStandard    MethodTier = iota // Normal connection (SSH, direct API)
+	TierObfuscated                    // TLS-wrapped, padded, fingerprinted
+	TierStealth                       // Domain fronting, CDN hopping
+	TierDeepStealth                   // Decoy traffic, timing randomization
 )
 
 // HybridMethod describes one connection method with evasion details.
@@ -50,11 +50,11 @@ type HybridMethod struct {
 
 // EngineProfile describes an engine's evasion capabilities.
 type EngineProfile struct {
-	Type       EngineType      `json:"type"`
-	Methods    []HybridMethod  `json:"methods"`
-	RotateCreds bool          `json:"rotate_creds"`  // auto-rotate keys/tokens?
+	Type        EngineType     `json:"type"`
+	Methods     []HybridMethod `json:"methods"`
+	RotateCreds bool           `json:"rotate_creds"` // auto-rotate keys/tokens?
 	MaxRetries  int            `json:"max_retries"`
-	CooldownMs  int            `json:"cooldown_ms"`   // wait between retries
+	CooldownMs  int            `json:"cooldown_ms"` // wait between retries
 }
 
 // ── Pre-built Engine Profiles ──
@@ -175,28 +175,28 @@ func TunnelProfile() EngineProfile {
 
 // MasterEngine wraps all engines with hybrid stealth methods.
 type MasterEngine struct {
-	mu      sync.RWMutex
+	mu       sync.RWMutex
 	profiles map[EngineType]*EngineProfile
-	stats   map[string]*EngineStats
+	stats    map[string]*EngineStats
 }
 
 // EngineStats tracks connection attempts and failures per method.
 type EngineStats struct {
-	Engine          EngineType `json:"engine"`
+	Engine          EngineType             `json:"engine"`
 	MethodStats     map[string]*MethodStat `json:"method_stats"`
-	LastMethod      string     `json:"last_method"`
-	CurrentTier     int        `json:"current_tier"`
-	BytesObfuscated int64      `json:"bytes_obfuscated"`
+	LastMethod      string                 `json:"last_method"`
+	CurrentTier     int                    `json:"current_tier"`
+	BytesObfuscated int64                  `json:"bytes_obfuscated"`
 }
 
 // MethodStat tracks per-method success/failure.
 type MethodStat struct {
-	Name          string `json:"name"`
-	Attempts      int    `json:"attempts"`
-	Failures      int    `json:"failures"`
-	LastFailure   string `json:"last_failure,omitempty"`
-	Blocked       bool   `json:"blocked"` // provider blocked this method
-	BanRisk       string `json:"ban_risk"` // "low", "medium", "high"
+	Name        string `json:"name"`
+	Attempts    int    `json:"attempts"`
+	Failures    int    `json:"failures"`
+	LastFailure string `json:"last_failure,omitempty"`
+	Blocked     bool   `json:"blocked"`  // provider blocked this method
+	BanRisk     string `json:"ban_risk"` // "low", "medium", "high"
 }
 
 // NewMasterEngine creates the master engine with all profiles.

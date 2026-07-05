@@ -1,7 +1,7 @@
 // Package auth provides TOTP-based authentication for the OmegaVPS mesh.
 //
-//      User opens browser → /login → enters TOTP code → session cookie → /vnc
-//      Admin generates invite → /invite/<token> → user sets up TOTP → done
+//	User opens browser → /login → enters TOTP code → session cookie → /vnc
+//	Admin generates invite → /invite/<token> → user sets up TOTP → done
 //
 // No external auth provider. No passwords. Just time-based one-time passwords
 // (RFC 6238) compatible with Google Authenticator, Authy, or any TOTP app.
@@ -42,13 +42,13 @@ const (
 // Locks out after 5 failed attempts with exponential backoff.
 
 type loginRateLimiter struct {
-	mu      sync.Mutex
+	mu       sync.Mutex
 	attempts map[string]*loginAttempt
 }
 
 type loginAttempt struct {
-	count     int
-	lastTry   time.Time
+	count       int
+	lastTry     time.Time
 	lockedUntil time.Time
 }
 
@@ -135,97 +135,15 @@ const (
 // ── Errors ──
 
 var (
-	ErrInvalidCode  = fmt.Errorf("invalid TOTP code")
-	ErrExpiredCode  = fmt.Errorf("code expired")
-	ErrInvalidToken = fmt.Errorf("invalid session token")
+	ErrInvalidCode   = fmt.Errorf("invalid TOTP code")
+	ErrExpiredCode   = fmt.Errorf("code expired")
+	ErrInvalidToken  = fmt.Errorf("invalid session token")
 	ErrExpiredInvite = fmt.Errorf("invite link expired")
 )
 
 // ── Rate Limiter (Brute Force Protection) ──
-
-// rateLimiter tracks login attempts per IP and locks out after exceeded limits.
-type rateLimiter struct {
-	mu     sync.Mutex
-	records map[string]*rateRecord
-}
-
-type rateRecord struct {
-	attempts  int
-	firstFail time.Time
-	lockUntil time.Time
-}
-
-var loginLimiter = &rateLimiter{records: make(map[string]*rateRecord)}
-
-const (
-	maxLoginAttempts  = 5                // max attempts before slow-down
-	lockoutDuration   = 15 * time.Minute // lockout after 10 failed attempts
-	slowdownDelay     = 2 * time.Second   // forced delay after 5 failures
-	rateWindow        = 1 * time.Minute   // sliding window for counting
-)
-
-// allow checks whether an IP is allowed to attempt login.
-// Returns true if allowed, false if locked out.
-func (rl *rateLimiter) allow(ip string) bool {
-	rl.mu.Lock()
-	defer rl.mu.Unlock()
-
-	rec, exists := rl.records[ip]
-	if !exists {
-		rl.records[ip] = &rateRecord{}
-		return true
-	}
-
-	// Check if currently locked out
-	if time.Now().Before(rec.lockUntil) {
-		return false
-	}
-
-	// Reset if window expired
-	if time.Now().After(rec.firstFail.Add(rateWindow)) {
-		rec.attempts = 0
-		rec.firstFail = time.Time{}
-		return true
-	}
-
-	return true
-}
-
-// recordFailure records a failed login attempt.
-// Returns remaining attempts before lockout.
-func (rl *rateLimiter) recordFailure(ip string) (remaining int, locked bool) {
-	rl.mu.Lock()
-	defer rl.mu.Unlock()
-
-	rec := rl.records[ip]
-	if rec.firstFail.IsZero() {
-		rec.firstFail = time.Now()
-	}
-
-	// Reset window if expired
-	if time.Now().After(rec.firstFail.Add(rateWindow)) {
-		rec.attempts = 0
-		rec.firstFail = time.Now()
-	}
-
-	rec.attempts++
-
-	if rec.attempts >= 10 {
-		rec.lockUntil = time.Now().Add(lockoutDuration)
-		log.Printf("[Auth] Brute force lockout for IP %s (%d attempts)", ip, rec.attempts)
-		return 0, true
-	}
-
-	remaining = 10 - rec.attempts
-	return remaining, false
-}
-
-// recordSuccess resets the rate limit on successful login.
-func (rl *rateLimiter) recordSuccess(ip string) {
-	rl.mu.Lock()
-	defer rl.mu.Unlock()
-	delete(rl.records, ip)
-}
+// loginRateLimiter tracks login attempts per IP and provides exponential backoff.
+// Used by Authenticator to prevent brute-force TOTP attacks.
 
 // ── Safe Redirect ──
 
@@ -716,14 +634,7 @@ func (a *Authenticator) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	clientIP := ipFromRequest(r)
 
 	if r.Method == "POST" {
-		// SECURITY: Rate limit check (5 attempts/min, lockout at 10)
-		if !loginLimiter.allow(clientIP) {
-			w.Header().Set("Retry-After", "900")
-			http.Error(w, "Too many attempts. Locked out for 15 minutes.", http.StatusTooManyRequests)
-			return
-		}
-
-		// SECURITY: Exponential backoff rate limit via Authenticator's limiter
+		// SECURITY: Exponential backoff rate limit
 		// Provides granular backoff: 5→30s, 10→5min, 15→30min
 		if err := a.loginLimiter.check(clientIP); err != nil {
 			w.Header().Set("Retry-After", "900")
@@ -745,25 +656,17 @@ func (a *Authenticator) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			// SECURITY: Record failure for brute force tracking
 			a.loginLimiter.recordFailure(clientIP)
-			remaining, locked := loginLimiter.recordFailure(clientIP)
 
 			w.Header().Set("Content-Type", "text/html")
 			errMsg := html.EscapeString(err.Error())
-			lockMsg := ""
-			if locked {
-				lockMsg = "<p style='color:#ff8c00;font-weight:bold'>Locked out for 15 minutes</p>"
-			} else if remaining < 10 {
-				lockMsg = fmt.Sprintf("<p style='color:#8b949e;font-size:12px'>%d attempts remaining before lockout</p>", remaining)
-			}
 			fmt.Fprintf(w, `<html><body style="background:#0d1117;color:#f85149;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
-				<div style="text-align:center"><h2>Invalid Code</h2><p>%s</p>%s
-				<a href="/login" style="color:#58a6ff">Try again</a></div></body></html>`, errMsg, lockMsg)
+				<div style="text-align:center"><h2>Invalid Code</h2><p>%s</p>
+				<a href="/login" style="color:#58a6ff">Try again</a></div></body></html>`, errMsg)
 			return
 		}
 
 		// SECURITY: Clear rate limit on successful login
 		a.loginLimiter.recordSuccess(clientIP)
-		loginLimiter.recordSuccess(clientIP)
 
 		// Set session cookie
 		// SECURITY: Set Secure flag if TLS is active OR if behind a reverse proxy
@@ -1021,6 +924,12 @@ func (a *Authenticator) HandleStatus(w http.ResponseWriter, r *http.Request) {
 	a.db.QueryRow("SELECT COUNT(*) FROM invites WHERE expires_at > ? AND used=0", time.Now().Format("2006-01-02 15:04:05")).Scan(&inviteCount)
 
 	fmt.Fprintf(w, `{"sessions":%d,"invites":%d,"setup_url":"/setup","login_url":"/login"}`, sessionCount, inviteCount)
+}
+
+// DB returns the underlying SQLite database handle.
+// Used by PermissionManager which shares the same database.
+func (a *Authenticator) DB() *sql.DB {
+	return a.db
 }
 
 // Close closes the database.

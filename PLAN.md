@@ -1,212 +1,178 @@
-# Project OmegaVPS: Kubernetes for VPS
+# Fabric by Fancide — Execution Plan
 
-> **"VPS instances are containers. OmegaVPS is the Kubernetes that orchestrates them."**
+## 1. Product Direction
 
----
+Fabric by Fancide is a **Universal Compute OS**.
 
-## 1. Product Vision
-
-A lightweight, distributed system that treats every VPS as a **container** in a
-compute pool. The **OmegaVPS agent** manages everything — scheduling, health,
-self-healing, scaling, load balancing, and optimization — across thousands of VPS
-nodes from a single Telegram bot.
-
-**One-line pitch:** *Kubernetes for the 99% — all the orchestration, none of the complexity.*
-
----
-
-## 2. Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    CONTROL PLANE (NEXUS)                         │
-│                                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │
-│  │ API Server   │  │ Scheduler    │  │ Controller Manager   │   │
-│  │ (HTTP/WS)    │  │ (placement   │  │ (reaper, monitor,    │   │
-│  │              │  │  + revival)  │  │  overload detection) │   │
-│  └──────────────┘  └──────────────┘  └──────────────────────┘   │
-│                                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │
-│  │ State Store  │  │ LB Proxy     │  │ Telegram Bot         │   │
-│  │ (SQLite)     │  │ (service     │  │ (kubectl equivalent) │   │
-│  │              │  │  discovery)  │  │ /status, /exec, ...  │   │
-│  └──────────────┘  └──────────────┘  └──────────────────────┘   │
-│                                                                  │
-│  Primary Nexus aggregates peers → unified cluster view           │
-└──────────────────────────────────────────────────────────────────┘
-                │                          │
-          ┌─────▼──────┐            ┌──────▼──────┐
-          │  Nexus-02  │◄──peer──►  │  Nexus-03   │  ... 10+ peers
-          │ (etcd peer)│            │ (etcd peer) │
-          └─────┬──────┘            └──────┬──────┘
-                │                          │
-          ┌─────▼──────────────────────────▼──────┐
-          │           VPS NODE POOL                │
-          │  (DO / Linode / Vultr / Render / PC)   │
-          └─────┬──────────────────────────┬──────┘
-                │                          │
-          ┌─────▼──────┐            ┌──────▼──────┐
-          │   Sentry   │──10s hb──▶ │   Sentry    │
-          │  (kubelet) │            │  (kubelet)  │
-          │   VPS-01   │            │   VPS-02    │
-          │  web:8080  │            │  db:5432    │
-          └────────────┘            └─────────────┘
-```
-
-### Kubernetes Concept → OmegaVPS
-
-| Concept | OmegaVPS | Implementation |
-|---|---|---|
-| Pod | **VPS Instance** | A VPS with 1+ services (web:80, api:3000) |
-| Container | **Service** | Named process on a port |
-| Node | **Cloud Provider** | DO/Linode/Vultr API |
-| kubelet | **Sentry Agent** | WebSocket client + executor |
-| API Server | **Nexus API** | HTTP + WebSocket on `:9090` |
-| State Store | **SQLite** | Embedded DB per Nexus instance |
-| Controller | **Health Monitor** | Reaper, Overload Detector |
-| Scheduler | **Reviver** | Auto-reboot/replace crashed VPS |
-| Service / LB | **Load Balancer** | Routes to healthiest VPS |
-| Namespace | **Group** | `web`, `db`, `worker` tags |
-| kubectl | **Telegram Bot** | `/status`, `/exec`, `/revive` |
-| livenessProbe | **Heartbeat** | 10-second pulse, 3-miss crash |
-| ConfigMap | **Env Vars** | `update_config` command |
-| HPA | **Scale Triggers** | CPU/RAM/load thresholds |
-
----
-
-## 3. Components
-
-### A. Sentry Agent (kubelet equivalent)
-
-The Sentry is a tiny Go binary installed on every VPS.
-
-- **Footprint:** < 10MB RSS, static binary, zero dependencies
-- **Registration:** WebSocket connect to Nexus on startup
-- **Heartbeat:** 10-second pulse with CPU/RAM/disk/load/net stats
-- **DeathWatch:** Detects graceful shutdown vs crash
-- **Executor:** Runs commands from Nexus (optimize, restart, exec, shutdown)
-- **HealthCheck:** Monitors thresholds, auto-compacts on overload
-- **Optimizer:** Flushes cache, rotates logs, cleans temp files
-- **Service Advert:** Reports services running on this VPS
-
-### B. Nexus Control Plane (API Server + Controllers)
-
-The central Go server managing the fleet.
-
-- **State Engine:** SQLite DB + in-memory node registry
-- **Node Registry:** Maps NodeID → Status (Alive/Crashed/Overloaded/UserShutdown)
-- **Health Controller:** 3 missed heartbeats = CRASHED
-- **Revival Controller:** Auto-reboot via provider API
-- **Traffic Controller:** Network delta tracking per node
-- **Load Balancer Controller:** Routes to healthiest VPS backend
-- **Peer Aggregator:** Primary polls all peers for unified view
-- **Telegram Bot:** Single command center for entire fleet
-
-### C. Protocol (Wire Format)
-
-JSON envelopes over WebSocket:
-
-- `heartbeat` — Sentry → Nexus: node stats every 10s
-- `shutdown` — Sentry → Nexus: graceful shutdown notice
-- `command` — Nexus → Sentry: optimize, restart, exec, shutdown
-- `cmd_result` — Sentry → Nexus: command output
-
----
-
-## 4. Self-Healing Engine (Controller Loop)
-
-```
-Desired State: 5 web nodes ALIVE
-     │
-     ▼
-┌─────────────────────┐
-│  Reconciler         │  runs every 30s
-│  ┌───────────────┐  │
-│  │ Count ALIVE   │  │
-│  │ in each group │  │
-│  └───────┬───────┘  │
-│          ▼          │
-│  ┌───────────────┐  │
-│  │ Actual vs     │  │
-│  │ Desired diff  │  │
-│  └───────┬───────┘  │
-│          ▼          │
-│  ┌───────────────┐  │
-│  │ Action plan   │  │
-│  │ - Revive      │  │
-│  │ - Replace     │  │
-│  │ - Scale up    │  │
-│  └───────────────┘  │
-└─────────────────────┘
-     │
-     ▼
-Actual State: Reconciling toward 5 web nodes ALIVE
-```
-
----
-
-## 5. Roadmap
-
-### Phase 1 (Current) — MVP
-- ✅ Heartbeat protocol + WebSocket transport
-- ✅ Sentry agent with stats collection
-- ✅ Nexus control plane + SQLite persistence
-- ✅ Crash detection (3-miss rule)
-- ✅ Auto-revival via DO/Linode/Vultr API
-- ✅ Groups (K8s namespace equivalent)
-- ✅ Load balancer (K8s service equivalent)
-- ✅ Telegram bot (kubectl equivalent)
-- ✅ Horizontal scaling (multi-peer aggregation)
-- ✅ Cross-platform (Linux, Windows, macOS)
-
-### Phase 2 — Declarative + Intelligent
-- [ ] **Declarative VPS Spec** — YAML/JSON fleet definitions
-- [ ] **Desired State Reconciliation** — converge actual → desired
-- [ ] **Auto-Scaling** — horizontal scaling based on CPU/RAM/load
-- [ ] **Rolling Updates** — zero-downtime service upgrades
-- [ ] **VPS Scheduling** — intelligent placement across providers
-- [ ] **Resource Quotas** — per-group CPU/RAM limits
-- [ ] **Service Mesh** — encrypted tunnels between group members
-
-### Phase 3 — Enterprise
-- [ ] Web UI dashboard (React)
-- [ ] RBAC (multi-team access)
-- [ ] Audit logging
-- [ ] Billing/showback per group
-- [ ] VPS image registry (pre-built templates)
-- [ ] Provider marketplace (one-click VPS creation)
-- [ ] SLA monitoring + uptime guarantees
-
----
-
-## 6. Getting Started
+The product should be understood as an intent-driven runtime for all available compute,
+not as a server manager. The user brings any compute surface, Fabric discovers its
+capabilities, and the user expresses the desired outcome.
 
 ```bash
-# Install Nexus (control plane)
-curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash -s nexus
-
-# Install Sentry (kubelet) on each VPS
-curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash
-export SENTRY_NODE_ID="web-nyc-01"
-export NEXUS_ADDR="nexus-primary:9090"
-export NEXUS_AUTH_TOKEN="secret"
-export SENTRY_GROUP="web"
-sentry_agent
+fabric run train.py --budget 8 --deadline "8 AM"
 ```
 
-Then use Telegram bot to manage the fleet like kubectl:
+The runtime decides placement, execution, recovery, and output collection.
+
+---
+
+## 2. North-Star Abstraction
 
 ```
-/status           → kubectl get nodes
-/nodes web        → kubectl get pods -n web
-/revive vps-01    → kubectl delete pod vps-01 (recreated by controller)
-/scale web 10     → kubectl scale deployment web --replicas=10
-/exec vps-01 cmd  → kubectl exec vps-01 -- cmd
-/groups           → kubectl get namespaces
-/optimize all     → kubectl annotate ... (trigger GC)
+Resources
+   ↓
+Capability Graph
+   ↓
+Intent
+   ↓
+Execution
+```
+
+Everything in the system should move toward this model.
+
+---
+
+## 3. Vocabulary
+
+| Term | Definition |
+|---|---|
+| **Core** | Control brain, invite gate, state, capability graph, execution broker |
+| **Cell** | Joined compute surface |
+| **Weave** | Trusted group of Cells |
+| **Reservoir** | Pooled resources across a Weave |
+| **Pulse** | Live capability/health signal from a Cell |
+| **Intent** | Desired outcome plus constraints |
+| **Blueprint** | Reusable work definition |
+| **Thread** | Active execution |
+| **Trace** | Auditable explanation of runtime choices |
+
+Compatibility note: internal package names and legacy command names can remain until a
+safe migration is planned, but product-facing language should use Fabric vocabulary.
+
+---
+
+## 4. Current Architecture
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                            CORE                               │
+│                                                              │
+│  Invite Gate  →  Weave State  →  Capability Graph             │
+│       ↓              ↓               ↓                       │
+│  Auth/Policy  →  Reservoir     →  Intent Resolver             │
+│                                      ↓                       │
+│                              Execution Broker                 │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ outbound HTTPS/WebSocket
+         ┌─────────────────────┼────────────────────┐
+         │                     │                    │
+   ┌─────▼─────┐         ┌─────▼─────┐        ┌─────▼─────┐
+   │   Cell    │         │   Cell    │        │   Cell    │
+   │  Render   │         │ Home PC   │        │ Notebook  │
+   │ Pulse+Run │         │ Pulse+Run │        │ Pulse+Run │
+   └───────────┘         └───────────┘        └───────────┘
 ```
 
 ---
 
-*"Containers are VPS. Kubernetes is our agent who manages everything."*
+## 5. Implemented Foundation
+
+- Core server with HTTP/WebSocket transport
+- Cell agent connection and Pulse reporting
+- CLI/TUI for connected compute
+- Remote command execution
+- Signed invite codes
+- Invite payloads without embedded join credentials
+- One-time invite redemption
+- Persistent redeemed-invite ledger
+- Core-served repo-less join installer
+- Recovery invite minted after redemption
+- Startup recovery path for wipe-prone platforms
+
+---
+
+## 6. Security Plan
+
+### Done
+
+- Invites are signed claims
+- Unsigned invites rejected
+- Legacy credential-bearing invites rejected
+- Join token is returned only during redemption
+- Redeemed invite IDs persist on disk
+- Core refuses to run without authentication token
+
+### Next
+
+- Role-based permissions for Weaves
+- Command policy per role
+- Per-Cell command allowlists by default
+- Invite max-use and scoped capabilities
+- Audit Trace for every execution
+- Signed release binaries with checksums
+
+---
+
+## 7. Intent Runtime Roadmap
+
+### Phase A — Capability Graph
+
+- Normalize Pulse data into capability records
+- Track CPU/RAM/GPU/disk/network/cost/locality
+- Score Cells by fit, cost, speed, and reliability
+- Expose `fabric inspect reservoir`
+
+### Phase B — Intent CLI
+
+```bash
+fabric run train.py
+fabric run train.py --budget 8 --deadline "8 AM"
+fabric open notebook --gpu best
+fabric publish api ./server --latency low
+```
+
+Required pieces:
+
+- Intent parser
+- Constraint model
+- Planner
+- Execution broker
+- Output collector
+- Trace writer
+
+### Phase C — Blueprints
+
+```yaml
+name: llama-finetune
+entry: train.py
+constraints:
+  budget_usd: 8
+  deadline: "8 AM"
+  gpu: preferred
+  min_vram_gb: 16
+outputs:
+  - ./runs/latest
+```
+
+### Phase D — Trace UI
+
+Trace should answer:
+
+- Why was this Cell selected?
+- What alternatives existed?
+- What did it cost?
+- What failed?
+- How did Fabric recover?
+- Where are the outputs?
+
+---
+
+## 8. Product Rule
+
+Do not describe Fabric by Fancide as a variant of any legacy orchestration category.
+
+Correct positioning:
+
+> **Fabric by Fancide is the operating system for internet-scale compute.**
+
+Existing systems can be substrates or adapters. Fabric is the intent layer above them.

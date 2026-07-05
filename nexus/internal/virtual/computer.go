@@ -40,17 +40,17 @@ import (
 // ComputerSpec describes the aggregated resources of the virtual computer.
 // This is what clients see when they connect — one machine, not 10 VPS.
 type ComputerSpec struct {
-	CPUCores     int               `json:"cpu_cores"`
-	CPUGHz       float64           `json:"cpu_ghz"`
-	RAMGB        float64           `json:"ram_gb"`
-	GPUs         int               `json:"gpus"`
-	GPUModels    []string          `json:"gpu_models"`
-	VRAMGB       float64           `json:"vram_gb"`
-	DiskGB       uint64            `json:"disk_gb"`
-	BandwidthGB  uint64            `json:"bandwidth_gb"`
-	NodeCount    int               `json:"node_count"`
-	OnlineNodes  int               `json:"online_nodes"`
-	Offering     map[string]int    `json:"offering"` // type → count (e.g., "gpu": 3, "storage": 2)
+	CPUCores    int            `json:"cpu_cores"`
+	CPUGHz      float64        `json:"cpu_ghz"`
+	RAMGB       float64        `json:"ram_gb"`
+	GPUs        int            `json:"gpus"`
+	GPUModels   []string       `json:"gpu_models"`
+	VRAMGB      float64        `json:"vram_gb"`
+	DiskGB      uint64         `json:"disk_gb"`
+	BandwidthGB uint64         `json:"bandwidth_gb"`
+	NodeCount   int            `json:"node_count"`
+	OnlineNodes int            `json:"online_nodes"`
+	Offering    map[string]int `json:"offering"` // type → count (e.g., "gpu": 3, "storage": 2)
 }
 
 // ── VirtualComputer — the unified machine ──
@@ -75,20 +75,20 @@ type VirtualComputer struct {
 
 // NodeResources tracks what a single node contributes.
 type NodeResources struct {
-	NodeID    string
-	CPUCores  int
-	CPUGHz    float64
-	RAMGB     float64
-	GPUs      int
-	GPUModel  string
-	VRAMGB    float64
-	DiskGB    uint64
-	BWGB      uint64
-	CPUUsage  float64
-	RAMUsage  float64
-	Load1     float64
-	Offering  string // "full", "gpu", "storage", "bandwidth", "cpu"
-	Status    string
+	NodeID   string
+	CPUCores int
+	CPUGHz   float64
+	RAMGB    float64
+	GPUs     int
+	GPUModel string
+	VRAMGB   float64
+	DiskGB   uint64
+	BWGB     uint64
+	CPUUsage float64
+	RAMUsage float64
+	Load1    float64
+	Offering string // "full", "gpu", "storage", "bandwidth", "cpu"
+	Status   string
 }
 
 // NewVirtualComputer creates a virtual computer backed by the fleet manager.
@@ -112,7 +112,7 @@ func (vc *VirtualComputer) Refresh() {
 
 	for _, n := range allNodes {
 		res := NodeResources{
-			NodeID: n.ID,
+			NodeID:   n.ID,
 			CPUUsage: n.CPUUsage,
 			RAMUsage: n.RAMUsage,
 			Load1:    n.Load1,
@@ -267,12 +267,11 @@ type DisplaySession struct {
 	CreatedAt time.Time
 }
 
-// GetDisplaySessions returns active desktop sessions across the mesh.
+// GetDisplaySessions returns active desktop sessions known to the virtual computer.
+// Display sessions are registered by the VNC proxy integration; if none are
+// registered, the result is an explicit empty list.
 func (vc *VirtualComputer) GetDisplaySessions() []DisplaySession {
-	// In production, this queries the VNC proxy for active sessions.
-	// Each workload that exposes a display gets a VNC port.
-	// The virtual computer lists them all — you pick which one to view.
-	return nil
+	return []DisplaySession{}
 }
 
 func stringsJoin(strs []string, sep string) string {

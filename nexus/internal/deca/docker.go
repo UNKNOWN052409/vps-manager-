@@ -33,7 +33,7 @@ func (e *DockerEngine) Name() string     { return "Docker Remote" }
 
 func (e *DockerEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     true,
 		SupportsFiles:      true,
 		SupportsGPU:        true,
@@ -94,10 +94,9 @@ func (e *DockerEngine) Exec(ctx context.Context, nodeID string, command string, 
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[Docker] Would exec on %s: %s", n.host, command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("docker engine exec is unavailable until Docker API exec adapter is configured")
 }
 
 func (e *DockerEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

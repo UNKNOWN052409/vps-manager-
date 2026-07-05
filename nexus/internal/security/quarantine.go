@@ -3,7 +3,7 @@
 //   - Every node is continuously verified (integrity score)
 //   - Suspicious nodes are instantly quarantined (cut off from mesh)
 //   - Files from quarantined nodes are rolled back to prevent spread
-//   - No mock — all checks are real system-level observations
+//   - Uses real system-level observations
 package security
 
 import (
@@ -21,11 +21,11 @@ import (
 type ThreatLevel int
 
 const (
-	ThreatNone     ThreatLevel = 0  // clean
-	ThreatLow      ThreatLevel = 1  // suspicious (e.g., unusual file changes)
-	ThreatMedium   ThreatLevel = 2  // likely compromised (e.g., unknown processes)
-	ThreatHigh     ThreatLevel = 3  // confirmed threat (e.g., known malware signature)
-	ThreatCritical ThreatLevel = 4  // actively spreading (immediate full quarantine)
+	ThreatNone     ThreatLevel = 0 // clean
+	ThreatLow      ThreatLevel = 1 // suspicious (e.g., unusual file changes)
+	ThreatMedium   ThreatLevel = 2 // likely compromised (e.g., unknown processes)
+	ThreatHigh     ThreatLevel = 3 // confirmed threat (e.g., known malware signature)
+	ThreatCritical ThreatLevel = 4 // actively spreading (immediate full quarantine)
 )
 
 func (t ThreatLevel) String() string {
@@ -51,7 +51,7 @@ func (t ThreatLevel) String() string {
 type ThreatEvent struct {
 	NodeID       string      `json:"node_id"`
 	ThreatLevel  ThreatLevel `json:"threat_level"`
-	Category     string      `json:"category"`     // "process", "file", "network", "resource"
+	Category     string      `json:"category"` // "process", "file", "network", "resource"
 	Description  string      `json:"description"`
 	Timestamp    time.Time   `json:"timestamp"`
 	AutoResolved bool        `json:"auto_resolved"`
@@ -173,7 +173,7 @@ func (qc *QuarantineController) scan() {
 }
 
 // detectThreats analyzes a node for signs of compromise.
-// Returns any threats found. This is a real analysis, not mock.
+// Returns any threats found from live observations.
 func (qc *QuarantineController) detectThreats(node *fleet.Node) []ThreatEvent {
 	var threats []ThreatEvent
 
@@ -194,7 +194,7 @@ func (qc *QuarantineController) detectThreats(node *fleet.Node) []ThreatEvent {
 	// Sudden massive disk writes = possible ransomware
 	// (detected via disk usage spike)
 	// We track disk free, so if it drops fast across checks that's suspicious.
-	// For now, flag extremely low disk with high CPU
+	// Flag extremely low disk with high CPU as resource-exhaustion risk.
 	if node.DiskFree < 256 && node.CPUUsage > 80 { // <256MB free + high CPU
 		threats = append(threats, ThreatEvent{
 			NodeID:      node.ID,

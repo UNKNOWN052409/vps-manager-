@@ -9,7 +9,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -213,11 +212,11 @@ func (bp *BandwidthProxy) pickRoute() *proxyRoute {
 // on DefaultProxyPort (3128).
 //
 // How it works:
-//   1. Client sends request to Nexus BandwidthProxy
-//   2. BandwidthProxy picks a node (weighted round-robin by BWGB)
-//   3. Forwards the FULL request URL to the node's forward proxy
-//   4. Node's proxy fetches the actual URL and returns the response
-//   5. Client gets the response from the node — their bandwidth is pooled
+//  1. Client sends request to Nexus BandwidthProxy
+//  2. BandwidthProxy picks a node (weighted round-robin by BWGB)
+//  3. Forwards the FULL request URL to the node's forward proxy
+//  4. Node's proxy fetches the actual URL and returns the response
+//  5. Client gets the response from the node — their bandwidth is pooled
 func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 	route := bp.pickRoute()
 	if route == nil {
@@ -229,9 +228,9 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 	targetURL := r.URL
 	if !targetURL.IsAbs() {
 		targetURL = &url.URL{
-			Scheme: "http",
-			Host:   r.Host,
-			Path:   r.URL.Path,
+			Scheme:   "http",
+			Host:     r.Host,
+			Path:     r.URL.Path,
 			RawQuery: r.URL.RawQuery,
 		}
 	}
@@ -312,11 +311,11 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 
 // TCPProxy proxies raw TCP connections (for SSH, database, custom protocols).
 type TCPProxy struct {
-	manager    *fleet.Manager
-	port       int
-	proxyPort  int // port on VPS nodes that accepts forwarded traffic
-	routes     []proxyRoute
-	mu         sync.RWMutex
+	manager   *fleet.Manager
+	port      int
+	proxyPort int // port on VPS nodes that accepts forwarded traffic
+	routes    []proxyRoute
+	mu        sync.RWMutex
 }
 
 // NewTCPProxy creates a TCP bandwidth aggregator.
@@ -503,29 +502,8 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 		return
 	}
 
-	// Connect to target via the chosen node
-	// In production: tunnel through the node (SSH tunnel or similar)
-	targetAddr := host
-	// Handle IPv6 — wrap in brackets so net.Dial works correctly
-	if strings.Contains(host, ":") && !strings.HasPrefix(host, "[") {
-		targetAddr = fmt.Sprintf("[%s]:%d", host, port)
-	} else {
-		targetAddr = fmt.Sprintf("%s:%d", host, port)
-	}
-	target, err := net.DialTimeout("tcp", targetAddr, 10*time.Second)
-	if err != nil {
-		conn.Write([]byte{0x05, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
-		return
-	}
-	defer target.Close()
-
-	// Send success response
-	conn.Write([]byte{0x05, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
-
-	// Bidirectional copy
-	var wg sync.WaitGroup
-	wg.Add(2)
-	go func() { io.Copy(target, conn); wg.Done() }()
-	go func() { io.Copy(conn, target); wg.Done() }()
-	wg.Wait()
+	// SOCKS requires a real Cell-side TCP tunnel. Do not silently fall back to
+	// local Core egress; that would misrepresent bandwidth routing and leak policy.
+	log.Printf("[SOCKS] Cell tunnel unavailable for route %s to %s:%d", route.NodeID, host, port)
+	conn.Write([]byte{0x05, 0x07, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
 }

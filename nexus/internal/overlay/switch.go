@@ -8,12 +8,13 @@
 // infrastructure for direct node-to-node connections.
 //
 // Architecture:
-//   Node A (10.100.0.1) ←→ data channel ←→ Node B (10.100.0.2)
-//   Node A (10.100.0.1) ←→ data channel ←→ Node C (10.100.0.3)
-//   etc.
+//
+//	Node A (10.100.0.1) ←→ data channel ←→ Node B (10.100.0.2)
+//	Node A (10.100.0.1) ←→ data channel ←→ Node C (10.100.0.3)
+//	etc.
 //
 // Each node has a virtual Ethernet interface (userspace) that forwards
-// packets through the data channel mesh. This is NOT a mock — it
+// packets through the data channel mesh. It
 // creates real TCP tunnels between nodes.
 package overlay
 
@@ -38,14 +39,14 @@ type VirtualSwitch struct {
 }
 
 type overlayNode struct {
-	NodeID    string    `json:"node_id"`
-	VirtualIP string    `json:"virtual_ip"`
-	RealIP    string    `json:"real_ip"`
-	GPUModel  string    `json:"gpu_model,omitempty"`
-	VRAMGB    float64   `json:"vram_gb,omitempty"`
-	Latency   int64     `json:"latency_ms"` // measured RTT to this node
-	LastSeen  time.Time `json:"last_seen"`
-	TunnelPort int     `json:"tunnel_port,omitempty"` // data channel port
+	NodeID     string    `json:"node_id"`
+	VirtualIP  string    `json:"virtual_ip"`
+	RealIP     string    `json:"real_ip"`
+	GPUModel   string    `json:"gpu_model,omitempty"`
+	VRAMGB     float64   `json:"vram_gb,omitempty"`
+	Latency    int64     `json:"latency_ms"` // measured RTT to this node
+	LastSeen   time.Time `json:"last_seen"`
+	TunnelPort int       `json:"tunnel_port,omitempty"` // data channel port
 }
 
 // NewVirtualSwitch creates a mesh overlay network.
@@ -131,8 +132,9 @@ func (vs *VirtualSwitch) GetMeshStatus() []*overlayNode {
 // This configures NCCL to communicate through the mesh's P2P tunnels.
 //
 // Usage on each GPU node:
-//   export $(nexus overlay nccl-env node-42)
-//   torchrun --nnodes=3 --nproc-per-node=1 train.py
+//
+//	export $(nexus overlay nccl-env node-42)
+//	torchrun --nnodes=3 --nproc-per-node=1 train.py
 func (vs *VirtualSwitch) SetupNCCLEnv(nodeID string) map[string]string {
 	vs.mu.RLock()
 	defer vs.mu.RUnlock()
@@ -145,14 +147,14 @@ func (vs *VirtualSwitch) SetupNCCLEnv(nodeID string) map[string]string {
 
 	// NCCL environment variables
 	env := map[string]string{
-		"NCCL_SOCKET_IFNAME":    "lo",       // use loopback for NCCL internal
-		"NCCL_IB_DISABLE":       "1",        // disable InfiniBand (not available)
-		"NCCL_P2P_DISABLE":      "1",        // disable GPU P2P (use TCP)
-		"NCCL_DEBUG":            "INFO",     // verbose for diagnostics
-		"NCCL_NET_PLUGIN":       "",         // no custom plugin
-		"NCCL_TOPO_DUMP_FILE":   "",         // no topology dump
-		"MASTER_ADDR":           node.VirtualIP,  // this node as master
-		"MASTER_PORT":           "29500",    // default NCCL port
+		"NCCL_SOCKET_IFNAME":  "lo",           // use loopback for NCCL internal
+		"NCCL_IB_DISABLE":     "1",            // disable InfiniBand (not available)
+		"NCCL_P2P_DISABLE":    "1",            // disable GPU P2P (use TCP)
+		"NCCL_DEBUG":          "INFO",         // verbose for diagnostics
+		"NCCL_NET_PLUGIN":     "",             // no custom plugin
+		"NCCL_TOPO_DUMP_FILE": "",             // no topology dump
+		"MASTER_ADDR":         node.VirtualIP, // this node as master
+		"MASTER_PORT":         "29500",        // default NCCL port
 	}
 
 	// Add peer list

@@ -33,7 +33,7 @@ func (e *WSAgentEngine) Name() string     { return "WS Agent (Sentry)" }
 
 func (e *WSAgentEngine) Capabilities() EngineCaps {
 	return EngineCaps{
-		SupportsExec:       true,
+		SupportsExec:       false,
 		SupportsTunnel:     true,
 		SupportsFiles:      true,
 		SupportsGPU:        true,
@@ -101,10 +101,9 @@ func (e *WSAgentEngine) Exec(ctx context.Context, nodeID string, command string,
 		return nil, fmt.Errorf("node %s not found", nodeID)
 	}
 	_ = n
-	return &ExecResult{
-		Stdout:   fmt.Sprintf("[WSAgent] Would exec via WebSocket: %s", command),
-		ExitCode: 0,
-	}, nil
+	_ = command
+	_ = timeout
+	return nil, fmt.Errorf("ws-agent engine exec is handled by the Core connection registry, not this Deca adapter")
 }
 
 func (e *WSAgentEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {

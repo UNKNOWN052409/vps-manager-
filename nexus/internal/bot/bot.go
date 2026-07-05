@@ -67,16 +67,16 @@ func parseExecWhitelist() []string {
 }
 
 type TelegramBot struct {
-	Bot             *tgbotapi.BotAPI
-	Manager         *fleet.Manager
-	Reg             *fleet.ConnRegistry
-	Reviver         *provider.AutoReviver
-	Reconciler      *controller.Reconciler
-	AutoScaler      *controller.AutoScaler
-	RolloutCtrl     *controller.RolloutController
-	WLMgr           WorkloadManager
-	ChatIDs         []int64
-	ExecWhitelist   []string // allowed commands for /exec; nil = allow all
+	Bot           *tgbotapi.BotAPI
+	Manager       *fleet.Manager
+	Reg           *fleet.ConnRegistry
+	Reviver       *provider.AutoReviver
+	Reconciler    *controller.Reconciler
+	AutoScaler    *controller.AutoScaler
+	RolloutCtrl   *controller.RolloutController
+	WLMgr         WorkloadManager
+	ChatIDs       []int64
+	ExecWhitelist []string // allowed commands for /exec; nil = allow all
 }
 
 // WorkloadManager interface — implemented by workload.Manager
@@ -629,11 +629,11 @@ func (t *TelegramBot) cmdAutoscale(args []string) string {
 func (t *TelegramBot) cmdApply(args []string) string {
 	return "To apply a fleet spec, send a YAML/JSON code block:\n" +
 		"```\napiVersion: omegavps.io/v1\nkind: Fleet\nmetadata:\n  name: production-web\nspec:\n  replicas: 5\n  group: web\n  services:\n    - name: web\n      port: 8080\n  autoscale:\n    minReplicas: 3\n    maxReplicas: 20\n    targetCPU: 70\n```\n" +
-		"_For now, use /scale, /autoscale, and /rollout commands instead._"
+		"_Use /scale, /autoscale, and /rollout commands._"
 }
 
 // cmdRollout implements rollout commands for rolling updates.
-// Equivalent to `kubectl rollout` 
+// Equivalent to `kubectl rollout`
 func (t *TelegramBot) cmdRollout(args []string) string {
 	if len(args) < 2 {
 		return "Usage:\n" +
@@ -870,7 +870,7 @@ func (t *TelegramBot) cmdTrace(args []string) string {
 	b.WriteString("\n")
 
 	// Diagnosis / suggested fixes
-b.WriteString("*Diagnosis*\n")
+	b.WriteString("*Diagnosis*\n")
 	var issues []string
 	if n.Status == fleet.StatusCrashed {
 		issues = append(issues, "❌ Node is CRASHED — try `/revive "+nodeID+"` to reboot")

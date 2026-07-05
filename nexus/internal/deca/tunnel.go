@@ -20,10 +20,10 @@ type TunnelEngine struct {
 }
 
 type tunnelNode struct {
-	info      *NodeInfo
-	tunType   string // "wireguard", "frp", "ngrok", "cloudflare"
-	config    string
-	status    EngineStatus
+	info    *NodeInfo
+	tunType string // "wireguard", "frp", "ngrok", "cloudflare"
+	config  string
+	status  EngineStatus
 }
 
 // NewTunnelEngine creates a new tunnel engine.

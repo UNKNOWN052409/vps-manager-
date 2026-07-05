@@ -1,337 +1,266 @@
-# OmegaVPS Design — "Kubernetes for VPS"
+# Fabric by Fancide — Universal Compute OS
 
-## The Core Insight
+## Positioning
 
-**VPS instances are containers. OmegaVPS is Kubernetes.**
+Fabric by Fancide is **the operating system for internet-scale compute**.
 
-Just as Kubernetes abstracts physical servers into a pool of compute resources and
-orchestrates containers across them, OmegaVPS abstracts cloud VPS providers into a
-pool and orchestrates VPS instances across them.
+It does not ask users to think in providers, machines, SSH, IPs, regions, clusters,
+containers, or orchestration primitives. The user states an **Intent**:
 
+```bash
+fabric run train.py --budget 8 --deadline "8 AM"
 ```
-Kubernetes                          OmegaVPS
-─────────────────                   ─────────────────
-Pod (runs containers)               VPS (runs services)
-Node (physical/virtual machine)     Cloud Provider (DO/Linode/Vultr)
-kubelet (node agent)                Sentry Agent
-kube-apiserver (control plane)      Nexus (primary)
-Controller Manager                  Nexus Monitor + Reviver
-Scheduler                           Nexus Auto-Revival + Placement
-Service (network abstraction)       Load Balancer (internal/lb)
-Namespace (logical grouping)        Groups (web, db, worker)
-etcd (cluster state)                SQLite DB per Nexus peer
-kubectl                             Telegram Bot
-Horizontal Pod Autoscaler           Auto-Compact / Scale triggers
-liveness/readiness probes           Heartbeat + 3-miss crash detection
-ConfigMap / Secret                  update_config / env vars
-Node cordon/drain                   shutdown / graceful stop
-```
+
+Fabric discovers the available capability graph, selects the right resources, moves
+work to the right place, executes it, observes it, recovers it, and returns the result.
+
+The product category is **Universal Compute OS**: a runtime layer above every
+compute source you can reach — cloud servers, managed sandboxes, home machines,
+laptops, Raspberry Pis, research notebooks, spot instances, and future AI runtimes.
 
 ---
 
-## Architecture Map
+## Core Thesis
+
+The internet already contains enormous idle compute. The missing layer is a universal
+runtime that can turn that scattered capacity into one programmable computer.
+
+Fabric creates that layer.
+
+```
+Resources
+   ↓
+Capability Graph
+   ↓
+Intent
+   ↓
+Execution
+```
+
+This is the central abstraction shift:
+
+- Old model: pick machine → connect → configure → schedule → monitor
+- Fabric model: declare outcome → runtime resolves everything else
+
+---
+
+## Product Vocabulary
+
+Fabric owns its own language. These words are intentionally not borrowed from legacy
+orchestration systems.
+
+| Term | Meaning |
+|---|---|
+| **Fabric** | The whole universal compute environment |
+| **Cell** | Any joined compute surface: server, laptop, sandbox, notebook, GPU host, edge device |
+| **Weave** | A trusted collection of Cells that can execute Intents together |
+| **Reservoir** | The pooled CPU, RAM, GPU, disk, bandwidth, and locality capacity exposed by a Weave |
+| **Pulse** | A live health/capability signal emitted by each Cell |
+| **Core** | The control brain that verifies invites, tracks capability, brokers execution, and coordinates recovery |
+| **Blueprint** | A reusable description of desired work, constraints, files, secrets, and outputs |
+| **Intent** | A user request expressed as an outcome plus constraints |
+| **Thread** | A running execution derived from an Intent |
+| **Trace** | The audit trail of why Fabric chose a resource and what happened during execution |
+
+Internal code may still contain legacy terms for compatibility, but all product-facing
+language should use Fabric vocabulary.
+
+---
+
+## User Experience Goal
+
+The user should never need to say:
+
+- provider
+- VPS
+- IP
+- SSH
+- region
+- cluster
+- scheduler
+- Docker
+- low-level runtime categories
+
+The user should be able to say:
+
+```bash
+fabric run train.py
+fabric run "fine tune llama" --budget 8 --deadline "8 AM"
+fabric open notebook --gpu best --max-cost 2/hr
+fabric publish api ./server --latency low
+fabric backup ./data --durability high
+```
+
+Fabric translates that Intent into a plan using the live capability graph.
+
+---
+
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                     CONTROL PLANE (Nexus)                     │
+│                         CORE                                  │
 │                                                              │
-│  ┌──────────────┐  ┌───────────────┐  ┌───────────────────┐  │
-│  │ API Server   │  │ Scheduler     │  │ Controller Mgr    │  │
-│  │ (HTTP/WS)    │  │ (auto-revive  │  │ (reaper,monitor,  │  │
-│  │              │  │  + placement) │  │  overload detect) │  │
-│  └──────────────┘  └───────────────┘  └───────────────────┘  │
-│                                                              │
-│  ┌──────────────┐  ┌───────────────┐  ┌───────────────────┐  │
-│  │ State Store  │  │ LB Controller│  │ Telegram CLI      │  │
-│  │ (SQLite)     │  │ (service      │  │ (/status, /exec,  │  │
-│  │              │  │  discovery)   │  │ /revive, ...)     │  │
-│  └──────────────┘  └───────────────┘  └───────────────────┘  │
-│                                                              │
-│  Primary Nexus aggregates peers → single pane of glass       │
-└──────────────────────────────────────────────────────────────┘
-         │                        │
-    ┌────▼────┐            ┌──────▼──────┐
-    │ Nexus-02│◄───peer───►│  Nexus-03   │  ... 10+ peers
-    │ (etcd   │            │  (etcd peer)│
-    │  peer)  │            │             │
-    └────┬────┘            └──────┬──────┘
-         │                        │
-    ┌────▼────────────────────────▼──────┐
-    │         NODE POOL                   │
-    │  (DigitalOcean / Linode / Vultr    │
-    │   / Render / Home PCs / Any VPS)   │
-    └────┬────────────────────────┬──────┘
-         │                        │
-    ┌────▼────┐              ┌────▼────┐
-    │  Sentry │───10s hb───▶ │  Sentry │
-    │(kubelet)│              │(kubelet)│
-    │ VPS-01  │              │ VPS-02  │
-    │ web:80  │              │ db:5432 │
-    └─────────┘              └─────────┘
+│  ┌──────────────┐  ┌────────────────┐  ┌──────────────────┐ │
+│  │ Invite Gate  │  │ Capability Map │  │ Intent Resolver  │ │
+│  │ signed join  │  │ live Pulses    │  │ budget/deadline  │ │
+│  └──────┬───────┘  └───────┬────────┘  └────────┬─────────┘ │
+│         │                  │                    │           │
+│  ┌──────▼───────┐  ┌───────▼────────┐  ┌────────▼─────────┐ │
+│  │ Weave State  │  │ Reservoir      │  │ Execution Broker │ │
+│  │ membership   │  │ pooled capacity│  │ command/workload │ │
+│  └──────┬───────┘  └───────┬────────┘  └────────┬─────────┘ │
+│         │                  │                    │           │
+│  ┌──────▼──────────────────▼────────────────────▼─────────┐ │
+│  │ Trace + Recovery + Policy                               │ │
+│  └─────────────────────────────────────────────────────────┘ │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ outbound WebSocket / HTTPS
+        ┌──────────────────────┼──────────────────────┐
+        │                      │                      │
+┌───────▼──────┐       ┌───────▼──────┐       ┌───────▼──────┐
+│ Cell         │       │ Cell         │       │ Cell         │
+│ Render       │       │ Home PC      │       │ Colab/Kaggle │
+│ Pulse + Exec │       │ Pulse + Exec │       │ Pulse + Exec │
+└──────────────┘       └──────────────┘       └──────────────┘
 ```
 
 ---
 
-## Concept Mapping (Detailed)
+## Capability Graph
 
-### 1. VPS ≡ Pod
+Every Cell advertises capability, not identity. Fabric cares less about “where is the
+machine?” and more about “what can it do right now?”
 
-A VPS is the smallest deployable unit — it runs one or more services (like containers
-in a pod) on a single public/private IP.
+Example Pulse data:
 
-| K8s Pod | OmegaVPS VPS |
-|---|---|
-| Unique IP | VPS public IP |
-| Containers inside | Services (web:80, api:3000, db:5432) |
-| Resources (CPU/RAM) | VPS plan size |
-| livenessProbe | Heartbeat every 10s |
-| readinessProbe | Load average + RAM threshold |
-| restartPolicy | Auto-revival via provider API |
-
-**Future: PodSpec for VPS**
-```yaml
-apiVersion: omegavps.io/v1
-kind: VPS
-metadata:
-  name: web-nyc-01
-  labels:
-    group: web
-    tier: frontend
-spec:
-  provider: digitalocean
-  region: nyc1
-  plan: s-1vcpu-1gb
-  services:
-    - name: web
-      port: 8080
-      protocol: http
-    - name: metrics
-      port: 9090
-  resources:
-    cpuThreshold: 80
-    ramThreshold: 85
-  autoRevive: true
-  readinessProbe:
-    cpuLoad: 5.0
-    ramPercent: 90
+```json
+{
+  "cell_id": "cell-a1f9",
+  "cpu_cores": 8,
+  "ram_gb": 32,
+  "gpu": { "count": 1, "model": "RTX 4090", "vram_gb": 24 },
+  "disk_gb": 900,
+  "bandwidth_gb": 5000,
+  "latency_ms": { "us-west": 22, "eu": 140 },
+  "cost_per_hour": 0.42,
+  "capabilities": ["python", "cuda", "docker", "notebook", "web"],
+  "policy": { "max_budget": 10, "allowed_work": ["training", "batch", "web"] }
+}
 ```
+
+The Core turns Pulses into a capability graph. Intents are solved against that graph.
 
 ---
 
-### 2. Sentry Agent ≡ kubelet
+## Intent Resolution
 
-The Sentry runs on every VPS and is the node-level agent.
-
-| kubelet | Sentry |
-|---|---|
-| Registers node with API server | Connects via WebSocket to Nexus |
-| Reports node status (CPU/RAM/disk) | Heartbeat with full metrics |
-| Executes pod lifecycle commands | Executor (optimize, restart, exec) |
-| Liveness/readiness probes | Load average + RAM checks |
-| Pod status to API server | Shutdown/crash events |
-
-**Sentry responsibilities:**
-- Register with Nexus on startup
-- Send heartbeat every 10s with CPU/RAM/disk/load/net
-- Detect graceful shutdown vs crash (DeathWatch)
-- Execute remote commands (exec, restart, optimize, shutdown)
-- Auto-compact on schedule (k8s garbage collection equivalent)
-- Advertise running services (container → service discovery)
-
----
-
-### 3. Nexus ≡ Control Plane
-
-The Nexus is the brain. It can be scaled horizontally (multi-peer) with a
-single primary acting as the aggregator.
-
-| K8s Component | Nexus Equivalent |
-|---|---|
-| kube-apiserver | HTTP/WebSocket endpoint, state CRUD |
-| etcd | SQLite (per-peer) + primary aggregation |
-| kube-scheduler | Auto-revival placement (which provider/node) |
-| kube-controller-manager | Reaper, Traffic Monitor, Overload Detector |
-| kube-proxy | Load Balancer (internal/lb) |
-| kubectl | Telegram Bot |
-
-**Nexus services:**
-- **API Server** — WebSocket endpoint for Sentry connections, HTTP for dashboard/bot
-- **Node Registry** — maps nodeID → status, group, platform, metrics
-- **Health Controller** — monitors heartbeats, marks CRASHED after 3 misses
-- **Revival Controller** — calls provider API (DO/Linode/Vultr) to reboot crashed VPS
-- **Traffic Controller** — tracks per-node network deltas, detects overload
-- **Scheduler** — decides where to re-create VPS (provider selection)
-- **Load Balancer Controller** — routes traffic to healthiest backend
-- **Peer Aggregator** — primary polls all peers for unified view
-
----
-
-### 4. Groups ≡ Namespaces
-
-Groups logically isolate VPS pools the way K8s namespaces isolate resources.
-
-```
-/status web          → only nodes in group "web"
-/status db           → only nodes in group "db"
-/optimize worker     → compact all worker nodes
-```
-
----
-
-### 5. Load Balancer ≡ Service
-
-The built-in load balancer routes external traffic to the healthiest VPS backend.
-This is analogous to a K8s `Service` of type `LoadBalancer`.
-
-```
-                        ┌──────────┐
-                        │  LB      │
-                        │  :8080   │
-                        └──┬────┬──┘
-                           │    │
-                     ┌─────▼┐ ┌─▼──────┐
-                     │web-01│ │web-02  │
-                     │:8080 │ │:8080   │
-                     └──────┘ └────────┘
-```
-
-Backend selection is based on:
-- Lowest CPU usage
-- Lowest RAM usage  
-- Lowest load average
-- Health status (ALIVE only)
-
----
-
-### 6. Auto-Revival ≡ Controller
-
-When a node misses 3 heartbeats (≈30s), the reaper marks it CRASHED.
-The revival controller then:
-
-1. Checks if a graceful shutdown was received → if so, no action
-2. If no shutdown → tries to reboot via provider API
-3. Optionally creates a replacement VPS if the node doesn't come back
-
-This is the K8s **ReplicaSet / StatefulSet** behavior — desired state reconciliation.
-
-```
-Desired: 5 web nodes alive
-Actual:  3 alive, 2 crashed
-Action:  Revive 2 crashed nodes
-```
-
----
-
-## The Kubernetes Wishlist (Phase 2)
-
-### Declarative VPS Spec
-
-Users define VPS fleets in YAML (or via Telegram), and OmegaVPS converges to
-the desired state — just like `kubectl apply -f deployment.yaml`:
+An Intent is an outcome plus constraints.
 
 ```yaml
-# fleet.yaml
-apiVersion: omegavps.io/v1
-kind: Fleet
-metadata:
-  name: production-web
-spec:
-  replicas: 5
-  group: web
-  provider:
-    name: digitalocean
-    region: nyc1
-    plan: s-1vcpu-1gb
-  template:
-    services:
-      - name: web
-        port: 8080
-    env:
-      - NODE_ENV=production
-    autoRevive: true
-    autoOptimize: true
-    readiness:
-      maxCPU: 80
-      maxRAM: 85
+intent: train
+entry: train.py
+constraints:
+  budget_usd: 8
+  deadline: "2026-07-06T08:00:00"
+  gpu: preferred
+  min_vram_gb: 16
+  checkpoint: true
+outputs:
+  - ./runs/latest
 ```
 
-### Scaling
+The resolver decides:
 
-```bash
-# Manual
-/scale web 10     → set desired replicas for group "web" to 10
+1. Which Cells are eligible
+2. Whether to split or colocate work
+3. What data must move
+4. What command/env must run
+5. How to monitor progress
+6. When to fail over
+7. Where outputs should land
 
-# Auto
-/set-autoscale web --min=3 --max=20 --target-cpu=70
-```
-
-### Rolling Updates
-
-```bash
-/update web --image=myapp:v2    # deploy new image to all web VPS
-/rollout status web             # check progress
-/rollback web                   # revert to previous state
-```
-
-### Service Mesh
-
-```bash
-/ mesh-web          # enable encrypted mesh between web VPS
-/ traffic-policy web --retries=3 --timeout=5s
-```
+The user does not choose a provider unless they explicitly want to.
 
 ---
 
-## Implementation Roadmap
+## Security Model
 
-### Phase 1 (Current) — MVP
-- ✅ WebSocket heartbeat protocol
-- ✅ Sentry agent with stats collection
-- ✅ Nexus control plane with SQLite
-- ✅ Crash detection + auto-revival
-- ✅ Groups (namespaces)
-- ✅ Load balancer (service proxy)
-- ✅ Telegram bot (kubectl analog)
-- ✅ Peer aggregation (horizontal scaling)
-- ✅ Provider API (DO, Linode, Vultr)
-- ✅ Platform support (Linux, Windows, macOS)
+Fabric invite codes are signed claims, not credentials.
 
-### Phase 2 — Kubernetes-Inspired
-- [ ] **Declarative VPS spec** — YAML/JSON fleet definitions
-- [ ] **Desired state reconciliation** — converge actual → desired
-- [ ] **Auto-scaling** — scale groups based on CPU/RAM/load
-- [ ] **Rolling updates** — zero-downtime service updates
-- [ ] **Service mesh** — encrypted tunnels between VPS
-- [ ] **VPS scheduling** — intelligent placement across providers
-- [ ] **Resource quotas** — per-group CPU/RAM limits
-- [ ] **Multi-cluster federation** — Nexus → SuperNexus hierarchy
+Invite format:
 
-### Phase 3 — Enterprise
-- [ ] Web UI dashboard (React/Vue)
-- [ ] RBAC (multi-team access)
-- [ ] Audit logging
-- [ ] Billing/showback per group
-- [ ] Provider marketplace (one-click VPS from any provider)
-- [ ] VPS image registry (pre-built templates)
-- [ ] SLA monitoring + uptime guarantees
+```text
+ovps1.<base64url(claim)>.<base64url(hmac_sha256(claim))>
+```
+
+Claim fields:
+
+```text
+nexus=<core-address>|group=<weave>|role=<role>|expires=<unix>|uid=<random>
+```
+
+Important properties:
+
+- No join token is embedded in the invite.
+- Unsigned invites are rejected.
+- Token-bearing legacy invites are rejected.
+- Invite redemption is one-time.
+- Redeemed invite IDs are persisted by the Core.
+- The join token is returned only during redemption over the Core connection.
+- A fresh recovery invite is minted for provider reset scenarios.
 
 ---
 
-## The Pitch
+## Recovery Model
 
-> **"Kubernetes for the 99%."**
->
-> K8s is overkill for a startup with 20 VPS. But managing 20 VPS by hand is also
-> painful. OmegaVPS gives you the *one good idea* Kubernetes has — **desired state
-> reconciliation** — without the complexity of containers, service meshes, CNI, CSI,
-> RBAC, OPA, or any of the 47 other things that make K8s a 500-page manual.
->
-> Your VPS fleet becomes a single pool of compute. Tell the system what you want
-> ("5 web nodes, 2 db nodes, 1 worker node") and it keeps them alive, healthy,
-> and optimized. That's it. That's the whole product.
->
-> **One Telegram bot to rule them all.**
+Some platforms wipe local disk periodically. Fabric handles this by separating three
+things:
+
+1. **Runtime credentials** — stored locally for normal reboot recovery
+2. **One-time join invite** — consumed during initial join
+3. **Recovery invite** — minted by the Core after redemption and stored in provider startup/user-data
+
+Normal reboot uses local credentials. Full wipe uses provider startup command with the
+unused recovery invite.
+
+```bash
+curl -fsSL https://core.example.com/i/ovps1... | bash
+```
+
+After recovery, the Core mints a new recovery invite, so the system rolls forward.
 
 ---
 
-*"Containers are VPS. Kubernetes is our agent who manages everything."*
+## Execution Roadmap
+
+### Current Foundation
+
+- Cells connect outbound over WebSocket/HTTPS
+- Core tracks live Pulses
+- CLI/TUI can list connected compute and execute commands
+- Signed invite redemption flow
+- Repo-less join via Core-served installer
+- Recovery invite path for wipe-prone platforms
+
+### Next Layer
+
+- Intent CLI: `fabric run`, `fabric train`, `fabric notebook`
+- Capability scoring engine
+- Budget/deadline planner
+- File staging and output collection
+- Policy/RBAC per Weave
+- Trace view explaining execution decisions
+
+---
+
+## Brand Rule
+
+Position Fabric as a new category: an intent-driven operating layer for internet-scale compute.
+
+Correct framing:
+
+> Fabric by Fancide is the operating system for internet-scale compute.
+
+It coordinates servers, notebooks, AI runtimes, and future compute substrates from
+above them as an intent-driven compute fabric.
