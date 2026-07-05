@@ -1,15 +1,19 @@
-# OmegaVPS — Distributed Self-Healing VPS Orchestrator
+# OmegaVPS — The Distributed Resource Mesh
 
-**Manage 100,000+ VPS nodes across all platforms from one Telegram bot + one dashboard.**
+**Pool VPS instances from any provider into one unified resource mesh.**
+**Keep them alive, healthy, and connected. Diagnose anything.**
 
 ```
                         ┌──────────────────────────────┐
-                        │     @OmegaVPSBot             │
-                        │   (Single Telegram Bot)      │
+                        │         THE CORE              │
+                        │  (Control Plane)              │
+                        │  • Harmonizer  • Adapt        │
+                        │  • Vigil      • Distributor   │
+                        │  • Reservoir Ledger           │
                         └──────┬───────────────┬───────┘
                                │               │
                       ┌────────▼────────┐  ┌───▼────┐
-                      │   Nexus Prime   │  │ Nexus  │  ... 10+ Nexus
+                      │   Core Prime    │  │  Core  │  ... 10+ Core
                       │  (primary)      │  │ (peer) │       instances
                       │  • Bot          │  │        │       each 2GB RAM
                       │  • Dashboard    │  │        │       handles ~1K nodes
@@ -19,292 +23,220 @@
           ┌────────────────────┼────────────────┼──────────────────┐
           ▼                    ▼                ▼                  ▼
      ┌────────┐          ┌────────┐       ┌────────┐        ┌────────┐
-     │ Sentry │───10s──▶ │ Sentry │───▶   │ Sentry │───▶    │ Sentry │
-     │ (VPS1) │  hb      │ (VPS2) │       │ (VPS-N)│        │(10K+)  │
+     │Sentinel│───10s───▶│Sentinel│───▶   │Sentinel│───▶    │Sentinel│
+     │(Node1) │  hb      │(Node2) │       │(Node-N)│        │(10K+)  │
+     │CPU+GPU │          │BW-only │       │Storage │        │Any     │
+     │ Render │          │Oracle  │       │  DO    │        │Platform│
      └────────┘          └────────┘       └────────┘        └────────┘
-     Linux / Windows / Any VPS / Render / Home PC
 ```
 
 ---
 
-## What is Nexus?
+## What is OmegaVPS?
 
-**Nexus** is the central brain. It's a Go server that:
+It's a lightweight system that turns scattered VPS instances into a **single resource mesh**.
 
-- **Receives heartbeats** from Sentry agents every 10 seconds
-- **Detects crashes** — 3 missed heartbeats = CRASHED alert
-- **Knows the difference** between a crash and intentional shutdown
-- **Auto-revives** crashed nodes via DigitalOcean / Linode / Vultr API
-- **Tracks traffic** — network deltas, load averages, per-node rates
-- **Groups nodes** — organize by `SENTRY_GROUP=web|db|worker|any`
-- **Scales horizontally** — run 10 Nexus instances, each handling 1K+ nodes
-- **One dashboard** — the primary Nexus shows ALL nodes from ALL peers
-- **One Telegram bot** — control your entire fleet from one chat
+Every machine runs a **Sentinel** — a tiny binary that reports health, declares what resources it offers (CPU, GPU, bandwidth, storage), and waits for instructions. The **Core** tracks everything and keeps the mesh healthy.
 
-> With **10 Nexus instances (2GB RAM each)** you can handle **10,000+ VPS nodes** without breaking a sweat.
+**No Kubernetes. No pods. No containers.** Just nodes contributing to a mesh.
 
 ---
 
-## Architecture: Horizontal Scaling
+## The Big Ideas
 
-Each Nexus instance is independent with its own SQLite database. A **primary** Nexus polls all peers and merges their data.
+### 🧩 Every Node is a Resource
+
+Each VPS declares its **Offering** — what it brings to the mesh:
+
+| Offering | What It Means | Example |
+|---|---|---|
+| `full` | CPU + RAM + optionally GPU + BW | General purpose VPS |
+| `cpu` | Compute only | A cheap CPU box |
+| `gpu` | GPU horsepower | ML inference node |
+| `bandwidth` | Network throughput | Proxy / CDN node |
+| `storage` | Disk capacity | Backup / file server |
+
+### 🗺️ The Reservoir
+
+The Core tracks a **Reservoir** — the combined capacity of every node:
 
 ```
-                   ┌─────────────────────────────────────┐
-                   │         Nexus Prime                  │
-                   │  NEXUS_IS_PRIMARY=true               │
-                   │  NEXUS_PEERS=http://nexus-02:9090,   │
-                   │              http://nexus-03:9090    │
-                   │                                     │
-                   │  ┌─────────────────────────────┐    │
-                   │  │  Peer Aggregator (every 10s) │    │
-                   │  │  Polls /internal/nodes from  │    │
-                   │  │  each peer, merges into one  │    │
-                   │  │  view for dashboard + bot    │    │
-                   │  └─────────────────────────────┘    │
-                   │                                     │
-                   │  Telegram Bot ── Dashboard ── Tunnel │
-                   └─────────────────────────────────────┘
-                              │           │
-            ┌─────────────────┼───────────┼──────────────────┐
-            ▼                 ▼           ▼                  ▼
-     ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
-     │ Nexus-02   │   │ Nexus-03   │   │ Nexus-04   │   │ Nexus-N    │
-     │ (peer)     │   │ (peer)     │   │ (peer)     │   │ (peer)     │
-     │ 1K nodes   │   │ 1K nodes   │   │ 1K nodes   │   │ 1K nodes   │
-     └────────────┘   └────────────┘   └────────────┘   └────────────┘
+Mesh Reservoir
+  CPU:    24 cores
+  RAM:    64 GB
+  Disk:   1,200 GB
+  GPU:    2 × RTX 4090 (48 GB VRAM)
+  BW:     2,000 GB/mo
+  Nodes:  12 (8 alive, 2 crashed, 2 drained)
 ```
 
-### How to scale
+### 🔄 Self-Healing (The Harmonizer)
 
-```bash
-# Each Nexus instance (run on separate VPS):
-export NEXUS_ID=nexus-01
-export NEXUS_AUTH_TOKEN=secret
-export NEXUS_PEERS=http://nexus-02:9090,http://nexus-03:9090
+The Core runs a loop that checks: **"Is the mesh healthy?"**
 
-# Only ONE instance is primary (runs bot + dashboard):
-export NEXUS_IS_PRIMARY=true
-export TELEGRAM_BOT_TOKEN=...
-export ADMIN_CHAT_IDS=...
-export TUNNEL_PROVIDER=cloudflare   # optional, for global access
+- Missed 3 heartbeats? → Mark CRASHED → Try auto-revival
+- Node overloaded? → Mark OVERLOADED → Optimize it
+- Desired count mismatch? → Revive or replace nodes
+
+### 📊 Self-Diagnosis (Trace)
+
+When something breaks:
+
 ```
-
-**10 instances × 2GB RAM = 10,000+ nodes.** Each instance handles ~1,000 Sentry connections. The primary aggregates everything into one place.
+/trace node-3
+  → Status: CRASHED (last seen 2 min ago)
+  → Offering: cpu (4 cores @ 2.5 GHz)
+  → Issues:
+    ❌ Node is CRASHED — try /revive node-3
+    ❌ Disk was at 95% before crash — consider cleaning up
+  → Suggested fix: ssh node-3 'journalctl --vacuum-time=3d'
+```
 
 ---
 
-## What can run a Sentry?
+## Architecture
 
-| Platform | Type | RAM | Works? |
-|---|---|---|---|
-| Linux (any distro) | VPS, bare metal, Raspberry Pi | ≥256MB | ✅ Full support |
-| Windows (7/10/11/Server) | VPS, RDP, desktop | ≥512MB | ✅ Full support |
-| Render.com | Free web service | 512MB | ✅ Run as web service |
-| Fly.io | Free tier | 256MB | ✅ Run as app |
-| Your home PC | Windows/Linux | Any | ✅ Just run the binary |
-| Docker | Any container | Any | ✅ Build & run |
-| Oracle Cloud Free Tier | ARM/AMD VPS | 1GB | ✅ Works perfectly |
-| Any VPS provider | DO/Linode/Vultr/Hetzner/AWS/GCP | ≥256MB | ✅ Yes |
+### The Sentinel (Node Agent)
 
-**One binary runs everywhere.** Download, set env vars, run.
+A tiny Go binary on every VPS. **< 10 MB RSS, zero dependencies.**
+
+| Sentinel Feature | What It Does |
+|---|---|
+| Heartbeat | Reports CPU/RAM/Disk/Net every 10s |
+| Offering | Declares what resources this node contributes |
+| Executor | Runs remote commands (optimize, exec, restart) |
+| Vigil | Monitors local health, triggers auto-compact |
+| DeathWatch | Detects graceful shutdown vs crash |
+
+### The Core (Control Plane)
+
+The central brain. **Horizontal scaling via peer aggregation.**
+
+| Core Component | Works Like |
+|---|---|
+| API Server | WebSocket for Sentinels, HTTP for bot/dashboard |
+| Reservoir Ledger | Aggregates all node offerings into one resource view |
+| Harmonizer | Desired-state controller (keeps mesh healthy) |
+| Vigil | Health monitor (detects crashes, alerts) |
+| Adapt | Auto-scaling based on CPU/RAM/load |
+| Distributor | Routes work to the healthiest node for the job |
+| Telegram Bot | One command center for the entire mesh |
+
+### Circuits (Logical Groups)
+
+Group nodes into **Circuits** for specific jobs:
+
+```
+web-circuit      → 3 nodes with web serving
+ml-circuit      → 2 nodes with GPU offering
+storage-circuit → 5 nodes with large disk
+```
 
 ---
 
 ## Quick Start
 
-### 1. Get a Telegram Bot Token (from @BotFather)
-
-1. Open Telegram → search **@BotFather**
-2. Send `/newbot`
-3. Name it: `My VPS Manager`
-4. Username: `my_vps_manager_bot`
-5. BotFather gives you a token:
-   ```
-   1234567890:ABCdefGHIjklmNOPqrstUVwxyz-1234567
-   ```
-6. That's your `TELEGRAM_BOT_TOKEN`
-7. Find your chat ID: message your bot → visit:
-   `https://api.telegram.org/bot<TOKEN>/getUpdates`
-   Your chat ID is in the response.
-
-### 2. Deploy the Primary Nexus
-
 ```bash
-# Option A: One-liner install on any Linux VPS
+# Install The Core (control plane)
 curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash -s nexus
 
-# Option B: Render (free)
-# Fork the repo → New Web Service → Connect →
-# Build: cd nexus && go build -o nexus_server ./cmd/server/
-# Start: ./nexus/nexus_server
-# Add env vars (see below)
-
-# Option C: Build from source
-git clone https://github.com/UNKNOWN052409/vps-manager-.git
-cd vps-manager-/nexus
-go build -o nexus_server ./cmd/server/
-NEXUS_IS_PRIMARY=true ./nexus_server
-```
-
-### 3. Deploy Peer Nexus Instances (for scaling)
-
-```bash
-# On VPS-02, VPS-03, etc.:
-export NEXUS_ID=nexus-02
-export NEXUS_AUTH_TOKEN=secret
-export NEXUS_PEERS=http://nexus-01:9090,http://nexus-03:9090  # list all peers
-./nexus_server
-```
-
-### 4. Install Sentry on Each VPS
-
-```bash
+# Install Sentinel on each VPS
 curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash
 
-# Or run directly:
-export SENTRY_NODE_ID="vps-nyc-01"
-export NEXUS_ADDR="nexus-01:9090"
-export NEXUS_AUTH_TOKEN="secret"
-export SENTRY_GROUP="web"
-./sentry_agent
+# Configure what each node offers (on the VPS):
+export SENTRY_OFFERING="type=gpu,gpu=1:RTX4090:24,cpu=16:3.5,ram=64,disk=500"
+export SENTRY_NODE_ID="ml-node-01"
+export NEXUS_ADDR="core.omegavps:9090"
+sentry_agent
 ```
 
 ---
 
-## Environment Variables
-
-### Nexus
-| Variable | Required | Description |
-|---|---|---|
-| `NEXUS_AUTH_TOKEN` | ✅ | Shared secret for all nodes |
-| `NEXUS_IS_PRIMARY` | ❌ | Set `true` on the primary (runs bot + dashboard) |
-| `NEXUS_ID` | ❌ | Unique name (default: `nexus-<port>`) |
-| `NEXUS_PEERS` | ❌ | Comma-separated peer URLs for aggregation |
-| `NEXUS_PORT` | ❌ | Port (default: 9090, auto-fallback if busy) |
-| `TELEGRAM_BOT_TOKEN` | ❌ | From @BotFather (required for bot) |
-| `ADMIN_CHAT_IDS` | ❌ | Comma-separated Telegram chat IDs |
-| `TUNNEL_PROVIDER` | ❌ | `cloudflare` or `ngrok` |
-| `TUNNEL_DOMAIN` | ❌ | Permanent domain for tunnel |
-| `TUNNEL_TOKEN` | ❌ | API token for tunnel provider |
-| `TLS_CERT_PATH` | ❌ | TLS cert for WSS |
-| `TLS_KEY_PATH` | ❌ | TLS key for WSS |
-| `DIGITALOCEAN_TOKEN` | ❌ | For auto-revival |
-| `LINODE_TOKEN` | ❌ | For auto-revival |
-| `VULTR_API_KEY` | ❌ | For auto-revival |
-
-### Sentry
-| Variable | Required | Description |
-|---|---|---|
-| `SENTRY_NODE_ID` | ✅ | Unique node name (e.g. `vps-nyc-01`) |
-| `NEXUS_ADDR` | ✅ | Nexus address (host:port) |
-| `NEXUS_AUTH_TOKEN` | ✅ | Must match Nexus |
-| `SENTRY_GROUP` | ❌ | Group tag (e.g. `web`, `db`, `worker`) |
-
----
-
-## Telegram Commands (Single Bot, Entire Fleet)
+## The Core Commands (via Telegram)
 
 ```
-/status           — Fleet summary (ALIVE/CRASHED/OVERLOADED counts)
-/nodes [group]    — List all nodes (or filter by group)
-/groups           — Show groups with members
-/optimize [group] — Auto-compact nodes
-/revive <id>      — Reboot node via provider API
+/mesh             — Show mesh health + Reservoir
+/nodes            — List all nodes and their offerings
+/node <id>        — Show node details
+/offer <id> <type> — Set a node's offering type
+/reservoir        — Show combined resource pool
+/circuits         — List circuits and their nodes
+/describe <circuit> — Show full circuit details
+
+/scale <circuit> <N>   — Set desired nodes in a circuit
+/adapt <circuit> ...    — Configure auto-scaling
+/trace <node>          — Diagnose a node and get fixes
+
+/revive <id>      — Reboot a crashed node
 /shutdown <id>    — Graceful shutdown
-/exec <id> <cmd>  — Run command on any node
-/traffic          — Traffic rates per node
-/help             — This message
+/exec <id> <cmd>  — Run command on a node
+/optimize [circuit] — Auto-compact nodes
 ```
 
-All commands work across ALL Nexus peers — the primary aggregates everything.
-
 ---
 
-## Dashboard
+## Privacy Model
 
-Open `http://nexus-primary:9090/` — shows ALL nodes from ALL peers:
+No central auth server. No API tokens. Just SSH and a **Weave Seed**:
 
-- Fleet summary cards
-- Group filter
-- CPU / RAM / Disk bars
-- Traffic per node
-- Auto-refresh every 5s
+```
+1. Core generates a weave seed
+2. Each Sentinel joins using SSH + the seed
+3. Curve25519 key exchange → encrypted channel
+4. WireGuard tunnels between Sentinels (direct P2P)
+5. No central point of trust — like blockchain, but faster
+```
 
----
-
-## Capacity Planning
-
-| Nexus Instances | RAM per Instance | Total Nodes Supported | Setup |
-|---|---|---|---|
-| 1 | 2GB | 1,000 | Single VPS |
-| 3 | 2GB each | 3,000 | 3 VPS + primary |
-| 10 | 2GB each | 10,000+ | 10 VPS + primary |
-| 20 | 4GB each | 50,000+ | 20 VPS + primary |
-
-Each Nexus handles ~1,000 WebSocket connections comfortably with 2GB RAM. The primary uses slightly more due to the bot + dashboard + peer polling.
+**No one can see your mesh. Not us, not your VPS provider, not a third party.**
 
 ---
 
 ## Platform Support
 
-### Sentry (Agent)
-
-| Feature | Linux | Windows | macOS |
-|---|---|---|---|
-| CPU/Mem/Disk stats | gopsutil (/proc) | gopsutil (WMI) | gopsutil |
-| Network traffic | ✅ | ✅ | ✅ |
-| Load averages | ✅ | ✅ | ✅ |
-| Service management | systemd unit | sc.exe | launchd |
-| Remote command exec | `sh -c` | `cmd /c` | `sh -c` |
-| Auto-optimize | drop_caches + journalctl | cleanmgr + del %TEMP% | purge |
-| Service restart | systemctl / service / rc-service | sc restart | brew services |
-
-### Nexus (Server)
-
-| Feature | Support |
-|---|---|
-| OS | Linux, Windows, macOS |
-| Database | SQLite (embedded, zero CGO) |
-| WebSocket | ✅ With ping/pong |
-| TLS | ✅ WSS via cert |
-| Rate limiting | ✅ Per-IP token bucket |
-| Port fallback | ✅ Auto-scans if busy |
-| Horizontal scaling | ✅ Multi-peer aggregation |
-| Tunnel | ✅ Cloudflare + ngrok |
-| Provider API | ✅ DO, Linode, Vultr |
+| Platform | Sentinel | Core |
+|---|---|---|
+| Linux (any distro) | ✅ | ✅ |
+| Windows (7/10/11/Server) | ✅ | ✅ |
+| macOS | ✅ | ✅ |
+| Oracle Cloud Free Tier | ✅ | ✅ |
+| Render.com Free | ✅ | ❌ (too small for DB) |
+| Fly.io Free | ✅ | ✅ |
+| Raspberry Pi | ✅ | ❌ |
+| Any VPS (DO/Linode/Vultr/Hetzner/AWS/GCP) | ✅ | ✅ |
 
 ---
 
-## One-Line Install
+## Capacity
 
-```bash
-# Install Nexus (central server)
-curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash -s nexus
-
-# Install Sentry (on any VPS)
-curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/main/install.sh | bash
-```
-
-The installer:
-1. Detects OS and architecture
-2. Builds from source (or installs Go)
-3. Creates config files
-4. Installs as systemd service
+| Core Instances | RAM per Instance | Nodes Supported |
+|---|---|---|
+| 1 | 2 GB | 1,000 |
+| 3 | 2 GB each | 3,000 |
+| 10 | 2 GB each | 10,000+ |
+| 20 | 4 GB each | 50,000+ |
 
 ---
 
-## Test: 1,000 Nodes
+## Telemetry Example
 
-```bash
-cd scale_test
-go run main.go
+```
+/mesh
+─────────────────────────────────
+🟢 8 alive  |  🔴 2 crashed  |  ⚪ 2 unknown
+
+Reservoir:
+  CPU:    24 cores
+  RAM:    64 GB
+  Disk:   1.2 TB
+  GPU:    2 × RTX 4090
+  BW:     2 TB/mo
+
+Circuits:
+  web:      3 alive / 5 desired
+  ml:       2 alive / 2 desired (GPU nodes)
+  storage:  3 alive / 3 desired
 ```
 
-Output:
-```
-=== Mega-Scale Test: 1,000 Agents ===
-  Connected:  1000
-  Failed:     0
-  STATUS: ✅ All agents connected
-```
+---
+
+*No Kubernetes. No pods. No containers. Just nodes contributing to a mesh.*

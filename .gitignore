@@ -6,7 +6,10 @@ nexus/nexus_server
 sentry/sentry_agent
 scale_test/scale_sim
 
-# Data
+# Runtime Data — auto-generated DB, TLS certs, logs
+data_nexus-*/
+nexus/data_nexus-*/
+*.pem
 *.db
 *.db-journal
 *.db-wal
@@ -22,6 +25,7 @@ sentry/test*.log
 # OS
 .DS_Store
 Thumbs.db
+nul
 
 # IDE
 .idea/
@@ -31,3 +35,15 @@ Thumbs.db
 
 # Temp
 /tmp/
+
+# Config overrides
+*.local.ps1
+
+# Linux binaries
+sentry-agent-linux
+omegavps-linux
+nexus/sentry-agent-linux
+watchdog-linux
+
+# Windows local overrides
+*.local.ps1
