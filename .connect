@@ -1,0 +1,93 @@
+#!/usr/bin/env sh
+# Fabric one-command connector.
+# Usage: sh .connect <core-host:443> <token> [node-id]
+set -u
+
+CORE="${1:-${FABRIC_CORE:-}}"
+TOKEN="${2:-${FABRIC_TOKEN:-}}"
+NODE_ID="${3:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
+GROUP="${FABRIC_GROUP:-default}"
+INTERVAL="${FABRIC_INTERVAL:-2}"
+LOG="${FABRIC_LOG:-/tmp/fabric-connect.log}"
+PID="${FABRIC_PID:-/tmp/fabric-connect.pid}"
+RUNNER="${FABRIC_RUNNER:-/tmp/fabric-connect-runner.sh}"
+
+if [ "${CORE}" = "stop" ] || [ "${1:-}" = "--stop" ]; then
+  if [ -f "$PID" ]; then kill "$(cat "$PID")" 2>/dev/null || true; fi
+  pkill -f fabric-connect-runner.sh 2>/dev/null || true
+  pkill -f micro-cell.sh 2>/dev/null || true
+  echo "STOPPED"
+  exit 0
+fi
+
+if [ -z "$CORE" ] || [ -z "$TOKEN" ]; then
+  echo "Usage: sh .connect <core-host:443> <token> [node-id]" >&2
+  exit 1
+fi
+
+SUDO=""
+[ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1 && SUDO=sudo
+
+if ! command -v curl >/dev/null 2>&1; then
+  if command -v apt-get >/dev/null 2>&1; then
+    $SUDO apt-get update -y && $SUDO apt-get install -y curl ca-certificates
+  elif command -v apk >/dev/null 2>&1; then
+    $SUDO apk add --no-cache curl ca-certificates
+  elif command -v dnf >/dev/null 2>&1; then
+    $SUDO dnf install -y curl ca-certificates
+  elif command -v yum >/dev/null 2>&1; then
+    $SUDO yum install -y curl ca-certificates
+  else
+    echo "curl not found and no supported package manager available" >&2
+    exit 1
+  fi
+fi
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)
+RAW_URL="https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/micro-cell.sh"
+
+cat > "$RUNNER" <<EOF
+#!/usr/bin/env sh
+CORE='$CORE'
+TOKEN='$TOKEN'
+NODE_ID='$NODE_ID'
+GROUP='$GROUP'
+INTERVAL='$INTERVAL'
+LOG='$LOG'
+SCRIPT_DIR='$SCRIPT_DIR'
+RAW_URL='$RAW_URL'
+
+echo "[\$(date)] Fabric connector supervisor starting node=\$NODE_ID core=\$CORE" >>"\$LOG"
+while true; do
+  cd "\$SCRIPT_DIR" 2>/dev/null || true
+  if command -v git >/dev/null 2>&1 && [ -d "\$SCRIPT_DIR/.git" ]; then
+    git pull --ff-only >>"\$LOG" 2>&1 || true
+  fi
+  if [ ! -s "\$SCRIPT_DIR/micro-cell.sh" ]; then
+    curl -fsSL "\$RAW_URL" -o "\$SCRIPT_DIR/micro-cell.sh" >>"\$LOG" 2>&1 || true
+  fi
+  chmod +x "\$SCRIPT_DIR/micro-cell.sh" 2>/dev/null || true
+  FABRIC_CORE="\$CORE" FABRIC_TOKEN="\$TOKEN" FABRIC_NODE_ID="\$NODE_ID" FABRIC_GROUP="\$GROUP" FABRIC_INTERVAL="\$INTERVAL" sh "\$SCRIPT_DIR/micro-cell.sh" >>"\$LOG" 2>&1
+  echo "[\$(date)] micro-cell exited; reconnecting in 5s" >>"\$LOG"
+  sleep 5
+done
+EOF
+chmod +x "$RUNNER"
+
+if [ "${FABRIC_FOREGROUND:-}" = "1" ]; then
+  exec sh "$RUNNER"
+fi
+
+if [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; then
+  echo "ALREADY_RUNNING pid=$(cat "$PID")"
+else
+  nohup sh "$RUNNER" >/dev/null 2>&1 &
+  echo $! > "$PID"
+fi
+
+echo "STARTED ✅"
+echo "NODE_ID=$NODE_ID"
+echo "PID=$(cat "$PID" 2>/dev/null || true)"
+echo "LOG=$LOG"
+sleep 3
+tail -30 "$LOG" 2>/dev/null || true
