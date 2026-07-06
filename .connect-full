@@ -116,6 +116,7 @@ chmod +x "$DIR/bin/run-agent.sh"
 
 cat > "$DIR/bin/fabric-full-supervisor.sh" <<EOF
 #!/usr/bin/env bash
+trap '' HUP
 mkdir -p "$DIR/data"
 echo \$\$ > "$PID"
 while true; do
@@ -143,7 +144,7 @@ else
 fi
 echo $! > "$PID"
 
-echo "STARTED FULL BANDWIDTH CELL ✅"
+echo "STARTED FULL CELL SUPERVISOR ✅"
 echo "NODE_ID=$NODE_ID"
 echo "PID=$(cat "$PID" 2>/dev/null || true)"
 echo "LOG=$LOG"

@@ -156,23 +156,56 @@ connect() {
   fi
 }
 
+verify_exec_roundtrip() {
+  CORE="$1"; TOKEN="$2"; NODE="$3"
+  case "$CORE" in
+    http://*|https://*) BASE="$CORE" ;;
+    *:443) BASE="https://${CORE%:443}" ;;
+    *) BASE="https://$CORE" ;;
+  esac
+  say "Verifying command roundtrip through Core..."
+  i=0
+  while [ "$i" -lt 30 ]; do
+    OUT="$(curl -ksS --max-time 10 -X POST "$BASE/api/nodes/exec" \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "{\"node_id\":\"$NODE\",\"command\":\"hostname\",\"timeout\":\"10s\"}" 2>/dev/null || true)"
+    echo "$OUT" | grep -q '"success"[[:space:]]*:[[:space:]]*true' && {
+      say "EXEC ROUNDTRIP OK ✅ node=$NODE"
+      return 0
+    }
+    i=$((i + 1))
+    sleep 2
+  done
+  say "EXEC ROUNDTRIP FAILED ❌ node=$NODE"
+  say "Last response: ${OUT:-none}"
+  say "This Cell is not considered ready. Check the Cell log printed above."
+  return 1
+}
+
 one_connect() {
+  CORE="${1:-${FABRIC_CORE:-}}"
+  TOKEN="${2:-${FABRIC_TOKEN:-}}"
+  NODE="${3:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
+  export FABRIC_NODE_ID="$NODE"
   export FABRIC_MODE=full
   export FABRIC_DETACH=1
   export FABRIC_TRUSTED_EXEC=1
   export FABRIC_DISABLE_STORAGE="${FABRIC_DISABLE_STORAGE:-true}"
   export FABRIC_BW_GB="${FABRIC_BW_GB:-1000}"
-  connect "$@"
-  CORE="${1:-${FABRIC_CORE:-}}"
-  TOKEN="${2:-${FABRIC_TOKEN:-}}"
-  NODE="${3:-${FABRIC_NODE_ID:-}}"
+  connect "$CORE" "$TOKEN" "$NODE"
   say ""
-  say "FABRIC ONE READY ✅"
+  if verify_exec_roundtrip "$CORE" "$TOKEN" "$NODE"; then
+    say "FABRIC ONE READY ✅"
+  else
+    say "FABRIC ONE STARTED BUT NOT VERIFIED ❌"
+    return 1
+  fi
   say "Laptop commands:"
   say "  export OMEGAVPS_NEXUS=$CORE"
   say "  export OMEGAVPS_TLS=true"
   say "  export OMEGAVPS_TOKEN=$TOKEN"
-  [ -n "$NODE" ] && say "  omegavps exec $NODE 'hostname && nproc && free -h'"
+  say "  omegavps exec $NODE 'hostname && nproc && free -h'"
   say "  omegavps cluster-exec 'hostname && nproc && uptime'"
   say "  curl -L -H 'Authorization: Bearer <token>' 'https://${CORE%:443}/api/turbo/download?url=https://example.com/file.bin' -o file.bin"
 }
