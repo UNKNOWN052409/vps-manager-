@@ -160,17 +160,40 @@ func probeOrigin(ctx context.Context, target string) (originMeta, error) {
 	}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodHead, target, nil)
 	resp, err := http.DefaultClient.Do(req)
+	if err == nil && resp != nil && resp.StatusCode < 400 && resp.ContentLength > 0 {
+		defer resp.Body.Close()
+		return originMeta{Size: resp.ContentLength, ContentType: resp.Header.Get("Content-Type")}, nil
+	}
+	if resp != nil && resp.Body != nil {
+		_ = resp.Body.Close()
+	}
+
+	// Some real origins (notably test/download endpoints) implement byte ranges
+	// but return 404/405/empty metadata for HEAD. Fall back to a one-byte Range
+	// GET and parse Content-Range: bytes 0-0/<size>.
+	req, _ = http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	req.Header.Set("Range", "bytes=0-0")
+	resp, err = http.DefaultClient.Do(req)
 	if err != nil {
-		return originMeta{}, fmt.Errorf("origin HEAD failed: %w", err)
+		return originMeta{}, fmt.Errorf("origin probe failed: %w", err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode >= 400 {
-		return originMeta{}, fmt.Errorf("origin HEAD returned %s", resp.Status)
+	if resp.StatusCode != http.StatusPartialContent {
+		if err != nil {
+			return originMeta{}, fmt.Errorf("origin HEAD failed and range probe failed: %w", err)
+		}
+		return originMeta{}, fmt.Errorf("origin does not support HTTP Range probe; got %s", resp.Status)
 	}
-	if resp.ContentLength <= 0 {
-		return originMeta{}, fmt.Errorf("origin did not provide content-length; Turbo range mode cannot split it yet")
+	cr := resp.Header.Get("Content-Range")
+	slash := strings.LastIndex(cr, "/")
+	if slash < 0 || slash == len(cr)-1 {
+		return originMeta{}, fmt.Errorf("origin returned invalid Content-Range %q", cr)
 	}
-	return originMeta{Size: resp.ContentLength, ContentType: resp.Header.Get("Content-Type")}, nil
+	size, err := strconv.ParseInt(cr[slash+1:], 10, 64)
+	if err != nil || size <= 0 {
+		return originMeta{}, fmt.Errorf("origin returned invalid Content-Range size %q", cr)
+	}
+	return originMeta{Size: size, ContentType: resp.Header.Get("Content-Type")}, nil
 }
 
 type byteRange struct{ Start, End int64 }

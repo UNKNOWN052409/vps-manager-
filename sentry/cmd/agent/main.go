@@ -405,7 +405,10 @@ func (e *Executor) doTurboFetch(params map[string]string) protocol.CommandResult
 		return protocol.CommandResult{Success: false, Output: err.Error()}
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusPartialContent {
+		if resp.StatusCode == http.StatusOK {
+			return protocol.CommandResult{Success: false, Output: "origin ignored Range request; Turbo requires HTTP 206 Partial Content"}
+		}
 		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("origin returned %s", resp.Status)}
 	}
 	limit := end - start + 1

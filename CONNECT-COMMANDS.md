@@ -83,7 +83,11 @@ Safe all-in-one connect planner (recommended first):
 # Does NOT change laptop routes/DNS/proxy. Writes apply + rollback files.
 fabric connect --mode auto --out fabric-connect-kit
 
-# For Modal/gVisor/notebook Cells: use generated proxy files after review.
+# For Modal/gVisor/notebook Cells: start the local authenticated proxy first.
+# This talks to the public Core over WebSocket, then Core rides outbound Cell streams.
+fabric proxy --listen 127.0.0.1:1080
+
+# Then use generated proxy files after review.
 # Windows apply:
 powershell -ExecutionPolicy Bypass -File fabric-connect-kit/enable-proxy.ps1
 # Windows rollback:
@@ -324,6 +328,8 @@ containers, NAT, and normal VPSs.
 Bandwidth HTTP/CONNECT proxy on the Core:
 
 ```bash
+# If Core is local, this can hit Core :1080 directly.
+# If Core is public/behind Cloudflare, run `fabric proxy --listen 127.0.0.1:1080` first.
 curl -x http://127.0.0.1:1080 https://api.ipify.org
 ```
 

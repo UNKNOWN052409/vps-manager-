@@ -196,8 +196,17 @@ func PickEgressNode(mgr *fleet.Manager, preferred string) string {
 }
 
 func PickEgressNodeWithScorer(mgr *fleet.Manager, preferred string, scorer BandwidthScorer) string {
+	isMicroCell := func(n *fleet.Node) bool {
+		if n == nil {
+			return false
+		}
+		d := strings.ToLower(n.Distro)
+		// Do not use a broad " micro" substring: "Windows Microsoft..." contains
+		// that sequence and was incorrectly excluded from real egress routing.
+		return strings.Contains(d, "micro-cell") || strings.Contains(d, "fabric micro") || strings.Contains(d, "omegavps micro")
+	}
 	isUsable := func(n *fleet.Node) bool {
-		return n != nil && n.Status == fleet.StatusAlive && !strings.Contains(strings.ToLower(n.Distro), " micro")
+		return n != nil && n.Status == fleet.StatusAlive && !isMicroCell(n)
 	}
 	if preferred != "" {
 		if n := mgr.GetNode(preferred); isUsable(n) {

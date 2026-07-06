@@ -17,18 +17,23 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	neturl "net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/gorilla/websocket"
 )
 
 const Version = "3.0.0"
@@ -128,6 +133,8 @@ func main() {
 		cmdTurbo(cfg, os.Args[2:])
 	case "connect", "link":
 		cmdConnect(cfg, os.Args[2:])
+	case "proxy":
+		cmdProxy(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -207,6 +214,9 @@ USAGE:
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
     laptop routes/DNS by default.
+
+  fabric proxy --listen 127.0.0.1:1080
+    Start a local authenticated forward proxy to the public Fabric Core.
 
   fabric vpn status
     Show honest direct VPN/TUN readiness and blockers
@@ -306,6 +316,205 @@ func cmdTurbo(cfg Config, args []string) {
 	fmt.Printf("   chunks=%s nodes=%s trace=%s\n", resp.Header.Get("X-Fabric-Turbo-Chunks"), resp.Header.Get("X-Fabric-Turbo-Nodes"), resp.Header.Get("X-Fabric-Turbo-Trace"))
 }
 
+// ── LOCAL AUTHENTICATED PROXY FORWARDER ──
+
+func cmdProxy(cfg Config, args []string) {
+	listen := "127.0.0.1:1080"
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--listen", "-l":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --listen value")
+				os.Exit(1)
+			}
+			listen = args[i+1]
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown proxy flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	if cfg.Token == "" {
+		fmt.Fprintln(os.Stderr, "FABRIC_TOKEN/OMEGAVPS_TOKEN is required for fabric proxy")
+		os.Exit(1)
+	}
+	p := &localProxy{cfg: cfg}
+	fmt.Printf("Fabric local proxy listening on http://%s -> %s (Ctrl+C to stop)\n", listen, cfg.BaseURL())
+	fmt.Println("No routes, DNS, or system proxy settings are changed by this process.")
+	if err := http.ListenAndServe(listen, p); err != nil {
+		fmt.Fprintf(os.Stderr, "proxy failed: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+type localProxy struct{ cfg Config }
+
+func (p *localProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodConnect {
+		p.handleConnect(w, r)
+		return
+	}
+	p.handleHTTP(w, r)
+}
+
+func (p *localProxy) dialCore() (net.Conn, error) {
+	if p.cfg.UseTLS {
+		conf := &tls.Config{ServerName: strings.Split(p.cfg.CoreAddr, ":")[0]}
+		if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
+			conf.InsecureSkipVerify = true
+		}
+		return tls.Dial("tcp", p.cfg.CoreAddr, conf)
+	}
+	return net.Dial("tcp", p.cfg.CoreAddr)
+}
+
+func (p *localProxy) dialProxyWS(target string) (net.Conn, error) {
+	scheme := "ws"
+	if p.cfg.UseTLS {
+		scheme = "wss"
+	}
+	u := neturl.URL{Scheme: scheme, Host: p.cfg.CoreAddr, Path: "/api/proxy/ws"}
+	q := u.Query()
+	q.Set("target", target)
+	u.RawQuery = q.Encode()
+	dialer := websocket.Dialer{HandshakeTimeout: 30 * time.Second}
+	if p.cfg.UseTLS {
+		dialer.TLSClientConfig = &tls.Config{ServerName: strings.Split(p.cfg.CoreAddr, ":")[0]}
+		if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
+			dialer.TLSClientConfig.InsecureSkipVerify = true
+		}
+	}
+	h := http.Header{}
+	h.Set("Authorization", "Bearer "+p.cfg.Token)
+	ws, resp, err := dialer.Dial(u.String(), h)
+	if err != nil {
+		if resp != nil && resp.Body != nil {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+			_ = resp.Body.Close()
+			return nil, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(body)))
+		}
+		return nil, err
+	}
+	return &wsNetConn{ws: ws, readCh: make(chan []byte, 64), closed: make(chan struct{})}, nil
+}
+
+type wsNetConn struct {
+	ws      *websocket.Conn
+	readCh  chan []byte
+	closed  chan struct{}
+	readBuf []byte
+	readMu  sync.Mutex
+	writeMu sync.Mutex
+	once    sync.Once
+}
+
+func (c *wsNetConn) Read(p []byte) (int, error) {
+	c.readMu.Lock()
+	defer c.readMu.Unlock()
+	if len(c.readBuf) == 0 {
+		_, b, err := c.ws.ReadMessage()
+		if err != nil {
+			return 0, err
+		}
+		c.readBuf = b
+	}
+	n := copy(p, c.readBuf)
+	c.readBuf = c.readBuf[n:]
+	return n, nil
+}
+
+func (c *wsNetConn) Write(p []byte) (int, error) {
+	c.writeMu.Lock()
+	defer c.writeMu.Unlock()
+	if err := c.ws.WriteMessage(websocket.BinaryMessage, p); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+func (c *wsNetConn) Close() error {
+	c.once.Do(func() { close(c.closed); _ = c.ws.Close() })
+	return nil
+}
+func (c *wsNetConn) LocalAddr() net.Addr              { return dummyNetAddr("fabric-local-proxy") }
+func (c *wsNetConn) RemoteAddr() net.Addr             { return dummyNetAddr("fabric-core-proxy") }
+func (c *wsNetConn) SetDeadline(time.Time) error      { return nil }
+func (c *wsNetConn) SetReadDeadline(time.Time) error  { return nil }
+func (c *wsNetConn) SetWriteDeadline(time.Time) error { return nil }
+
+type dummyNetAddr string
+
+func (d dummyNetAddr) Network() string { return "fabric-ws" }
+func (d dummyNetAddr) String() string  { return string(d) }
+
+func (p *localProxy) handleConnect(w http.ResponseWriter, r *http.Request) {
+	core, err := p.dialProxyWS(r.Host)
+	if err != nil {
+		http.Error(w, "connect Fabric proxy websocket: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		core.Close()
+		http.Error(w, "hijack unsupported", http.StatusInternalServerError)
+		return
+	}
+	client, _, err := hj.Hijack()
+	if err != nil {
+		core.Close()
+		return
+	}
+	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
+	go proxyCopy(core, client)
+	go proxyCopy(client, core)
+}
+
+func (p *localProxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL == nil || !r.URL.IsAbs() {
+		http.Error(w, "proxy requests must use absolute URLs", http.StatusBadRequest)
+		return
+	}
+	addr := r.URL.Host
+	if !strings.Contains(addr, ":") {
+		if r.URL.Scheme == "https" {
+			addr += ":443"
+		} else {
+			addr += ":80"
+		}
+	}
+	core, err := p.dialProxyWS(addr)
+	if err != nil {
+		http.Error(w, "connect Fabric proxy websocket: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer core.Close()
+	out := r.Clone(r.Context())
+	out.RequestURI = ""
+	out.Header = out.Header.Clone()
+	if err := out.Write(core); err != nil {
+		http.Error(w, "write proxy request: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	resp, err := http.ReadResponse(bufio.NewReader(core), out)
+	if err != nil {
+		http.Error(w, "read proxy response: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+	for k, vals := range resp.Header {
+		for _, v := range vals {
+			w.Header().Add(k, v)
+		}
+	}
+	w.WriteHeader(resp.StatusCode)
+	_, _ = io.Copy(w, resp.Body)
+}
+
+func proxyCopy(dst io.WriteCloser, src io.ReadCloser) {
+	defer dst.Close()
+	defer src.Close()
+	_, _ = io.Copy(dst, src)
+}
+
 // ── SAFE CONNECT ORCHESTRATOR ──
 
 func cmdConnect(cfg Config, args []string) {
@@ -379,7 +588,7 @@ func cmdConnect(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "create %s: %v\n", outDir, err)
 		os.Exit(1)
 	}
-	proxy := proxyAddressForCore(cfg)
+	proxy := "127.0.0.1:1080"
 	coreHost := strings.Split(cfg.CoreAddr, ":")[0]
 	if err := writeSafeProxyKit(outDir, proxy, coreHost); err != nil {
 		fmt.Fprintf(os.Stderr, "write proxy kit: %v\n", err)
@@ -392,6 +601,8 @@ func cmdConnect(cfg Config, args []string) {
 		"laptop_changes_applied": false,
 		"kit_dir":                outDir,
 		"proxy":                  proxy,
+		"proxy_start_command":    "fabric proxy --listen " + proxy,
+		"upstream_core":          cfg.BaseURL(),
 		"notes": []string{
 			"No route, DNS, driver, or system proxy change was applied by this command.",
 			"For Modal/gVisor/notebook Cells, use the generated proxy scripts or app-level proxy settings.",
@@ -419,6 +630,7 @@ func cmdConnect(cfg Config, args []string) {
 	_ = os.WriteFile(filepath.Join(outDir, "plan.json"), b, 0600)
 	fmt.Println("✅ Fabric safe connect kit written: " + outDir)
 	fmt.Println("   No laptop route/DNS/proxy changes were applied.")
+	fmt.Println("   Start local proxy first: fabric proxy --listen " + proxy)
 	fmt.Println("   Proxy test: curl -x http://" + proxy + " https://api.ipify.org")
 	fmt.Println("   Windows apply: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "enable-proxy.ps1"))
 	fmt.Println("   Windows rollback: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "disable-proxy.ps1"))
@@ -452,17 +664,6 @@ func pickNode(nodes []map[string]interface{}, preferred string) map[string]inter
 		return nodes[0]
 	}
 	return nil
-}
-
-func proxyAddressForCore(cfg Config) string {
-	host := cfg.CoreAddr
-	if strings.Contains(host, ":") {
-		host = strings.Split(host, ":")[0]
-	}
-	if host == "localhost" || host == "127.0.0.1" || host == "::1" {
-		host = "127.0.0.1"
-	}
-	return host + ":1080"
 }
 
 func writeSafeProxyKit(dir, proxy, coreHost string) error {

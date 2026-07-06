@@ -3251,6 +3251,67 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(tun.Status())
 	})
+	mux.HandleFunc("/api/proxy/ws", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		target := r.URL.Query().Get("target")
+		if target == "" || !strings.Contains(target, ":") {
+			http.Error(w, "target host:port required", http.StatusBadRequest)
+			return
+		}
+		nodeID := reverse.PickEgressNodeWithScorer(manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine)
+		if nodeID == "" {
+			http.Error(w, "no alive Fabric Cell available for WebSocket proxy", http.StatusServiceUnavailable)
+			return
+		}
+		ws, err := upgrader.Upgrade(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer ws.Close()
+		conn, err := reverseHub.Dial(r.Context(), nodeID, target)
+		if err != nil {
+			_ = ws.WriteMessage(websocket.TextMessage, []byte("dial via Fabric Cell: "+err.Error()))
+			return
+		}
+		defer conn.Close()
+		done := make(chan struct{}, 2)
+		go func() {
+			defer func() { done <- struct{}{} }()
+			for {
+				mt, data, err := ws.ReadMessage()
+				if err != nil {
+					return
+				}
+				if mt != websocket.BinaryMessage && mt != websocket.TextMessage {
+					continue
+				}
+				if _, err := conn.Write(data); err != nil {
+					return
+				}
+			}
+		}()
+		go func() {
+			defer func() { done <- struct{}{} }()
+			buf := make([]byte, 64*1024)
+			for {
+				n, err := conn.Read(buf)
+				if n > 0 {
+					if err := ws.WriteMessage(websocket.BinaryMessage, buf[:n]); err != nil {
+						return
+					}
+				}
+				if err != nil {
+					return
+				}
+			}
+		}()
+		<-done
+		log.Printf("[ProxyWS] %s via %s", target, nodeID)
+	})
 	mux.HandleFunc("/api/tunnel/direct/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3932,9 +3993,27 @@ func main() {
 		}
 	})
 
+	// Public HTTPS listener can also act as an authenticated HTTP/CONNECT proxy.
+	// This fixes real deployments where the standalone :1080 proxy is not exposed
+	// through Cloudflare/tunnel/firewall. Proxy clients send Proxy-Authorization.
+	publicProxy := &reverse.Proxy{Hub: reverseHub, Manager: manager, PreferredNode: os.Getenv("FABRIC_EGRESS_NODE"), Scorer: passiveEngine}
+	proxyAwareMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if isHTTPProxyRequest(r) {
+			token := proxyAuthToken(r)
+			if !authTokens.Verify(token) {
+				w.Header().Set("Proxy-Authenticate", "Bearer realm=\"Fabric\"")
+				http.Error(w, "proxy authentication required", http.StatusProxyAuthRequired)
+				return
+			}
+			publicProxy.ServeHTTP(w, r)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+
 	// Wrap mux with CORS + rate limiting middleware
 	// CORS middleware must be outermost to handle preflight OPTIONS requests.
-	handler := corsMiddleware(apiRateLimitMiddleware(mux))
+	handler := corsMiddleware(apiRateLimitMiddleware(proxyAwareMux))
 
 	addr := fmt.Sprintf(":%d", port)
 	srv := &http.Server{
@@ -4149,6 +4228,31 @@ func turboDownload(w http.ResponseWriter, r *http.Request, target string, manage
 
 func shellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
+}
+
+func isHTTPProxyRequest(r *http.Request) bool {
+	if r.Method == http.MethodConnect {
+		return true
+	}
+	return r.URL != nil && r.URL.IsAbs() && (r.URL.Scheme == "http" || r.URL.Scheme == "https")
+}
+
+func proxyAuthToken(r *http.Request) string {
+	h := strings.TrimSpace(r.Header.Get("Proxy-Authorization"))
+	if h == "" {
+		h = strings.TrimSpace(r.Header.Get("Authorization"))
+	}
+	if strings.HasPrefix(strings.ToLower(h), "bearer ") {
+		return strings.TrimSpace(h[7:])
+	}
+	if strings.HasPrefix(strings.ToLower(h), "basic ") {
+		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(h[6:]))
+		if err == nil {
+			user, _, _ := strings.Cut(string(raw), ":")
+			return strings.TrimSpace(user)
+		}
+	}
+	return ""
 }
 
 type controllerStatsProvider struct {
