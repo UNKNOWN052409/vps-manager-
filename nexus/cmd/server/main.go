@@ -3477,6 +3477,8 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 	for {
 		msgType, raw, err := conn.ReadMessage()
 		if err != nil {
+			log.Printf("[WS] read error node=%s remote=%s: %v", nodeID, r.RemoteAddr, err)
+			auditLogger.Warn("ws", "read_error", r.RemoteAddr, nodeID, "WebSocket read failed", map[string]interface{}{"error": err.Error()})
 			break
 		}
 		refreshDeadline()

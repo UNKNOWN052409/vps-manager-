@@ -1240,6 +1240,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 		if err != nil {
 			return err
 		}
+		conn.SetReadDeadline(time.Now().Add(90 * time.Second))
 
 		var env protocol.Envelope
 		if err := json.Unmarshal(raw, &env); err != nil {
