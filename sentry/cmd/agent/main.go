@@ -1267,7 +1267,9 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 			if err := json.Unmarshal(env.Data, &frame); err != nil {
 				continue
 			}
-			go a.handleStreamFrame(frame)
+			// Preserve stream frame order. Running this in a goroutine allowed DATA to
+			// race ahead of OPEN, causing "stream not found" on fresh tunnels.
+			a.handleStreamFrame(frame)
 
 		default:
 			continue
