@@ -859,6 +859,15 @@ func main() {
 		permMgr.CreateUser("admin", auth.RoleAdmin)
 	}
 
+	// ── Command Policy Enforcer (Role + Per-Cell allowlists) ──
+	cmdEnforcer := auth.NewCommandEnforcer()
+
+	// ── Slot Manager (Resource-based invite limits) ──
+	inviteSlotMgr, err := auth.NewSlotManager(authenticator.DB())
+	if err != nil {
+		log.Fatalf("Slot init: %v", err)
+	}
+
 	// Create VNC proxy with permission checker
 	vncProxy := vnc.NewProxy(manager, func(userLabel, deviceID, permission string) bool {
 		var permKey string
@@ -1636,6 +1645,139 @@ func main() {
 	log.Printf("[Dash] Dashboard at /")
 
 	// ═══════════════════════════════════════════════════════════════
+	// ── Command Policy API ──
+	mux.HandleFunc("/api/policies/commands", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == "POST" {
+			var policy auth.CommandPolicy
+			if err := json.NewDecoder(r.Body).Decode(&policy); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			cmdEnforcer.SetRolePolicy(&policy)
+			json.NewEncoder(w).Encode(map[string]string{"status": "updated", "role": policy.Role})
+			return
+		}
+		// GET: return all role policies and cell allowlists
+		json.NewEncoder(w).Encode(cmdEnforcer.Stats())
+	})
+	mux.HandleFunc("/api/policies/commands/cell", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == "POST" {
+			var al auth.CellAllowlist
+			if err := json.NewDecoder(r.Body).Decode(&al); err != nil {
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			cmdEnforcer.SetCellAllowlist(al.CellID, &al)
+			json.NewEncoder(w).Encode(map[string]string{"status": "updated", "cell_id": al.CellID})
+			return
+		}
+		cellID := r.URL.Query().Get("cell_id")
+		if cellID == "" {
+			json.NewEncoder(w).Encode(cmdEnforcer.Stats())
+			return
+		}
+		al := cmdEnforcer.GetCellAllowlist(cellID)
+		if al == nil {
+			json.NewEncoder(w).Encode(map[string]string{"cell_id": cellID, "policy": "default"})
+			return
+		}
+		json.NewEncoder(w).Encode(al)
+	})
+	mux.HandleFunc("/api/policies/commands/check", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"POST required"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Role    string `json:"role"`
+			CellID  string `json:"cell_id"`
+			Command string `json:"command"`
+		}
+		json.NewDecoder(r.Body).Decode(&req)
+		err := cmdEnforcer.AuthorizeCommand(req.Role, req.CellID, req.Command)
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"allowed": false,
+				"reason":  err.Error(),
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"allowed": true,
+		})
+	})
+
+	// ── Invite Slot Management API ──
+	mux.HandleFunc("/api/invites/slots", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(inviteSlotMgr.GetSlotStats())
+	})
+	mux.HandleFunc("/api/invites/slots/usage", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(inviteSlotMgr.GetSlotUsage())
+	})
+	mux.HandleFunc("/api/invites/create", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"POST required"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Label   string                  `json:"label"`
+			MaxUses int                     `json:"max_uses"`
+			Expiry  string                  `json:"expiry"` // duration like "72h"
+			Slots   map[string]int          `json:"slots"`  // resource_type → max
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		expiry, _ := time.ParseDuration(req.Expiry)
+		slotLimits := make(map[auth.ResourceType]int)
+		for k, v := range req.Slots {
+			slotLimits[auth.ResourceType(k)] = v
+		}
+		invite, err := inviteSlotMgr.CreateInviteWithSlots("api", req.Label, expiry, req.MaxUses, slotLimits)
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		json.NewEncoder(w).Encode(invite)
+	})
+	mux.HandleFunc("/api/invites/redeem-slot", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"POST required"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Token        string `json:"token"`
+			CellID       string `json:"cell_id"`
+			Company      string `json:"company"`
+			ResourceType string `json:"resource_type"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		err := inviteSlotMgr.RedeemSlot(req.Token, req.CellID, req.Company, auth.ResourceType(req.ResourceType))
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": false,
+				"error":   err.Error(),
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success":       true,
+			"cell_id":       req.CellID,
+			"resource_type": req.ResourceType,
+		})
+	})
+
 	// Omega VPS Advanced Runtime API Routes
 	// ═══════════════════════════════════════════════════════════════
 
@@ -2074,6 +2216,7 @@ func main() {
 	})
 
 	// ── Node Exec API (send commands to any sentry agent via WebSocket) ──
+	// This handler enforces role-based command policies and per-cell allowlists.
 	mux.HandleFunc("/api/nodes/exec", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method != "POST" {
@@ -2095,6 +2238,36 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "node_id and command required"})
 			return
 		}
+
+		// ── Command Policy Enforcement ──
+		// Determine user role from context (set by AuthMiddleware) or default to admin
+		userLabel := "admin"
+		if ctxLabel, ok := r.Context().Value(auth.ContextKeyUser).(string); ok {
+			userLabel = ctxLabel
+		}
+
+		// Resolve role
+		role := auth.RoleAdmin
+		if userLabel != "admin" {
+			u := permMgr.GetUserByLabel(userLabel)
+			if u != nil {
+				role = u.Role
+			} else {
+				role = auth.RoleGuest
+			}
+		}
+
+		// Check command policy
+		if err := cmdEnforcer.AuthorizeCommand(role, req.NodeID, req.Command); err != nil {
+			cmdEnforcer.LogDenied(role, req.NodeID, req.Command, err.Error())
+			w.WriteHeader(http.StatusForbidden)
+			json.NewEncoder(w).Encode(map[string]string{
+				"error":  "command denied by policy",
+				"reason": err.Error(),
+			})
+			return
+		}
+		cmdEnforcer.LogAuthorized(role, req.NodeID, req.Command)
 
 		timeout := 30 * time.Second
 		if req.Timeout != "" {

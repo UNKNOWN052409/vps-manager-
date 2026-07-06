@@ -255,6 +255,10 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 		return nil, fmt.Errorf("auth db init: %w", err)
 	}
 
+	// Schema migrations for new fields
+	db.Exec("ALTER TABLE invites ADD COLUMN max_uses INTEGER DEFAULT 0")
+	db.Exec("ALTER TABLE invites ADD COLUMN use_count INTEGER DEFAULT 0")
+
 	a := &Authenticator{
 		db:           db,
 		sessions:     make(map[string]*Session),

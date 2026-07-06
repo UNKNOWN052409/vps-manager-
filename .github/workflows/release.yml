@@ -1,69 +1,76 @@
+# ── Fabric Release Workflow ──
+# Builds, signs, and publishes Fabric binaries on tag push.
 name: release
 
 on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: Build signed release artifacts
-    runs-on: ubuntu-latest
+    name: Build Release
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23.x'
+          go-version: '1.23'
           cache: true
 
-      - name: Build Nexus
-        working-directory: nexus
+      - name: Go Vet
         run: |
-          mkdir -p ../dist
-          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-core-linux-amd64 ./cmd/server/
-          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-core-linux-arm64 ./cmd/server/
+          cd nexus && go vet ./...
+          cd ../sentry && go vet ./...
 
-      - name: Build Cell Agent
-        working-directory: sentry
+      - name: Run Release Script
         run: |
-          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-cell-linux-amd64 ./cmd/agent/
-          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-cell-linux-arm64 ./cmd/agent/
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-cell-windows-amd64.exe ./cmd/agent/
+          chmod +x scripts/release.sh
+          scripts/release.sh --sign
+        env:
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          GPG_TTY: /dev/null
 
-      - name: Build CLI
-        working-directory: client
+      - name: Generate Release Notes
+        id: release_notes
         run: |
-          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-linux-amd64 ./cmd/omegavps/
-          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-linux-arm64 ./cmd/omegavps/
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-windows-amd64.exe ./cmd/omegavps/
-          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags='-s -w -buildid=' -o ../dist/fabric-darwin-arm64 ./cmd/omegavps/
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            echo 'NOTES<<EOF'
+            echo "## Fabric by Fancide v${VERSION}"
+            echo ""
+            echo "### Binaries"
+            echo ""
+            for f in dist/*.sha256; do
+              name=$(basename "$f" .sha256)
+              sum=$(cat "$f" | awk '{print $1}')
+              echo "- \`${name}\` — \`${sum}\`"
+            done
+            echo ""
+            if [ -f dist/SHA256SUMS.txt.asc ]; then
+              echo "### GPG Signature"
+              echo '```'
+              cat dist/SHA256SUMS.txt.asc
+              echo '```'
+            fi
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Copy installer
-        run: |
-          cp omegavps.sh dist/fabric-install.sh
-          chmod +x dist/*
-
-      - name: Generate checksums
-        working-directory: dist
-        run: sha256sum * > SHA256SUMS
-
-      - name: Generate keyless provenance note
-        run: |
-          cat > dist/PROVENANCE.txt <<EOF
-          Fabric by Fancide release artifacts.
-          Built by GitHub Actions from commit: $GITHUB_SHA
-          Verify with: sha256sum -c SHA256SUMS
-          EOF
-
-      - name: Upload release assets
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
         with:
-          files: dist/*
+          name: "Fabric by Fancide v${{ github.ref_name }}"
+          body: ${{ steps.release_notes.outputs.NOTES }}
+          files: |
+            dist/*
+            !dist/sha256sums.txt
+          draft: false
+          prerelease: false

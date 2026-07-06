@@ -27,6 +27,7 @@ import (
 )
 
 const Version = "3.0.0"
+var BuildTime = "unknown" // set by release script -ldflags
 
 type Config struct {
 	CoreAddr string `json:"core_addr"`
@@ -109,7 +110,7 @@ func main() {
 	case "help", "--help", "-h":
 		printHelp()
 	case "--version", "-v":
-		fmt.Println("Fabric CLI v" + Version)
+		fmt.Println("Fabric CLI v" + Version + " (built " + BuildTime + ")")
 	default:
 		fmt.Printf("Unknown command: %s\n\n", os.Args[1])
 		printHelp()
@@ -118,7 +119,7 @@ func main() {
 }
 
 func printHelp() {
-	fmt.Print(`Fabric CLI v` + Version + ` — Universal Compute OS
+	fmt.Print(`Fabric CLI v` + Version + ` (` + BuildTime + `) — Universal Compute OS
 
   Declare outcomes, not infrastructure.
 
