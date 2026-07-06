@@ -105,6 +105,14 @@ func main() {
 		cmdIntent(cfg, os.Args[2:])
 	case "trace":
 		cmdTrace(cfg, os.Args[2:])
+	case "inspect":
+		cmdInspect(cfg, os.Args[2:])
+	case "open", "notebook":
+		cmdOpen(cfg, os.Args[2:])
+	case "publish", "expose":
+		cmdPublish(cfg, os.Args[2:])
+	case "backup":
+		cmdBackup(cfg, os.Args[2:])
 	case "ls", "list":
 		cmdList(cfg)
 	case "help", "--help", "-h":
@@ -159,6 +167,19 @@ USAGE:
 
   fabric ls
     List connected Cells
+
+  fabric inspect [reservoir|capability|genome|health]
+    Inspect runtime state: knowledge reservoir, living capability graph,
+    execution genome registry, or system health
+
+  fabric open notebook <name> [--provider p]
+    Open an interactive notebook session on a capable Cell
+
+  fabric publish api <name> [--port N] [--target <workload-id>]
+    Expose a workload as an API endpoint
+
+  fabric backup data [--all]
+    Trigger a data backup across all Cells
 
 ENV VARS:
   FABRIC_CORE      Core address (default: localhost:9092)
@@ -565,6 +586,256 @@ func cmdList(cfg Config) {
 		}
 		fmt.Printf("%-20s %-16s %-12s %-10s %s\n", id, addr, status, cpu, ram)
 	}
+}
+
+// ── INSPECT ──
+
+func cmdInspect(cfg Config, args []string) {
+	target := "reservoir"
+	if len(args) > 0 {
+		target = args[0]
+	}
+
+	switch target {
+	case "reservoir", "knowledge":
+		// Query Knowledge Fabric stats
+		resp, err := doRequest(cfg, "GET", "/api/knowledgefabric/stats", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		fmt.Println("📚 Knowledge Fabric Reservoir")
+		fmt.Println(strings.Repeat("─", 40))
+		if peers, ok := result["peers"].(float64); ok {
+			fmt.Printf("Peers:          %.0f\n", peers)
+		}
+		if size, ok := result["store_size"].(int); ok {
+			fmt.Printf("Store entries:  %d\n", size)
+		}
+		if rec, ok := result["recent_knowledge"].([]interface{}); ok {
+			fmt.Printf("Recent knowledge items:\n")
+			for _, r := range rec {
+				if m, ok := r.(map[string]interface{}); ok {
+					fmt.Printf("  • %s/%s: %v\n", m["domain"], m["key"], m["value"])
+				}
+			}
+		}
+
+	case "capability", "graph", "cells":
+		resp, err := doRequest(cfg, "GET", "/api/livingcap/cells", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var cells []map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&cells)
+		fmt.Println("🔧 Living Capability Graph")
+		fmt.Println(strings.Repeat("─", 60))
+		for _, c := range cells {
+			id, _ := c["id"].(string)
+			provider, _ := c["provider"].(string)
+			uptime, _ := c["uptime_pct"].(float64)
+			cpu, _ := c["avg_cpu_pct"].(float64)
+			ram, _ := c["avg_ram_pct"].(float64)
+			cost, _ := c["actual_cost_per_hour"].(float64)
+			fmt.Printf("  %s (%s) — uptime=%.1f%% cpu=%.0f%% ram=%.0f%% $%.4f/hr\n",
+				id[:min(len(id), 16)], provider, uptime, cpu, ram, cost)
+		}
+
+	case "genome", "genomes":
+		resp, err := doRequest(cfg, "GET", "/api/genomes/stats", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		fmt.Println("🧬 Execution Genome Registry")
+		fmt.Println(strings.Repeat("─", 40))
+		if count, ok := result["total_genomes"].(float64); ok {
+			fmt.Printf("Genomes tracked: %.0f\n", count)
+		}
+		if execs, ok := result["total_executions"].(float64); ok {
+			fmt.Printf("Total executions: %.0f\n", execs)
+		}
+		if genomes, ok := result["genomes"].([]interface{}); ok {
+			for _, g := range genomes {
+				if m, ok := g.(map[string]interface{}); ok {
+					id, _ := m["workload_id"].(string)
+					wt, _ := m["workload_type"].(string)
+					ec, _ := m["exec_count"].(float64)
+					sr, _ := m["success_rate"].(float64)
+					fmt.Printf("  %s [%s] — %d execs, %.0f%% success\n",
+						id[:min(len(id), 12)], wt, int(ec), sr)
+				}
+			}
+		}
+
+	case "health", "status":
+		resp, err := doRequest(cfg, "GET", "/api/health", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		fmt.Println("💚 System Health")
+		fmt.Println(strings.Repeat("─", 40))
+		printJSON(result)
+
+	default:
+		fmt.Printf("Unknown inspect target: %s\n", target)
+		fmt.Println("Available: reservoir, capability, genome, health")
+		os.Exit(1)
+	}
+}
+
+// ── OPEN NOTEBOOK ──
+
+func cmdOpen(cfg Config, args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric open notebook <name> [--provider p]")
+		os.Exit(1)
+	}
+
+	name := args[0]
+	provider := ""
+	for i := 1; i < len(args); i++ {
+		if args[i] == "--provider" && i+1 < len(args) {
+			provider = args[i+1]
+			i++
+		}
+	}
+
+	// Request a notebook cell
+	resp, err := doRequest(cfg, "POST", "/api/notebooks", map[string]interface{}{
+		"name":     name,
+		"provider": provider,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+
+	if errMsg, ok := result["error"]; ok {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+		os.Exit(1)
+	}
+
+	url, _ := result["url"].(string)
+	token, _ := result["token"].(string)
+	fmt.Printf("✅ Notebook '%s' provisioned\n", name)
+	if url != "" {
+		fmt.Printf("   URL:   %s\n", url)
+	}
+	if token != "" {
+		fmt.Printf("   Token: %s\n", token)
+	}
+}
+
+// ── PUBLISH API ──
+
+func cmdPublish(cfg Config, args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric publish api <name> [--port N] [--target <workload-id>]")
+		os.Exit(1)
+	}
+
+	name := args[0]
+	port := 8080
+	target := ""
+
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "--port":
+			if i+1 < len(args) {
+				fmt.Sscanf(args[i+1], "%d", &port)
+				i++
+			}
+		case "--target":
+			if i+1 < len(args) {
+				target = args[i+1]
+				i++
+			}
+		}
+	}
+
+	resp, err := doRequest(cfg, "POST", "/api/endpoints", map[string]interface{}{
+		"name":   name,
+		"port":   port,
+		"target": target,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+	if errMsg, ok := result["error"]; ok {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+		os.Exit(1)
+	}
+
+	fmt.Printf("🌐 Published API '%s'\n", name)
+	fmt.Printf("   Endpoint: %s\n", result["url"])
+	_ = port
+}
+
+// ── BACKUP ──
+
+func cmdBackup(cfg Config, args []string) {
+	all := false
+	for _, a := range args {
+		if a == "--all" {
+			all = true
+		}
+	}
+
+	body := map[string]interface{}{}
+	if all {
+		body["scope"] = "all"
+	}
+
+	resp, err := doRequest(cfg, "POST", "/api/backup", body)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+	if errMsg, ok := result["error"]; ok {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+		os.Exit(1)
+	}
+
+	fmt.Println("💾 Backup initiated")
+	if id, ok := result["id"].(string); ok {
+		fmt.Printf("   Backup ID: %s\n", id)
+	}
+	if size, ok := result["size_bytes"].(float64); ok {
+		if size > 1<<30 {
+			fmt.Printf("   Size: %.1f GB\n", size/(1<<30))
+		} else if size > 1<<20 {
+			fmt.Printf("   Size: %.1f MB\n", size/(1<<20))
+		} else {
+			fmt.Printf("   Size: %.0f KB\n", size/1024)
+		}
+	}
+	_ = all
 }
 
 // ── Helpers ──

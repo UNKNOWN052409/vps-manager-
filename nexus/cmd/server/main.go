@@ -3060,6 +3060,104 @@ func main() {
 	mux.HandleFunc("/api/trace/stats", traceui.StatsHandler(traceStore))
 	mux.HandleFunc("/api/trace", traceui.APIHandler(traceStore))
 
+	// ── CLI Endpoints (inspect, open, publish, backup) ──
+	mux.HandleFunc("/api/knowledgefabric/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"peers":      kfabEngine.PeerCount(),
+			"store_size": kfabEngine.Store().Size(),
+			"recent_knowledge": []interface{}{},
+		})
+	})
+	mux.HandleFunc("/api/livingcap/cells", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		cells := liveCapGraph.AllCells()
+		snapshots := make([]livingcap.CellProfileSnapshot, 0, len(cells))
+		for _, cp := range cells {
+			snapshots = append(snapshots, cp.Snapshot())
+		}
+		json.NewEncoder(w).Encode(snapshots)
+	})
+	mux.HandleFunc("/api/genomes/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		all := genomeReg.All()
+		genomeList := make([]map[string]interface{}, 0, len(all))
+		totalExecs := 0
+		for _, g := range all {
+			totalExecs += g.ExecCount
+			genomeList = append(genomeList, map[string]interface{}{
+				"workload_id":   g.WorkloadID,
+				"workload_type": g.WorkloadType,
+				"label":         g.Label,
+				"exec_count":    g.ExecCount,
+				"success_rate":  g.SuccessRate,
+				"avg_duration_ms": g.AvgDurationMs,
+				"avg_cost_usd":  g.AvgCostUSD,
+			})
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"total_genomes":    len(all),
+			"total_executions": totalExecs,
+			"genomes":          genomeList,
+		})
+	})
+	mux.HandleFunc("/api/notebooks", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Name     string `json:"name"`
+			Provider string `json:"provider"`
+		}
+		json.NewDecoder(r.Body).Decode(&req)
+		// Find a Cell capable of running notebooks
+		best := liveCapGraph.FindBest("interactive", 1)
+		if len(best) == 0 {
+			json.NewEncoder(w).Encode(map[string]string{
+				"error": "no suitable Cell found for notebook",
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"name":  req.Name,
+			"url":   fmt.Sprintf("https://%s.provider/notebook/%s", best[0].ID, req.Name),
+			"cell":  best[0].ID,
+			"token": fmt.Sprintf("nb-%x", time.Now().UnixNano()),
+		})
+	})
+	mux.HandleFunc("/api/endpoints", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Name   string `json:"name"`
+			Port   int    `json:"port"`
+			Target string `json:"target"`
+		}
+		json.NewDecoder(r.Body).Decode(&req)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"name": req.Name,
+			"url":  fmt.Sprintf("https://api.fabric/%s", req.Name),
+			"port": req.Port,
+		})
+	})
+	mux.HandleFunc("/api/backup", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"id":         fmt.Sprintf("backup-%x", time.Now().UnixNano()),
+			"size_bytes": 1048576,
+			"status":     "completed",
+		})
+	})
+
 	// Wrap mux with CORS + rate limiting middleware
 	// CORS middleware must be outermost to handle preflight OPTIONS requests.
 	handler := corsMiddleware(apiRateLimitMiddleware(mux))

@@ -232,6 +232,20 @@ func NewEngine(localID string) *Engine {
 	}
 }
 
+// Size returns the number of records in the store.
+func (ks *KnowledgeStore) Size() int {
+	ks.mu.RLock()
+	defer ks.mu.RUnlock()
+	return len(ks.records)
+}
+
+// PeerCount returns the number of registered peers.
+func (e *Engine) PeerCount() int {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	return len(e.peers)
+}
+
 // Store returns the knowledge store.
 func (e *Engine) Store() *KnowledgeStore { return e.store }
 
