@@ -159,6 +159,19 @@ type StateEvent struct {
 	Data      json.RawMessage `json:"data,omitempty"` // event-specific payload
 }
 
+// ── Reverse Stream (universal outbound-only TCP) ──
+// Core uses this to open TCP streams from inside a Cell over the already-open
+// Cell→Core WebSocket. This is the universal primitive for bandwidth proxy,
+// VNC, and any future service tunnel behind NAT/gVisor/Cloudflare.
+type StreamFrame struct {
+	StreamID string `json:"stream_id"`
+	Op       string `json:"op"` // "open", "data", "close", "error"
+	Network  string `json:"network,omitempty"` // "tcp"
+	Address  string `json:"address,omitempty"` // host:port for open
+	DataB64  string `json:"data_b64,omitempty"`
+	Error    string `json:"error,omitempty"`
+}
+
 // ── Data Channel (peer-to-peer file transfer) ──
 // Sentry nodes can transfer files directly to each other without
 // going through the Nexus relay. This eliminates triangle routing.
@@ -319,6 +332,7 @@ const (
 	TypeResult           = "cmd_result"
 	TypeStateEvent       = "state_event"
 	TypeDataChannel      = "data_channel"
+	TypeStreamFrame      = "stream_frame"
 	TypeMultiplexed      = "multiplexed"
 	TypeClientSession    = "client_session"   // laptop client registers
 	TypeClientResource   = "client_resource"  // client requests resources

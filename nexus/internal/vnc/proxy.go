@@ -17,6 +17,7 @@
 package vnc
 
 import (
+	"context"
 	_ "embed"
 	"fmt"
 	"log"
@@ -36,6 +37,8 @@ import (
 // The userLabel is the authenticated user's label (e.g., "admin", "guest-abc123").
 // Returns true if the action is allowed.
 type PermissionChecker func(userLabel, deviceID, permission string) bool
+
+type DialFunc func(ctx context.Context, nodeID, address string) (net.Conn, error)
 
 //go:embed vnc.html
 var vncHTML string
@@ -107,6 +110,10 @@ type Proxy struct {
 
 	// Permission checker (injected; nil = allow all for backward compatibility)
 	checkPerm PermissionChecker
+
+	// Optional reverse dialer. When set, VNC TCP is opened from inside the Cell
+	// over the existing outbound WebSocket instead of dialing nodeIP:5900.
+	dial DialFunc
 }
 
 // session represents an active VNC proxy session.
@@ -135,6 +142,10 @@ func NewProxy(manager *fleet.Manager, checkPerm PermissionChecker) *Proxy {
 			CheckOrigin:     checkVNCWebSocketOrigin,
 		},
 	}
+}
+
+func (p *Proxy) SetDialer(dial DialFunc) {
+	p.dial = dial
 }
 
 // RegisterVNCServer tells the proxy that a node has a VNC server running.
@@ -193,13 +204,17 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	p.nodeVNCMu.RUnlock()
 
 	if !ok {
-		// If no explicit VNC registration, try default port of the node
+		// If no explicit VNC registration exists, assume VNC runs locally inside the Cell.
 		node := p.manager.GetNode(targetNode)
 		if node == nil {
 			http.Error(w, "unknown node", http.StatusNotFound)
 			return
 		}
-		vncAddr = net.JoinHostPort(targetNode, DefaultVNCPort)
+		if p.dial != nil {
+			vncAddr = net.JoinHostPort("127.0.0.1", DefaultVNCPort)
+		} else {
+			vncAddr = net.JoinHostPort(targetNode, DefaultVNCPort)
+		}
 	}
 
 	// Upgrade to WebSocket
@@ -210,8 +225,14 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	}
 	defer ws.Close()
 
-	// Connect to VNC server
-	conn, err := net.DialTimeout("tcp", vncAddr, 5*time.Second)
+	// Connect to VNC server. Universal mode uses the reverse Cell stream so no
+	// inbound VNC port is required on the provider.
+	var conn net.Conn
+	if p.dial != nil {
+		conn, err = p.dial(r.Context(), targetNode, vncAddr)
+	} else {
+		conn, err = net.DialTimeout("tcp", vncAddr, 5*time.Second)
+	}
 	if err != nil {
 		log.Printf("[VNC] Connection to %s failed: %v", vncAddr, err)
 		ws.WriteMessage(websocket.TextMessage,

@@ -110,6 +110,24 @@ func (r *ConnRegistry) Limit() int64 {
 	return r.limit
 }
 
+// SendEnvelope sends any protocol envelope to a specific connected node.
+func (r *ConnRegistry) SendEnvelope(nodeID string, env protocol.Envelope) error {
+	r.mu.RLock()
+	entry := r.byID[nodeID]
+	r.mu.RUnlock()
+
+	if entry == nil {
+		return ErrNodeOffline{NodeID: nodeID}
+	}
+
+	data := protocol.MarshalEnv(env)
+	entry.mu.Lock()
+	entry.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+	err := entry.Conn.WriteMessage(websocket.TextMessage, data)
+	entry.mu.Unlock()
+	return err
+}
+
 // SendCommand sends a command to a specific node and returns an error channel
 // for the WRITE operation. Use SendCommandMultiplexed to await the execution result.
 func (r *ConnRegistry) SendCommand(nodeID string, cmd protocol.Command) <-chan error {

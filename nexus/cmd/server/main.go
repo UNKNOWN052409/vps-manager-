@@ -69,6 +69,7 @@ import (
 	"github.com/omega-vps/nexus/internal/policy"
 	"github.com/omega-vps/nexus/internal/predictor"
 	"github.com/omega-vps/nexus/internal/provider"
+	"github.com/omega-vps/nexus/internal/reverse"
 	"github.com/omega-vps/nexus/internal/scheduler"
 	"github.com/omega-vps/nexus/internal/secegn"
 	"github.com/omega-vps/nexus/internal/security"
@@ -624,6 +625,7 @@ func main() {
 	defer manager.Stop()
 
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
+	reverseHub := reverse.NewHub(connRegistry)
 	rateLimiter := fleet.NewRateLimiter(10.0, 20)
 	reviver := provider.NewAutoReviver()
 
@@ -754,47 +756,22 @@ func main() {
 		}
 	}()
 
-	// Start bandwidth proxy on configurable ports
+	// Start universal reverse bandwidth proxy on configurable port.
+	// Unlike the legacy direct-IP proxy, this works everywhere because traffic rides
+	// the already-open outbound Cell→Core WebSocket.
 	bwProxyPort, _ := strconv.Atoi(os.Getenv("BW_PROXY_PORT"))
 	if bwProxyPort == 0 {
-		bwProxyPort = 1080 // default SOCKS/HTTP proxy
+		bwProxyPort = 1080 // HTTP/CONNECT proxy
 	}
-	bwNodeProxyPort, _ := strconv.Atoi(os.Getenv("BW_NODE_PROXY_PORT"))
-	if bwNodeProxyPort == 0 {
-		bwNodeProxyPort = 3128
-	}
-	bwProxy := virtual.NewBandwidthProxy(manager, bwProxyPort, bwNodeProxyPort)
 	go func() {
-		if err := bwProxy.Start(); err != nil {
-			log.Printf("[Bandwidth] Failed to start: %v", err)
+		if err := reverse.StartHTTPProxy(fmt.Sprintf(":%d", bwProxyPort), reverseHub, manager, os.Getenv("FABRIC_EGRESS_NODE")); err != nil {
+			log.Printf("[ReverseProxy] Failed to start: %v", err)
 		}
 	}()
 
-	// Start TCP and SOCKS5 proxies if configured
-	tcpProxyPort, _ := strconv.Atoi(os.Getenv("BW_TCP_PORT"))
-	if tcpProxyPort > 0 {
-		tcpProxy := virtual.NewTCPProxy(manager, tcpProxyPort, bwNodeProxyPort)
-		go func() {
-			if err := tcpProxy.Start(); err != nil {
-				log.Printf("[Bandwidth] TCP proxy failed: %v", err)
-			}
-		}()
-	}
-	socksPort, _ := strconv.Atoi(os.Getenv("BW_SOCKS_PORT"))
-	if socksPort > 0 {
-		socksProxy := virtual.NewSOCKSServer(bwProxy, socksPort)
-		go func() {
-			if err := socksProxy.Start(); err != nil {
-				log.Printf("[Bandwidth] SOCKS5 proxy failed: %v", err)
-			}
-		}()
-	}
-
 	// ── Live Rebalancing ──
-	// When a node joins or leaves, immediately refresh the bandwidth proxy
-	// routes and the virtual computer spec (no need to wait for the 30s ticker)
+	// When a node joins or leaves, immediately refresh the virtual computer spec.
 	rebalance := func(_ string) {
-		bwProxy.Refresh()
 		virtualComputer.Refresh()
 	}
 	manager.RegisterOnNodeJoin(rebalance)
@@ -955,6 +932,9 @@ func main() {
 			return false
 		}
 		return permMgr.Can(user.ID, deviceID, permKey)
+	})
+	vncProxy.SetDialer(func(ctx context.Context, nodeID, address string) (net.Conn, error) {
+		return reverseHub.Dial(ctx, nodeID, address)
 	})
 
 	// Determine if we should run controllers
@@ -2153,7 +2133,7 @@ func main() {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, authToken, loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec)
+		serveWS(w, r, manager, connRegistry, reverseHub, authToken, loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec)
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)
@@ -2940,7 +2920,7 @@ func pollPeers(peerURLs []string, nexusID string) {
 
 // ── WebSocket ──
 
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor) {
+func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor) {
 	// ── CSRF Protection ──
 	// Require Origin header to be set and match allowed origins.
 	// This prevents cross-site WebSocket hijacking attacks.
@@ -3258,6 +3238,13 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			}
 			log.Printf("State event from %s: %s", msg.NodeID, string(msg.Type))
 			manager.HandleStateEvent(msg)
+
+		case protocol.TypeStreamFrame:
+			var frame protocol.StreamFrame
+			if err := json.Unmarshal(env.Data, &frame); err != nil {
+				continue
+			}
+			reverseHub.Deliver(frame)
 
 		case protocol.TypeClientSession:
 			// Laptop/device client connecting in thin-client mode

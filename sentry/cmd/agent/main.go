@@ -9,6 +9,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
@@ -953,8 +954,11 @@ type agent struct {
 	conn   *websocket.Conn
 	wsMu   sync.Mutex // serialize websocket writes (gorilla permits one writer)
 
-	stateEventCh chan protocol.StateEvent    // push-based state events for low-latency detection
-	resultCh     chan protocol.CommandResult // command results from executor
+	stateEventCh  chan protocol.StateEvent    // push-based state events for low-latency detection
+	resultCh      chan protocol.CommandResult // command results from executor
+	streamFrameCh chan protocol.StreamFrame   // reverse TCP stream frames
+	streamsMu     sync.Mutex
+	streams       map[string]net.Conn
 
 	// Distributed computer daemons
 	proxyPort   int         // forward proxy port (for bandwidth aggregation)
@@ -1068,9 +1072,11 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		basePort:     port,
 		nexusURL:     url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
 		statsCol:     platform.NewCollector(),
-		stateEventCh: make(chan protocol.StateEvent, 1024),
-		resultCh:     resultCh,
-		proxyPort:    proxyPort,
+		stateEventCh:  make(chan protocol.StateEvent, 1024),
+		resultCh:      resultCh,
+		streamFrameCh: make(chan protocol.StreamFrame, 4096),
+		streams:       make(map[string]net.Conn),
+		proxyPort:     proxyPort,
 		storagePort:  storagePort,
 		storageDir:   storageDir,
 		tlsConf:      tlsConf,
@@ -1255,6 +1261,13 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 			}
 			go a.handleDataChannel(offer)
 
+		case protocol.TypeStreamFrame:
+			var frame protocol.StreamFrame
+			if err := json.Unmarshal(env.Data, &frame); err != nil {
+				continue
+			}
+			go a.handleStreamFrame(frame)
+
 		default:
 			continue
 		}
@@ -1290,6 +1303,13 @@ func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh cha
 			data := protocol.MarshalEnv(env)
 			if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
 				log.Printf("State event send failed: %v", err)
+			}
+
+		case frame := <-a.streamFrameCh:
+			env := protocol.NewEnvelope(protocol.TypeStreamFrame, frame)
+			data := protocol.MarshalEnv(env)
+			if err := a.writeWS(conn, websocket.TextMessage, data, 10*time.Second); err != nil {
+				log.Printf("Stream frame send failed: %v", err)
 			}
 		}
 	}
@@ -1345,6 +1365,88 @@ func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
 		return
 	}
 	_ = a.writeWS(conn, websocket.TextMessage, data, 5*time.Second)
+}
+
+func (a *agent) sendStreamFrame(frame protocol.StreamFrame) {
+	select {
+	case a.streamFrameCh <- frame:
+	default:
+		log.Printf("[Stream] frame channel full, dropping op=%s stream=%s", frame.Op, frame.StreamID)
+	}
+}
+
+func (a *agent) handleStreamFrame(frame protocol.StreamFrame) {
+	switch frame.Op {
+	case "open":
+		if frame.Network == "" {
+			frame.Network = "tcp"
+		}
+		conn, err := net.DialTimeout(frame.Network, frame.Address, 15*time.Second)
+		if err != nil {
+			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: err.Error()})
+			return
+		}
+		a.streamsMu.Lock()
+		a.streams[frame.StreamID] = conn
+		a.streamsMu.Unlock()
+		go a.copyStreamToCore(frame.StreamID, conn)
+
+	case "data":
+		a.streamsMu.Lock()
+		conn := a.streams[frame.StreamID]
+		a.streamsMu.Unlock()
+		if conn == nil {
+			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: "stream not found"})
+			return
+		}
+		b, err := base64.StdEncoding.DecodeString(frame.DataB64)
+		if err != nil {
+			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: err.Error()})
+			return
+		}
+		_ = conn.SetWriteDeadline(time.Now().Add(30 * time.Second))
+		if _, err := conn.Write(b); err != nil {
+			a.closeStream(frame.StreamID)
+			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: err.Error()})
+		}
+
+	case "close", "error":
+		a.closeStream(frame.StreamID)
+	}
+}
+
+func (a *agent) copyStreamToCore(streamID string, conn net.Conn) {
+	buf := make([]byte, 32*1024)
+	for {
+		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Minute))
+		n, err := conn.Read(buf)
+		if n > 0 {
+			a.sendStreamFrame(protocol.StreamFrame{
+				StreamID: streamID,
+				Op:       "data",
+				DataB64:  base64.StdEncoding.EncodeToString(buf[:n]),
+			})
+		}
+		if err != nil {
+			a.closeStream(streamID)
+			if err != io.EOF {
+				a.sendStreamFrame(protocol.StreamFrame{StreamID: streamID, Op: "error", Error: err.Error()})
+			} else {
+				a.sendStreamFrame(protocol.StreamFrame{StreamID: streamID, Op: "close"})
+			}
+			return
+		}
+	}
+}
+
+func (a *agent) closeStream(streamID string) {
+	a.streamsMu.Lock()
+	conn := a.streams[streamID]
+	delete(a.streams, streamID)
+	a.streamsMu.Unlock()
+	if conn != nil {
+		_ = conn.Close()
+	}
 }
 
 // sendLifespan tells Nexus about this node's expected lifetime so the

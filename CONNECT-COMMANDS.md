@@ -160,7 +160,34 @@ Use Git Bash / WSL / PowerShell with bash available:
 curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/omegavps.sh | bash -s -- join "$INVITE"
 ```
 
-## 8. Use CLI after Cells join
+## 8. Bandwidth + VNC universal path
+
+Fabric bandwidth and VNC use the same outbound-only reverse stream:
+
+```text
+browser/app → Core → existing Cell WebSocket → Cell local TCP → internet/VNC
+```
+
+No inbound `3128`, no inbound `5900`, no SSH, and no public VPS IP is required.
+This is the path that works across Zo, Cloudflare tunnels, gVisor, Render-style
+containers, NAT, and normal VPSs.
+
+Bandwidth HTTP/CONNECT proxy on the Core:
+
+```bash
+curl -x http://127.0.0.1:1080 https://api.ipify.org
+```
+
+VNC UI:
+
+```text
+https://core.example.com/vnc?node=<cell-id>
+```
+
+The Cell still needs a local VNC server/display running on `127.0.0.1:5900` for
+remote desktop. The VNC port does not need to be exposed publicly.
+
+## 9. Use CLI after Cells join
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/omegavps.sh | bash -s -- --client
