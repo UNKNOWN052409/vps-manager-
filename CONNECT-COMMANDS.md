@@ -7,6 +7,25 @@ CORE_URL="https://r<id>.links.example.com"   # or https://core.example.com
 INVITE="ovps1...."                           # printed by `--serve`
 ```
 
+## 0. Ultra-light Micro Cell (Render/free/tiny/no systemd)
+
+This does not build Go and does not need persistent disk. It uses HTTP polling and
+a strict command allowlist. Put the same command in Render Start Command; if storage
+is wiped, it recreates itself and reconnects.
+
+```bash
+FABRIC_CORE="core.example.com:443" FABRIC_TOKEN="<core-token>" \
+  sh -c "$(curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/micro-cell.sh)"
+```
+
+Optional env:
+
+```text
+FABRIC_NODE_ID=render-cell
+FABRIC_INTERVAL=3
+FABRIC_ALLOWLIST=uptime,hostname,uname -a,id,pwd,date,df -h,free -m,whoami,true
+```
+
 ## 1. Start Core with 9router-style stable link
 
 Requires a deployed Fabric Link Worker at `https://links.example.com`.

@@ -350,11 +350,15 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 		// Emit state event for process crash
 		if e.stateEventFn != nil {
 			payload, _ := json.Marshal(map[string]string{"cmd": script, "output": string(out)})
+			previewLen := len(script)
+			if previewLen > 100 {
+				previewLen = 100
+			}
 			e.stateEventFn(protocol.StateEvent{
 				Type:      protocol.StateProcessCrash,
 				NodeID:    e.nodeID,
 				Timestamp: float64(time.Now().Unix()),
-				Message:   fmt.Sprintf("exec failed: %s", script[:min(len(script), 100)]),
+				Message:   fmt.Sprintf("exec failed: %s", script[:previewLen]),
 				Data:      payload,
 			})
 		}
@@ -1878,13 +1882,19 @@ func main() {
 		}
 	}()
 
-	// Start forward proxy (for bandwidth aggregation)
-	// Nexus routes client traffic through this to pool all nodes' egress bandwidth
-	go a.startForwardProxy()
+	// Start forward proxy (for bandwidth aggregation) unless disabled for tiny Cells.
+	if os.Getenv("SENTRY_DISABLE_PROXY") != "true" {
+		go a.startForwardProxy()
+	} else {
+		log.Printf("[Proxy] Disabled by SENTRY_DISABLE_PROXY=true")
+	}
 
-	// Start storage server (for unified filesystem)
-	// Nexus auto-discovers this and merges it with other nodes' storage
-	go a.startStorageServer()
+	// Start storage server (for unified filesystem) unless disabled for tiny Cells.
+	if os.Getenv("SENTRY_DISABLE_STORAGE") != "true" {
+		go a.startStorageServer()
+	} else {
+		log.Printf("[Storage] Disabled by SENTRY_DISABLE_STORAGE=true")
+	}
 
 	// Auto-compact every 1h
 	go func() {

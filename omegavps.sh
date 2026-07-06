@@ -70,7 +70,7 @@ b64url_decode() {
   local s="$1"
   local pad=$(( (4 - ${#s} % 4) % 4 ))
   s="${s}$(printf '%*s' "$pad" '' | tr ' ' '=')"
-  printf '%s' "$s" | tr '-_' '+/' | base64 -d 2>/dev/null
+  printf '%s' "$s" | tr '_-' '/+' | base64 -d 2>/dev/null
 }
 
 hex_encode() {
@@ -749,7 +749,7 @@ if [ "$MODE" = "serve" ]; then
     nohup cloudflared tunnel --url "${CORE_ORIGIN_SCHEME}://localhost:${NEXUS_PORT}" --no-autoupdate --no-tls-verify > "${DATA_DIR}/tunnel.log" 2>&1 &
     TUNNEL_PID=$!
     sleep 10
-    DIRECT_TUNNEL_URL=$(grep -oP 'https://[a-z-]+\.trycloudflare\.com' "${DATA_DIR}/tunnel.log" 2>/dev/null | head -1)
+    DIRECT_TUNNEL_URL=$(grep -Eo 'https://[[:alnum:]-]+\.trycloudflare\.com' "${DATA_DIR}/tunnel.log" 2>/dev/null | head -1 || true)
     if [ -n "$DIRECT_TUNNEL_URL" ] && [ -n "$FABRIC_RELAY_URL" ]; then
       [ -n "$FABRIC_RELAY_SHORT_ID" ] || FABRIC_RELAY_SHORT_ID="$(fabric_generate_short_id)"
       if register_fabric_relay "$FABRIC_RELAY_URL" "$FABRIC_RELAY_SHORT_ID" "$DIRECT_TUNNEL_URL"; then
@@ -775,7 +775,7 @@ if [ "$MODE" = "serve" ]; then
     info "Creating ngrok tunnel..."
     nohup ngrok http "${NEXUS_PORT}" --log=stdout > "${DATA_DIR}/tunnel.log" 2>&1 &
     sleep 4
-    TUNNEL_URL=$(curl -s http://localhost:4040/api/tunnels 2>/dev/null | grep -oP '"public_url":"https://[^"]+' | head -1 | cut -d'"' -f4 || echo "")
+    TUNNEL_URL=$(curl -s http://localhost:4040/api/tunnels 2>/dev/null | grep -Eo '"public_url":"https://[^"]+' | head -1 | cut -d'"' -f4 || echo "")
     TUNNEL_TYPE="ngrok"
   fi
 
@@ -1080,10 +1080,13 @@ if echo "${ORIGINAL_NEXUS_ADDR:-$NEXUS_ADDR} ${NEXUS_ADDR}" | grep -qiE "(https:
   echo "SENTRY_WS_SCHEME=wss" >> "${INSTALL_DIR}/sentry.env"
 fi
 
-# Low-resource VPS detection
+# Low-resource VPS/container detection. Tiny mode keeps only the control channel.
 TOTAL_RAM=$(free -m 2>/dev/null | awk '/^Mem:/{print $2}' || echo "")
-if [ -n "$TOTAL_RAM" ] && [ "$TOTAL_RAM" -gt 0 ] && [ "$TOTAL_RAM" -lt 512 ]; then
-  warn "Low RAM (${TOTAL_RAM}MB)"
+FREE_DISK_MB=$(df -Pm "${INSTALL_DIR}" 2>/dev/null | awk 'NR==2{print $4}' || echo "")
+if [ "${FABRIC_TINY:-false}" = "true" ] || \
+   { [ -n "$TOTAL_RAM" ] && [ "$TOTAL_RAM" -gt 0 ] && [ "$TOTAL_RAM" -lt 512 ]; } || \
+   { [ -n "$FREE_DISK_MB" ] && [ "$FREE_DISK_MB" -gt 0 ] && [ "$FREE_DISK_MB" -lt 64 ]; }; then
+  warn "Tiny Cell mode enabled (ram=${TOTAL_RAM:-?}MB disk_free=${FREE_DISK_MB:-?}MB)"
   echo "SENTRY_DISABLE_STORAGE=true" >> "${INSTALL_DIR}/sentry.env"
   echo "SENTRY_DISABLE_PROXY=true" >> "${INSTALL_DIR}/sentry.env"
 fi
@@ -1107,27 +1110,63 @@ STARTUP
   chmod +x "${INSTALL_DIR}/startup-command.txt" 2>/dev/null || true
 fi
 
+chmod 600 "${INSTALL_DIR}/sentry.env" 2>/dev/null || true
 ok "Config written"
+
+# Reset-safe startup command: works even when provider wipes disk, as long as
+# the provider keeps the startup command/env. This uses the Core token directly
+# because one-time invites cannot survive full storage resets.
+cat > "${INSTALL_DIR}/startup-command.txt" << STARTUP_DIRECT
+#!/bin/sh
+curl -fsSL "${GITHUB_RAW}/omegavps.sh" | bash -s -- "${NEXUS_ADDR}" "${AUTH_TOKEN}" "cell-\$(hostname)-\$(date +%s)" "${GROUP}"
+STARTUP_DIRECT
+chmod +x "${INSTALL_DIR}/startup-command.txt" 2>/dev/null || true
 
 # ── Start sentry-agent ──
 if [ -f "$SENTRY_BIN" ] && [ -x "$SENTRY_BIN" ]; then
   info "Starting sentry-agent..."
   SYSTEMD_INSTALLED=false
 
-  # Try systemd
-  if [ -d /etc/systemd/system ]; then
+  # Always run through a wrapper so env loading is identical under systemd,
+  # cron, gVisor, containers, and bare nohup. Avoid `env $(cat file | xargs)`:
+  # comments and spaces break it and caused localhost:9090 fallbacks.
+  cat > "${BIN_DIR}/run-agent.sh" << RUNNER
+#!/usr/bin/env bash
+set -a
+. "${INSTALL_DIR}/sentry.env"
+set +a
+exec "${SENTRY_BIN}"
+RUNNER
+  chmod +x "${BIN_DIR}/run-agent.sh"
+
+  cat > "${BIN_DIR}/supervise-agent.sh" << SUPERVISOR
+#!/usr/bin/env bash
+mkdir -p "${DATA_DIR}"
+echo \$\$ > "${DATA_DIR}/supervisor.pid"
+while true; do
+  "${BIN_DIR}/run-agent.sh" >> "${DATA_DIR}/sentry.log" 2>&1
+  code=\$?
+  echo "[\$(date)] sentry-agent exited code=\$code; restarting in 5s" >> "${DATA_DIR}/sentry.log"
+  sleep 5
+done
+SUPERVISOR
+  chmod +x "${BIN_DIR}/supervise-agent.sh"
+
+  # Try systemd only when systemd is actually usable. gVisor/containers may have
+  # /etc/systemd without a running manager.
+  if command -v systemctl >/dev/null 2>&1 && systemctl list-units >/dev/null 2>&1 && [ -d /etc/systemd/system ]; then
     cat > "/tmp/omegavps-sentry.service" << SERVICEOF
 [Unit]
 Description=Fabric Sentry Agent
-After=network.target
+After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=${SENTRY_BIN}
-EnvironmentFile=${INSTALL_DIR}/sentry.env
+ExecStart=${BIN_DIR}/run-agent.sh
 Restart=always
-RestartSec=10
+RestartSec=5
+WorkingDirectory=${INSTALL_DIR}
 LimitNOFILE=65536
 
 [Install]
@@ -1135,39 +1174,55 @@ WantedBy=multi-user.target
 SERVICEOF
 
     if cp "/tmp/omegavps-sentry.service" /etc/systemd/system/omegavps-sentry.service 2>/dev/null; then
-      systemctl daemon-reload 2>/dev/null
-      systemctl enable omegavps-sentry 2>/dev/null
-      systemctl restart omegavps-sentry 2>/dev/null
+      systemctl daemon-reload 2>/dev/null || true
+      systemctl enable omegavps-sentry 2>/dev/null || true
+      systemctl restart omegavps-sentry 2>/dev/null || true
       ok "Systemd service installed"
       SYSTEMD_INSTALLED=true
     fi
   fi
 
   if [ "$SYSTEMD_INSTALLED" = false ]; then
-    nohup env $(cat ${INSTALL_DIR}/sentry.env | xargs) "$SENTRY_BIN" > "${DATA_DIR}/sentry.log" 2>&1 &
-    echo "$!" > "${DATA_DIR}/sentry.pid"
-    ok "Running in background (PID: $(cat ${DATA_DIR}/sentry.pid))"
+    pkill -f "${BIN_DIR}/supervise-agent.sh" 2>/dev/null || true
+    nohup "${BIN_DIR}/supervise-agent.sh" >/dev/null 2>&1 &
+    echo "$!" > "${DATA_DIR}/supervisor.pid"
+    ok "Supervisor running (PID: $(cat ${DATA_DIR}/supervisor.pid))"
   fi
 
   # ── Watchdog ──
   cat > "${BIN_DIR}/recover.sh" << RECOVER
 #!/usr/bin/env bash
-PID_FILE="${DATA_DIR}/sentry.pid"
+PID_FILE="${DATA_DIR}/supervisor.pid"
 if [ -f "\$PID_FILE" ]; then
   pid=\$(cat "\$PID_FILE")
   if kill -0 "\$pid" 2>/dev/null; then
     exit 0
   fi
 fi
-echo "[\$(date)] Sentry down. Restarting..." >> "${DATA_DIR}/watchdog.log"
-cd "${INSTALL_DIR}" && nohup env \$(cat sentry.env | xargs) "${SENTRY_BIN}" >> "${DATA_DIR}/sentry.log" 2>&1 &
-echo \$! > "${DATA_DIR}/sentry.pid"
+echo "[\$(date)] Fabric supervisor down. Restarting..." >> "${DATA_DIR}/watchdog.log"
+nohup "${BIN_DIR}/supervise-agent.sh" >/dev/null 2>&1 &
+echo \$! > "${DATA_DIR}/supervisor.pid"
 RECOVER
   chmod +x "${BIN_DIR}/recover.sh"
 
   if command -v crontab &>/dev/null; then
-    (crontab -l 2>/dev/null | grep -v 'omegavps-recover'; echo "*/5 * * * * ${BIN_DIR}/recover.sh") | crontab - 2>/dev/null && \
+    (crontab -l 2>/dev/null | grep -v 'omegavps-recover'; echo "*/5 * * * * ${BIN_DIR}/recover.sh # omegavps-recover") | crontab - 2>/dev/null && \
       ok "Cron watchdog installed" || true
+  fi
+
+  CONNECTED=false
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    if grep -q "Connected to Nexus" "${DATA_DIR}/sentry.log" 2>/dev/null; then
+      CONNECTED=true
+      break
+    fi
+    sleep 2
+  done
+  if [ "$CONNECTED" = true ]; then
+    ok "Cell connected to Core"
+  else
+    warn "Cell not confirmed yet; last logs:"
+    tail -40 "${DATA_DIR}/sentry.log" 2>/dev/null || true
   fi
 
   echo ""

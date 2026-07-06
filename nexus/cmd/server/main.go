@@ -32,11 +32,9 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/audit"
-	"github.com/omega-vps/nexus/internal/blueprint"
-	federated "github.com/omega-vps/nexus/internal/federated"
-	"github.com/omega-vps/nexus/internal/output"
 	"github.com/omega-vps/nexus/internal/auth"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
+	"github.com/omega-vps/nexus/internal/blueprint"
 	"github.com/omega-vps/nexus/internal/bot"
 	"github.com/omega-vps/nexus/internal/capability"
 	"github.com/omega-vps/nexus/internal/capsule"
@@ -49,6 +47,7 @@ import (
 	"github.com/omega-vps/nexus/internal/events"
 	"github.com/omega-vps/nexus/internal/execgraph"
 	"github.com/omega-vps/nexus/internal/executor"
+	federated "github.com/omega-vps/nexus/internal/federated"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/gossip"
 	"github.com/omega-vps/nexus/internal/healing"
@@ -56,8 +55,8 @@ import (
 	"github.com/omega-vps/nexus/internal/hypervisor"
 	"github.com/omega-vps/nexus/internal/intent"
 	"github.com/omega-vps/nexus/internal/kgraph"
-	"github.com/omega-vps/nexus/internal/learnsched"
 	lb "github.com/omega-vps/nexus/internal/lb"
+	"github.com/omega-vps/nexus/internal/learnsched"
 	"github.com/omega-vps/nexus/internal/lifecycle"
 	"github.com/omega-vps/nexus/internal/market"
 	"github.com/omega-vps/nexus/internal/metrics"
@@ -66,19 +65,20 @@ import (
 	"github.com/omega-vps/nexus/internal/netfabric"
 	"github.com/omega-vps/nexus/internal/objectfabric"
 	"github.com/omega-vps/nexus/internal/optimizer"
+	"github.com/omega-vps/nexus/internal/output"
 	"github.com/omega-vps/nexus/internal/policy"
-	"github.com/omega-vps/nexus/internal/traceui"
-	"github.com/omega-vps/nexus/internal/ztp"
 	"github.com/omega-vps/nexus/internal/predictor"
 	"github.com/omega-vps/nexus/internal/provider"
 	"github.com/omega-vps/nexus/internal/scheduler"
 	"github.com/omega-vps/nexus/internal/secegn"
 	"github.com/omega-vps/nexus/internal/security"
 	"github.com/omega-vps/nexus/internal/storage"
+	"github.com/omega-vps/nexus/internal/traceui"
 	"github.com/omega-vps/nexus/internal/tunnel"
 	"github.com/omega-vps/nexus/internal/virtual"
 	"github.com/omega-vps/nexus/internal/vnc"
 	"github.com/omega-vps/nexus/internal/workload"
+	"github.com/omega-vps/nexus/internal/ztp"
 	"github.com/omega-vps/protocol"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
@@ -202,6 +202,77 @@ var (
 	usedMu      sync.Mutex
 	usedInvites = make(map[string]int64) // UID → unix timestamp used
 )
+
+type microCommand struct {
+	CmdID   string
+	Command string
+	Result  chan protocol.CommandResult
+}
+
+type microHub struct {
+	mu       sync.Mutex
+	pending  map[string][]*microCommand
+	inflight map[string]*microCommand
+	seen     map[string]time.Time
+}
+
+func newMicroHub() *microHub {
+	return &microHub{
+		pending:  make(map[string][]*microCommand),
+		inflight: make(map[string]*microCommand),
+		seen:     make(map[string]time.Time),
+	}
+}
+
+func (h *microHub) markSeen(nodeID string) {
+	h.mu.Lock()
+	h.seen[nodeID] = time.Now()
+	h.mu.Unlock()
+}
+
+func (h *microHub) isRecent(nodeID string) bool {
+	h.mu.Lock()
+	seen, ok := h.seen[nodeID]
+	h.mu.Unlock()
+	return ok && time.Since(seen) < 45*time.Second
+}
+
+func (h *microHub) enqueue(nodeID, cmdID, command string) chan protocol.CommandResult {
+	ch := make(chan protocol.CommandResult, 1)
+	h.mu.Lock()
+	h.pending[nodeID] = append(h.pending[nodeID], &microCommand{CmdID: cmdID, Command: command, Result: ch})
+	h.mu.Unlock()
+	return ch
+}
+
+func (h *microHub) poll(nodeID string) *microCommand {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	q := h.pending[nodeID]
+	if len(q) == 0 {
+		return nil
+	}
+	cmd := q[0]
+	h.pending[nodeID] = q[1:]
+	h.inflight[cmd.CmdID] = cmd
+	return cmd
+}
+
+func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
+	h.mu.Lock()
+	cmd := h.inflight[result.CmdID]
+	if cmd != nil {
+		delete(h.inflight, result.CmdID)
+	}
+	h.mu.Unlock()
+	if cmd == nil {
+		return false
+	}
+	cmd.Result <- result
+	return true
+}
+
+var microCells = newMicroHub()
 
 // b64urlDecode decodes a base64url-encoded string (no padding).
 func b64urlDecode(s string) ([]byte, error) {
@@ -1163,12 +1234,12 @@ func main() {
 	ztpController.OnQuarantine(func(nodeID string) error {
 		log.Printf("[ZTP] Quarantine %s", nodeID)
 		secEngine.ReportEvent(secegn.SecurityEvent{
-				Type:     "quarantine",
-				NodeID:   nodeID,
-				Severity: 5,
-				Detail:   "ztp-auto-quarantine",
-				TrustDelta: -0.3,
-			})
+			Type:       "quarantine",
+			NodeID:     nodeID,
+			Severity:   5,
+			Detail:     "ztp-auto-quarantine",
+			TrustDelta: -0.3,
+		})
 		eventRecorder.NodeQuarantined(nodeID, "zero-touch auto-remediation")
 		return nil
 	})
@@ -1223,12 +1294,12 @@ func main() {
 				secScore = 60.0
 			}
 			ztpController.UpdateHealth(
-				computeScore,           // compute
-				90.0,                    // network
-				85.0,                    // storage
-				secScore,                // security
-				80.0,                    // reliability
-				75.0,                    // performance
+				computeScore, // compute
+				90.0,         // network
+				85.0,         // storage
+				secScore,     // security
+				80.0,         // reliability
+				75.0,         // performance
 			)
 
 			// Update federated snapshot every 30s
@@ -1726,10 +1797,10 @@ func main() {
 			return
 		}
 		var req struct {
-			Label   string                  `json:"label"`
-			MaxUses int                     `json:"max_uses"`
-			Expiry  string                  `json:"expiry"` // duration like "72h"
-			Slots   map[string]int          `json:"slots"`  // resource_type → max
+			Label   string         `json:"label"`
+			MaxUses int            `json:"max_uses"`
+			Expiry  string         `json:"expiry"` // duration like "72h"
+			Slots   map[string]int `json:"slots"`  // resource_type → max
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
@@ -2165,6 +2236,110 @@ func main() {
 		})
 	})
 
+	// ── Micro Cell API (HTTP polling fallback for tiny/no-WebSocket/no-systemd Cells) ──
+	microAuth := func(token string) bool {
+		return authToken != "" && subtle.ConstantTimeCompare([]byte(token), []byte(authToken)) == 1
+	}
+
+	mux.HandleFunc("/api/micro/heartbeat", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			NodeID    string  `json:"node_id"`
+			Token     string  `json:"token"`
+			Group     string  `json:"group"`
+			Platform  string  `json:"platform"`
+			Distro    string  `json:"distro"`
+			Arch      string  `json:"arch"`
+			Uptime    uint64  `json:"uptime"`
+			RAMTotal  float64 `json:"ram_total"`
+			DiskFree  uint64  `json:"disk_free"`
+			DiskTotal uint64  `json:"disk_total"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "bad request"})
+			return
+		}
+		if req.NodeID == "" || !microAuth(req.Token) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if req.Group == "" {
+			req.Group = "default"
+		}
+		if req.Platform == "" {
+			req.Platform = "linux"
+		}
+		if req.Arch == "" {
+			req.Arch = "unknown"
+		}
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		manager.UpdateHeartbeat(req.NodeID, req.Group, req.Platform, req.Distro, req.Arch, 0, 0, req.RAMTotal, req.DiskFree, req.DiskTotal, 0, 0, 0, 0, req.Uptime, host)
+		microCells.markSeen(req.NodeID)
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true})
+	})
+
+	mux.HandleFunc("/api/micro/poll", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			NodeID string `json:"node_id"`
+			Token  string `json:"token"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<14)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || !microAuth(req.Token) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		microCells.markSeen(req.NodeID)
+		cmd := microCells.poll(req.NodeID)
+		if cmd == nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": true})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "cmd_id": cmd.CmdID, "command": cmd.Command})
+	})
+
+	mux.HandleFunc("/api/micro/result", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			NodeID    string `json:"node_id"`
+			Token     string `json:"token"`
+			CmdID     string `json:"cmd_id"`
+			Success   bool   `json:"success"`
+			Output    string `json:"output"`
+			OutputB64 string `json:"output_b64"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || req.CmdID == "" || !microAuth(req.Token) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if req.OutputB64 != "" {
+			if decoded, err := base64.StdEncoding.DecodeString(req.OutputB64); err == nil {
+				req.Output = string(decoded)
+			}
+		}
+		microCells.markSeen(req.NodeID)
+		microCells.deliver(req.NodeID, protocol.CommandResult{CmdID: req.CmdID, Success: req.Success, Output: req.Output})
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true})
+	})
+
 	// ── Quarantine API ──
 	mux.HandleFunc("/api/security/threats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2287,8 +2462,14 @@ func main() {
 			},
 		}
 
-		// Send command through the WebSocket registry
-		resultCh := connRegistry.SendCommandMultiplexed(req.NodeID, cmd)
+		// Tiny micro-cells use HTTP polling instead of WebSockets.
+		var resultCh <-chan protocol.CommandResult
+		if microCells.isRecent(req.NodeID) {
+			resultCh = microCells.enqueue(req.NodeID, cmdID, req.Command)
+		} else {
+			// Send command through the WebSocket registry
+			resultCh = connRegistry.SendCommandMultiplexed(req.NodeID, cmd)
+		}
 
 		// Wait for result with timeout
 		select {
@@ -2439,7 +2620,7 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"stats":        fedEngine.Stats(),
 			"global_model": fedEngine.GlobalModel(),
-			"round":         fedEngine.LatestRound(),
+			"round":        fedEngine.LatestRound(),
 		})
 	})
 
