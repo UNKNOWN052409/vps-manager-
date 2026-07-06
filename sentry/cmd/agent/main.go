@@ -951,6 +951,7 @@ type agent struct {
 
 	connMu sync.RWMutex
 	conn   *websocket.Conn
+	wsMu   sync.Mutex // serialize websocket writes (gorilla permits one writer)
 
 	stateEventCh chan protocol.StateEvent    // push-based state events for low-latency detection
 	resultCh     chan protocol.CommandResult // command results from executor
@@ -1148,9 +1149,13 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		port = a.basePort // reset to configured on successful connect
 
 		conn.SetReadDeadline(time.Now().Add(90 * time.Second))
+		conn.SetPongHandler(func(string) error {
+			conn.SetReadDeadline(time.Now().Add(90 * time.Second))
+			return nil
+		})
 		conn.SetPingHandler(func(appData string) error {
 			conn.SetReadDeadline(time.Now().Add(90 * time.Second))
-			return conn.WriteMessage(websocket.PongMessage, nil)
+			return a.writeWS(conn, websocket.PongMessage, nil, 5*time.Second)
 		})
 
 		a.connMu.Lock()
@@ -1171,6 +1176,15 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			log.Printf("Connection lost: %v", err)
 		}
 	}
+}
+
+func (a *agent) writeWS(conn *websocket.Conn, msgType int, data []byte, timeout time.Duration) error {
+	a.wsMu.Lock()
+	defer a.wsMu.Unlock()
+	if timeout > 0 {
+		_ = conn.SetWriteDeadline(time.Now().Add(timeout))
+	}
+	return conn.WriteMessage(msgType, data)
 }
 
 func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandResult) error {
@@ -1205,7 +1219,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 		default:
 		}
 
-		conn.SetReadDeadline(time.Now().Add(30 * time.Second))
+		conn.SetReadDeadline(time.Now().Add(90 * time.Second))
 		raw, err := func() (_ []byte, retErr error) {
 			// Recover from gorilla/websocket panic on repeated read of
 			// a failed connection (v1.5.0+).
@@ -1251,24 +1265,30 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 // goroutine. This eliminates the head-of-line blocking that occurred when the
 // single readLoop had to wait 500ms between every outbound message.
 func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh chan protocol.CommandResult) {
+	keepalive := time.NewTicker(20 * time.Second)
+	defer keepalive.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 
+		case <-keepalive.C:
+			if err := a.writeWS(conn, websocket.PingMessage, []byte("ka"), 5*time.Second); err != nil {
+				log.Printf("Keepalive ping failed: %v", err)
+				return
+			}
+
 		case result := <-resultCh:
 			env := protocol.NewEnvelope(protocol.TypeResult, result)
 			data := protocol.MarshalEnv(env)
-			conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-			if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
+			if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
 				log.Printf("Result send failed: %v", err)
 			}
 
 		case evt := <-a.stateEventCh:
 			env := protocol.NewEnvelope(protocol.TypeStateEvent, evt)
 			data := protocol.MarshalEnv(env)
-			conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
-			if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
+			if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
 				log.Printf("State event send failed: %v", err)
 			}
 		}
@@ -1286,8 +1306,7 @@ func (a *agent) sendStateEvent(evt protocol.StateEvent) {
 	}
 	env := protocol.NewEnvelope(protocol.TypeStateEvent, evt)
 	data := protocol.MarshalEnv(env)
-	conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
-	if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
+	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
 		log.Printf("State event send failed: %v", err)
 	}
 }
@@ -1325,8 +1344,7 @@ func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
 	if conn == nil {
 		return
 	}
-	conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-	conn.WriteMessage(websocket.TextMessage, data)
+	_ = a.writeWS(conn, websocket.TextMessage, data, 5*time.Second)
 }
 
 // sendLifespan tells Nexus about this node's expected lifetime so the
@@ -1368,8 +1386,7 @@ func (a *agent) sendLifespan() {
 		return
 	}
 
-	conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-	_ = conn.WriteMessage(websocket.TextMessage, data)
+	_ = a.writeWS(conn, websocket.TextMessage, data, 5*time.Second)
 	log.Printf("[Agent] Declared lifespan platform=%s", platform)
 }
 
@@ -1400,8 +1417,7 @@ func (a *agent) advertiseStorage() {
 
 	env := protocol.NewEnvelope(protocol.TypeStorageMount, mount)
 	data := protocol.MarshalEnv(env)
-	conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
-	if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
+	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
 		log.Printf("[Storage] Advertise failed: %v", err)
 	} else {
 		log.Printf("[Storage] Advertised WebDAV on :%d for unified filesystem", a.storagePort)
@@ -1457,8 +1473,7 @@ func (a *agent) sendHeartbeat() {
 
 	env := protocol.NewEnvelope(protocol.TypeHeartbeat, hb)
 	data := protocol.MarshalEnv(env)
-	conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
-	if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
+	if err := a.writeWS(conn, websocket.TextMessage, data, 10*time.Second); err != nil {
 		log.Printf("Heartbeat failed: %v", err)
 	}
 }
@@ -1482,8 +1497,7 @@ func (a *agent) sendShutdown() {
 	sd := protocol.Shutdown{NodeID: a.id, Token: a.token}
 	env := protocol.NewEnvelope(protocol.TypeShutdown, sd)
 	data := protocol.MarshalEnv(env)
-	conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
-	_ = conn.WriteMessage(websocket.TextMessage, data)
+	_ = a.writeWS(conn, websocket.TextMessage, data, 3*time.Second)
 }
 
 // ── TLS Configuration ──
