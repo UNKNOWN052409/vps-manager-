@@ -1,17 +1,19 @@
-// Package cognitive implements Cognitive Scheduling — instead of "find best
-// node", it answers questions like:
+// Package cognitive contains Fabric's passive plan scheduler.
 //
-//   "If I delay 18 seconds, Node 17 finishes. GPU becomes free. Cost drops 40%.
-//    Model already cached. Is that worth waiting for?"
+// The package name is kept for compatibility, but the implementation is not
+// cognitive AI and not ML-native. It answers questions like:
 //
-// This is planning, not scheduling.
+//	"If I delay 18 seconds, a GPU becomes free. Cost drops 40%.
+//	 Data is already cached. Is that worth waiting for?"
 //
-// The cognitive scheduler:
-//   - Reasons about timing, cost, cache locality, and constraints
-//   - Simulates alternative execution plans
-//   - Plans optimal execution sequences across time
-//   - Learns from plan outcomes to improve future planning
-//   - Provides explainable decisions (why this plan was chosen)
+// This is deterministic planning, not an AI scheduler.
+//
+// The passive scheduler:
+//   - Scores timing, cost, cache locality, reliability, and constraints
+//   - Simulates alternatives with deterministic formulas
+//   - Plans execution sequences across time
+//   - Records outcomes to adjust bounded local weights
+//   - Produces explainable decisions for traces
 package cognitive
 
 import (
@@ -27,22 +29,22 @@ import (
 
 // PlanCandidate represents one possible execution plan.
 type PlanCandidate struct {
-	ID             string            `json:"id"`
-	CellID         string            `json:"cell_id"`
-	Provider       string            `json:"provider"`
-	Region         string            `json:"region"`
-	WaitDuration   time.Duration     `json:"wait_duration"`  // how long to wait before executing
-	ExecDuration   time.Duration     `json:"exec_duration"`  // estimated execution time
-	TotalTime      time.Duration     `json:"total_time"`     // wait + exec
-	CostUSD        float64           `json:"cost_usd"`
-	GPUCached      bool              `json:"gpu_cached"`     // model already on GPU
-	DataCached     bool              `json:"data_cached"`    // data already local
-	Confidence     float64           `json:"confidence"`     // 0.0-1.0
-	Score          float64           `json:"score"`          // overall plan score
-	Reasons        []string          `json:"reasons"`        // why this plan is good
-	Risks          []string          `json:"risks"`          // what could go wrong
-	Alternatives   []string          `json:"alternatives"`   // other options considered
-	PredictedOutcome string          `json:"predicted_outcome"`
+	ID               string        `json:"id"`
+	CellID           string        `json:"cell_id"`
+	Provider         string        `json:"provider"`
+	Region           string        `json:"region"`
+	WaitDuration     time.Duration `json:"wait_duration"` // how long to wait before executing
+	ExecDuration     time.Duration `json:"exec_duration"` // estimated execution time
+	TotalTime        time.Duration `json:"total_time"`    // wait + exec
+	CostUSD          float64       `json:"cost_usd"`
+	GPUCached        bool          `json:"gpu_cached"`   // model already on GPU
+	DataCached       bool          `json:"data_cached"`  // data already local
+	Confidence       float64       `json:"confidence"`   // 0.0-1.0
+	Score            float64       `json:"score"`        // overall plan score
+	Reasons          []string      `json:"reasons"`      // why this plan is good
+	Risks            []string      `json:"risks"`        // what could go wrong
+	Alternatives     []string      `json:"alternatives"` // other options considered
+	PredictedOutcome string        `json:"predicted_outcome"`
 }
 
 // ── Getter methods for Execution Intelligence integration ──
@@ -69,48 +71,48 @@ func (p PlanCandidate) GetReasons() []string { return p.Reasons }
 
 // Constraints for execution planning.
 type Constraints struct {
-	MaxCostUSD      float64       `json:"max_cost_usd"`
-	Deadline        time.Time     `json:"deadline"`
-	RequiresGPU     bool          `json:"requires_gpu"`
-	MinVRAMGB       float64       `json:"min_vram_gb"`
-	MaxLatencyMs    float64       `json:"max_latency_ms"`
-	PreferredRegion string        `json:"preferred_region"`
-	DataLocality    bool          `json:"data_locality"` // prefer where data is
-	WorkloadType    string        `json:"workload_type"`
+	MaxCostUSD      float64   `json:"max_cost_usd"`
+	Deadline        time.Time `json:"deadline"`
+	RequiresGPU     bool      `json:"requires_gpu"`
+	MinVRAMGB       float64   `json:"min_vram_gb"`
+	MaxLatencyMs    float64   `json:"max_latency_ms"`
+	PreferredRegion string    `json:"preferred_region"`
+	DataLocality    bool      `json:"data_locality"` // prefer where data is
+	WorkloadType    string    `json:"workload_type"`
 }
 
 // ── Cell View ──
 
 // CellView is what the scheduler knows about a Cell at planning time.
 type CellView struct {
-	ID             string        `json:"id"`
-	Provider       string        `json:"provider"`
-	Region         string        `json:"region"`
-	CPUAvailable   float64       `json:"cpu_available"`   // 0.0-1.0
-	RAMAvailableGB float64       `json:"ram_available_gb"`
-	GPUModel       string        `json:"gpu_model"`
-	VRAMGB         float64       `json:"vram_gb"`
-	GPUBusyUntil   time.Time     `json:"gpu_busy_until"`  // when GPU becomes free
-	CostPerHour    float64       `json:"cost_per_hour"`
-	CachedModels   []string      `json:"cached_models"`   // models already on GPU
-	CachedData     []string      `json:"cached_data"`     // data already local
-	UptimePct      float64       `json:"uptime_pct"`
-	WorkloadScore  float64       `json:"workload_score"`  // 0.0-1.0 for this workload type
-	MigrationCost  float64       `json:"migration_cost"`  // cost to migrate here
+	ID             string    `json:"id"`
+	Provider       string    `json:"provider"`
+	Region         string    `json:"region"`
+	CPUAvailable   float64   `json:"cpu_available"` // 0.0-1.0
+	RAMAvailableGB float64   `json:"ram_available_gb"`
+	GPUModel       string    `json:"gpu_model"`
+	VRAMGB         float64   `json:"vram_gb"`
+	GPUBusyUntil   time.Time `json:"gpu_busy_until"` // when GPU becomes free
+	CostPerHour    float64   `json:"cost_per_hour"`
+	CachedModels   []string  `json:"cached_models"` // models already on GPU
+	CachedData     []string  `json:"cached_data"`   // data already local
+	UptimePct      float64   `json:"uptime_pct"`
+	WorkloadScore  float64   `json:"workload_score"` // 0.0-1.0 for this workload type
+	MigrationCost  float64   `json:"migration_cost"` // cost to migrate here
 }
 
-// ── Cognitive Scheduler ──
+// ── Passive Plan Scheduler ──
 
-// Scheduler plans optimal execution sequences.
+// Scheduler ranks execution sequences with deterministic scoring.
 type Scheduler struct {
-	mu             sync.RWMutex
-	costWeight     float64 // weight for cost in scoring
-	timeWeight     float64 // weight for time in scoring
-	cacheWeight    float64 // weight for cache locality
+	mu                sync.RWMutex
+	costWeight        float64 // weight for cost in scoring
+	timeWeight        float64 // weight for time in scoring
+	cacheWeight       float64 // weight for cache locality
 	reliabilityWeight float64
 
-	planHistory    []PlanOutcome
-	maxHistory     int
+	planHistory []PlanOutcome
+	maxHistory  int
 }
 
 // PlanOutcome records what happened after a plan was chosen.
@@ -124,20 +126,20 @@ type PlanOutcome struct {
 	Timestamp      time.Time     `json:"timestamp"`
 }
 
-// NewScheduler creates a cognitive scheduler.
+// NewScheduler creates a passive plan scheduler.
 func NewScheduler() *Scheduler {
 	return &Scheduler{
-		costWeight:     0.30,
-		timeWeight:     0.25,
-		cacheWeight:    0.20,
+		costWeight:        0.30,
+		timeWeight:        0.25,
+		cacheWeight:       0.20,
 		reliabilityWeight: 0.25,
-		planHistory:    make([]PlanOutcome, 0, 1000),
-		maxHistory:     1000,
+		planHistory:       make([]PlanOutcome, 0, 1000),
+		maxHistory:        1000,
 	}
 }
 
 // Plan generates ranked execution plans for a workload across available Cells.
-// This is the core cognitive function — it reasons about trade-offs.
+// This is the core planning function. It scores trade-offs with rules and weights.
 func (s *Scheduler) Plan(workloadID string, constraints Constraints, cells []CellView) []PlanCandidate {
 	var candidates []PlanCandidate
 
@@ -199,7 +201,7 @@ func (s *Scheduler) Plan(workloadID string, constraints Constraints, cells []Cel
 		// ── Compute plan score ──
 		score := s.scorePlan(cell, constraints, waitDuration, execDuration, cost, modelCached, dataCached)
 
-		// ── Predicted outcome ──
+		// ── Estimated outcome ──
 		outcome := fmt.Sprintf("Estimated: $%.4f, %v total (wait %v, exec %v)", cost, waitDuration+execDuration, waitDuration, execDuration)
 		if modelCached {
 			outcome += ". Model cached — 30%% faster, 15%% cheaper."
@@ -361,10 +363,10 @@ func buildRisks(cell CellView) []string {
 	return risks
 }
 
-// ── Plan Execution & Learning ──
+// ── Plan Execution & Passive Updates ──
 
 // RecordOutcome records what actually happened after executing a plan.
-// This feeds the learning loop — each outcome improves future plans.
+// This feeds bounded local statistics so future plans can be scored better.
 func (s *Scheduler) RecordOutcome(planID, cellID string, actualCost float64, actualDuration time.Duration, successful bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -407,11 +409,11 @@ func (s *Scheduler) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"total_plans":    len(s.planHistory),
-		"success_rate":   math.Round(successRate*1000) / 10,
-		"cost_weight":    s.costWeight,
-		"time_weight":    s.timeWeight,
-		"cache_weight":   s.cacheWeight,
+		"total_plans":        len(s.planHistory),
+		"success_rate":       math.Round(successRate*1000) / 10,
+		"cost_weight":        s.costWeight,
+		"time_weight":        s.timeWeight,
+		"cache_weight":       s.cacheWeight,
 		"reliability_weight": s.reliabilityWeight,
 	}
 }

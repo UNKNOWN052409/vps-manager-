@@ -1,6 +1,8 @@
 # Fabric Passive Runtime Architecture
 
-Fabric is AI-ready, not AI-dependent.
+Fabric is passive-intelligence native: AI-ready, not AI-dependent.
+
+Full subsystem map: see `PASSIVE-INTELLIGENCE-ARCHITECTURE.md`.
 
 The core runtime must work with zero LLM calls, zero API keys, and zero hosted model dependencies. Every subsystem that sounds “intelligent” is implemented first as passive deterministic machinery: probes, scripts, counters, EWMA, scoring, bounded history, replayable decisions, and explicit policies.
 
@@ -40,15 +42,26 @@ No hidden AI. No silent remote inference. No “model said so.”
 | Universal Compute Fabric | One substrate for VPS, notebooks, browsers, bare metal, edge, and local machines. |
 | Fabric Turbo Engine | QUIC/direct-tunnel/chunk scheduler with passive congestion and throughput scoring. |
 
-## AI permission boundary
+## Hermes permission boundary
 
 Hermes or any LLM agent may be added as an advisor only if all are true:
 
 1. User supplies an API key or local model endpoint.
-2. User explicitly enables advisor mode.
-3. Fabric shows what data will be sent.
+2. User explicitly enables advisor mode with `FABRIC_HERMES_ENABLED=1`.
+3. User scopes what data can be used with `FABRIC_HERMES_ALLOW_DATA`.
 4. Fabric keeps deterministic fallback behavior.
 5. Runtime decisions remain explainable and replayable without the advisor.
+
+Concrete env gate:
+
+```text
+FABRIC_HERMES_ENABLED=1
+FABRIC_HERMES_PROVIDER=<provider-or-local-endpoint>
+FABRIC_HERMES_API_KEY=<user-owned-key>
+FABRIC_HERMES_ALLOW_DATA=trace,incident_summary,blueprint_draft
+```
+
+If any gate is missing, Hermes is disabled and Fabric stays passive.
 
 ## Current first code slice
 

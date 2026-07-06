@@ -20,10 +20,10 @@ import (
 // Objective defines a single optimization dimension.
 type Objective struct {
 	Name   string  `json:"name"`
-	Weight float64 `json:"weight"`   // importance (0.0-1.0)
-	Min    float64 `json:"min"`      // minimum acceptable value
-	Max    float64 `json:"max"`      // maximum acceptable value
-	Ideal  float64 `json:"ideal"`    // ideal value (for scoring)
+	Weight float64 `json:"weight"` // importance (0.0-1.0)
+	Min    float64 `json:"min"`    // minimum acceptable value
+	Max    float64 `json:"max"`    // maximum acceptable value
+	Ideal  float64 `json:"ideal"`  // ideal value (for scoring)
 }
 
 // DefaultObjectives returns standard optimization objectives.
@@ -42,15 +42,15 @@ func DefaultObjectives() []Objective {
 
 // PlacementOption is a candidate placement for a workload.
 type PlacementOption struct {
-	NodeID       string  `json:"node_id"`
-	LatencyMs    float64 `json:"latency_ms"`
-	CostPerHour  float64 `json:"cost_per_hour"`
-	Reliability  float64 `json:"reliability"`   // 0.0-1.0
-	EnergyWatts  float64 `json:"energy_watts"`
+	NodeID        string  `json:"node_id"`
+	LatencyMs     float64 `json:"latency_ms"`
+	CostPerHour   float64 `json:"cost_per_hour"`
+	Reliability   float64 `json:"reliability"` // 0.0-1.0
+	EnergyWatts   float64 `json:"energy_watts"`
 	BandwidthGbps float64 `json:"bandwidth_gbps"`
-	DataLocality float64 `json:"data_locality"` // 0.0-1.0 (how much data is already local)
-	Provider     string  `json:"provider"`
-	Region       string  `json:"region"`
+	DataLocality  float64 `json:"data_locality"` // 0.0-1.0 (how much data is already local)
+	Provider      string  `json:"provider"`
+	Region        string  `json:"region"`
 }
 
 // Optimizer performs multi-objective placement optimization.
@@ -219,8 +219,8 @@ func (o *Optimizer) breakdown(opt PlacementOption, objectives []Objective) map[s
 	return bd
 }
 
-// RecordOutcome stores the result of an optimization for future learning.
-// This feeds the "Continuous Learning Scheduler" — each outcome improves future decisions.
+// RecordOutcome stores the result of an optimization for future passive scoring.
+// Each outcome updates bounded local history for later decisions.
 func (o *Optimizer) RecordOutcome(record OptimizationRecord) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
@@ -231,9 +231,9 @@ func (o *Optimizer) RecordOutcome(record OptimizationRecord) {
 }
 
 // Learn adjusts objective weights based on historical outcomes.
-// Uses gradient descent to minimize prediction error.
+// Uses a small bounded correction to reduce scoring error.
 // If the optimizer consistently over-estimates a dimension, it reduces
-// that dimension's weight. This is the "Self-Evolving Runtime" learning loop.
+// that dimension's weight. This is deterministic heuristic tuning, not ML.
 func (o *Optimizer) Learn() {
 	o.mu.Lock()
 	defer o.mu.Unlock()
@@ -249,15 +249,15 @@ func (o *Optimizer) Learn() {
 	}
 	recent := o.history[len(o.history)-window:]
 
-	// Compute average prediction error per objective dimension
-	// by comparing predicted scores with actual outcomes
+	// Compute average scoring error per objective dimension
+	// by comparing selected scores with actual outcomes.
 	totalError := 0.0
 	dimensionErrors := make(map[string]float64)
 	dimensionCount := make(map[string]int)
 
 	for _, record := range recent {
-		// Estimate prediction error from the record
-		// (in production, we'd store predicted vs actual per dimension)
+		// Estimate scoring error from the record.
+		// In production, store selected vs actual per dimension.
 		if len(record.Input) == 0 {
 			continue
 		}
@@ -297,7 +297,7 @@ func (o *Optimizer) Learn() {
 		}
 	}
 
-	// Apply gradient descent adjustments
+	// Apply bounded weight adjustments.
 	learningRate := 0.01
 	for i := range o.objectives {
 		name := o.objectives[i].Name

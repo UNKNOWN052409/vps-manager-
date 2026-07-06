@@ -1,15 +1,16 @@
-// Package learnsched implements the Continuous Learning Scheduler with Shadow
-// Execution — observes every execution outcome, learns from it, and improves
-// future scheduling decisions online.
+// Package learnsched implements the continuous passive-update scheduler with
+// shadow execution. It observes execution outcomes and adjusts bounded local
+// scoring weights. It does not train models, exchange model weights, or call AI.
 //
 // Key features:
-//   - Online learning from every workload execution
-//   - Shadow execution: passive replicas for instant failover and validation
-//   - Self-evolving: runtime rewrites scheduling heuristics based on feedback
-//   - Federated intelligence: clusters exchange learned models (anonymized)
+//   - Local weight updates from workload outcomes
+//   - Shadow execution: passive replicas for failover and validation
+//   - Bounded heuristic adjustment based on feedback
+//   - Structured observation exchange through Knowledge Fabric, not learned models
 //
-// The learning loop:
-//   Schedule → Execute → Observe → Learn → Update → Repeat
+// The passive loop:
+//
+//	Schedule → Execute → Observe → Score → Update → Repeat
 package learnsched
 
 import (
@@ -25,10 +26,10 @@ import (
 type ExecutionOutcome struct {
 	WorkloadID     string        `json:"workload_id"`
 	NodeID         string        `json:"node_id"`
-	ScheduledScore float64       `json:"scheduled_score"`  // score at scheduling time
+	ScheduledScore float64       `json:"scheduled_score"` // score at scheduling time
 	ActualDuration time.Duration `json:"actual_duration"`
-	ActualCPU      float64        `json:"actual_cpu"`
-	ActualRAM      float64        `json:"actual_ram"`
+	ActualCPU      float64       `json:"actual_cpu"`
+	ActualRAM      float64       `json:"actual_ram"`
 	Failed         bool          `json:"failed"`
 	FailureReason  string        `json:"failure_reason,omitempty"`
 	CompletedAt    time.Time     `json:"completed_at"`
@@ -38,32 +39,32 @@ type ExecutionOutcome struct {
 
 // ShadowSpec describes a shadow (passive replica) for failover/validation.
 type ShadowSpec struct {
-	PrimaryNodeID string `json:"primary_node_id"`
-	ShadowNodeID  string `json:"shadow_node_id"`
-	WorkloadID    string `json:"workload_id"`
-	Ready         bool   `json:"ready"`
+	PrimaryNodeID string    `json:"primary_node_id"`
+	ShadowNodeID  string    `json:"shadow_node_id"`
+	WorkloadID    string    `json:"workload_id"`
+	Ready         bool      `json:"ready"`
 	LastSynced    time.Time `json:"last_synced"`
 }
 
-// ── Continuous Learning Scheduler ──
+// ── Continuous Passive-Update Scheduler ──
 
-// Scheduler continuously learns from execution outcomes.
+// Scheduler continuously adjusts local scoring weights from execution outcomes.
 type Scheduler struct {
-	mu         sync.RWMutex
-	outcomes   []ExecutionOutcome
-	shadows    map[string]*ShadowSpec            // workload ID → shadow
+	mu       sync.RWMutex
+	outcomes []ExecutionOutcome
+	shadows  map[string]*ShadowSpec // workload ID → shadow
 
-	// Learned weights (updated by learning loop)
-	cpuWeight     float64
-	ramWeight     float64
-	latencyWeight float64
+	// Scoring weights, updated by the passive outcome loop.
+	cpuWeight         float64
+	ramWeight         float64
+	latencyWeight     float64
 	reliabilityWeight float64
-	costWeight    float64
-	localityWeight float64
+	costWeight        float64
+	localityWeight    float64
 
-	// Learning parameters
-	learningRate  float64
-	momentum      float64
+	// Passive update parameters.
+	learningRate    float64
+	momentum        float64
 	explorationRate float64 // probability of trying non-optimal placement
 }
 
@@ -84,7 +85,7 @@ func NewScheduler() *Scheduler {
 	}
 }
 
-// RecordOutcome feeds an execution result to the learning loop.
+// RecordOutcome feeds an execution result to the passive update loop.
 func (s *Scheduler) RecordOutcome(outcome ExecutionOutcome) {
 	s.mu.Lock()
 	s.outcomes = append(s.outcomes, outcome)
@@ -93,13 +94,13 @@ func (s *Scheduler) RecordOutcome(outcome ExecutionOutcome) {
 	}
 	s.mu.Unlock()
 
-	// Learn synchronously — bounded by caller rate.
+	// Update synchronously, bounded by caller rate.
 	// In production, use a worker pool if throughput exceeds 100 executions/sec.
 	s.learnFromOutcome(outcome)
 }
 
 // learnFromOutcome adjusts scheduling weights based on a single execution.
-// This is the "Self-Evolving Runtime" — every execution improves the next one.
+// This is bounded heuristic tuning, not ML training.
 func (s *Scheduler) learnFromOutcome(outcome ExecutionOutcome) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -108,14 +109,14 @@ func (s *Scheduler) learnFromOutcome(outcome ExecutionOutcome) {
 		return // need some history for meaningful adjustments
 	}
 
-	// Calculate prediction error
+	// Calculate scoring error.
 	predictedScore := outcome.ScheduledScore
 	actualScore := s.computeActualScore(outcome)
 	error := predictedScore - actualScore
 
-	// Adjust weights using gradient descent
-	// If a dimension was over-weighted (predicted > actual), reduce its weight
-	// If under-weighted (actual > predicted), increase its weight
+	// Adjust weights with a small bounded correction.
+	// If a dimension was over-weighted, reduce its weight.
+	// If under-weighted, increase it.
 	adjustment := s.learningRate * error
 
 	s.cpuWeight -= adjustment * 0.2
@@ -192,7 +193,7 @@ func (s *Scheduler) ShouldExplore() bool {
 	return math.Mod(float64(time.Now().Unix()), 100.0)/100.0 < s.explorationRate
 }
 
-// Weights returns the current learned scheduling weights.
+// Weights returns the current passive scheduling weights.
 func (s *Scheduler) Weights() map[string]float64 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -206,7 +207,7 @@ func (s *Scheduler) Weights() map[string]float64 {
 	}
 }
 
-// SetLearningRate adjusts how fast the scheduler adapts.
+// SetLearningRate adjusts how fast the passive weights adapt.
 func (s *Scheduler) SetLearningRate(rate float64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

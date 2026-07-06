@@ -23,12 +23,21 @@ Resources
    ↓
 Capability Graph
    ↓
+Passive Decision Engine
+   ↓
 Intent
    ↓
 Execution
+   ↓
+Trace + Passive Update
 ```
 
 Everything in the system should move toward this model.
+
+Runtime rule: Fabric is passive-intelligence native. It uses scripts, probes,
+heuristics, bounded statistics, EWMA, and replayable decision traces. AI/LLM support
+is optional through Hermes only when the user supplies an API key and grants explicit
+permission. No key means no AI path.
 
 ---
 
@@ -117,6 +126,7 @@ safe migration is planned, but product-facing language should use Fabric vocabul
 - Normalize Pulse data into capability records
 - Track CPU/RAM/GPU/disk/network/cost/locality
 - Score Cells by fit, cost, speed, and reliability
+- Store passive observation history for each Cell
 - Expose `fabric inspect reservoir`
 
 ### Phase B — Intent CLI

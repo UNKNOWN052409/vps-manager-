@@ -94,7 +94,9 @@ Each Cell emits a Pulse:
 }
 ```
 
-The Core builds the live capability graph and solves Intents against it.
+The Core builds the live capability graph and solves Intents against it with the
+passive decision engine: scripts, probes, heuristics, bounded statistics, and
+replayable traces. Hermes/LLM assistance is optional and user-permissioned only.
 
 ---
 
@@ -137,6 +139,7 @@ Fabric turns each Intent into a Thread and records a Trace explaining every deci
 ### Fabric Layer
 
 - [ ] `fabric run` Intent CLI
+- [ ] Passive decision engine and traceable scoring
 - [ ] Capability graph scoring
 - [ ] Budget/deadline planner
 - [ ] File staging and output collection

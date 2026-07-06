@@ -1,11 +1,12 @@
-// Package predictor implements Failure Prediction and Latency Prediction engines.
-// It forecasts node, disk, and provider failures before they happen, and predicts
-// network latency/jitter for pro-active scheduling.
+// Package predictor implements passive failure signals and latency forecasts.
 //
-// Uses statistical models on historical telemetry:
-//   - Failure probability based on anomaly detection in metric trends
+// It does not use ML models. It forecasts risk from local historical telemetry
+// with trend slopes, thresholds, anomaly rules, and EWMA smoothing.
+//
+// Signals:
+//   - Failure risk based on metric trend anomalies
 //   - Latency forecast using exponentially weighted moving averages
-//   - Disk failure prediction via SMART metric degradation analysis
+//   - Disk-full risk from usage slope and remaining capacity
 package predictor
 
 import (
@@ -21,37 +22,37 @@ import (
 type FailureType string
 
 const (
-	FailureOOM     FailureType = "oom"
-	FailureDisk    FailureType = "disk_full"
-	FailureNetwork FailureType = "network_partition"
-	FailureCrash   FailureType = "process_crash"
+	FailureOOM      FailureType = "oom"
+	FailureDisk     FailureType = "disk_full"
+	FailureNetwork  FailureType = "network_partition"
+	FailureCrash    FailureType = "process_crash"
 	FailureProvider FailureType = "provider_outage"
-	FailureLatency FailureType = "high_latency"
+	FailureLatency  FailureType = "high_latency"
 )
 
 // FailurePrediction is a forecast that a node may fail.
 type FailurePrediction struct {
-	NodeID      string      `json:"node_id"`
-	Type        FailureType `json:"type"`
-	Probability float64     `json:"probability"`     // 0.0-1.0
-	TimeToEvent time.Duration `json:"time_to_event"` // estimated time until failure
-	Severity    int         `json:"severity"`        // 1-5 (1=info, 5=critical)
-	Evidence    string      `json:"evidence"`        // why we think this
-	SuggestedAction string  `json:"suggested_action"`
-	Timestamp   time.Time   `json:"timestamp"`
+	NodeID          string        `json:"node_id"`
+	Type            FailureType   `json:"type"`
+	Probability     float64       `json:"probability"`   // 0.0-1.0
+	TimeToEvent     time.Duration `json:"time_to_event"` // estimated time until failure
+	Severity        int           `json:"severity"`      // 1-5 (1=info, 5=critical)
+	Evidence        string        `json:"evidence"`      // why we think this
+	SuggestedAction string        `json:"suggested_action"`
+	Timestamp       time.Time     `json:"timestamp"`
 }
 
 // ── Latency Prediction ──
 
 // LatencyForecast predicts future network conditions between two nodes.
 type LatencyForecast struct {
-	FromNode  string        `json:"from_node"`
-	ToNode    string        `json:"to_node"`
-	RTTMs     float64       `json:"rtt_ms"`
-	JitterMs  float64       `json:"jitter_ms"`
-	Confidence float64      `json:"confidence"`
-	Window    time.Duration `json:"window"`
-	Timestamp time.Time     `json:"timestamp"`
+	FromNode   string        `json:"from_node"`
+	ToNode     string        `json:"to_node"`
+	RTTMs      float64       `json:"rtt_ms"`
+	JitterMs   float64       `json:"jitter_ms"`
+	Confidence float64       `json:"confidence"`
+	Window     time.Duration `json:"window"`
+	Timestamp  time.Time     `json:"timestamp"`
 }
 
 // ── Metric Store ──
@@ -66,9 +67,9 @@ type MetricPoint struct {
 
 // MetricStore tracks historical metrics with bounded memory.
 type MetricStore struct {
-	mu         sync.Mutex
-	data       map[string][]MetricPoint // metric name → points
-	maxPoints  int
+	mu        sync.Mutex
+	data      map[string][]MetricPoint // metric name → points
+	maxPoints int
 }
 
 // NewMetricStore creates a metric store.
@@ -140,13 +141,13 @@ func (ms *MetricStore) Trend(name string, window int) float64 {
 	return (n*sumXY - sumX*sumY) / denom
 }
 
-// ── Prediction Engine ──
+// ── Passive Signal Engine ──
 
-// Engine is the top-level prediction system.
+// Engine is the top-level passive signal system.
 type Engine struct {
-	mu       sync.Mutex
-	metrics  *MetricStore
-	predictions []FailurePrediction
+	mu               sync.Mutex
+	metrics          *MetricStore
+	predictions      []FailurePrediction
 	latencyForecasts map[string]*LatencyForecast // key: "from→to"
 
 	// Thresholds for failure detection
@@ -155,12 +156,12 @@ type Engine struct {
 	latencySpikeThr     float64 // ms increase over baseline that triggers warning
 }
 
-// NewEngine creates a prediction engine.
+// NewEngine creates a passive signal engine.
 func NewEngine() *Engine {
 	return &Engine{
-		metrics:            NewMetricStore(5000),
-		predictions:        make([]FailurePrediction, 0, 100),
-		latencyForecasts:   make(map[string]*LatencyForecast),
+		metrics:             NewMetricStore(5000),
+		predictions:         make([]FailurePrediction, 0, 100),
+		latencyForecasts:    make(map[string]*LatencyForecast),
 		oomMemThreshold:     50.0,  // 50 MB/s sustained growth → OOM warning
 		diskGrowthThreshold: 1.0,   // 1 GB/h growth → disk full warning
 		latencySpikeThr:     100.0, // 100ms over baseline → warning
@@ -172,29 +173,29 @@ func (e *Engine) RecordMetric(name string, value float64, unit string) {
 	e.metrics.Record(name, value, unit)
 }
 
-// PredictFailures analyzes all metrics and returns failure predictions.
+// PredictFailures analyzes all metrics and returns failure risk signals.
 func (e *Engine) PredictFailures(nodeID string) []FailurePrediction {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
 	var predictions []FailurePrediction
 
-	// 1. OOM prediction: check memory growth trend
+	// 1. OOM risk: check memory growth trend.
 	memTrend := e.metrics.Trend("mem_used_mb", 20)
 	if memTrend > e.oomMemThreshold {
 		prob := math.Min(0.95, 0.3+memTrend/e.oomMemThreshold*0.5)
 		predictions = append(predictions, FailurePrediction{
-			NodeID:      nodeID,
-			Type:        FailureOOM,
-			Probability: prob,
-			Severity:    int(prob * 5),
-			Evidence:    fmt.Sprintf("Memory growing at %.1f MB/s", memTrend),
+			NodeID:          nodeID,
+			Type:            FailureOOM,
+			Probability:     prob,
+			Severity:        int(prob * 5),
+			Evidence:        fmt.Sprintf("Memory growing at %.1f MB/s", memTrend),
 			SuggestedAction: "Scale up memory or migrate workload",
-			Timestamp:   time.Now(),
+			Timestamp:       time.Now(),
 		})
 	}
 
-	// 2. Disk full prediction
+	// 2. Disk-full risk.
 	diskTrend := e.metrics.Trend("disk_used_gb", 10)
 	if diskTrend > e.diskGrowthThreshold {
 		// Estimate time until full
@@ -208,14 +209,14 @@ func (e *Engine) PredictFailures(nodeID string) []FailurePrediction {
 				hoursUntilFull := remaining / diskTrend
 				prob := math.Min(0.9, 0.2+diskTrend/e.diskGrowthThreshold*0.4)
 				predictions = append(predictions, FailurePrediction{
-					NodeID:      nodeID,
-					Type:        FailureDisk,
-					Probability: prob,
-					TimeToEvent: time.Duration(hoursUntilFull) * time.Hour,
-					Severity:    int(prob * 5),
-					Evidence:    fmt.Sprintf("Disk growing at %.2f GB/h, %.1f GB remaining (~%.0f hours)", diskTrend, remaining, hoursUntilFull),
+					NodeID:          nodeID,
+					Type:            FailureDisk,
+					Probability:     prob,
+					TimeToEvent:     time.Duration(hoursUntilFull) * time.Hour,
+					Severity:        int(prob * 5),
+					Evidence:        fmt.Sprintf("Disk growing at %.2f GB/h, %.1f GB remaining (~%.0f hours)", diskTrend, remaining, hoursUntilFull),
 					SuggestedAction: "Clean up disk or attach additional storage",
-					Timestamp:   time.Now(),
+					Timestamp:       time.Now(),
 				})
 			}
 		}
@@ -233,13 +234,13 @@ func (e *Engine) PredictFailures(nodeID string) []FailurePrediction {
 			avg := average(recentValues)
 			if avg > forecast.RTTMs+e.latencySpikeThr {
 				predictions = append(predictions, FailurePrediction{
-					NodeID:      nodeID,
-					Type:        FailureLatency,
-					Probability: 0.6,
-					Severity:    3,
-					Evidence:    fmt.Sprintf("Latency spike: avg %.0fms vs baseline %.0fms", avg, forecast.RTTMs),
+					NodeID:          nodeID,
+					Type:            FailureLatency,
+					Probability:     0.6,
+					Severity:        3,
+					Evidence:        fmt.Sprintf("Latency spike: avg %.0fms vs baseline %.0fms", avg, forecast.RTTMs),
 					SuggestedAction: "Re-route traffic to alternative path",
-					Timestamp:   time.Now(),
+					Timestamp:       time.Now(),
 				})
 			}
 		}
@@ -253,7 +254,7 @@ func (e *Engine) PredictFailures(nodeID string) []FailurePrediction {
 	return predictions
 }
 
-// PredictLatency forecasts future network latency between two nodes.
+// PredictLatency forecasts network latency between two nodes with EWMA smoothing.
 func (e *Engine) PredictLatency(fromNode, toNode string, rttMs, jitterMs float64) *LatencyForecast {
 	e.mu.Lock()
 	defer e.mu.Unlock()

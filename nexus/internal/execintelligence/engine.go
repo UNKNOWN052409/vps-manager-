@@ -1,16 +1,20 @@
-// Package execintelligence implements Execution Intelligence — the core
-// innovation that makes Fabric different from other intent-driven systems.
+// Package execintelligence implements Fabric's passive execution decision engine.
 //
-// Execution Intelligence doesn't just "find the best node". It:
-//   1. Consults the Knowledge Fabric for learned provider/reliability data
-//   2. Queries the Living Capability Graph for current Cell state
-//   3. Loads the Execution Genome for the workload's learned behavior
-//   4. Uses the Cognitive Scheduler to plan optimal execution
-//   5. Executes the plan through the Execution Graph
-//   6. Observes the outcome and updates all learning subsystems
-//   7. Stores the enhanced knowledge
+// This package is intentionally not ML-native. It does not call LLMs, hosted
+// models, or hidden inference APIs. It ranks plans from deterministic inputs:
+// structured observations, Cell pulses, workload behavior profiles, policies,
+// cost hints, failure history, and replayable scoring rules.
 //
-// The loop: Observe → Learn → Predict → Plan → Execute → Validate → Improve
+// The engine doesn't just "find the best node". It:
+//  1. Consults the Knowledge Fabric for structured provider/reliability records
+//  2. Queries the Living Capability Graph for current Cell state
+//  3. Loads the Execution Genome for historical workload behavior
+//  4. Uses the passive planner to rank execution candidates
+//  5. Executes the plan through the Execution Graph
+//  6. Validates the outcome and updates bounded local statistics
+//  7. Stores traceable observations for the next decision
+//
+// The loop: Probe → Observe → Score → Plan → Execute → Validate → Update
 package execintelligence
 
 import (
@@ -24,66 +28,66 @@ import (
 
 // Request is what comes in from the user or intent engine.
 type Request struct {
-	WorkloadID   string            `json:"workload_id"`
-	WorkloadType string            `json:"workload_type"` // "train", "serve", "batch", "interactive"
-	Label        string            `json:"label"`
-	Command      string            `json:"command"`
-	BudgetUSD    float64           `json:"budget_usd"`
-	Deadline     string            `json:"deadline"`
-	RequiresGPU  bool              `json:"requires_gpu"`
-	MinVRAMGB    float64           `json:"min_vram_gb"`
-	PreferredRegion string         `json:"preferred_region"`
-	DataLocality bool              `json:"data_locality"`
+	WorkloadID      string  `json:"workload_id"`
+	WorkloadType    string  `json:"workload_type"` // "train", "serve", "batch", "interactive"
+	Label           string  `json:"label"`
+	Command         string  `json:"command"`
+	BudgetUSD       float64 `json:"budget_usd"`
+	Deadline        string  `json:"deadline"`
+	RequiresGPU     bool    `json:"requires_gpu"`
+	MinVRAMGB       float64 `json:"min_vram_gb"`
+	PreferredRegion string  `json:"preferred_region"`
+	DataLocality    bool    `json:"data_locality"`
 }
 
 // ── Execution Plan (Result) ──
 
 // Plan is the complete execution plan produced by Execution Intelligence.
 type Plan struct {
-	ID              string            `json:"id"`
-	WorkloadID      string            `json:"workload_id"`
-	WorkloadType    string            `json:"workload_type"`
-	Label           string            `json:"label"`
-	SelectedCellID  string            `json:"selected_cell_id"`
-	SelectedProvider string           `json:"selected_provider"`
-	EstimatedCost   float64           `json:"estimated_cost_usd"`
-	EstimatedDuration string          `json:"estimated_duration"`
-	Confidence      float64           `json:"confidence"`
-	Candidates      int               `json:"candidates"`
-	Reasons         []string          `json:"reasons"`
-	KnowledgeUsed   []string          `json:"knowledge_used"` // what knowledge informed this
-	GenomeProfile   map[string]interface{} `json:"genome_profile,omitempty"`
-	CreatedAt       time.Time         `json:"created_at"`
+	ID                string                 `json:"id"`
+	WorkloadID        string                 `json:"workload_id"`
+	WorkloadType      string                 `json:"workload_type"`
+	Label             string                 `json:"label"`
+	SelectedCellID    string                 `json:"selected_cell_id"`
+	SelectedProvider  string                 `json:"selected_provider"`
+	EstimatedCost     float64                `json:"estimated_cost_usd"`
+	EstimatedDuration string                 `json:"estimated_duration"`
+	Confidence        float64                `json:"confidence"`
+	Candidates        int                    `json:"candidates"`
+	Reasons           []string               `json:"reasons"`
+	KnowledgeUsed     []string               `json:"knowledge_used"` // what knowledge informed this
+	GenomeProfile     map[string]interface{} `json:"genome_profile,omitempty"`
+	CreatedAt         time.Time              `json:"created_at"`
 }
 
-// ── Learning Loop ──
+// ── Passive Update Loop ──
 
 // Outcome is what actually happened after execution.
 type Outcome struct {
-	PlanID       string        `json:"plan_id"`
-	WorkloadID   string        `json:"workload_id"`
-	CellID       string        `json:"cell_id"`
-	Duration     time.Duration `json:"duration_ms"`
-	CostUSD      float64       `json:"cost_usd"`
-	Success      bool          `json:"success"`
-	FailureReason string       `json:"failure_reason,omitempty"`
-	Metrics      map[string]float64 `json:"metrics,omitempty"`
-	CompletedAt  time.Time     `json:"completed_at"`
+	PlanID        string             `json:"plan_id"`
+	WorkloadID    string             `json:"workload_id"`
+	CellID        string             `json:"cell_id"`
+	Duration      time.Duration      `json:"duration_ms"`
+	CostUSD       float64            `json:"cost_usd"`
+	Success       bool               `json:"success"`
+	FailureReason string             `json:"failure_reason,omitempty"`
+	Metrics       map[string]float64 `json:"metrics,omitempty"`
+	CompletedAt   time.Time          `json:"completed_at"`
 }
 
 // ── Engine ──
 
 // Engine is the Execution Intelligence engine.
 type Engine struct {
-	mu             sync.RWMutex
-	knowledgeFn    func(domain, target, key string) (float64, bool)  // query Knowledge Fabric
-	capabilityFn   func(workloadType string, max int) ([]interface{}, error) // query Living Capability Graph
-	genomeFn       func(workloadID string) (interface{}, bool) // get Execution Genome
-	genomeObserveFn func(workloadID string, sig interface{}) // record outcome to Genome
-	planFn         func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) // Cognitive Scheduler
-	outcomeFn      func(planID, cellID string, cost float64, duration time.Duration, success bool) // Cognitive outcome
-	planHistory    []Plan
-	maxHistory     int
+	mu              sync.RWMutex
+	knowledgeFn     func(domain, target, key string) (float64, bool)                                           // query Knowledge Fabric
+	capabilityFn    func(workloadType string, max int) ([]interface{}, error)                                  // query Living Capability Graph
+	genomeFn        func(workloadID string) (interface{}, bool)                                                // get Execution Genome
+	genomeObserveFn func(workloadID string, sig interface{})                                                   // record outcome to Genome
+	planFn          func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) // Cognitive Scheduler
+	outcomeFn       func(planID, cellID string, cost float64, duration time.Duration, success bool)            // Cognitive outcome
+	planHistory     []Plan
+	maxHistory      int
 }
 
 // NewEngine creates the Execution Intelligence engine.
@@ -118,14 +122,14 @@ func (e *Engine) OnGenome(query func(workloadID string) (interface{}, bool), obs
 	e.genomeObserveFn = observe
 }
 
-// OnPlanner registers the Cognitive Scheduler.
+// OnPlanner registers the passive plan scheduler.
 func (e *Engine) OnPlanner(fn func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error)) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.planFn = fn
 }
 
-// OnOutcome registers the cognitive scheduler's RecordOutcome.
+// OnOutcome registers the planner outcome recorder.
 func (e *Engine) OnOutcome(fn func(planID, cellID string, cost float64, duration time.Duration, success bool)) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -134,7 +138,7 @@ func (e *Engine) OnOutcome(fn func(planID, cellID string, cost float64, duration
 
 // ── Execute (The Core Loop) ──
 
-// Execute takes a user request and runs the full Observe→Learn→Predict→Plan→Execute→Validate→Improve loop.
+// Execute takes a user request and runs the passive Probe→Observe→Score→Plan→Execute→Validate→Update loop.
 func (e *Engine) Execute(req Request) (*Plan, error) {
 	log.Printf("[ExecIntel] Processing request: %s (type=%s, budget=$%.2f)", req.Label, req.WorkloadType, req.BudgetUSD)
 
@@ -164,7 +168,7 @@ func (e *Engine) Execute(req Request) (*Plan, error) {
 		}
 	}
 
-	// Phase 4: Plan using Cognitive Scheduler
+	// Phase 4: Plan using passive scheduler
 	var plans []interface{}
 	if e.planFn != nil {
 		constraints := map[string]interface{}{
@@ -225,20 +229,20 @@ func (e *Engine) Execute(req Request) (*Plan, error) {
 	}
 
 	plan := &Plan{
-		ID:               fmt.Sprintf("ei-%x", time.Now().UnixNano()),
-		WorkloadID:       req.WorkloadID,
-		WorkloadType:     req.WorkloadType,
-		Label:            req.Label,
-		SelectedCellID:   cellID,
-		SelectedProvider: provider,
-		EstimatedCost:    cost,
+		ID:                fmt.Sprintf("ei-%x", time.Now().UnixNano()),
+		WorkloadID:        req.WorkloadID,
+		WorkloadType:      req.WorkloadType,
+		Label:             req.Label,
+		SelectedCellID:    cellID,
+		SelectedProvider:  provider,
+		EstimatedCost:     cost,
 		EstimatedDuration: totalTime.String(),
-		Confidence:       score,
-		Candidates:       len(plans),
-		Reasons:          reasons,
-		KnowledgeUsed:    knowledgeUsed,
-		GenomeProfile:    genomeProfile,
-		CreatedAt:        time.Now(),
+		Confidence:        score,
+		Candidates:        len(plans),
+		Reasons:           reasons,
+		KnowledgeUsed:     knowledgeUsed,
+		GenomeProfile:     genomeProfile,
+		CreatedAt:         time.Now(),
 	}
 
 	// Record plan
@@ -255,13 +259,13 @@ func (e *Engine) Execute(req Request) (*Plan, error) {
 	return plan, nil
 }
 
-// RecordOutcome feeds execution results back into all learning subsystems.
-// This closes the Observe→Learn→Predict→Execute→Validate→Improve loop.
+// RecordOutcome feeds execution results back into passive statistics.
+// This closes the Probe→Observe→Score→Execute→Validate→Update loop.
 func (e *Engine) RecordOutcome(outcome Outcome) {
 	log.Printf("[ExecIntel] Recording outcome: %s on %s — success=%v, cost=$%.4f, duration=%v",
 		outcome.WorkloadID, outcome.CellID, outcome.Success, outcome.CostUSD, outcome.Duration)
 
-	// Feed to Cognitive Scheduler
+	// Feed to passive scheduler
 	if e.outcomeFn != nil {
 		e.outcomeFn(outcome.PlanID, outcome.CellID, outcome.CostUSD, outcome.Duration, outcome.Success)
 	}
@@ -337,10 +341,10 @@ func (e *Engine) Stats() map[string]interface{} {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
 	return map[string]interface{}{
-		"total_plans":       len(e.planHistory),
-		"has_knowledge":     e.knowledgeFn != nil,
-		"has_capability":    e.capabilityFn != nil,
-		"has_genome":        e.genomeFn != nil,
-		"has_planner":       e.planFn != nil,
+		"total_plans":    len(e.planHistory),
+		"has_knowledge":  e.knowledgeFn != nil,
+		"has_capability": e.capabilityFn != nil,
+		"has_genome":     e.genomeFn != nil,
+		"has_planner":    e.planFn != nil,
 	}
 }

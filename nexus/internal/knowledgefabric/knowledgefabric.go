@@ -1,9 +1,9 @@
-// Package knowledgefabric implements the Distributed Knowledge Fabric — Cores
-// exchange learned knowledge (not raw telemetry) about provider behavior,
-// failure patterns, congestion, and performance trends.
+// Package knowledgefabric implements the Structured Observation Fabric.
+// Cores exchange compact records about provider behavior, failure patterns,
+// congestion, and performance trends.
 //
-// Unlike federated learning which shares model weights, the Knowledge Fabric
-// shares structured knowledge records that every Core can learn from.
+// This is not federated learning and it never exchanges model weights. It shares
+// signed structured observations with confidence, TTL, and source trust.
 //
 // Knowledge types:
 //   - ProviderBehavior: reliability, cost trends, region performance
@@ -27,12 +27,12 @@ import (
 type KnowledgeKind string
 
 const (
-	KindProviderBehavior KnowledgeKind = "provider_behavior"
-	KindFailurePattern   KnowledgeKind = "failure_pattern"
-	KindCongestionEvent  KnowledgeKind = "congestion_event"
+	KindProviderBehavior   KnowledgeKind = "provider_behavior"
+	KindFailurePattern     KnowledgeKind = "failure_pattern"
+	KindCongestionEvent    KnowledgeKind = "congestion_event"
 	KindPerformanceProfile KnowledgeKind = "performance_profile"
-	KindSecurityThreat   KnowledgeKind = "security_threat"
-	KindSchedulingInsight KnowledgeKind = "scheduling_insight"
+	KindSecurityThreat     KnowledgeKind = "security_threat"
+	KindSchedulingInsight  KnowledgeKind = "scheduling_insight"
 )
 
 // Confidence represents how reliable a piece of knowledge is.
@@ -45,19 +45,19 @@ const (
 	ConfidenceVerified Confidence = 4
 )
 
-// KnowledgeRecord is a single unit of learned knowledge.
+// KnowledgeRecord is a single structured observation.
 type KnowledgeRecord struct {
-	ID          string          `json:"id"`
-	Kind        KnowledgeKind   `json:"kind"`
-	Source      string          `json:"source"`       // origin Core ID
-	Target      string          `json:"target"`       // subject (provider, node, region)
-	Key         string          `json:"key"`          // e.g. "avg_latency_ms", "failure_rate"
-	Value       float64         `json:"value"`
-	Confidence  Confidence      `json:"confidence"`
-	Observations int            `json:"observations"` // how many observations
-	FirstSeen   time.Time       `json:"first_seen"`
-	LastUpdated time.Time       `json:"last_updated"`
-	TTL         time.Duration   `json:"ttl"`          // how long this knowledge is valid
+	ID           string        `json:"id"`
+	Kind         KnowledgeKind `json:"kind"`
+	Source       string        `json:"source"` // origin Core ID
+	Target       string        `json:"target"` // subject (provider, node, region)
+	Key          string        `json:"key"`    // e.g. "avg_latency_ms", "failure_rate"
+	Value        float64       `json:"value"`
+	Confidence   Confidence    `json:"confidence"`
+	Observations int           `json:"observations"` // how many observations
+	FirstSeen    time.Time     `json:"first_seen"`
+	LastUpdated  time.Time     `json:"last_updated"`
+	TTL          time.Duration `json:"ttl"` // how long this knowledge is valid
 }
 
 // KnowledgeStore holds accumulated knowledge with bounded memory.
@@ -87,7 +87,7 @@ func (ks *KnowledgeStore) Observe(kind KnowledgeKind, source, target, key string
 	existing, ok := ks.records[recordKey]
 
 	if !ok {
-		// New knowledge
+		// New observation.
 		ks.records[recordKey] = &KnowledgeRecord{
 			ID:           fmt.Sprintf("kf-%x", time.Now().UnixNano()),
 			Kind:         kind,
@@ -123,12 +123,12 @@ func (ks *KnowledgeStore) Observe(kind KnowledgeKind, source, target, key string
 }
 
 // learningRate computes the EWMA alpha based on confidence levels.
-// Higher existing confidence → slower learning (trust existing).
+// Higher existing confidence means slower updates because existing data is trusted.
 func (ks *KnowledgeStore) learningRate(existing, incoming Confidence) float64 {
 	if incoming >= existing {
 		return 0.5 // trust new data more if it's higher confidence
 	}
-	// Existing knowledge is more trusted, learn slowly
+	// Existing observation is more trusted, update slowly.
 	return 0.1 / float64(existing)
 }
 
@@ -168,8 +168,8 @@ func (ks *KnowledgeStore) GetSnapshot() []*KnowledgeRecord {
 	return snapshot
 }
 
-// MergeFromFederation incorporates knowledge from peer Cores.
-// Uses source weighting to prevent malicious data poisoning.
+// MergeFromFederation incorporates observations from peer Cores.
+// Uses source weighting to reduce malicious or low-quality data poisoning.
 func (ks *KnowledgeStore) MergeFromFederation(records []*KnowledgeRecord, sourceTrust float64) int {
 	merged := 0
 	for _, r := range records {
@@ -214,12 +214,12 @@ func (ks *KnowledgeStore) prune() {
 
 // ── Knowledge Fabric Engine ──
 
-// Engine is the top-level knowledge fabric that connects all learning subsystems.
+// Engine is the top-level observation fabric used by passive scoring subsystems.
 type Engine struct {
-	mu        sync.RWMutex
-	store     *KnowledgeStore
-	peers     map[string]float64 // peer Core ID → trust score
-	localID   string
+	mu         sync.RWMutex
+	store      *KnowledgeStore
+	peers      map[string]float64 // peer Core ID → trust score
+	localID    string
 	onExchange func(records []*KnowledgeRecord) ([]*KnowledgeRecord, error)
 }
 
@@ -344,8 +344,8 @@ func (e *Engine) Stats() map[string]interface{} {
 			}
 			return out
 		}(),
-		"peers":        peerCount,
-		"local_id":     e.localID,
-		"max_records":  store.maxTotal,
+		"peers":       peerCount,
+		"local_id":    e.localID,
+		"max_records": store.maxTotal,
 	}
 }
