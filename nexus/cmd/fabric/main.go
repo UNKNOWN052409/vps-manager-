@@ -204,6 +204,9 @@ USAGE:
   fabric vpn status
     Show honest direct VPN/TUN readiness and blockers
 
+  fabric vpn wireguard --cell <cell-id> --endpoint <public-ip-or-dns> --start -o fabric-wg.conf
+    Configure a Linux VPS Cell as a real WireGuard laptop-wide VPN gateway
+
 ENV VARS:
   FABRIC_CORE      Core address (default: localhost:9092)
   FABRIC_TOKEN     Auth token
@@ -299,11 +302,109 @@ func cmdTurbo(cfg Config, args []string) {
 // ── VPN / DIRECT TUNNEL ──
 
 func cmdVPN(cfg Config, args []string) {
-	if len(args) < 1 || args[0] != "status" {
-		fmt.Println("Usage: fabric vpn status")
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric vpn status | fabric vpn wireguard --cell <id> --endpoint <host> [--start] [-o file]")
 		os.Exit(1)
 	}
-	resp, err := doRequest(cfg, "GET", "/api/tunnel/direct/status", nil)
+	switch args[0] {
+	case "status":
+		resp, err := doRequest(cfg, "GET", "/api/tunnel/direct/status", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		printJSON(result)
+	case "wireguard", "wg":
+		cmdVPNWireGuard(cfg, args[1:])
+	default:
+		fmt.Printf("Unknown vpn command: %s\n", args[0])
+		os.Exit(1)
+	}
+}
+
+func cmdVPNWireGuard(cfg Config, args []string) {
+	req := map[string]interface{}{}
+	outPath := "fabric-wg.conf"
+	start := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--cell", "--node":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --cell value")
+				os.Exit(1)
+			}
+			req["node_id"] = args[i+1]
+			i++
+		case "--endpoint":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --endpoint value")
+				os.Exit(1)
+			}
+			req["endpoint"] = args[i+1]
+			i++
+		case "--port":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --port value")
+				os.Exit(1)
+			}
+			var port int
+			fmt.Sscanf(args[i+1], "%d", &port)
+			req["listen_port"] = port
+			i++
+		case "--interface":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --interface value")
+				os.Exit(1)
+			}
+			req["interface"] = args[i+1]
+			i++
+		case "--client-address":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --client-address value")
+				os.Exit(1)
+			}
+			req["client_address"] = args[i+1]
+			i++
+		case "--dns":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --dns value")
+				os.Exit(1)
+			}
+			req["dns"] = args[i+1]
+			i++
+		case "--allowed-ips":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --allowed-ips value")
+				os.Exit(1)
+			}
+			req["allowed_ips"] = args[i+1]
+			i++
+		case "-o", "--out", "--output":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing output path")
+				os.Exit(1)
+			}
+			outPath = args[i+1]
+			i++
+		case "--start", "--apply":
+			start = true
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown wireguard flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	if req["node_id"] == nil {
+		fmt.Fprintln(os.Stderr, "--cell <cell-id> is required")
+		os.Exit(1)
+	}
+	endpoint := "/api/tunnel/wireguard/plan"
+	if start {
+		endpoint = "/api/tunnel/wireguard/start"
+	}
+	resp, err := doRequest(cfg, "POST", endpoint, req)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -311,7 +412,34 @@ func cmdVPN(cfg Config, args []string) {
 	defer resp.Body.Close()
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
-	printJSON(result)
+	if resp.StatusCode >= 400 || result["ok"] == false {
+		printJSON(result)
+		os.Exit(1)
+	}
+	conf := ""
+	if raw, ok := result["client_config"].(string); ok {
+		conf = raw
+	}
+	if conf == "" {
+		if plan, ok := result["plan"].(map[string]interface{}); ok {
+			conf, _ = plan["client_config"].(string)
+		}
+	}
+	if conf == "" {
+		printJSON(result)
+		return
+	}
+	if err := os.WriteFile(outPath, []byte(conf), 0600); err != nil {
+		fmt.Fprintf(os.Stderr, "write %s: %v\n", outPath, err)
+		os.Exit(1)
+	}
+	if start {
+		fmt.Printf("✅ WireGuard gateway configured. Client config written: %s\n", outPath)
+		fmt.Println("Activate it with WireGuard app or: sudo wg-quick up " + outPath)
+	} else {
+		fmt.Printf("✅ WireGuard client config planned: %s\n", outPath)
+		fmt.Println("Run again with --start to configure the Cell gateway.")
+	}
 }
 
 // ── RUN ──

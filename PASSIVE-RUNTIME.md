@@ -71,12 +71,12 @@ The reverse bandwidth proxy records actual transfer throughput and uses it to ch
 
 Passive state persists by default at `${FABRIC_STATE_DIR:-~/.fabric}/core/<nexus-id>/passive-state.json` and can be overridden with `FABRIC_PASSIVE_STATE_PATH`. Set `NEXUS_MEMORY_ONLY=true` to disable disk writes.
 
-Direct VPN/TUN is **not** claimed yet. Laptop-wide routing still needs a client-side TUN device plus QUIC/WireGuard-style transport; current Turbo is an application-level ranged downloader and reverse HTTP/CONNECT proxy.
+Direct VPN/TUN has a real WireGuard gateway path for capable Linux VPS Cells with root and public UDP. It generates and can apply a WireGuard gateway config on the Cell, then returns a laptop client config. Non-routable Modal/gVisor/notebook Cells still need QUIC-over-Fabric transport; current fallback remains Turbo v2 plus reverse HTTP/CONNECT proxy.
 
 ## Next slices
 
 1. Expose richer decision traces: why this Cell/path/transport was chosen.
-2. Add direct QUIC/WireGuard-style Turbo transport for laptop-wide routing.
+2. Add QUIC-over-Fabric transport for laptop-wide routing on non-public/outbound-only Cells.
 3. Feed Cell heartbeats into Living Capability Graph and Passive Engine.
-4. Move heavy chunk payloads off command stdout into binary stream frames.
+4. Move heavy chunk payloads fully into binary stream frames for legacy Cells.
 5. Add optional Hermes advisor adapter behind explicit permission.

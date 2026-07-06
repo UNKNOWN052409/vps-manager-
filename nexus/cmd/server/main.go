@@ -83,6 +83,7 @@ import (
 	"github.com/omega-vps/nexus/internal/turbo"
 	"github.com/omega-vps/nexus/internal/virtual"
 	"github.com/omega-vps/nexus/internal/vnc"
+	fabricwg "github.com/omega-vps/nexus/internal/wireguard"
 	"github.com/omega-vps/nexus/internal/workload"
 	"github.com/omega-vps/nexus/internal/ztp"
 
@@ -3282,12 +3283,125 @@ func main() {
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"status":                 status,
-			"honest_state":           "Direct laptop-wide VPN/TUN is not active in this Core build yet; use fabric turbo or the reverse proxy for production traffic today.",
+			"honest_state":           "WireGuard gateway mode is available for Linux VPS Cells with root + public UDP. Outbound-only/gVisor Cells still use Turbo/proxy fallback.",
 			"alive_cells":            alive,
-			"ready_today":            []string{"fabric turbo multi-Cell ranged downloads", "reverse HTTP/CONNECT proxy", "VNC/reverse TCP streams"},
-			"next_transport_targets": []string{"client-side TUN device", "QUIC datagram transport", "WireGuard-compatible peer config", "route installation/rollback"},
+			"ready_today":            []string{"WireGuard gateway for capable VPS Cells", "fabric turbo multi-Cell ranged downloads", "reverse HTTP/CONNECT proxy", "VNC/reverse TCP streams"},
+			"next_transport_targets": []string{"QUIC datagram transport for non-public Cells", "automatic OS route installation/rollback"},
 			"blockers":               blockers,
 		})
+	})
+	mux.HandleFunc("/api/tunnel/wireguard/plan", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		var req fabricwg.Request
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		n := manager.GetNode(req.NodeID)
+		fallback := ""
+		blockers := []string{}
+		if n == nil {
+			blockers = append(blockers, "Cell not found")
+		} else {
+			fallback = n.IP
+			if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+				blockers = append(blockers, "Cell is not alive")
+			}
+			if n.Platform != "" && n.Platform != "linux" {
+				blockers = append(blockers, "WireGuard gateway requires a Linux Cell")
+			}
+		}
+		plan, reqBlockers, err := fabricwg.GeneratePlan(req, fallback)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		blockers = append(blockers, reqBlockers...)
+		if len(blockers) > 0 {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "blockers": blockers})
+			return
+		}
+		// Do not leak the server private key in plan mode. start mode needs it only
+		// internally to configure the Cell.
+		plan.ServerPrivate = ""
+		plan.Script = ""
+		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "plan": plan})
+	})
+	mux.HandleFunc("/api/tunnel/wireguard/start", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		var req fabricwg.Request
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		n := manager.GetNode(req.NodeID)
+		fallback := ""
+		blockers := []string{}
+		if n == nil {
+			blockers = append(blockers, "Cell not found")
+		} else {
+			fallback = n.IP
+			if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+				blockers = append(blockers, "Cell is not alive")
+			}
+			if n.Platform != "" && n.Platform != "linux" {
+				blockers = append(blockers, "WireGuard gateway requires a Linux Cell")
+			}
+		}
+		plan, reqBlockers, err := fabricwg.GeneratePlan(req, fallback)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		blockers = append(blockers, reqBlockers...)
+		if len(blockers) > 0 {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "blockers": blockers})
+			return
+		}
+		cmd := protocol.Command{CmdID: fmt.Sprintf("wg-%s-%x", plan.NodeID, time.Now().UnixNano()), Action: "exec", Params: map[string]string{"cmd": plan.Script}}
+		select {
+		case result := <-connRegistry.SendCommandMultiplexed(plan.NodeID, cmd):
+			if !result.Success {
+				w.WriteHeader(http.StatusBadGateway)
+				json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": result.Output, "blockers": []string{"Cell must run as root with wireguard-tools/iproute2/iptables and trusted exec enabled"}})
+				return
+			}
+			plan.ServerPrivate = ""
+			plan.Script = ""
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "plan": plan, "server_output": result.Output, "client_config": plan.ClientConfig})
+		case <-time.After(65 * time.Second):
+			w.WriteHeader(http.StatusGatewayTimeout)
+			json.NewEncoder(w).Encode(map[string]string{"error": "WireGuard setup timed out"})
+		case <-r.Context().Done():
+			w.WriteHeader(499)
+			json.NewEncoder(w).Encode(map[string]string{"error": r.Context().Err().Error()})
+		}
 	})
 
 	// ── Node Exec API (send commands to any sentry agent via WebSocket) ──

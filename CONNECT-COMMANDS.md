@@ -86,9 +86,32 @@ curl -fsS -H "Authorization: Bearer <core-token>" \
   "https://ourproxy.sryze.cc/api/tunnel/direct/status"
 ```
 
-Today, production laptop traffic options are Turbo v2 downloads and the reverse
-HTTP/CONNECT proxy. Laptop-wide TUN/QUIC/WireGuard routing is explicitly reported
-as not active until the client-side TUN transport exists.
+Real laptop-wide WireGuard gateway mode for capable Linux VPS Cells:
+
+```bash
+# Requirements on the Cell: Linux, root, public UDP endpoint, wireguard-tools/wg,
+# iproute2, iptables, and trusted exec mode.
+fabric vpn wireguard \
+  --cell <linux-vps-cell-id> \
+  --endpoint <public-vps-ip-or-dns> \
+  --port 51820 \
+  --start \
+  -o fabric-wg.conf
+
+# Then activate on the laptop with the WireGuard app, or on Linux/macOS:
+sudo wg-quick up ./fabric-wg.conf
+```
+
+Remove from the Cell:
+
+```bash
+wg-quick down wg-fabric0 || true
+rm -f /etc/wireguard/wg-fabric0.conf /etc/wireguard/wg-fabric0.key
+```
+
+This is real OS-level VPN when the Cell has public UDP. Modal/gVisor/notebook
+hosts usually cannot do this because they lack root/kernel WireGuard/public UDP;
+use Turbo v2 or the reverse HTTP/CONNECT proxy there.
 
 Use `connect` instead of `one` when the machine is not trusted and should keep the
 strict command allowlist.
