@@ -40,7 +40,7 @@ No hidden AI. No silent remote inference. No “model said so.”
 | Continuous Learning Loop | Local bounded statistics updated after every action. |
 | Execution Compiler | Script and manifest analyzer that builds execution plans from observed requirements. |
 | Universal Compute Fabric | One substrate for VPS, notebooks, browsers, bare metal, edge, and local machines. |
-| Fabric Turbo Engine | QUIC/direct-tunnel/chunk scheduler with passive congestion and throughput scoring. |
+| Fabric Turbo Engine | Multi-Cell ranged downloader now; QUIC/direct-tunnel/TUN transport next. Uses passive congestion and throughput scoring. |
 
 ## Hermes permission boundary
 
@@ -67,13 +67,15 @@ If any gate is missing, Hermes is disabled and Fabric stays passive.
 
 `nexus/internal/passive` implements the passive scoring engine.
 
-The reverse bandwidth proxy now records actual transfer throughput and uses it to choose the next egress Cell. This is the start of Bandwidth Intelligence without any AI dependency.
+The reverse bandwidth proxy records actual transfer throughput and uses it to choose the next egress Cell. Turbo v2 (`nexus/internal/turbo`) now splits ranged HTTP downloads across multiple Cells, schedules chunks by passive bandwidth score, retries failed chunks on alternate Cells, and feeds per-Cell success/throughput back into the passive engine.
+
+Direct VPN/TUN is **not** claimed yet. Laptop-wide routing still needs a client-side TUN device plus QUIC/WireGuard-style transport; current Turbo is an application-level ranged downloader and reverse HTTP/CONNECT proxy.
 
 ## Next slices
 
 1. Persist passive state to disk so scores survive Core restart.
-2. Add chunked download accelerator: Core splits a URL into ranges across multiple Cells.
+2. Expose richer decision traces: why this Cell/path/transport was chosen.
 3. Add direct QUIC/WireGuard-style Turbo transport for laptop-wide routing.
 4. Feed Cell heartbeats into Living Capability Graph and Passive Engine.
-5. Expose decision traces: why this Cell/path/transport was chosen.
+5. Move heavy chunk payloads off command stdout into binary stream frames.
 6. Add optional Hermes advisor adapter behind explicit permission.

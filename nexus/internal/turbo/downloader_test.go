@@ -1,0 +1,42 @@
+package turbo
+
+import (
+	"testing"
+
+	"github.com/omega-vps/nexus/internal/fleet"
+)
+
+func TestPlanChunksCoversFileInOrder(t *testing.T) {
+	chunks := planChunks(10, 3, 2, 3)
+	if len(chunks) != 3 {
+		t.Fatalf("got %d chunks, want 3", len(chunks))
+	}
+	want := []byteRange{{0, 3}, {4, 7}, {8, 9}}
+	for i := range want {
+		if chunks[i] != want[i] {
+			t.Fatalf("chunk %d = %+v, want %+v", i, chunks[i], want[i])
+		}
+	}
+}
+
+func TestPlanChunksCapsAtFileSizeAnd64(t *testing.T) {
+	chunks := planChunks(5, 99, 99, 99)
+	if len(chunks) != 5 {
+		t.Fatalf("small file chunks = %d, want 5", len(chunks))
+	}
+	chunks = planChunks(1024*1024, 1000, 1000, 1000)
+	if len(chunks) != 64 {
+		t.Fatalf("large requested chunks = %d, want cap 64", len(chunks))
+	}
+}
+
+func TestPickCandidateSkipsTried(t *testing.T) {
+	candidates := []candidate{{Node: fakeNode("a")}, {Node: fakeNode("b")}, {Node: fakeNode("c")}}
+	tried := map[string]bool{"a": true}
+	got := pickCandidate(0, 0, candidates, tried)
+	if got.Node == nil || got.Node.ID != "b" {
+		t.Fatalf("got %v, want b", got.Node)
+	}
+}
+
+func fakeNode(id string) *fleet.Node { return &fleet.Node{ID: id} }

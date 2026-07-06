@@ -30,13 +30,45 @@ omegavps exec <cell-id> "hostname && nproc && free -h"
 omegavps cluster-exec "hostname && nproc && uptime"
 ```
 
-Turbo ranged downloader foundation:
+Short one-time connect code (recommended so the raw token is not pasted into the VPS):
+
+```bash
+curl -fsS -X POST "https://ourproxy.sryze.cc/api/connect/code" \
+  -H "Authorization: Bearer <core-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"one","ttl":"10m"}'
+# Paste only the returned command, e.g.:
+# curl -fsSL https://ourproxy.sryze.cc/c/ABCD2345 | sh
+```
+
+Turbo v2 ranged downloader (multi-Cell, passive scored, retries failed chunks):
+
+```bash
+export FABRIC_CORE="ourproxy.sryze.cc:443"
+export FABRIC_TLS=true
+export FABRIC_TOKEN="<core-token>"
+fabric turbo "https://example.com/file.bin" -o file.bin --parallel 4 --retries 2
+```
+
+Raw API form:
 
 ```bash
 curl -L -H "Authorization: Bearer <core-token>" \
-  "https://ourproxy.sryze.cc/api/turbo/download?url=https://example.com/file.bin" \
+  "https://ourproxy.sryze.cc/api/turbo/download?url=https://example.com/file.bin&parallel=4&retries=2" \
   -o file.bin
 ```
+
+Turbo controls:
+
+- `parallel=N` — concurrent chunks, capped at 16.
+- `chunks=N` — explicit range count, capped at 64.
+- `retries=N` — retry failed chunks on alternate Cells.
+- `max_mb=N` or `FABRIC_TURBO_MAX_MB` — safety cap, default 512MB.
+- `chunk_timeout=55s` or `FABRIC_TURBO_CHUNK_TIMEOUT` — capped at 55s because Cell command roundtrip currently times out at 60s.
+
+Response headers include `X-Fabric-Turbo-Trace`, `X-Fabric-Turbo-Chunks`, and
+`X-Fabric-Turbo-Nodes`. Passive per-Cell throughput scores update automatically and
+are visible at `/api/passive/snapshot`.
 
 Use `connect` instead of `one` when the machine is not trusted and should keep the
 strict command allowlist.

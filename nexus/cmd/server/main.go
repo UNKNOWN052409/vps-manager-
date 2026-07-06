@@ -78,6 +78,7 @@ import (
 	"github.com/omega-vps/nexus/internal/storage"
 	"github.com/omega-vps/nexus/internal/traceui"
 	"github.com/omega-vps/nexus/internal/tunnel"
+	"github.com/omega-vps/nexus/internal/turbo"
 	"github.com/omega-vps/nexus/internal/virtual"
 	"github.com/omega-vps/nexus/internal/vnc"
 	"github.com/omega-vps/nexus/internal/workload"
@@ -284,6 +285,97 @@ func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
 }
 
 var microCells = newMicroHub()
+
+type connectCode struct {
+	Code      string
+	Core      string
+	Token     string
+	Mode      string
+	Node      string
+	CreatedAt time.Time
+	ExpiresAt time.Time
+	Used      bool
+}
+
+type connectCodeHub struct {
+	mu    sync.Mutex
+	codes map[string]*connectCode
+}
+
+func newConnectCodeHub() *connectCodeHub {
+	return &connectCodeHub{codes: make(map[string]*connectCode)}
+}
+
+func (h *connectCodeHub) create(core, token, mode, node string, ttl time.Duration) (*connectCode, error) {
+	if ttl <= 0 {
+		ttl = 10 * time.Minute
+	}
+	if ttl > 24*time.Hour {
+		ttl = 24 * time.Hour
+	}
+	code, err := randomConnectCode(8)
+	if err != nil {
+		return nil, err
+	}
+	cc := &connectCode{
+		Code:      code,
+		Core:      core,
+		Token:     token,
+		Mode:      mode,
+		Node:      node,
+		CreatedAt: time.Now(),
+		ExpiresAt: time.Now().Add(ttl),
+	}
+	h.mu.Lock()
+	h.codes[code] = cc
+	h.pruneLocked()
+	h.mu.Unlock()
+	return cc, nil
+}
+
+func (h *connectCodeHub) redeem(code string) (*connectCode, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.pruneLocked()
+	cc := h.codes[strings.ToUpper(strings.TrimSpace(code))]
+	if cc == nil {
+		return nil, fmt.Errorf("connect code not found")
+	}
+	if cc.Used {
+		return nil, fmt.Errorf("connect code already used")
+	}
+	if time.Now().After(cc.ExpiresAt) {
+		delete(h.codes, cc.Code)
+		return nil, fmt.Errorf("connect code expired")
+	}
+	cc.Used = true
+	delete(h.codes, cc.Code)
+	return cc, nil
+}
+
+func (h *connectCodeHub) pruneLocked() {
+	now := time.Now()
+	for code, cc := range h.codes {
+		if cc.Used || now.After(cc.ExpiresAt) {
+			delete(h.codes, code)
+		}
+	}
+}
+
+func randomConnectCode(n int) (string, error) {
+	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	raw := make([]byte, n)
+	if _, err := rand.Read(raw); err != nil {
+		return "", err
+	}
+	out := make([]byte, n)
+	for i, b := range raw {
+		out[i] = alphabet[int(b)%len(alphabet)]
+	}
+	return string(out), nil
+}
+
+var connectCodes = newConnectCodeHub()
 
 // b64urlDecode decodes a base64url-encoded string (no padding).
 func b64urlDecode(s string) ([]byte, error) {
@@ -2571,6 +2663,102 @@ func main() {
 		})
 	})
 
+	// ── Short connect-code API ──
+	// This avoids pasting the raw Core token into every VPS terminal command.
+	// Authenticated user mints a short one-time code, then the VPS runs:
+	//   curl -fsSL https://core/c/<code> | sh
+	mux.HandleFunc("/api/connect/code", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if authToken == "" || subtle.ConstantTimeCompare([]byte(bearer), []byte(authToken)) != 1 {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		var req struct {
+			Mode    string `json:"mode"`
+			Node    string `json:"node"`
+			TTL     string `json:"ttl"`
+			Keep    string `json:"keep_session"`
+			Trusted bool   `json:"trusted"`
+		}
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req)
+		mode := req.Mode
+		if mode == "" {
+			mode = "one"
+		}
+		switch mode {
+		case "one", "connect", "notebook", "render":
+		default:
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "mode must be one, connect, notebook, or render"})
+			return
+		}
+		ttl := 10 * time.Minute
+		if req.TTL != "" {
+			if d, err := time.ParseDuration(req.TTL); err == nil {
+				ttl = d
+			}
+		}
+		core := os.Getenv("NEXUS_URL")
+		if core == "" {
+			scheme := "http"
+			if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" || strings.HasSuffix(r.Host, ":443") {
+				scheme = "https"
+			}
+			core = scheme + "://" + r.Host
+		} else if !strings.HasPrefix(core, "http://") && !strings.HasPrefix(core, "https://") {
+			core = "https://" + core
+		}
+		coreHost := strings.TrimPrefix(strings.TrimPrefix(core, "https://"), "http://")
+		if !strings.Contains(coreHost, ":") {
+			coreHost += ":443"
+		}
+		cc, err := connectCodes.create(coreHost, authToken, mode, req.Node, ttl)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		publicBase := strings.TrimRight(core, "/")
+		cmd := fmt.Sprintf("curl -fsSL %s/c/%s | sh", publicBase, cc.Code)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"code":       cc.Code,
+			"expires_at": cc.ExpiresAt,
+			"command":    cmd,
+			"mode":       mode,
+			"note":       "one-time short code; raw token is not shown in the VPS command",
+		})
+	})
+
+	mux.HandleFunc("/c/", func(w http.ResponseWriter, r *http.Request) {
+		code := strings.TrimPrefix(r.URL.Path, "/c/")
+		cc, err := connectCodes.redeem(code)
+		if err != nil {
+			status := http.StatusNotFound
+			if strings.Contains(err.Error(), "expired") {
+				status = http.StatusGone
+			} else if strings.Contains(err.Error(), "used") {
+				status = http.StatusConflict
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+		node := cc.Node
+		if node == "" {
+			node = "cell-$(hostname)-$(date +%s)"
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintln(w, "#!/usr/bin/env sh")
+		fmt.Fprintln(w, "set -eu")
+		fmt.Fprintln(w, "curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \\")
+		fmt.Fprintf(w, "  | sh -s -- %s %s %s %s\n", shellQuote(cc.Mode), shellQuote(cc.Core), shellQuote(cc.Token), shellQuote(node))
+	})
+
 	// ── Connector recommendation API (dashboard/CLI mode guidance) ──
 	mux.HandleFunc("/api/connect/recommend", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2982,6 +3170,13 @@ func main() {
 			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
 			return
 		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if authToken == "" || subtle.ConstantTimeCompare([]byte(bearer), []byte(authToken)) != 1 {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		target := r.URL.Query().Get("url")
 		if target == "" && r.Method == "POST" {
 			var req struct {
@@ -2990,7 +3185,8 @@ func main() {
 			_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req)
 			target = req.URL
 		}
-		turboDownload(w, r, target, manager, connRegistry)
+		downloader := &turbo.Downloader{Manager: manager, Registry: connRegistry, Scorer: passiveEngine}
+		downloader.ServeHTTP(w, r, target)
 	})
 
 	// ── Workload API ──

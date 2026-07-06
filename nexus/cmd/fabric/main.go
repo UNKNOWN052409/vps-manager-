@@ -1,18 +1,19 @@
 // Fabric CLI — Universal Compute OS
 //
 // Usage:
-//   fabric run <cmd> --budget X --deadline Y     # Run a command with intent
-//   fabric run <blueprint>                        # Run a blueprint
-//   fabric blueprint create ./bp.yaml             # Register a blueprint
-//   fabric blueprint list                         # List blueprints
-//   fabric blueprint get <id>                     # Show blueprint details
-//   fabric intent list                            # List intents
-//   fabric intent get <id>                        # Show intent status
-//   fabric trace list                             # List execution traces
-//   fabric trace get <id>                         # Show full trace
-//   fabric trace ui                               # Open Trace UI URL
-//   fabric ls                                     # List connected Cells
-//   fabric help                                   # Show help
+//
+//	fabric run <cmd> --budget X --deadline Y     # Run a command with intent
+//	fabric run <blueprint>                        # Run a blueprint
+//	fabric blueprint create ./bp.yaml             # Register a blueprint
+//	fabric blueprint list                         # List blueprints
+//	fabric blueprint get <id>                     # Show blueprint details
+//	fabric intent list                            # List intents
+//	fabric intent get <id>                        # Show intent status
+//	fabric trace list                             # List execution traces
+//	fabric trace get <id>                         # Show full trace
+//	fabric trace ui                               # Open Trace UI URL
+//	fabric ls                                     # List connected Cells
+//	fabric help                                   # Show help
 package main
 
 import (
@@ -21,12 +22,15 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	neturl "net/url"
 	"os"
+	"path"
 	"strings"
 	"time"
 )
 
 const Version = "3.0.0"
+
 var BuildTime = "unknown" // set by release script -ldflags
 
 type Config struct {
@@ -115,6 +119,8 @@ func main() {
 		cmdBackup(cfg, os.Args[2:])
 	case "stage":
 		cmdStage(cfg, os.Args[2:])
+	case "turbo", "download":
+		cmdTurbo(cfg, os.Args[2:])
 	case "ls", "list":
 		cmdList(cfg)
 	case "help", "--help", "-h":
@@ -186,6 +192,9 @@ USAGE:
   fabric stage <source> <target> --cell <cell-id>
     Stage a file to a Cell before execution
 
+  fabric turbo <url> [-o file] [--parallel N] [--chunks N] [--retries N]
+    Download a URL through Fabric Turbo v2 multi-Cell ranged downloader
+
 ENV VARS:
   FABRIC_CORE      Core address (default: localhost:9092)
   FABRIC_TOKEN     Auth token
@@ -197,7 +206,85 @@ EXAMPLES:
   fabric blueprint create ./llama-finetune.yaml
   fabric intent list
   fabric trace get intent-42
+  fabric turbo https://example.com/file.bin -o file.bin --parallel 4
 `)
+}
+
+// ── TURBO ──
+
+func cmdTurbo(cfg Config, args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric turbo <url> [-o file] [--parallel N] [--chunks N] [--retries N]")
+		os.Exit(1)
+	}
+	target := args[0]
+	outPath := ""
+	query := neturl.Values{}
+	query.Set("url", target)
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "-o", "--out", "--output":
+			if i+1 < len(args) {
+				outPath = args[i+1]
+				i++
+			}
+		case "--parallel", "--chunks", "--retries", "--max-mb", "--chunk-timeout":
+			if i+1 >= len(args) {
+				fmt.Fprintf(os.Stderr, "Missing value for %s\n", args[i])
+				os.Exit(1)
+			}
+			key := strings.TrimPrefix(args[i], "--")
+			key = strings.ReplaceAll(key, "-", "_")
+			query.Set(key, args[i+1])
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown turbo flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	if outPath == "" {
+		if u, err := neturl.Parse(target); err == nil {
+			outPath = path.Base(u.Path)
+		}
+		if outPath == "" || outPath == "." || outPath == "/" {
+			outPath = "fabric-download.bin"
+		}
+	}
+
+	client := httpClient()
+	req, err := http.NewRequest("GET", apiURL(cfg, "/api/turbo/download?")+query.Encode(), nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if cfg.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+cfg.Token)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		fmt.Fprintf(os.Stderr, "Turbo failed: %s\n%s\n", resp.Status, strings.TrimSpace(string(body)))
+		os.Exit(1)
+	}
+
+	f, err := os.Create(outPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error creating %s: %v\n", outPath, err)
+		os.Exit(1)
+	}
+	n, copyErr := io.Copy(f, resp.Body)
+	closeErr := f.Close()
+	if copyErr != nil || closeErr != nil {
+		fmt.Fprintf(os.Stderr, "Download failed: copy=%v close=%v\n", copyErr, closeErr)
+		os.Exit(1)
+	}
+	fmt.Printf("✅ Turbo downloaded %s (%d bytes)\n", outPath, n)
+	fmt.Printf("   chunks=%s nodes=%s trace=%s\n", resp.Header.Get("X-Fabric-Turbo-Chunks"), resp.Header.Get("X-Fabric-Turbo-Nodes"), resp.Header.Get("X-Fabric-Turbo-Trace"))
 }
 
 // ── RUN ──
