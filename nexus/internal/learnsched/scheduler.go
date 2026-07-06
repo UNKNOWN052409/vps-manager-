@@ -93,8 +93,9 @@ func (s *Scheduler) RecordOutcome(outcome ExecutionOutcome) {
 	}
 	s.mu.Unlock()
 
-	// Learn from this outcome
-	go s.learnFromOutcome(outcome)
+	// Learn synchronously — bounded by caller rate.
+	// In production, use a worker pool if throughput exceeds 100 executions/sec.
+	s.learnFromOutcome(outcome)
 }
 
 // learnFromOutcome adjusts scheduling weights based on a single execution.

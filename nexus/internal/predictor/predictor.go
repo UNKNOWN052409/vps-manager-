@@ -262,12 +262,21 @@ func (e *Engine) PredictLatency(fromNode, toNode string, rttMs, jitterMs float64
 
 	// EWMA smoothing
 	existing, ok := e.latencyForecasts[key]
+	var lastTimestamp time.Time
 	smoothRTT := rttMs
 	smoothJitter := jitterMs
-	if ok {
+	if ok && existing != nil {
 		alpha := 0.3
 		smoothRTT = alpha*rttMs + (1-alpha)*existing.RTTMs
 		smoothJitter = alpha*jitterMs + (1-alpha)*existing.JitterMs
+		lastTimestamp = existing.Timestamp
+	}
+
+	// Calculate confidence based on MetricStore data
+	// Read metric count safely through the public method
+	confidence := 0.3 // default low confidence for first measurement
+	if ok && existing != nil {
+		confidence = math.Min(0.95, 0.5+float64(len(e.metrics.Recent("latency_"+fromNode, 100)))*0.005)
 	}
 
 	forecast := &LatencyForecast{
@@ -275,12 +284,9 @@ func (e *Engine) PredictLatency(fromNode, toNode string, rttMs, jitterMs float64
 		ToNode:     toNode,
 		RTTMs:      smoothRTT,
 		JitterMs:   smoothJitter,
-		Confidence: math.Min(0.95, 0.5+float64(len(e.metrics.data))*0.001),
-		Window:     time.Now().Sub(existing.Timestamp),
+		Confidence: confidence,
+		Window:     time.Now().Sub(lastTimestamp),
 		Timestamp:  time.Now(),
-	}
-	if !ok {
-		forecast.Confidence = 0.3 // low confidence for first measurement
 	}
 
 	e.latencyForecasts[key] = forecast

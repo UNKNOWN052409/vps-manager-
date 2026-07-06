@@ -262,29 +262,34 @@ func NewAgent(t AgentType, name string, pri Priority, tickFn func() []Proposal) 
 }
 
 // NewDefaultAgents creates a standard set of agents for the runtime.
+// Note: agents register but generate no proposals until SetAgentTickFn
+// is called by main.go to wire them to real subsystems.
 func NewDefaultAgents(coordinator *Coordinator) {
-	// Scheduler agent
 	coordinator.RegisterAgent(NewAgent(AgentScheduler, "scheduler-agent", PriorityHigh, func() []Proposal {
-		return nil // real agents generate proposals from actual system state
+		return nil // wired externally via coordinator.SetAgentTickFn
 	}))
-
-	// Healer agent
 	coordinator.RegisterAgent(NewAgent(AgentHealer, "healer-agent", PriorityHigh, func() []Proposal {
 		return nil
 	}))
-
-	// Security agent
 	coordinator.RegisterAgent(NewAgent(AgentSecurity, "security-agent", PriorityCritical, func() []Proposal {
 		return nil
 	}))
-
-	// Optimizer agent
 	coordinator.RegisterAgent(NewAgent(AgentOptimizer, "optimizer-agent", PriorityNormal, func() []Proposal {
 		return nil
 	}))
-
-	// Autoscaler agent
 	coordinator.RegisterAgent(NewAgent(AgentAutoscaler, "autoscaler-agent", PriorityNormal, func() []Proposal {
 		return nil
 	}))
+}
+
+// SetAgentTickFn replaces the tick function for a registered agent.
+func (c *Coordinator) SetAgentTickFn(t AgentType, fn func() []Proposal) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if a, ok := c.agents[t]; ok {
+		if ba, ok := a.(*BaseAgent); ok {
+			ba.tickFn = fn
+			log.Printf("[MultiAgent] Tick function set for agent: %s", t)
+		}
+	}
 }

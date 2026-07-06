@@ -326,9 +326,27 @@ func (e *Engine) SetQuarantineThreshold(t float64) {
 
 // Stats returns security engine statistics.
 func (e *Engine) Stats() map[string]interface{} {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+
+	totalEntities := 0
+	quarantinedCount := 0
+
+	// Count from trust store
+	if e.trust != nil {
+		e.trust.mu.RLock()
+		totalEntities = len(e.trust.scores)
+		for _, score := range e.trust.scores {
+			if score < e.quarantineThreshold {
+				quarantinedCount++
+			}
+		}
+		e.trust.mu.RUnlock()
+	}
+
 	return map[string]interface{}{
-		"trusted_entities":    0, // would count
-		"quarantined":         0,
+		"trusted_entities":    totalEntities,
+		"quarantined":         quarantinedCount,
 		"quarantine_threshold": e.quarantineThreshold,
 	}
 }
