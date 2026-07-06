@@ -1,15 +1,27 @@
-# Binaries
+# ── Binaries (all platforms) ──
 *.exe
 *.out
 *.test
 nexus/nexus_server
 sentry/sentry_agent
 scale_test/scale_sim
+sentry-agent-linux
+omegavps-linux
+nexus/sentry-agent-linux
+watchdog-linux
+nexus/nexus-server.exe
+nexus/server.exe
+sentry/agent.exe
+sentry/client.exe
+sentry/cmd/agent/agent.exe
+sentry/sentry-agent.exe
+client/cmd/omegavps/omegavps.exe
 
-# Runtime Data — auto-generated DB, TLS certs, logs
+# ── Runtime Data (DB, TLS, logs) ──
 data_nexus-*/
 nexus/data_nexus-*/
 *.pem
+*.key
 *.db
 *.db-journal
 *.db-wal
@@ -17,40 +29,25 @@ nexus/data_nexus-*/
 fleet_state.json
 fleet_state.json.tmp
 
-# Logs
+# ── Logs ──
 *.log
-nexus/test*.log
-sentry/test*.log
 
-# OS
+# ── OS ──
 .DS_Store
 Thumbs.db
 nul
 
-# IDE
+# ── IDE ──
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# Temp
+# ── Temp ──
 /tmp/
 
-# Agent state (session replay, HUD, etc)
+# ── Agent state ──
 .omc/
 
-# Config overrides
+# ── Config overrides ──
 *.local.ps1
-
-# Linux binaries
-sentry-agent-linux
-omegavps-linux
-nexus/sentry-agent-linux
-watchdog-linux
-
-# Windows local overrides
-*.local.ps1
-
-# Nexus built binary
-nexus/nexus-server.exe
-nexus/server.exe
