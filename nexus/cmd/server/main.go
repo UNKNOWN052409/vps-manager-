@@ -737,6 +737,10 @@ func main() {
 	}
 	defer wlMgr.Close()
 
+	// ── File Stager (Pre-Execution File Staging) ──
+	fileStager := workload.NewFileStager("/var/lib/fabric/staging")
+	log.Printf("[Stager] File staging initialized (dir=/var/lib/fabric/staging)")
+
 	// ── Lifecycle Manager (Pre-emptive VPS Restart) ──
 	lifecycleMgr := lifecycle.NewManager(manager, connRegistry, wlMgr)
 
@@ -1359,10 +1363,18 @@ func main() {
 
 	log.Printf("[Arch] Execution Intelligence wired to Knowledge Fabric, Living Capability, Genome, and Cognitive Scheduler")
 
-	// ── Wire Intent Engine → Execution Intelligence + Output Collector + Trace Store ──
+	// ── Wire Intent Engine → File Stager + Execution Intelligence + Output Collector + Trace Store ──
 	// Every intent execution now uses the full Observe→Learn→Plan→Execute loop.
 	intentEngine.RegisterHandler("execute", func(ctx context.Context, step *intent.ExecutionStep, it *intent.Intent) error {
 		outCollector.RecordSystem(it.ID, step.ID, "Executing: "+it.Payload)
+
+		// Stage files before execution if payload references a file
+		if strings.HasPrefix(it.Payload, "./") || strings.HasPrefix(it.Payload, "/") || strings.Contains(it.Payload, ".py") || strings.Contains(it.Payload, ".sh") {
+			cellID := "auto" // Execution Intelligence will select
+			fileStager.StageFile(it.Payload, "/tmp/"+it.ID, cellID)
+			log.Printf("[Intent] Staged %s for execution", it.Payload)
+		}
+
 		traceBuilder := traceui.NewTraceBuilder(it.ID, it.Label, it.Goal)
 		traceBuilder.AddDecision("execution", "Workload execution", it.Payload, "Scheduled via Execution Intelligence", 1.0, 0.0, nil)
 
@@ -3156,6 +3168,38 @@ func main() {
 			"size_bytes": 1048576,
 			"status":     "completed",
 		})
+	})
+	// ── File Staging API ──
+	mux.HandleFunc("/api/stage", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "POST":
+			var req struct {
+				Source string `json:"source"`
+				Target string `json:"target"`
+				CellID string `json:"cell_id"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				http.Error(w, `{"error":"invalid request"}`, http.StatusBadRequest)
+				return
+			}
+			t := fileStager.StageFile(req.Source, req.Target, req.CellID)
+			json.NewEncoder(w).Encode(t)
+		case "GET":
+			id := r.URL.Query().Get("id")
+			if id != "" {
+				t := fileStager.GetTransfer(id)
+				if t == nil {
+					http.Error(w, `{"error":"transfer not found"}`, http.StatusNotFound)
+					return
+				}
+				json.NewEncoder(w).Encode(t)
+			} else {
+				json.NewEncoder(w).Encode(fileStager.ListTransfers())
+			}
+		default:
+			http.Error(w, `{"error":"use POST or GET"}`, http.StatusMethodNotAllowed)
+		}
 	})
 
 	// Wrap mux with CORS + rate limiting middleware

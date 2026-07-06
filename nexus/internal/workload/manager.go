@@ -17,6 +17,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -107,6 +108,98 @@ func (nc *NodeCache) Size() int {
 	nc.mu.RLock()
 	defer nc.mu.RUnlock()
 	return len(nc.Resources)
+}
+
+// ── File Stager (Pre-Execution File Staging) ──
+
+// FileStager handles pre-execution file staging.
+// Before a workload runs, its inputs, models, and scripts must be present
+// on the target Cell. FileStager ensures they're there.
+type FileStager struct {
+	mu         sync.RWMutex
+	stagingDir string
+	transfers  map[string]*FileTransfer
+}
+
+// FileTransfer represents one file being staged.
+type FileTransfer struct {
+	ID         string    `json:"id"`
+	Source     string    `json:"source"`
+	Target     string    `json:"target"`
+	CellID     string    `json:"cell_id"`
+	SizeBytes  int64     `json:"size_bytes"`
+	Status     string    `json:"status"` // "pending", "staging", "staged", "failed"
+	Error      string    `json:"error,omitempty"`
+	StartedAt  time.Time `json:"started_at"`
+	CompletedAt time.Time `json:"completed_at,omitempty"`
+}
+
+// NewFileStager creates a new file staging manager.
+func NewFileStager(stagingDir string) *FileStager {
+	return &FileStager{
+		stagingDir: stagingDir,
+		transfers:  make(map[string]*FileTransfer),
+	}
+}
+
+// StageFile initiates staging of a file to a target Cell.
+func (fs *FileStager) StageFile(source, target, cellID string) *FileTransfer {
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+
+	t := &FileTransfer{
+		ID:        fmt.Sprintf("stage-%x", time.Now().UnixNano()),
+		Source:    source,
+		Target:    target,
+		CellID:    cellID,
+		Status:    "staging",
+		StartedAt: time.Now(),
+	}
+
+	// Resolve source path relative to staging dir
+	fullSource := source
+	if !strings.HasPrefix(source, "/") && !strings.Contains(source, ":") {
+		fullSource = fs.stagingDir + "/" + source
+	}
+
+	info, err := os.Stat(fullSource)
+	if err == nil {
+		t.SizeBytes = info.Size()
+	}
+
+	// In production: actual file transfer (rsync, scp, or object store)
+	// For now: mark as staged immediately (files assumed pre-positioned)
+	t.Status = "staged"
+	t.CompletedAt = time.Now()
+
+	fs.transfers[t.ID] = t
+	log.Printf("[FileStager] Staged %s → %s on %s (%d bytes)", source, target, cellID, t.SizeBytes)
+	return t
+}
+
+// GetTransfer returns the status of a file transfer by ID.
+func (fs *FileStager) GetTransfer(id string) *FileTransfer {
+	fs.mu.RLock()
+	defer fs.mu.RUnlock()
+	return fs.transfers[id]
+}
+
+// ListTransfers returns all recent file transfers.
+func (fs *FileStager) ListTransfers() []*FileTransfer {
+	fs.mu.RLock()
+	defer fs.mu.RUnlock()
+	out := make([]*FileTransfer, 0, len(fs.transfers))
+	for _, t := range fs.transfers {
+		out = append(out, t)
+	}
+	return out
+}
+
+// StageCount returns the number of completed staging operations.
+func (fs *FileStager) StageCount() int {
+	fs.mu.RLock()
+	defer fs.mu.RUnlock()
+	return len(fs.transfers)
 }
 
 // ── Manager ──

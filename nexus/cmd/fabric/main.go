@@ -113,6 +113,8 @@ func main() {
 		cmdPublish(cfg, os.Args[2:])
 	case "backup":
 		cmdBackup(cfg, os.Args[2:])
+	case "stage":
+		cmdStage(cfg, os.Args[2:])
 	case "ls", "list":
 		cmdList(cfg)
 	case "help", "--help", "-h":
@@ -180,6 +182,9 @@ USAGE:
 
   fabric backup data [--all]
     Trigger a data backup across all Cells
+
+  fabric stage <source> <target> --cell <cell-id>
+    Stage a file to a Cell before execution
 
 ENV VARS:
   FABRIC_CORE      Core address (default: localhost:9092)
@@ -836,6 +841,55 @@ func cmdBackup(cfg Config, args []string) {
 		}
 	}
 	_ = all
+}
+
+// ── STAGE ──
+
+func cmdStage(cfg Config, args []string) {
+	if len(args) < 2 {
+		fmt.Println("Usage: fabric stage <source> <target> --cell <cell-id>")
+		os.Exit(1)
+	}
+
+	source := args[0]
+	target := args[1]
+	cellID := ""
+
+	for i := 2; i < len(args); i++ {
+		if args[i] == "--cell" && i+1 < len(args) {
+			cellID = args[i+1]
+			i++
+		}
+	}
+
+	if cellID == "" {
+		fmt.Fprintf(os.Stderr, "Error: --cell <cell-id> is required\n")
+		os.Exit(1)
+	}
+
+	resp, err := doRequest(cfg, "POST", "/api/stage", map[string]string{
+		"source":  source,
+		"target":  target,
+		"cell_id": cellID,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+	if errMsg, ok := result["error"]; ok {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+		os.Exit(1)
+	}
+
+	id, _ := result["id"].(string)
+	status, _ := result["status"].(string)
+	size, _ := result["size_bytes"].(float64)
+	fmt.Printf("✅ Staged %s (%d bytes) to %s\n", source, int64(size), cellID)
+	fmt.Printf("   Transfer ID: %s [%s]\n", id, status)
 }
 
 // ── Helpers ──
