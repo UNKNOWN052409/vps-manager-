@@ -81,6 +81,7 @@ choose_mode() {
 }
 
 install_persistence() {
+  PERSIST_METHOD=none
   [ "${FABRIC_NO_PERSIST:-}" = "1" ] && return 0
   [ "${FABRIC_PERSIST:-1}" = "0" ] && return 0
   CORE="$1"; TOKEN="$2"; NODE="$3"
@@ -117,6 +118,7 @@ WantedBy=multi-user.target
 EOF
     $SUDO systemctl daemon-reload >/dev/null 2>&1 || true
     $SUDO systemctl enable fabric-cell.service >/dev/null 2>&1 || true
+    PERSIST_METHOD=systemd
     say "Persistence: systemd fabric-cell.service enabled"
     return 0
   fi
@@ -124,9 +126,11 @@ EOF
   if command -v crontab >/dev/null 2>&1; then
     CRON_CMD="@reboot . '$ENV_FILE'; FABRIC_NO_PERSIST=1 sh '$WORKDIR/fabric.sh' connect \"\$FABRIC_CORE\" \"\$FABRIC_TOKEN\" \"\$FABRIC_NODE_ID\" >>'$LOG' 2>&1"
     (crontab -l 2>/dev/null | grep -v "fabric.sh' connect"; echo "$CRON_CMD") | crontab - 2>/dev/null || true
+    PERSIST_METHOD=cron
     say "Persistence: cron @reboot installed"
   else
-    say "Persistence: no systemd/cron detected; provider startup command required after full reset"
+    PERSIST_METHOD=none
+    say "Persistence: no systemd/cron detected; running foreground supervisor unless FABRIC_DETACH=1"
   fi
 }
 
@@ -138,6 +142,9 @@ connect() {
   [ -n "$TOKEN" ] || { err "token required"; exit 1; }
   ensure_repo
   install_persistence "$CORE" "$TOKEN" "$NODE"
+  if [ "${PERSIST_METHOD:-none}" = "none" ] && [ "${FABRIC_DETACH:-}" != "1" ]; then
+    export FABRIC_FOREGROUND=1
+  fi
   mode="$(choose_mode)"
   say "Fabric auto mode: $mode (cpu=$(cpu_count) ram=$(ram_mb)MB disk=$(disk_mb)MB)"
   if [ "$mode" = "full" ]; then
@@ -201,6 +208,7 @@ Commands:
 Env:
   FABRIC_MODE=micro|full   Override auto mode
   FABRIC_PERSIST=0         Disable transparent boot persistence
+  FABRIC_DETACH=1          Detach even when no systemd/cron exists
   FABRIC_WORKDIR=$HOME/.fabric/src
   FABRIC_NODE_ID=name
 EOF

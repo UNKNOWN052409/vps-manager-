@@ -16,7 +16,9 @@ RAM/disk/CPU and chooses:
 - `micro` Cell for tiny/free/reset-prone environments
 
 It also installs transparent boot persistence via systemd or cron when available, so
-normal disconnects/reboots do not require pasting the command again.
+normal disconnects/reboots do not require pasting the command again. In tiny containers
+with no systemd/cron, it stays in the foreground by default so the provider keeps the
+Cell alive; use `FABRIC_DETACH=1` only when you explicitly want a background process.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
