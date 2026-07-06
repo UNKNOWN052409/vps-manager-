@@ -28,6 +28,12 @@ export OMEGAVPS_TOKEN="<core-token>"
 omegavps ls
 omegavps exec <cell-id> "hostname && nproc && free -h"
 omegavps cluster-exec "hostname && nproc && uptime"
+
+# Intent runtime: creates an intent, executes it on alive Cells, waits for result
+export FABRIC_CORE="ourproxy.sryze.cc:443"
+export FABRIC_TLS=true
+export FABRIC_TOKEN="<core-token>"
+fabric run "hostname && nproc"
 ```
 
 Short one-time connect code (recommended so the raw token is not pasted into the VPS):

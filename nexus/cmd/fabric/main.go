@@ -18,6 +18,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -63,6 +64,9 @@ func getEnv(key, def string) string {
 }
 
 func httpClient() *http.Client {
+	if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
+		return &http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+	}
 	return &http.Client{Timeout: 30 * time.Second}
 }
 
@@ -341,6 +345,7 @@ func cmdRun(cfg Config, args []string) {
 	goal := "run"
 
 	cmdArgs := args
+	commandParts := []string{}
 	for i := 0; i < len(cmdArgs); i++ {
 		switch cmdArgs[i] {
 		case "--budget":
@@ -359,16 +364,12 @@ func cmdRun(cfg Config, args []string) {
 			goal = "serve"
 		case "--train":
 			goal = "train"
+		default:
+			commandParts = append(commandParts, cmdArgs[i])
 		}
 	}
 
-	command := strings.Join(cmdArgs, " ")
-	// Remove flags from command
-	for _, flag := range []string{"--budget", "--deadline", "--gpu", "--serve", "--deploy", "--train"} {
-		command = strings.ReplaceAll(command, flag, "")
-	}
-	// Remove numeric values after budget
-	command = strings.TrimSpace(command)
+	command := strings.TrimSpace(strings.Join(commandParts, " "))
 
 	// Create intent
 	intent := map[string]interface{}{
@@ -405,9 +406,7 @@ func cmdRun(cfg Config, args []string) {
 		intent["gpu"] = "preferred"
 	}
 
-	resp, err := doRequest(cfg, "POST", "/api/intents", map[string]interface{}{
-		"intents": []interface{}{intent},
-	})
+	resp, err := doRequest(cfg, "POST", "/api/intents", intent)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -416,6 +415,41 @@ func cmdRun(cfg Config, args []string) {
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
+	if errMsg, ok := result["error"]; ok {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+		os.Exit(1)
+	}
+	id, _ := result["id"].(string)
+	if id != "" {
+		execResp, err := doRequest(cfg, "POST", "/api/intents/"+id, nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Intent created but execute failed: %v\n", err)
+			printJSON(result)
+			return
+		}
+		execResp.Body.Close()
+
+		deadline := time.Now().Add(2 * time.Minute)
+		for time.Now().Before(deadline) {
+			time.Sleep(1 * time.Second)
+			getResp, err := doRequest(cfg, "GET", "/api/intents/"+id, nil)
+			if err != nil {
+				continue
+			}
+			var current map[string]interface{}
+			json.NewDecoder(getResp.Body).Decode(&current)
+			getResp.Body.Close()
+			status, _ := current["status"].(string)
+			if status == "completed" || status == "failed" || status == "cancelled" {
+				printJSON(current)
+				if status != "completed" {
+					os.Exit(1)
+				}
+				return
+			}
+		}
+		result["execution"] = map[string]interface{}{"status": "still_running", "intent_id": id}
+	}
 	printJSON(result)
 }
 

@@ -24,29 +24,29 @@ import (
 type Status string
 
 const (
-	StatusPending    Status = "pending"
-	StatusCompiling  Status = "compiling"
+	StatusPending     Status = "pending"
+	StatusCompiling   Status = "compiling"
 	StatusNegotiating Status = "negotiating"
-	StatusDeploying  Status = "deploying"
-	StatusRunning    Status = "running"
-	StatusMigrating  Status = "migrating"
-	StatusCompleted  Status = "completed"
-	StatusFailed     Status = "failed"
-	StatusCancelled  Status = "cancelled"
+	StatusDeploying   Status = "deploying"
+	StatusRunning     Status = "running"
+	StatusMigrating   Status = "migrating"
+	StatusCompleted   Status = "completed"
+	StatusFailed      Status = "failed"
+	StatusCancelled   Status = "cancelled"
 )
 
 // Intent is a user's desired outcome. It is the top-level abstraction in the runtime.
 type Intent struct {
 	ID        string            `json:"id"`
-	Label     string            `json:"label"`     // user-friendly name
-	Goal      string            `json:"goal"`      // what to achieve ("run model", "serve web app")
-	Payload   string            `json:"payload"`   // what to run (model path, container image, command)
+	Label     string            `json:"label"`   // user-friendly name
+	Goal      string            `json:"goal"`    // what to achieve ("run model", "serve web app")
+	Payload   string            `json:"payload"` // what to run (model path, container image, command)
 	Budget    *Budget           `json:"budget,omitempty"`
 	Deadline  *time.Time        `json:"deadline,omitempty"`
 	Tags      map[string]string `json:"tags,omitempty"`
 	CreatedAt time.Time         `json:"created_at"`
 	Status    Status            `json:"status"`
-	Owner     string            `json:"owner"` // user label who submitted this
+	Owner     string            `json:"owner"`    // user label who submitted this
 	Priority  int               `json:"priority"` // 0=normal, 1=high, 2=critical
 
 	// Compiled plan (set by the engine)
@@ -55,38 +55,38 @@ type Intent struct {
 
 // Budget constrains resource usage for an intent.
 type Budget struct {
-	MaxCostUSD   float64 `json:"max_cost_usd,omitempty"`
-	MaxRAMGB     float64 `json:"max_ram_gb,omitempty"`
-	MaxGPUs      int     `json:"max_gpus,omitempty"`
-	MaxDuration  string  `json:"max_duration,omitempty"` // e.g. "30m", "2h"
-	MaxNodes     int     `json:"max_nodes,omitempty"`
+	MaxCostUSD  float64 `json:"max_cost_usd,omitempty"`
+	MaxRAMGB    float64 `json:"max_ram_gb,omitempty"`
+	MaxGPUs     int     `json:"max_gpus,omitempty"`
+	MaxDuration string  `json:"max_duration,omitempty"` // e.g. "30m", "2h"
+	MaxNodes    int     `json:"max_nodes,omitempty"`
 }
 
 // ── Execution Plan ──
 
 // ExecutionPlan is the compiled output of an intent — a DAG of steps.
 type ExecutionPlan struct {
-	IntentID  string           `json:"intent_id"`
-	Steps     []ExecutionStep  `json:"steps"`
-	TotalCost float64          `json:"total_cost_est"`
-	TotalTime time.Duration    `json:"total_time_est"`
-	CreatedAt time.Time        `json:"created_at"`
-	Version   int              `json:"version"` // bumped on re-plan
+	IntentID  string          `json:"intent_id"`
+	Steps     []ExecutionStep `json:"steps"`
+	TotalCost float64         `json:"total_cost_est"`
+	TotalTime time.Duration   `json:"total_time_est"`
+	CreatedAt time.Time       `json:"created_at"`
+	Version   int             `json:"version"` // bumped on re-plan
 }
 
 // ExecutionStep is a single unit of work in the plan.
 type ExecutionStep struct {
-	ID       string            `json:"id"`
-	Action   string            `json:"action"`   // "provision", "deploy", "execute", "monitor", "cleanup"
-	Target   string            `json:"target"`   // node ID or "any"
-	Payload  string            `json:"payload"`  // command or spec
-	DependsOn []string         `json:"depends_on"` // step IDs that must complete first
-	Status   Status            `json:"status"`
-	Result   string            `json:"result,omitempty"`
-	StartedAt *time.Time       `json:"started_at,omitempty"`
-	CompletedAt *time.Time     `json:"completed_at,omitempty"`
-	Retries  int               `json:"retries"`
-	MaxRetries int             `json:"max_retries"`
+	ID          string     `json:"id"`
+	Action      string     `json:"action"`     // "provision", "deploy", "execute", "monitor", "cleanup"
+	Target      string     `json:"target"`     // node ID or "any"
+	Payload     string     `json:"payload"`    // command or spec
+	DependsOn   []string   `json:"depends_on"` // step IDs that must complete first
+	Status      Status     `json:"status"`
+	Result      string     `json:"result,omitempty"`
+	StartedAt   *time.Time `json:"started_at,omitempty"`
+	CompletedAt *time.Time `json:"completed_at,omitempty"`
+	Retries     int        `json:"retries"`
+	MaxRetries  int        `json:"max_retries"`
 }
 
 // ── Engine ──
@@ -184,7 +184,8 @@ func (e *Engine) Execute(ctx context.Context, intentID string) error {
 	// Track completed steps
 	completed := make(map[string]bool)
 
-	for _, step := range plan.Steps {
+	for i := range plan.Steps {
+		step := &plan.Steps[i]
 		// Check dependencies
 		allDepsMet := true
 		for _, dep := range step.DependsOn {
@@ -215,7 +216,7 @@ func (e *Engine) Execute(ctx context.Context, intentID string) error {
 
 		var lastErr error
 		for attempt := 0; attempt <= step.MaxRetries; attempt++ {
-			if err := handler(ctx, &step, intent); err != nil {
+			if err := handler(ctx, step, intent); err != nil {
 				lastErr = err
 				step.Retries++
 				continue
