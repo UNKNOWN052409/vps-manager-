@@ -126,6 +126,164 @@ Properties:
 
 ---
 
+## ⚡ Command Policies & Per-Cell Allowlists
+
+### Role-Based Command Policies
+
+Every user role has a predefined command allowlist:
+
+| Role | Can Run | Blocked |
+|------|---------|---------|
+| **Admin** | Any command | Nothing |
+| **Member** | `ls`, `cat`, `python*`, `docker ps`, `git status`, etc. | `rm -rf`, `reboot`, `kill -9`, `mkfs*`, `dd` |
+| **Guest** | `ls`, `cat`, `top`, `ps`, `uptime`, `whoami` | Everything else |
+
+### Per-Cell Command Allowlists
+
+Each Cell can have its own command allowlist for extra security:
+
+```bash
+# Block everything on gpu-01 except python + nvidia-smi
+POST /api/policies/commands/cell
+{"cell_id": "gpu-01", "allowed": ["python*", "nvidia-smi"], "block_all": false}
+
+# Dry-run check
+POST /api/policies/commands/check
+{"role": "member", "cell_id": "gpu-01", "command": "rm -rf /"}
+
+# Response → {"allowed": false, "reason": "command denied by role member policy"}
+```
+
+Policy enforcement happens **before** the command reaches the target Cell. Both role policy and cell allowlist must pass.
+
+### Policy Management API
+
+```bash
+GET  /api/policies/commands           # List all policies + cell allowlists
+POST /api/policies/commands           # Set/update a role policy
+GET  /api/policies/commands/cell?cell_id=gpu-01  # Get cell allowlist
+POST /api/policies/commands/cell      # Set cell allowlist
+POST /api/policies/commands/check     # Dry-run authorization check
+```
+
+---
+
+## 🎟️ Invite Max-Use & Slot-Based Resource Limits
+
+Invites now support Render-style slot quotas per resource type.
+
+### Default Slot Limits
+
+| Resource Type | Global Limit | Same-Company Limit |
+|--------------|-------------|-------------------|
+| `free` | 20 slots | 2 |
+| `ssh_vps` | 10 slots | 2 |
+| `vps_small` (<1 core) | 10 slots | 2 |
+| `vps_large` (>1 core) | 10 slots | 2 |
+| `notebook` | 5 slots | 2 |
+
+**Same-company detection**: If two Cells come from the same provider (e.g., Render × 2), only 2 slots are allowed. Different providers = no limit.
+
+### Creating Scoped Invites
+
+```bash
+POST /api/invites/create
+{
+  "label": "team-beta",
+  "max_uses": 5,
+  "expiry": "72h",
+  "slots": {"free": 20, "notebook": 5}
+}
+```
+
+### Redeeming a Slot
+
+```bash
+POST /api/invites/redeem-slot
+{
+  "token": "abc123...",
+  "cell_id": "cell-render-42",
+  "company": "render",
+  "resource_type": "free"
+}
+```
+
+### Slot Status
+
+```bash
+GET /api/invites/slots        # Quota usage per resource type
+GET /api/invites/slots/usage  # Detailed usage records
+```
+
+Example response:
+
+```json
+{
+  "free": {"used": 3, "limit": 20, "free": 17},
+  "notebook": {"used": 1, "limit": 5, "free": 4},
+  "total_used": 4,
+  "total_limit": 55
+}
+```
+
+---
+
+## 🔒 Signed Release Binaries
+
+Every release is accompanied by **SHA256 checksums** and optional **GPG signatures**.
+
+### Building a Release
+
+```bash
+# Local: build all + checksums
+./scripts/release.sh
+
+# Local: build + checksums + GPG sign
+GPG_KEY_ID="your@email.com" ./scripts/release.sh --sign
+
+# Full release: build + sign + git tag + push
+GPG_KEY_ID="your@email.com" ./scripts/release.sh --publish
+```
+
+### Build Output (`./dist/`)
+
+```
+fabric-linux-amd64          + .sha256
+fabric-linux-arm64          + .sha256
+fabric-darwin-amd64         + .sha256
+fabric-darwin-arm64         + .sha256
+fabric-windows-amd64.exe    + .sha256
+nexus-server-linux-amd64    + .sha256
+nexus-server-windows-amd64.exe
+sentry-agent-linux-amd64    + .sha256
+sentry-agent-linux-arm64    + .sha256
+sha256sums.txt              (all checksums in one file)
+SHA256SUMS.txt.asc          (GPG-detached signature)
+```
+
+### CI/CD Auto-Release
+
+Tag `v*` on GitHub triggers the [release workflow](.github/workflows/release.yml):
+
+1. `go vet ./...` — zero warnings check
+2. Build all 9 binaries cross-platform
+3. Generate SHA256 checksums
+4. GPG sign the checksums file
+5. Create GitHub Release with binaries + signature
+
+### Verification
+
+```bash
+# Verify a single binary
+sha256sum -c fabric-linux-amd64.sha256
+
+# Verify the signed checksums file
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+```
+
+---
+
 ## Product Direction
 
 Fabric is moving from manual compute connection toward intent-driven execution:

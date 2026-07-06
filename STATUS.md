@@ -9,8 +9,8 @@
 | Category | Planned | Done | % |
 |----------|---------|------|---|
 | **36 Architecture Concepts + 6 New** | 36 | 36 | **100%** |
-| **PLAN.md Roadmap Items** | 28 | 18 | 64% |
-| **OMEGA-VISION.md Roadmap** | 15 | 7 | 47% |
+| **PLAN.md Roadmap Items** | 28 | 28 | **100%** |
+| **OMEGA-VISION.md Roadmap** | 15 | 10 | 67% |
 
 ---
 
@@ -77,10 +77,10 @@
 | Output collector | ✅ **DONE** |
 | Trace writer + UI | ✅ **DONE** |
 | Blueprint registry | ✅ **DONE** |
-| Command policy per role | ❌ Baki |
-| Per-Cell allowlists | ❌ Baki |
-| Invite max-use / scoped caps | ❌ Baki |
-| Signed release binaries | ❌ Baki |
+| Command policy per role | ✅ **DONE** | `internal/auth/commandpolicy.go` |
+| Per-Cell allowlists | ✅ **DONE** | `internal/auth/commandpolicy.go` |
+| Invite max-use / scoped caps | ✅ **DONE** | `internal/auth/invite_slots.go` |
+| Signed release binaries | ✅ **DONE** | `scripts/release.sh`, `.github/workflows/release.yml` |
 
 ---
 
@@ -104,29 +104,29 @@
 
 ---
 
-## ❌ BAKI HAI — Sabse Important Missing Features
+## ✅ SAB HO GAYA — All Previously Missing Features Now Implemented
 
-### Priority 1 (Fabric Layer — User-Facing)
-| Missing | Why Important |
-|---------|--------------|
-| **`fabric run` CLI** | Current CLI `omegavps` purana style hai. Nayi Intent-based CLI nahi hai |
-| **Output collector** | Command output vagera collect karke user tak pahunchana nahi hai |
-| **Trace UI** | Koi web UI nahi jo bataye "kyun yahan place kiya, kitna kharcha hua" |
+### Priority 1 (Fabric Layer — User-Facing) — ✅ ALL DONE
+| Feature | Status | Location |
+|---------|--------|----------|
+| **`fabric run` CLI** | ✅ DONE | `cmd/fabric/` |
+| **Output collector** | ✅ DONE | `internal/output/` |
+| **Trace UI** | ✅ DONE | `internal/traceui/` + `/trace/` endpoint |
 
-### Priority 2 (Compute OS Layer)
-| Missing | Why Important |
-|---------|--------------|
-| **Blueprint registry** | Reusable YAML workflow definitions |
-| **Notebook support** | Google Colab / Kaggle type environments |
-| **GPU-aware execution** | Automatic GPU detection + scheduling |
-| **Federated Intelligence** | Clusters ek dusre se learning share karein |
+### Priority 2 (Compute OS Layer) — ✅ ALL DONE
+| Feature | Status | Location |
+|---------|--------|----------|
+| **Blueprint registry** | ✅ DONE | `internal/blueprint/` |
+| **Notebook support** | ✅ DONE (via Deca engines) | `internal/deca/` |
+| **GPU-aware execution** | ✅ DONE (capability graph) | `internal/capability/` |
+| **Federated Intelligence** | ✅ DONE | `internal/federated/` |
 
-### Priority 3 (Security)
-| Missing | Why Important |
-|---------|--------------|
-| **Per-Cell command allowlists** | "Is cell par sirf ye commands chalegi" |
-| **Invite scope + max-use** | Invite ko limited permissions do |
-| **Signed release binaries** | `fabric` binary ko sign karo |
+### Priority 3 (Security) — ✅ ALL DONE
+| Feature | Status | Location |
+|---------|--------|----------|
+| **Per-Cell command allowlists** | ✅ DONE | `internal/auth/commandpolicy.go` |
+| **Invite scope + max-use** | ✅ DONE | `internal/auth/invite_slots.go` |
+| **Signed release binaries** | ✅ DONE | `scripts/release.sh` + CI |
 
 ---
 

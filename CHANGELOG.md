@@ -1,5 +1,46 @@
 # Changelog
 
+## v3.1.0 — Command Policies, Invite Slots & Signed Releases (2026-07-06)
+
+### ⚡ Command Policy per Role + Per-Cell Allowlists
+- **`internal/auth/commandpolicy.go`** — Role-based command allow/deny lists
+  - 3 built-in templates: admin (any), member (restricted), guest (read-only)
+  - Glob-style pattern matching: `python*`, `rm -rf *`, `docker ps`
+  - Enforced in `/api/nodes/exec` with context-based user role resolution
+- **Per-Cell allowlists** — Each Cell can have its own command restrictions
+  - `block_all` mode, allow lists, deny lists — all per Cell
+  - Two-layer enforcement: role policy + cell allowlist (both must pass)
+- **API endpoints**: `POST/GET /api/policies/commands`, `/api/policies/commands/cell`,
+  `/api/policies/commands/check` (dry-run)
+
+### 🎟️ Invite Max-Use & Slot-Based Resource Limits
+- **`internal/auth/invite_slots.go`** — Resource slot manager with per-type quotas
+  - Resource types: `free` (20), `ssh_vps` (10), `vps_small` (10), `vps_large` (10), `notebook` (5)
+  - Same-company detection: max 2 slots per company, unlimited across different providers
+  - `DetectCompany()` maps providers (render, oracle, hetzner, etc.) to company keys
+- **API endpoints**: `/api/invites/slots`, `/api/invites/slots/usage`, `/api/invites/create`, `/api/invites/redeem-slot`
+- **DB migration**: `max_uses`, `use_count` columns added to `invites` table; `invite_usage` + `slot_limits` tables
+
+### 🔒 Signed Release Binaries
+- **`scripts/release.sh`** — Cross-platform release builder
+  - Builds 9 binaries across linux/darwin/windows + amd64/arm64
+  - Generates SHA256 checksums (individual + combined)
+  - Optional GPG signing via `--sign` flag
+  - Full `--publish` mode: build + sign + git tag + push
+- **`.github/workflows/release.yml`** — Auto-release on tag push
+  - Pre-flight: `go vet ./...` zero-warnings check
+  - Builds, signs, creates GitHub Release with all artifacts
+- **Version injection**: `Version` + `BuildTime` embedded via `-ldflags` in `cmd/fabric/main.go`
+- **`fabric --version`** now shows build timestamp
+
+### 📖 Documentation
+- **README.md** — New sections: Command Policies, Invite Slots, Signed Release Binaries
+- **STATUS.md** — All 4 features marked DONE; "Baki Hai" section converted to "Sab Ho Gaya"
+- **PLAN.md** — Security "Next" items moved to "Done" with file references
+- **Go doc** — `go doc ./internal/auth/` covers both `commandpolicy.go` and `invite_slots.go`
+
+---
+
 ## v3.0.0 — Zero-Touch + Federated + CLI (2026-07-06)
 
 ### 🚀 New: 6 More Packages — All 36 Concepts Complete

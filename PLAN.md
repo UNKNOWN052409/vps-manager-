@@ -101,15 +101,12 @@ safe migration is planned, but product-facing language should use Fabric vocabul
 - Join token is returned only during redemption
 - Redeemed invite IDs persist on disk
 - Core refuses to run without authentication token
-
-### Next
-
 - Role-based permissions for Weaves
-- Command policy per role
-- Per-Cell command allowlists by default
-- Invite max-use and scoped capabilities
-- Audit Trace for every execution
-- Signed release binaries with checksums
+- Command policy per role ✅ (`internal/auth/commandpolicy.go`)
+- Per-Cell command allowlists by default ✅
+- Invite max-use and scoped capabilities ✅ (`internal/auth/invite_slots.go`)
+- Audit Trace for every execution (via TraceUI)
+- Signed release binaries with checksums ✅ (`scripts/release.sh`, `.github/workflows/release.yml`)
 
 ---
 
