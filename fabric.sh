@@ -208,6 +208,13 @@ one_connect() {
   say "  omegavps exec $NODE 'hostname && nproc && free -h'"
   say "  omegavps cluster-exec 'hostname && nproc && uptime'"
   say "  curl -L -H 'Authorization: Bearer <token>' 'https://${CORE%:443}/api/turbo/download?url=https://example.com/file.bin' -o file.bin"
+  if [ "${FABRIC_KEEP_SESSION:-1}" != "0" ]; then
+    say ""
+    say "KEEPALIVE ACTIVE ✅"
+    say "Leave this command running. On gVisor/Modal/notebook-style hosts, detached background processes are killed after the shell exits."
+    say "Set FABRIC_KEEP_SESSION=0 only on a real VPS with working systemd/cron persistence."
+    while true; do sleep 3600; done
+  fi
 }
 
 render_connect() {
@@ -289,6 +296,7 @@ Env:
   FABRIC_MODE=micro|full   Override auto mode
   FABRIC_PERSIST=0         Disable transparent boot persistence
   FABRIC_DETACH=1          Detach even when no systemd/cron exists
+  FABRIC_KEEP_SESSION=0    Let fabric one return after ready; only for real persistent VPS
   FABRIC_TRUSTED_EXEC=1    Allow remote exec on this trusted Cell
   FABRIC_WORKDIR=$HOME/.fabric/src
   FABRIC_NODE_ID=name
