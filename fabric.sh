@@ -1,0 +1,208 @@
+#!/usr/bin/env sh
+# Fabric universal connector/importer.
+# Usage:
+#   sh fabric.sh connect <core-host:443> <token> [node-id]
+#   sh fabric.sh render  <core-host:443> <token> [node-id]
+#   sh fabric.sh import  <git-url> [name]
+set -u
+
+CMD="${1:-help}"
+shift 2>/dev/null || true
+
+REPO_URL="https://github.com/UNKNOWN052409/vps-manager-.git"
+if [ -n "${FABRIC_WORKDIR:-}" ]; then
+  WORKDIR="$FABRIC_WORKDIR"
+elif [ -n "${HOME:-}" ] && [ -w "${HOME:-/tmp}" ]; then
+  WORKDIR="$HOME/.fabric/src"
+else
+  WORKDIR="/tmp/fabric"
+fi
+STATE_DIR="${FABRIC_STATE_DIR:-${HOME:-/tmp}/.fabric}"
+LOG="${FABRIC_LOG:-$STATE_DIR/fabric-connect.log}"
+
+say() { printf '%s\n' "$*"; }
+err() { printf 'ERROR: %s\n' "$*" >&2; }
+
+sudo_cmd() {
+  if [ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1; then
+    printf sudo
+  fi
+}
+
+install_base_deps() {
+  SUDO="$(sudo_cmd)"
+  if command -v git >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
+    return 0
+  fi
+  if command -v apt-get >/dev/null 2>&1; then
+    $SUDO apt-get update -y || true
+    $SUDO apt-get install -y git curl ca-certificates || true
+  elif command -v apk >/dev/null 2>&1; then
+    $SUDO apk add --no-cache git curl ca-certificates || true
+  elif command -v dnf >/dev/null 2>&1; then
+    $SUDO dnf install -y git curl ca-certificates || true
+  elif command -v yum >/dev/null 2>&1; then
+    $SUDO yum install -y git curl ca-certificates || true
+  fi
+  command -v curl >/dev/null 2>&1 || { err "curl is required"; exit 1; }
+}
+
+ensure_repo() {
+  install_base_deps
+  mkdir -p "$STATE_DIR"
+  if [ -d "$WORKDIR/.git" ]; then
+    git -C "$WORKDIR" pull --ff-only >>"$LOG" 2>&1 || true
+  else
+    rm -rf "$WORKDIR"
+    git clone --depth=1 "$REPO_URL" "$WORKDIR" || exit 1
+  fi
+}
+
+cpu_count() { getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1; }
+ram_mb() { awk '/MemTotal:/ {printf "%.0f", $2/1024}' /proc/meminfo 2>/dev/null || echo 0; }
+disk_mb() { df -Pm /tmp 2>/dev/null | awk 'NR==2{print $4}' || echo 0; }
+
+choose_mode() {
+  cpu="$(cpu_count)"
+  ram="$(ram_mb)"
+  disk="$(disk_mb)"
+  if [ "${FABRIC_MODE:-}" = "micro" ] || [ "${FABRIC_TINY:-}" = "true" ]; then
+    echo micro; return
+  fi
+  if [ "${FABRIC_MODE:-}" = "full" ]; then
+    echo full; return
+  fi
+  # Full agent needs Go build/cache and enough RAM. Micro works almost anywhere.
+  if [ "${cpu:-1}" -lt 1 ] || [ "${ram:-0}" -lt 768 ] || [ "${disk:-0}" -lt 512 ]; then
+    echo micro
+  else
+    echo full
+  fi
+}
+
+install_persistence() {
+  [ "${FABRIC_NO_PERSIST:-}" = "1" ] && return 0
+  [ "${FABRIC_PERSIST:-1}" = "0" ] && return 0
+  CORE="$1"; TOKEN="$2"; NODE="$3"
+  mkdir -p "$STATE_DIR"
+  ENV_FILE="$STATE_DIR/fabric.env"
+  cat > "$ENV_FILE" <<EOF
+FABRIC_CORE='$CORE'
+FABRIC_TOKEN='$TOKEN'
+FABRIC_NODE_ID='$NODE'
+FABRIC_WORKDIR='$WORKDIR'
+FABRIC_STATE_DIR='$STATE_DIR'
+FABRIC_NO_PERSIST=1
+EOF
+  chmod 600 "$ENV_FILE" 2>/dev/null || true
+
+  SUDO="$(sudo_cmd)"
+  if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    SERVICE=/etc/systemd/system/fabric-cell.service
+    $SUDO sh -c "cat > '$SERVICE'" <<EOF
+[Unit]
+Description=Fabric Cell auto-connect
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=$ENV_FILE
+ExecStart=/bin/sh -c 'FABRIC_NO_PERSIST=1 sh "$WORKDIR/fabric.sh" connect "\$FABRIC_CORE" "\$FABRIC_TOKEN" "\$FABRIC_NODE_ID"'
+ExecStop=/bin/sh -c 'sh "$WORKDIR/.connect" stop 2>/dev/null || true; sh "$WORKDIR/.connect-full" stop 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    $SUDO systemctl daemon-reload >/dev/null 2>&1 || true
+    $SUDO systemctl enable fabric-cell.service >/dev/null 2>&1 || true
+    say "Persistence: systemd fabric-cell.service enabled"
+    return 0
+  fi
+
+  if command -v crontab >/dev/null 2>&1; then
+    CRON_CMD="@reboot . '$ENV_FILE'; FABRIC_NO_PERSIST=1 sh '$WORKDIR/fabric.sh' connect \"\$FABRIC_CORE\" \"\$FABRIC_TOKEN\" \"\$FABRIC_NODE_ID\" >>'$LOG' 2>&1"
+    (crontab -l 2>/dev/null | grep -v "fabric.sh' connect"; echo "$CRON_CMD") | crontab - 2>/dev/null || true
+    say "Persistence: cron @reboot installed"
+  else
+    say "Persistence: no systemd/cron detected; provider startup command required after full reset"
+  fi
+}
+
+connect() {
+  CORE="${1:-${FABRIC_CORE:-}}"
+  TOKEN="${2:-${FABRIC_TOKEN:-}}"
+  NODE="${3:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
+  [ -n "$CORE" ] || { err "core required"; exit 1; }
+  [ -n "$TOKEN" ] || { err "token required"; exit 1; }
+  ensure_repo
+  install_persistence "$CORE" "$TOKEN" "$NODE"
+  mode="$(choose_mode)"
+  say "Fabric auto mode: $mode (cpu=$(cpu_count) ram=$(ram_mb)MB disk=$(disk_mb)MB)"
+  if [ "$mode" = "full" ]; then
+    sh "$WORKDIR/.connect-full" "$CORE" "$TOKEN" "$NODE"
+  else
+    sh "$WORKDIR/.connect" "$CORE" "$TOKEN" "$NODE"
+  fi
+}
+
+render_connect() {
+  export FABRIC_MODE=micro
+  export FABRIC_WORKDIR="${FABRIC_WORKDIR:-/tmp/fabric}"
+  export FABRIC_STATE_DIR="${FABRIC_STATE_DIR:-/tmp/.fabric}"
+  connect "$@"
+}
+
+import_project() {
+  SRC="${1:-}"
+  NAME="${2:-}"
+  [ -n "$SRC" ] || { err "repo url required"; exit 1; }
+  install_base_deps
+  if [ -z "$NAME" ]; then
+    base="$(basename "$SRC")"
+    NAME="${base%.git}"
+  fi
+  DEST="${FABRIC_IMPORT_DIR:-$HOME/fabric-imports}/$NAME"
+  mkdir -p "$(dirname "$DEST")"
+  if [ -d "$DEST/.git" ]; then
+    git -C "$DEST" pull --ff-only || true
+  else
+    git clone "$SRC" "$DEST" || exit 1
+  fi
+  stack="unknown"
+  [ -f "$DEST/package.json" ] && stack="node"
+  [ -f "$DEST/go.mod" ] && stack="go"
+  [ -f "$DEST/requirements.txt" ] && stack="python"
+  [ -f "$DEST/pyproject.toml" ] && stack="python"
+  [ -f "$DEST/Dockerfile" ] && stack="docker"
+  mkdir -p "$DEST/.fabric"
+  cat > "$DEST/.fabric/import.json" <<EOF
+{"name":"$NAME","source":"$SRC","stack":"$stack","imported_at":"$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+EOF
+  say "IMPORTED ✅ $DEST"
+  say "STACK=$stack"
+  say "MANIFEST=$DEST/.fabric/import.json"
+}
+
+case "$CMD" in
+  connect) connect "$@" ;;
+  render) render_connect "$@" ;;
+  import) import_project "$@" ;;
+  help|--help|-h|*)
+    cat <<EOF
+Fabric universal connector/importer
+
+Commands:
+  connect <core:443> <token> [node-id]   Auto-detect micro/full and connect forever
+  render  <core:443> <token> [node-id]   Reset-safe micro mode for Render/free tiers
+  import  <git-url> [name]               Import Hermes/OpenClaw/OpenHuman/project repo
+
+Env:
+  FABRIC_MODE=micro|full   Override auto mode
+  FABRIC_PERSIST=0         Disable transparent boot persistence
+  FABRIC_WORKDIR=$HOME/.fabric/src
+  FABRIC_NODE_ID=name
+EOF
+    ;;
+esac

@@ -2236,6 +2236,68 @@ func main() {
 		})
 	})
 
+	// ── Connector recommendation API (dashboard/CLI mode guidance) ──
+	mux.HandleFunc("/api/connect/recommend", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		type nodeRecommendation struct {
+			NodeID          string   `json:"node_id"`
+			Status          string   `json:"status"`
+			DetectedMode    string   `json:"detected_mode"`
+			RecommendedMode string   `json:"recommended_mode"`
+			CanProxy        bool     `json:"can_proxy"`
+			NeedsRelay      bool     `json:"needs_relay"`
+			Reasons         []string `json:"reasons"`
+			NextAction      string   `json:"next_action"`
+		}
+		out := struct {
+			Thresholds map[string]interface{} `json:"thresholds"`
+			StableLink string                 `json:"stable_link"`
+			Nodes      []nodeRecommendation   `json:"nodes"`
+		}{
+			Thresholds: map[string]interface{}{
+				"micro_when_ram_mb_below": 768,
+				"micro_when_disk_mb_below": 512,
+				"full_required_for":        []string{"bandwidth_proxy", "storage", "long_running_workloads"},
+			},
+			StableLink: "Use --relay-url with infra/cloudflare/fabric-link-worker.js or --domain/--link for a named Cloudflare Tunnel; do not depend on raw trycloudflare URLs for production.",
+			Nodes:      []nodeRecommendation{},
+		}
+		for _, n := range manager.ListNodes() {
+			detected := "full"
+			if strings.Contains(strings.ToLower(n.Distro), " micro") {
+				detected = "micro"
+			}
+			recommended := "full"
+			reasons := []string{}
+			if n.RAMTotal > 0 && n.RAMTotal < 768 {
+				recommended = "micro"
+				reasons = append(reasons, "low RAM: use HTTP polling micro-cell")
+			}
+			if n.DiskTotal > 0 && n.DiskTotal < 512 {
+				recommended = "micro"
+				reasons = append(reasons, "low disk: avoid Go build/full agent")
+			}
+			if n.Status != fleet.StatusAlive {
+				reasons = append(reasons, "node is not currently alive")
+			}
+			canProxy := detected == "full" && n.Status == fleet.StatusAlive
+			needsRelay := canProxy && (n.IP == "" || strings.HasPrefix(n.IP, "127.") || n.IP == "::1" || n.IP == "localhost")
+			next := "No action needed"
+			if detected != recommended {
+				next = "Reconnect with: FABRIC_MODE=" + recommended + " sh fabric.sh connect <core:443> <token>"
+			} else if needsRelay {
+				next = "Bandwidth needs reverse egress/relay because the Cell proxy is not directly routable"
+			} else if n.Status != fleet.StatusAlive {
+				next = "Check provider reset/startup command or run fabric.sh connect again once"
+			}
+			out.Nodes = append(out.Nodes, nodeRecommendation{
+				NodeID: n.ID, Status: string(n.Status), DetectedMode: detected, RecommendedMode: recommended,
+				CanProxy: canProxy, NeedsRelay: needsRelay, Reasons: reasons, NextAction: next,
+			})
+		}
+		json.NewEncoder(w).Encode(out)
+	})
+
 	// ── Micro Cell API (HTTP polling fallback for tiny/no-WebSocket/no-systemd Cells) ──
 	microAuth := func(token string) bool {
 		return authToken != "" && subtle.ConstantTimeCompare([]byte(token), []byte(authToken)) == 1

@@ -7,7 +7,59 @@ CORE_URL="https://r<id>.links.example.com"   # or https://core.example.com
 INVITE="ovps1...."                           # printed by `--serve`
 ```
 
-## 0. Ultra-light Micro Cell (Render/free/tiny/no systemd)
+## 0. Universal one-command connector (recommended)
+
+Use this for Zo, normal VPSs, containers, and low-resource machines. It auto-detects
+RAM/disk/CPU and chooses:
+
+- `full` Cell when the box can run it
+- `micro` Cell for tiny/free/reset-prone environments
+
+It also installs transparent boot persistence via systemd or cron when available, so
+normal disconnects/reboots do not require pasting the command again.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | sh -s -- connect "core.example.com:443" "<core-token>" "cell-$(hostname)-$(date +%s)"
+```
+
+Force a mode only when needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | FABRIC_MODE=micro sh -s -- connect "core.example.com:443" "<core-token>"
+
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | FABRIC_MODE=full sh -s -- connect "core.example.com:443" "<core-token>"
+```
+
+Render/free-tier reset-safe startup command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | sh -s -- render "core.example.com:443" "<core-token>" "render-$(hostname)"
+```
+
+Dashboard/CLI guidance endpoint:
+
+```bash
+curl -ksS -H "Authorization: Bearer <core-token>" https://core.example.com/api/connect/recommend
+```
+
+## 0.1 Import Hermes/OpenClaw/OpenHuman/project repo
+
+This imports an existing agent/project repo into Fabric with a `.fabric/import.json`
+manifest and stack detection.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | sh -s -- import "https://github.com/someone/hermes.git" "hermes"
+```
+
+Supported source style: any user-owned Git repo URL. The import is transparent and
+reversible; Fabric does not silently take over another agent.
+
+## 0.2 Ultra-light Micro Cell (Render/free/tiny/no systemd)
 
 This does not build Go and does not need persistent disk. It uses HTTP polling and
 a strict command allowlist. Put the same command in Render Start Command; if storage
