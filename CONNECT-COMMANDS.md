@@ -180,6 +180,24 @@ Bandwidth HTTP/CONNECT proxy on the Core:
 curl -x http://127.0.0.1:1080 https://api.ipify.org
 ```
 
+Windows laptop-wide proxy with safe Core bypasses:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/windows/fabric-proxy.ps1 -Enable -CoreHost ourproxy.sryze.cc
+```
+
+Watchdog mode keeps the proxy enabled while Fabric is healthy and disables it if the
+Cell/Core path dies, so the laptop does not get stuck without web access:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/windows/fabric-proxy.ps1 -Watchdog -CoreHost ourproxy.sryze.cc
+```
+
+Important: Core/tunnel domains are bypassed to prevent proxy recursion. Fabric can
+use VPS bandwidth for laptop traffic after bootstrap, but it still needs some local
+network path to reach the Core/tunnel; no software proxy can provide internet when
+all local radios/links are physically offline.
+
 VNC UI:
 
 ```text
