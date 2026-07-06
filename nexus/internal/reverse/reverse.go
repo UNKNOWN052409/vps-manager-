@@ -27,6 +27,13 @@ type Hub struct {
 	byID map[string]*Conn
 }
 
+// BandwidthScorer is implemented by the passive intelligence engine.
+// It lets the proxy learn which Cells actually deliver bytes fastest.
+type BandwidthScorer interface {
+	ScoreBandwidth(nodeID string, fallbackMbps float64) (float64, []string)
+	ObserveBandwidth(nodeID string, bytes int64, dur time.Duration, success bool, errText string)
+}
+
 func NewHub(reg *fleet.ConnRegistry) *Hub {
 	return &Hub{reg: reg, byID: make(map[string]*Conn)}
 }
@@ -185,6 +192,10 @@ func (c *Conn) deliverData(b []byte) {
 }
 
 func PickEgressNode(mgr *fleet.Manager, preferred string) string {
+	return PickEgressNodeWithScorer(mgr, preferred, nil)
+}
+
+func PickEgressNodeWithScorer(mgr *fleet.Manager, preferred string, scorer BandwidthScorer) string {
 	isUsable := func(n *fleet.Node) bool {
 		return n != nil && n.Status == fleet.StatusAlive && !strings.Contains(strings.ToLower(n.Distro), " micro")
 	}
@@ -205,7 +216,16 @@ func PickEgressNode(mgr *fleet.Manager, preferred string) string {
 		} else if n.Offering.Type == fleet.OfferingFull {
 			score += 500_000
 		}
-		score += int64(n.Offering.BWGB) * 100
+		fallbackMbps := float64(n.Offering.BWGB) * 100
+		if fallbackMbps <= 0 {
+			fallbackMbps = 10
+		}
+		if scorer != nil {
+			learned, _ := scorer.ScoreBandwidth(n.ID, fallbackMbps)
+			score += int64(learned * 1000)
+		} else {
+			score += int64(n.Offering.BWGB) * 100
+		}
 		// Prefer calmer nodes for big downloads.
 		score -= int64(n.CPUUsage * 10)
 		score -= int64(n.Load1 * 100)
@@ -228,10 +248,11 @@ type Proxy struct {
 	Hub           *Hub
 	Manager       *fleet.Manager
 	PreferredNode string
+	Scorer        BandwidthScorer
 }
 
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	nodeID := PickEgressNode(p.Manager, p.PreferredNode)
+	nodeID := PickEgressNodeWithScorer(p.Manager, p.PreferredNode, p.Scorer)
 	if nodeID == "" {
 		http.Error(w, "no alive full Fabric Cell available for reverse egress", http.StatusServiceUnavailable)
 		return
@@ -268,8 +289,8 @@ func (p *Proxy) handleConnect(nodeID string, w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
-	go func() { defer client.Close(); defer dst.Close(); _, _ = io.Copy(dst, client) }()
-	go func() { defer client.Close(); defer dst.Close(); _, _ = io.Copy(client, dst) }()
+	go p.copyAndObserve(nodeID, dst, client)
+	go p.copyAndObserve(nodeID, client, dst)
 	log.Printf("[ReverseProxy] CONNECT %s via %s", r.Host, nodeID)
 }
 
@@ -315,12 +336,37 @@ func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request
 		}
 	}
 	w.WriteHeader(resp.StatusCode)
-	_, _ = io.Copy(w, resp.Body)
+	start := time.Now()
+	n, copyErr := io.Copy(w, resp.Body)
+	p.observe(nodeID, n, time.Since(start), copyErr)
 	log.Printf("[ReverseProxy] %s %s via %s", r.Method, out.URL.Host, nodeID)
 }
 
-func StartHTTPProxy(addr string, hub *Hub, mgr *fleet.Manager, preferred string) error {
-	p := &Proxy{Hub: hub, Manager: mgr, PreferredNode: preferred}
+func (p *Proxy) copyAndObserve(nodeID string, dst io.WriteCloser, src io.ReadCloser) {
+	defer dst.Close()
+	defer src.Close()
+	start := time.Now()
+	n, err := io.Copy(dst, src)
+	p.observe(nodeID, n, time.Since(start), err)
+}
+
+func (p *Proxy) observe(nodeID string, n int64, dur time.Duration, err error) {
+	if p.Scorer == nil || n <= 0 {
+		return
+	}
+	errText := ""
+	if err != nil && !errors.Is(err, io.EOF) {
+		errText = err.Error()
+	}
+	p.Scorer.ObserveBandwidth(nodeID, n, dur, errText == "", errText)
+}
+
+func StartHTTPProxy(addr string, hub *Hub, mgr *fleet.Manager, preferred string, scorer ...BandwidthScorer) error {
+	var s BandwidthScorer
+	if len(scorer) > 0 {
+		s = scorer[0]
+	}
+	p := &Proxy{Hub: hub, Manager: mgr, PreferredNode: preferred, Scorer: s}
 	log.Printf("[ReverseProxy] HTTP/CONNECT proxy listening on %s (outbound-only Cell streams)", addr)
 	return http.ListenAndServe(addr, p)
 }

@@ -66,6 +66,7 @@ import (
 	"github.com/omega-vps/nexus/internal/objectfabric"
 	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/nexus/internal/output"
+	"github.com/omega-vps/nexus/internal/passive"
 	"github.com/omega-vps/nexus/internal/policy"
 	"github.com/omega-vps/nexus/internal/predictor"
 	"github.com/omega-vps/nexus/internal/provider"
@@ -635,6 +636,7 @@ func main() {
 
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
 	reverseHub := reverse.NewHub(connRegistry)
+	passiveEngine := passive.NewEngine()
 	rateLimiter := fleet.NewRateLimiter(10.0, 20)
 	reviver := provider.NewAutoReviver()
 
@@ -777,7 +779,7 @@ func main() {
 		bwProxyPort = 1080 // HTTP/CONNECT proxy
 	}
 	go func() {
-		if err := reverse.StartHTTPProxy(fmt.Sprintf(":%d", bwProxyPort), reverseHub, manager, os.Getenv("FABRIC_EGRESS_NODE")); err != nil {
+		if err := reverse.StartHTTPProxy(fmt.Sprintf(":%d", bwProxyPort), reverseHub, manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine); err != nil {
 			log.Printf("[ReverseProxy] Failed to start: %v", err)
 		}
 	}()
@@ -2342,6 +2344,12 @@ func main() {
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(hybridSt.Stats())
+	})
+
+	// ── Passive Intelligence API ──
+	mux.HandleFunc("/api/passive/snapshot", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(passiveEngine.Snapshot())
 	})
 
 	// ── Network Fabric API ──

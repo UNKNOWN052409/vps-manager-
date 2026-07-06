@@ -1,0 +1,66 @@
+# Fabric Passive Runtime Architecture
+
+Fabric is AI-ready, not AI-dependent.
+
+The core runtime must work with zero LLM calls, zero API keys, and zero hosted model dependencies. Every subsystem that sounds “intelligent” is implemented first as passive deterministic machinery: probes, scripts, counters, EWMA, scoring, bounded history, replayable decisions, and explicit policies.
+
+Optional Hermes/LLM integration is a user-permissioned advisor layer. It can read Fabric signals and suggest actions only when a user supplies credentials and enables it. It is never required for scheduling, bandwidth, healing, failover, connection, or recovery.
+
+## Principle
+
+```text
+Observe -> Score -> Decide -> Execute -> Validate -> Learn
+```
+
+No hidden AI. No silent remote inference. No “model said so.”
+
+## Passive subsystem mapping
+
+| Product name | Runtime implementation |
+| --- | --- |
+| Execution Intelligence Engine | Deterministic planner using workload history, Cell scores, failure history, and policy weights. |
+| Neural Scheduler | Passive scheduler: EWMA, bandit-style scores, capability filters, replayable ranking. |
+| Living Capability Graph | Continuously updated Cell profiles from heartbeat, probes, transfer results, failures, and workload outcomes. |
+| Execution Genome | Persistent workload profile from actual runs: CPU, RAM, I/O, network, startup, failures, cell affinity. |
+| Knowledge Fabric | Structured knowledge records exchanged between Cores, not raw telemetry or model weights. |
+| Adaptive Network Fabric | Path metrics, RTT/jitter/loss estimates, congestion scoring, transport choice. |
+| Bandwidth Intelligence Engine | Passive throughput scoring, transfer success rates, chunk timing, Cell ranking. |
+| Latency Prediction Engine | EWMA and anomaly detection over measured latency, no model dependency. |
+| Execution Locality Engine | Rule-based data affinity and cache locality scoring. |
+| Autonomous Runtime Optimizer | Scripted tuners and bounded safe changes with validation. |
+| Predictive Resource Futures | Warmups and preconnects triggered by observed recurring patterns. |
+| Failure Prediction Engine | Trend and anomaly detection over memory, disk, network, uptime, crash events. |
+| Autonomous Healing Engine | Root-cause rules, repair playbooks, validation probes, learning from outcomes. |
+| Execution Graph Engine | DAG execution, checkpointing, replay, and retry policies. |
+| Capability-Aware Runtime | Capability filters for CUDA, AVX, bandwidth, storage, libraries, provider limits. |
+| Economic Optimization Engine | Multi-objective scoring over cost, latency, throughput, reliability, energy hints. |
+| Digital Twin Engine | Simulation from current state and historical distributions, no AI required. |
+| Continuous Learning Loop | Local bounded statistics updated after every action. |
+| Execution Compiler | Script and manifest analyzer that builds execution plans from observed requirements. |
+| Universal Compute Fabric | One substrate for VPS, notebooks, browsers, bare metal, edge, and local machines. |
+| Fabric Turbo Engine | QUIC/direct-tunnel/chunk scheduler with passive congestion and throughput scoring. |
+
+## AI permission boundary
+
+Hermes or any LLM agent may be added as an advisor only if all are true:
+
+1. User supplies an API key or local model endpoint.
+2. User explicitly enables advisor mode.
+3. Fabric shows what data will be sent.
+4. Fabric keeps deterministic fallback behavior.
+5. Runtime decisions remain explainable and replayable without the advisor.
+
+## Current first code slice
+
+`nexus/internal/passive` implements the passive scoring engine.
+
+The reverse bandwidth proxy now records actual transfer throughput and uses it to choose the next egress Cell. This is the start of Bandwidth Intelligence without any AI dependency.
+
+## Next slices
+
+1. Persist passive state to disk so scores survive Core restart.
+2. Add chunked download accelerator: Core splits a URL into ranges across multiple Cells.
+3. Add direct QUIC/WireGuard-style Turbo transport for laptop-wide routing.
+4. Feed Cell heartbeats into Living Capability Graph and Passive Engine.
+5. Expose decision traces: why this Cell/path/transport was chosen.
+6. Add optional Hermes advisor adapter behind explicit permission.
