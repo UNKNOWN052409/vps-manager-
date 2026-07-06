@@ -1190,6 +1190,9 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		dialer.Subprotocols = []string{protocol.BinaryProtocolName}
 		dialer.ReadBufferSize = 65536
 		dialer.WriteBufferSize = 65536
+		if os.Getenv("SENTRY_TLS_INSECURE") == "1" {
+			dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+		}
 		conn, _, err := dialer.Dial(a.nexusURL.String(), nil)
 		if err != nil {
 			retryCount++
