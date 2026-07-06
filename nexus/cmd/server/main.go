@@ -3430,17 +3430,24 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 		"origin": origin,
 	})
 
-	conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+	refreshDeadline := func() { _ = conn.SetReadDeadline(time.Now().Add(120 * time.Second)) }
+	refreshDeadline()
 	conn.SetPongHandler(func(string) error {
-		conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+		refreshDeadline()
 		return nil
 	})
+	conn.SetPingHandler(func(appData string) error {
+		refreshDeadline()
+		deadline := time.Now().Add(10 * time.Second)
+		return conn.WriteControl(websocket.PongMessage, []byte(appData), deadline)
+	})
 
-	pingTicker := time.NewTicker(25 * time.Second)
+	pingTicker := time.NewTicker(20 * time.Second)
 	defer pingTicker.Stop()
 	go func() {
 		for range pingTicker.C {
-			if err := conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+			deadline := time.Now().Add(10 * time.Second)
+			if err := conn.WriteControl(websocket.PingMessage, []byte("ka"), deadline); err != nil {
 				return
 			}
 		}
@@ -3472,6 +3479,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 		if err != nil {
 			break
 		}
+		refreshDeadline()
 
 		// ── Binary Protocol Detection ──
 		// Detect binary format by checking the first byte (magic 0x01).
