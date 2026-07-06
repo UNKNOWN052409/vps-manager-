@@ -80,6 +80,8 @@ func main() {
 	switch cmd {
 	case "exec":
 		cmdExec(os.Args[2:])
+	case "cluster-exec", "cexec", "mount-exec":
+		cmdClusterExec(os.Args[2:])
 	case "ls", "list":
 		cmdList(os.Args[2:])
 	case "shell", "ssh":
@@ -103,11 +105,12 @@ func main() {
 }
 
 func printHelp() {
-	fmt.Println(`Fabric CLI v` + Version + ` — Universal Compute OS
+	fmt.Print(`Fabric CLI v` + Version + ` — Universal Compute OS
   Connect any compute surface, then execute by Cell today and by Intent next.
 
 USAGE:
   omegavps exec <cell-id> <command>     Run a command on a Cell
+  omegavps cluster-exec <command>       Run command across all alive Cells
   omegavps shell <cell-id>              Interactive shell session
   omegavps ls                           List connected Cells
   omegavps connect <core> <token>       Start interactive session picker
@@ -125,6 +128,7 @@ ENV VARS:
 
 EXAMPLES:
   omegavps exec gpu-cell "python train.py"
+  omegavps cluster-exec "hostname && nproc && uptime"
   omegavps shell home-pc
   omegavps ls
   OMEGAVPS_NEXUS=core.example.com:443 OMEGAVPS_TLS=true omegavps exec cell-a uptime
@@ -161,6 +165,34 @@ func httpClient(cfg Config) *http.Client {
 	return &http.Client{Timeout: 30 * time.Second}
 }
 
+func newAPIRequest(cfg Config, method, path string, body []byte) (*http.Request, error) {
+	var rdr *bytes.Reader
+	if body == nil {
+		rdr = bytes.NewReader(nil)
+	} else {
+		rdr = bytes.NewReader(body)
+	}
+	req, err := http.NewRequest(method, cfg.BaseURL()+path, rdr)
+	if err != nil {
+		return nil, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if cfg.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+cfg.Token)
+	}
+	return req, nil
+}
+
+func doAPI(cfg Config, method, path string, body []byte) (*http.Response, error) {
+	req, err := newAPIRequest(cfg, method, path, body)
+	if err != nil {
+		return nil, err
+	}
+	return httpClient(cfg).Do(req)
+}
+
 // ═══════════════════════════════════════════════════════════════
 // COMMAND: exec — Run command on a Cell
 // ═══════════════════════════════════════════════════════════════
@@ -176,7 +208,6 @@ func cmdExec(args []string) {
 	command := strings.Join(args[1:], " ")
 
 	cfg := loadConfig()
-	client := httpClient(cfg)
 
 	payload := map[string]string{
 		"node_id": nodeID,
@@ -185,7 +216,7 @@ func cmdExec(args []string) {
 	}
 	body, _ := json.Marshal(payload)
 
-	resp, err := client.Post(cfg.BaseURL()+"/api/nodes/exec", "application/json", bytes.NewReader(body))
+	resp, err := doAPI(cfg, http.MethodPost, "/api/nodes/exec", body)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -212,14 +243,61 @@ func cmdExec(args []string) {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// COMMAND: cluster-exec — Run command across all alive Cells
+// ═══════════════════════════════════════════════════════════════
+
+func cmdClusterExec(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: omegavps cluster-exec <command>")
+		fmt.Println("  OMEGAVPS_NEXUS=core.example.com:443 OMEGAVPS_TLS=true omegavps cluster-exec 'hostname && nproc'")
+		os.Exit(1)
+	}
+
+	command := strings.Join(args, " ")
+	cfg := loadConfig()
+	payload := map[string]string{
+		"command":  command,
+		"strategy": "node",
+		"reducer":  "concat",
+		"timeout":  "90s",
+	}
+	body, _ := json.Marshal(payload)
+
+	resp, err := doAPI(cfg, http.MethodPost, "/api/cluster/exec", body)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result struct {
+		Success bool     `json:"success"`
+		Output  string   `json:"output"`
+		Error   string   `json:"error"`
+		Nodes   []string `json:"nodes"`
+	}
+	json.NewDecoder(resp.Body).Decode(&result)
+	if result.Error != "" {
+		fmt.Fprintf(os.Stderr, "Error: %s\n", result.Error)
+		os.Exit(1)
+	}
+	fmt.Print(result.Output)
+	if !strings.HasSuffix(result.Output, "\n") {
+		fmt.Println()
+	}
+	if !result.Success {
+		os.Exit(1)
+	}
+}
+
+// ═══════════════════════════════════════════════════════════════
 // COMMAND: ls — List connected Cells
 // ═══════════════════════════════════════════════════════════════
 
 func cmdList(args []string) {
 	cfg := loadConfig()
-	client := httpClient(cfg)
 
-	resp, err := client.Get(cfg.BaseURL() + "/api/nodes")
+	resp, err := doAPI(cfg, http.MethodGet, "/api/nodes", nil)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -270,7 +348,7 @@ func cmdShell(args []string) {
 	cfg := loadConfig()
 
 	fmt.Printf("Connecting to Cell %s via Core %s...\n", nodeID, cfg.NexusAddr)
-	fmt.Println("Type 'exit' or Ctrl+C to quit.\n")
+	fmt.Print("Type 'exit' or Ctrl+C to quit.\n\n")
 
 	// Connect to Nexus WebSocket
 	dialer := websocket.DefaultDialer
@@ -345,7 +423,6 @@ func cmdShell(args []string) {
 
 // shellPolling — fallback interactive shell using exec API polling
 func shellPolling(nodeID string, cfg Config) {
-	client := httpClient(cfg)
 	scanner := bufio.NewScanner(os.Stdin)
 	history := []string{}
 
@@ -371,7 +448,7 @@ func shellPolling(nodeID string, cfg Config) {
 		}
 		body, _ := json.Marshal(payload)
 
-		resp, err := client.Post(cfg.BaseURL()+"/api/nodes/exec", "application/json", bytes.NewReader(body))
+		resp, err := doAPI(cfg, http.MethodPost, "/api/nodes/exec", body)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			fmt.Print("$ ")
@@ -414,7 +491,7 @@ func cmdConnect(args []string) {
 	}
 
 	// List Cells
-	fmt.Println("Fabric — Connected Cells\n")
+	fmt.Print("Fabric — Connected Cells\n\n")
 	cmdList(nil)
 
 	fmt.Println("\nEnter Cell ID to connect (or 'q' to quit): ")

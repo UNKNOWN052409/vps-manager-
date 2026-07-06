@@ -84,16 +84,24 @@ if [ "$BUILD_NEEDED" = "1" ]; then
   chmod +x "$BIN"
 fi
 
+if [ "${FABRIC_TRUSTED_EXEC:-}" = "1" ] && [ -z "${SENTRY_EXEC_WHITELIST:-}" ] && [ -z "${FABRIC_EXEC_WHITELIST:-}" ]; then
+  FABRIC_EXEC_WHITELIST='*'
+fi
+CPU_CORES="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)"
+RAM_GB="$(awk '/MemTotal:/ {printf "%.1f", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+DEFAULT_OFFERING="type=full,cpu=${CPU_CORES},ram=${RAM_GB},bw=${FABRIC_BW_GB:-1000}"
+
 cat > "$DIR/sentry.env" <<EOF
 SENTRY_NODE_ID=$NODE_ID
 SENTRY_GROUP=$GROUP
 NEXUS_ADDR=$CORE
 NEXUS_AUTH_TOKEN=$TOKEN
 SENTRY_WS_SCHEME=wss
-SENTRY_OFFERING=${FABRIC_OFFERING:-type=bandwidth,bw=${FABRIC_BW_GB:-1000}}
+SENTRY_OFFERING=${FABRIC_OFFERING:-$DEFAULT_OFFERING}
 SENTRY_PROXY_PORT=${FABRIC_CELL_PROXY_PORT:-3128}
 SENTRY_DISABLE_STORAGE=${FABRIC_DISABLE_STORAGE:-true}
 FABRIC_NOTEBOOK=${FABRIC_NOTEBOOK:-0}
+SENTRY_EXEC_WHITELIST=${SENTRY_EXEC_WHITELIST:-${FABRIC_EXEC_WHITELIST:-}}
 EOF
 chmod 600 "$DIR/sentry.env" 2>/dev/null || true
 
@@ -128,7 +136,11 @@ if [ "${FABRIC_FOREGROUND:-}" = "1" ]; then
   exec "$DIR/bin/fabric-full-supervisor.sh"
 fi
 
-nohup "$DIR/bin/fabric-full-supervisor.sh" >/dev/null 2>&1 &
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$DIR/bin/fabric-full-supervisor.sh" >/dev/null 2>&1 < /dev/null &
+else
+  nohup "$DIR/bin/fabric-full-supervisor.sh" >/dev/null 2>&1 < /dev/null &
+fi
 echo $! > "$PID"
 
 echo "STARTED FULL BANDWIDTH CELL ✅"

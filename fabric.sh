@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
 # Fabric universal connector/importer.
 # Usage:
-#   sh fabric.sh connect  <core-host:443> <token> [node-id]
+#   sh fabric.sh one     <core-host:443> <token> [node-id]
+#   sh fabric.sh connect <core-host:443> <token> [node-id]
 #   sh fabric.sh notebook <core-host:443> <token> [node-id]
-#   sh fabric.sh render   <core-host:443> <token> [node-id]
+#   sh fabric.sh render  <core-host:443> <token> [node-id]
 #   sh fabric.sh import   <git-url> [name]
 set -u
 
@@ -155,6 +156,27 @@ connect() {
   fi
 }
 
+one_connect() {
+  export FABRIC_MODE=full
+  export FABRIC_DETACH=1
+  export FABRIC_TRUSTED_EXEC=1
+  export FABRIC_DISABLE_STORAGE="${FABRIC_DISABLE_STORAGE:-true}"
+  export FABRIC_BW_GB="${FABRIC_BW_GB:-1000}"
+  connect "$@"
+  CORE="${1:-${FABRIC_CORE:-}}"
+  TOKEN="${2:-${FABRIC_TOKEN:-}}"
+  NODE="${3:-${FABRIC_NODE_ID:-}}"
+  say ""
+  say "FABRIC ONE READY ✅"
+  say "Laptop commands:"
+  say "  export OMEGAVPS_NEXUS=$CORE"
+  say "  export OMEGAVPS_TLS=true"
+  say "  export OMEGAVPS_TOKEN=$TOKEN"
+  [ -n "$NODE" ] && say "  omegavps exec $NODE 'hostname && nproc && free -h'"
+  say "  omegavps cluster-exec 'hostname && nproc && uptime'"
+  say "  curl -L -H 'Authorization: Bearer <token>' 'https://${CORE%:443}/api/turbo/download?url=https://example.com/file.bin' -o file.bin"
+}
+
 render_connect() {
   export FABRIC_MODE=micro
   export FABRIC_WORKDIR="${FABRIC_WORKDIR:-/tmp/fabric}"
@@ -214,6 +236,7 @@ EOF
 }
 
 case "$CMD" in
+  one) one_connect "$@" ;;
   connect) connect "$@" ;;
   notebook) notebook_connect "$@" ;;
   render) render_connect "$@" ;;
@@ -223,6 +246,7 @@ case "$CMD" in
 Fabric universal connector/importer
 
 Commands:
+  one      <core:443> <token> [node-id]  Full trusted Cell: keepalive + exec + bandwidth + compute
   connect  <core:443> <token> [node-id]  Auto-detect micro/full and connect forever
   notebook <core:443> <token> [node-id]  Foreground bandwidth donor for Colab/Kaggle/Jupyter
   render   <core:443> <token> [node-id]  Reset-safe micro mode for Render/free tiers
@@ -232,6 +256,7 @@ Env:
   FABRIC_MODE=micro|full   Override auto mode
   FABRIC_PERSIST=0         Disable transparent boot persistence
   FABRIC_DETACH=1          Detach even when no systemd/cron exists
+  FABRIC_TRUSTED_EXEC=1    Allow remote exec on this trusted Cell
   FABRIC_WORKDIR=$HOME/.fabric/src
   FABRIC_NODE_ID=name
 EOF

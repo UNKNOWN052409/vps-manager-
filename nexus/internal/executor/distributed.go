@@ -243,20 +243,24 @@ func (de *DistributedExecutor) dispatchOne(ctx context.Context, task Distributed
 		Params: params,
 	}
 
-	// Dispatch via multiplexed command
-	errCh := de.registry.SendCommand(task.NodeID, cmd)
+	// Dispatch via multiplexed command and wait for the actual execution result.
+	// The old path used SendCommand, which only confirmed the WebSocket write.
+	// That made cluster execution report "dispatched" without returning stdout.
+	resultCh := de.registry.SendCommandMultiplexed(task.NodeID, cmd)
 
 	select {
-	case err := <-errCh:
-		if err != nil {
-			return ChunkResult{
-				NodeID:     task.NodeID,
-				Index:      task.ChunkIndex,
-				Success:    false,
-				Error:      err.Error(),
-				DurationMs: time.Since(start).Milliseconds(),
-			}
+	case result := <-resultCh:
+		out := ChunkResult{
+			NodeID:     task.NodeID,
+			Index:      task.ChunkIndex,
+			Success:    result.Success,
+			Output:     result.Output,
+			DurationMs: time.Since(start).Milliseconds(),
 		}
+		if !result.Success {
+			out.Error = result.Output
+		}
+		return out
 	case <-time.After(timeout):
 		return ChunkResult{
 			NodeID:     task.NodeID,
@@ -273,14 +277,6 @@ func (de *DistributedExecutor) dispatchOne(ctx context.Context, task Distributed
 			Error:      ctx.Err().Error(),
 			DurationMs: time.Since(start).Milliseconds(),
 		}
-	}
-
-	return ChunkResult{
-		NodeID:     task.NodeID,
-		Index:      task.ChunkIndex,
-		Success:    true,
-		Output:     "dispatched",
-		DurationMs: time.Since(start).Milliseconds(),
 	}
 }
 

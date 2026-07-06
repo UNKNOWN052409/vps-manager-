@@ -21,6 +21,7 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -2897,6 +2898,101 @@ func main() {
 		}
 	})
 
+	// ── Cluster Exec API (laptop → Fabric compute mount) ──
+	mux.HandleFunc("/api/cluster/exec", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Command  string   `json:"command"`
+			Nodes    []string `json:"nodes"`
+			Group    string   `json:"group"`
+			Strategy string   `json:"strategy"`
+			Reducer  string   `json:"reducer"`
+			Timeout  string   `json:"timeout"`
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+			return
+		}
+		if req.Command == "" {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "command required"})
+			return
+		}
+
+		nodeIDs := req.Nodes
+		if len(nodeIDs) == 0 {
+			for _, n := range manager.ListNodes() {
+				if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+					continue
+				}
+				if req.Group != "" && n.Group != req.Group {
+					continue
+				}
+				nodeIDs = append(nodeIDs, n.ID)
+			}
+		}
+		if len(nodeIDs) == 0 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			json.NewEncoder(w).Encode(map[string]string{"error": "no alive Cells available"})
+			return
+		}
+
+		strategy := executor.SplitByNode
+		switch req.Strategy {
+		case "count":
+			strategy = executor.SplitByCount
+		case "input":
+			strategy = executor.SplitByInput
+		case "node", "all", "":
+			strategy = executor.SplitByNode
+		default:
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "strategy must be node, count, or input"})
+			return
+		}
+		reducer := req.Reducer
+		if reducer == "" {
+			reducer = "concat"
+		}
+		timeout := 60 * time.Second
+		if req.Timeout != "" {
+			if d, err := time.ParseDuration(req.Timeout); err == nil {
+				timeout = d
+			}
+		}
+
+		out, err := distExec.RunDistributed(r.Context(), nodeIDs, req.Command, strategy, reducer, timeout)
+		if err != nil {
+			w.WriteHeader(http.StatusBadGateway)
+			json.NewEncoder(w).Encode(map[string]interface{}{"success": false, "error": err.Error(), "nodes": nodeIDs})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"success": true, "nodes": nodeIDs, "output": out})
+	})
+
+	// ── Fabric Turbo Download API (multi-Cell ranged downloader) ──
+	mux.HandleFunc("/api/turbo/download", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" && r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		target := r.URL.Query().Get("url")
+		if target == "" && r.Method == "POST" {
+			var req struct {
+				URL string `json:"url"`
+			}
+			_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req)
+			target = req.URL
+		}
+		turboDownload(w, r, target, manager, connRegistry)
+	})
+
 	// ── Workload API ──
 	mux.HandleFunc("/api/workloads", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3269,6 +3365,160 @@ func main() {
 // controllerStatsProvider implements metrics.ControllerStatsProvider by wrapping
 // the reconciler and autoscaler. This avoids an import cycle between metrics
 // and controller packages.
+func turboDownload(w http.ResponseWriter, r *http.Request, target string, manager *fleet.Manager, reg *fleet.ConnRegistry) {
+	if target == "" {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "url required"})
+		return
+	}
+	u, err := url.Parse(target)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "url must be http or https"})
+		return
+	}
+
+	maxMB := int64(512)
+	if raw := os.Getenv("FABRIC_TURBO_MAX_MB"); raw != "" {
+		if v, err := strconv.ParseInt(raw, 10, 64); err == nil && v > 0 {
+			maxMB = v
+		}
+	}
+
+	headReq, _ := http.NewRequestWithContext(r.Context(), http.MethodHead, target, nil)
+	headResp, err := http.DefaultClient.Do(headReq)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadGateway)
+		json.NewEncoder(w).Encode(map[string]string{"error": "HEAD failed: " + err.Error()})
+		return
+	}
+	defer headResp.Body.Close()
+	if headResp.StatusCode >= 400 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadGateway)
+		json.NewEncoder(w).Encode(map[string]string{"error": fmt.Sprintf("origin HEAD returned %s", headResp.Status)})
+		return
+	}
+	size := headResp.ContentLength
+	if size <= 0 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "origin did not provide content-length; Turbo range mode cannot split it yet"})
+		return
+	}
+	if size > maxMB*1024*1024 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusRequestEntityTooLarge)
+		json.NewEncoder(w).Encode(map[string]interface{}{"error": "file exceeds FABRIC_TURBO_MAX_MB", "max_mb": maxMB, "size": size})
+		return
+	}
+
+	nodes := make([]*fleet.Node, 0)
+	for _, n := range manager.ListNodes() {
+		if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+			continue
+		}
+		if n.Offering.Type == fleet.OfferingBandwidth || n.Offering.Type == fleet.OfferingFull || n.Offering.Type == fleet.OfferingCPU || n.Offering.Type == "" {
+			nodes = append(nodes, n)
+		}
+	}
+	if len(nodes) == 0 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		json.NewEncoder(w).Encode(map[string]string{"error": "no alive Cells available for Turbo download"})
+		return
+	}
+	if int64(len(nodes)) > size {
+		nodes = nodes[:int(size)]
+	}
+
+	type chunk struct {
+		Index int
+		Node  string
+		Start int64
+		End   int64
+		Data  []byte
+		Err   string
+	}
+	chunks := make([]chunk, len(nodes))
+	chunkSize := size / int64(len(nodes))
+	for i, n := range nodes {
+		start := int64(i) * chunkSize
+		end := start + chunkSize - 1
+		if i == len(nodes)-1 {
+			end = size - 1
+		}
+		chunks[i] = chunk{Index: i, Node: n.ID, Start: start, End: end}
+	}
+
+	var wg sync.WaitGroup
+	for i := range chunks {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			c := &chunks[i]
+			cmdText := fmt.Sprintf("curl -LfsS --range %d-%d %s | base64 | tr -d '\\n'", c.Start, c.End, shellQuote(target))
+			cmd := protocol.Command{
+				CmdID:  fmt.Sprintf("turbo-%s-%d-%d", c.Node, c.Index, time.Now().UnixNano()),
+				Action: "exec",
+				Params: map[string]string{"cmd": cmdText},
+			}
+			select {
+			case result := <-reg.SendCommandMultiplexed(c.Node, cmd):
+				if !result.Success {
+					c.Err = result.Output
+					return
+				}
+				data, err := base64.StdEncoding.DecodeString(strings.TrimSpace(result.Output))
+				if err != nil {
+					c.Err = "base64 decode: " + err.Error()
+					return
+				}
+				want := c.End - c.Start + 1
+				if int64(len(data)) != want {
+					c.Err = fmt.Sprintf("range size mismatch: got %d want %d", len(data), want)
+					return
+				}
+				c.Data = data
+			case <-time.After(90 * time.Second):
+				c.Err = "chunk timeout"
+			case <-r.Context().Done():
+				c.Err = r.Context().Err().Error()
+			}
+		}(i)
+	}
+	wg.Wait()
+	for _, c := range chunks {
+		if c.Err != "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadGateway)
+			json.NewEncoder(w).Encode(map[string]interface{}{"error": c.Err, "node": c.Node, "chunk": c.Index})
+			return
+		}
+	}
+
+	ctype := headResp.Header.Get("Content-Type")
+	if ctype == "" {
+		ctype = "application/octet-stream"
+	}
+	w.Header().Set("Content-Type", ctype)
+	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	w.Header().Set("X-Fabric-Turbo-Nodes", strconv.Itoa(len(chunks)))
+	w.WriteHeader(http.StatusOK)
+	for _, c := range chunks {
+		if _, err := w.Write(c.Data); err != nil {
+			return
+		}
+	}
+}
+
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
+}
+
 type controllerStatsProvider struct {
 	reconciler *controller.Reconciler
 	autoscaler *controller.AutoScaler
