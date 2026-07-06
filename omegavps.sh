@@ -42,6 +42,10 @@ INVITE_SIGNING_KEY=""
 RECOVERY_INVITE=""
 CLOUDFLARE_DOMAIN=""
 CLOUDFLARE_TOKEN=""
+FABRIC_TUNNEL_NAME=""
+FABRIC_RELAY_URL="${FABRIC_RELAY_URL:-}"
+FABRIC_RELAY_SECRET="${FABRIC_RELAY_SECRET:-}"
+FABRIC_RELAY_SHORT_ID=""
 QUICK_TUNNEL="false"
 CORE_ORIGIN_SCHEME="https"
 GITHUB_RAW="https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master"
@@ -371,16 +375,9 @@ setup_cloudflare_tunnel() {
       warn "DNS route failed. Configure manually: cloudflared tunnel route dns $tunnel_name $domain"
     CLOUDFLARE_DOMAIN="$domain"
   else
-    # Get the UUID-based domain from cloudflared
-    local tunnel_id
-    tunnel_id=$(cloudflared tunnel info "$tunnel_name" 2>/dev/null | grep -oP 'id=\K[a-f0-9-]+' | head -1 || echo "")
-    if [ -n "$tunnel_id" ]; then
-      CLOUDFLARE_DOMAIN="${tunnel_id}.cfargotunnel.com"
-      ok "Tunnel ID: $tunnel_id"
-      info "Use: ${CLOUDFLARE_DOMAIN}"
-    else
-      CLOUDFLARE_DOMAIN="${tunnel_name}.cfargotunnel.com"
-    fi
+    err "Permanent Fabric Link needs --domain <your.domain>."
+    err "Cloudflare quick tunnels cannot provide stable URLs. Use --quick-tunnel only for development."
+    return 1
   fi
 
   # Write config for the tunnel. Core is TLS-on by default; cloudflared verifies
@@ -398,6 +395,73 @@ CFEOF
 
   ok "Cloudflare tunnel configured: $CLOUDFLARE_DOMAIN"
   return 0
+}
+
+fabric_default_tunnel_name() {
+  local host
+  host="$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -dc 'a-z0-9-' | head -c 20 || echo fabric)"
+  [ -n "$host" ] || host="fabric"
+  printf 'fabric-%s' "$host"
+}
+
+fabric_generate_short_id() {
+  if command -v openssl >/dev/null 2>&1; then
+    openssl rand -hex 4
+  else
+    dd if=/dev/urandom bs=4 count=1 2>/dev/null | od -A n -t x1 -v | tr -d ' \n'
+  fi
+}
+
+fabric_relay_public_url() {
+  local relay="$1" short_id="$2" host scheme
+  relay="${relay%/}"
+  scheme="${relay%%://*}"
+  host="${relay#*://}"
+  host="${host%%/*}"
+  [ -n "$scheme" ] && [ "$scheme" != "$host" ] || scheme="https"
+  printf '%s://r%s.%s' "$scheme" "$short_id" "$host"
+}
+
+register_fabric_relay() {
+  local relay="$1" short_id="$2" backend_url="$3"
+  [ -n "$relay" ] || return 1
+  [ -n "$short_id" ] || return 1
+  [ -n "$backend_url" ] || return 1
+  if [ -n "${FABRIC_RELAY_SECRET:-}" ]; then
+    curl -fsSL -X POST "${relay%/}/api/tunnel/register" \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer ${FABRIC_RELAY_SECRET}" \
+      -d "{\"shortId\":\"${short_id}\",\"tunnelUrl\":\"${backend_url}\"}" \
+      >/dev/null
+  else
+    curl -fsSL -X POST "${relay%/}/api/tunnel/register" \
+      -H "Content-Type: application/json" \
+      -d "{\"shortId\":\"${short_id}\",\"tunnelUrl\":\"${backend_url}\"}" \
+      >/dev/null
+  fi
+}
+
+save_tunnel_profile() {
+  mkdir -p "$LOCAL_INSTALL_DIR"
+  cat > "${LOCAL_INSTALL_DIR}/tunnel.env" << TUNEOF
+FABRIC_TUNNEL_NAME=${FABRIC_TUNNEL_NAME}
+FABRIC_RELAY_URL=${FABRIC_RELAY_URL}
+FABRIC_RELAY_SECRET=${FABRIC_RELAY_SECRET}
+FABRIC_RELAY_SHORT_ID=${FABRIC_RELAY_SHORT_ID}
+CLOUDFLARE_DOMAIN=${CLOUDFLARE_DOMAIN}
+CORE_ORIGIN_SCHEME=${CORE_ORIGIN_SCHEME}
+TUNNEL_TYPE=${TUNNEL_TYPE:-cloudflare-named}
+TUNEOF
+  chmod 600 "${LOCAL_INSTALL_DIR}/tunnel.env" 2>/dev/null || true
+}
+
+load_tunnel_profile() {
+  if [ -f "${LOCAL_INSTALL_DIR}/tunnel.env" ]; then
+    # shellcheck disable=SC1090
+    source "${LOCAL_INSTALL_DIR}/tunnel.env" 2>/dev/null || true
+    return 0
+  fi
+  return 1
 }
 
 start_cloudflare_tunnel() {
@@ -435,6 +499,9 @@ for arg in "$@"; do
     --recover|--rejoin)       MODE="recover" ;;
     --domain)                 EXPECT_DOMAIN=true ;;
     --cf-token)               EXPECT_CF_TOKEN=true ;;
+    --link|--tunnel-name)     EXPECT_TUNNEL_NAME=true ;;
+    --relay-url)              EXPECT_RELAY_URL=true ;;
+    --relay-secret)           EXPECT_RELAY_SECRET=true ;;
     --quick-tunnel)           QUICK_TUNNEL="true" ;;
     --help|-h)                MODE="help" ;;
     join|--join)              MODE="agent"; EXPECT_JOIN=true ;;
@@ -443,6 +510,12 @@ for arg in "$@"; do
         CLOUDFLARE_DOMAIN="$arg"; EXPECT_DOMAIN=false
       elif [ "${EXPECT_CF_TOKEN:-false}" = true ]; then
         CLOUDFLARE_TOKEN="$arg"; EXPECT_CF_TOKEN=false
+      elif [ "${EXPECT_TUNNEL_NAME:-false}" = true ]; then
+        FABRIC_TUNNEL_NAME="$arg"; EXPECT_TUNNEL_NAME=false
+      elif [ "${EXPECT_RELAY_URL:-false}" = true ]; then
+        FABRIC_RELAY_URL="$arg"; EXPECT_RELAY_URL=false
+      elif [ "${EXPECT_RELAY_SECRET:-false}" = true ]; then
+        FABRIC_RELAY_SECRET="$arg"; EXPECT_RELAY_SECRET=false
       elif [ "${EXPECT_JOIN:-false}" = true ]; then
         INVITE_CODE="$arg"; EXPECT_JOIN=false
       elif [ -z "$NEXUS_ADDR" ]; then NEXUS_ADDR="$arg"
@@ -473,9 +546,11 @@ if [ "$MODE" = "help" ] || { [ -t 0 ] && [ "$#" -eq 0 ]; }; then
   echo ""
   echo -e "  ${BOLD}USAGE${NC}"
   echo ""
-  echo -e "  ${YELLOW}── CREATE MESH (control machine) ──${NC}"
-  echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve"
-  echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve --domain node1.mysite.com --cf-token TOKEN"
+  echo -e "  ${YELLOW}── CREATE FABRIC CORE ──${NC}"
+  echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve --domain core.example.com --link main"
+  echo "    # 9router-style stable URL over rotating quick tunnels:"
+  echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve --quick-tunnel --relay-url https://links.example.com --relay-secret TOKEN"
+  echo "    # Same relay shortId reloads from ~/.omegavps/tunnel.env"
   echo ""
   echo -e "  ${YELLOW}── JOIN MESH (any VPS/computer) ──${NC}"
   echo "    curl -fsSL ...omegavps.sh | bash -s -- join <INVITE_CODE>"
@@ -639,31 +714,58 @@ if [ "$MODE" = "serve" ]; then
   fi
   ok "Core health check passed"
 
-  # ── Step 4: Expose via tunnel ──
+  # ── Step 4: Expose via persistent Fabric Link ──
   TUNNEL_URL=""
   TUNNEL_TYPE=""
 
-  # 4a: Try Cloudflare named tunnel (if domain or cf-token provided)
-  if [ -n "$CLOUDFLARE_DOMAIN" ] || [ -n "$CLOUDFLARE_TOKEN" ]; then
-    tunnel_name="omegavps-$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -dc 'a-z0-9-' | head -c 20 || echo 'mesh')"
-    if setup_cloudflare_tunnel "$tunnel_name" "$NEXUS_PORT" "$CLOUDFLARE_DOMAIN" "$CLOUDFLARE_TOKEN"; then
-      if start_cloudflare_tunnel "$tunnel_name"; then
+  # Reuse saved Fabric Link profile unless caller overrides it.
+  if [ -z "$CLOUDFLARE_DOMAIN" ] && [ -z "$FABRIC_TUNNEL_NAME" ] && [ -z "$FABRIC_RELAY_URL" ]; then
+    load_tunnel_profile && ok "Loaded saved Fabric Link: ${CLOUDFLARE_DOMAIN:-${FABRIC_RELAY_URL:-unknown}}"
+  fi
+  if [ -z "$FABRIC_TUNNEL_NAME" ]; then
+    FABRIC_TUNNEL_NAME="$(fabric_default_tunnel_name)"
+  fi
+
+  # 4a: Persistent Cloudflare named tunnel. This is the production path:
+  # same tunnel credentials + same DNS hostname reload on every boot.
+  if [ -n "$CLOUDFLARE_DOMAIN" ]; then
+    if setup_cloudflare_tunnel "$FABRIC_TUNNEL_NAME" "$NEXUS_PORT" "$CLOUDFLARE_DOMAIN" "$CLOUDFLARE_TOKEN"; then
+      save_tunnel_profile
+      if start_cloudflare_tunnel "$FABRIC_TUNNEL_NAME"; then
         TUNNEL_URL="https://${CLOUDFLARE_DOMAIN}"
         TUNNEL_TYPE="cloudflare-named"
       fi
     fi
   fi
 
-  # 4b: Optional ephemeral quick tunnel for development only
+  # 4b: Optional quick tunnel. With --relay-url this becomes 9router-style:
+  # the trycloudflare backend may rotate, but r<shortId>.<relay-domain> stays stable.
   if [ -z "$TUNNEL_URL" ] && [ "$QUICK_TUNNEL" = "true" ] && command -v cloudflared &>/dev/null; then
-    warn "Using ephemeral quick tunnel. Production should use --domain with a named tunnel."
-    info "Creating trycloudflare tunnel (development mode)..."
+    if [ -n "$FABRIC_RELAY_URL" ]; then
+      info "Creating Fabric Relay Link via quick tunnel..."
+    else
+      warn "Using raw quick tunnel. URL stable guarantee nahi hota. Add --relay-url for 9router-style stable link."
+    fi
     nohup cloudflared tunnel --url "${CORE_ORIGIN_SCHEME}://localhost:${NEXUS_PORT}" --no-autoupdate --no-tls-verify > "${DATA_DIR}/tunnel.log" 2>&1 &
     TUNNEL_PID=$!
     sleep 10
-    TUNNEL_URL=$(grep -oP 'https://[a-z-]+\.trycloudflare\.com' "${DATA_DIR}/tunnel.log" 2>/dev/null | head -1)
-    TUNNEL_TYPE="trycloudflare"
-    if [ -n "$TUNNEL_URL" ]; then
+    DIRECT_TUNNEL_URL=$(grep -oP 'https://[a-z-]+\.trycloudflare\.com' "${DATA_DIR}/tunnel.log" 2>/dev/null | head -1)
+    if [ -n "$DIRECT_TUNNEL_URL" ] && [ -n "$FABRIC_RELAY_URL" ]; then
+      [ -n "$FABRIC_RELAY_SHORT_ID" ] || FABRIC_RELAY_SHORT_ID="$(fabric_generate_short_id)"
+      if register_fabric_relay "$FABRIC_RELAY_URL" "$FABRIC_RELAY_SHORT_ID" "$DIRECT_TUNNEL_URL"; then
+        TUNNEL_URL="$(fabric_relay_public_url "$FABRIC_RELAY_URL" "$FABRIC_RELAY_SHORT_ID")"
+        TUNNEL_TYPE="fabric-relay"
+        save_tunnel_profile
+        ok "Fabric Relay Link: $TUNNEL_URL"
+        info "Current backend: $DIRECT_TUNNEL_URL"
+      else
+        warn "Relay registration failed; falling back to direct quick tunnel"
+        TUNNEL_URL="$DIRECT_TUNNEL_URL"
+        TUNNEL_TYPE="trycloudflare"
+      fi
+    elif [ -n "$DIRECT_TUNNEL_URL" ]; then
+      TUNNEL_URL="$DIRECT_TUNNEL_URL"
+      TUNNEL_TYPE="trycloudflare"
       ok "trycloudflare tunnel: $TUNNEL_URL"
     fi
   fi
@@ -695,6 +797,10 @@ AUTH_TOKEN=${AUTH_TOKEN}
 SIGNING_KEY=${INVITE_SIGNING_KEY}
 INVITE_CODE=${INVITE_CODE}
 TUNNEL_TYPE=${TUNNEL_TYPE}
+FABRIC_TUNNEL_NAME=${FABRIC_TUNNEL_NAME:-}
+FABRIC_RELAY_URL=${FABRIC_RELAY_URL:-}
+FABRIC_RELAY_SECRET=${FABRIC_RELAY_SECRET:-}
+FABRIC_RELAY_SHORT_ID=${FABRIC_RELAY_SHORT_ID:-}
 TUNNEL_PID=${TUNNEL_PID:-}
 NEXUS_PID=${NEXUS_PID}
 CLOUDFLARE_DOMAIN=${CLOUDFLARE_DOMAIN:-}
@@ -716,6 +822,7 @@ REJOINEOF
   echo -e "${GREEN}  ╚══════════════════════════════════════════════╝${NC}"
   echo ""
   echo -e "  ${BOLD}🌐 Public URL:${NC} ${GREEN}${TUNNEL_URL}${NC}"
+  echo -e "  ${BOLD}🔗 Fabric Link:${NC} ${CYAN}${FABRIC_TUNNEL_NAME:-${FABRIC_RELAY_SHORT_ID:-local}}${NC}"
   echo -e "  ${BOLD}🔑 Token:${NC}       ${YELLOW}${AUTH_TOKEN}${NC}"
   echo -e "  ${BOLD}🎟 Invite:${NC}      ${INVITE_CODE}"
   echo ""
@@ -729,9 +836,22 @@ REJOINEOF
   echo ""
   echo -e "  ${YELLOW}curl -fsSL ${TUNNEL_URL}/i/${INVITE_CODE} | bash${NC}"
   echo ""
-  if [ -z "$CLOUDFLARE_DOMAIN" ]; then
-    echo -e "  ${YELLOW}⚠️  Quick tunnel hai. Reboot ke baad tunnel URL change ho sakta hai.${NC}"
-    echo "    Production ke liye --domain <your.domain> ke saath use karo."
+  if [ "$TUNNEL_TYPE" = "cloudflare-named" ]; then
+    echo -e "  ${GREEN}✅ Permanent named Fabric Link saved.${NC}"
+    echo "    Next restart pe same tunnel/domain reload hoga: ${CLOUDFLARE_DOMAIN}"
+    echo ""
+  elif [ "$TUNNEL_TYPE" = "fabric-relay" ]; then
+    echo -e "  ${GREEN}✅ 9router-style Fabric Relay Link saved.${NC}"
+    echo "    Public URL same rahega; backend quick tunnel rotate ho to re-register hoga."
+    echo "    Short ID: r${FABRIC_RELAY_SHORT_ID}"
+    echo ""
+  elif [ "$TUNNEL_TYPE" = "trycloudflare" ]; then
+    echo -e "  ${YELLOW}⚠️  Raw development quick tunnel hai. URL stable guarantee nahi hota.${NC}"
+    echo "    9router-style stable link ke liye: --quick-tunnel --relay-url <worker-domain>"
+    echo ""
+  else
+    echo -e "  ${YELLOW}⚠️  Public tunnel nahi hai. Remote Cells join nahi kar paayenge jab tak domain/link set na ho.${NC}"
+    echo "    Permanent link: --domain <your.domain> --link ${FABRIC_TUNNEL_NAME:-fabric-core}"
     echo ""
   fi
   echo -e "  ${BOLD}♻️  30-day reset VPS ke liye (startup command me daalo):${NC}"

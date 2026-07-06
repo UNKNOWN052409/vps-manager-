@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabric Trace UI</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  
+  /* Header */
+  h1 { font-size: 24px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  h1 span { font-size: 14px; color: var(--text2); font-weight: normal; }
+  .subtitle { color: var(--text2); margin-bottom: 24px; font-size: 14px; }
+  
+  /* Stats Bar */
+  .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; }
+  .stat-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .stat-card.green .value { color: var(--green); }
+  .stat-card.red .value { color: var(--red); }
+  .stat-card.blue .value { color: var(--blue); }
+  
+  /* Trace List */
+  .trace-list { display: flex; flex-direction: column; gap: 8px; }
+  .trace-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; cursor: pointer; transition: border-color 0.2s; }
+  .trace-item:hover { border-color: var(--blue); }
+  .trace-item .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .trace-item .title { font-size: 16px; font-weight: 600; }
+  .trace-item .meta { display: flex; gap: 16px; font-size: 13px; color: var(--text2); }
+  .trace-item .meta span { display: flex; align-items: center; gap: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .badge.completed { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge.running { background: rgba(88,166,255,0.15); color: var(--blue); }
+  .badge.failed { background: rgba(248,81,73,0.15); color: var(--red); }
+  .badge.cancelled { background: rgba(139,148,158,0.15); color: var(--text2); }
+  
+  /* Trace Detail */
+  #trace-detail { display: none; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 16px; }
+  .back-btn:hover { background: var(--bg3); }
+  
+  .section { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+  .section h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); margin-bottom: 12px; }
+  
+  /* Decision Timeline */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .tl-item { position: relative; padding-bottom: 20px; }
+  .tl-item::before { content: ''; position: absolute; left: -17px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); border: 2px solid var(--bg); }
+  .tl-item .tl-title { font-weight: 600; margin-bottom: 4px; }
+  .tl-item .tl-desc { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .tl-item .tl-meta { font-size: 12px; color: var(--text2); display: flex; gap: 12px; }
+  
+  /* Candidate Grid */
+  .candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .candidate-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+  .candidate-card.selected { border-color: var(--green); }
+  .candidate-card .name { font-weight: 600; font-size: 14px; }
+  .candidate-card .name .check { color: var(--green); }
+  .candidate-card .stats { font-size: 12px; color: var(--text2); margin-top: 8px; }
+  .candidate-card .stats div { margin-bottom: 2px; }
+  .candidate-card .reason { font-size: 12px; color: var(--text2); margin-top: 8px; font-style: italic; }
+  
+  /* Empty State */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+  .empty h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+  
+  /* Loading */
+  .loading { text-align: center; padding: 40px; color: var(--text2); }
+  
+  @media (max-width: 768px) {
+    body { padding: 12px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .trace-item .header { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="header">
+    <h1>🔬 Fabric Trace <span>Execution Decision Explorer</span></h1>
+    <div class="subtitle">Every execution is recorded with full transparency — why a Cell was chosen, what alternatives existed, what it cost, and how recovery worked.</div>
+  </div>
+
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card blue"><div class="value" id="stat-total">—</div><div class="label">Total Executions</div></div>
+    <div class="stat-card green"><div class="value" id="stat-completed">—</div><div class="label">Completed</div></div>
+    <div class="stat-card red"><div class="value" id="stat-failed">—</div><div class="label">Failed</div></div>
+    <div class="stat-card"><div class="value" id="stat-cost">—</div><div class="label">Total Cost</div></div>
+  </div>
+
+  <!-- List View -->
+  <div id="trace-list">
+    <h2 style="font-size:16px;margin-bottom:12px;color:var(--text2);">Recent Traces</h2>
+    <div class="trace-list" id="trace-items"></div>
+  </div>
+
+  <!-- Detail View -->
+  <div id="trace-detail">
+    <button class="back-btn" onclick="showList()">← Back to all traces</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+const BASE = '/api/trace';
+
+// ── Init ──
+loadStats();
+loadList();
+
+async function loadStats() {
+  try {
+    const r = await fetch(BASE + '/stats');
+    const d = await r.json();
+    document.getElementById('stat-total').textContent = d.total_traces ?? 0;
+    document.getElementById('stat-completed').textContent = d.completed ?? 0;
+    document.getElementById('stat-failed').textContent = d.failed ?? 0;
+    document.getElementById('stat-cost').textContent = d.total_cost ?? '$0';
+  } catch(e) { console.error('stats err', e); }
+}
+
+async function loadList() {
+  try {
+    const r = await fetch(BASE);
+    const traces = await r.json();
+    const el = document.getElementById('trace-items');
+    if (!traces.length) {
+      el.innerHTML = '<div class="empty"><h3>No traces yet</h3><p>Submit an intent to see the execution trace here.</p></div>';
+      return;
+    }
+    el.innerHTML = traces.map(t => `
+      <div class="trace-item" onclick="showDetail('${t.intent_id}')">
+        <div class="header">
+          <div class="title">${t.label || t.intent_id}</div>
+          <span class="badge ${t.status}">${t.status}</span>
+        </div>
+        <div class="meta">
+          <span>🎯 ${t.goal || '—'}</span>
+          <span>💰 $${t.total_cost_usd?.toFixed(4) || '0'}</span>
+          <span>⏱ ${t.total_time_ms ? (t.total_time_ms/1000).toFixed(1)+'s' : '—'}</span>
+          <span>📅 ${new Date(t.submitted_at).toLocaleString()}</span>
+        </div>
+        <div class="meta" style="margin-top:4px;">
+          <span>👤 ${t.decisions?.length || 0} decisions</span>
+          <span>🔀 ${t.candidates?.length || 0} cells considered</span>
+          ${t.recoveries?.length ? `<span>🔄 ${t.recoveries.length} recoveries</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { console.error('list err', e); }
+}
+
+async function showDetail(id) {
+  try {
+    const r = await fetch(BASE + '?id=' + encodeURIComponent(id));
+    const t = await r.json();
+    
+    document.getElementById('trace-list').style.display = 'none';
+    document.getElementById('trace-detail').style.display = 'block';
+    
+    const el = document.getElementById('detail-content');
+    
+    // Decisions timeline
+    const decisions = (t.decisions || []).map(d => `
+      <div class="tl-item">
+        <div class="tl-title">${d.step}: ${d.description}</div>
+        <div class="tl-desc">Chosen: <strong>${d.chosen}</strong> — ${d.reason}</div>
+        <div class="tl-meta">
+          <span>Score: ${d.score?.toFixed(2) || '—'}</span>
+          <span>Cost: $${d.cost_impact?.toFixed(4) || '0'}</span>
+          ${d.alternatives?.length ? `<span>Alt: ${d.alternatives.join(', ')}</span>` : ''}
+        </div>
+      </div>
+    `).join('') || '<div style="color:var(--text2)">No decisions recorded.</div>';
+
+    // Candidates
+    const candidates = (t.candidates || []).map(c => `
+      <div class="candidate-card ${c.selected ? 'selected' : ''}">
+        <div class="name">${c.selected ? '✅ ' : ''}${c.cell_id}</div>
+        <div class="stats">
+          <div>Score: ${c.score?.toFixed(2) || '—'}</div>
+          <div>Cost: $${c.cost_usd?.toFixed(4) || '0'}</div>
+          <div>Latency: ${c.latency_ms?.toFixed(0) || '—'}ms</div>
+        </div>
+        ${c.reason ? `<div class="reason">${c.reason}</div>` : ''}
+      </div>
+    `).join('') || '<div style="color:var(--text2)">No cells considered.</div>';
+
+    // Recoveries
+    const recoveries = (t.recoveries || []).map(r => `
+      <div class="tl-item">
+        <div class="tl-title">${r.action} (${r.success ? '✅' : '❌'})</div>
+        <div class="tl-desc">${r.description}</div>
+        <div class="tl-meta">
+          <span>Trigger: ${r.trigger}</span>
+          <span>From: ${r.from_node}</span>
+          ${r.to_node ? `<span>To: ${r.to_node}</span>` : ''}
+          <span>Duration: ${r.duration_ms}ms</span>
+        </div>
+      </div>
+    `).join('') || '<div style="color:var(--text2)">No recovery actions.</div>';
+
+    el.innerHTML = `
+      <div class="section">
+        <h3>📋 Overview</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;">
+          <div><strong>Intent:</strong> ${t.intent_id}</div>
+          <div><strong>Label:</strong> ${t.label || '—'}</div>
+          <div><strong>Goal:</strong> ${t.goal || '—'}</div>
+          <div><strong>Status:</strong> <span class="badge ${t.status}">${t.status}</span></div>
+          <div><strong>Cost:</strong> $${t.total_cost_usd?.toFixed(4) || '0'}</div>
+          <div><strong>Duration:</strong> ${t.total_time_ms ? (t.total_time_ms/1000).toFixed(1)+'s' : '—'}</div>
+          <div><strong>Submitted:</strong> ${new Date(t.submitted_at).toLocaleString()}</div>
+          <div><strong>Completed:</strong> ${t.completed_at ? new Date(t.completed_at).toLocaleString() : '—'}</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>🧠 Decision Chain (${t.decisions?.length || 0})</h3>
+        <div class="timeline">${decisions}</div>
+      </div>
+
+      <div class="section">
+        <h3>🔀 Cells Considered (${t.candidates?.length || 0})</h3>
+        <div class="candidate-grid">${candidates}</div>
+      </div>
+
+      ${t.recoveries?.length ? `
+      <div class="section">
+        <h3>🔄 Recovery Actions (${t.recoveries.length})</h3>
+        <div class="timeline">${recoveries}</div>
+      </div>
+      ` : ''}
+
+      ${t.output_ids?.length ? `
+      <div class="section">
+        <h3>📦 Outputs</h3>
+        <div style="font-size:13px;color:var(--text2);">
+          ${t.output_ids.map(id => `<div>📄 ${id}</div>`).join('')}
+        </div>
+      </div>
+      ` : ''}
+    `;
+  } catch(e) { console.error('detail err', e); }
+}
+
+function showList() {
+  document.getElementById('trace-list').style.display = 'block';
+  document.getElementById('trace-detail').style.display = 'none';
+  loadStats();
+  loadList();
+}
+
+// Auto-refresh every 10s
+setInterval(loadStats, 10000);
+setInterval(loadList, 10000);
+</script>
+</body>
+</html>

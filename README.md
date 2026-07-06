@@ -52,11 +52,29 @@ Fabric decides where and how to run it.
 
 ## Quick Start
 
-### Start a Core
+### Start a Core with a permanent Fabric Link
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/omegavps.sh | bash -s -- --serve
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/omegavps.sh \
+  | bash -s -- --serve --domain core.example.com --link main
 ```
+
+Fabric saves the tunnel profile locally. On restart, the same `--link main` profile
+reloads the same Cloudflare named tunnel and the same public domain.
+
+For 9router-style stable links over rotating quick tunnels, deploy
+`infra/cloudflare/fabric-link-worker.js` to a wildcard Cloudflare Worker domain, then run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/omegavps.sh \
+  | bash -s -- --serve --quick-tunnel \
+      --relay-url https://links.example.com \
+      --relay-secret "$RELAY_REGISTER_TOKEN"
+```
+
+Fabric saves a short ID locally and gives you `https://r<id>.links.example.com`.
+On every restart, the underlying trycloudflare URL may change, but Fabric re-registers
+it with the relay, so the public URL remains the same.
 
 The Core prints a signed one-time invite and a repo-less join command.
 
