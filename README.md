@@ -119,3 +119,10 @@ fabric publish api ./server --latency low
 
 The long-term goal: users never need to think about provider, IP, SSH, region,
 cluster, scheduler, or runtime. They state the outcome; Fabric resolves the graph.
+
+---
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for the full release history, new runtime
+packages, API endpoints, and repository cleanup records.
