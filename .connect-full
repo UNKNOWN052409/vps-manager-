@@ -10,6 +10,7 @@ GROUP="${FABRIC_GROUP:-default}"
 DIR="${FABRIC_DIR:-/opt/omegavps}"
 [ -w /opt ] || DIR="$HOME/.omegavps"
 BIN="$DIR/bin/sentry-agent"
+STAMP="$DIR/bin/sentry-agent.commit"
 LOG="$DIR/data/sentry.log"
 PID="$DIR/data/supervisor.pid"
 
@@ -56,13 +57,26 @@ export PATH="/usr/local/go/bin:$PATH"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)
 mkdir -p "$DIR/bin" "$DIR/data"
 
-if [ ! -x "$BIN" ]; then
+SRC_REV="unknown"
+if [ -d "$SCRIPT_DIR/.git" ]; then
+  SRC_REV="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+fi
+BUILD_NEEDED=0
+[ ! -x "$BIN" ] && BUILD_NEEDED=1
+[ "${FABRIC_REBUILD:-}" = "1" ] && BUILD_NEEDED=1
+[ -f "$STAMP" ] && [ "$(cat "$STAMP" 2>/dev/null)" != "$SRC_REV" ] && BUILD_NEEDED=1
+[ ! -f "$STAMP" ] && BUILD_NEEDED=1
+
+if [ "$BUILD_NEEDED" = "1" ]; then
   if [ -d "$SCRIPT_DIR/sentry" ]; then
     (cd "$SCRIPT_DIR/sentry" && go build -ldflags='-s -w' -o "$BIN" ./cmd/agent/) || exit 1
+    printf '%s\n' "$SRC_REV" > "$STAMP"
   else
     rm -rf /tmp/fabric-src-full
     git clone --depth=1 https://github.com/UNKNOWN052409/vps-manager-.git /tmp/fabric-src-full || exit 1
+    SRC_REV="$(git -C /tmp/fabric-src-full rev-parse HEAD 2>/dev/null || echo unknown)"
     (cd /tmp/fabric-src-full/sentry && go build -ldflags='-s -w' -o "$BIN" ./cmd/agent/) || exit 1
+    printf '%s\n' "$SRC_REV" > "$STAMP"
   fi
   chmod +x "$BIN"
 fi
