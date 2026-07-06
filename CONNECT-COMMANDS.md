@@ -7,7 +7,41 @@ CORE_URL="https://r<id>.links.example.com"   # or https://core.example.com
 INVITE="ovps1...."                           # printed by `--serve`
 ```
 
-## 0. Universal one-command connector (recommended)
+## 0. Fabric ONE: full compute + bandwidth + exec + keepalive (recommended for trusted VPS)
+
+This is the command you paste when you want the VPS to become part of your laptop's
+Fabric compute pool. It starts a full Cell, detaches it, installs transparent
+persistence when systemd/cron exists, advertises CPU/RAM/bandwidth, and explicitly
+enables remote exec for this trusted Cell.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh \
+  | sh -s -- one "ourproxy.sryze.cc:443" "<core-token>" "cell-$(hostname)-$(date +%s)"
+```
+
+After one or more Cells join, run from the laptop:
+
+```bash
+export OMEGAVPS_NEXUS="ourproxy.sryze.cc:443"
+export OMEGAVPS_TLS=true
+export OMEGAVPS_TOKEN="<core-token>"
+omegavps ls
+omegavps exec <cell-id> "hostname && nproc && free -h"
+omegavps cluster-exec "hostname && nproc && uptime"
+```
+
+Turbo ranged downloader foundation:
+
+```bash
+curl -L -H "Authorization: Bearer <core-token>" \
+  "https://ourproxy.sryze.cc/api/turbo/download?url=https://example.com/file.bin" \
+  -o file.bin
+```
+
+Use `connect` instead of `one` when the machine is not trusted and should keep the
+strict command allowlist.
+
+## 0.1 Universal auto connector
 
 Use this for Zo, normal VPSs, containers, and low-resource machines. It auto-detects
 RAM/disk/CPU and chooses:
@@ -48,7 +82,7 @@ Dashboard/CLI guidance endpoint:
 curl -ksS -H "Authorization: Bearer <core-token>" https://core.example.com/api/connect/recommend
 ```
 
-## 0.1 Import Hermes/OpenClaw/OpenHuman/project repo
+## 0.2 Import Hermes/OpenClaw/OpenHuman/project repo
 
 This imports an existing agent/project repo into Fabric with a `.fabric/import.json`
 manifest and stack detection.
@@ -61,7 +95,7 @@ curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/f
 Supported source style: any user-owned Git repo URL. The import is transparent and
 reversible; Fabric does not silently take over another agent.
 
-## 0.2 Ultra-light Micro Cell (Render/free/tiny/no systemd)
+## 0.3 Ultra-light Micro Cell (Render/free/tiny/no systemd)
 
 This does not build Go and does not need persistent disk. It uses HTTP polling and
 a strict command allowlist. Put the same command in Render Start Command; if storage
@@ -231,7 +265,9 @@ OMEGAVPS_NEXUS="r<id>.links.example.com:443" \
 OMEGAVPS_TLS=true \
 OMEGAVPS_TOKEN="<core-token>" \
 omegavps exec <cell-id> "uptime"
+omegavps cluster-exec "hostname && nproc && uptime"
 ```
 
 Note: arbitrary shell commands are blocked unless the Cell explicitly allows them with
-`SENTRY_EXEC_WHITELIST`. This is intentional production safety.
+`SENTRY_EXEC_WHITELIST` or the Cell was started with `fabric.sh one`. This is
+intentional production safety.
