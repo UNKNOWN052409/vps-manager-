@@ -20,7 +20,6 @@ import (
 	"log"
 	"os"
 	"path"
-	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -90,6 +89,7 @@ func MountLocal(backend Backend, mountPoint string, serverURL ...string) (*fuse.
 		},
 		Server: url,
 	}
+	_ = vfs
 
 	rootData := &vpsNode{
 		Backend: backend,
@@ -100,10 +100,10 @@ func MountLocal(backend Backend, mountPoint string, serverURL ...string) (*fuse.
 	// Create FUSE server
 	server, err := fs.Mount(mountPoint, rootData, &fs.Options{
 		MountOptions: fuse.MountOptions{
-			Name:     "vpsmesh",
-			FsName:   "VPS Mesh",
-			Debug:    false,
-			Options:  []string{"allow_other", "default_permissions"},
+			Name:    "vpsmesh",
+			FsName:  "VPS Mesh",
+			Debug:   false,
+			Options: []string{"allow_other", "default_permissions"},
 		},
 	})
 	if err != nil {
@@ -340,11 +340,11 @@ type vpsFileHandle struct {
 	Path    string
 	Flags   uint32
 
-	mu      sync.Mutex
-	reader  io.ReadCloser
-	writer  io.WriteCloser
-	buf     bytes.Buffer // write buffer — accumulates until flush
-	dirty   bool
+	mu     sync.Mutex
+	reader io.ReadCloser
+	writer io.WriteCloser
+	buf    bytes.Buffer // write buffer — accumulates until flush
+	dirty  bool
 }
 
 const writeBufSize = 64 * 1024 // 64KB write buffer
@@ -467,6 +467,42 @@ func NewMultiBackend(backends []Backend, labels []string) *MultiBackend {
 	return &MultiBackend{
 		backends: backends,
 		labels:   labels,
+	}
+}
+
+// UnmountLocal unmounts a FUSE server or generic closer returned by MountLocal.
+func UnmountLocal(closer interface{}) error {
+	if closer == nil {
+		return nil
+	}
+	if server, ok := closer.(*fuse.Server); ok {
+		server.Unmount()
+		return nil
+	}
+	if c, ok := closer.(io.Closer); ok {
+		return c.Close()
+	}
+	return nil
+}
+
+// AddBackend adds another node's storage to the unified namespace.
+func (m *MultiBackend) AddBackend(b Backend, label string) {
+	m.backends = append(m.backends, b)
+	m.labels = append(m.labels, label)
+}
+
+// RemoveBackend removes a backend by label.
+func (m *MultiBackend) RemoveBackend(label string) {
+	for i, existing := range m.labels {
+		if existing != label {
+			continue
+		}
+		if m.backends[i] != nil {
+			_ = m.backends[i].Close()
+		}
+		m.backends = append(m.backends[:i], m.backends[i+1:]...)
+		m.labels = append(m.labels[:i], m.labels[i+1:]...)
+		return
 	}
 }
 

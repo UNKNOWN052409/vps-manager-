@@ -68,7 +68,21 @@ Turbo controls:
 
 Response headers include `X-Fabric-Turbo-Trace`, `X-Fabric-Turbo-Chunks`, and
 `X-Fabric-Turbo-Nodes`. Passive per-Cell throughput scores update automatically and
-are visible at `/api/passive/snapshot`.
+are visible at `/api/passive/snapshot`. New Cells use native Go `turbo_fetch` range
+fetches; older Cells fall back to shell `curl` during rolling upgrades.
+
+Direct VPN/TUN readiness check:
+
+```bash
+fabric vpn status
+# or raw:
+curl -fsS -H "Authorization: Bearer <core-token>" \
+  "https://ourproxy.sryze.cc/api/tunnel/direct/status"
+```
+
+Today, production laptop traffic options are Turbo v2 downloads and the reverse
+HTTP/CONNECT proxy. Laptop-wide TUN/QUIC/WireGuard routing is explicitly reported
+as not active until the client-side TUN transport exists.
 
 Use `connect` instead of `one` when the machine is not trusted and should keep the
 strict command allowlist.
@@ -113,6 +127,19 @@ Dashboard/CLI guidance endpoint:
 ```bash
 curl -ksS -H "Authorization: Bearer <core-token>" https://core.example.com/api/connect/recommend
 ```
+
+Rotate exposed Core token:
+
+```bash
+curl -fsS -X POST "https://ourproxy.sryze.cc/api/security/token/rotate" \
+  -H "Authorization: Bearer <old-core-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"persist":true}'
+```
+
+The response returns the new token once. Existing Cells must reconnect using the new
+token or a new short connect code. The old token stops authorizing new API requests
+and new Cell WebSocket connections immediately.
 
 ## 0.2 Import Hermes/OpenClaw/OpenHuman/project repo
 

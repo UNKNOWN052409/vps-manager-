@@ -319,12 +319,36 @@ func (d *Downloader) fetchRangeFromNode(ctx context.Context, nodeID, target stri
 	if timeout <= 0 || timeout > 55*time.Second {
 		timeout = 55 * time.Second
 	}
+	native := protocol.Command{
+		CmdID:  fmt.Sprintf("turbo-native-%s-%d-%d", nodeID, br.Start, time.Now().UnixNano()),
+		Action: "turbo_fetch",
+		Params: map[string]string{
+			"url":     target,
+			"start":   strconv.FormatInt(br.Start, 10),
+			"end":     strconv.FormatInt(br.End, 10),
+			"timeout": timeout.String(),
+		},
+	}
+	data, err := d.runRangeCommand(ctx, nodeID, native, timeout)
+	if err == nil {
+		return data, nil
+	}
+	if !strings.Contains(err.Error(), "unknown action") {
+		return nil, err
+	}
+
+	// Rolling-upgrade fallback for older Cells that do not yet support the
+	// native turbo_fetch action. New agents avoid shell/curl stdout entirely.
 	cmdText := fmt.Sprintf("if ! command -v curl >/dev/null 2>&1; then echo missing curl >&2; exit 127; fi; if ! command -v base64 >/dev/null 2>&1; then echo missing base64 >&2; exit 127; fi; curl -LfsS --connect-timeout 10 --max-time %d --retry 1 --range %d-%d %s | base64 | tr -d '\\n'", int(timeout.Seconds()), br.Start, br.End, shellQuote(target))
-	cmd := protocol.Command{
-		CmdID:  fmt.Sprintf("turbo-v2-%s-%d-%d", nodeID, br.Start, time.Now().UnixNano()),
+	fallback := protocol.Command{
+		CmdID:  fmt.Sprintf("turbo-shell-%s-%d-%d", nodeID, br.Start, time.Now().UnixNano()),
 		Action: "exec",
 		Params: map[string]string{"cmd": cmdText},
 	}
+	return d.runRangeCommand(ctx, nodeID, fallback, timeout)
+}
+
+func (d *Downloader) runRangeCommand(ctx context.Context, nodeID string, cmd protocol.Command, timeout time.Duration) ([]byte, error) {
 	select {
 	case result := <-d.Registry.SendCommandMultiplexed(nodeID, cmd):
 		if !result.Success {

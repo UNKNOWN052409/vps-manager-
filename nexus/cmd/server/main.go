@@ -12,6 +12,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
@@ -28,6 +29,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -285,6 +287,89 @@ func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
 }
 
 var microCells = newMicroHub()
+
+type authTokenStore struct {
+	v atomic.Value // string
+}
+
+func newAuthTokenStore(token string) *authTokenStore {
+	s := &authTokenStore{}
+	s.v.Store(token)
+	return s
+}
+
+func (s *authTokenStore) Current() string {
+	if v, ok := s.v.Load().(string); ok {
+		return v
+	}
+	return ""
+}
+
+func (s *authTokenStore) Verify(bearer string) bool {
+	token := s.Current()
+	return token != "" && subtle.ConstantTimeCompare([]byte(bearer), []byte(token)) == 1
+}
+
+func (s *authTokenStore) Rotate(token string) {
+	s.v.Store(token)
+}
+
+func newRandomToken() (string, error) {
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(raw), nil
+}
+
+func defaultNexusEnvPath() string {
+	for _, key := range []string{"FABRIC_NEXUS_ENV", "OMEGAVPS_NEXUS_ENV"} {
+		if p := os.Getenv(key); p != "" {
+			return p
+		}
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return filepath.Join(home, ".omegavps", "nexus.env")
+	}
+	return ""
+}
+
+func persistNexusAuthToken(path, token string) error {
+	if path == "" {
+		return fmt.Errorf("env path unavailable")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	data, _ := os.ReadFile(path)
+	lines := []string{}
+	if len(data) > 0 {
+		lines = strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	}
+	found := false
+	for i, line := range lines {
+		trim := strings.TrimSpace(line)
+		if strings.HasPrefix(trim, "NEXUS_AUTH_TOKEN=") || strings.HasPrefix(trim, "export NEXUS_AUTH_TOKEN=") {
+			prefix := "NEXUS_AUTH_TOKEN="
+			if strings.HasPrefix(trim, "export ") {
+				prefix = "export NEXUS_AUTH_TOKEN="
+			}
+			lines[i] = prefix + token
+			found = true
+		}
+	}
+	if !found {
+		if len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) != "" {
+			lines = append(lines, "")
+		}
+		lines = append(lines, "NEXUS_AUTH_TOKEN="+token)
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(strings.Join(lines, "\n")), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
 
 type connectCode struct {
 	Code      string
@@ -696,8 +781,26 @@ func finalizeTLS(conf *tls.Config, mtlsCA string) *tls.Config {
 	return conf
 }
 
+func passiveStatePath(nexusID string, memoryOnly bool) string {
+	if memoryOnly {
+		return ""
+	}
+	if p := os.Getenv("FABRIC_PASSIVE_STATE_PATH"); p != "" {
+		return p
+	}
+	base := os.Getenv("FABRIC_STATE_DIR")
+	if base == "" {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			base = filepath.Join(home, ".fabric")
+		} else {
+			base = filepath.Join(os.TempDir(), ".fabric")
+		}
+	}
+	return filepath.Join(base, "core", nexusID, "passive-state.json")
+}
+
 func main() {
-	authToken := os.Getenv("NEXUS_AUTH_TOKEN")
+	authTokens := newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
 	adminChatIDs := os.Getenv("ADMIN_CHAT_IDS")
 	tlsCert := os.Getenv("TLS_CERT_PATH")
@@ -730,6 +833,23 @@ func main() {
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
 	reverseHub := reverse.NewHub(connRegistry)
 	passiveEngine := passive.NewEngine()
+	passiveState := passiveStatePath(nexusID, memoryOnly)
+	if passiveState != "" {
+		if err := passiveEngine.Load(passiveState); err != nil {
+			log.Printf("[Passive] load failed from %s: %v", passiveState, err)
+		} else {
+			log.Printf("[Passive] state loaded from %s", passiveState)
+		}
+		go func() {
+			ticker := time.NewTicker(30 * time.Second)
+			defer ticker.Stop()
+			for range ticker.C {
+				if err := passiveEngine.Save(passiveState); err != nil {
+					log.Printf("[Passive] autosave failed: %v", err)
+				}
+			}
+		}()
+	}
 	rateLimiter := fleet.NewRateLimiter(10.0, 20)
 	reviver := provider.NewAutoReviver()
 
@@ -1110,7 +1230,7 @@ func main() {
 	} else if isPrimary {
 		log.Println("PRIMARY mode but TELEGRAM_BOT_TOKEN/ADMIN_CHAT_IDS not set — no alerts")
 	}
-	if authToken == "" {
+	if authTokens.Current() == "" {
 		log.Fatal("NEXUS_AUTH_TOKEN is required — refusing to run an unauthenticated Core")
 	}
 
@@ -1766,6 +1886,7 @@ func main() {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		authToken := authTokens.Current()
 		if authToken == "" {
 			http.Error(w, "join token unavailable", http.StatusServiceUnavailable)
 			return
@@ -2580,7 +2701,7 @@ func main() {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, reverseHub, authToken, loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec)
+		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec)
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)
@@ -2674,7 +2795,7 @@ func main() {
 			return
 		}
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if authToken == "" || subtle.ConstantTimeCompare([]byte(bearer), []byte(authToken)) != 1 {
+		if !authTokens.Verify(bearer) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -2718,7 +2839,7 @@ func main() {
 		if !strings.Contains(coreHost, ":") {
 			coreHost += ":443"
 		}
-		cc, err := connectCodes.create(coreHost, authToken, mode, req.Node, ttl)
+		cc, err := connectCodes.create(coreHost, authTokens.Current(), mode, req.Node, ttl)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
@@ -2823,7 +2944,7 @@ func main() {
 
 	// ── Micro Cell API (HTTP polling fallback for tiny/no-WebSocket/no-systemd Cells) ──
 	microAuth := func(token string) bool {
-		return authToken != "" && subtle.ConstantTimeCompare([]byte(token), []byte(authToken)) == 1
+		return authTokens.Verify(token)
 	}
 
 	mux.HandleFunc("/api/micro/heartbeat", func(w http.ResponseWriter, r *http.Request) {
@@ -2925,6 +3046,71 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true})
 	})
 
+	// ── Core Token Rotation API ──
+	// Rotates the live Core bearer token and optionally persists it to nexus.env.
+	// Existing Cells using the old token must reconnect with the returned token or
+	// a freshly minted short connect code.
+	mux.HandleFunc("/api/security/token/rotate", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		var req struct {
+			Token   string `json:"token"`
+			Persist *bool  `json:"persist"`
+			EnvPath string `json:"env_path"`
+		}
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req)
+		newToken := strings.TrimSpace(req.Token)
+		if newToken == "" {
+			var err error
+			newToken, err = newRandomToken()
+			if err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+		}
+		if len(newToken) < 32 {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "new token must be at least 32 characters"})
+			return
+		}
+		persist := true
+		if req.Persist != nil {
+			persist = *req.Persist
+		}
+		envPath := req.EnvPath
+		if envPath == "" {
+			envPath = defaultNexusEnvPath()
+		}
+		persisted := false
+		if persist {
+			if err := persistNexusAuthToken(envPath, newToken); err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				json.NewEncoder(w).Encode(map[string]string{"error": "persist token: " + err.Error()})
+				return
+			}
+			persisted = true
+		}
+		authTokens.Rotate(newToken)
+		log.Printf("[Security] Core auth token rotated; persisted=%v path=%s", persisted, envPath)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"ok":             true,
+			"token":          newToken,
+			"persisted":      persisted,
+			"env_path":       envPath,
+			"reconnect_note": "Existing Cells must reconnect with the new token; old token no longer authorizes new API/Cell connections.",
+		})
+	})
+
 	// ── Quarantine API ──
 	mux.HandleFunc("/api/security/threats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2973,6 +3159,45 @@ func main() {
 	mux.HandleFunc("/api/tunnel/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(tun.Status())
+	})
+	mux.HandleFunc("/api/tunnel/direct/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		alive := 0
+		for _, n := range manager.ListNodes() {
+			if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
+				alive++
+			}
+		}
+		wireguardConfigured := os.Getenv("FABRIC_WIREGUARD_CONFIG") != "" || os.Getenv("FABRIC_WIREGUARD_INTERFACE") != ""
+		directEnabled := os.Getenv("FABRIC_DIRECT_TUN_ENABLED") == "1"
+		status := "planned"
+		blockers := []string{}
+		if alive == 0 {
+			blockers = append(blockers, "no alive Cells")
+		}
+		if !directEnabled {
+			blockers = append(blockers, "FABRIC_DIRECT_TUN_ENABLED is not set; laptop-wide TUN is not started")
+		}
+		if !wireguardConfigured {
+			blockers = append(blockers, "no WireGuard/QUIC transport config yet; current production path is Turbo v2 + reverse HTTP/CONNECT proxy")
+		}
+		if directEnabled && wireguardConfigured && alive > 0 {
+			status = "configured_not_started"
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"status":                 status,
+			"honest_state":           "Direct laptop-wide VPN/TUN is not active in this Core build yet; use fabric turbo or the reverse proxy for production traffic today.",
+			"alive_cells":            alive,
+			"ready_today":            []string{"fabric turbo multi-Cell ranged downloads", "reverse HTTP/CONNECT proxy", "VNC/reverse TCP streams"},
+			"next_transport_targets": []string{"client-side TUN device", "QUIC datagram transport", "WireGuard-compatible peer config", "route installation/rollback"},
+			"blockers":               blockers,
+		})
 	})
 
 	// ── Node Exec API (send commands to any sentry agent via WebSocket) ──
@@ -3171,7 +3396,7 @@ func main() {
 			return
 		}
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if authToken == "" || subtle.ConstantTimeCompare([]byte(bearer), []byte(authToken)) != 1 {
+		if !authTokens.Verify(bearer) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
@@ -3521,6 +3746,13 @@ func main() {
 		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 		<-sigCh
 		log.Println("Shutting down...")
+		if passiveState != "" {
+			if err := passiveEngine.Save(passiveState); err != nil {
+				log.Printf("[Passive] shutdown save failed: %v", err)
+			} else {
+				log.Printf("[Passive] shutdown state saved to %s", passiveState)
+			}
+		}
 
 		// Stop controllers
 		if reconciler != nil {

@@ -30,6 +30,7 @@ BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 LDFLAGS="-s -w -X main.Version=${VERSION} -X main.BuildTime=${BUILD_TIME}"
 
 DIST="dist"
+rm -rf "$DIST"
 mkdir -p "$DIST"
 
 echo "═══════════════════════════════════════════════"
@@ -39,8 +40,19 @@ echo "════════════════════════�
 # ── Build matrix ──
 build() {
   local os=$1 arch=$2 suffix=$3 dir=$4 output=$5
+  local module="." pkg="./${dir}"
+  if [[ "$dir" == nexus/* ]]; then
+    module="nexus"
+    pkg="./${dir#nexus/}"
+  elif [[ "$dir" == sentry/* ]]; then
+    module="sentry"
+    pkg="./${dir#sentry/}"
+  elif [[ "$dir" == client/* ]]; then
+    module="client"
+    pkg="./${dir#client/}"
+  fi
   echo "→ Building ${output} (${os}/${arch})..."
-  GOOS=$os GOARCH=$arch go build -ldflags="${LDFLAGS}" -o "${DIST}/${output}${suffix}" "./${dir}/"
+  (cd "$module" && GOOS=$os GOARCH=$arch go build -ldflags="${LDFLAGS}" -o "../${DIST}/${output}${suffix}" "$pkg")
   echo "  ✅ $(ls -lh "${DIST}/${output}${suffix}" | awk '{print $5}')"
 }
 
@@ -69,6 +81,9 @@ cd "$DIST"
 > sha256sums.txt
 for f in *; do
   [ -f "$f" ] || continue
+  case "$f" in
+    *.sha256|sha256sums.txt|SHA256SUMS.txt|*.asc) continue ;;
+  esac
   sha256sum "$f" > "${f}.sha256"
   sha256sum "$f" >> sha256sums.txt
   echo "  📝 ${f}.sha256"

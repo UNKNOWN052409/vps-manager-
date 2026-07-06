@@ -69,13 +69,14 @@ If any gate is missing, Hermes is disabled and Fabric stays passive.
 
 The reverse bandwidth proxy records actual transfer throughput and uses it to choose the next egress Cell. Turbo v2 (`nexus/internal/turbo`) now splits ranged HTTP downloads across multiple Cells, schedules chunks by passive bandwidth score, retries failed chunks on alternate Cells, and feeds per-Cell success/throughput back into the passive engine.
 
+Passive state persists by default at `${FABRIC_STATE_DIR:-~/.fabric}/core/<nexus-id>/passive-state.json` and can be overridden with `FABRIC_PASSIVE_STATE_PATH`. Set `NEXUS_MEMORY_ONLY=true` to disable disk writes.
+
 Direct VPN/TUN is **not** claimed yet. Laptop-wide routing still needs a client-side TUN device plus QUIC/WireGuard-style transport; current Turbo is an application-level ranged downloader and reverse HTTP/CONNECT proxy.
 
 ## Next slices
 
-1. Persist passive state to disk so scores survive Core restart.
-2. Expose richer decision traces: why this Cell/path/transport was chosen.
-3. Add direct QUIC/WireGuard-style Turbo transport for laptop-wide routing.
-4. Feed Cell heartbeats into Living Capability Graph and Passive Engine.
-5. Move heavy chunk payloads off command stdout into binary stream frames.
-6. Add optional Hermes advisor adapter behind explicit permission.
+1. Expose richer decision traces: why this Cell/path/transport was chosen.
+2. Add direct QUIC/WireGuard-style Turbo transport for laptop-wide routing.
+3. Feed Cell heartbeats into Living Capability Graph and Passive Engine.
+4. Move heavy chunk payloads off command stdout into binary stream frames.
+5. Add optional Hermes advisor adapter behind explicit permission.

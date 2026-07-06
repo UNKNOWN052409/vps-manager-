@@ -7,7 +7,11 @@
 package passive
 
 import (
+	"encoding/json"
+	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"sort"
 	"sync"
 	"time"
@@ -41,6 +45,57 @@ type Engine struct {
 
 func NewEngine() *Engine {
 	return &Engine{nodes: make(map[string]*NodeStats)}
+}
+
+// Load restores a previously saved passive state snapshot from disk.
+// Missing files are treated as empty state so first boot is frictionless.
+func (e *Engine) Load(path string) error {
+	if path == "" {
+		return nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	var snap Snapshot
+	if err := json.Unmarshal(data, &snap); err != nil {
+		return fmt.Errorf("decode passive state: %w", err)
+	}
+	nodes := make(map[string]*NodeStats, len(snap.Nodes))
+	for i := range snap.Nodes {
+		st := snap.Nodes[i]
+		if st.NodeID == "" {
+			continue
+		}
+		copy := st
+		nodes[st.NodeID] = &copy
+	}
+	e.mu.Lock()
+	e.nodes = nodes
+	e.mu.Unlock()
+	return nil
+}
+
+// Save writes the current passive state snapshot atomically.
+func (e *Engine) Save(path string) error {
+	if path == "" {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(e.Snapshot(), "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
 }
 
 // ObserveBandwidth records a completed proxy transfer.

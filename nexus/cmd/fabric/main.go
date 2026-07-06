@@ -121,6 +121,8 @@ func main() {
 		cmdStage(cfg, os.Args[2:])
 	case "turbo", "download":
 		cmdTurbo(cfg, os.Args[2:])
+	case "vpn", "tunnel":
+		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
 		cmdList(cfg)
 	case "help", "--help", "-h":
@@ -194,6 +196,9 @@ USAGE:
 
   fabric turbo <url> [-o file] [--parallel N] [--chunks N] [--retries N]
     Download a URL through Fabric Turbo v2 multi-Cell ranged downloader
+
+  fabric vpn status
+    Show honest direct VPN/TUN readiness and blockers
 
 ENV VARS:
   FABRIC_CORE      Core address (default: localhost:9092)
@@ -285,6 +290,24 @@ func cmdTurbo(cfg Config, args []string) {
 	}
 	fmt.Printf("✅ Turbo downloaded %s (%d bytes)\n", outPath, n)
 	fmt.Printf("   chunks=%s nodes=%s trace=%s\n", resp.Header.Get("X-Fabric-Turbo-Chunks"), resp.Header.Get("X-Fabric-Turbo-Nodes"), resp.Header.Get("X-Fabric-Turbo-Trace"))
+}
+
+// ── VPN / DIRECT TUNNEL ──
+
+func cmdVPN(cfg Config, args []string) {
+	if len(args) < 1 || args[0] != "status" {
+		fmt.Println("Usage: fabric vpn status")
+		os.Exit(1)
+	}
+	resp, err := doRequest(cfg, "GET", "/api/tunnel/direct/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+	printJSON(result)
 }
 
 // ── RUN ──

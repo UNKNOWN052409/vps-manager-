@@ -159,6 +159,8 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doUpdateConfig(cmd.Params)
 	case "exec":
 		result = e.doExec(cmd.Params)
+	case "turbo_fetch":
+		result = e.doTurboFetch(cmd.Params)
 	case "quarantine_peer":
 		result = e.doQuarantinePeer(cmd.Params)
 	case "deploy_workload":
@@ -366,6 +368,55 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 		return protocol.CommandResult{Success: false, Output: string(out) + ": " + err.Error()}
 	}
 	return protocol.CommandResult{Success: true, Output: string(out)}
+}
+
+func (e *Executor) doTurboFetch(params map[string]string) protocol.CommandResult {
+	target := params["url"]
+	start, err := strconv.ParseInt(params["start"], 10, 64)
+	if err != nil || start < 0 {
+		return protocol.CommandResult{Success: false, Output: "invalid start"}
+	}
+	end, err := strconv.ParseInt(params["end"], 10, 64)
+	if err != nil || end < start {
+		return protocol.CommandResult{Success: false, Output: "invalid end"}
+	}
+	if end-start+1 > 64*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: "range too large; max 64MiB per native turbo chunk"}
+	}
+	u, err := url.Parse(target)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return protocol.CommandResult{Success: false, Output: "url must be http or https"}
+	}
+	timeout := 55 * time.Second
+	if raw := params["timeout"]; raw != "" {
+		if d, err := time.ParseDuration(raw); err == nil && d > 0 && d < timeout {
+			timeout = d
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: err.Error()}
+	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", start, end))
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: err.Error()}
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("origin returned %s", resp.Status)}
+	}
+	limit := end - start + 1
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: err.Error()}
+	}
+	if int64(len(data)) != limit {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("range size mismatch: got %d want %d", len(data), limit)}
+	}
+	return protocol.CommandResult{Success: true, Output: base64.StdEncoding.EncodeToString(data)}
 }
 
 func (e *Executor) doQuarantinePeer(params map[string]string) protocol.CommandResult {
