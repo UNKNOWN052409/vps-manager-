@@ -444,8 +444,9 @@ func mintInvite(nexus, group, role, signingKey string, ttl time.Duration) (strin
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin:     checkWebSocketOrigin,
-	ReadBufferSize:  4096,
-	WriteBufferSize: 16384, // larger buffer reduces syscalls under load
+	ReadBufferSize:  65536,
+	WriteBufferSize: 65536,
+	Subprotocols:    []string{protocol.BinaryProtocolName},
 }
 
 // sendWS writes a pre-marshaled message to a WebSocket connection.
@@ -1427,22 +1428,22 @@ func main() {
 
 		// Record real outcome
 		eiEngine.RecordOutcome(execintelligence.Outcome{
-			PlanID:       plan.ID,
-			WorkloadID:   it.ID,
-			CellID:       plan.SelectedCellID,
-			Duration:     time.Duration(durationMs) * time.Millisecond,
-			CostUSD:      plan.EstimatedCost,
-			Success:      true,
-			CompletedAt:  time.Now(),
+			PlanID:      plan.ID,
+			WorkloadID:  it.ID,
+			CellID:      plan.SelectedCellID,
+			Duration:    time.Duration(durationMs) * time.Millisecond,
+			CostUSD:     plan.EstimatedCost,
+			Success:     true,
+			CompletedAt: time.Now(),
 		})
 
 		obsSig := genome.ExecSignature{
-			WorkloadID:    it.ID,
-			WorkloadType:  it.Goal,
-			CellID:        plan.SelectedCellID,
-			DurationMs:    durationMs,
-			Failed:        false,
-			Timestamp:     time.Now(),
+			WorkloadID:   it.ID,
+			WorkloadType: it.Goal,
+			CellID:       plan.SelectedCellID,
+			DurationMs:   durationMs,
+			Failed:       false,
+			Timestamp:    time.Now(),
 		}
 		g.ObserveExecution(obsSig)
 
@@ -1603,12 +1604,12 @@ func main() {
 			performanceScore := math.Max(0, 100-avgRAM)
 
 			ztpController.UpdateHealth(
-				computeScore,     // compute — real from livingcap
+				computeScore,                // compute — real from livingcap
 				math.Max(0, 100-avgCPU*0.5), // network — estimated
 				math.Max(0, 100-avgRAM*0.3), // storage — estimated
-				secScore,          // security — real from secegn
-				reliabilityScore,  // reliability — real uptime from livingcap
-				performanceScore,  // performance — real from livingcap
+				secScore,                    // security — real from secegn
+				reliabilityScore,            // reliability — real uptime from livingcap
+				performanceScore,            // performance — real from livingcap
 			)
 
 			// Feed data to Knowledge Fabric
@@ -2580,7 +2581,7 @@ func main() {
 			Nodes      []nodeRecommendation   `json:"nodes"`
 		}{
 			Thresholds: map[string]interface{}{
-				"micro_when_ram_mb_below": 768,
+				"micro_when_ram_mb_below":  768,
 				"micro_when_disk_mb_below": 512,
 				"full_required_for":        []string{"bandwidth_proxy", "storage", "long_running_workloads"},
 			},
@@ -3076,8 +3077,8 @@ func main() {
 	mux.HandleFunc("/api/knowledgefabric/stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"peers":      kfabEngine.PeerCount(),
-			"store_size": kfabEngine.Store().Size(),
+			"peers":            kfabEngine.PeerCount(),
+			"store_size":       kfabEngine.Store().Size(),
 			"recent_knowledge": []interface{}{},
 		})
 	})
@@ -3098,13 +3099,13 @@ func main() {
 		for _, g := range all {
 			totalExecs += g.ExecCount
 			genomeList = append(genomeList, map[string]interface{}{
-				"workload_id":   g.WorkloadID,
-				"workload_type": g.WorkloadType,
-				"label":         g.Label,
-				"exec_count":    g.ExecCount,
-				"success_rate":  g.SuccessRate,
+				"workload_id":     g.WorkloadID,
+				"workload_type":   g.WorkloadType,
+				"label":           g.Label,
+				"exec_count":      g.ExecCount,
+				"success_rate":    g.SuccessRate,
 				"avg_duration_ms": g.AvgDurationMs,
-				"avg_cost_usd":  g.AvgCostUSD,
+				"avg_cost_usd":    g.AvgCostUSD,
 			})
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
@@ -3730,6 +3731,16 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				continue
 			}
 			reverseHub.Deliver(frame)
+
+		case protocol.TypeStreamData:
+			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
+			if err != nil {
+				log.Printf("[Stream] bad binary payload from %s: %v", nodeID, err)
+				continue
+			}
+			if !reverseHub.DeliverData(streamID, payload) {
+				log.Printf("[Stream] data for unknown stream=%s from node=%s", streamID, nodeID)
+			}
 
 		case protocol.TypeClientSession:
 			// Laptop/device client connecting in thin-client mode

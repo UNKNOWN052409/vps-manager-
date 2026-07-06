@@ -1,6 +1,7 @@
 package fleet
 
 import (
+	"encoding/base64"
 	"fmt"
 	"log"
 	"sync"
@@ -13,9 +14,10 @@ import (
 
 // ConnEntry tracks a WebSocket connection belonging to a node.
 type ConnEntry struct {
-	NodeID string
-	Conn   *websocket.Conn
-	mu     sync.Mutex
+	NodeID         string
+	Conn           *websocket.Conn
+	SupportsBinary bool
+	mu             sync.Mutex
 }
 
 // pendingResult tracks a command that's been sent and is awaiting a response.
@@ -37,8 +39,8 @@ type ConnRegistry struct {
 	current atomic.Int64
 
 	// Multiplexing: pending results keyed by CmdID
-	pendingMu    sync.Mutex
-	pending      map[string]*pendingResult
+	pendingMu sync.Mutex
+	pending   map[string]*pendingResult
 }
 
 func NewConnRegistry(limit int) *ConnRegistry {
@@ -61,7 +63,7 @@ func (r *ConnRegistry) Register(nodeID string, conn *websocket.Conn) bool {
 		}
 	}
 
-	entry := &ConnEntry{NodeID: nodeID, Conn: conn}
+	entry := &ConnEntry{NodeID: nodeID, Conn: conn, SupportsBinary: conn.Subprotocol() == protocol.BinaryProtocolName}
 	r.mu.Lock()
 	// Remove any old entry for this node ID
 	if old := r.byID[nodeID]; old != nil {
@@ -121,9 +123,44 @@ func (r *ConnRegistry) SendEnvelope(nodeID string, env protocol.Envelope) error 
 	}
 
 	data := protocol.MarshalEnv(env)
+	msgType := websocket.TextMessage
+	if entry.SupportsBinary {
+		data = protocol.MarshalEnvBinary(env)
+		msgType = websocket.BinaryMessage
+	}
 	entry.mu.Lock()
-	entry.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
-	err := entry.Conn.WriteMessage(websocket.TextMessage, data)
+	entry.Conn.SetWriteDeadline(time.Now().Add(30 * time.Second))
+	err := entry.Conn.WriteMessage(msgType, data)
+	entry.mu.Unlock()
+	return err
+}
+
+// SendStreamData sends raw TCP bytes to a binary-capable node without JSON/base64.
+// Older nodes fall back to StreamFrame JSON so rolling upgrades keep working.
+func (r *ConnRegistry) SendStreamData(nodeID, streamID string, payload []byte) error {
+	r.mu.RLock()
+	entry := r.byID[nodeID]
+	r.mu.RUnlock()
+
+	if entry == nil {
+		return ErrNodeOffline{NodeID: nodeID}
+	}
+
+	msgType := websocket.BinaryMessage
+	data := protocol.MarshalStreamDataBinary(streamID, payload)
+	if !entry.SupportsBinary {
+		env := protocol.NewEnvelope(protocol.TypeStreamFrame, protocol.StreamFrame{
+			StreamID: streamID,
+			Op:       "data",
+			DataB64:  base64.StdEncoding.EncodeToString(payload),
+		})
+		data = protocol.MarshalEnv(env)
+		msgType = websocket.TextMessage
+	}
+
+	entry.mu.Lock()
+	entry.Conn.SetWriteDeadline(time.Now().Add(60 * time.Second))
+	err := entry.Conn.WriteMessage(msgType, data)
 	entry.mu.Unlock()
 	return err
 }

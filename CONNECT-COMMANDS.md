@@ -198,6 +198,16 @@ use VPS bandwidth for laptop traffic after bootstrap, but it still needs some lo
 network path to reach the Core/tunnel; no software proxy can provide internet when
 all local radios/links are physically offline.
 
+Notebook bandwidth donor mode for Colab/Kaggle/Jupyter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/fabric.sh | sh -s -- notebook "ourproxy.sryze.cc:443" "$FABRIC_TOKEN" "nb-$(hostname)-$(date +%s)"
+```
+
+Notebook mode runs foreground, avoids systemd/cron assumptions, disables storage by
+default, declares a bandwidth offering, and uses the same outbound-only WebSocket
+path as normal VPS Cells.
+
 VNC UI:
 
 ```text

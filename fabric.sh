@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
 # Fabric universal connector/importer.
 # Usage:
-#   sh fabric.sh connect <core-host:443> <token> [node-id]
-#   sh fabric.sh render  <core-host:443> <token> [node-id]
-#   sh fabric.sh import  <git-url> [name]
+#   sh fabric.sh connect  <core-host:443> <token> [node-id]
+#   sh fabric.sh notebook <core-host:443> <token> [node-id]
+#   sh fabric.sh render   <core-host:443> <token> [node-id]
+#   sh fabric.sh import   <git-url> [name]
 set -u
 
 CMD="${1:-help}"
@@ -161,6 +162,26 @@ render_connect() {
   connect "$@"
 }
 
+notebook_connect() {
+  export FABRIC_MODE=full
+  export FABRIC_NOTEBOOK=1
+  export FABRIC_NO_PERSIST=1
+  export FABRIC_FOREGROUND=1
+  export FABRIC_DISABLE_STORAGE="${FABRIC_DISABLE_STORAGE:-true}"
+  export FABRIC_BW_GB="${FABRIC_BW_GB:-500}"
+  if [ -d /content ]; then
+    export FABRIC_WORKDIR="${FABRIC_WORKDIR:-/content/.fabric/src}"
+    export FABRIC_STATE_DIR="${FABRIC_STATE_DIR:-/content/.fabric/state}"
+  elif [ -d /kaggle/working ]; then
+    export FABRIC_WORKDIR="${FABRIC_WORKDIR:-/kaggle/working/.fabric/src}"
+    export FABRIC_STATE_DIR="${FABRIC_STATE_DIR:-/kaggle/working/.fabric/state}"
+  else
+    export FABRIC_WORKDIR="${FABRIC_WORKDIR:-/tmp/fabric/src}"
+    export FABRIC_STATE_DIR="${FABRIC_STATE_DIR:-/tmp/fabric/state}"
+  fi
+  connect "$@"
+}
+
 import_project() {
   SRC="${1:-}"
   NAME="${2:-}"
@@ -194,6 +215,7 @@ EOF
 
 case "$CMD" in
   connect) connect "$@" ;;
+  notebook) notebook_connect "$@" ;;
   render) render_connect "$@" ;;
   import) import_project "$@" ;;
   help|--help|-h|*)
@@ -201,9 +223,10 @@ case "$CMD" in
 Fabric universal connector/importer
 
 Commands:
-  connect <core:443> <token> [node-id]   Auto-detect micro/full and connect forever
-  render  <core:443> <token> [node-id]   Reset-safe micro mode for Render/free tiers
-  import  <git-url> [name]               Import Hermes/OpenClaw/OpenHuman/project repo
+  connect  <core:443> <token> [node-id]  Auto-detect micro/full and connect forever
+  notebook <core:443> <token> [node-id]  Foreground bandwidth donor for Colab/Kaggle/Jupyter
+  render   <core:443> <token> [node-id]  Reset-safe micro mode for Render/free tiers
+  import   <git-url> [name]              Import Hermes/OpenClaw/OpenHuman/project repo
 
 Env:
   FABRIC_MODE=micro|full   Override auto mode

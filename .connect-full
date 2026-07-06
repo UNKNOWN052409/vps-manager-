@@ -8,7 +8,10 @@ TOKEN="${2:-${FABRIC_TOKEN:-}}"
 NODE_ID="${3:-${FABRIC_NODE_ID:-bw-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
 GROUP="${FABRIC_GROUP:-default}"
 DIR="${FABRIC_DIR:-/opt/omegavps}"
-[ -w /opt ] || DIR="$HOME/.omegavps"
+[ -w /opt ] || DIR="${HOME:-/tmp}/.omegavps"
+if [ "${FABRIC_NOTEBOOK:-}" = "1" ]; then
+  if [ -d /content ]; then DIR="${FABRIC_DIR:-/content/.fabric-cell}"; else DIR="${FABRIC_DIR:-/tmp/.fabric-cell}"; fi
+fi
 BIN="$DIR/bin/sentry-agent"
 STAMP="$DIR/bin/sentry-agent.commit"
 LOG="$DIR/data/sentry.log"
@@ -87,9 +90,10 @@ SENTRY_GROUP=$GROUP
 NEXUS_ADDR=$CORE
 NEXUS_AUTH_TOKEN=$TOKEN
 SENTRY_WS_SCHEME=wss
-SENTRY_OFFERING=type=bandwidth,bw=1000
-SENTRY_PROXY_PORT=3128
-SENTRY_DISABLE_STORAGE=true
+SENTRY_OFFERING=${FABRIC_OFFERING:-type=bandwidth,bw=${FABRIC_BW_GB:-1000}}
+SENTRY_PROXY_PORT=${FABRIC_CELL_PROXY_PORT:-3128}
+SENTRY_DISABLE_STORAGE=${FABRIC_DISABLE_STORAGE:-true}
+FABRIC_NOTEBOOK=${FABRIC_NOTEBOOK:-0}
 EOF
 chmod 600 "$DIR/sentry.env" 2>/dev/null || true
 

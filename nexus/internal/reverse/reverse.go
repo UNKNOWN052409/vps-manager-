@@ -18,12 +18,12 @@ import (
 	"github.com/omega-vps/protocol"
 )
 
-const maxFrameBytes = 32 * 1024
+const maxFrameBytes = 64 * 1024
 
 // Hub multiplexes TCP streams over existing Cell WebSocket connections.
 type Hub struct {
-	reg *fleet.ConnRegistry
-	mu  sync.Mutex
+	reg  *fleet.ConnRegistry
+	mu   sync.Mutex
 	byID map[string]*Conn
 }
 
@@ -41,7 +41,7 @@ func (h *Hub) Dial(ctx context.Context, nodeID, address string) (net.Conn, error
 	streamID := fmt.Sprintf("rs-%s-%d", nodeID, time.Now().UnixNano())
 	c := &Conn{
 		hub: h, nodeID: nodeID, streamID: streamID, remote: address,
-		readCh: make(chan []byte, 64), errCh: make(chan error, 1), closed: make(chan struct{}),
+		readCh: make(chan []byte, 256), errCh: make(chan error, 1), closed: make(chan struct{}),
 	}
 	h.mu.Lock()
 	h.byID[streamID] = c
@@ -65,6 +65,17 @@ func (h *Hub) Deliver(frame protocol.StreamFrame) bool {
 	return true
 }
 
+func (h *Hub) DeliverData(streamID string, payload []byte) bool {
+	h.mu.Lock()
+	c := h.byID[streamID]
+	h.mu.Unlock()
+	if c == nil {
+		return false
+	}
+	c.deliverData(payload)
+	return true
+}
+
 func (h *Hub) send(nodeID string, frame protocol.StreamFrame) error {
 	return h.reg.SendEnvelope(nodeID, protocol.NewEnvelope(protocol.TypeStreamFrame, frame))
 }
@@ -77,16 +88,16 @@ func (h *Hub) unregister(streamID string) {
 
 // Conn is a net.Conn backed by a reverse WebSocket stream.
 type Conn struct {
-	hub *Hub
-	nodeID string
-	streamID string
-	remote string
-	readCh chan []byte
-	errCh chan error
-	closed chan struct{}
+	hub       *Hub
+	nodeID    string
+	streamID  string
+	remote    string
+	readCh    chan []byte
+	errCh     chan error
+	closed    chan struct{}
 	closeOnce sync.Once
-	readBuf []byte
-	writeMu sync.Mutex
+	readBuf   []byte
+	writeMu   sync.Mutex
 }
 
 func (c *Conn) Read(p []byte) (int, error) {
@@ -95,7 +106,9 @@ func (c *Conn) Read(p []byte) (int, error) {
 		case b := <-c.readCh:
 			c.readBuf = b
 		case err := <-c.errCh:
-			if err == nil { err = io.EOF }
+			if err == nil {
+				err = io.EOF
+			}
 			return 0, err
 		case <-c.closed:
 			return 0, io.EOF
@@ -111,9 +124,10 @@ func (c *Conn) Write(p []byte) (int, error) {
 	defer c.writeMu.Unlock()
 	for off := 0; off < len(p); off += maxFrameBytes {
 		end := off + maxFrameBytes
-		if end > len(p) { end = len(p) }
-		frame := protocol.StreamFrame{StreamID: c.streamID, Op: "data", DataB64: base64.StdEncoding.EncodeToString(p[off:end])}
-		if err := c.hub.send(c.nodeID, frame); err != nil {
+		if end > len(p) {
+			end = len(p)
+		}
+		if err := c.hub.reg.SendStreamData(c.nodeID, c.streamID, p[off:end]); err != nil {
 			return off, err
 		}
 	}
@@ -129,52 +143,90 @@ func (c *Conn) Close() error {
 	return nil
 }
 
-func (c *Conn) LocalAddr() net.Addr { return dummyAddr("fabric-core") }
-func (c *Conn) RemoteAddr() net.Addr { return dummyAddr(c.remote) }
-func (c *Conn) SetDeadline(time.Time) error { return nil }
-func (c *Conn) SetReadDeadline(time.Time) error { return nil }
+func (c *Conn) LocalAddr() net.Addr              { return dummyAddr("fabric-core") }
+func (c *Conn) RemoteAddr() net.Addr             { return dummyAddr(c.remote) }
+func (c *Conn) SetDeadline(time.Time) error      { return nil }
+func (c *Conn) SetReadDeadline(time.Time) error  { return nil }
 func (c *Conn) SetWriteDeadline(time.Time) error { return nil }
 
 type dummyAddr string
+
 func (d dummyAddr) Network() string { return "fabric-reverse" }
-func (d dummyAddr) String() string { return string(d) }
+func (d dummyAddr) String() string  { return string(d) }
 
 func (c *Conn) deliver(frame protocol.StreamFrame) {
 	switch frame.Op {
 	case "data":
 		b, err := base64.StdEncoding.DecodeString(frame.DataB64)
-		if err != nil { return }
-		select {
-		case c.readCh <- b:
-		case <-c.closed:
+		if err != nil {
+			return
 		}
+		c.deliverData(b)
 	case "close":
-		select { case c.errCh <- io.EOF: default: }
+		select {
+		case c.errCh <- io.EOF:
+		default:
+		}
 		_ = c.Close()
 	case "error":
-		select { case c.errCh <- errors.New(frame.Error): default: }
+		select {
+		case c.errCh <- errors.New(frame.Error):
+		default:
+		}
 		_ = c.Close()
 	}
 }
 
+func (c *Conn) deliverData(b []byte) {
+	select {
+	case c.readCh <- b:
+	case <-c.closed:
+	}
+}
+
 func PickEgressNode(mgr *fleet.Manager, preferred string) string {
+	isUsable := func(n *fleet.Node) bool {
+		return n != nil && n.Status == fleet.StatusAlive && !strings.Contains(strings.ToLower(n.Distro), " micro")
+	}
 	if preferred != "" {
-		if n := mgr.GetNode(preferred); n != nil && n.Status == fleet.StatusAlive && !strings.Contains(strings.ToLower(n.Distro), " micro") {
+		if n := mgr.GetNode(preferred); isUsable(n) {
 			return preferred
 		}
 	}
+	var best *fleet.Node
+	bestScore := int64(-1)
 	for _, n := range mgr.ListNodes() {
-		if n.Status == fleet.StatusAlive && !strings.Contains(strings.ToLower(n.Distro), " micro") {
-			return n.ID
+		if !isUsable(n) {
+			continue
 		}
+		score := int64(1)
+		if n.Offering.Type == fleet.OfferingBandwidth {
+			score += 1_000_000
+		} else if n.Offering.Type == fleet.OfferingFull {
+			score += 500_000
+		}
+		score += int64(n.Offering.BWGB) * 100
+		// Prefer calmer nodes for big downloads.
+		score -= int64(n.CPUUsage * 10)
+		score -= int64(n.Load1 * 100)
+		if strings.Contains(strings.ToLower(n.Distro), "colab") || strings.Contains(strings.ToLower(n.Distro), "kaggle") || strings.Contains(strings.ToLower(n.Distro), "jupyter") {
+			score += 50_000
+		}
+		if best == nil || score > bestScore {
+			best = n
+			bestScore = score
+		}
+	}
+	if best != nil {
+		return best.ID
 	}
 	return ""
 }
 
 // Proxy is an HTTP CONNECT/forward proxy that routes through reverse streams.
 type Proxy struct {
-	Hub *Hub
-	Manager *fleet.Manager
+	Hub           *Hub
+	Manager       *fleet.Manager
 	PreferredNode string
 }
 
@@ -216,16 +268,22 @@ func (p *Proxy) handleConnect(nodeID string, w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
-	go func(){ defer client.Close(); defer dst.Close(); _, _ = io.Copy(dst, client) }()
-	go func(){ defer client.Close(); defer dst.Close(); _, _ = io.Copy(client, dst) }()
+	go func() { defer client.Close(); defer dst.Close(); _, _ = io.Copy(dst, client) }()
+	go func() { defer client.Close(); defer dst.Close(); _, _ = io.Copy(client, dst) }()
 	log.Printf("[ReverseProxy] CONNECT %s via %s", r.Host, nodeID)
 }
 
 func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request) {
 	addr := r.URL.Host
-	if addr == "" { addr = r.Host }
+	if addr == "" {
+		addr = r.Host
+	}
 	if !strings.Contains(addr, ":") {
-		if r.URL.Scheme == "https" { addr += ":443" } else { addr += ":80" }
+		if r.URL.Scheme == "https" {
+			addr += ":443"
+		} else {
+			addr += ":80"
+		}
 	}
 	conn, err := p.dial(r.Context(), nodeID, addr)
 	if err != nil {
@@ -235,8 +293,12 @@ func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request
 	defer conn.Close()
 	out := r.Clone(r.Context())
 	out.RequestURI = ""
-	if out.URL.Scheme == "" { out.URL.Scheme = "http" }
-	if out.URL.Host == "" { out.URL.Host = r.Host }
+	if out.URL.Scheme == "" {
+		out.URL.Scheme = "http"
+	}
+	if out.URL.Host == "" {
+		out.URL.Host = r.Host
+	}
 	if err := out.Write(conn); err != nil {
 		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
@@ -247,7 +309,11 @@ func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request
 		return
 	}
 	defer resp.Body.Close()
-	for k, vals := range resp.Header { for _, v := range vals { w.Header().Add(k, v) } }
+	for k, vals := range resp.Header {
+		for _, v := range vals {
+			w.Header().Add(k, v)
+		}
+	}
 	w.WriteHeader(resp.StatusCode)
 	_, _ = io.Copy(w, resp.Body)
 	log.Printf("[ReverseProxy] %s %s via %s", r.Method, out.URL.Host, nodeID)

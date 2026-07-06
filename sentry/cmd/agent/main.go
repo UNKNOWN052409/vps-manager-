@@ -938,6 +938,11 @@ func (e *Executor) buildWorkloadStartCmd(wlID, wlType, workDir, account, gpuIdx 
 
 // ── Agent ──
 
+type streamDataPayload struct {
+	streamID string
+	data     []byte
+}
+
 type agent struct {
 	id       string
 	token    string
@@ -956,7 +961,8 @@ type agent struct {
 
 	stateEventCh  chan protocol.StateEvent    // push-based state events for low-latency detection
 	resultCh      chan protocol.CommandResult // command results from executor
-	streamFrameCh chan protocol.StreamFrame   // reverse TCP stream frames
+	streamFrameCh chan protocol.StreamFrame   // reverse TCP stream control/fallback frames
+	streamDataCh  chan streamDataPayload      // raw reverse TCP bytes for binary WebSocket mode
 	streamsMu     sync.Mutex
 	streams       map[string]net.Conn
 
@@ -1063,25 +1069,26 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 	tlsConf := ensureTLSConfig(storageDir)
 
 	a := &agent{
-		id:           id,
-		token:        token,
-		group:        group,
-		services:     parseServices(servicesRaw),
-		offering:     off,
-		baseHost:     host,
-		basePort:     port,
-		nexusURL:     url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
-		statsCol:     platform.NewCollector(),
+		id:            id,
+		token:         token,
+		group:         group,
+		services:      parseServices(servicesRaw),
+		offering:      off,
+		baseHost:      host,
+		basePort:      port,
+		nexusURL:      url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
+		statsCol:      platform.NewCollector(),
 		stateEventCh:  make(chan protocol.StateEvent, 1024),
 		resultCh:      resultCh,
 		streamFrameCh: make(chan protocol.StreamFrame, 4096),
+		streamDataCh:  make(chan streamDataPayload, 4096),
 		streams:       make(map[string]net.Conn),
 		proxyPort:     proxyPort,
-		storagePort:  storagePort,
-		storageDir:   storageDir,
-		tlsConf:      tlsConf,
-		ctx:          ctx,
-		cancel:       cancel,
+		storagePort:   storagePort,
+		storageDir:    storageDir,
+		tlsConf:       tlsConf,
+		ctx:           ctx,
+		cancel:        cancel,
 	}
 	// Wire up state event channel to executor
 	a.exec = newExecutor(id, token, a.resultCh, func(evt protocol.StateEvent) {
@@ -1128,7 +1135,11 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		a.nexusURL.Host = fmt.Sprintf("%s:%d", a.baseHost, port)
 
 		log.Printf("Connecting to Nexus at %s...", a.nexusURL.String())
-		conn, _, err := websocket.DefaultDialer.Dial(a.nexusURL.String(), nil)
+		dialer := *websocket.DefaultDialer
+		dialer.Subprotocols = []string{protocol.BinaryProtocolName}
+		dialer.ReadBufferSize = 65536
+		dialer.WriteBufferSize = 65536
+		conn, _, err := dialer.Dial(a.nexusURL.String(), nil)
 		if err != nil {
 			retryCount++
 			if retryCount > 5 && port < a.basePort+50 {
@@ -1149,7 +1160,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			continue
 		}
 
-		log.Println("Connected to Nexus!")
+		log.Printf("Connected to Nexus! protocol=%s", conn.Subprotocol())
 		backoff = 1 * time.Second
 		retryCount = 0
 		port = a.basePort // reset to configured on successful connect
@@ -1243,7 +1254,12 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 		conn.SetReadDeadline(time.Now().Add(90 * time.Second))
 
 		var env protocol.Envelope
-		if err := json.Unmarshal(raw, &env); err != nil {
+		if protocol.IsBinaryFrame(raw) {
+			if env, err = protocol.UnmarshalEnvBinary(raw); err != nil {
+				log.Printf("Binary decode error: %v", err)
+				continue
+			}
+		} else if err := json.Unmarshal(raw, &env); err != nil {
 			continue
 		}
 
@@ -1270,6 +1286,14 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 			// Preserve stream frame order. Running this in a goroutine allowed DATA to
 			// race ahead of OPEN, causing "stream not found" on fresh tunnels.
 			a.handleStreamFrame(frame)
+
+		case protocol.TypeStreamData:
+			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
+			if err != nil {
+				log.Printf("[Stream] bad binary payload: %v", err)
+				continue
+			}
+			a.handleStreamData(streamID, payload)
 
 		default:
 			continue
@@ -1311,8 +1335,28 @@ func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh cha
 		case frame := <-a.streamFrameCh:
 			env := protocol.NewEnvelope(protocol.TypeStreamFrame, frame)
 			data := protocol.MarshalEnv(env)
-			if err := a.writeWS(conn, websocket.TextMessage, data, 10*time.Second); err != nil {
+			msgType := websocket.TextMessage
+			if conn.Subprotocol() == protocol.BinaryProtocolName {
+				data = protocol.MarshalEnvBinary(env)
+				msgType = websocket.BinaryMessage
+			}
+			if err := a.writeWS(conn, msgType, data, 30*time.Second); err != nil {
 				log.Printf("Stream frame send failed: %v", err)
+			}
+
+		case payload := <-a.streamDataCh:
+			if conn.Subprotocol() == protocol.BinaryProtocolName {
+				data := protocol.MarshalStreamDataBinary(payload.streamID, payload.data)
+				if err := a.writeWS(conn, websocket.BinaryMessage, data, 60*time.Second); err != nil {
+					log.Printf("Stream data send failed: %v", err)
+				}
+			} else {
+				frame := protocol.StreamFrame{StreamID: payload.streamID, Op: "data", DataB64: base64.StdEncoding.EncodeToString(payload.data)}
+				env := protocol.NewEnvelope(protocol.TypeStreamFrame, frame)
+				data := protocol.MarshalEnv(env)
+				if err := a.writeWS(conn, websocket.TextMessage, data, 30*time.Second); err != nil {
+					log.Printf("Stream data fallback send failed: %v", err)
+				}
 			}
 		}
 	}
@@ -1373,8 +1417,16 @@ func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
 func (a *agent) sendStreamFrame(frame protocol.StreamFrame) {
 	select {
 	case a.streamFrameCh <- frame:
-	default:
-		log.Printf("[Stream] frame channel full, dropping op=%s stream=%s", frame.Op, frame.StreamID)
+	case <-a.ctx.Done():
+	}
+}
+
+func (a *agent) sendStreamData(streamID string, payload []byte) {
+	buf := make([]byte, len(payload))
+	copy(buf, payload)
+	select {
+	case a.streamDataCh <- streamDataPayload{streamID: streamID, data: buf}:
+	case <-a.ctx.Done():
 	}
 }
 
@@ -1395,40 +1447,40 @@ func (a *agent) handleStreamFrame(frame protocol.StreamFrame) {
 		go a.copyStreamToCore(frame.StreamID, conn)
 
 	case "data":
-		a.streamsMu.Lock()
-		conn := a.streams[frame.StreamID]
-		a.streamsMu.Unlock()
-		if conn == nil {
-			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: "stream not found"})
-			return
-		}
 		b, err := base64.StdEncoding.DecodeString(frame.DataB64)
 		if err != nil {
 			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: err.Error()})
 			return
 		}
-		_ = conn.SetWriteDeadline(time.Now().Add(30 * time.Second))
-		if _, err := conn.Write(b); err != nil {
-			a.closeStream(frame.StreamID)
-			a.sendStreamFrame(protocol.StreamFrame{StreamID: frame.StreamID, Op: "error", Error: err.Error()})
-		}
+		a.handleStreamData(frame.StreamID, b)
 
 	case "close", "error":
 		a.closeStream(frame.StreamID)
 	}
 }
 
+func (a *agent) handleStreamData(streamID string, payload []byte) {
+	a.streamsMu.Lock()
+	conn := a.streams[streamID]
+	a.streamsMu.Unlock()
+	if conn == nil {
+		a.sendStreamFrame(protocol.StreamFrame{StreamID: streamID, Op: "error", Error: "stream not found"})
+		return
+	}
+	_ = conn.SetWriteDeadline(time.Now().Add(60 * time.Second))
+	if _, err := conn.Write(payload); err != nil {
+		a.closeStream(streamID)
+		a.sendStreamFrame(protocol.StreamFrame{StreamID: streamID, Op: "error", Error: err.Error()})
+	}
+}
+
 func (a *agent) copyStreamToCore(streamID string, conn net.Conn) {
-	buf := make([]byte, 32*1024)
+	buf := make([]byte, 64*1024)
 	for {
 		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Minute))
 		n, err := conn.Read(buf)
 		if n > 0 {
-			a.sendStreamFrame(protocol.StreamFrame{
-				StreamID: streamID,
-				Op:       "data",
-				DataB64:  base64.StdEncoding.EncodeToString(buf[:n]),
-			})
+			a.sendStreamData(streamID, buf[:n])
 		}
 		if err != nil {
 			a.closeStream(streamID)
