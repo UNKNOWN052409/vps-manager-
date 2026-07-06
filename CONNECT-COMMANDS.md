@@ -77,6 +77,23 @@ Response headers include `X-Fabric-Turbo-Trace`, `X-Fabric-Turbo-Chunks`, and
 are visible at `/api/passive/snapshot`. New Cells use native Go `turbo_fetch` range
 fetches; older Cells fall back to shell `curl` during rolling upgrades.
 
+Safe all-in-one connect planner (recommended first):
+
+```bash
+# Does NOT change laptop routes/DNS/proxy. Writes apply + rollback files.
+fabric connect --mode auto --out fabric-connect-kit
+
+# For Modal/gVisor/notebook Cells: use generated proxy files after review.
+# Windows apply:
+powershell -ExecutionPolicy Bypass -File fabric-connect-kit/enable-proxy.ps1
+# Windows rollback:
+powershell -ExecutionPolicy Bypass -File fabric-connect-kit/disable-proxy.ps1
+
+# App-only shell proxy on Linux/macOS/WSL:
+. fabric-connect-kit/proxy-env.sh
+curl https://api.ipify.org
+```
+
 Direct VPN/TUN readiness check:
 
 ```bash
@@ -89,6 +106,14 @@ curl -fsS -H "Authorization: Bearer <core-token>" \
 Real laptop-wide WireGuard gateway mode for capable Linux VPS Cells:
 
 ```bash
+# Safe unified version: writes kit + WireGuard config; does not activate laptop routes.
+fabric connect \
+  --mode wireguard \
+  --cell <linux-vps-cell-id> \
+  --endpoint <public-vps-ip-or-dns> \
+  --start \
+  --out fabric-connect-kit
+
 # Requirements on the Cell: Linux, root, public UDP endpoint, wireguard-tools/wg,
 # iproute2, iptables, and trusted exec mode.
 fabric vpn wireguard \

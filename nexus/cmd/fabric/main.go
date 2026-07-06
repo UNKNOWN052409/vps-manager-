@@ -26,6 +26,7 @@ import (
 	neturl "net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -125,6 +126,8 @@ func main() {
 		cmdStage(cfg, os.Args[2:])
 	case "turbo", "download":
 		cmdTurbo(cfg, os.Args[2:])
+	case "connect", "link":
+		cmdConnect(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -200,6 +203,10 @@ USAGE:
 
   fabric turbo <url> [-o file] [--parallel N] [--chunks N] [--retries N]
     Download a URL through Fabric Turbo v2 multi-Cell ranged downloader
+
+  fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
+    Safe one-shot connection planner. Writes apply/rollback files; never changes
+    laptop routes/DNS by default.
 
   fabric vpn status
     Show honest direct VPN/TUN readiness and blockers
@@ -297,6 +304,206 @@ func cmdTurbo(cfg Config, args []string) {
 	}
 	fmt.Printf("✅ Turbo downloaded %s (%d bytes)\n", outPath, n)
 	fmt.Printf("   chunks=%s nodes=%s trace=%s\n", resp.Header.Get("X-Fabric-Turbo-Chunks"), resp.Header.Get("X-Fabric-Turbo-Nodes"), resp.Header.Get("X-Fabric-Turbo-Trace"))
+}
+
+// ── SAFE CONNECT ORCHESTRATOR ──
+
+func cmdConnect(cfg Config, args []string) {
+	mode := "auto"
+	cellID := ""
+	endpoint := ""
+	outDir := "fabric-connect-kit"
+	start := false
+	port := "51820"
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--mode":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --mode value")
+				os.Exit(1)
+			}
+			mode = args[i+1]
+			i++
+		case "--cell", "--node":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --cell value")
+				os.Exit(1)
+			}
+			cellID = args[i+1]
+			i++
+		case "--endpoint":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --endpoint value")
+				os.Exit(1)
+			}
+			endpoint = args[i+1]
+			i++
+		case "--port":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --port value")
+				os.Exit(1)
+			}
+			port = args[i+1]
+			i++
+		case "--out", "-o":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --out value")
+				os.Exit(1)
+			}
+			outDir = args[i+1]
+			i++
+		case "--start":
+			start = true
+		case "--install-routes", "--apply-routes":
+			fmt.Fprintln(os.Stderr, "Refusing to modify laptop routes from fabric connect. Use the generated WireGuard config/apply script manually after reviewing it.")
+			os.Exit(2)
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown connect flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+
+	nodes, _ := fetchNodes(cfg)
+	chosen := pickNode(nodes, cellID)
+	if cellID == "" && chosen != nil {
+		cellID, _ = chosen["id"].(string)
+	}
+	if mode == "auto" {
+		if endpoint != "" && chosen != nil && strings.EqualFold(fmt.Sprint(chosen["platform"]), "linux") {
+			mode = "wireguard"
+		} else {
+			mode = "proxy"
+		}
+	}
+	if err := os.MkdirAll(outDir, 0700); err != nil {
+		fmt.Fprintf(os.Stderr, "create %s: %v\n", outDir, err)
+		os.Exit(1)
+	}
+	proxy := proxyAddressForCore(cfg)
+	coreHost := strings.Split(cfg.CoreAddr, ":")[0]
+	if err := writeSafeProxyKit(outDir, proxy, coreHost); err != nil {
+		fmt.Fprintf(os.Stderr, "write proxy kit: %v\n", err)
+		os.Exit(1)
+	}
+	plan := map[string]interface{}{
+		"mode":                   mode,
+		"cell":                   cellID,
+		"safe_by_default":        true,
+		"laptop_changes_applied": false,
+		"kit_dir":                outDir,
+		"proxy":                  proxy,
+		"notes": []string{
+			"No route, DNS, driver, or system proxy change was applied by this command.",
+			"For Modal/gVisor/notebook Cells, use the generated proxy scripts or app-level proxy settings.",
+			"For real Linux VPS Cells with root + public UDP, WireGuard gives laptop-wide VPN after you manually activate the generated config.",
+		},
+	}
+	if mode == "wireguard" {
+		if cellID == "" || endpoint == "" {
+			fmt.Fprintln(os.Stderr, "wireguard mode needs --cell and --endpoint")
+			os.Exit(1)
+		}
+		wgOut := filepath.Join(outDir, "fabric-wg.conf")
+		wgArgs := []string{"--cell", cellID, "--endpoint", endpoint, "--port", port, "-o", wgOut}
+		if start {
+			wgArgs = append(wgArgs, "--start")
+		}
+		cmdVPNWireGuard(cfg, wgArgs)
+		plan["wireguard_config"] = wgOut
+		plan["manual_activate"] = "sudo wg-quick up " + wgOut + "  # or import in WireGuard app"
+	} else if mode != "proxy" {
+		fmt.Fprintf(os.Stderr, "unknown connect mode: %s\n", mode)
+		os.Exit(1)
+	}
+	b, _ := json.MarshalIndent(plan, "", "  ")
+	_ = os.WriteFile(filepath.Join(outDir, "plan.json"), b, 0600)
+	fmt.Println("✅ Fabric safe connect kit written: " + outDir)
+	fmt.Println("   No laptop route/DNS/proxy changes were applied.")
+	fmt.Println("   Proxy test: curl -x http://" + proxy + " https://api.ipify.org")
+	fmt.Println("   Windows apply: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "enable-proxy.ps1"))
+	fmt.Println("   Windows rollback: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "disable-proxy.ps1"))
+}
+
+func fetchNodes(cfg Config) ([]map[string]interface{}, error) {
+	resp, err := doRequest(cfg, "GET", "/api/nodes", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var nodes []map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&nodes); err != nil {
+		return nil, err
+	}
+	return nodes, nil
+}
+
+func pickNode(nodes []map[string]interface{}, preferred string) map[string]interface{} {
+	for _, n := range nodes {
+		id, _ := n["id"].(string)
+		status := strings.ToLower(fmt.Sprint(n["status"]))
+		if preferred != "" && id != preferred {
+			continue
+		}
+		if status == "alive" || status == "overloaded" || status == "StatusAlive" {
+			return n
+		}
+	}
+	if preferred == "" && len(nodes) > 0 {
+		return nodes[0]
+	}
+	return nil
+}
+
+func proxyAddressForCore(cfg Config) string {
+	host := cfg.CoreAddr
+	if strings.Contains(host, ":") {
+		host = strings.Split(host, ":")[0]
+	}
+	if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+		host = "127.0.0.1"
+	}
+	return host + ":1080"
+}
+
+func writeSafeProxyKit(dir, proxy, coreHost string) error {
+	bypass := "localhost;127.0.0.1;<local>;" + coreHost + ";*.sryze.cc;*.trycloudflare.com;*.cloudflare.com;*.cloudflared.com"
+	enablePS := fmt.Sprintf(`$ErrorActionPreference = 'Stop'
+$RegPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+$Snapshot = Join-Path $PSScriptRoot 'proxy-before.json'
+Get-ItemProperty -Path $RegPath -Name ProxyEnable,ProxyServer,ProxyOverride -ErrorAction SilentlyContinue |
+  Select-Object ProxyEnable,ProxyServer,ProxyOverride |
+  ConvertTo-Json | Set-Content -Encoding UTF8 $Snapshot
+Set-ItemProperty -Path $RegPath -Name ProxyEnable -Type DWord -Value 1
+Set-ItemProperty -Path $RegPath -Name ProxyServer -Type String -Value 'http=%s;https=%s'
+Set-ItemProperty -Path $RegPath -Name ProxyOverride -Type String -Value '%s'
+Write-Host 'Fabric user proxy enabled: %s'
+Write-Host 'Rollback: powershell -ExecutionPolicy Bypass -File disable-proxy.ps1'
+`, proxy, proxy, bypass, proxy)
+	disablePS := `$ErrorActionPreference = 'Stop'
+$RegPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+$Snapshot = Join-Path $PSScriptRoot 'proxy-before.json'
+if (Test-Path $Snapshot) {
+  $s = Get-Content $Snapshot | ConvertFrom-Json
+  if ($null -ne $s.ProxyEnable) { Set-ItemProperty -Path $RegPath -Name ProxyEnable -Type DWord -Value ([int]$s.ProxyEnable) } else { Set-ItemProperty -Path $RegPath -Name ProxyEnable -Type DWord -Value 0 }
+  if ($s.ProxyServer) { Set-ItemProperty -Path $RegPath -Name ProxyServer -Type String -Value $s.ProxyServer }
+  if ($s.ProxyOverride) { Set-ItemProperty -Path $RegPath -Name ProxyOverride -Type String -Value $s.ProxyOverride }
+  Write-Host 'Previous proxy settings restored.'
+} else {
+  Set-ItemProperty -Path $RegPath -Name ProxyEnable -Type DWord -Value 0
+  Write-Host 'Proxy disabled (no snapshot found).'
+}
+`
+	envSH := fmt.Sprintf("#!/usr/bin/env sh\n# Source this file for app-level proxy only; it does not change system routes.\nexport http_proxy=http://%s\nexport https_proxy=http://%s\nexport HTTP_PROXY=$http_proxy\nexport HTTPS_PROXY=$https_proxy\necho 'Fabric app proxy env active for this shell: %s'\n", proxy, proxy, proxy)
+	if err := os.WriteFile(filepath.Join(dir, "enable-proxy.ps1"), []byte(enablePS), 0600); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "disable-proxy.ps1"), []byte(disablePS), 0600); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "proxy-env.sh"), []byte(envSH), 0600); err != nil {
+		return err
+	}
+	return nil
 }
 
 // ── VPN / DIRECT TUNNEL ──
