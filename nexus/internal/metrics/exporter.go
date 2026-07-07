@@ -23,12 +23,12 @@ type Exporter struct {
 	mu sync.Mutex
 
 	// Node status gauges
-	NodesTotal     prometheus.Gauge
-	NodesAlive     prometheus.Gauge
-	NodesCrashed   prometheus.Gauge
-	NodesOverloaded prometheus.Gauge
-	NodesShutdown  prometheus.Gauge
-	NodesUnknown   prometheus.Gauge
+	NodesTotal       prometheus.Gauge
+	NodesAlive       prometheus.Gauge
+	NodesCrashed     prometheus.Gauge
+	NodesOverloaded  prometheus.Gauge
+	NodesShutdown    prometheus.Gauge
+	NodesUnknown     prometheus.Gauge
 	NodesQuarantined prometheus.Gauge
 
 	// Reservoir resource gauges
@@ -39,9 +39,9 @@ type Exporter struct {
 	ReservoirBWGB     prometheus.Gauge
 
 	// Connection gauges
-	ActiveConnections   prometheus.Gauge
-	ConnectionLimit     prometheus.Gauge
-	PendingCommands     prometheus.Gauge
+	ActiveConnections prometheus.Gauge
+	ConnectionLimit   prometheus.Gauge
+	PendingCommands   prometheus.Gauge
 
 	// Controller counters (reset each scrape — use rate() in PromQL)
 	TotalReconciliations prometheus.Gauge
@@ -181,12 +181,12 @@ func NewExporter() *Exporter {
 // UpdateSnapshot contains all values needed to update the metrics once.
 type UpdateSnapshot struct {
 	// Node counts
-	NodesTotal     int
-	NodesAlive     int
-	NodesCrashed   int
-	NodesOverloaded int
-	NodesShutdown  int
-	NodesUnknown   int
+	NodesTotal       int
+	NodesAlive       int
+	NodesCrashed     int
+	NodesOverloaded  int
+	NodesShutdown    int
+	NodesUnknown     int
 	NodesQuarantined int
 
 	// Reservoir
@@ -197,9 +197,9 @@ type UpdateSnapshot struct {
 	ReservoirBWGB     float64
 
 	// Connections
-	ActiveConns   int64
+	ActiveConns     int64
 	ConnectionLimit int64
-	PendingCmds   int
+	PendingCmds     int
 
 	// Controller counts (cumulative)
 	TotalReconciliations int64
@@ -332,5 +332,3 @@ type ControllerStatsProvider interface {
 	TotalRevives() int64
 	TotalShutdowns() int64
 }
-
-

@@ -1,12 +1,13 @@
 // Package auth provides resource slot management for invite-based quota system.
 //
 // Slot-based invite limits:
-//   free          (0/20)  — 20 slots max, any provider
-//   ssh_vps       (0/10)  — 10 slots max
-//   vps_small     (0/10)  — VPS <1 core, 10 slots max
-//   vps_large     (0/10)  — VPS >1 core, 10 slots max
-//   notebook      (0/5)   — Colab, Lightning AI, etc., 5 slots max
-//   same_company  (0/2)   — 2 slots if same provider/domain, unlimited if different
+//
+//	free          (0/20)  — 20 slots max, any provider
+//	ssh_vps       (0/10)  — 10 slots max
+//	vps_small     (0/10)  — VPS <1 core, 10 slots max
+//	vps_large     (0/10)  — VPS >1 core, 10 slots max
+//	notebook      (0/5)   — Colab, Lightning AI, etc., 5 slots max
+//	same_company  (0/2)   — 2 slots if same provider/domain, unlimited if different
 package auth
 
 import (
@@ -45,11 +46,11 @@ var AllResourceTypes = []ResourceType{
 // DefaultSlotLimits returns the default slot quotas per resource type.
 func DefaultSlotLimits() map[ResourceType]int {
 	return map[ResourceType]int{
-		ResourceFree:     20,  // 20 free slots
-		ResourceSSHVPS:   10,  // 10 SSH VPS slots
-		ResourceVPSSmall: 10,  // 10 VPS (<1 core) slots
-		ResourceVPSLarge: 10,  // 10 VPS (>1 core) slots
-		ResourceNotebook: 5,   // 5 notebook slots
+		ResourceFree:     20, // 20 free slots
+		ResourceSSHVPS:   10, // 10 SSH VPS slots
+		ResourceVPSSmall: 10, // 10 VPS (<1 core) slots
+		ResourceVPSLarge: 10, // 10 VPS (>1 core) slots
+		ResourceNotebook: 5,  // 5 notebook slots
 	}
 }
 
@@ -57,10 +58,10 @@ func DefaultSlotLimits() map[ResourceType]int {
 
 // ResourceSlot tracks quota for one resource type within an invite.
 type ResourceSlot struct {
-	ResourceType ResourceType `json:"resource_type"`
-	MaxSlots     int          `json:"max_slots"`     // how many slots allowed
-	UsedSlots    int          `json:"used_slots"`     // how many currently used
-	SameCompanyLimit int      `json:"same_company_limit"` // 2 for same company
+	ResourceType     ResourceType `json:"resource_type"`
+	MaxSlots         int          `json:"max_slots"`          // how many slots allowed
+	UsedSlots        int          `json:"used_slots"`         // how many currently used
+	SameCompanyLimit int          `json:"same_company_limit"` // 2 for same company
 }
 
 // SlotUsage records a single slot usage (one redeemed Cell).
@@ -82,8 +83,8 @@ type ExtendedInvite struct {
 	Label     string    `json:"label"`
 	ExpiresAt time.Time `json:"expires_at"`
 	Used      bool      `json:"used"`
-	MaxUses   int       `json:"max_uses"`   // 0 = unlimited
-	UseCount  int       `json:"use_count"`  // current number of redemptions
+	MaxUses   int       `json:"max_uses"`  // 0 = unlimited
+	UseCount  int       `json:"use_count"` // current number of redemptions
 
 	// Resource slot limits
 	Slots []ResourceSlot `json:"slots"`
@@ -93,9 +94,9 @@ type ExtendedInvite struct {
 
 // SlotManager manages resource slot quotas and invite usage.
 type SlotManager struct {
-	mu       sync.RWMutex
-	db       *sql.DB
-	limits   map[ResourceType]int // default global slot limits
+	mu     sync.RWMutex
+	db     *sql.DB
+	limits map[ResourceType]int // default global slot limits
 }
 
 // NewSlotManager creates a slot manager that shares the auth DB.
@@ -361,18 +362,18 @@ func DetectCompany(provider, domain string) string {
 		provider = strings.ToLower(provider)
 		// Map common providers to company
 		providerMap := map[string]string{
-			"render":   "render",
-			"oracle":   "oracle",
-			"hetzner":  "hetzner",
+			"render":       "render",
+			"oracle":       "oracle",
+			"hetzner":      "hetzner",
 			"digitalocean": "digitalocean",
-			"linode":   "linode",
-			"vultr":    "vultr",
-			"aws":      "aws",
-			"gcp":      "gcp",
-			"azure":    "azure",
-			"colab":    "google",
-			"kaggle":   "google",
-			"lightning": "lightning",
+			"linode":       "linode",
+			"vultr":        "vultr",
+			"aws":          "aws",
+			"gcp":          "gcp",
+			"azure":        "azure",
+			"colab":        "google",
+			"kaggle":       "google",
+			"lightning":    "lightning",
 		}
 		if company, ok := providerMap[provider]; ok {
 			return company

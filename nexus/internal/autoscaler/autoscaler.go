@@ -32,27 +32,27 @@ type LoadSample struct {
 
 // ScalingPolicy defines how the autoscaler makes decisions.
 type ScalingPolicy struct {
-	MinNodes     int           `json:"min_nodes"`
-	MaxNodes     int           `json:"max_nodes"`
-	ScaleUpThr   float64       `json:"scale_up_threshold"`    // CPU% above this → scale up
-	ScaleDownThr float64       `json:"scale_down_threshold"`  // CPU% below this → scale down
-	Cooldown     time.Duration `json:"cooldown"`              // min time between scaling actions
-	Lookback     time.Duration `json:"lookback"`              // window for load analysis
-	PredictionWindow time.Duration `json:"prediction_window"` // how far ahead to predict
-	StepSize     int           `json:"step_size"`             // nodes to add/remove per action
+	MinNodes         int           `json:"min_nodes"`
+	MaxNodes         int           `json:"max_nodes"`
+	ScaleUpThr       float64       `json:"scale_up_threshold"`   // CPU% above this → scale up
+	ScaleDownThr     float64       `json:"scale_down_threshold"` // CPU% below this → scale down
+	Cooldown         time.Duration `json:"cooldown"`             // min time between scaling actions
+	Lookback         time.Duration `json:"lookback"`             // window for load analysis
+	PredictionWindow time.Duration `json:"prediction_window"`    // how far ahead to predict
+	StepSize         int           `json:"step_size"`            // nodes to add/remove per action
 }
 
 // DefaultPolicy returns sensible defaults for web workloads.
 func DefaultPolicy() ScalingPolicy {
 	return ScalingPolicy{
-		MinNodes:     2,
-		MaxNodes:     20,
-		ScaleUpThr:   70.0,  // scale up at 70% CPU
-		ScaleDownThr: 30.0,  // scale down at 30% CPU
-		Cooldown:     2 * time.Minute,
-		Lookback:     30 * time.Minute,
+		MinNodes:         2,
+		MaxNodes:         20,
+		ScaleUpThr:       70.0, // scale up at 70% CPU
+		ScaleDownThr:     30.0, // scale down at 30% CPU
+		Cooldown:         2 * time.Minute,
+		Lookback:         30 * time.Minute,
 		PredictionWindow: 15 * time.Minute,
-		StepSize:     1,
+		StepSize:         1,
 	}
 }
 
@@ -60,8 +60,8 @@ func DefaultPolicy() ScalingPolicy {
 
 // Predictor forecasts future load using linear regression on historical samples.
 type Predictor struct {
-	mu      sync.Mutex
-	samples []LoadSample
+	mu         sync.Mutex
+	samples    []LoadSample
 	maxSamples int
 }
 
@@ -151,12 +151,12 @@ type Decision struct {
 
 // Autoscaler drives predictive scaling decisions.
 type Autoscaler struct {
-	mu         sync.Mutex
-	predictor  *Predictor
-	policy     ScalingPolicy
+	mu           sync.Mutex
+	predictor    *Predictor
+	policy       ScalingPolicy
 	currentNodes int
-	lastAction time.Time
-	decisions  []Decision
+	lastAction   time.Time
+	decisions    []Decision
 }
 
 // NewAutoscaler creates a predictive autoscaler.
@@ -298,5 +298,3 @@ func (a *Autoscaler) RecentDecisions(n int) []Decision {
 	}
 	return a.decisions[len(a.decisions)-n:]
 }
-
-

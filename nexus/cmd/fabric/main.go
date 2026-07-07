@@ -148,6 +148,8 @@ func main() {
 		cmdAutonomy(cfg, os.Args[2:])
 	case "policy", "arbiter", "arbitrate":
 		cmdPolicy(cfg, os.Args[2:])
+	case "context", "ctx":
+		cmdContext(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -241,6 +243,9 @@ USAGE:
 
   fabric policy
     Show deterministic safety-first policy arbitration settings
+
+  fabric context
+    Show shared Kernel execution contexts
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -763,6 +768,59 @@ func cmdPolicy(cfg Config, args []string) {
 		sort.Strings(keys)
 		for _, k := range keys {
 			fmt.Printf("  %s: %v\n", k, weights[k])
+		}
+	}
+}
+
+func cmdContext(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/kernel/context", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Fabric Shared Execution Context")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Contexts: %v\n\n", result["count"])
+	contexts, _ := result["contexts"].([]interface{})
+	if len(contexts) == 0 {
+		fmt.Println("No shared execution contexts yet.")
+		return
+	}
+	limit := 12
+	if len(contexts) < limit {
+		limit = len(contexts)
+	}
+	for i := 0; i < limit; i++ {
+		ctx, _ := contexts[i].(map[string]interface{})
+		fmt.Printf("• %v intent=%q workload=%v priority=%v\n", ctx["id"], ctx["intent"], ctx["workload_id"], ctx["priority"])
+		if annotations, ok := ctx["annotations"].(map[string]interface{}); ok && len(annotations) > 0 {
+			keys := make([]string, 0, len(annotations))
+			for k := range annotations {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			for _, k := range keys {
+				fmt.Printf("   %s=%v\n", k, annotations[k])
+			}
 		}
 	}
 }

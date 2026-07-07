@@ -36,44 +36,44 @@ const (
 type EdgeType string
 
 const (
-	EdgeLocality     EdgeType = "locality"       // physically close
-	EdgeDependsOn    EdgeType = "depends_on"     // A depends on B
-	EdgeAffinity     EdgeType = "affinity"        // A prefers to be near B
-	EdgeAntiAffinity EdgeType = "anti_affinity"   // A must avoid B
-	EdgeContains     EdgeType = "contains"        // A contains B
-	EdgeConnectedTo  EdgeType = "connected_to"    // network connection
-	EdgeOwnedBy      EdgeType = "owned_by"        // ownership
+	EdgeLocality     EdgeType = "locality"      // physically close
+	EdgeDependsOn    EdgeType = "depends_on"    // A depends on B
+	EdgeAffinity     EdgeType = "affinity"      // A prefers to be near B
+	EdgeAntiAffinity EdgeType = "anti_affinity" // A must avoid B
+	EdgeContains     EdgeType = "contains"      // A contains B
+	EdgeConnectedTo  EdgeType = "connected_to"  // network connection
+	EdgeOwnedBy      EdgeType = "owned_by"      // ownership
 )
 
 // GraphNode is a resource in the knowledge graph.
 type GraphNode struct {
-	ID         string            `json:"id"`
-	Type       NodeType          `json:"type"`
-	Label      string            `json:"label"`
+	ID         string                 `json:"id"`
+	Type       NodeType               `json:"type"`
+	Label      string                 `json:"label"`
 	Properties map[string]interface{} `json:"properties"`
-	CreatedAt  time.Time         `json:"created_at"`
-	UpdatedAt  time.Time         `json:"updated_at"`
-	Version    uint64            `json:"version"`
+	CreatedAt  time.Time              `json:"created_at"`
+	UpdatedAt  time.Time              `json:"updated_at"`
+	Version    uint64                 `json:"version"`
 }
 
 // Edge is a relationship between two graph nodes.
 type Edge struct {
-	SourceID  string            `json:"source_id"`
-	TargetID  string            `json:"target_id"`
-	Type      EdgeType          `json:"type"`
-	Weight    float64           `json:"weight"`    // relationship strength (0.0-1.0)
+	SourceID  string                 `json:"source_id"`
+	TargetID  string                 `json:"target_id"`
+	Type      EdgeType               `json:"type"`
+	Weight    float64                `json:"weight"` // relationship strength (0.0-1.0)
 	Metadata  map[string]interface{} `json:"metadata,omitempty"`
-	UpdatedAt time.Time         `json:"updated_at"`
+	UpdatedAt time.Time              `json:"updated_at"`
 }
 
 // ── Knowledge Graph ──
 
 // Graph is the global resource knowledge graph.
 type Graph struct {
-	mu       sync.RWMutex
-	nodes    map[string]*GraphNode
-	edges    map[string]map[string][]*Edge // source → target → edges
-	nodeIdx  map[NodeType][]string         // type → node IDs
+	mu      sync.RWMutex
+	nodes   map[string]*GraphNode
+	edges   map[string]map[string][]*Edge // source → target → edges
+	nodeIdx map[NodeType][]string         // type → node IDs
 }
 
 // NewGraph creates a knowledge graph.

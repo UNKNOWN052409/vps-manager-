@@ -27,33 +27,33 @@ import (
 type Type string
 
 const (
-	TypeCompute    Type = "compute"
-	TypeMemory     Type = "memory"
-	TypeStorage    Type = "storage"
-	TypeNetwork    Type = "network"
-	TypeSecurity   Type = "security"
-	TypeArch       Type = "architecture"
-	TypeProvider   Type = "provider"
-	TypeLocation   Type = "location"
-	TypeSoftware   Type = "software"
-	TypeHardware   Type = "hardware"
+	TypeCompute  Type = "compute"
+	TypeMemory   Type = "memory"
+	TypeStorage  Type = "storage"
+	TypeNetwork  Type = "network"
+	TypeSecurity Type = "security"
+	TypeArch     Type = "architecture"
+	TypeProvider Type = "provider"
+	TypeLocation Type = "location"
+	TypeSoftware Type = "software"
+	TypeHardware Type = "hardware"
 )
 
 // Capability represents a single measurable property.
 type Capability struct {
-	Type    Type   `json:"type"`
-	Name    string `json:"name"`    // e.g. "vram_gb", "float32_tflops", "pcie_bandwidth"
-	Value   float64 `json:"value"`   // measured value
-	Unit    string  `json:"unit"`    // "GB", "TFLOPS", "GB/s", "ms", "score"
-	Source  string  `json:"source"`  // "detected", "benchmarked", "declared", "inferred"
+	Type    Type      `json:"type"`
+	Name    string    `json:"name"`   // e.g. "vram_gb", "float32_tflops", "pcie_bandwidth"
+	Value   float64   `json:"value"`  // measured value
+	Unit    string    `json:"unit"`   // "GB", "TFLOPS", "GB/s", "ms", "score"
+	Source  string    `json:"source"` // "detected", "benchmarked", "declared", "inferred"
 	Updated time.Time `json:"updated"`
 }
 
 // CapabilitySet is a collection of capabilities for a node.
 type CapabilitySet struct {
-	NodeID   string                 `json:"node_id"`
-	Caps     map[string]Capability  `json:"capabilities"` // keyed by name
-	LastScan time.Time              `json:"last_scan"`
+	NodeID   string                `json:"node_id"`
+	Caps     map[string]Capability `json:"capabilities"` // keyed by name
+	LastScan time.Time             `json:"last_scan"`
 	mu       sync.RWMutex
 }
 
@@ -110,20 +110,20 @@ func (cs *CapabilitySet) All() map[string]Capability {
 
 // Requirement expresses a minimum/ideal capability needed by a workload.
 type Requirement struct {
-	Capability string  `json:"capability"`          // e.g. "vram_gb"
-	MinValue   float64 `json:"min_value,omitempty"` // minimum acceptable
+	Capability string  `json:"capability"`            // e.g. "vram_gb"
+	MinValue   float64 `json:"min_value,omitempty"`   // minimum acceptable
 	IdealValue float64 `json:"ideal_value,omitempty"` // optimal value
-	Weight     float64 `json:"weight"`               // importance relative to other requirements
+	Weight     float64 `json:"weight"`                // importance relative to other requirements
 }
 
 // WorkloadRequirements describes what a workload needs to run optimally.
 type WorkloadRequirements struct {
-	ID             string                 `json:"id"`
-	Label          string                 `json:"label"`
-	Requirements   []Requirement          `json:"requirements"`
-	PreferredTypes []Type                 `json:"preferred_types,omitempty"`
-	ExcludedNodes  []string               `json:"excluded_nodes,omitempty"`
-	AffinityTags   map[string]string      `json:"affinity_tags,omitempty"` // node must match these tags
+	ID             string            `json:"id"`
+	Label          string            `json:"label"`
+	Requirements   []Requirement     `json:"requirements"`
+	PreferredTypes []Type            `json:"preferred_types,omitempty"`
+	ExcludedNodes  []string          `json:"excluded_nodes,omitempty"`
+	AffinityTags   map[string]string `json:"affinity_tags,omitempty"` // node must match these tags
 }
 
 // ── Capability Graph ──
@@ -318,25 +318,25 @@ type ScoredNode struct {
 // Standard capability names for cross-referencing.
 const (
 	// Compute
-	CapCPUCores      = "cpu_cores"
-	CapCPUThreads    = "cpu_threads"
-	CapCPUGHz        = "cpu_ghz"
-	CapFP32TFLOPS    = "fp32_tflops"
-	CapFP16TFLOPS    = "fp16_tflops"
-	CapINT8TOPS      = "int8_tops"
-	CapGPUCount      = "gpu_count"
-	CapGPUModel      = "gpu_model"
-	CapVRAMGB        = "vram_gb"
-	CapTPUCount      = "tpu_count"
-	CapNPUCount      = "npu_count"
-	CapFPGACount     = "fpga_count"
+	CapCPUCores   = "cpu_cores"
+	CapCPUThreads = "cpu_threads"
+	CapCPUGHz     = "cpu_ghz"
+	CapFP32TFLOPS = "fp32_tflops"
+	CapFP16TFLOPS = "fp16_tflops"
+	CapINT8TOPS   = "int8_tops"
+	CapGPUCount   = "gpu_count"
+	CapGPUModel   = "gpu_model"
+	CapVRAMGB     = "vram_gb"
+	CapTPUCount   = "tpu_count"
+	CapNPUCount   = "npu_count"
+	CapFPGACount  = "fpga_count"
 
 	// Memory
-	CapRAMGB         = "ram_gb"
-	CapRAMBandwidth  = "ram_bandwidth_gbps"
-	CapHBMGB         = "hbm_gb"
-	CapCacheL2KB     = "cache_l2_kb"
-	CapCacheL3MB     = "cache_l3_mb"
+	CapRAMGB        = "ram_gb"
+	CapRAMBandwidth = "ram_bandwidth_gbps"
+	CapHBMGB        = "hbm_gb"
+	CapCacheL2KB    = "cache_l2_kb"
+	CapCacheL3MB    = "cache_l3_mb"
 
 	// Storage
 	CapDiskGB        = "disk_gb"
@@ -351,18 +351,16 @@ const (
 	CapNetPacketLoss = "net_packet_loss_pct"
 
 	// Security
-	CapTPM           = "has_tpm"
-	CapSEV           = "has_amd_sev"
-	CapTEE           = "has_tee"
-	CapSGX           = "has_intel_sgx"
-	CapConfidential  = "confidential_compute"
+	CapTPM          = "has_tpm"
+	CapSEV          = "has_amd_sev"
+	CapTEE          = "has_tee"
+	CapSGX          = "has_intel_sgx"
+	CapConfidential = "confidential_compute"
 
 	// Provider
-	CapProvider      = "provider"
-	CapRegion        = "region"
-	CapCostPerHour   = "cost_per_hour"
-	CapReliability   = "reliability_score"
-	CapProviderTier  = "provider_tier"
+	CapProvider     = "provider"
+	CapRegion       = "region"
+	CapCostPerHour  = "cost_per_hour"
+	CapReliability  = "reliability_score"
+	CapProviderTier = "provider_tier"
 )
-
-

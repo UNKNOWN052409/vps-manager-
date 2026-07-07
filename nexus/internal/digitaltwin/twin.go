@@ -20,27 +20,27 @@ import (
 
 // TwinNode is a simulated compute node in the digital twin.
 type TwinNode struct {
-	ID         string             `json:"id"`
-	CPUCores   int                `json:"cpu_cores"`
-	RAMMB      int                `json:"ram_mb"`
-	DiskMB     int                `json:"disk_mb"`
-	CPULoad    float64            `json:"cpu_load"`    // 0.0-1.0
-	RAMUsed    float64            `json:"ram_used"`    // 0.0-1.0
-	DiskUsed   float64            `json:"disk_used"`   // 0.0-1.0
-	Workloads  []string           `json:"workloads"`   // workload IDs running on this node
-	Reliable   bool               `json:"reliable"`    // twin might simulate failure
+	ID        string   `json:"id"`
+	CPUCores  int      `json:"cpu_cores"`
+	RAMMB     int      `json:"ram_mb"`
+	DiskMB    int      `json:"disk_mb"`
+	CPULoad   float64  `json:"cpu_load"`  // 0.0-1.0
+	RAMUsed   float64  `json:"ram_used"`  // 0.0-1.0
+	DiskUsed  float64  `json:"disk_used"` // 0.0-1.0
+	Workloads []string `json:"workloads"` // workload IDs running on this node
+	Reliable  bool     `json:"reliable"`  // twin might simulate failure
 }
 
 // ── Twin Workload ──
 
 // TwinWorkload is a simulated workload in the digital twin.
 type TwinWorkload struct {
-	ID        string  `json:"id"`
-	Label     string  `json:"label"`
-	CPUReq    float64 `json:"cpu_req"`  // CPU cores needed
-	RAMReq    int     `json:"ram_req"`  // MB
-	DiskReq   int     `json:"disk_req"` // MB
-	AssignedNode string `json:"assigned_node,omitempty"`
+	ID           string  `json:"id"`
+	Label        string  `json:"label"`
+	CPUReq       float64 `json:"cpu_req"`  // CPU cores needed
+	RAMReq       int     `json:"ram_req"`  // MB
+	DiskReq      int     `json:"disk_req"` // MB
+	AssignedNode string  `json:"assigned_node,omitempty"`
 }
 
 // ── Simulation ──
@@ -238,10 +238,10 @@ func (t *Twin) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"nodes":       len(t.nodes),
-		"workloads":   len(t.workloads),
+		"nodes":         len(t.nodes),
+		"workloads":     len(t.workloads),
 		"healthy_nodes": healthyNodes,
-		"snapshots":   len(t.snapshots),
+		"snapshots":     len(t.snapshots),
 	}
 }
 
@@ -262,5 +262,3 @@ func toString(v interface{}) string {
 	s, _ := v.(string)
 	return s
 }
-
-

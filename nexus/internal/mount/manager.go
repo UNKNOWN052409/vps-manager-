@@ -12,16 +12,16 @@ import (
 
 // MountTarget describes what's mounted where.
 type MountTarget struct {
-	ID        string                `json:"id"`
-	Driver    protocol.StorageDriver `json:"driver"`
-	NodeID    string                `json:"node_id"`     // VPS node serving the files
-	MountPath string                `json:"mount_path"`  // local path (client side)
-	RemoteDir string                `json:"remote_dir"`  // remote directory being served
-	FileServer *FileServer          `json:"-"`           // the running server
-	Port      int                   `json:"port"`
-	AuthToken string                `json:"auth_token,omitempty"`
-	Status    string                `json:"status"` // "mounting", "mounted", "error"
-	CreatedAt time.Time             `json:"created_at"`
+	ID         string                 `json:"id"`
+	Driver     protocol.StorageDriver `json:"driver"`
+	NodeID     string                 `json:"node_id"`    // VPS node serving the files
+	MountPath  string                 `json:"mount_path"` // local path (client side)
+	RemoteDir  string                 `json:"remote_dir"` // remote directory being served
+	FileServer *FileServer            `json:"-"`          // the running server
+	Port       int                    `json:"port"`
+	AuthToken  string                 `json:"auth_token,omitempty"`
+	Status     string                 `json:"status"` // "mounting", "mounted", "error"
+	CreatedAt  time.Time              `json:"created_at"`
 }
 
 // MountManager manages file servers + OS mounts across the mesh.
@@ -31,7 +31,7 @@ type MountTarget struct {
 type MountManager struct {
 	mu      sync.RWMutex
 	targets map[string]*MountTarget
-	server  *FileServer // local server (runs on this Nexus)
+	server  *FileServer   // local server (runs on this Nexus)
 	closers []interface{} // active mount handles (for cleanup)
 }
 
@@ -210,7 +210,7 @@ type nodeStorage struct {
 // NewNodeStorageManager creates a manager for distributed node storage.
 func NewNodeStorageManager() *NodeStorageManager {
 	return &NodeStorageManager{
-		nodes:  make(map[string]*nodeStorage),
+		nodes:   make(map[string]*nodeStorage),
 		unified: NewMultiBackend(nil, nil),
 	}
 }

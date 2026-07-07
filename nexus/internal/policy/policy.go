@@ -33,11 +33,11 @@ const (
 type Effect string
 
 const (
-	EffectAllow    Effect = "allow"
-	EffectDeny     Effect = "deny"
-	EffectWarn     Effect = "warn"
+	EffectAllow      Effect = "allow"
+	EffectDeny       Effect = "deny"
+	EffectWarn       Effect = "warn"
 	EffectPrioritize Effect = "prioritize"
-	EffectRequire  Effect = "require"
+	EffectRequire    Effect = "require"
 )
 
 // Policy is a single business rule.
@@ -74,12 +74,12 @@ type EvaluationContext struct {
 
 // EvaluationResult is the outcome of evaluating a policy against a context.
 type EvaluationResult struct {
-	PolicyID    string `json:"policy_id"`
-	PolicyLabel string `json:"policy_label"`
-	Effect      Effect `json:"effect"`
+	PolicyID    string   `json:"policy_id"`
+	PolicyLabel string   `json:"policy_label"`
+	Effect      Effect   `json:"effect"`
 	Severity    Severity `json:"severity"`
-	Matched     bool   `json:"matched"`
-	Reason      string `json:"reason"`
+	Matched     bool     `json:"matched"`
+	Reason      string   `json:"reason"`
 }
 
 // ── Engine ──

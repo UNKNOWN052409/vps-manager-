@@ -30,24 +30,24 @@ const (
 
 // NodeHealth is a snapshot of a node's health.
 type NodeHealth struct {
-	NodeID     string        `json:"node_id"`
-	Status     HealthStatus  `json:"status"`
-	CPUPercent float64       `json:"cpu_percent"`
-	RAMPercent float64       `json:"ram_percent"`
-	DiskPercent float64      `json:"disk_percent"`
-	Uptime     time.Duration `json:"uptime"`
-	LastSeen   time.Time     `json:"last_seen"`
+	NodeID      string        `json:"node_id"`
+	Status      HealthStatus  `json:"status"`
+	CPUPercent  float64       `json:"cpu_percent"`
+	RAMPercent  float64       `json:"ram_percent"`
+	DiskPercent float64       `json:"disk_percent"`
+	Uptime      time.Duration `json:"uptime"`
+	LastSeen    time.Time     `json:"last_seen"`
 }
 
 // ── Diagnosis ──
 
 // DiagnosisResult identifies the root cause of a failure.
 type DiagnosisResult struct {
-	NodeID     string `json:"node_id"`
-	RootCause  string `json:"root_cause"`
+	NodeID     string  `json:"node_id"`
+	RootCause  string  `json:"root_cause"`
 	Confidence float64 `json:"confidence"`
-	Evidence   string `json:"evidence"`
-	Suggested  string `json:"suggested_action"`
+	Evidence   string  `json:"evidence"`
+	Suggested  string  `json:"suggested_action"`
 }
 
 // diagnose determines the root cause from health data.
@@ -105,24 +105,24 @@ func diagnose(health NodeHealth) *DiagnosisResult {
 
 // RepairAction is a single step to fix a failing node.
 type RepairAction struct {
-	ID        string    `json:"id"`
-	NodeID    string    `json:"node_id"`
-	Action    string    `json:"action"`    // "restart", "migrate", "drain", "reprovision", "cleanup_disk"
-	Status    string    `json:"status"`    // "pending", "running", "completed", "failed"
+	ID        string     `json:"id"`
+	NodeID    string     `json:"node_id"`
+	Action    string     `json:"action"` // "restart", "migrate", "drain", "reprovision", "cleanup_disk"
+	Status    string     `json:"status"` // "pending", "running", "completed", "failed"
 	StartedAt *time.Time `json:"started_at,omitempty"`
-	Result    string    `json:"result,omitempty"`
+	Result    string     `json:"result,omitempty"`
 }
 
 // ── Healing Engine ──
 
 // Engine autonomously heals unhealthy nodes.
 type Engine struct {
-	mu          sync.RWMutex
-	health      map[string]NodeHealth
-	repairs     map[string][]RepairAction
+	mu            sync.RWMutex
+	health        map[string]NodeHealth
+	repairs       map[string][]RepairAction
 	activeRepairs map[string]bool // nodeID → true if a repair is in progress
-	onRepair    func(action RepairAction)
-	maxRetries  int
+	onRepair      func(action RepairAction)
+	maxRetries    int
 }
 
 // NewEngine creates a self-healing engine.

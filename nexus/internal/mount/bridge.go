@@ -28,9 +28,9 @@ type DriveBridgeBackend struct {
 	Auth     map[string]string
 	BasePath string
 
-	client     *http.Client
-	mu         sync.RWMutex
-	cache      map[string]*cachedEntry // simple metadata cache
+	client *http.Client
+	mu     sync.RWMutex
+	cache  map[string]*cachedEntry // simple metadata cache
 }
 
 type cachedEntry struct {
@@ -494,9 +494,9 @@ func (b *DriveBridgeBackend) dropboxList(vpath string) ([]FileInfo, error) {
 
 	var result struct {
 		Entries []struct {
-			Name   string `json:"name"`
-			Tag    string `json:".tag"`
-			Size   int64  `json:"size"`
+			Name string `json:"name"`
+			Tag  string `json:".tag"`
+			Size int64  `json:"size"`
 		} `json:"entries"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {

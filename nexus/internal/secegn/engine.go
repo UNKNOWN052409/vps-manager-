@@ -22,27 +22,27 @@ import (
 type EventType string
 
 const (
-	EventLoginFailure     EventType = "login_failure"
-	EventSuspiciousTraffic EventType = "suspicious_traffic"
-	EventAnomalousCommand EventType = "anomalous_command"
-	EventResourceExhaust  EventType = "resource_exhaustion"
+	EventLoginFailure        EventType = "login_failure"
+	EventSuspiciousTraffic   EventType = "suspicious_traffic"
+	EventAnomalousCommand    EventType = "anomalous_command"
+	EventResourceExhaust     EventType = "resource_exhaustion"
 	EventPrivilegeEscalation EventType = "privilege_escalation"
-	EventDataExfil        EventType = "data_exfiltration"
-	EventPortScan         EventType = "port_scan"
-	EventQuarantine       EventType = "quarantine"
-	EventUnquarantine     EventType = "unquarantine"
+	EventDataExfil           EventType = "data_exfiltration"
+	EventPortScan            EventType = "port_scan"
+	EventQuarantine          EventType = "quarantine"
+	EventUnquarantine        EventType = "unquarantine"
 )
 
 // SecurityEvent is a single security-relevant observation.
 type SecurityEvent struct {
-	ID        string    `json:"id"`
-	Type      EventType `json:"type"`
-	NodeID    string    `json:"node_id,omitempty"`
-	UserLabel string    `json:"user_label,omitempty"`
-	Severity  int       `json:"severity"` // 1-5
-	Detail    string    `json:"detail"`
-	TrustDelta float64  `json:"trust_delta"` // how much trust changed
-	Timestamp time.Time `json:"timestamp"`
+	ID         string    `json:"id"`
+	Type       EventType `json:"type"`
+	NodeID     string    `json:"node_id,omitempty"`
+	UserLabel  string    `json:"user_label,omitempty"`
+	Severity   int       `json:"severity"` // 1-5
+	Detail     string    `json:"detail"`
+	TrustDelta float64   `json:"trust_delta"` // how much trust changed
+	Timestamp  time.Time `json:"timestamp"`
 }
 
 // ── Trust Scoring ──
@@ -50,7 +50,7 @@ type SecurityEvent struct {
 // TrustStore manages dynamic trust scores for nodes and users.
 type TrustStore struct {
 	mu     sync.RWMutex
-	scores map[string]float64 // entity ID → trust score (0.0-1.0)
+	scores map[string]float64         // entity ID → trust score (0.0-1.0)
 	events map[string][]SecurityEvent // entity ID → recent events
 }
 
@@ -129,9 +129,9 @@ func (ts *TrustStore) IsQuarantined(entityID string, threshold float64) bool {
 type Baseline struct {
 	mu          sync.Mutex
 	entityID    string
-	commands    map[string]int       // command → count
-	connections map[string]int       // target IP → count
-	hours       map[int]int          // hour of day → activity count
+	commands    map[string]int // command → count
+	connections map[string]int // target IP → count
+	hours       map[int]int    // hour of day → activity count
 	totalEvents int
 	lastUpdated time.Time
 }
@@ -208,12 +208,12 @@ func (b *Baseline) IsAnomalous(command string, destIP string) (bool, float64) {
 
 // Engine is the autonomous security system.
 type Engine struct {
-	mu       sync.RWMutex
-	trust    *TrustStore
-	baselines map[string]*Baseline
+	mu                  sync.RWMutex
+	trust               *TrustStore
+	baselines           map[string]*Baseline
 	quarantineThreshold float64
-	onQuarantine func(entityID string)
-	onAlert    func(event SecurityEvent)
+	onQuarantine        func(entityID string)
+	onAlert             func(event SecurityEvent)
 }
 
 // NewEngine creates the security engine.
@@ -345,8 +345,8 @@ func (e *Engine) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"trusted_entities":    totalEntities,
-		"quarantined":         quarantinedCount,
+		"trusted_entities":     totalEntities,
+		"quarantined":          quarantinedCount,
 		"quarantine_threshold": e.quarantineThreshold,
 	}
 }

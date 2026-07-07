@@ -20,10 +20,10 @@ import (
 // This lets you "mount a database" as a filesystem — browse tables,
 // export rows, run queries — all through standard file operations.
 type DBProxyBackend struct {
-	db       *sql.DB
-	dbType   string
-	tables   []string
-	mu       sync.RWMutex
+	db     *sql.DB
+	dbType string
+	tables []string
+	mu     sync.RWMutex
 }
 
 // NewDBProxyBackend creates a DB proxy backend for a database connection.

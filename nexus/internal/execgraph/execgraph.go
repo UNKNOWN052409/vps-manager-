@@ -28,7 +28,7 @@ type TaskStatus string
 
 const (
 	TaskPending    TaskStatus = "pending"
-	TaskReady      TaskStatus = "ready"      // dependencies met, waiting to run
+	TaskReady      TaskStatus = "ready" // dependencies met, waiting to run
 	TaskRunning    TaskStatus = "running"
 	TaskCompleted  TaskStatus = "completed"
 	TaskFailed     TaskStatus = "failed"
@@ -40,12 +40,12 @@ const (
 type Task struct {
 	ID           string                 `json:"id"`
 	Label        string                 `json:"label"`
-	Action       string                 `json:"action"`       // what to do
-	Input        string                 `json:"input"`        // input data reference
-	Output       string                 `json:"output"`       // output data reference
-	DependsOn    []string               `json:"depends_on"`   // task IDs
+	Action       string                 `json:"action"`     // what to do
+	Input        string                 `json:"input"`      // input data reference
+	Output       string                 `json:"output"`     // output data reference
+	DependsOn    []string               `json:"depends_on"` // task IDs
 	Status       TaskStatus             `json:"status"`
-	Priority     int                    `json:"priority"`     // 0-100, higher = more urgent
+	Priority     int                    `json:"priority"` // 0-100, higher = more urgent
 	MaxRetries   int                    `json:"max_retries"`
 	Retries      int                    `json:"retries"`
 	StartedAt    *time.Time             `json:"started_at,omitempty"`
@@ -53,7 +53,7 @@ type Task struct {
 	Result       string                 `json:"result,omitempty"`
 	Error        string                 `json:"error,omitempty"`
 	CheckpointID string                 `json:"checkpoint_id,omitempty"`
-	Speculative  bool                   `json:"speculative"`   // true if speculatively executed
+	Speculative  bool                   `json:"speculative"` // true if speculatively executed
 	Metadata     map[string]interface{} `json:"metadata,omitempty"`
 }
 
@@ -79,7 +79,7 @@ type Checkpoint struct {
 
 // CheckpointStore persists and retrieves checkpoints.
 type CheckpointStore struct {
-	mu         sync.RWMutex
+	mu          sync.RWMutex
 	checkpoints map[string]*Checkpoint // taskID → checkpoint
 }
 
@@ -133,12 +133,12 @@ type TaskHandler func(ctx context.Context, task *Task, graph *ExecutionGraph) er
 
 // Runtime executes DAG-based execution graphs with checkpointing and replay support.
 type Runtime struct {
-	mu       sync.RWMutex
-	graphs   map[string]*ExecutionGraph
-	handler  map[string]TaskHandler // action → handler
+	mu          sync.RWMutex
+	graphs      map[string]*ExecutionGraph
+	handler     map[string]TaskHandler // action → handler
 	checkpoints *CheckpointStore
-	history  []ExecutionGraph // completed graphs for replay
-	maxHistory int
+	history     []ExecutionGraph // completed graphs for replay
+	maxHistory  int
 }
 
 // NewRuntime creates an execution graph runtime.
@@ -435,5 +435,3 @@ func (r *Runtime) History() []ExecutionGraph {
 	copy(out, r.history)
 	return out
 }
-
-

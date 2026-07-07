@@ -24,57 +24,57 @@ var staticFiles embed.FS
 
 // Trace is the complete record of how an intent was executed.
 type Trace struct {
-	IntentID    string      `json:"intent_id"`
-	Label       string      `json:"label"`
-	Goal        string      `json:"goal"`
-	SubmittedAt time.Time   `json:"submitted_at"`
-	CompletedAt *time.Time  `json:"completed_at,omitempty"`
-	Status      string      `json:"status"` // "running", "completed", "failed", "cancelled"
+	IntentID    string     `json:"intent_id"`
+	Label       string     `json:"label"`
+	Goal        string     `json:"goal"`
+	SubmittedAt time.Time  `json:"submitted_at"`
+	CompletedAt *time.Time `json:"completed_at,omitempty"`
+	Status      string     `json:"status"` // "running", "completed", "failed", "cancelled"
 
 	// Decision chain
-	Decisions   []Decision  `json:"decisions"`
+	Decisions []Decision `json:"decisions"`
 
 	// Resource usage
-	TotalCost   float64     `json:"total_cost_usd"`
-	TotalTimeMs int64       `json:"total_time_ms"`
+	TotalCost   float64 `json:"total_cost_usd"`
+	TotalTimeMs int64   `json:"total_time_ms"`
 
 	// Cells considered (for transparency)
-	Candidates  []Candidate `json:"candidates"`
+	Candidates []Candidate `json:"candidates"`
 
 	// Recovery (if any failure occurred)
-	Recoveries  []Recovery  `json:"recoveries,omitempty"`
+	Recoveries []Recovery `json:"recoveries,omitempty"`
 
 	// Output references
-	OutputIDs   []string    `json:"output_ids,omitempty"`
+	OutputIDs []string `json:"output_ids,omitempty"`
 }
 
 // Decision explains a single placement or runtime choice.
 type Decision struct {
-	Step        string    `json:"step"`        // "placement", "scaling", "migration", "recovery"
-	Description string    `json:"description"` // human-readable
-	Chosen      string    `json:"chosen"`      // what was chosen
-	Alternatives []string `json:"alternatives"` // what was considered
-	Reason      string    `json:"reason"`       // why this was chosen
-	Score       float64   `json:"score"`
-	CostImpact  float64   `json:"cost_impact"`
-	DurationMs  int64     `json:"duration_ms"`
-	Timestamp   time.Time `json:"timestamp"`
+	Step         string    `json:"step"`         // "placement", "scaling", "migration", "recovery"
+	Description  string    `json:"description"`  // human-readable
+	Chosen       string    `json:"chosen"`       // what was chosen
+	Alternatives []string  `json:"alternatives"` // what was considered
+	Reason       string    `json:"reason"`       // why this was chosen
+	Score        float64   `json:"score"`
+	CostImpact   float64   `json:"cost_impact"`
+	DurationMs   int64     `json:"duration_ms"`
+	Timestamp    time.Time `json:"timestamp"`
 }
 
 // Candidate is a Cell that was considered for placement.
 type Candidate struct {
-	CellID  string  `json:"cell_id"`
-	Score   float64 `json:"score"`
-	CostUSD float64 `json:"cost_usd"`
+	CellID    string  `json:"cell_id"`
+	Score     float64 `json:"score"`
+	CostUSD   float64 `json:"cost_usd"`
 	LatencyMs float64 `json:"latency_ms"`
-	Reason  string  `json:"reason,omitempty"` // why accepted or rejected
-	Selected bool   `json:"selected"`
+	Reason    string  `json:"reason,omitempty"` // why accepted or rejected
+	Selected  bool    `json:"selected"`
 }
 
 // Recovery records an autonomous recovery action.
 type Recovery struct {
-	Trigger     string    `json:"trigger"`     // "node_failure", "oom", "timeout"
-	Action      string    `json:"action"`      // "migrate", "restart", "scale"
+	Trigger     string    `json:"trigger"` // "node_failure", "oom", "timeout"
+	Action      string    `json:"action"`  // "migrate", "restart", "scale"
 	FromNode    string    `json:"from_node"`
 	ToNode      string    `json:"to_node,omitempty"`
 	DurationMs  int64     `json:"duration_ms"`
@@ -151,10 +151,10 @@ func (s *Store) Stats() map[string]interface{} {
 		totalCost += t.TotalCost
 	}
 	return map[string]interface{}{
-		"total_traces":  total,
-		"completed":     completed,
-		"failed":        failed,
-		"total_cost":    fmt.Sprintf("$%.4f", totalCost),
+		"total_traces": total,
+		"completed":    completed,
+		"failed":       failed,
+		"total_cost":   fmt.Sprintf("$%.4f", totalCost),
 	}
 }
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015,SC2012
+# SC2015: A && B || C pattern used intentionally
+# SC2012: ls | awk for file sizes in display output
 # ── Fabric Release Builder ──
 # Builds all binaries, generates SHA256 checksums, and optionally signs them.
 #
@@ -78,7 +81,7 @@ echo "════════════════════════�
 
 # Generate individual .sha256 files + combined checksums.txt
 cd "$DIST"
-> sha256sums.txt
+: > sha256sums.txt
 for f in *; do
   [ -f "$f" ] || continue
   case "$f" in
@@ -93,7 +96,7 @@ echo ""
 echo "═══════════════════════════════════════════════"
 echo "  Build Summary"
 echo "═══════════════════════════════════════════════"
-ls -lh *.sha256 2>/dev/null
+ls -lh ./*.sha256 2>/dev/null
 
 # ── Optional GPG signing ──
 if [ "${1:-}" = "--sign" ] || [ "${1:-}" = "--publish" ]; then

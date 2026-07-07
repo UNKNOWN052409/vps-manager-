@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015,SC2034,SC1091,SC2012,SC2329
+# SC2015: A && B || C pattern used intentionally (chain failure catches)
+# SC2034: vars used across functions, shellcheck cross-scope detection is incomplete
+# SC1091: sourced env files not present at analysis time
+# SC2012: ls | awk pattern for file sizes — acceptable for display output
+# SC2329: indirect invocation via eval/function pointers
 # ══════════════════════════════════════════════════════════════════════
 # Fabric by Fancide — Universal Compute OS
 #   ek command jo DUNIYA KE HAR COMPUTER/VPS pe compute fabric banayegi
@@ -1186,7 +1192,7 @@ SERVICEOF
     pkill -f "${BIN_DIR}/supervise-agent.sh" 2>/dev/null || true
     nohup "${BIN_DIR}/supervise-agent.sh" >/dev/null 2>&1 &
     echo "$!" > "${DATA_DIR}/supervisor.pid"
-    ok "Supervisor running (PID: $(cat ${DATA_DIR}/supervisor.pid))"
+    ok "Supervisor running (PID: $(cat "${DATA_DIR}/supervisor.pid"))"
   fi
 
   # ── Watchdog ──

@@ -77,16 +77,16 @@ type Blueprint struct {
 
 // Constraints define resource requirements for a blueprint.
 type Constraints struct {
-	BudgetUSD  float64 `json:"budget_usd,omitempty" yaml:"budget_usd,omitempty"`
-	Deadline   string  `json:"deadline,omitempty" yaml:"deadline,omitempty"`
-	GPU        string  `json:"gpu,omitempty" yaml:"gpu,omitempty"` // "required", "preferred", "none"
-	MinVRAMGB  float64 `json:"min_vram_gb,omitempty" yaml:"min_vram_gb,omitempty"`
-	MinRAMGB   float64 `json:"min_ram_gb,omitempty" yaml:"min_ram_gb,omitempty"`
-	MinCPU     int     `json:"min_cpu,omitempty" yaml:"min_cpu,omitempty"`
-	MinDiskGB  int     `json:"min_disk_gb,omitempty" yaml:"min_disk_gb,omitempty"`
-	MaxNodes   int     `json:"max_nodes,omitempty" yaml:"max_nodes,omitempty"`
-	Region     string  `json:"region,omitempty" yaml:"region,omitempty"`
-	Provider   string  `json:"provider,omitempty" yaml:"provider,omitempty"`
+	BudgetUSD float64 `json:"budget_usd,omitempty" yaml:"budget_usd,omitempty"`
+	Deadline  string  `json:"deadline,omitempty" yaml:"deadline,omitempty"`
+	GPU       string  `json:"gpu,omitempty" yaml:"gpu,omitempty"` // "required", "preferred", "none"
+	MinVRAMGB float64 `json:"min_vram_gb,omitempty" yaml:"min_vram_gb,omitempty"`
+	MinRAMGB  float64 `json:"min_ram_gb,omitempty" yaml:"min_ram_gb,omitempty"`
+	MinCPU    int     `json:"min_cpu,omitempty" yaml:"min_cpu,omitempty"`
+	MinDiskGB int     `json:"min_disk_gb,omitempty" yaml:"min_disk_gb,omitempty"`
+	MaxNodes  int     `json:"max_nodes,omitempty" yaml:"max_nodes,omitempty"`
+	Region    string  `json:"region,omitempty" yaml:"region,omitempty"`
+	Provider  string  `json:"provider,omitempty" yaml:"provider,omitempty"`
 }
 
 // Artifact describes an input or output file/directory.
@@ -258,10 +258,10 @@ func (r *Registry) Stats() map[string]interface{} {
 		totalExecs += bp.Executions
 	}
 	return map[string]interface{}{
-		"total_blueprints":    total,
-		"active":              active,
-		"archived":            archived,
-		"total_executions":    totalExecs,
+		"total_blueprints": total,
+		"active":           active,
+		"archived":         archived,
+		"total_executions": totalExecs,
 	}
 
 }

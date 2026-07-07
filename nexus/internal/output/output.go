@@ -23,27 +23,27 @@ import (
 type Severity string
 
 const (
-	InfoSeverity  Severity = "info"
-	WarnSeverity  Severity = "warn"
-	ErrorSeverity Severity = "error"
+	InfoSeverity   Severity = "info"
+	WarnSeverity   Severity = "warn"
+	ErrorSeverity  Severity = "error"
 	OutputSeverity Severity = "output"
-	FileSeverity  Severity = "file"
+	FileSeverity   Severity = "file"
 )
 
 // Output captures a single unit of execution output.
 type Output struct {
-	ID        string    `json:"id"`
-	IntentID  string    `json:"intent_id"`
-	StepID    string    `json:"step_id,omitempty"`
-	Severity  Severity  `json:"severity"`
-	Stream    string    `json:"stream"`     // "stdout", "stderr", "file", "system"
-	Content   string    `json:"content"`    // text content or URL/path for files
-	SizeBytes int64     `json:"size_bytes"`
-	MimeType  string    `json:"mime_type,omitempty"` // "text/plain", "application/json", etc.
-	NodeID    string    `json:"node_id,omitempty"`
-	CellID    string    `json:"cell_id,omitempty"`
-	Timestamp time.Time `json:"timestamp"`
-	ExpiresAt time.Time `json:"expires_at,omitempty"` // empty = never expires
+	ID        string            `json:"id"`
+	IntentID  string            `json:"intent_id"`
+	StepID    string            `json:"step_id,omitempty"`
+	Severity  Severity          `json:"severity"`
+	Stream    string            `json:"stream"`  // "stdout", "stderr", "file", "system"
+	Content   string            `json:"content"` // text content or URL/path for files
+	SizeBytes int64             `json:"size_bytes"`
+	MimeType  string            `json:"mime_type,omitempty"` // "text/plain", "application/json", etc.
+	NodeID    string            `json:"node_id,omitempty"`
+	CellID    string            `json:"cell_id,omitempty"`
+	Timestamp time.Time         `json:"timestamp"`
+	ExpiresAt time.Time         `json:"expires_at,omitempty"` // empty = never expires
 	Tags      map[string]string `json:"tags,omitempty"`
 }
 
@@ -64,21 +64,21 @@ type OutputSummary struct {
 
 // RetentionConfig controls how long outputs are kept.
 type RetentionConfig struct {
-	MaxAge         time.Duration `json:"max_age"`          // default 24h
-	MaxOutputsPerIntent int      `json:"max_per_intent"`   // max per intent, 0=unlimited
-	MaxTotalBytes   int64        `json:"max_total_bytes"`   // total storage limit
-	AutoCleanup     bool         `json:"auto_cleanup"`      // periodic cleanup enabled
-	CleanupInterval time.Duration `json:"cleanup_interval"` // how often to check
+	MaxAge              time.Duration `json:"max_age"`          // default 24h
+	MaxOutputsPerIntent int           `json:"max_per_intent"`   // max per intent, 0=unlimited
+	MaxTotalBytes       int64         `json:"max_total_bytes"`  // total storage limit
+	AutoCleanup         bool          `json:"auto_cleanup"`     // periodic cleanup enabled
+	CleanupInterval     time.Duration `json:"cleanup_interval"` // how often to check
 }
 
 // DefaultRetention returns sensible defaults.
 func DefaultRetention() RetentionConfig {
 	return RetentionConfig{
-		MaxAge:         24 * time.Hour,
+		MaxAge:              24 * time.Hour,
 		MaxOutputsPerIntent: 10000,
-		MaxTotalBytes:   500 * 1024 * 1024, // 500 MB
-		AutoCleanup:     true,
-		CleanupInterval: 10 * time.Minute,
+		MaxTotalBytes:       500 * 1024 * 1024, // 500 MB
+		AutoCleanup:         true,
+		CleanupInterval:     10 * time.Minute,
 	}
 }
 
@@ -86,9 +86,9 @@ func DefaultRetention() RetentionConfig {
 
 // Collector stores and manages execution outputs.
 type Collector struct {
-	mu       sync.RWMutex
-	outputs  map[string]*Output // ID → Output
-	intents  map[string][]string // IntentID → []OutputID
+	mu        sync.RWMutex
+	outputs   map[string]*Output  // ID → Output
+	intents   map[string][]string // IntentID → []OutputID
 	retention RetentionConfig
 	nextID    int
 }
@@ -96,10 +96,10 @@ type Collector struct {
 // NewCollector creates an output collector.
 func NewCollector() *Collector {
 	c := &Collector{
-		outputs:  make(map[string]*Output),
-		intents:  make(map[string][]string),
+		outputs:   make(map[string]*Output),
+		intents:   make(map[string][]string),
 		retention: DefaultRetention(),
-		nextID:   1,
+		nextID:    1,
 	}
 
 	if c.retention.AutoCleanup {

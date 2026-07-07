@@ -26,26 +26,26 @@ import (
 
 // ExecSignature captures the essential characteristics of a single execution.
 type ExecSignature struct {
-	WorkloadID     string        `json:"workload_id"`
-	WorkloadType   string        `json:"workload_type"`   // "train", "serve", "batch", "interactive"
-	CellID         string        `json:"cell_id"`
-	DurationMs     int64         `json:"duration_ms"`
-	CPUAvg         float64       `json:"cpu_avg"`
-	CPUPeak        float64       `json:"cpu_peak"`
-	RAMAvgMB       float64       `json:"ram_avg_mb"`
-	RAMPeakMB      float64       `json:"ram_peak_mb"`
-	GPUUsed        bool          `json:"gpu_used"`
-	VRAMUsedMB     float64       `json:"vram_used_mb"`
-	DiskReadMB     float64       `json:"disk_read_mb"`
-	DiskWriteMB    float64       `json:"disk_write_mb"`
-	NetworkInMB    float64       `json:"network_in_mb"`
-	NetworkOutMB   float64       `json:"network_out_mb"`
-	CostUSD        float64       `json:"cost_usd"`
-	Failed         bool          `json:"failed"`
-	FailureReason  string        `json:"failure_reason,omitempty"`
-	StartupMs      int64         `json:"startup_ms"`       // time until first meaningful output
-	CacheHitRate   float64       `json:"cache_hit_rate"`   // 0.0-1.0
-	Timestamp      time.Time     `json:"timestamp"`
+	WorkloadID    string    `json:"workload_id"`
+	WorkloadType  string    `json:"workload_type"` // "train", "serve", "batch", "interactive"
+	CellID        string    `json:"cell_id"`
+	DurationMs    int64     `json:"duration_ms"`
+	CPUAvg        float64   `json:"cpu_avg"`
+	CPUPeak       float64   `json:"cpu_peak"`
+	RAMAvgMB      float64   `json:"ram_avg_mb"`
+	RAMPeakMB     float64   `json:"ram_peak_mb"`
+	GPUUsed       bool      `json:"gpu_used"`
+	VRAMUsedMB    float64   `json:"vram_used_mb"`
+	DiskReadMB    float64   `json:"disk_read_mb"`
+	DiskWriteMB   float64   `json:"disk_write_mb"`
+	NetworkInMB   float64   `json:"network_in_mb"`
+	NetworkOutMB  float64   `json:"network_out_mb"`
+	CostUSD       float64   `json:"cost_usd"`
+	Failed        bool      `json:"failed"`
+	FailureReason string    `json:"failure_reason,omitempty"`
+	StartupMs     int64     `json:"startup_ms"`     // time until first meaningful output
+	CacheHitRate  float64   `json:"cache_hit_rate"` // 0.0-1.0
+	Timestamp     time.Time `json:"timestamp"`
 }
 
 // ── Execution Genome ──
@@ -62,17 +62,17 @@ type Genome struct {
 	// ── Learned Behavioural Profile ──
 
 	// CPU profile
-	CPUAvg     float64 `json:"cpu_avg"`     // typical CPU usage
+	CPUAvg     float64 `json:"cpu_avg"`      // typical CPU usage
 	CPUPeakAvg float64 `json:"cpu_peak_avg"` // typical peak CPU
-	CPUBurst   bool    `json:"cpu_burst"`   // true if CPU usage is bursty
+	CPUBurst   bool    `json:"cpu_burst"`    // true if CPU usage is bursty
 
 	// RAM profile
-	RAMAvgMB   float64 `json:"ram_avg_mb"`
-	RAMPeakMB  float64 `json:"ram_peak_mb"`
+	RAMAvgMB  float64 `json:"ram_avg_mb"`
+	RAMPeakMB float64 `json:"ram_peak_mb"`
 
 	// GPU profile
-	GPURequired bool    `json:"gpu_required"`
-	GPUPreferred bool   `json:"gpu_preferred"`  // runs better with GPU
+	GPURequired    bool    `json:"gpu_required"`
+	GPUPreferred   bool    `json:"gpu_preferred"` // runs better with GPU
 	VRAMRequiredMB float64 `json:"vram_required_mb"`
 
 	// IO profile
@@ -82,7 +82,7 @@ type Genome struct {
 	IODisk         bool    `json:"io_disk"`    // true if disk IO intensive
 
 	// Startup
-	AvgStartupMs   int64   `json:"avg_startup_ms"`
+	AvgStartupMs     int64 `json:"avg_startup_ms"`
 	WarmupDurationMs int64 `json:"warmup_duration_ms"` // time until performance stabilizes
 
 	// Reliability
@@ -106,21 +106,21 @@ type Genome struct {
 	DataAffinity    []string `json:"data_affinity"` // data objects this workload uses
 
 	// Scheduling history
-	LastExecuted  time.Time `json:"last_executed"`
-	LastCellID    string    `json:"last_cell_id"`
-	BestCellID    string    `json:"best_cell_id"` // cell with best performance
+	LastExecuted time.Time `json:"last_executed"`
+	LastCellID   string    `json:"last_cell_id"`
+	BestCellID   string    `json:"best_cell_id"` // cell with best performance
 }
 
 // NewGenome creates a new execution genome for a workload.
 func NewGenome(workloadID, workloadType, label string) *Genome {
 	return &Genome{
-		WorkloadID:       workloadID,
-		WorkloadType:     workloadType,
-		Label:            label,
-		ProviderAffinity: make(map[string]float64),
-		CellAffinity:     make(map[string]float64),
+		WorkloadID:        workloadID,
+		WorkloadType:      workloadType,
+		Label:             label,
+		ProviderAffinity:  make(map[string]float64),
+		CellAffinity:      make(map[string]float64),
 		FailureSignatures: make(map[string]int),
-		SuccessRate:      1.0,
+		SuccessRate:       1.0,
 	}
 }
 
@@ -246,23 +246,23 @@ func (g *Genome) Profile() map[string]interface{} {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
 	return map[string]interface{}{
-		"workload_id":   g.WorkloadID,
-		"workload_type": g.WorkloadType,
-		"label":         g.Label,
-		"exec_count":    g.ExecCount,
-		"success_rate":  math.Round(g.SuccessRate*1000) / 10,
-		"avg_cost_usd":  math.Round(g.AvgCostUSD*10000) / 10000,
-		"avg_duration_ms": g.AvgDurationMs,
-		"avg_startup_ms":  g.AvgStartupMs,
-		"cpu_avg":      math.Round(g.CPUAvg*10) / 10,
-		"cpu_bursty":   g.CPUBurst,
-		"ram_avg_mb":   math.Round(g.RAMAvgMB),
-		"gpu_preferred": g.GPUPreferred,
-		"gpu_required":  g.GPURequired,
-		"vram_mb":      math.Round(g.VRAMRequiredMB),
-		"io_disk":      g.IODisk,
-		"io_network":   g.IONetwork,
-		"best_cell":    g.BestCellID,
+		"workload_id":        g.WorkloadID,
+		"workload_type":      g.WorkloadType,
+		"label":              g.Label,
+		"exec_count":         g.ExecCount,
+		"success_rate":       math.Round(g.SuccessRate*1000) / 10,
+		"avg_cost_usd":       math.Round(g.AvgCostUSD*10000) / 10000,
+		"avg_duration_ms":    g.AvgDurationMs,
+		"avg_startup_ms":     g.AvgStartupMs,
+		"cpu_avg":            math.Round(g.CPUAvg*10) / 10,
+		"cpu_bursty":         g.CPUBurst,
+		"ram_avg_mb":         math.Round(g.RAMAvgMB),
+		"gpu_preferred":      g.GPUPreferred,
+		"gpu_required":       g.GPURequired,
+		"vram_mb":            math.Round(g.VRAMRequiredMB),
+		"io_disk":            g.IODisk,
+		"io_network":         g.IONetwork,
+		"best_cell":          g.BestCellID,
 		"failure_signatures": g.FailureSignatures,
 	}
 }
@@ -278,8 +278,8 @@ func min(a, b int) int {
 
 // Registry manages all execution genomes.
 type Registry struct {
-	mu       sync.RWMutex
-	genomes  map[string]*Genome // workload ID → genome
+	mu      sync.RWMutex
+	genomes map[string]*Genome // workload ID → genome
 }
 
 // NewRegistry creates a genome registry.
@@ -332,7 +332,7 @@ func (r *Registry) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"total_genomes": len(r.genomes),
+		"total_genomes":    len(r.genomes),
 		"total_executions": totalExeс,
 		"total_failures":   totalFail,
 	}

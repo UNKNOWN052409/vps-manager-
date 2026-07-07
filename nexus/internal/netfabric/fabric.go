@@ -61,9 +61,9 @@ func (pm PathMetrics) PathQuality() float64 {
 
 // Fabric optimizes network routing across all nodes.
 type Fabric struct {
-	mu       sync.RWMutex
-	paths    map[string]map[string]*PathMetrics // from → to → metrics
-	weights  map[string]map[string]float64      // from → to → weight (for routing)
+	mu      sync.RWMutex
+	paths   map[string]map[string]*PathMetrics // from → to → metrics
+	weights map[string]map[string]float64      // from → to → weight (for routing)
 }
 
 // NewFabric creates the adaptive network fabric.

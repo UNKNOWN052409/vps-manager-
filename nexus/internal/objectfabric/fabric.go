@@ -25,25 +25,25 @@ import (
 type ObjectState string
 
 const (
-	ObjCreated   ObjectState = "created"
+	ObjCreated    ObjectState = "created"
 	ObjReplicated ObjectState = "replicated"
-	ObjDegraded  ObjectState = "degraded" // some replicas lost
-	ObjDeleted   ObjectState = "deleted"
+	ObjDegraded   ObjectState = "degraded" // some replicas lost
+	ObjDeleted    ObjectState = "deleted"
 )
 
 // StoredObject is a versioned, content-addressed blob in the fabric.
 type StoredObject struct {
-	Key         string                 `json:"key"`
-	Version     uint64                 `json:"version"`
-	SizeBytes   int64                  `json:"size_bytes"`
-	ContentHash string                 `json:"content_hash"` // SHA-256 of content
-	State       ObjectState            `json:"state"`
-	Replicas    int                    `json:"replicas"`
-	ExpectedReplicas int               `json:"expected_replicas"`
-	Locations   []string               `json:"locations"` // node IDs where stored
-	CreatedAt   time.Time              `json:"created_at"`
-	UpdatedAt   time.Time              `json:"updated_at"`
-	Metadata    map[string]interface{} `json:"metadata,omitempty"`
+	Key              string                 `json:"key"`
+	Version          uint64                 `json:"version"`
+	SizeBytes        int64                  `json:"size_bytes"`
+	ContentHash      string                 `json:"content_hash"` // SHA-256 of content
+	State            ObjectState            `json:"state"`
+	Replicas         int                    `json:"replicas"`
+	ExpectedReplicas int                    `json:"expected_replicas"`
+	Locations        []string               `json:"locations"` // node IDs where stored
+	CreatedAt        time.Time              `json:"created_at"`
+	UpdatedAt        time.Time              `json:"updated_at"`
+	Metadata         map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ── Storage Backend ──

@@ -147,12 +147,12 @@ func (r *Recorder) NodeRecovered(nodeID, group string, downtime time.Duration) {
 	r.log.Info("events", "node.recovered", "system", nodeID,
 		fmt.Sprintf("Node %s recovered after %v", nodeID, downtime),
 		map[string]interface{}{
-			"node_id":       nodeID,
-			"group":         group,
-			"downtime_ms":   downtime.Milliseconds(),
+			"node_id":        nodeID,
+			"group":          group,
+			"downtime_ms":    downtime.Milliseconds(),
 			"downtime_human": downtime.String(),
-			"event":         string(NodeRecovered),
-			"ts":            time.Now().UnixMilli(),
+			"event":          string(NodeRecovered),
+			"ts":             time.Now().UnixMilli(),
 		},
 	)
 }
@@ -206,11 +206,11 @@ func (r *Recorder) DiskExhaustionPredicted(nodeID string, diskFreeMB uint64, eta
 	r.log.Warn("events", "disk.exhaustion", "system", nodeID,
 		fmt.Sprintf("Disk exhaustion predicted on %s in ~%v (%d MB free)", nodeID, eta, diskFreeMB),
 		map[string]interface{}{
-			"node_id":       nodeID,
-			"disk_free_mb":  diskFreeMB,
-			"eta_s":         eta.Seconds(),
-			"event":         string(DiskExhaustion),
-			"ts":            time.Now().UnixMilli(),
+			"node_id":      nodeID,
+			"disk_free_mb": diskFreeMB,
+			"eta_s":        eta.Seconds(),
+			"event":        string(DiskExhaustion),
+			"ts":           time.Now().UnixMilli(),
 		},
 	)
 }
@@ -220,11 +220,11 @@ func (r *Recorder) NetworkDegradationPredicted(nodeID string, packetLoss float64
 	r.log.Warn("events", "network.degradation", "system", nodeID,
 		fmt.Sprintf("Network degradation predicted on %s (loss=%.1f%%, latency=%.0fms)", nodeID, packetLoss, avgLatency),
 		map[string]interface{}{
-			"node_id":      nodeID,
-			"packet_loss":  packetLoss,
-			"avg_latency":  avgLatency,
-			"event":        string(NetworkDegradation),
-			"ts":           time.Now().UnixMilli(),
+			"node_id":     nodeID,
+			"packet_loss": packetLoss,
+			"avg_latency": avgLatency,
+			"event":       string(NetworkDegradation),
+			"ts":          time.Now().UnixMilli(),
 		},
 	)
 }
@@ -236,12 +236,12 @@ func (r *Recorder) PlacementDecision(taskID, nodeID string, score float64, break
 	r.log.Info("events", "placement.decision", "system", nodeID,
 		fmt.Sprintf("Task %s placed on %s (score=%.3f)", taskID, nodeID, score),
 		map[string]interface{}{
-			"task_id":      taskID,
-			"node_id":      nodeID,
-			"score":        score,
-			"breakdown":    breakdown,
-			"event":        string(PlacementDecision),
-			"ts":           time.Now().UnixMilli(),
+			"task_id":   taskID,
+			"node_id":   nodeID,
+			"score":     score,
+			"breakdown": breakdown,
+			"event":     string(PlacementDecision),
+			"ts":        time.Now().UnixMilli(),
 		},
 	)
 }
@@ -251,12 +251,12 @@ func (r *Recorder) MigrationDecision(taskID, fromNode, toNode string, reason str
 	r.log.Info("events", "migration.decision", "system", fromNode,
 		fmt.Sprintf("Migrating task %s from %s → %s: %s", taskID, fromNode, toNode, reason),
 		map[string]interface{}{
-			"task_id":     taskID,
-			"from_node":   fromNode,
-			"to_node":     toNode,
-			"reason":      reason,
-			"event":       string(MigrationDecision),
-			"ts":          time.Now().UnixMilli(),
+			"task_id":   taskID,
+			"from_node": fromNode,
+			"to_node":   toNode,
+			"reason":    reason,
+			"event":     string(MigrationDecision),
+			"ts":        time.Now().UnixMilli(),
 		},
 	)
 }
@@ -268,12 +268,12 @@ func (r *Recorder) ScaledUp(group string, oldCount, newCount int, reason string)
 	r.log.Info("events", "scaled.up", "autoscaler", group,
 		fmt.Sprintf("Scaled up %s: %d → %d (%s)", group, oldCount, newCount, reason),
 		map[string]interface{}{
-			"group":      group,
-			"old_count":  oldCount,
-			"new_count":  newCount,
-			"reason":     reason,
-			"event":      string(ScaledUp),
-			"ts":         time.Now().UnixMilli(),
+			"group":     group,
+			"old_count": oldCount,
+			"new_count": newCount,
+			"reason":    reason,
+			"event":     string(ScaledUp),
+			"ts":        time.Now().UnixMilli(),
 		},
 	)
 }
@@ -283,12 +283,12 @@ func (r *Recorder) ScaledDown(group string, oldCount, newCount int, reason strin
 	r.log.Info("events", "scaled.down", "autoscaler", group,
 		fmt.Sprintf("Scaled down %s: %d → %d (%s)", group, oldCount, newCount, reason),
 		map[string]interface{}{
-			"group":      group,
-			"old_count":  oldCount,
-			"new_count":  newCount,
-			"reason":     reason,
-			"event":      string(ScaledDown),
-			"ts":         time.Now().UnixMilli(),
+			"group":     group,
+			"old_count": oldCount,
+			"new_count": newCount,
+			"reason":    reason,
+			"event":     string(ScaledDown),
+			"ts":        time.Now().UnixMilli(),
 		},
 	)
 }
@@ -342,10 +342,10 @@ func (r *Recorder) LoginSuccess(userLabel, ip string) {
 	r.log.Info("events", "login.success", ip, userLabel,
 		fmt.Sprintf("Login from %s as %s", ip, userLabel),
 		map[string]interface{}{
-			"user": userLabel,
-			"ip":   ip,
+			"user":  userLabel,
+			"ip":    ip,
 			"event": string(LoginSuccess),
-			"ts":   time.Now().UnixMilli(),
+			"ts":    time.Now().UnixMilli(),
 		},
 	)
 }

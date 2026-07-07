@@ -27,14 +27,14 @@ import (
 // FileEntry tracks a single file in the mesh storage.
 // Each file is content-addressed by its hash.
 type FileEntry struct {
-	Path      string   `json:"path"`      // original path on source node
-	Hash      string   `json:"hash"`      // SHA-256 of content
-	Size      uint64   `json:"size"`      // bytes
-	Circuit   string   `json:"circuit"`   // only synced within this circuit
-	SourceNode string  `json:"source_node"` // original node that has this file
-	Nodes     []string `json:"nodes"`     // all nodes currently holding this file
-	Version   int      `json:"version"`   // increment on each change
-	UpdatedAt time.Time `json:"updated_at"`
+	Path       string    `json:"path"`        // original path on source node
+	Hash       string    `json:"hash"`        // SHA-256 of content
+	Size       uint64    `json:"size"`        // bytes
+	Circuit    string    `json:"circuit"`     // only synced within this circuit
+	SourceNode string    `json:"source_node"` // original node that has this file
+	Nodes      []string  `json:"nodes"`       // all nodes currently holding this file
+	Version    int       `json:"version"`     // increment on each change
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 // SyncConfig controls how files are replicated across a circuit.
@@ -64,12 +64,12 @@ var DefaultSyncConfig = SyncConfig{
 //   - Quarantined nodes are removed as sync targets
 //   - Files from quarantined nodes are rolled back
 type StorageController struct {
-	manager    *fleet.Manager
-	config     SyncConfig
-	files      map[string]*FileEntry // hash → FileEntry (content-addressed)
-	filesByNode map[string][]string  // nodeID → list of file hashes
-	mu         sync.RWMutex
-	stopCh     chan struct{}
+	manager     *fleet.Manager
+	config      SyncConfig
+	files       map[string]*FileEntry // hash → FileEntry (content-addressed)
+	filesByNode map[string][]string   // nodeID → list of file hashes
+	mu          sync.RWMutex
+	stopCh      chan struct{}
 }
 
 // NewStorageController creates a storage controller.
@@ -323,17 +323,17 @@ func (sc *StorageController) GetNodeFileCount(nodeID string) int {
 
 // GetCircuitStorageSummary returns storage usage per circuit.
 func (sc *StorageController) GetCircuitStorageSummary() map[string]struct {
-	Files    int   `json:"files"`
+	Files     int    `json:"files"`
 	TotalSize uint64 `json:"total_size"`
-	Nodes    int   `json:"nodes"`
+	Nodes     int    `json:"nodes"`
 } {
 	sc.mu.RLock()
 	defer sc.mu.RUnlock()
 
 	summary := make(map[string]struct {
-		Files    int   `json:"files"`
+		Files     int    `json:"files"`
 		TotalSize uint64 `json:"total_size"`
-		Nodes    int   `json:"nodes"`
+		Nodes     int    `json:"nodes"`
 	})
 
 	for _, entry := range sc.files {

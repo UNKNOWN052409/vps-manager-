@@ -97,7 +97,7 @@ func checkVNCWebSocketOrigin(r *http.Request) bool {
 // Proxy bridges WebSocket connections from the browser to VNC servers
 // running on mesh nodes. It routes to the best node based on resource offering.
 type Proxy struct {
-	manager *fleet.Manager
+	manager  *fleet.Manager
 	upgrader websocket.Upgrader
 
 	// Active VNC sessions
@@ -376,10 +376,10 @@ func (p *Proxy) GetActiveSessions() []map[string]interface{} {
 	out := make([]map[string]interface{}, 0, len(p.sessions))
 	for _, s := range p.sessions {
 		out = append(out, map[string]interface{}{
-			"id":        s.id,
-			"node_id":   s.nodeID,
-			"created":   s.created.Unix(),
-			"duration":  int(time.Since(s.created).Seconds()),
+			"id":       s.id,
+			"node_id":  s.nodeID,
+			"created":  s.created.Unix(),
+			"duration": int(time.Since(s.created).Seconds()),
 		})
 	}
 	return out

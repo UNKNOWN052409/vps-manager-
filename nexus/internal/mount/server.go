@@ -19,12 +19,12 @@ import (
 // Every OS can mount this natively (Linux: davfs2, Windows: net use, macOS: Finder).
 // No rclone, no FUSE libraries, no third-party tools.
 type FileServer struct {
-	Backend  Backend
-	Port     int
+	Backend   Backend
+	Port      int
 	AuthToken string // optional bearer token for auth
 
-	server *http.Server
-	mu     sync.Mutex
+	server   *http.Server
+	mu       sync.Mutex
 	listener net.Listener
 }
 

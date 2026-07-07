@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034  # RATE_LIMITED used downstream
 # OmegaVPS Complete Robustness Test Suite
 set -e
 
@@ -146,8 +147,9 @@ NEXUS_PID=$!
 sleep 2
 
 # Rapid-fire connections should hit rate limit
-RATE_LIMITED=0
-for i in 1 2 3 4 5; do
+# Used for rate limit detection downstream
+RATE_LIMITED=0  # used downstream for test assertions (shellcheck=SC2034) 
+for _ in 1 2 3 4 5; do
   if curl -s -o /dev/null -w "%{http_code}" -H "Connection: Upgrade" -H "Upgrade: websocket" \
     http://localhost:9090/ws 2>/dev/null | grep -q "429"; then
     RATE_LIMITED=1

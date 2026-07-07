@@ -26,13 +26,13 @@ import (
 
 // Peer represents a remote Fabric cluster participating in federated learning.
 type Peer struct {
-	ID       string `json:"id"`
-	Address  string `json:"address"`  // core API address
-	Token    string `json:"token,omitempty"`
-	Group    string `json:"group"`    // logical group for targeted exchange
-	Weight   float64 `json:"weight"`  // trust/reliability weight (0-1)
+	ID       string    `json:"id"`
+	Address  string    `json:"address"` // core API address
+	Token    string    `json:"token,omitempty"`
+	Group    string    `json:"group"`  // logical group for targeted exchange
+	Weight   float64   `json:"weight"` // trust/reliability weight (0-1)
 	LastSeen time.Time `json:"last_seen"`
-	Healthy  bool    `json:"healthy"`
+	Healthy  bool      `json:"healthy"`
 }
 
 // ── Model Snapshot ──
@@ -40,56 +40,56 @@ type Peer struct {
 // ModelSnapshot contains the learnings a cluster exports for federation.
 // This is deliberately anonymized — no raw data, only model parameters.
 type ModelSnapshot struct {
-	ClusterID      string             `json:"cluster_id"`
-	Group          string             `json:"group"`
-	GeneratedAt    time.Time          `json:"generated_at"`
-	SequenceNum    int64              `json:"sequence_num"` // monotonic version
+	ClusterID   string    `json:"cluster_id"`
+	Group       string    `json:"group"`
+	GeneratedAt time.Time `json:"generated_at"`
+	SequenceNum int64     `json:"sequence_num"` // monotonic version
 
 	// Scheduling weights (from learnsched)
-	SchedWeights   map[string]float64 `json:"sched_weights,omitempty"`
+	SchedWeights map[string]float64 `json:"sched_weights,omitempty"`
 
 	// Failure prediction patterns (from predictor)
-	FailurePatterns []FailurePattern  `json:"failure_patterns,omitempty"`
+	FailurePatterns []FailurePattern `json:"failure_patterns,omitempty"`
 
 	// Anomaly baselines (from secegn)
 	AnomalyBaseline map[string]float64 `json:"anomaly_baseline,omitempty"`
 
 	// Placement statistics
-	PlacementStats  *PlacementStats   `json:"placement_stats,omitempty"`
+	PlacementStats *PlacementStats `json:"placement_stats,omitempty"`
 
 	// Metadata
-	TotalExecutions int               `json:"total_executions"`
-	SuccessRate     float64           `json:"success_rate"`
-	AvgResponseMs   float64           `json:"avg_response_ms"`
+	TotalExecutions int     `json:"total_executions"`
+	SuccessRate     float64 `json:"success_rate"`
+	AvgResponseMs   float64 `json:"avg_response_ms"`
 }
 
 // FailurePattern describes a common failure pattern observed by the cluster.
 type FailurePattern struct {
-	Pattern    string            `json:"pattern"`    // e.g. "oom_at_80pct_ram", "disk_full_7d"
-	Frequency  float64           `json:"frequency"`  // 0-1 how often this occurs
-	Severity   float64           `json:"severity"`   // 0-1 impact severity
-	Features   map[string]string `json:"features,omitempty"` // contextual data
+	Pattern   string            `json:"pattern"`            // e.g. "oom_at_80pct_ram", "disk_full_7d"
+	Frequency float64           `json:"frequency"`          // 0-1 how often this occurs
+	Severity  float64           `json:"severity"`           // 0-1 impact severity
+	Features  map[string]string `json:"features,omitempty"` // contextual data
 }
 
 // PlacementStats summarizes scheduling decisions.
 type PlacementStats struct {
-	TotalPlacements int                `json:"total_placements"`
-	ByProvider      map[string]int     `json:"by_provider"`
-	AvgScore        float64            `json:"avg_score"`
-	MigrationRate   float64            `json:"migration_rate"`
-	AvgCostPerExec  float64            `json:"avg_cost_per_exec"`
+	TotalPlacements int            `json:"total_placements"`
+	ByProvider      map[string]int `json:"by_provider"`
+	AvgScore        float64        `json:"avg_score"`
+	MigrationRate   float64        `json:"migration_rate"`
+	AvgCostPerExec  float64        `json:"avg_cost_per_exec"`
 }
 
 // ── Federated Engine ──
 
 // Engine coordinates federated learning across peer clusters.
 type Engine struct {
-	mu       sync.RWMutex
+	mu        sync.RWMutex
 	clusterID string
-	group    string
+	group     string
 
 	// Peer management
-	peers    map[string]*Peer
+	peers map[string]*Peer
 
 	// Our latest model snapshot
 	snapshot    *ModelSnapshot
@@ -110,12 +110,12 @@ type Engine struct {
 
 // GlobalModel is the aggregated model after a round of FedAvg.
 type GlobalModel struct {
-	Round           int64              `json:"round"`
-	AggregatedAt    time.Time          `json:"aggregated_at"`
-	SchedWeights    map[string]float64 `json:"sched_weights"`
-	FailurePatterns []FailurePattern   `json:"failure_patterns"`
-	PlacementStats  *PlacementStats    `json:"placement_stats"`
-	ParticipantCount int               `json:"participant_count"`
+	Round            int64              `json:"round"`
+	AggregatedAt     time.Time          `json:"aggregated_at"`
+	SchedWeights     map[string]float64 `json:"sched_weights"`
+	FailurePatterns  []FailurePattern   `json:"failure_patterns"`
+	PlacementStats   *PlacementStats    `json:"placement_stats"`
+	ParticipantCount int                `json:"participant_count"`
 }
 
 // NewEngine creates a federated intelligence engine.
@@ -430,7 +430,7 @@ func (e *Engine) Stats() map[string]interface{} {
 			healthyCount++
 		}
 	}
-	return map[string]interface{}{
+	result := map[string]interface{}{
 		"cluster_id":        e.clusterID,
 		"group":             e.group,
 		"peers_total":       peerCount,
@@ -438,8 +438,13 @@ func (e *Engine) Stats() map[string]interface{} {
 		"current_round":     e.currentRound,
 		"exchange_interval": e.exchangeInterval.String(),
 		"min_peers_for_agg": e.minPeersForAgg,
-		"last_snapshot":     e.snapshot.GeneratedAt.Format(time.RFC3339),
 	}
+	if e.snapshot != nil {
+		result["last_snapshot"] = e.snapshot.GeneratedAt.Format(time.RFC3339)
+	} else {
+		result["last_snapshot"] = "never"
+	}
+	return result
 }
 
 // ── Internals ──
@@ -486,4 +491,3 @@ func (e *Engine) HandleExchange(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(snap)
 }
-

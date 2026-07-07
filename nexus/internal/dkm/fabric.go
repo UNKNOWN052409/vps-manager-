@@ -52,16 +52,16 @@ func (t Tier) String() string {
 
 // Object is a unit of data in the distributed memory fabric.
 type Object struct {
-	Key       string      `json:"key"`
-	Value     interface{} `json:"-"`
-	SizeBytes int64       `json:"size_bytes"`
-	Tier      Tier        `json:"tier"`
-	CreatedAt time.Time   `json:"created_at"`
-	LastAccess time.Time  `json:"last_access"`
-	AccessCount int64     `json:"access_count"`
-	Checksum  string      `json:"checksum"`
-	Replicas  int         `json:"replicas"` // number of replicas at this tier
-	TTL       time.Duration `json:"ttl,omitempty"`
+	Key         string        `json:"key"`
+	Value       interface{}   `json:"-"`
+	SizeBytes   int64         `json:"size_bytes"`
+	Tier        Tier          `json:"tier"`
+	CreatedAt   time.Time     `json:"created_at"`
+	LastAccess  time.Time     `json:"last_access"`
+	AccessCount int64         `json:"access_count"`
+	Checksum    string        `json:"checksum"`
+	Replicas    int           `json:"replicas"` // number of replicas at this tier
+	TTL         time.Duration `json:"ttl,omitempty"`
 
 	// Eviction priority (lower = evict first)
 	priority float64
@@ -101,9 +101,9 @@ func (pq *ObjectPriorityQueue) Pop() interface{} {
 // TierConfig defines capacity and policy for a memory tier.
 type TierConfig struct {
 	MaxSizeBytes int64         `json:"max_size_bytes"` // 0 = unlimited
-	TTL          time.Duration `json:"ttl"`             // 0 = no TTL
-	EvictPolicy  string        `json:"evict_policy"`    // "lru", "lfu", "fifo"
-	Replicas     int           `json:"replicas"`        // replication factor
+	TTL          time.Duration `json:"ttl"`            // 0 = no TTL
+	EvictPolicy  string        `json:"evict_policy"`   // "lru", "lfu", "fifo"
+	Replicas     int           `json:"replicas"`       // replication factor
 }
 
 // DefaultTierConfigs returns sensible defaults for all 4 tiers.
@@ -140,13 +140,13 @@ func DefaultTierConfigs() map[Tier]TierConfig {
 
 // tierStore manages objects at a specific tier level.
 type tierStore struct {
-	cfg      TierConfig
-	objects  map[string]*Object
-	pq       ObjectPriorityQueue
-	mu       sync.RWMutex
-	usedSize int64
-	hits     atomic.Int64
-	misses   atomic.Int64
+	cfg       TierConfig
+	objects   map[string]*Object
+	pq        ObjectPriorityQueue
+	mu        sync.RWMutex
+	usedSize  int64
+	hits      atomic.Int64
+	misses    atomic.Int64
 	evictions atomic.Int64
 }
 
@@ -191,15 +191,15 @@ func (ts *tierStore) set(key string, value interface{}, size int64, ttl time.Dur
 
 	checksum := computeChecksum(value)
 	obj := &Object{
-		Key:        key,
-		Value:      value,
-		SizeBytes:  size,
-		Tier:       0, // caller sets this
-		CreatedAt:  time.Now(),
-		LastAccess: time.Now(),
+		Key:         key,
+		Value:       value,
+		SizeBytes:   size,
+		Tier:        0, // caller sets this
+		CreatedAt:   time.Now(),
+		LastAccess:  time.Now(),
 		AccessCount: 1,
-		Checksum:   checksum,
-		TTL:        ttl,
+		Checksum:    checksum,
+		TTL:         ttl,
 	}
 
 	// Priority for eviction
@@ -260,13 +260,13 @@ func (ts *tierStore) count() int {
 
 func (ts *tierStore) stats() map[string]interface{} {
 	return map[string]interface{}{
-		"objects":   ts.count(),
+		"objects":    ts.count(),
 		"used_bytes": ts.size(),
 		"max_bytes":  ts.cfg.MaxSizeBytes,
-		"hits":      ts.hits.Load(),
-		"misses":    ts.misses.Load(),
-		"evictions": ts.evictions.Load(),
-		"policy":    ts.cfg.EvictPolicy,
+		"hits":       ts.hits.Load(),
+		"misses":     ts.misses.Load(),
+		"evictions":  ts.evictions.Load(),
+		"policy":     ts.cfg.EvictPolicy,
 	}
 }
 

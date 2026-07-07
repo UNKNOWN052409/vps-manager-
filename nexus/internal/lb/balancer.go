@@ -53,10 +53,10 @@ func (b *Backend) Score() float64 {
 		return math.MaxFloat64
 	}
 
-	cpu := b.CPUUsage               // 0-100
-	ram := b.RAMUsagePercent         // 0-100
+	cpu := b.CPUUsage                               // 0-100
+	ram := b.RAMUsagePercent                        // 0-100
 	conn := math.Min(float64(b.ActiveConns)*2, 100) // each conn = 2%, cap at 100
-	load := math.Min(b.Load1*20, 100)                // each load point = 20%, cap at 100
+	load := math.Min(b.Load1*20, 100)               // each load point = 20%, cap at 100
 
 	return cpu*0.40 + ram*0.30 + conn*0.20 + load*0.10
 }
@@ -76,7 +76,7 @@ func New() *Balancer {
 		backends: make(map[string]*Backend),
 	}
 	b.proxy = &httputil.ReverseProxy{
-		Director:  b.director,
+		Director: b.director,
 		Transport: &http.Transport{
 			MaxIdleConns:        100,
 			MaxIdleConnsPerHost: 10,
@@ -286,5 +286,3 @@ func (b *Balancer) StartHealthCheck(timeout time.Duration, stopCh <-chan struct{
 		}
 	}
 }
-
-

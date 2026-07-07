@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # ARCH used across functions in download URL
 # ═══════════════════════════════════════════════════════════════
 # OmegaVPS — One-Line Installer
 #   curl -fsSL https://omegavps.dev/install.sh | bash

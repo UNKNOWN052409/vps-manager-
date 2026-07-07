@@ -31,8 +31,8 @@ func (d *digitalOcean) Revive(ctx context.Context, nodeID string) error {
 }
 
 type doDroplet struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
+	ID   int      `json:"id"`
+	Name string   `json:"name"`
 	Tags []string `json:"tags"`
 }
 

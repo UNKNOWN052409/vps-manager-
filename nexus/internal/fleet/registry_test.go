@@ -1,8 +1,8 @@
 package fleet_test
 
 import (
-	"testing"
 	"github.com/omega-vps/nexus/internal/fleet"
+	"testing"
 )
 
 func TestRegistryConcurrentRegisterUnregister(t *testing.T) {

@@ -24,13 +24,13 @@ type DecaHandler struct {
 
 // CapturedSession stores cookies captured from any website login.
 type CapturedSession struct {
-	ID         string              `json:"id"`
-	DomainHint string              `json:"domain_hint"`
+	ID         string                            `json:"id"`
+	DomainHint string                            `json:"domain_hint"`
 	Cookies    map[string]map[string]CookieEntry `json:"cookies"`
-	UserAgent  string              `json:"user_agent,omitempty"`
-	CapturedAt int64               `json:"captured_at"`
-	Connected  bool                `json:"connected"`
-	NodeID     string              `json:"node_id,omitempty"`
+	UserAgent  string                            `json:"user_agent,omitempty"`
+	CapturedAt int64                             `json:"captured_at"`
+	Connected  bool                              `json:"connected"`
+	NodeID     string                            `json:"node_id,omitempty"`
 }
 
 type CookieEntry struct {
@@ -307,8 +307,8 @@ func (dh *DecaHandler) handleNexusStart(w http.ResponseWriter, r *http.Request) 
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"success":    true,
 		"session_id": sessionID,
-		"message":   "Nexus Browser launched. Log into any service.",
-		"browser":   "nexus",
+		"message":    "Nexus Browser launched. Log into any service.",
+		"browser":    "nexus",
 	})
 }
 
@@ -323,11 +323,11 @@ func (dh *DecaHandler) handleNexusCapture(w http.ResponseWriter, r *http.Request
 	}
 
 	var req struct {
-		SessionID string                        `json:"session_id"`
-		DomainHint string                       `json:"domain_hint"`
-		Cookies   map[string]map[string]CookieEntry `json:"cookies"`
-		UserAgent string                        `json:"user_agent"`
-		Timestamp int64                         `json:"timestamp"`
+		SessionID  string                            `json:"session_id"`
+		DomainHint string                            `json:"domain_hint"`
+		Cookies    map[string]map[string]CookieEntry `json:"cookies"`
+		UserAgent  string                            `json:"user_agent"`
+		Timestamp  int64                             `json:"timestamp"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -470,11 +470,11 @@ func (dh *DecaHandler) handleNexusConnect(w http.ResponseWriter, r *http.Request
 	session.NodeID = node.ID
 
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"success":  true,
-		"node_id":  node.ID,
-		"node":     node,
-		"engine":   engine,
-		"message":  fmt.Sprintf("Connected via %s — %s", engine, session.DomainHint),
+		"success": true,
+		"node_id": node.ID,
+		"node":    node,
+		"engine":  engine,
+		"message": fmt.Sprintf("Connected via %s — %s", engine, session.DomainHint),
 	})
 }
 
@@ -566,9 +566,9 @@ func (dh *DecaHandler) handleNexusCookieConnect(w http.ResponseWriter, r *http.R
 	node, err := dh.Executor.Connect(ctx, deca.EngineType(engine), creds)
 	if err != nil {
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"success":     false,
-			"error":       err.Error(),
-			"session_id":  sessionID,
+			"success":      false,
+			"error":        err.Error(),
+			"session_id":   sessionID,
 			"cookie_count": len(cookieMap[req.Domain]),
 		})
 		return

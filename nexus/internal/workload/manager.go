@@ -34,16 +34,16 @@ import (
 type CachedResourceType string
 
 const (
-	CacheImage       CachedResourceType = "container_image"  // e.g., "kali-full", "ubuntu:22.04"
-	CacheDataFile    CachedResourceType = "data_file"        // e.g., "/data/dataset.csv"
-	CacheModelWeight CachedResourceType = "model_weight"     // e.g., "llama-7b"
-	CacheEnvCache    CachedResourceType = "env_cache"        // e.g., "python-venv", "node_modules"
+	CacheImage       CachedResourceType = "container_image" // e.g., "kali-full", "ubuntu:22.04"
+	CacheDataFile    CachedResourceType = "data_file"       // e.g., "/data/dataset.csv"
+	CacheModelWeight CachedResourceType = "model_weight"    // e.g., "llama-7b"
+	CacheEnvCache    CachedResourceType = "env_cache"       // e.g., "python-venv", "node_modules"
 )
 
 // CachedResource tracks a single cached item on a node.
 type CachedResource struct {
 	Type      CachedResourceType `json:"type"`
-	Key       string             `json:"key"`       // unique identifier (image name, file path, model name)
+	Key       string             `json:"key"`        // unique identifier (image name, file path, model name)
 	SizeBytes int64              `json:"size_bytes"` // approximate size (0 if unknown)
 	LastUsed  time.Time          `json:"last_used"`  // when it was last accessed
 	TTL       time.Duration      `json:"ttl"`        // how long before it's considered stale
@@ -123,14 +123,14 @@ type FileStager struct {
 
 // FileTransfer represents one file being staged.
 type FileTransfer struct {
-	ID         string    `json:"id"`
-	Source     string    `json:"source"`
-	Target     string    `json:"target"`
-	CellID     string    `json:"cell_id"`
-	SizeBytes  int64     `json:"size_bytes"`
-	Status     string    `json:"status"` // "pending", "staging", "staged", "failed"
-	Error      string    `json:"error,omitempty"`
-	StartedAt  time.Time `json:"started_at"`
+	ID          string    `json:"id"`
+	Source      string    `json:"source"`
+	Target      string    `json:"target"`
+	CellID      string    `json:"cell_id"`
+	SizeBytes   int64     `json:"size_bytes"`
+	Status      string    `json:"status"` // "pending", "staging", "staged", "failed"
+	Error       string    `json:"error,omitempty"`
+	StartedAt   time.Time `json:"started_at"`
 	CompletedAt time.Time `json:"completed_at,omitempty"`
 }
 
@@ -214,8 +214,8 @@ type Manager struct {
 	workloads []protocol.WorkloadSpec
 
 	// Distributed cache index: nodeID → NodeCache
-	cacheMu  sync.RWMutex
-	caches   map[string]*NodeCache
+	cacheMu sync.RWMutex
+	caches  map[string]*NodeCache
 }
 
 // NewManager creates a workload manager.
@@ -743,13 +743,13 @@ func (m *Manager) PickBestNode(gpuRequired, cpuOnly bool, requiredFiles []string
 
 // WorkloadStats returns aggregated workload statistics.
 type WorkloadStats struct {
-	Total        int            `json:"total"`
-	Running      int            `json:"running"`
-	Stopped      int            `json:"stopped"`
-	Error        int            `json:"error"`
-	ByType       map[string]int `json:"by_type"`
-	CacheEntries int            `json:"cache_entries"` // total cached resources across all nodes
-	NodesWithCache int          `json:"nodes_with_cache"`
+	Total          int            `json:"total"`
+	Running        int            `json:"running"`
+	Stopped        int            `json:"stopped"`
+	Error          int            `json:"error"`
+	ByType         map[string]int `json:"by_type"`
+	CacheEntries   int            `json:"cache_entries"` // total cached resources across all nodes
+	NodesWithCache int            `json:"nodes_with_cache"`
 }
 
 // GetStats returns aggregated workload stats.

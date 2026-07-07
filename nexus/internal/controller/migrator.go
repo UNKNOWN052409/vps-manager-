@@ -19,29 +19,29 @@ import (
 
 // RetentionPolicy describes a node's data retention characteristics.
 type RetentionPolicy struct {
-	NodeID         string        `json:"node_id"`
-	MaxAge         time.Duration `json:"max_age"`          // how long data persists (e.g., 30 days)
-	WarningPeriod  time.Duration `json:"warning_period"`   // when to start migrating (e.g., 2 days before)
-	Platform       string        `json:"platform"`         // "render", "oracle", "do", etc.
-	ProvisionedAt  time.Time     `json:"provisioned_at"`   // when the node was created
-	DataExpiresAt  time.Time     `json:"data_expires_at"`  // when data on this node will be deleted
-	AutoMigrate    bool          `json:"auto_migrate"`     // whether to auto-migrate data before expiry
+	NodeID        string        `json:"node_id"`
+	MaxAge        time.Duration `json:"max_age"`         // how long data persists (e.g., 30 days)
+	WarningPeriod time.Duration `json:"warning_period"`  // when to start migrating (e.g., 2 days before)
+	Platform      string        `json:"platform"`        // "render", "oracle", "do", etc.
+	ProvisionedAt time.Time     `json:"provisioned_at"`  // when the node was created
+	DataExpiresAt time.Time     `json:"data_expires_at"` // when data on this node will be deleted
+	AutoMigrate   bool          `json:"auto_migrate"`    // whether to auto-migrate data before expiry
 }
 
 // ── Data Migration Record ──
 
 // Migration tracks a data transfer operation.
 type Migration struct {
-	ID           string    `json:"id"`
-	SourceNode   string    `json:"source_node"`
-	DestNode     string    `json:"dest_node"`
-	Circuit      string    `json:"circuit"`
-	FileCount    int       `json:"file_count"`
-	TotalSize    uint64    `json:"total_size"`
-	StartedAt    time.Time `json:"started_at"`
+	ID           string     `json:"id"`
+	SourceNode   string     `json:"source_node"`
+	DestNode     string     `json:"dest_node"`
+	Circuit      string     `json:"circuit"`
+	FileCount    int        `json:"file_count"`
+	TotalSize    uint64     `json:"total_size"`
+	StartedAt    time.Time  `json:"started_at"`
 	CompletedAt  *time.Time `json:"completed_at,omitempty"`
-	Status       string    `json:"status"` // "pending", "in_progress", "completed", "failed"
-	ErrorMessage string    `json:"error_message,omitempty"`
+	Status       string     `json:"status"` // "pending", "in_progress", "completed", "failed"
+	ErrorMessage string     `json:"error_message,omitempty"`
 }
 
 // ── Data Migrator ──
@@ -64,8 +64,8 @@ type DataMigrator struct {
 	migrations   []Migration
 	migrationsMu sync.RWMutex
 
-	CheckInterval   time.Duration
-	BatchSize       int // max files to migrate per cycle
+	CheckInterval time.Duration
+	BatchSize     int // max files to migrate per cycle
 
 	stopCh chan struct{}
 }

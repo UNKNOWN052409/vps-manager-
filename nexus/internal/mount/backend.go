@@ -144,10 +144,10 @@ func (b *LocalDirBackend) Close() error { return nil }
 // In-memory filesystem, useful for testing or caching.
 
 type memFile struct {
-	name    string
-	isDir   bool
-	content []byte
-	modTime time.Time
+	name     string
+	isDir    bool
+	content  []byte
+	modTime  time.Time
 	children map[string]*memFile
 }
 
@@ -207,8 +207,8 @@ func (b *MemFSBackend) OpenWrite(path string) (io.WriteCloser, error) {
 	}
 
 	f := &memFile{
-		name:    name,
-		modTime: time.Now(),
+		name:     name,
+		modTime:  time.Now(),
 		children: make(map[string]*memFile),
 	}
 	parent.children[name] = f
@@ -340,12 +340,12 @@ type cacheEntry struct {
 }
 
 type CachedBackend struct {
-	Backend  Backend
-	dirTTL   time.Duration // TTL for directory listings (default 5s)
-	statTTL  time.Duration // TTL for stat results (default 2s)
-	mu       sync.RWMutex
-	statCache  map[string]cacheEntry // path → stat cache entry
-	listCache  map[string]cacheEntry // path → directory listing cache entry
+	Backend   Backend
+	dirTTL    time.Duration // TTL for directory listings (default 5s)
+	statTTL   time.Duration // TTL for stat results (default 2s)
+	mu        sync.RWMutex
+	statCache map[string]cacheEntry // path → stat cache entry
+	listCache map[string]cacheEntry // path → directory listing cache entry
 }
 
 // NewCachedBackend wraps a Backend with attribute/directory caching.

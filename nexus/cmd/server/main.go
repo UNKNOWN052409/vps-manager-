@@ -1516,6 +1516,7 @@ func main() {
 	// transport, memory, knowledge, and evolution.
 	fabricKernel := fabrickernel.New(nexusID)
 	policyArbiter := fabrickernel.NewPolicyArbiter()
+	kernelContexts := fabrickernel.NewContextStore(1024)
 	if dir := kernelStateDir(nexusID, memoryOnly); dir != "" {
 		if err := fabricKernel.EnablePersistence(dir); err != nil {
 			log.Printf("[Kernel] persistence disabled: %v", err)
@@ -1580,6 +1581,10 @@ func main() {
 	fabricKernel.RegisterEngine("policy-arbiter", fabrickernel.PillarKernel, func(context.Context) fabrickernel.ComponentHealth {
 		ready := policyArbiter != nil
 		return fabrickernel.ComponentHealth{Ready: ready, State: "deterministic safety-first policy arbitration active", Signals: map[string]interface{}{"safety_veto_risk": policyArbiter.SafetyVetoRisk, "default_weights": policyArbiter.DefaultWeights}}
+	})
+	fabricKernel.RegisterEngine("shared-execution-context", fabrickernel.PillarKernel, func(context.Context) fabrickernel.ComponentHealth {
+		ready := kernelContexts != nil
+		return fabrickernel.ComponentHealth{Ready: ready, State: "shared intent/workload context registry active", Signals: map[string]interface{}{"contexts": kernelContexts.Count(), "max_contexts": 1024}}
 	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
@@ -3605,6 +3610,32 @@ func main() {
 		fabricKernel.Publish(fabrickernel.Event{Type: "policy.arbitrated", Source: "policy-arbiter", Pillar: fabrickernel.PillarKernel, Message: "policy arbitration completed", Data: map[string]interface{}{"intent": decision.Intent, "mode": decision.Mode, "winner": decision.Winner != nil, "denied": len(decision.Denied)}})
 		json.NewEncoder(w).Encode(decision)
 	})
+	mux.HandleFunc("/api/kernel/context", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		switch r.Method {
+		case http.MethodGet:
+			json.NewEncoder(w).Encode(map[string]interface{}{"contexts": kernelContexts.List(100), "count": kernelContexts.Count()})
+		case http.MethodPost:
+			var req fabrickernel.ExecutionContext
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+				return
+			}
+			ctx := kernelContexts.Put(req)
+			fabricKernel.Publish(fabrickernel.Event{Type: "context.updated", Source: "shared-execution-context", Pillar: fabrickernel.PillarKernel, Message: "shared execution context updated", Data: map[string]interface{}{"context_id": ctx.ID, "intent": ctx.Intent, "workload_id": ctx.WorkloadID}})
+			json.NewEncoder(w).Encode(ctx)
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
+		}
+	})
 	mux.HandleFunc("/api/features/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3657,6 +3688,7 @@ func main() {
 			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
 			feature("Autonomy loop", "observe→predict→prevent→repair decisions run continuously", true, nil, []string{"fabric autonomy", "fabric kernel"}),
 			feature("Policy arbitration", "deterministic safety-first arbitration resolves engine proposals", policyArbiter != nil, emptyIf(policyArbiter != nil, "policy arbiter unavailable"), []string{"fabric policy", "fabric kernel"}),
+			feature("Shared execution context", "Kernel context registry lets engines coordinate intent/workload state", kernelContexts != nil, emptyIf(kernelContexts != nil, "context registry unavailable"), []string{"fabric context", "fabric kernel"}),
 			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),

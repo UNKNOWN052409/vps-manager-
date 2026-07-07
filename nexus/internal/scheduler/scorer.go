@@ -29,16 +29,16 @@ import (
 
 // ScoreWeights define how much each dimension contributes to the final score.
 type ScoreWeights struct {
-	CPU         float64 `json:"cpu"`          // 0.25
-	RAM         float64 `json:"ram"`          // 0.20
-	Disk        float64 `json:"disk"`         // 0.10
-	Latency     float64 `json:"latency"`      // 0.10
-	Network     float64 `json:"network"`      // 0.10
-	Reliability float64 `json:"reliability"`  // 0.10
+	CPU         float64 `json:"cpu"`            // 0.25
+	RAM         float64 `json:"ram"`            // 0.20
+	Disk        float64 `json:"disk"`           // 0.10
+	Latency     float64 `json:"latency"`        // 0.10
+	Network     float64 `json:"network"`        // 0.10
+	Reliability float64 `json:"reliability"`    // 0.10
 	CacheLoc    float64 `json:"cache_locality"` // 0.05
-	Provider    float64 `json:"provider"`     // 0.05
-	PowerCost   float64 `json:"power_cost"`   // 0.03
-	Predicted   float64 `json:"predicted"`    // 0.02
+	Provider    float64 `json:"provider"`       // 0.05
+	PowerCost   float64 `json:"power_cost"`     // 0.03
+	Predicted   float64 `json:"predicted"`      // 0.02
 }
 
 // DefaultWeights returns sensible default weights.

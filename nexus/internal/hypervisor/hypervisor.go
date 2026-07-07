@@ -24,17 +24,17 @@ import (
 
 // Instance represents a single compute instance managed by the hypervisor.
 type Instance struct {
-	ID        string    `json:"id"`
-	Provider  string    `json:"provider"`  // "vps", "docker", "local"
-	Label     string    `json:"label"`
-	Region    string    `json:"region,omitempty"`
-	Status    string    `json:"status"`    // "running", "stopped", "provisioning", "failed"
-	IP        string    `json:"ip,omitempty"`
-	Port      int       `json:"port,omitempty"`
-	CPUCores  int       `json:"cpu_cores"`
-	RAMMB     int       `json:"ram_mb"`
-	DiskMB    int       `json:"disk_mb"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        string            `json:"id"`
+	Provider  string            `json:"provider"` // "vps", "docker", "local"
+	Label     string            `json:"label"`
+	Region    string            `json:"region,omitempty"`
+	Status    string            `json:"status"` // "running", "stopped", "provisioning", "failed"
+	IP        string            `json:"ip,omitempty"`
+	Port      int               `json:"port,omitempty"`
+	CPUCores  int               `json:"cpu_cores"`
+	RAMMB     int               `json:"ram_mb"`
+	DiskMB    int               `json:"disk_mb"`
+	CreatedAt time.Time         `json:"created_at"`
 	Tags      map[string]string `json:"tags,omitempty"`
 }
 
@@ -63,14 +63,14 @@ type Provider interface {
 
 // ProvisionRequest describes what to provision.
 type ProvisionRequest struct {
-	Label     string            `json:"label"`
-	Region    string            `json:"region,omitempty"`
-	CPUCores  int               `json:"cpu_cores"`
-	RAMMB     int               `json:"ram_mb"`
-	DiskMB    int               `json:"disk_mb"`
-	Image     string            `json:"image,omitempty"` // OS image or container image
-	Tags      map[string]string `json:"tags,omitempty"`
-	Provider  string            `json:"provider"` // provider hint
+	Label    string            `json:"label"`
+	Region   string            `json:"region,omitempty"`
+	CPUCores int               `json:"cpu_cores"`
+	RAMMB    int               `json:"ram_mb"`
+	DiskMB   int               `json:"disk_mb"`
+	Image    string            `json:"image,omitempty"` // OS image or container image
+	Tags     map[string]string `json:"tags,omitempty"`
+	Provider string            `json:"provider"` // provider hint
 }
 
 // ── VPS Provider ──
@@ -122,8 +122,8 @@ func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (str
 
 func (p *VPSProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
 	return map[string]float64{
-		"cpu_percent": 23.5,
-		"ram_percent": 45.0,
+		"cpu_percent":  23.5,
+		"ram_percent":  45.0,
 		"disk_percent": 32.0,
 	}, nil
 }

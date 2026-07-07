@@ -466,9 +466,10 @@ func UnmarshalEnvBinary(data []byte) (Envelope, error) {
 
 // MarshalStreamDataBinary encodes high-volume stream bytes without JSON/base64.
 // Payload format inside the binary envelope:
-//   bytes 0-1: stream ID length (big-endian uint16)
-//   bytes 2+:  stream ID bytes
-//   rest:      raw TCP payload
+//
+//	bytes 0-1: stream ID length (big-endian uint16)
+//	bytes 2+:  stream ID bytes
+//	rest:      raw TCP payload
 func MarshalStreamDataBinary(streamID string, payload []byte) []byte {
 	idLen := len(streamID)
 	if idLen > 65535 {

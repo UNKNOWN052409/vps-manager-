@@ -26,13 +26,13 @@ import (
 type State string
 
 const (
-	StateCreated    State = "created"
-	StateStaged     State = "staged"
-	StateRunning    State = "running"
-	StatePaused     State = "paused"
-	StateMigrating  State = "migrating"
-	StateCompleted  State = "completed"
-	StateFailed     State = "failed"
+	StateCreated   State = "created"
+	StateStaged    State = "staged"
+	StateRunning   State = "running"
+	StatePaused    State = "paused"
+	StateMigrating State = "migrating"
+	StateCompleted State = "completed"
+	StateFailed    State = "failed"
 )
 
 // Manifest describes what a capsule needs to run.
@@ -49,10 +49,10 @@ type Manifest struct {
 
 // ResourceReq specifies minimum resource requirements.
 type ResourceReq struct {
-	RAMMB   int     `json:"ram_mb"`
+	RAMMB    int     `json:"ram_mb"`
 	CPUCores float64 `json:"cpu_cores"`
-	DiskMB  int     `json:"disk_mb"`
-	GPUCount int    `json:"gpu_count,omitempty"`
+	DiskMB   int     `json:"disk_mb"`
+	GPUCount int     `json:"gpu_count,omitempty"`
 }
 
 // VolumeMount describes a volume to mount in the capsule.
@@ -64,16 +64,16 @@ type VolumeMount struct {
 
 // Capsule is a portable execution unit.
 type Capsule struct {
-	ID        string    `json:"id"`
-	Label     string    `json:"label"`
-	Manifest  Manifest  `json:"manifest"`
-	Checksum  string    `json:"checksum"` // SHA-256 of manifest
-	State     State     `json:"state"`
-	NodeID    string    `json:"node_id,omitempty"` // where it's running
-	CheckpointID string `json:"checkpoint_id,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	Version   uint64    `json:"version"` // bumped on each state change
+	ID           string    `json:"id"`
+	Label        string    `json:"label"`
+	Manifest     Manifest  `json:"manifest"`
+	Checksum     string    `json:"checksum"` // SHA-256 of manifest
+	State        State     `json:"state"`
+	NodeID       string    `json:"node_id,omitempty"` // where it's running
+	CheckpointID string    `json:"checkpoint_id,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+	Version      uint64    `json:"version"` // bumped on each state change
 }
 
 // NewCapsule creates a new execution capsule.
@@ -178,8 +178,8 @@ func (r *Registry) Remove(id string) {
 
 // MigrateCheckpoint saves checkpoint data for live migration.
 type MigrateCheckpoint struct {
-	CapsuleID  string      `json:"capsule_id"`
-	StateData  interface{} `json:"state_data"`
-	MemDump    []byte      `json:"mem_dump,omitempty"`
-	CreatedAt  time.Time   `json:"created_at"`
+	CapsuleID string      `json:"capsule_id"`
+	StateData interface{} `json:"state_data"`
+	MemDump   []byte      `json:"mem_dump,omitempty"`
+	CreatedAt time.Time   `json:"created_at"`
 }

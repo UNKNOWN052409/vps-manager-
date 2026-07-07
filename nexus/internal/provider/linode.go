@@ -24,9 +24,9 @@ func (l *linode) Revive(ctx context.Context, nodeID string) error {
 }
 
 type linodeInstance struct {
-	ID   int    `json:"id"`
-	Label string `json:"label"`
-	Tags []string `json:"tags"`
+	ID    int      `json:"id"`
+	Label string   `json:"label"`
+	Tags  []string `json:"tags"`
 }
 
 type linodeListResp struct {

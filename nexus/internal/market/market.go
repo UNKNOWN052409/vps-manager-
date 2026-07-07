@@ -26,25 +26,25 @@ import (
 type ListingState string
 
 const (
-	ListingActive   ListingState = "active"
-	ListingDeal     ListingState = "dealt"
-	ListingExpired  ListingState = "expired"
+	ListingActive    ListingState = "active"
+	ListingDeal      ListingState = "dealt"
+	ListingExpired   ListingState = "expired"
 	ListingWithdrawn ListingState = "withdrawn"
 )
 
 // Listing is an offer to sell compute capacity.
 type Listing struct {
-	ID         string       `json:"id"`
-	ProviderID string       `json:"provider_id"`
-	NodeID     string       `json:"node_id"`
-	CPUCores   int          `json:"cpu_cores"`
-	RAMMB      int          `json:"ram_mb"`
-	DiskMB     int          `json:"disk_mb"`
-	PriceHour  float64      `json:"price_hour"` // $ per hour
-	State      ListingState `json:"state"`
-	Available  bool         `json:"available"`
-	CreatedAt  time.Time    `json:"created_at"`
-	ExpiresAt  time.Time    `json:"expires_at"`
+	ID         string            `json:"id"`
+	ProviderID string            `json:"provider_id"`
+	NodeID     string            `json:"node_id"`
+	CPUCores   int               `json:"cpu_cores"`
+	RAMMB      int               `json:"ram_mb"`
+	DiskMB     int               `json:"disk_mb"`
+	PriceHour  float64           `json:"price_hour"` // $ per hour
+	State      ListingState      `json:"state"`
+	Available  bool              `json:"available"`
+	CreatedAt  time.Time         `json:"created_at"`
+	ExpiresAt  time.Time         `json:"expires_at"`
 	Tags       map[string]string `json:"tags,omitempty"`
 }
 
@@ -52,14 +52,14 @@ type Listing struct {
 
 // Bid is a request to buy compute capacity.
 type Bid struct {
-	ID        string  `json:"id"`
-	WorkloadID string `json:"workload_id"`
-	MaxPrice  float64 `json:"max_price"` // max $ per hour
-	CPUCores  int     `json:"cpu_cores"`
-	RAMMB     int     `json:"ram_mb"`
-	DiskMB    int     `json:"disk_mb"`
-	Duration  string  `json:"duration"` // expected usage duration
-	CreatedAt time.Time `json:"created_at"`
+	ID         string    `json:"id"`
+	WorkloadID string    `json:"workload_id"`
+	MaxPrice   float64   `json:"max_price"` // max $ per hour
+	CPUCores   int       `json:"cpu_cores"`
+	RAMMB      int       `json:"ram_mb"`
+	DiskMB     int       `json:"disk_mb"`
+	Duration   string    `json:"duration"` // expected usage duration
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 // ── Deal ──
@@ -85,7 +85,7 @@ type Marketplace struct {
 	bids      map[string]*Bid
 	deals     map[string]*Deal
 	history   []Deal
-	spotPrice float64  // current average spot price
+	spotPrice float64 // current average spot price
 }
 
 // NewMarketplace creates the execution marketplace.

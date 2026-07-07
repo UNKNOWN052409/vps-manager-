@@ -46,14 +46,14 @@ const (
 
 // Proposal is a suggested action from an agent.
 type Proposal struct {
-	ID          string            `json:"id"`
-	AgentType   AgentType         `json:"agent_type"`
-	Action      string            `json:"action"`     // "scale", "migrate", "quarantine", "repair", etc.
-	Target      string            `json:"target"`     // node ID or resource
-	Priority    Priority          `json:"priority"`
-	Reason      string            `json:"reason"`
-	Impact      string            `json:"impact"`     // description of consequences
-	CreatedAt   time.Time         `json:"created_at"`
+	ID        string    `json:"id"`
+	AgentType AgentType `json:"agent_type"`
+	Action    string    `json:"action"` // "scale", "migrate", "quarantine", "repair", etc.
+	Target    string    `json:"target"` // node ID or resource
+	Priority  Priority  `json:"priority"`
+	Reason    string    `json:"reason"`
+	Impact    string    `json:"impact"` // description of consequences
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // Agent is the interface all specialized agents implement.
@@ -68,10 +68,10 @@ type Agent interface {
 
 // Coordinator mediates between agents, resolves conflicts, and executes decisions.
 type Coordinator struct {
-	mu        sync.RWMutex
-	agents    map[AgentType]Agent
-	proposals []Proposal
-	history   []Proposal
+	mu         sync.RWMutex
+	agents     map[AgentType]Agent
+	proposals  []Proposal
+	history    []Proposal
 	onDecision func(proposal Proposal) bool // returns true if executed
 }
 
@@ -241,9 +241,9 @@ type BaseAgent struct {
 	tickFn    func() []Proposal
 }
 
-func (b *BaseAgent) Type() AgentType             { return b.agentType }
-func (b *BaseAgent) Name() string                 { return b.name }
-func (b *BaseAgent) Priority() Priority           { return b.priority }
+func (b *BaseAgent) Type() AgentType    { return b.agentType }
+func (b *BaseAgent) Name() string       { return b.name }
+func (b *BaseAgent) Priority() Priority { return b.priority }
 func (b *BaseAgent) Tick() []Proposal {
 	if b.tickFn != nil {
 		return b.tickFn()

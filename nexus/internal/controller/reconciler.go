@@ -25,18 +25,18 @@ import (
 // It runs every 30s and ensures the actual number of alive nodes per group
 // matches the desired replica count (like K8s ReplicaSet controller).
 type Reconciler struct {
-	manager     *fleet.Manager
-	registry    *fleet.ConnRegistry
-	reviver     *provider.AutoReviver
-	stopCh      chan struct{}
-	interval    time.Duration
-	mu          sync.Mutex
+	manager  *fleet.Manager
+	registry *fleet.ConnRegistry
+	reviver  *provider.AutoReviver
+	stopCh   chan struct{}
+	interval time.Duration
+	mu       sync.Mutex
 
 	// Stats
 	TotalReconciliations int64
-	TotalRevives        int64
-	TotalShutdowns      int64
-	LastError           string
+	TotalRevives         int64
+	TotalShutdowns       int64
+	LastError            string
 }
 
 // NewReconciler creates a new reconciler.
@@ -256,7 +256,7 @@ type AutoScaler struct {
 	mu            sync.Mutex
 
 	// Consecutive breaches (averaging window to prevent thrashing)
-	breachCount   map[string]int
+	breachCount     map[string]int
 	breachThreshold int
 }
 

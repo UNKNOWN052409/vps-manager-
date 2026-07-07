@@ -26,10 +26,10 @@ import (
 type HealthScore struct {
 	Overall float64 `json:"overall"` // 0-100, 100=perfect
 	// Sub-scores
-	Compute    float64 `json:"compute"`
-	Network    float64 `json:"network"`
-	Storage    float64 `json:"storage"`
-	Security   float64 `json:"security"`
+	Compute     float64 `json:"compute"`
+	Network     float64 `json:"network"`
+	Storage     float64 `json:"storage"`
+	Security    float64 `json:"security"`
 	Reliability float64 `json:"reliability"`
 	Performance float64 `json:"performance"`
 	// Details
@@ -41,17 +41,17 @@ type HealthScore struct {
 
 // Event records a zero-touch operation action taken by the system.
 type Event struct {
-	ID          string    `json:"id"`
-	Type        string    `json:"type"` // "heal", "scale", "secure", "optimize", "update", "backup"
-	Action      string    `json:"action"`
-	Description string    `json:"description"`
-	Status      string    `json:"status"` // "initiated", "in_progress", "completed", "failed"
-	Severity    string    `json:"severity"` // "info", "warning", "critical"
-	NodeID      string    `json:"node_id,omitempty"`
-	StartedAt   time.Time `json:"started_at"`
+	ID          string     `json:"id"`
+	Type        string     `json:"type"` // "heal", "scale", "secure", "optimize", "update", "backup"
+	Action      string     `json:"action"`
+	Description string     `json:"description"`
+	Status      string     `json:"status"`   // "initiated", "in_progress", "completed", "failed"
+	Severity    string     `json:"severity"` // "info", "warning", "critical"
+	NodeID      string     `json:"node_id,omitempty"`
+	StartedAt   time.Time  `json:"started_at"`
 	CompletedAt *time.Time `json:"completed_at,omitempty"`
-	DurationMs  int64     `json:"duration_ms,omitempty"`
-	Result      string    `json:"result,omitempty"`
+	DurationMs  int64      `json:"duration_ms,omitempty"`
+	Result      string     `json:"result,omitempty"`
 }
 
 // ── Auto-Remediation Policy ──
@@ -61,10 +61,10 @@ type RemediationPolicy struct {
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
 	Enabled     bool    `json:"enabled"`
-	Action      string  `json:"action"` // "restart", "migrate", "scale", "quarantine", "notify", "backup"
-	Trigger     string  `json:"trigger"` // "node_failure", "high_cpu", "anomaly", "disk_full", "oom"
-	Threshold   float64 `json:"threshold"` // trigger threshold (0-100)
-	Cooldown    string  `json:"cooldown"`  // minimum time between actions
+	Action      string  `json:"action"`       // "restart", "migrate", "scale", "quarantine", "notify", "backup"
+	Trigger     string  `json:"trigger"`      // "node_failure", "high_cpu", "anomaly", "disk_full", "oom"
+	Threshold   float64 `json:"threshold"`    // trigger threshold (0-100)
+	Cooldown    string  `json:"cooldown"`     // minimum time between actions
 	AutoApprove bool    `json:"auto_approve"` // execute without human approval
 }
 

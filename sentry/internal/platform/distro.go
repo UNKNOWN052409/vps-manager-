@@ -41,21 +41,21 @@ const (
 
 // DistroInfo holds everything we know about the current OS/distro.
 type DistroInfo struct {
-	Family   DistroFamily `json:"family"`
-	Name     string       `json:"name"`     // "Ubuntu", "Arch Linux"
-	Version  string       `json:"version"`  // "24.04", "rolling"
-	ID       string       `json:"id"`       // "ubuntu", "arch"
-	Like     string       `json:"like"`     // "debian" for Ubuntu
-	Kernel   string       `json:"kernel"`   // "6.8.0-31-generic"
-	Arch     string       `json:"arch"`     // "amd64", "arm64"
-	Init     string       `json:"init"`     // "systemd", "openrc", "runit"
-	Shell    string       `json:"shell"`    // "/bin/bash", "/bin/sh", "/bin/dash"
-	PkgCmd      string    `json:"pkg_cmd"`      // "apt", "pacman", "apk"
-	PkgInstall  string    `json:"pkg_install"`  // "apt install -y", "pacman -S --noconfirm"
-	PkgUpdate   string    `json:"pkg_update"`   // "apt update", "pacman -Sy"
-	PkgRemove   string    `json:"pkg_remove"`   // "apt remove -y", "pacman -R --noconfirm"
-	PkgSearch   string    `json:"pkg_search"`   // "apt search", "pacman -Ss"
-	ServiceCmd  string    `json:"service_cmd"`  // "systemctl", "service", "rc-service"
+	Family     DistroFamily `json:"family"`
+	Name       string       `json:"name"`        // "Ubuntu", "Arch Linux"
+	Version    string       `json:"version"`     // "24.04", "rolling"
+	ID         string       `json:"id"`          // "ubuntu", "arch"
+	Like       string       `json:"like"`        // "debian" for Ubuntu
+	Kernel     string       `json:"kernel"`      // "6.8.0-31-generic"
+	Arch       string       `json:"arch"`        // "amd64", "arm64"
+	Init       string       `json:"init"`        // "systemd", "openrc", "runit"
+	Shell      string       `json:"shell"`       // "/bin/bash", "/bin/sh", "/bin/dash"
+	PkgCmd     string       `json:"pkg_cmd"`     // "apt", "pacman", "apk"
+	PkgInstall string       `json:"pkg_install"` // "apt install -y", "pacman -S --noconfirm"
+	PkgUpdate  string       `json:"pkg_update"`  // "apt update", "pacman -Sy"
+	PkgRemove  string       `json:"pkg_remove"`  // "apt remove -y", "pacman -R --noconfirm"
+	PkgSearch  string       `json:"pkg_search"`  // "apt search", "pacman -Ss"
+	ServiceCmd string       `json:"service_cmd"` // "systemctl", "service", "rc-service"
 }
 
 // cachedDistro is computed once at startup

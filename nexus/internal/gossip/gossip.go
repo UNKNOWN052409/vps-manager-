@@ -10,12 +10,12 @@
 //
 // Protocol (simplified SWIM):
 //
-//	1. Each node maintains a member list with status: Alive / Suspect / Dead
-//	2. Every cycle (default 1s), ping a random member
-//	3. If ping fails (timeout), mark as Suspect and gossip a suspect message
-//	4. If a Suspect timeout expires, mark as Dead and gossip
-//	5. Members periodically gossip their full state to a random peer
-//	6. Dead members are removed after a TTL
+//  1. Each node maintains a member list with status: Alive / Suspect / Dead
+//  2. Every cycle (default 1s), ping a random member
+//  3. If ping fails (timeout), mark as Suspect and gossip a suspect message
+//  4. If a Suspect timeout expires, mark as Dead and gossip
+//  5. Members periodically gossip their full state to a random peer
+//  6. Dead members are removed after a TTL
 //
 // This implementation is self-contained (no external deps beyond standard library).
 package gossip
@@ -82,12 +82,12 @@ func DefaultConfig() Config {
 
 // Member represents a known node in the cluster.
 type Member struct {
-	ID       string     `json:"id"`
-	Addr     string     `json:"addr"`
-	Status   NodeStatus `json:"status"`
-	Incarnation uint64  `json:"incarnation"` // bump on every status change (anti-entropy)
-	LastSeen time.Time  `json:"last_seen"`
-	Meta     []byte     `json:"meta,omitempty"` // arbitrary metadata (e.g. {"nexus_port": "9090"})
+	ID          string     `json:"id"`
+	Addr        string     `json:"addr"`
+	Status      NodeStatus `json:"status"`
+	Incarnation uint64     `json:"incarnation"` // bump on every status change (anti-entropy)
+	LastSeen    time.Time  `json:"last_seen"`
+	Meta        []byte     `json:"meta,omitempty"` // arbitrary metadata (e.g. {"nexus_port": "9090"})
 }
 
 // Clone returns a deep copy of the member.
@@ -113,11 +113,11 @@ type ChangeHandler func(memberID string, status NodeStatus)
 
 // Node is a gossip protocol participant.
 type Node struct {
-	cfg    Config
-	self   *Member
-	mu     sync.RWMutex
+	cfg     Config
+	self    *Member
+	mu      sync.RWMutex
 	members map[string]*Member // id → member
-	stopCh chan struct{}
+	stopCh  chan struct{}
 	stopped atomic.Bool
 
 	handlers []ChangeHandler
@@ -127,14 +127,14 @@ type Node struct {
 	transport Transport
 
 	// Metrics
-	MessagesSent    atomic.Int64
-	MessagesRecv    atomic.Int64
-	ProbesSent      atomic.Int64
-	ProbesFailed    atomic.Int64
-	ProbesRecv      atomic.Int64
-	MembersAlive    atomic.Int64
-	MembersSuspect  atomic.Int64
-	MembersDead     atomic.Int64
+	MessagesSent   atomic.Int64
+	MessagesRecv   atomic.Int64
+	ProbesSent     atomic.Int64
+	ProbesFailed   atomic.Int64
+	ProbesRecv     atomic.Int64
+	MembersAlive   atomic.Int64
+	MembersSuspect atomic.Int64
+	MembersDead    atomic.Int64
 }
 
 // Transport defines the interface for sending/receiving gossip messages.
@@ -155,13 +155,13 @@ type Transport interface {
 type messageType byte
 
 const (
-	msgPing       messageType = 0
-	msgPingResp   messageType = 1
-	msgSuspect    messageType = 2
-	msgAlive      messageType = 3
-	msgDead       messageType = 4
-	msgSync       messageType = 5 // full state sync
-	msgSyncResp   messageType = 6
+	msgPing     messageType = 0
+	msgPingResp messageType = 1
+	msgSuspect  messageType = 2
+	msgAlive    messageType = 3
+	msgDead     messageType = 4
+	msgSync     messageType = 5 // full state sync
+	msgSyncResp messageType = 6
 )
 
 // Message is the wire format for gossip protocol messages.
@@ -311,12 +311,12 @@ func decodeMessage(data []byte) (*Message, error) {
 		}
 
 		msg.Members = append(msg.Members, Member{
-			ID:           id,
-			Addr:         addr,
-			Status:       status,
-			Incarnation:  inc,
-			LastSeen:     time.Unix(0, nano),
-			Meta:         meta,
+			ID:          id,
+			Addr:        addr,
+			Status:      status,
+			Incarnation: inc,
+			LastSeen:    time.Unix(0, nano),
+			Meta:        meta,
 		})
 	}
 

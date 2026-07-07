@@ -212,7 +212,7 @@ func New(cfg Config) (*Node, error) {
 			future := raftNode.AddVoter(
 				raft.ServerID(cfg.NodeID),
 				raft.ServerAddress(cfg.AdvertiseAddress),
-				0,     // prevIndex: 0 = try until committed
+				0, // prevIndex: 0 = try until committed
 				5*time.Second,
 			)
 			if err := future.Error(); err != nil {
@@ -308,16 +308,16 @@ func (n *Node) Status() map[string]interface{} {
 	leaderAddr := n.raft.Leader()
 
 	return map[string]interface{}{
-		"node_id":         n.config.NodeID,
-		"state":           state.String(),
-		"is_leader":       state == raft.Leader,
-		"leader_addr":     string(leaderAddr),
-		"applied_index":   stats["applied_index"],
-		"commit_index":    stats["commit_index"],
-		"last_contact":    stats["last_contact"],
-		"num_peers":       stats["num_peers"],
-		"protocol_max":    raft.ProtocolVersionMax,
-		"term":            stats["term"],
+		"node_id":       n.config.NodeID,
+		"state":         state.String(),
+		"is_leader":     state == raft.Leader,
+		"leader_addr":   string(leaderAddr),
+		"applied_index": stats["applied_index"],
+		"commit_index":  stats["commit_index"],
+		"last_contact":  stats["last_contact"],
+		"num_peers":     stats["num_peers"],
+		"protocol_max":  raft.ProtocolVersionMax,
+		"term":          stats["term"],
 	}
 }
 

@@ -25,18 +25,18 @@ import (
 
 // NodeLifecycle tracks a single node's lifespan and restart state.
 type NodeLifecycle struct {
-	NodeID       string
-	Lifespan     protocol.VPSLifespan
-	Config       protocol.LifecycleConfig
-	Policy       protocol.LifecyclePolicy
+	NodeID   string
+	Lifespan protocol.VPSLifespan
+	Config   protocol.LifecycleConfig
+	Policy   protocol.LifecyclePolicy
 
 	mu           sync.Mutex
-	ShutdownAt   time.Time         // expected shutdown time (computed at registration)
-	PreWarnAt    time.Time         // when pre-warning should fire
-	IsRestarting bool              // currently being restarted
-	RestartCount int               // how many times restarted
-	LastRestart  time.Time         // last restart time
-	Drained      bool              // workloads drained?
+	ShutdownAt   time.Time // expected shutdown time (computed at registration)
+	PreWarnAt    time.Time // when pre-warning should fire
+	IsRestarting bool      // currently being restarted
+	RestartCount int       // how many times restarted
+	LastRestart  time.Time // last restart time
+	Drained      bool      // workloads drained?
 }
 
 // IsExpiring returns true if the node is within the pre-warn window.
@@ -64,7 +64,7 @@ var knownPlatforms = map[string]struct {
 	"lightning_ai": {4 * time.Hour, 4 * time.Hour, "lightning_ai"},
 	"lightning":    {4 * time.Hour, 4 * time.Hour, "lightning_ai"},
 	"colab":        {12 * time.Hour, 12 * time.Hour, "colab"},
-	"vultr":        {720 * time.Hour, 0, "vultr"},       // 30 days, 0 = unlimited
+	"vultr":        {720 * time.Hour, 0, "vultr"},        // 30 days, 0 = unlimited
 	"digitalocean": {720 * time.Hour, 0, "digitalocean"}, // 30 days
 	"aws":          {720 * time.Hour, 0, "aws"},
 	"gcp":          {720 * time.Hour, 0, "gcp"},
@@ -105,15 +105,15 @@ func min(a, b int) int {
 
 // Manager handles pre-emptive restart and load redistribution across all nodes.
 type Manager struct {
-	mu           sync.RWMutex
-	nodes        map[string]*NodeLifecycle
-	config       protocol.LifecycleConfig
-	fleetMgr     *fleet.Manager
-	reg          *fleet.ConnRegistry
-	wlMgr        WorkloadManager // interface for workload operations
+	mu       sync.RWMutex
+	nodes    map[string]*NodeLifecycle
+	config   protocol.LifecycleConfig
+	fleetMgr *fleet.Manager
+	reg      *fleet.ConnRegistry
+	wlMgr    WorkloadManager // interface for workload operations
 
-	stopCh       chan struct{}
-	restarting   map[string]bool // nodes currently being restarted
+	stopCh     chan struct{}
+	restarting map[string]bool // nodes currently being restarted
 }
 
 // WorkloadManager interface abstracts workload operations so lifecycle

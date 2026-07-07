@@ -46,59 +46,59 @@ type CellProfile struct {
 	// ── Living Metrics (continuously updated) ──
 
 	// Reliability
-	UptimePercent    float64     `json:"uptime_pct"`     // rolling 30d
-	MTBFHours        float64     `json:"mtbf_hours"`     // mean time between failures
-	FailureCount     int         `json:"failure_count"`
-	LastFailure      time.Time   `json:"last_failure,omitempty"`
-	AvgRecoverySecs  float64     `json:"avg_recovery_secs"`
+	UptimePercent   float64   `json:"uptime_pct"` // rolling 30d
+	MTBFHours       float64   `json:"mtbf_hours"` // mean time between failures
+	FailureCount    int       `json:"failure_count"`
+	LastFailure     time.Time `json:"last_failure,omitempty"`
+	AvgRecoverySecs float64   `json:"avg_recovery_secs"`
 
 	// Performance
-	AvgCPUPercent    float64     `json:"avg_cpu_pct"`     // rolling 7d
-	AvgRAMPercent    float64     `json:"avg_ram_pct"`
-	PeakCPUPercent   float64     `json:"peak_cpu_pct"`
-	PeakRAMPercent   float64     `json:"peak_ram_pct"`
-	CPUScore         float64     `json:"cpu_score"`       // synthetic benchmark score
-	DiskIOPS         float64     `json:"disk_iops"`
-	NetworkMbps      float64     `json:"network_mbps"`
+	AvgCPUPercent  float64 `json:"avg_cpu_pct"` // rolling 7d
+	AvgRAMPercent  float64 `json:"avg_ram_pct"`
+	PeakCPUPercent float64 `json:"peak_cpu_pct"`
+	PeakRAMPercent float64 `json:"peak_ram_pct"`
+	CPUScore       float64 `json:"cpu_score"` // synthetic benchmark score
+	DiskIOPS       float64 `json:"disk_iops"`
+	NetworkMbps    float64 `json:"network_mbps"`
 
 	// Cost
-	AdvertisedCost   float64     `json:"advertised_cost_per_hour"`
-	ActualCost       float64     `json:"actual_cost_per_hour"` // after spot pricing, discounts
-	CostTrend        float64     `json:"cost_trend"`           // positive = getting expensive
+	AdvertisedCost float64 `json:"advertised_cost_per_hour"`
+	ActualCost     float64 `json:"actual_cost_per_hour"` // after spot pricing, discounts
+	CostTrend      float64 `json:"cost_trend"`           // positive = getting expensive
 
 	// Thermal
-	AvgTempC         float64     `json:"avg_temp_c"`
-	MaxTempC         float64     `json:"max_temp_c"`
-	ThrottleEvents   int         `json:"throttle_events"`
+	AvgTempC       float64 `json:"avg_temp_c"`
+	MaxTempC       float64 `json:"max_temp_c"`
+	ThrottleEvents int     `json:"throttle_events"`
 
 	// Compatibility scores (0.0-1.0)
 	WorkloadScores   map[string]float64 `json:"workload_scores"` // workload type → score
-	GPUCompatibility float64    `json:"gpu_compatibility"`
-	CacheAffinity    []string   `json:"cache_affinity"`     // object IDs cached here
+	GPUCompatibility float64            `json:"gpu_compatibility"`
+	CacheAffinity    []string           `json:"cache_affinity"`   // object IDs cached here
 	NetworkAffinity  map[string]float64 `json:"network_affinity"` // peer Cell ID → affinity score
 
 	// Migration
-	AvgMigrateInSecs  float64   `json:"avg_migrate_in_secs"`
-	AvgMigrateOutSecs float64   `json:"avg_migrate_out_secs"`
+	AvgMigrateInSecs  float64 `json:"avg_migrate_in_secs"`
+	AvgMigrateOutSecs float64 `json:"avg_migrate_out_secs"`
 
 	// Timing
-	FirstSeen    time.Time `json:"first_seen"`
-	LastUpdated  time.Time `json:"last_updated"`
-	LastPulse    time.Time `json:"last_pulse"`
+	FirstSeen   time.Time `json:"first_seen"`
+	LastUpdated time.Time `json:"last_updated"`
+	LastPulse   time.Time `json:"last_pulse"`
 }
 
 // NewCellProfile creates a new living profile for a Cell.
 func NewCellProfile(id, provider, region string) *CellProfile {
 	return &CellProfile{
-		ID:               id,
-		Provider:         provider,
-		Region:           region,
-		UptimePercent:    100.0,
-		WorkloadScores:   make(map[string]float64),
-		NetworkAffinity:  make(map[string]float64),
-		FirstSeen:        time.Now(),
-		LastUpdated:      time.Now(),
-		LastPulse:        time.Now(),
+		ID:              id,
+		Provider:        provider,
+		Region:          region,
+		UptimePercent:   100.0,
+		WorkloadScores:  make(map[string]float64),
+		NetworkAffinity: make(map[string]float64),
+		FirstSeen:       time.Now(),
+		LastUpdated:     time.Now(),
+		LastPulse:       time.Now(),
 	}
 }
 
@@ -203,28 +203,28 @@ type CellProfileSnapshot struct {
 	DiskGB      float64 `json:"disk_gb"`
 	BandwidthGB float64 `json:"bandwidth_gb"`
 
-	UptimePercent    float64   `json:"uptime_pct"`
-	MTBFHours        float64   `json:"mtbf_hours"`
-	FailureCount     int       `json:"failure_count"`
-	LastFailure      time.Time `json:"last_failure,omitempty"`
-	AvgRecoverySecs  float64   `json:"avg_recovery_secs"`
-	AvgCPUPercent    float64   `json:"avg_cpu_pct"`
-	AvgRAMPercent    float64   `json:"avg_ram_pct"`
-	PeakCPUPercent   float64   `json:"peak_cpu_pct"`
-	PeakRAMPercent   float64   `json:"peak_ram_pct"`
-	AdvertisedCost   float64   `json:"advertised_cost_per_hour"`
-	ActualCost       float64   `json:"actual_cost_per_hour"`
-	CostTrend        float64   `json:"cost_trend"`
-	AvgTempC         float64   `json:"avg_temp_c"`
-	MaxTempC         float64   `json:"max_temp_c"`
-	ThrottleEvents   int       `json:"throttle_events"`
-	WorkloadScores   map[string]float64 `json:"workload_scores"`
-	GPUCompatibility float64  `json:"gpu_compatibility"`
-	AvgMigrateInSecs  float64 `json:"avg_migrate_in_secs"`
-	AvgMigrateOutSecs float64 `json:"avg_migrate_out_secs"`
-	FirstSeen    time.Time `json:"first_seen"`
-	LastUpdated  time.Time `json:"last_updated"`
-	LastPulse    time.Time `json:"last_pulse"`
+	UptimePercent     float64            `json:"uptime_pct"`
+	MTBFHours         float64            `json:"mtbf_hours"`
+	FailureCount      int                `json:"failure_count"`
+	LastFailure       time.Time          `json:"last_failure,omitempty"`
+	AvgRecoverySecs   float64            `json:"avg_recovery_secs"`
+	AvgCPUPercent     float64            `json:"avg_cpu_pct"`
+	AvgRAMPercent     float64            `json:"avg_ram_pct"`
+	PeakCPUPercent    float64            `json:"peak_cpu_pct"`
+	PeakRAMPercent    float64            `json:"peak_ram_pct"`
+	AdvertisedCost    float64            `json:"advertised_cost_per_hour"`
+	ActualCost        float64            `json:"actual_cost_per_hour"`
+	CostTrend         float64            `json:"cost_trend"`
+	AvgTempC          float64            `json:"avg_temp_c"`
+	MaxTempC          float64            `json:"max_temp_c"`
+	ThrottleEvents    int                `json:"throttle_events"`
+	WorkloadScores    map[string]float64 `json:"workload_scores"`
+	GPUCompatibility  float64            `json:"gpu_compatibility"`
+	AvgMigrateInSecs  float64            `json:"avg_migrate_in_secs"`
+	AvgMigrateOutSecs float64            `json:"avg_migrate_out_secs"`
+	FirstSeen         time.Time          `json:"first_seen"`
+	LastUpdated       time.Time          `json:"last_updated"`
+	LastPulse         time.Time          `json:"last_pulse"`
 }
 
 // GetWorkloadScore returns the score for a workload type from the snapshot.
@@ -242,37 +242,37 @@ func (cp *CellProfile) Snapshot() CellProfileSnapshot {
 	cp.mu.RLock()
 	defer cp.mu.RUnlock()
 	return CellProfileSnapshot{
-		ID:       cp.ID,
-		Provider: cp.Provider,
-		Region:   cp.Region,
-		CPUCount:    cp.CPUCount,
-		RAMGB:       cp.RAMGB,
-		GPUModel:    cp.GPUModel,
-		VRAMGB:      cp.VRAMGB,
-		DiskGB:      cp.DiskGB,
-		BandwidthGB: cp.BandwidthGB,
-		UptimePercent:    cp.UptimePercent,
-		MTBFHours:        cp.MTBFHours,
-		FailureCount:     cp.FailureCount,
-		LastFailure:      cp.LastFailure,
-		AvgRecoverySecs:  cp.AvgRecoverySecs,
-		AvgCPUPercent:    cp.AvgCPUPercent,
-		AvgRAMPercent:    cp.AvgRAMPercent,
-		PeakCPUPercent:   cp.PeakCPUPercent,
-		PeakRAMPercent:   cp.PeakRAMPercent,
-		AdvertisedCost:   cp.AdvertisedCost,
-		ActualCost:       cp.ActualCost,
-		CostTrend:        cp.CostTrend,
-		AvgTempC:         cp.AvgTempC,
-		MaxTempC:         cp.MaxTempC,
-		ThrottleEvents:   cp.ThrottleEvents,
-		WorkloadScores:   cp.WorkloadScores,
-		GPUCompatibility: cp.GPUCompatibility,
+		ID:                cp.ID,
+		Provider:          cp.Provider,
+		Region:            cp.Region,
+		CPUCount:          cp.CPUCount,
+		RAMGB:             cp.RAMGB,
+		GPUModel:          cp.GPUModel,
+		VRAMGB:            cp.VRAMGB,
+		DiskGB:            cp.DiskGB,
+		BandwidthGB:       cp.BandwidthGB,
+		UptimePercent:     cp.UptimePercent,
+		MTBFHours:         cp.MTBFHours,
+		FailureCount:      cp.FailureCount,
+		LastFailure:       cp.LastFailure,
+		AvgRecoverySecs:   cp.AvgRecoverySecs,
+		AvgCPUPercent:     cp.AvgCPUPercent,
+		AvgRAMPercent:     cp.AvgRAMPercent,
+		PeakCPUPercent:    cp.PeakCPUPercent,
+		PeakRAMPercent:    cp.PeakRAMPercent,
+		AdvertisedCost:    cp.AdvertisedCost,
+		ActualCost:        cp.ActualCost,
+		CostTrend:         cp.CostTrend,
+		AvgTempC:          cp.AvgTempC,
+		MaxTempC:          cp.MaxTempC,
+		ThrottleEvents:    cp.ThrottleEvents,
+		WorkloadScores:    cp.WorkloadScores,
+		GPUCompatibility:  cp.GPUCompatibility,
 		AvgMigrateInSecs:  cp.AvgMigrateInSecs,
 		AvgMigrateOutSecs: cp.AvgMigrateOutSecs,
-		FirstSeen:    cp.FirstSeen,
-		LastUpdated:  cp.LastUpdated,
-		LastPulse:    cp.LastPulse,
+		FirstSeen:         cp.FirstSeen,
+		LastUpdated:       cp.LastUpdated,
+		LastPulse:         cp.LastPulse,
 	}
 }
 
@@ -280,10 +280,10 @@ func (cp *CellProfile) Snapshot() CellProfileSnapshot {
 
 // Graph is the complete living capability graph across all Cells.
 type Graph struct {
-	mu         sync.RWMutex
-	cells      map[string]*CellProfile
+	mu            sync.RWMutex
+	cells         map[string]*CellProfile
 	workloadIndex map[string][]string // workload type → list of capable Cell IDs
-	onUpdate   func(cellID string)
+	onUpdate      func(cellID string)
 }
 
 // NewGraph creates a living capability graph.

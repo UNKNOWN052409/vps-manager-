@@ -39,16 +39,16 @@ import (
 // bypassing Nexus. Populated from `list` response.
 
 type nodeInfo struct {
-	ID         string `json:"id"`
-	IP         string `json:"ip"`
-	StoragePort int   `json:"storage_port,omitempty"`
-	TLS        bool   `json:"tls,omitempty"`      // node supports HTTPS
-	CPU        int    `json:"cpu_cores"`
-	RAM        float64 `json:"ram_gb"`
-	GPU        int    `json:"gpus"`
-	Disk       int64  `json:"disk_gb"`
-	BW         uint64 `json:"bandwidth_gb"`
-	Country    string `json:"country,omitempty"`
+	ID          string  `json:"id"`
+	IP          string  `json:"ip"`
+	StoragePort int     `json:"storage_port,omitempty"`
+	TLS         bool    `json:"tls,omitempty"` // node supports HTTPS
+	CPU         int     `json:"cpu_cores"`
+	RAM         float64 `json:"ram_gb"`
+	GPU         int     `json:"gpus"`
+	Disk        int64   `json:"disk_gb"`
+	BW          uint64  `json:"bandwidth_gb"`
+	Country     string  `json:"country,omitempty"`
 }
 
 type nodeRegistry struct {
@@ -332,8 +332,8 @@ func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nod
 		Type:     protocol.ClientLaptop,
 		Name:     name,
 		Capabilities: []string{
-			"display",      // can receive remote display
-			"input",        // can send keyboard/mouse input
+			"display",        // can receive remote display
+			"input",          // can send keyboard/mouse input
 			"direct_storage", // can talk directly to nodes (bypassing Nexus)
 		},
 		SupportedDrivers: []protocol.StorageDriver{
@@ -408,8 +408,8 @@ func readLoop(ctx context.Context, conn *websocket.Conn, nodes *nodeRegistry) er
 
 		case "resource_allocated":
 			var alloc struct {
-				RequestID string `json:"request_id"`
-				NodeID    string `json:"node_id"`
+				RequestID string                   `json:"request_id"`
+				NodeID    string                   `json:"node_id"`
 				Resources protocol.ResourceRequest `json:"resources"`
 			}
 			json.Unmarshal(env.Data, &alloc)

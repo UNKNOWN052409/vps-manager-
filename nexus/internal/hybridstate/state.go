@@ -127,8 +127,8 @@ func (s *GSet) Merge(other *GSet) {
 
 // ORSet is an observed-remove set (add wins over remove).
 type ORSet struct {
-	mu    sync.Mutex
-	items map[string]map[string]struct{} // element → {observer IDs that added it}
+	mu         sync.Mutex
+	items      map[string]map[string]struct{} // element → {observer IDs that added it}
 	tombstones map[string]map[string]struct{} // element → {observer IDs that removed it}
 }
 
@@ -258,15 +258,15 @@ func (r *RaftState) Get(key string) (string, bool) {
 
 // HybridState combines CRDTs and Raft for cluster-wide state management.
 type HybridState struct {
-	mu        sync.Mutex
-	nodeID    string
-	raft      *RaftState
+	mu     sync.Mutex
+	nodeID string
+	raft   *RaftState
 
 	// CRDTs
-	nodeCounter       *GCounter     // total operations executed
-	latencyPN         *PNCounter    // total latency measurements
-	activeNodes       *ORSet        // currently active nodes
-	knownProviders    *GSet         // known providers
+	nodeCounter       *GCounter             // total operations executed
+	latencyPN         *PNCounter            // total latency measurements
+	activeNodes       *ORSet                // currently active nodes
+	knownProviders    *GSet                 // known providers
 	reliabilityScores map[string]*PNCounter // node ID → reliability counter
 
 	// Sync callbacks

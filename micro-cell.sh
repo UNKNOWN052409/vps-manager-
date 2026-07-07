@@ -58,7 +58,12 @@ heartbeat() {
   dfout="$(df -Pm /tmp 2>/dev/null | awk 'NR==2{print $4" "$2}' || echo '0 0')"
   free_disk="$(echo "$dfout" | awk '{print $1}')"
   total_disk="$(echo "$dfout" | awk '{print $2}')"
-  distro="$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-linux}" || uname -s)"
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    distro="$(. /etc/os-release && echo "${PRETTY_NAME:-linux}")"
+  else
+    distro="$(uname -s)"
+  fi
   arch="$(uname -m 2>/dev/null || echo unknown)"
   json_post /api/micro/heartbeat "{\"node_id\":\"$NODE_ID\",\"token\":\"$TOKEN\",\"group\":\"$GROUP\",\"platform\":\"linux\",\"distro\":\"$distro micro\",\"arch\":\"$arch\",\"uptime\":$up,\"ram_total\":$ram,\"disk_free\":$free_disk,\"disk_total\":$total_disk}" >/dev/null 2>&1 || true
 }
@@ -82,7 +87,11 @@ while true; do
     if is_allowed "$command"; then
       output="$(sh -c "$command" 2>&1)"
       code=$?
-      [ "$code" -eq 0 ] && send_result "$cmd_id" true "$output" || send_result "$cmd_id" false "$output"
+      if [ "$code" -eq 0 ]; then
+        send_result "$cmd_id" true "$output"
+      else
+        send_result "$cmd_id" false "$output"
+      fi
     else
       send_result "$cmd_id" false "micro-cell denied command: $command"
     fi

@@ -198,18 +198,18 @@ type User struct {
 
 // DevicePermission represents what a user can do with a specific device.
 type DevicePermission struct {
-	ID         int64          `json:"id"`
-	UserID     string         `json:"user_id"`
-	DeviceID   string         `json:"device_id"`
+	ID          int64         `json:"id"`
+	UserID      string        `json:"user_id"`
+	DeviceID    string        `json:"device_id"`
 	Permissions PermissionSet `json:"permissions"`
-	CreatedAt  time.Time      `json:"created_at"`
-	UpdatedAt  time.Time      `json:"updated_at"`
+	CreatedAt   time.Time     `json:"created_at"`
+	UpdatedAt   time.Time     `json:"updated_at"`
 }
 
 // PermissionTemplate is a reusable named permission preset.
 type PermissionTemplate struct {
-	ID          int64          `json:"id"`
-	Name        string         `json:"name"`
+	ID          int64         `json:"id"`
+	Name        string        `json:"name"`
 	Permissions PermissionSet `json:"permissions"`
 }
 
@@ -223,7 +223,7 @@ type PermissionManager struct {
 	// In-memory user cache
 	users map[string]*User
 	// In-memory permission cache: userID → deviceID → permissions
-	perms   map[string]map[string]*DevicePermission
+	perms map[string]map[string]*DevicePermission
 }
 
 // NewPermissionManager creates or opens the permissions database.
@@ -292,8 +292,8 @@ func (pm *PermissionManager) seedTemplates() {
 	}
 
 	templates := []struct {
-		Name   string
-		Perms  PermissionSet
+		Name  string
+		Perms PermissionSet
 	}{
 		{"full-control", TemplateFullControl},
 		{"view-only", TemplateViewOnly},

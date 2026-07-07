@@ -2,7 +2,8 @@
 // and chaos conditions. It's the OmegaVPS equivalent of Chaos Monkey.
 //
 // Usage:
-//   go run . --core ws://localhost:9090 --nodes 100 --rate 10s --chaos 0.1
+//
+//	go run . --core ws://localhost:9090 --nodes 100 --rate 10s --chaos 0.1
 package harness
 
 import (
@@ -33,10 +34,10 @@ type SentinelSim struct {
 	coreURL    string
 
 	// Metrics
-	HBsSent       atomic.Int64
-	CommandsRecv  atomic.Int64
-	TotalLatency  atomic.Int64 // sum of latencies in ns
-	Disconnects   atomic.Int64
+	HBsSent      atomic.Int64
+	CommandsRecv atomic.Int64
+	TotalLatency atomic.Int64 // sum of latencies in ns
+	Disconnects  atomic.Int64
 
 	// Chaos hooks
 	OnBeforeHeartbeat func(id string)
@@ -128,7 +129,7 @@ func (s *SentinelSim) Stats() map[string]interface{} {
 		"node_id":     s.NodeID,
 		"alive":       s.IsAlive(),
 		"heartbeats":  hb,
-		"avg_latency": fmt.Sprintf("%.2fms", float64(lat)/float64(max(hb,1))/1e6),
+		"avg_latency": fmt.Sprintf("%.2fms", float64(lat)/float64(max(hb, 1))/1e6),
 		"commands":    s.CommandsRecv.Load(),
 	}
 }
@@ -162,21 +163,21 @@ func (s *SentinelSim) sendHeartbeat() {
 
 	generation := rand.Intn(100)
 	hb := protocol.Heartbeat{
-		NodeID:   s.NodeID,
+		NodeID:    s.NodeID,
 		NodeGroup: s.Group,
-		Platform: s.Platform,
-		Distro:   s.Distro,
-		Arch:     s.Arch,
-		CPU:      float64(rand.Intn(100)),
-		RAM:      float64(rand.Intn(64 * 1024)),
-		RAMTotal: float64(64 * 1024),
-		Disk:     uint64(rand.Intn(500 * 1024 * 1024)),
+		Platform:  s.Platform,
+		Distro:    s.Distro,
+		Arch:      s.Arch,
+		CPU:       float64(rand.Intn(100)),
+		RAM:       float64(rand.Intn(64 * 1024)),
+		RAMTotal:  float64(64 * 1024),
+		Disk:      uint64(rand.Intn(500 * 1024 * 1024)),
 		DiskTotal: uint64(500 * 1024 * 1024),
-		NetSent:  uint64(rand.Intn(1_000_000_000)),
-		NetRecv:  uint64(rand.Intn(1_000_000_000)),
-		Load1:    float64(rand.Intn(100)) / 10.0,
-		Load5:    float64(rand.Intn(80)) / 10.0,
-		Uptime:   uint64(generation * 60),
+		NetSent:   uint64(rand.Intn(1_000_000_000)),
+		NetRecv:   uint64(rand.Intn(1_000_000_000)),
+		Load1:     float64(rand.Intn(100)) / 10.0,
+		Load5:     float64(rand.Intn(80)) / 10.0,
+		Uptime:    uint64(generation * 60),
 	}
 
 	env := protocol.MarshalHeartbeat(hb)
