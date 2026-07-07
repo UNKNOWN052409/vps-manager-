@@ -99,6 +99,11 @@ import (
 	"github.com/omega-vps/nexus/internal/knowledgefabric"
 	"github.com/omega-vps/nexus/internal/livingcap"
 
+	// Distributed Memory & Intelligence
+	"github.com/omega-vps/nexus/internal/semanticmemory"
+	"github.com/omega-vps/nexus/internal/distributedfabric"
+	"github.com/omega-vps/nexus/internal/universalcomputefabric"
+
 	"github.com/omega-vps/protocol"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
@@ -1591,6 +1596,18 @@ func main() {
 	adaptiveTransport := adaptivetransport.New()
 	log.Printf("[Arch] Adaptive Transport Engine initialized (multipath + congestion + pool)")
 
+	// ── Semantic Memory Engine ──
+	semMem := semanticmemory.New()
+	log.Printf("[Arch] Semantic Memory Engine initialized (tag-addressable + associative + episodic)")
+
+	// ── Distributed Object Fabric ──
+	distFabric := distributedfabric.NewDistributionManager()
+	log.Printf("[Arch] Distributed Object Fabric initialized (consistent hashing ring + replication + GC)")
+
+	// ── Universal Compute Fabric ──
+	ucFabric := universalcomputefabric.NewFabric(hv)
+	log.Printf("[Arch] Universal Compute Fabric initialized (cell pool + placement + lifecycle + router)")
+
 	// ── Cognitive Fabric Kernel ──
 	// The kernel coordinates engines and exposes pillar readiness. It does not run
 	// workload-specific logic; specialized engines remain responsible for execution,
@@ -1665,6 +1682,59 @@ func main() {
 		ready := memFabric != nil && objFab != nil && nodeStorageMgr != nil
 		alive, _, _, _ := cellCounts()
 		return fabrickernel.ComponentHealth{Ready: ready, Degraded: alive == 0, State: "object fabric + tiered memory initialized", Signals: map[string]interface{}{"cell_backends": alive, "object_fabric": objFab != nil, "tiered_memory": memFabric != nil}}
+	})
+	fabricKernel.RegisterEngine("semantic-memory", fabrickernel.PillarDistributedMemory, func(context.Context) fabrickernel.ComponentHealth {
+		ready := semMem != nil
+		pressure := 0.0
+		if ready {
+			pressure = semMem.MemoryPressure()
+		}
+		return fabrickernel.ComponentHealth{
+			Ready: ready,
+			State: "tag-addressable + associative + episodic memory",
+			Signals: map[string]interface{}{
+				"semantic_memory":  semMem != nil,
+				"memory_pressure":  pressure,
+			},
+		}
+	})
+	fabricKernel.RegisterEngine("distributed-object-fabric", fabrickernel.PillarDistributedMemory, func(context.Context) fabrickernel.ComponentHealth {
+		ready := distFabric != nil
+		rstats := map[string]interface{}{}
+		if ready {
+			rstats = distFabric.Stats()
+		}
+		return fabrickernel.ComponentHealth{
+			Ready:    ready,
+			Degraded: ready && rstats["ring"].(map[string]interface{})["online"].(int) == 0,
+			State:    "consistent hashing ring + replication + GC",
+			Signals: map[string]interface{}{
+				"ring_nodes":  rstats["ring"],
+				"replication": rstats["replication"],
+				"gc":         rstats["gc"],
+			},
+		}
+	})
+	fabricKernel.RegisterEngine("universal-compute-fabric", fabrickernel.PillarUniversalCompute, func(context.Context) fabrickernel.ComponentHealth {
+		ready := ucFabric != nil
+		status := map[string]interface{}{}
+		if ready {
+			status = ucFabric.Status()
+		}
+		return fabrickernel.ComponentHealth{
+			Ready:    ready,
+			Degraded: ready && status["alive_cells"].(int) == 0,
+			State:    "cell pool + placement planner + lifecycle + execution router",
+			Signals: map[string]interface{}{
+				"total_cells": status["total_cells"],
+				"alive_cells": status["alive_cells"],
+				"total_cores": status["total_cores"],
+				"total_ram_gb": status["total_ram_gb"],
+				"pool":        status["pool"],
+				"planner":     status["planner"],
+				"lifecycle":   status["lifecycle"],
+			},
+		}
 	})
 	fabricKernel.RegisterEngine("knowledge-fabric", fabrickernel.PillarKnowledgeFabric, func(context.Context) fabrickernel.ComponentHealth {
 		ready := kfabEngine != nil && liveCapGraph != nil && genomeReg != nil && kg != nil
