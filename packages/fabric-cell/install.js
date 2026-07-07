@@ -1,46 +1,49 @@
 #!/usr/bin/env node
 /**
- * Postinstall script — downloads the correct prebuilt sentry binary
- * for the current platform after `npm install @fancide/fabric-cell`.
+ * Fabric Cell — postinstall hook.
+ * Downloads the platform-specific sentry binary from the Fabric Core server.
+ * The npm package itself is thin (~3KB); the binary is fetched on install.
  */
 
-const { execSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
 const https = require('https');
-const { createWriteStream } = require('fs');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
 
-const PACKAGE_VERSION = require('./package.json').version;
-const BINARY_DIR = path.join(__dirname, 'bin');
-
-const GH_REPO = 'UNKNOWN052409/vps-manager-';
+const BIN_DIR = path.join(__dirname, 'bin');
+const CORE_DOWNLOAD_BASE = process.env.FABRIC_CELL_MIRROR || 'https://ourproxy.sryze.cc/install/fabric-cell';
 
 function getBinaryName() {
+  const platform = process.platform;
+  const arch = process.arch;
   const osMap = { win32: 'windows', linux: 'linux', darwin: 'darwin' };
   const archMap = { x64: 'amd64', arm64: 'arm64' };
-  const os = osMap[process.platform] || 'linux';
-  const cpu = archMap[process.arch] || 'amd64';
-  const ext = process.platform === 'win32' ? '.exe' : '';
+  const os = osMap[platform] || 'linux';
+  const cpu = archMap[arch] || 'amd64';
+  const ext = platform === 'win32' ? '.exe' : '';
   return `fabric-sentry-${os}-${cpu}${ext}`;
 }
 
 function download(url, dest) {
   return new Promise((resolve, reject) => {
-    const file = createWriteStream(dest);
-    https.get(url, (response) => {
-      if (response.statusCode === 302 || response.statusCode === 301) {
+    const file = fs.createWriteStream(dest);
+    const proto = url.startsWith('https') ? https : http;
+    proto.get(url, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         file.close();
         fs.unlinkSync(dest);
-        return download(response.headers.location, dest).then(resolve).catch(reject);
+        return download(res.headers.location, dest).then(resolve).catch(reject);
       }
-      if (response.statusCode !== 200) {
+      if (res.statusCode !== 200) {
         file.close();
         fs.unlinkSync(dest);
-        reject(new Error(`HTTP ${response.statusCode}`));
-        return;
+        return reject(new Error(`HTTP ${res.statusCode}`));
       }
-      response.pipe(file);
-      file.on('finish', () => { file.close(); resolve(); });
+      res.pipe(file);
+      file.on('finish', () => {
+        file.close();
+        resolve();
+      });
     }).on('error', (err) => {
       file.close();
       fs.unlinkSync(dest, () => {});
@@ -49,45 +52,36 @@ function download(url, dest) {
   });
 }
 
-async function main() {
+async function install() {
   const name = getBinaryName();
-  const dest = path.join(BINARY_DIR, name);
+  const dest = path.join(BIN_DIR, name);
 
-  // Skip if already exists
+  // Skip if already downloaded
   if (fs.existsSync(dest)) {
     console.error(`[fabric-cell] ${name} already installed`);
+    try { fs.chmodSync(dest, 0o755); } catch (_) {}
     return;
   }
 
-  fs.mkdirSync(BINARY_DIR, { recursive: true });
+  const url = `${CORE_DOWNLOAD_BASE}/${name}`;
+  console.error(`[fabric-cell] Downloading ${name}...`);
 
-  const urls = [
-    `https://github.com/${GH_REPO}/releases/download/v${PACKAGE_VERSION}/${name}`,
-    `https://raw.githubusercontent.com/${GH_REPO}/master/packages/fabric-cell/bin/${name}`,
-  ];
-  
-  let success = false;
-  for (const url of urls) {
-    console.error(`[fabric-cell] Trying ${url}...`);
-    try {
-      await download(url, dest);
-      fs.chmodSync(dest, 0o755);
-      console.error(`[fabric-cell] ${name} installed at ${dest}`);
-      success = true;
-      break;
-    } catch (err) {
-      console.error(`[fabric-cell] Failed: ${err.message}`);
-    }
+  fs.mkdirSync(BIN_DIR, { recursive: true });
+
+  try {
+    await download(url, dest);
+  } catch (err) {
+    console.error(`[fabric-cell] Download failed: ${err.message}`);
+    console.error(`[fabric-cell] You can manually place ${name} in ${BIN_DIR}`);
+    console.error(`[fabric-cell] Or set FABRIC_CELL_MIRROR to a custom binary mirror`);
+    process.exitCode = 1;
+    return;
   }
-  
-  if (!success) {
-    console.error(`[fabric-cell] Download failed from all sources.`);
-    console.error(`[fabric-cell] Build the sentry agent manually:`);
-    console.error(`  cd sentry && go build -o "${dest}" ./cmd/agent/`);
-  }
+
+  try { fs.chmodSync(dest, 0o755); } catch (_) {}
+
+  const size = (fs.statSync(dest).size / 1024 / 1024).toFixed(1);
+  console.error(`[fabric-cell] Installed ${name} (${size} MB)`);
 }
 
-main().catch(err => {
-  console.error(`[fabric-cell] Install error: ${err.message}`);
-  process.exit(0); // Non-fatal: npm install still succeeds
-});
+install();

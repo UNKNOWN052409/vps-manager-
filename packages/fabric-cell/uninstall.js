@@ -1,23 +1,19 @@
 #!/usr/bin/env node
 /**
- * Preuninstall script — removes the downloaded binary.
+ * Fabric Cell — postuninstall hook.
+ * Removes downloaded sentry binaries.
  */
-const fs = require('fs');
 const path = require('path');
+const fs = require('fs');
 
-const BINARY_DIR = path.join(__dirname, 'bin');
+const BIN_DIR = path.join(__dirname, 'bin');
 
-function getBinaryName() {
-  const osMap = { win32: 'windows', linux: 'linux', darwin: 'darwin' };
-  const archMap = { x64: 'amd64', arm64: 'arm64' };
-  const os = osMap[process.platform] || 'linux';
-  const cpu = archMap[process.arch] || 'amd64';
-  const ext = process.platform === 'win32' ? '.exe' : '';
-  return `fabric-sentry-${os}-${cpu}${ext}`;
-}
-
-const binPath = path.join(BINARY_DIR, getBinaryName());
-if (fs.existsSync(binPath)) {
-  fs.unlinkSync(binPath);
-  console.error(`[fabric-cell] Removed ${binPath}`);
+if (fs.existsSync(BIN_DIR)) {
+  const files = fs.readdirSync(BIN_DIR);
+  for (const f of files) {
+    const fp = path.join(BIN_DIR, f);
+    try { fs.unlinkSync(fp); } catch (_) {}
+  }
+  try { fs.rmdirSync(BIN_DIR); } catch (_) {}
+  console.error(`[fabric-cell] Removed binaries from ${BIN_DIR}`);
 }
