@@ -3321,6 +3321,7 @@ func main() {
 			return
 		}
 		alive, linuxAlive, crashed := 0, 0, 0
+		historicalCrashed := 0
 		recovering := 0
 		windowsAlive := 0
 		gvisorAlive := 0
@@ -3340,7 +3341,11 @@ func main() {
 			} else if n.Status == fleet.StatusRecovering {
 				recovering++
 			} else if n.Status == fleet.StatusCrashed {
-				crashed++
+				if n.LastSeen.IsZero() || time.Since(n.LastSeen) > time.Hour {
+					historicalCrashed++
+				} else {
+					crashed++
+				}
 			}
 		}
 		feature := func(name, state string, ready bool, blockers []string, commands []string) map[string]interface{} {
@@ -3361,15 +3366,16 @@ func main() {
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"brand":            "Fabric by Fancide — Universal Compute OS",
-			"core":             nexusID,
-			"alive_cells":      alive,
-			"alive_linux":      linuxAlive,
-			"alive_windows":    windowsAlive,
-			"recovering_cells": recovering,
-			"crashed_cells":    crashed,
-			"features":         features,
-			"next_best":        nextBestAction(alive, linuxAlive),
+			"brand":                    "Fabric by Fancide — Universal Compute OS",
+			"core":                     nexusID,
+			"alive_cells":              alive,
+			"alive_linux":              linuxAlive,
+			"alive_windows":            windowsAlive,
+			"recovering_cells":         recovering,
+			"crashed_cells":            crashed,
+			"historical_crashed_cells": historicalCrashed,
+			"features":                 features,
+			"next_best":                nextBestAction(alive, linuxAlive),
 		})
 	})
 	mux.HandleFunc("/api/tunnel/direct/status", func(w http.ResponseWriter, r *http.Request) {
