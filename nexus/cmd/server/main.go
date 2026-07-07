@@ -1012,7 +1012,9 @@ func main() {
 	decaExec.RegisterEngine(deca.NewTunnelEngine())
 
 	// Start bandwidth pool SOCKS5 proxy in background
+	wg.Add(1)
 	go func() {
+		defer wg.Done()
 		if err := bwPool.StartSOCKS5(); err != nil {
 			log.Printf("[Deca] Bandwidth pool: %v", err)
 		}
@@ -1261,7 +1263,9 @@ func main() {
 			shouldRunControllers = true
 		}
 		// Start a goroutine that watches for leadership changes
+		wg.Add(1)
 		go func() {
+			defer wg.Done()
 			for isLeader := range consensusNode.LeaderCh() {
 				if isLeader && !shouldRunControllers {
 					log.Println("[Consensus] 🏆 Became leader — starting controllers")
@@ -1284,17 +1288,18 @@ func main() {
 
 	// Start controllers if primary/leader
 	if shouldRunControllers {
-		go reconciler.Start()
+		wg.Add(6)
+		go func() { defer wg.Done(); reconciler.Start() }()
 		log.Println("[Controller] Reconciler started")
-		go autoscaler.Start()
+		go func() { defer wg.Done(); autoscaler.Start() }()
 		log.Println("[Controller] AutoScaler started")
-		go storageCtrl.Start()
+		go func() { defer wg.Done(); storageCtrl.Start() }()
 		log.Println("[Storage] Controller started")
-		go quarantineCtrl.Start()
+		go func() { defer wg.Done(); quarantineCtrl.Start() }()
 		log.Println("[Security] Quarantine controller started")
-		go migrator.Start()
+		go func() { defer wg.Done(); migrator.Start() }()
 		log.Println("[Migrator] Data migrator started")
-		go lifecycleMgr.Start(context.Background())
+		go func() { defer wg.Done(); lifecycleMgr.Start(context.Background()) }()
 		log.Println("[Lifecycle] Manager started")
 	} else {
 		log.Println("[Controller] This instance is secondary/follower — controllers not started")
@@ -1309,7 +1314,11 @@ func main() {
 			log.Printf("Telegram bot failed: %v", err)
 		} else {
 			tgBot.WLMgr = wlMgr
-			go tgBot.Start()
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				tgBot.Start()
+			}()
 			log.Println("Telegram bot started (primary)")
 		}
 	} else if isPrimary {
@@ -3078,6 +3087,14 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		id := strings.TrimPrefix(r.URL.Path, "/api/intents/")
 		if r.Method == "POST" {
+			// Check if already running/completed to prevent double execution
+			if existing := intentEngine.GetIntent(id); existing != nil {
+				switch existing.Status {
+				case intent.StatusRunning, intent.StatusCompleted, intent.StatusFailed, intent.StatusCancelled:
+					json.NewEncoder(w).Encode(map[string]string{"status": "already_" + string(existing.Status), "id": id})
+					return
+				}
+			}
 			wg.Add(1)
 			go func(intentID string) {
 				defer wg.Done()
@@ -3152,6 +3169,111 @@ func main() {
 			return
 		}
 		json.NewEncoder(w).Encode(manager.CircuitStatus(nodeID))
+	})
+
+	// ── Fleet Upgrade ──
+	// Sends `self_update` command to all connected cells or specific targets.
+	// Cells download the new binary, verify it, replace themselves, and re-exec.
+	// No SSH required — zero-downtime coordinated fleet upgrade.
+	mux.HandleFunc("/api/fleet/upgrade", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "POST required"})
+			return
+		}
+
+		// Parse optional target list and download URL
+		var req struct {
+			Nodes []string `json:"nodes,omitempty"` // empty = all connected cells
+			URL   string   `json:"url,omitempty"`   // custom binary URL (optional)
+		}
+		if r.Body != nil {
+			json.NewDecoder(r.Body).Decode(&req)
+		}
+
+		targets := req.Nodes
+		if len(targets) == 0 {
+			targets = connRegistry.GetConnectedIDs()
+		}
+
+		if len(targets) == 0 {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": false,
+				"error":   "no connected cells to upgrade",
+			})
+			return
+		}
+
+		// Build params for self_update command
+		params := map[string]string{}
+		if req.URL != "" {
+			params["url"] = req.URL
+		}
+
+		type cellResult struct {
+			NodeID  string `json:"node_id"`
+			Success bool   `json:"success"`
+			Output  string `json:"output"`
+		}
+
+		results := make([]cellResult, 0, len(targets))
+		var mu sync.Mutex
+		var wg sync.WaitGroup
+
+		for _, nodeID := range targets {
+			wg.Add(1)
+			go func(nid string) {
+				defer wg.Done()
+
+				cmd := protocol.Command{
+					CmdID:  fmt.Sprintf("upgrade-%s-%x", nid, time.Now().UnixNano()),
+					Action: "self_update",
+					Params: params,
+				}
+
+				cr := cellResult{NodeID: nid, Success: false, Output: "not sent"}
+
+				resultCh := connRegistry.SendCommandMultiplexed(nid, cmd)
+				select {
+				case result, ok := <-resultCh:
+					if ok {
+						cr.Success = result.Success
+						cr.Output = result.Output
+					}
+				case <-time.After(75 * time.Second):
+					cr.Output = "timed out after 75s"
+				}
+
+				mu.Lock()
+				results = append(results, cr)
+				mu.Unlock()
+			}(nodeID)
+		}
+
+		wg.Wait()
+
+		successCount := 0
+		for _, r := range results {
+			if r.Success {
+				successCount++
+			}
+		}
+
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success":       successCount == len(targets),
+			"total":         len(targets),
+			"succeeded":     successCount,
+			"failed":        len(targets) - successCount,
+			"results":       results,
+			"all_upgraded":  successCount == len(targets),
+		})
 	})
 
 	// ── Hypervisor API ──

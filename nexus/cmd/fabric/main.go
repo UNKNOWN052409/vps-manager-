@@ -166,6 +166,8 @@ func main() {
 		cmdDistribute(cfg, os.Args[2:])
 	case "fabric", "ucf", "compute":
 		cmdComputeFabric(cfg, os.Args[2:])
+	case "fleet":
+		cmdFleet(cfg, os.Args[2:])
 	case "ls", "list":
 		cmdList(cfg)
 	case "help", "--help", "-h":
@@ -347,7 +349,10 @@ func cmdTurbo(cfg Config, args []string) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		if readErr != nil {
+			body = []byte("<read error: " + readErr.Error() + ">")
+		}
 		fmt.Fprintf(os.Stderr, "Turbo failed: %s\n%s\n", resp.Status, strings.TrimSpace(string(body)))
 		os.Exit(1)
 	}
@@ -997,8 +1002,11 @@ func (p *localProxy) dialProxyWS(target string) (net.Conn, error) {
 	ws, resp, err := dialer.Dial(u.String(), h)
 	if err != nil {
 		if resp != nil && resp.Body != nil {
-			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+			body, readErr := io.ReadAll(io.LimitReader(resp.Body, 2048))
 			_ = resp.Body.Close()
+			if readErr != nil {
+				return nil, fmt.Errorf("%w: <body read error: %v>", err, readErr)
+			}
 			return nil, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(body)))
 		}
 		return nil, err
@@ -1234,8 +1242,14 @@ func cmdConnect(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "unknown connect mode: %s\n", mode)
 		os.Exit(1)
 	}
-	b, _ := json.MarshalIndent(plan, "", "  ")
-	_ = os.WriteFile(filepath.Join(outDir, "plan.json"), b, 0600)
+	b, err := json.MarshalIndent(plan, "", "  ")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: could not marshal plan: %v\n", err)
+	} else {
+		if err := os.WriteFile(filepath.Join(outDir, "plan.json"), b, 0600); err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not write plan.json: %v\n", err)
+		}
+	}
 	fmt.Println("✅ Fabric safe connect kit written: " + outDir)
 	fmt.Println("   No laptop route/DNS/proxy changes were applied.")
 	fmt.Println("   See all feature readiness: fabric status")
@@ -1845,6 +1859,139 @@ func cmdTrace(cfg Config, args []string) {
 	default:
 		fmt.Printf("Unknown trace command: %s\n", args[0])
 		os.Exit(1)
+	}
+}
+
+// ── FLEET ──
+
+func cmdFleet(cfg Config, args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric fleet <subcommand>")
+		fmt.Println("")
+		fmt.Println("Subcommands:")
+		fmt.Println("  upgrade     Upgrade all connected cells (no SSH required)")
+		fmt.Println("  shutdown    Gracefully shut down all connected cells")
+		os.Exit(1)
+	}
+
+	switch args[0] {
+	case "upgrade", "update", "deploy":
+		cmdFleetUpgrade(cfg, args[1:])
+	default:
+		fmt.Printf("Unknown fleet subcommand: %s\n", args[0])
+		os.Exit(1)
+	}
+}
+
+func cmdFleetUpgrade(cfg Config, args []string) {
+	// Parse optional flags
+	targetNodes := []string{}
+	customURL := ""
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--node", "-n":
+			if i+1 < len(args) {
+				targetNodes = append(targetNodes, args[i+1])
+				i++
+			}
+		case "--url":
+			if i+1 < len(args) {
+				customURL = args[i+1]
+				i++
+			}
+		case "--help", "-h":
+			fmt.Println("Usage: fabric fleet upgrade [flags]")
+			fmt.Println("")
+			fmt.Println("Upgrade all connected cells to the latest binary. No SSH required.")
+			fmt.Println("")
+			fmt.Println("Flags:")
+			fmt.Println("  --node, -n <id>     Upgrade specific cell (can repeat)")
+			fmt.Println("  --url <url>         Custom binary download URL")
+			fmt.Println("  --help, -h          Show this help")
+			return
+		}
+	}
+
+	fmt.Print("🚀 Fleet upgrade initiated...\n\n")
+
+	// Build request body
+	body := map[string]interface{}{}
+	if len(targetNodes) > 0 {
+		body["nodes"] = targetNodes
+	}
+	if customURL != "" {
+		body["url"] = customURL
+	}
+
+	bodyJSON, _ := json.Marshal(body)
+	resp, err := doRequest(cfg, "POST", "/api/fleet/upgrade", bytes.NewReader(bodyJSON))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error decoding response: %v\n", err)
+		os.Exit(1)
+	}
+
+	if !result["success"].(bool) {
+		if errMsg, ok := result["error"].(string); ok {
+			fmt.Fprintf(os.Stderr, "❌ %s\n", errMsg)
+		} else {
+			fmt.Fprintf(os.Stderr, "❌ Fleet upgrade failed\n")
+		}
+		os.Exit(1)
+	}
+
+	total := int(result["total"].(float64))
+	succeeded := int(result["succeeded"].(float64))
+	failed := int(result["failed"].(float64))
+	allUpgraded := result["all_upgraded"].(bool)
+
+	fmt.Printf("  Total cells targeted: %d\n", total)
+	fmt.Printf("  Upgraded:             %d ✅\n", succeeded)
+	if failed > 0 {
+		fmt.Printf("  Failed:               %d ❌\n", failed)
+	}
+	fmt.Println()
+
+	// Show per-cell results
+	if rawResults, ok := result["results"]; ok {
+		if results, ok := rawResults.([]interface{}); ok {
+			fmt.Printf("%-30s %-10s  %s\n", "CELL", "STATUS", "OUTPUT")
+			fmt.Println(strings.Repeat("─", 90))
+			for _, r := range results {
+				if rmap, ok := r.(map[string]interface{}); ok {
+					nodeID, _ := rmap["node_id"].(string)
+					suc, _ := rmap["success"].(bool)
+					output, _ := rmap["output"].(string)
+					statusStr := "✅"
+					if !suc {
+						statusStr = "❌"
+					}
+					shortID := nodeID
+					if len(shortID) > 28 {
+						shortID = shortID[:28] + ".."
+					}
+					preview := output
+					if len(preview) > 60 {
+						preview = preview[:60] + "..."
+					}
+					fmt.Printf("%-30s %-10s %s\n", shortID, statusStr, strings.ReplaceAll(preview, "\n", " "))
+				}
+			}
+		}
+	}
+	fmt.Println()
+
+	if allUpgraded {
+		fmt.Println("✅ All cells upgraded successfully! (Reconnecting with new binary...)")
+	} else {
+		fmt.Println("⚠️  Some cells failed. Check logs with `fabric doctor`.")
+		fmt.Println("   Retry: fabric fleet upgrade")
 	}
 }
 

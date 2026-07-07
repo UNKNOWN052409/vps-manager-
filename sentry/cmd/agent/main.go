@@ -177,6 +177,8 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doOpenDataChannel(cmd.Params)
 	case "restart_vps":
 		result = e.doRestartVPS(cmd.Params)
+	case "self_update":
+		result = e.doSelfUpdate(cmd.Params)
 	default:
 		result = protocol.CommandResult{
 			CmdID: cmd.CmdID, Success: false,
@@ -313,6 +315,152 @@ func (e *Executor) doRestartVPS(params map[string]string) protocol.CommandResult
 		os.Exit(0)
 	}()
 	return protocol.CommandResult{Success: true, Output: "restart initiated (exit + supervisor)"}
+}
+
+func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult {
+	// ── Self-Update: download new binary and replace current process ──
+	// This is the mechanism behind `fabric fleet upgrade`. The server sends
+	// a `self_update` command to all cells, and each cell downloads the new
+	// binary, replaces itself, and restarts. No SSH required.
+	//
+	// The binary URL is configurable via params["url"]. If empty, constructs
+	// from the default GitHub raw mirror based on GOOS+GOARCH.
+
+	// ── Platform detection ──
+	osName := runtime.GOOS
+	arch := runtime.GOARCH
+	if osName == "darwin" {
+		osName = "darwin"
+	}
+
+	switch arch {
+	case "amd64":
+		arch = "amd64"
+	case "arm64":
+		arch = "arm64"
+	default:
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("unsupported arch: %s", arch)}
+	}
+
+	sentryBinary := fmt.Sprintf("fabric-sentry-%s-%s", osName, arch)
+
+	// Priority: params["url"] > env FABRIC_CELL_MIRROR > default GitHub raw
+	downloadURL := params["url"]
+	if downloadURL == "" {
+		mirror := os.Getenv("FABRIC_CELL_MIRROR")
+		if mirror == "" {
+			mirror = "https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin"
+		} else {
+			mirror = strings.TrimRight(mirror, "/")
+		}
+		downloadURL = fmt.Sprintf("%s/%s", mirror, sentryBinary)
+	}
+
+	log.Printf("[SelfUpdate] Downloading update from %s", downloadURL)
+
+	// ── Download with HTTP ──
+	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("create request: %v", err)}
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("download: %v", err)}
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("download returned %s", resp.Status)}
+	}
+
+	if resp.ContentLength > 0 && resp.ContentLength < 1*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("binary too small: %d bytes", resp.ContentLength)}
+	}
+
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("read body: %v", err)}
+	}
+
+	if len(data) < 1*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("binary too small: %d bytes", len(data))}
+	}
+
+	// ── Find current binary path ──
+	currentPath, err := os.Executable()
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("find executable: %v", err)}
+	}
+
+	// On Linux, if running from /usr/lib/node_modules/@fancide/fabric-cell/bin/
+	// we need to find the actual binary path
+	if runtime.GOOS == "linux" {
+		// Check if we're the npm-managed binary
+		if strings.Contains(currentPath, "node_modules/@fancide/fabric-cell") {
+			// Replace the binary in the npm package path
+			currentPath = filepath.Join(filepath.Dir(currentPath), sentryBinary)
+		}
+	}
+
+	// ── Write with atomic rename ──
+	tmpPath := fmt.Sprintf("%s.tmp.%d", currentPath, os.Getpid())
+	if err := os.WriteFile(tmpPath, data, 0755); err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("write temp: %v", err)}
+	}
+
+	// Verify the downloaded binary is executable (try running --version)
+	// This prevents bricking the cell with a corrupt binary
+	verifyCtx, verifyCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer verifyCancel()
+	verifyCmd := exec.CommandContext(verifyCtx, tmpPath, "--version")
+	if err := verifyCmd.Run(); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("binary verification failed: %v (corrupt download?)", err)}
+	}
+
+	// Atomic rename
+	if err := os.Rename(tmpPath, currentPath); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("rename: %v", err)}
+	}
+
+	log.Printf("[SelfUpdate] Updated binary at %s (%d bytes)", currentPath, len(data))
+
+	// ── Re-execute ──
+	// Send result BEFORE re-executing (result goes through resultCh which is buffered)
+	result := protocol.CommandResult{Success: true, Output: fmt.Sprintf(
+		"updated to %d bytes at %s; re-executing...", len(data), currentPath)}
+
+	e.resultCh <- result
+
+	// Re-exec: replace current process with new binary
+	// Pass all original args to maintain service behavior
+	if runtime.GOOS == "linux" {
+		// Use execve on Linux — replaces process in-place
+		syscall.Exec(currentPath, os.Args, os.Environ())
+	} else {
+		// On Windows, start new process and exit
+		cmd := exec.Command(currentPath, os.Args[1:]...)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Stdin = os.Stdin
+		cmd.Env = os.Environ()
+		if err := cmd.Start(); err != nil {
+			log.Printf("[SelfUpdate] restart failed: %v", err)
+			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("restart: %v", err)}
+		}
+		// Graceful exit of old process
+		go func() {
+			time.Sleep(2 * time.Second)
+			os.Exit(0)
+		}()
+	}
+
+	return protocol.CommandResult{Success: true, Output: "re-executing with new binary"}
 }
 
 func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
