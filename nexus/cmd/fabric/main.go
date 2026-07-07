@@ -135,8 +135,10 @@ func main() {
 		cmdConnect(cfg, os.Args[2:])
 	case "proxy":
 		cmdProxy(cfg, os.Args[2:])
-	case "status", "features", "doctor":
+	case "status", "features":
 		cmdStatus(cfg, os.Args[2:])
+	case "doctor":
+		cmdDoctor(cfg, os.Args[2:])
 	case "kernel":
 		cmdKernel(cfg, os.Args[2:])
 	case "intelligence", "infer", "inference":
@@ -221,6 +223,9 @@ USAGE:
 
   fabric status
     Show what Fabric features are currently visible/ready, blockers, and exact commands
+
+  fabric doctor
+    Diagnose Fabric health and print recovery recommendations
 
   fabric kernel
     Show Cognitive Fabric Kernel pillar/component readiness
@@ -407,6 +412,143 @@ func cmdStatus(cfg Config, args []string) {
 			}
 		}
 		fmt.Println()
+	}
+}
+
+func cmdDoctor(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	features, fErr := getAPIJSON(cfg, "/api/features/status")
+	kernel, kErr := getAPIJSON(cfg, "/api/kernel/status")
+	autonomy, aErr := getAPIJSON(cfg, "/api/autonomy/status")
+	inference, iErr := getAPIJSON(cfg, "/api/inference/status")
+
+	recs := make([]map[string]interface{}, 0)
+	addRec := func(severity, area, problem string, commands ...string) {
+		recs = append(recs, map[string]interface{}{"severity": severity, "area": area, "problem": problem, "commands": commands})
+	}
+	if fErr != nil {
+		addRec("critical", "core", "cannot reach feature status: "+fErr.Error(), "check FABRIC_CORE/FABRIC_TOKEN", "fabric status")
+	}
+	if kErr != nil {
+		addRec("critical", "kernel", "cannot reach kernel status: "+kErr.Error(), "fabric kernel")
+	}
+	if aErr != nil {
+		addRec("warning", "autonomy", "autonomy status unavailable: "+aErr.Error(), "fabric autonomy")
+	}
+	if iErr != nil {
+		addRec("warning", "intelligence", "inference status unavailable: "+iErr.Error(), "fabric intelligence")
+	}
+
+	alive := num(features["alive_cells"])
+	linuxAlive := num(features["alive_linux"])
+	recovering := num(features["recovering_cells"])
+	crashedRecent := num(features["crashed_cells"])
+	crashedOld := num(features["historical_crashed_cells"])
+	if alive == 0 && fErr == nil {
+		addRec("critical", "cells", "no alive Cells; Fabric can observe itself but cannot execute distributed work", "fabric connect", "start a Cell with sentry/cell agent")
+	}
+	if recovering > 0 {
+		addRec("warning", "recovery", fmt.Sprintf("%.0f Cell(s) are reconnecting; waiting before declaring crash", recovering), "fabric autonomy", "fabric ls")
+	}
+	if crashedRecent > 0 {
+		addRec("critical", "recovery", fmt.Sprintf("%.0f recent Cell crash(es) need repair/restart", crashedRecent), "fabric autonomy", "fabric ls")
+	}
+	if crashedOld > 0 {
+		addRec("info", "history", fmt.Sprintf("%.0f stale crashed Cell record(s) are archived, not active outages", crashedOld), "curl -X POST /api/fleet/stale-crashes/prune")
+	}
+	if linuxAlive == 0 && fErr == nil {
+		addRec("info", "wireguard", "full-device WireGuard VPN remains blocked until a real Linux VPS Cell is alive", "fabric vpn status", "fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <public-ip>")
+	}
+	if ready, _ := kernel["ready"].(bool); kErr == nil && !ready {
+		addRec("warning", "kernel", "one or more Fabric OS pillars are blocked", "fabric kernel")
+	}
+	if degraded, _ := kernel["degraded"].(bool); kErr == nil && degraded {
+		addRec("warning", "kernel", "kernel is degraded; inspect blocked/degraded components", "fabric kernel", "fabric autonomy")
+	}
+	if persisted, _ := kernel["persisted"].(bool); kErr == nil && !persisted {
+		addRec("warning", "kernel", "kernel persistence is disabled; restart history will be lost", "unset NEXUS_MEMORY_ONLY", "set FABRIC_STATE_DIR or FABRIC_KERNEL_STATE_DIR")
+	}
+	if mandatory, _ := inference["mandatory_cloud_ai"].(bool); iErr == nil && mandatory {
+		addRec("critical", "intelligence", "cloud AI is unexpectedly mandatory; Fabric should stay offline-first", "fabric intelligence")
+	}
+	if critical := num(autonomy["critical"]); aErr == nil && critical > 0 {
+		addRec("critical", "autonomy", fmt.Sprintf("autonomy has %.0f active critical decision(s)", critical), "fabric autonomy")
+	}
+	if len(recs) == 0 {
+		addRec("ok", "fabric", "all visible Fabric surfaces are healthy", "fabric status", "fabric kernel")
+	}
+
+	result := map[string]interface{}{"features": features, "kernel": kernel, "autonomy": autonomy, "inference": inference, "recommendations": recs}
+	if jsonOut {
+		printJSON(result)
+		return
+	}
+
+	fmt.Println("Fabric Doctor")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Core: %v\n", features["core"])
+	fmt.Printf("Kernel: ready=%v degraded=%v persisted=%v\n", kernel["ready"], kernel["degraded"], kernel["persisted"])
+	fmt.Printf("Cells: alive=%.0f linux=%.0f recovering=%.0f crashed_recent=%.0f crashed_old=%.0f\n", alive, linuxAlive, recovering, crashedRecent, crashedOld)
+	fmt.Printf("Autonomy: warnings=%.0f critical=%.0f auto_safe=%.0f\n\n", num(autonomy["warnings"]), num(autonomy["critical"]), num(autonomy["auto_safe_actions"]))
+	fmt.Println("Recommendations:")
+	for _, rec := range recs {
+		mark := "ℹ️"
+		switch rec["severity"] {
+		case "critical":
+			mark = "🚨"
+		case "warning":
+			mark = "⚠️"
+		case "ok":
+			mark = "✅"
+		}
+		fmt.Printf("%s [%s] %s\n", mark, rec["area"], rec["problem"])
+		if commands, ok := rec["commands"].([]string); ok {
+			for _, c := range commands {
+				fmt.Printf("   $ %s\n", c)
+			}
+		}
+	}
+}
+
+func getAPIJSON(cfg Config, path string) (map[string]interface{}, error) {
+	resp, err := doRequest(cfg, "GET", path, nil)
+	if err != nil {
+		return map[string]interface{}{}, err
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return map[string]interface{}{}, err
+	}
+	if resp.StatusCode >= 400 {
+		if msg, _ := result["error"].(string); msg != "" {
+			return result, fmt.Errorf("%s", msg)
+		}
+		return result, fmt.Errorf("HTTP %s", resp.Status)
+	}
+	return result, nil
+}
+
+func num(v interface{}) float64 {
+	switch n := v.(type) {
+	case float64:
+		return n
+	case float32:
+		return float64(n)
+	case int:
+		return float64(n)
+	case int64:
+		return float64(n)
+	case json.Number:
+		f, _ := n.Float64()
+		return f
+	default:
+		return 0
 	}
 }
 
