@@ -33,6 +33,11 @@ omegavps cluster-exec "hostname && nproc && uptime"
 export FABRIC_CORE="ourproxy.sryze.cc:443"
 export FABRIC_TLS=true
 export FABRIC_TOKEN="<core-token>"
+
+# See every visible feature, blockers, and exact next commands.
+fabric status
+# aliases: fabric features, fabric doctor
+
 fabric run "hostname && nproc"
 ```
 

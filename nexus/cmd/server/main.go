@@ -3312,6 +3312,62 @@ func main() {
 		<-done
 		log.Printf("[ProxyWS] %s via %s", target, nodeID)
 	})
+	mux.HandleFunc("/api/features/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		alive, linuxAlive, crashed := 0, 0, 0
+		windowsAlive := 0
+		gvisorAlive := 0
+		for _, n := range manager.ListNodes() {
+			isAlive := n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded
+			if isAlive {
+				alive++
+				if n.Platform == "linux" {
+					linuxAlive++
+				}
+				if n.Platform == "windows" {
+					windowsAlive++
+				}
+				if strings.Contains(strings.ToLower(n.Distro), "gvisor") {
+					gvisorAlive++
+				}
+			} else if n.Status == fleet.StatusCrashed {
+				crashed++
+			}
+		}
+		feature := func(name, state string, ready bool, blockers []string, commands []string) map[string]interface{} {
+			return map[string]interface{}{"name": name, "state": state, "ready": ready, "blockers": blockers, "commands": commands}
+		}
+		wgBlockers := []string{}
+		if linuxAlive == 0 {
+			wgBlockers = append(wgBlockers, "no alive Linux VPS Cell")
+		}
+		if gvisorAlive > 0 {
+			wgBlockers = append(wgBlockers, "gVisor/notebook Cells are Linux but usually cannot expose public UDP or kernel WireGuard")
+		}
+		features := []map[string]interface{}{
+			feature("Compute run", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric run \"hostname && nproc\""}),
+			feature("Safe proxy", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric proxy --listen 127.0.0.1:1080", "curl -x http://127.0.0.1:1080 https://api.ipify.org"}),
+			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
+			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
+			feature("Crash supervision", "connector installs systemd Restart=always or cron watchdog on real VPS", true, nil, []string{"curl -fsSL https://ourproxy.sryze.cc/c/<code> | sh", "systemctl status fabric-cell.service"}),
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"brand":         "Fabric by Fancide — Universal Compute OS",
+			"core":          nexusID,
+			"alive_cells":   alive,
+			"alive_linux":   linuxAlive,
+			"alive_windows": windowsAlive,
+			"crashed_cells": crashed,
+			"features":      features,
+			"next_best":     nextBestAction(alive, linuxAlive),
+		})
+	})
 	mux.HandleFunc("/api/tunnel/direct/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -4300,6 +4356,23 @@ func turboDownload(w http.ResponseWriter, r *http.Request, target string, manage
 
 func shellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
+}
+
+func emptyIf(ok bool, blocker string) []string {
+	if ok {
+		return nil
+	}
+	return []string{blocker}
+}
+
+func nextBestAction(alive, linuxAlive int) string {
+	if alive == 0 {
+		return "Connect a Cell: curl -fsSL https://ourproxy.sryze.cc/c/<code> | sh"
+	}
+	if linuxAlive == 0 {
+		return "Use compute/proxy/Turbo now; connect a real Linux VPS Cell for WireGuard full-device VPN"
+	}
+	return "Run WireGuard preflight, then start VPN gateway"
 }
 
 func isHTTPProxyRequest(r *http.Request) bool {

@@ -135,6 +135,8 @@ func main() {
 		cmdConnect(cfg, os.Args[2:])
 	case "proxy":
 		cmdProxy(cfg, os.Args[2:])
+	case "status", "features", "doctor":
+		cmdStatus(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -210,6 +212,9 @@ USAGE:
 
   fabric turbo <url> [-o file] [--parallel N] [--chunks N] [--retries N]
     Download a URL through Fabric Turbo v2 multi-Cell ranged downloader
+
+  fabric status
+    Show what Fabric features are currently visible/ready, blockers, and exact commands
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -314,6 +319,63 @@ func cmdTurbo(cfg Config, args []string) {
 	}
 	fmt.Printf("✅ Turbo downloaded %s (%d bytes)\n", outPath, n)
 	fmt.Printf("   chunks=%s nodes=%s trace=%s\n", resp.Header.Get("X-Fabric-Turbo-Chunks"), resp.Header.Get("X-Fabric-Turbo-Nodes"), resp.Header.Get("X-Fabric-Turbo-Trace"))
+}
+
+// ── VISIBLE FEATURE STATUS ──
+
+func cmdStatus(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/features/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Fabric by Fancide — feature status")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Core: %v\n", result["core"])
+	fmt.Printf("Cells: alive=%v linux=%v windows=%v crashed=%v\n", result["alive_cells"], result["alive_linux"], result["alive_windows"], result["crashed_cells"])
+	fmt.Printf("Next: %v\n\n", result["next_best"])
+	features, _ := result["features"].([]interface{})
+	for _, item := range features {
+		f, _ := item.(map[string]interface{})
+		ready, _ := f["ready"].(bool)
+		mark := "❌"
+		if ready {
+			mark = "✅"
+		}
+		fmt.Printf("%s %s — %s\n", mark, f["name"], f["state"])
+		if blockers, ok := f["blockers"].([]interface{}); ok && len(blockers) > 0 {
+			fmt.Println("   Blockers:")
+			for _, b := range blockers {
+				fmt.Printf("   - %v\n", b)
+			}
+		}
+		if commands, ok := f["commands"].([]interface{}); ok && len(commands) > 0 {
+			fmt.Println("   Try:")
+			for _, c := range commands {
+				fmt.Printf("   $ %v\n", c)
+			}
+		}
+		fmt.Println()
+	}
 }
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──
@@ -630,6 +692,7 @@ func cmdConnect(cfg Config, args []string) {
 	_ = os.WriteFile(filepath.Join(outDir, "plan.json"), b, 0600)
 	fmt.Println("✅ Fabric safe connect kit written: " + outDir)
 	fmt.Println("   No laptop route/DNS/proxy changes were applied.")
+	fmt.Println("   See all feature readiness: fabric status")
 	fmt.Println("   Start local proxy first: fabric proxy --listen " + proxy)
 	fmt.Println("   Proxy test: curl -x http://" + proxy + " https://api.ipify.org")
 	fmt.Println("   Windows apply: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "enable-proxy.ps1"))
