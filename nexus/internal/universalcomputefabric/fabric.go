@@ -534,8 +534,7 @@ func (lm *LifecycleManager) HealthCheck(ctx context.Context) (healthy, unhealthy
 func (lm *LifecycleManager) Rebalance() {
 	lm.pool.RecomputeScores()
 	lm.lastRebalance = time.Now()
-	log.Printf("[UCF/Lifecycle] Rebalance complete: %d cells scored", lm.pool.List("", "", "", true))
-	_ = lm.pool.List("", "", "", true)
+	log.Printf("[UCF/Lifecycle] Rebalance complete: %d cells scored", len(lm.pool.List("", "", "", true)))
 }
 
 // Stats returns lifecycle manager statistics.

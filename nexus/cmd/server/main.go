@@ -5373,6 +5373,32 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]int{"healthy": h, "unhealthy": un, "retired": ret})
 	})
 
+	// Static file: serve npm tarball for cell installation (no GitHub URL needed)
+	// Try common locations for the tarball
+	wd, _ := os.Getwd()
+	pkgDirs := []string{
+		filepath.Join(wd, "packages", "fabric-cell.tgz"),
+		filepath.Join(wd, "..", "packages", "fabric-cell.tgz"),
+	}
+	var pkgTgz string
+	for _, p := range pkgDirs {
+		if _, err := os.Stat(p); err == nil {
+			pkgTgz = p
+			break
+		}
+	}
+	if pkgTgz == "" {
+		log.Printf("[Install] npm tarball not found (skip — place at packages/fabric-cell.tgz)")
+	} else {
+		log.Printf("[Install] Serving npm tarball from %s", pkgTgz)
+		mux.HandleFunc("/install/packages/fabric-cell.tgz", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/gzip")
+			w.Header().Set("Content-Disposition", "attachment; filename=fabric-cell.tgz")
+			http.ServeFile(w, r, pkgTgz)
+		})
+		log.Printf("[Install] → npm install -g https://ourproxy.sryze.cc/install/packages/fabric-cell.tgz")
+	}
+
 	// Public HTTPS listener can also act as an authenticated HTTP/CONNECT proxy.
 	// This fixes real deployments where the standalone :1080 proxy is not exposed
 	// through Cloudflare/tunnel/firewall. Proxy clients send Proxy-Authorization.

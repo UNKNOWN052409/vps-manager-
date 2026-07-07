@@ -31,6 +31,7 @@ type SentinelSim struct {
 	alive      atomic.Bool
 	hbInterval time.Duration
 	stopCh     chan struct{}
+	stopOnce   sync.Once  // prevents double-close of stopCh
 	coreURL    string
 
 	// Metrics
@@ -83,9 +84,12 @@ func (s *SentinelSim) Start() {
 }
 
 // Stop gracefully disconnects by sending a shutdown notice.
+// Safe to call multiple times (uses sync.Once for stopCh).
 func (s *SentinelSim) Stop() {
 	s.alive.Store(false)
-	close(s.stopCh)
+	s.stopOnce.Do(func() {
+		close(s.stopCh)
+	})
 	s.mu.Lock()
 	if s.conn != nil {
 		// Send graceful shutdown
@@ -96,17 +100,20 @@ func (s *SentinelSim) Stop() {
 		data, _ := json.Marshal(shutdown)
 		s.conn.WriteMessage(websocket.TextMessage, data)
 		s.conn.Close()
+		s.conn = nil
 	}
 	s.mu.Unlock()
 }
 
 // KillForcefully kills the connection without sending shutdown (simulates crash).
+// Does NOT close stopCh — the heartbeat goroutines will exit via IsAlive() check.
 func (s *SentinelSim) KillForcefully() {
 	s.alive.Store(false)
 	s.Disconnects.Add(1)
 	s.mu.Lock()
 	if s.conn != nil {
 		s.conn.Close()
+		s.conn = nil
 	}
 	s.mu.Unlock()
 }

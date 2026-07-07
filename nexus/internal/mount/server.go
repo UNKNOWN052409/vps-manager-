@@ -1,6 +1,7 @@
 package mount
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -69,20 +70,28 @@ func (fs *FileServer) Start() (int, error) {
 	return actualPort, nil
 }
 
-// Stop shuts down the server.
+// Stop shuts down the server gracefully.
+// Active requests are given up to 30s to complete before forceful close.
 func (fs *FileServer) Stop() {
 	if fs.server != nil {
-		fs.server.Close()
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		fs.server.Shutdown(ctx)
 	}
 }
 
 // URL returns the base URL for this server.
+// Uses the listener's actual bound address.
 func (fs *FileServer) URL() string {
 	if fs.listener == nil {
 		return ""
 	}
-	port := fs.listener.Addr().(*net.TCPAddr).Port
-	return fmt.Sprintf("http://localhost:%d", port)
+	addr := fs.listener.Addr().(*net.TCPAddr)
+	host := addr.IP.String()
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "localhost"
+	}
+	return fmt.Sprintf("http://%s:%d", host, addr.Port)
 }
 
 // ── Request Router ──

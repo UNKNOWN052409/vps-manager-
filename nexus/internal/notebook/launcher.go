@@ -11,9 +11,10 @@ package notebook
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"log"
-	"math/rand"
+	mrand "math/rand"
 	"net"
 	"sync"
 	"time"
@@ -144,11 +145,15 @@ func selectImage(provider string, gpu bool) string {
 	return "jupyter/datascience-notebook:latest"
 }
 
-// generateToken creates a random hex token.
+// generateToken creates a cryptographically secure random hex token.
 func generateToken(length int) string {
 	b := make([]byte, length)
-	for i := range b {
-		b[i] = byte(rand.Intn(256))
+	if _, err := rand.Read(b); err != nil {
+		// Fallback: math/rand is better than no entropy at all
+		log.Printf("[Notebook] crypto/rand failed: %v — using math/rand fallback", err)
+		for i := range b {
+			b[i] = byte(mrand.Intn(256))
+		}
 	}
 	return fmt.Sprintf("%x", b)
 }
