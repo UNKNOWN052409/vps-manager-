@@ -93,10 +93,12 @@ type ExecutionStep struct {
 
 // Engine compiles intents into execution plans and manages their lifecycle.
 type Engine struct {
-	mu       sync.RWMutex
-	intents  map[string]*Intent
-	plans    map[string]*ExecutionPlan
-	handlers map[string]StepHandler // action → handler
+	mu        sync.RWMutex
+	intents   map[string]*Intent
+	plans     map[string]*ExecutionPlan
+	handlers  map[string]StepHandler // action → handler
+	execMu    sync.Mutex
+	executing map[string]bool // guards against concurrent Execute() calls
 }
 
 // StepHandler executes a single step of an execution plan.
@@ -105,9 +107,10 @@ type StepHandler func(ctx context.Context, step *ExecutionStep, intent *Intent) 
 // NewEngine creates an intent engine.
 func NewEngine() *Engine {
 	return &Engine{
-		intents:  make(map[string]*Intent),
-		plans:    make(map[string]*ExecutionPlan),
-		handlers: make(map[string]StepHandler),
+		intents:   make(map[string]*Intent),
+		plans:     make(map[string]*ExecutionPlan),
+		handlers:  make(map[string]StepHandler),
+		executing: make(map[string]bool),
 	}
 }
 
@@ -170,6 +173,20 @@ func (e *Engine) Compile(intentID string) (*ExecutionPlan, error) {
 
 // Execute runs an execution plan by dispatching each step to its handler.
 func (e *Engine) Execute(ctx context.Context, intentID string) error {
+	// Guard: only one goroutine may execute an intent at a time.
+	e.execMu.Lock()
+	if e.executing[intentID] {
+		e.execMu.Unlock()
+		return fmt.Errorf("intent %s is already executing", intentID)
+	}
+	e.executing[intentID] = true
+	e.execMu.Unlock()
+	defer func() {
+		e.execMu.Lock()
+		delete(e.executing, intentID)
+		e.execMu.Unlock()
+	}()
+
 	e.mu.RLock()
 	plan, ok := e.plans[intentID]
 	intent, iok := e.intents[intentID]

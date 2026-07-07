@@ -26,6 +26,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	mrand "math/rand"
 	"strconv"
 	"strings"
 	"sync"
@@ -1181,11 +1182,41 @@ func parseAddr(addr string, def int) (string, int) {
 	return host, port
 }
 
+func jitter(d time.Duration) time.Duration {
+	// Add ±25% jitter to prevent thundering herd when multiple cells reconnect
+	// after a tunnel blip. Uses nanosecond precision for randomness.
+	frac := 0.25
+	if d <= 0 {
+		return 0
+	}
+	// #nosec G404 — math/rand is fine for timing jitter (not security-critical)
+	j := int64(float64(d) * frac * (2*mrand.Float64() - 1))
+	return d + time.Duration(j)
+}
+
 func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
-	backoff := 1 * time.Second
 	basePort := a.basePort
+	tunnelMode := strings.Contains(a.baseHost, "ourproxy") || strings.Contains(a.baseHost, "sryze")
+
+	// ── Adaptive Reconnect Strategy ──
+	// Two regimes based on environment:
+	//   Tunnel mode (Cloudflare/ourproxy): long backoff (10-60s) because
+	//     disconnects are usually transient tunnel blips, not server restarts.
+	//     Aggressive reconnect creates noise without benefit.
+	//   Direct mode (localhost/IP): shorter backoff (2-30s) for faster
+	//     recovery from actual server restarts.
+
+	minBackoff := 2 * time.Second
+	maxBackoff := 30 * time.Second
+	if tunnelMode {
+		minBackoff = 10 * time.Second
+		maxBackoff = 60 * time.Second
+	}
+
+	backoff := minBackoff
 	port := basePort
 	retryCount := 0
+	lastWasTunnelBlip := false
 
 	for {
 		select {
@@ -1194,45 +1225,32 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		default:
 		}
 
-		// ── Optimal Reconnect Strategy ──
-		// Phase 1 (retryCount < 3): base port only, exponential backoff
-		// Phase 2 (retryCount >= 3): interleave — every other attempt retries base port
-		//   with reset backoff. Even attempts try scan ports (base+1, +2, ...).
-		// This guarantees:
-		//   - Base port is retried every 2nd attempt (67% devotion to base port)
-		//   - Base port retries always have fresh 1s backoff — instant detect restart
-		//   - Scan ports are explored at 33% rate without drifting away from base
-		//   - After 50 scan ports, cycle resets back to Phase 1
-		//
-		// Why this is ceiling-level optimal:
-		//   - In a restart scenario, base port comes back immediately — we detect it
-		//     within ~1-2s instead of 60+s with the old linear-scan-and-drift logic
-		//   - In a port-migration scenario, we still explore all 50 nearby ports
-		//   - Backoff is never compounded across different targets
-
-		// Always reset to base port at the top of the loop
+		// Reset to base port at the top of the loop
 		port = basePort
 
-		if retryCount >= 3 && retryCount%2 == 0 {
+		// ── Tunnel blip detection ──
+		// If the last error was unexpected EOF (tunnel drop) and we're in
+		// tunnel mode, use the full maxBackoff immediately. No point in
+		// rapid retries — the tunnel won't heal faster.
+		if lastWasTunnelBlip && tunnelMode {
+			backoff = maxBackoff
+			lastWasTunnelBlip = false
+		} else if retryCount >= 3 && retryCount%2 == 0 {
 			// Even retries in Phase 2: try a scan port (base+1, +2, ...)
-			scanIdx := retryCount/2 - 1 // 0, 1, 2, ...
+			scanIdx := retryCount/2 - 1
 			if scanIdx < 50 {
 				port = basePort + 1 + scanIdx
 				if scanIdx == 0 {
 					log.Printf("Scanning nearby ports starting at %d...", port)
 				}
 			} else {
-				// Full scan cycle complete, reset
-				log.Printf("Full scan cycle complete (%d ports) — resetting to base port %d", scanIdx, basePort)
+				log.Printf("Full scan cycle complete (%d ports) — resetting", scanIdx)
 				retryCount = 0
-				backoff = 1 * time.Second
+				backoff = minBackoff
 			}
 		} else if retryCount >= 3 {
-			// Odd retries in Phase 2: back to base port with fresh backoff
-			// This ensures base port recovery is detected within ~1-2s
-			if backoff > 3*time.Second {
-				backoff = 1 * time.Second
-			}
+			// Odd retries in Phase 2: back to base port with reset backoff
+			backoff = minBackoff
 		}
 
 		a.nexusURL.Host = fmt.Sprintf("%s:%d", a.baseHost, port)
@@ -1243,38 +1261,41 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		dialer.ReadBufferSize = 65536
 		dialer.WriteBufferSize = 65536
 		// TLS verification control:
-		// SENTRY_TLS_INSECURE=1 → InsecureSkipVerify=true (dev default for backward compat)
-		// SENTRY_TLS_VERIFY=1  → InsecureSkipVerify=false (production)
-		// Default: insecure (backward compat)
-		verify := os.Getenv("SENTRY_TLS_VERIFY")
-		if verify == "" {
-			verify = os.Getenv("FABRIC_TLS_VERIFY")
+		// Default: secure (full certificate verification).
+		// SENTRY_TLS_INSECURE=1 → skip verification (development only).
+		insecure := os.Getenv("SENTRY_TLS_INSECURE")
+		if insecure == "" {
+			insecure = os.Getenv("FABRIC_TLS_INSECURE")
 		}
 		dialer.TLSClientConfig = &tls.Config{
-			InsecureSkipVerify: verify != "1",
+			InsecureSkipVerify: insecure == "1",
 		}
 		conn, _, err := dialer.Dial(a.nexusURL.String(), nil)
 		if err != nil {
 			retryCount++
+			isEOF := strings.Contains(err.Error(), "EOF") || strings.Contains(err.Error(), "reset") || strings.Contains(err.Error(), "close 1006")
+			if isEOF && tunnelMode {
+				lastWasTunnelBlip = true
+			}
 			if port == basePort {
-				// Base port failure: fresh exponential, but cap at 3s so we cycle fast
-				if backoff > 3*time.Second {
-					backoff = 1 * time.Second
-				} else {
-					backoff *= 2
-					if backoff > 3*time.Second {
-						backoff = 3 * time.Second
+				// Base port: adaptive exponential with jitter
+				if lastWasTunnelBlip && tunnelMode {
+					backoff = maxBackoff
+				} else if backoff < maxBackoff {
+					backoff = time.Duration(float64(backoff) * 1.5)
+					if backoff > maxBackoff {
+						backoff = maxBackoff
 					}
 				}
 			} else {
-				// Scan port failure: fixed short delay, no exponential
-				backoff = 1 * time.Second
+				backoff = minBackoff
 			}
-			log.Printf("Connection failed (port=%d): %v. Retrying in %v...", port, err, backoff)
+			jittered := jitter(backoff)
+			log.Printf("Connection failed (port=%d): %v. Retrying in %v...", port, err, jittered)
 			select {
 			case <-a.ctx.Done():
 				return
-			case <-time.After(backoff):
+			case <-time.After(jittered):
 			}
 			continue
 		}
@@ -1424,7 +1445,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 // goroutine. This eliminates the head-of-line blocking that occurred when the
 // single readLoop had to wait 500ms between every outbound message.
 func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh chan protocol.CommandResult) {
-	keepalive := time.NewTicker(20 * time.Second)
+	keepalive := time.NewTicker(10 * time.Second)
 	defer keepalive.Stop()
 	for {
 		select {

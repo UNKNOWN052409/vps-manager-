@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -246,7 +247,7 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 			Scheme: scheme,
 			Host:   route.Address,
 		}),
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1"},
 	}
 	client := &http.Client{Transport: transport, Timeout: 60 * time.Second}
 
@@ -282,7 +283,7 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 				Scheme: scheme2,
 				Host:   route2.Address,
 			}),
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1"},
 		}
 		client2 := &http.Client{Transport: transport2, Timeout: 60 * time.Second}
 		resp, err = client2.Do(proxyReq)

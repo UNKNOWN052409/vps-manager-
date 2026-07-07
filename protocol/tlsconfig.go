@@ -8,17 +8,17 @@ import (
 )
 
 // TLSConfig returns a *tls.Config appropriate for the environment.
-// When FABRIC_TLS_VERIFY=1 or OMEGAVPS_TLS_VERIFY=1, it performs full
-// certificate verification (production). Otherwise, it skips verification
-// (development default for backward compatibility).
+// By default, it performs full certificate verification (secure).
+// Set FABRIC_TLS_INSECURE=1 or OMEGAVPS_TLS_INSECURE=1 to skip
+// verification (development only).
 func TLSConfig(serverName string) *tls.Config {
-	verify := os.Getenv("FABRIC_TLS_VERIFY")
-	if verify == "" {
-		verify = os.Getenv("OMEGAVPS_TLS_VERIFY")
+	insecure := os.Getenv("FABRIC_TLS_INSECURE")
+	if insecure == "" {
+		insecure = os.Getenv("OMEGAVPS_TLS_INSECURE")
 	}
 
 	cfg := &tls.Config{
-		InsecureSkipVerify: verify != "1",
+		InsecureSkipVerify: insecure == "1",
 	}
 	if serverName != "" {
 		cfg.ServerName = serverName
@@ -28,9 +28,9 @@ func TLSConfig(serverName string) *tls.Config {
 
 // TLSInsecure returns true if TLS verification is disabled.
 func TLSInsecure() bool {
-	verify := os.Getenv("FABRIC_TLS_VERIFY")
-	if verify == "" {
-		verify = os.Getenv("OMEGAVPS_TLS_VERIFY")
+	insecure := os.Getenv("FABRIC_TLS_INSECURE")
+	if insecure == "" {
+		insecure = os.Getenv("OMEGAVPS_TLS_INSECURE")
 	}
-	return verify != "1"
+	return insecure == "1"
 }

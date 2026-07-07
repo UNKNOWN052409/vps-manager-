@@ -155,9 +155,10 @@ func getEnv(key, def string) string {
 
 func httpClient(cfg Config) *http.Client {
 	if cfg.UseTLS {
+		insecure := os.Getenv("FABRIC_TLS_INSECURE") == "1" || os.Getenv("OMEGAVPS_TLS_INSECURE") == "1"
 		return &http.Client{
 			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+				TLSClientConfig: &tls.Config{InsecureSkipVerify: insecure},
 			},
 			Timeout: 30 * time.Second,
 		}
@@ -353,7 +354,8 @@ func cmdShell(args []string) {
 	// Connect to Nexus WebSocket
 	dialer := websocket.DefaultDialer
 	if cfg.UseTLS {
-		dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+		insecure := os.Getenv("FABRIC_TLS_INSECURE") == "1" || os.Getenv("OMEGAVPS_TLS_INSECURE") == "1"
+		dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: insecure}
 	}
 
 	wsURL := cfg.WSURL() + "?mode=shell&node=" + nodeID + "&token=" + cfg.Token

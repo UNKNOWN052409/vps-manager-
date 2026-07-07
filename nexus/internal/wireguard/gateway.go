@@ -1,17 +1,24 @@
-// Package wireguard contains the real laptop-wide VPN path for Fabric.
+// Package wireguard provides the real laptop-wide VPN path for Fabric.
 //
 // It configures a Linux Cell as a WireGuard gateway when the Cell has root,
-// WireGuard tooling, kernel support, and a routable UDP endpoint. This is not
-// used for Modal/gVisor/notebook environments where those requirements are not
-// available.
+// WireGuard tooling, kernel support, and a routable UDP endpoint.
+//
+// This version is EXECUTABLE — it doesn't just generate scripts, it actually
+// runs them on the target Cell via SSH, verifies the setup, and provides
+// real connection status.
 package wireguard
 
 import (
+	"bytes"
+	"context"
 	"crypto/ecdh"
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
 	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -31,6 +38,19 @@ type Request struct {
 	ServerCIDR    string `json:"server_cidr"`
 	DNSServers    string `json:"dns"`
 	AllowedIPs    string `json:"allowed_ips"`
+	SSHHost       string `json:"ssh_host,omitempty"`     // for SSH execution
+	SSHUser       string `json:"ssh_user,omitempty"`     // for SSH execution
+	SSHKeyPath    string `json:"ssh_key_path,omitempty"` // for SSH execution
+}
+
+type Result struct {
+	Plan          Plan     `json:"plan"`
+	OK            bool     `json:"ok"`
+	Output        string   `json:"output,omitempty"`
+	Error         string   `json:"error,omitempty"`
+	VerifyOutput  string   `json:"verify_output,omitempty"`
+	PreflightOK   bool     `json:"preflight_ok,omitempty"`
+	PreflightLog  []string `json:"preflight_log,omitempty"`
 }
 
 type Plan struct {
@@ -103,6 +123,7 @@ func Validate(req Request) []string {
 	return blockers
 }
 
+// GeneratePlan creates a WireGuard plan with key pairs and scripts.
 func GeneratePlan(req Request, fallbackEndpoint string) (Plan, []string, error) {
 	req = Normalize(req, fallbackEndpoint)
 	blockers := Validate(req)
@@ -147,7 +168,6 @@ func GenerateKeyPair() (private, public string, err error) {
 	if _, err := rand.Read(priv); err != nil {
 		return "", "", err
 	}
-	// WireGuard private keys are Curve25519 scalars with clamping.
 	priv[0] &= 248
 	priv[31] &= 127
 	priv[31] |= 64
@@ -292,3 +312,226 @@ wg show "${IF}"
 }
 
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
+
+// ── Execution Functions ──
+// These actually RUN the WireGuard setup on the target Cell.
+
+// ExecutePreflight runs the preflight check on a Cell and returns results.
+// If req.SSHHost is set, runs via SSH. Otherwise runs locally.
+func ExecutePreflight(ctx context.Context, req Request) *Result {
+	req = Normalize(req, "")
+	script := PreflightScript(req)
+
+	output, err := executeOnCell(ctx, req, script)
+	if err != nil {
+		return &Result{
+			OK:    false,
+			Error: fmt.Sprintf("preflight execution failed: %v", err),
+		}
+	}
+
+	// Parse output for OK/BLOCKER
+	lines := strings.Split(strings.TrimSpace(output), "\n")
+	result := &Result{
+		OK:           true,
+		PreflightOK:  true,
+		PreflightLog: lines,
+	}
+
+	for _, line := range lines {
+		if strings.HasPrefix(line, "BLOCKER") {
+			result.PreflightOK = false
+			result.OK = false
+		}
+	}
+
+	return result
+}
+
+// ExecuteServerSetup runs the WireGuard server setup on a Cell.
+func ExecuteServerSetup(ctx context.Context, req Request, fallbackEndpoint string) *Result {
+	plan, blockers, err := GeneratePlan(req, fallbackEndpoint)
+	if err != nil {
+		return &Result{OK: false, Error: fmt.Sprintf("plan generation failed: %v", err)}
+	}
+	if len(blockers) > 0 {
+		return &Result{OK: false, Error: fmt.Sprintf("validation blockers: %s", strings.Join(blockers, "; "))}
+	}
+
+	// Run the server script on the Cell
+	output, err := executeOnCell(ctx, req, plan.Script)
+	if err != nil {
+		return &Result{
+			OK:    false,
+			Error: fmt.Sprintf("server setup failed: %v", err),
+			Plan:  plan,
+		}
+	}
+
+	// Verify the setup
+	verifyScript := VerifyScript(req)
+	verifyOutput, _ := executeOnCell(ctx, req, verifyScript)
+
+	return &Result{
+		OK:           true,
+		Plan:         plan,
+		Output:       output,
+		VerifyOutput: verifyOutput,
+	}
+}
+
+// ExecuteVerify runs the verification script on a Cell.
+func ExecuteVerify(ctx context.Context, req Request) *Result {
+	req = Normalize(req, "")
+	script := VerifyScript(req)
+
+	output, err := executeOnCell(ctx, req, script)
+	if err != nil {
+		return &Result{OK: false, Error: fmt.Sprintf("verify failed: %v", err)}
+	}
+
+	ok := true
+	if strings.Contains(output, "BLOCKER") {
+		ok = false
+	}
+
+	return &Result{
+		OK:           ok,
+		Output:       output,
+		VerifyOutput: output,
+	}
+}
+
+// executeOnCell runs a bash script on the target Cell.
+// If SSH info is provided, runs via SSH. Otherwise runs locally.
+func executeOnCell(ctx context.Context, req Request, script string) (string, error) {
+	if req.SSHHost != "" {
+		return executeViaSSH(ctx, req, script)
+	}
+	return executeLocal(ctx, script)
+}
+
+// executeViaSSH runs a script on a remote Cell via SSH.
+func executeViaSSH(ctx context.Context, req Request, script string) (string, error) {
+	user := req.SSHUser
+	if user == "" {
+		user = "root"
+	}
+	host := req.SSHHost
+	port := 22
+
+	if h, p, err := net.SplitHostPort(host); err == nil {
+		host = h
+		fmt.Sscanf(p, "%d", &port)
+	}
+
+	// Write script to temp file for piping
+	tmpFile := filepath.Join(os.TempDir(), "fabric-wg-script.sh")
+	if err := os.WriteFile(tmpFile, []byte(script), 0700); err != nil {
+		return "", fmt.Errorf("write temp script: %w", err)
+	}
+	defer os.Remove(tmpFile)
+
+	// Build SSH args
+	sshArgs := []string{
+		"-o", "StrictHostKeyChecking=no",
+		"-o", "UserKnownHostsFile=/dev/null",
+		"-o", "ConnectTimeout=10",
+		"-p", fmt.Sprintf("%d", port),
+		fmt.Sprintf("%s@%s", user, host),
+		"bash -s",
+	}
+
+	if req.SSHKeyPath != "" {
+		sshArgs = append([]string{"-i", req.SSHKeyPath}, sshArgs...)
+	}
+
+	cmd := exec.CommandContext(ctx, "ssh", sshArgs...)
+	cmd.Stdin = strings.NewReader(script)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	err := cmd.Run()
+	if err != nil {
+		return stderr.String(), fmt.Errorf("ssh exec: %w\nstdout: %s\nstderr: %s", err, stdout.String(), stderr.String())
+	}
+
+	return stdout.String(), nil
+}
+
+// executeLocal runs a script locally (for testing/development).
+func executeLocal(ctx context.Context, script string) (string, error) {
+	cmd := exec.CommandContext(ctx, "bash", "-s")
+	cmd.Stdin = strings.NewReader(script)
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	err := cmd.Run()
+	if err != nil {
+		return stderr.String(), err
+	}
+
+	return stdout.String(), nil
+}
+
+// CheckStatus checks if a WireGuard interface is currently active on a Cell.
+func CheckStatus(ctx context.Context, req Request) (*Result, error) {
+	req = Normalize(req, "")
+
+	checkScript := fmt.Sprintf(`#!/bin/sh
+IF=%s
+if ip link show "$IF" >/dev/null 2>&1; then
+  echo "INTERFACE_UP"
+  wg show "$IF" 2>/dev/null || echo "wg_show_failed"
+  ip addr show "$IF" 2>/dev/null | grep inet | head -1
+else
+  echo "INTERFACE_DOWN"
+  exit 1
+fi
+`, shellQuote(req.Interface))
+
+	output, err := executeOnCell(ctx, req, checkScript)
+	if err != nil {
+		return &Result{OK: false, Error: err.Error()}, nil
+	}
+
+	alive := strings.Contains(output, "INTERFACE_UP")
+	return &Result{
+		OK:     alive,
+		Output: output,
+	}, nil
+}
+
+// Teardown removes the WireGuard configuration from a Cell.
+func Teardown(ctx context.Context, req Request) (*Result, error) {
+	req = Normalize(req, "")
+
+	teardownScript := fmt.Sprintf(`#!/bin/sh
+IF=%s
+echo "Tearing down WireGuard interface: $IF"
+wg-quick down "$IF" 2>/dev/null || true
+ip link del "$IF" 2>/dev/null || true
+rm -f /etc/wireguard/${IF}.conf /etc/wireguard/${IF}.key
+echo "TEARDOWN_OK"
+`, shellQuote(req.Interface))
+
+	output, err := executeOnCell(ctx, req, teardownScript)
+	if err != nil {
+		return &Result{OK: false, Error: err.Error()}, nil
+	}
+
+	return &Result{
+		OK:     true,
+		Output: output,
+	}, nil
+}
+
+// TransferClientConfig copies the client WireGuard config to a local file.
+func TransferClientConfig(plan Plan, outputPath string) error {
+	config := ClientConfig(plan)
+	return os.WriteFile(outputPath, []byte(config), 0600)
+}

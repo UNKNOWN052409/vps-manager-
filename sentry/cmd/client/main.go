@@ -128,12 +128,12 @@ func newDirectClient(node nodeInfo) *directClient {
 	// Clone transport from global pool to avoid sharing TLS config
 	transport := globalHTTPTransport.Clone()
 	if node.TLS {
-		verify := os.Getenv("SENTRY_TLS_VERIFY")
-		if verify == "" {
-			verify = os.Getenv("FABRIC_TLS_VERIFY")
+		insecure := os.Getenv("SENTRY_TLS_INSECURE")
+		if insecure == "" {
+			insecure = os.Getenv("FABRIC_TLS_INSECURE")
 		}
 		transport.TLSClientConfig = &tls.Config{
-			InsecureSkipVerify: verify != "1",
+			InsecureSkipVerify: insecure == "1",
 			MinVersion:         tls.VersionTLS12,
 		}
 	}
