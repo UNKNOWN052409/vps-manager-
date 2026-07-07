@@ -4025,6 +4025,12 @@ func main() {
 			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
+			feature("Execution Cognition", "intent→graph→plan pipeline; compiles user intents into executable DAGs", execCog != nil, emptyIf(execCog != nil, "execution cognition unavailable"), []string{"fabric cognition status", "fabric cognition compile <id> <label> <goal>", "fabric cognition plan <id> <goal>"}),
+			feature("Adaptive Transport", "multipath fabric + congestion intelligence + bandwidth pool + connection healing", adaptiveTransport != nil, emptyIf(adaptiveTransport != nil, "adaptive transport unavailable"), []string{"fabric transport status", "fabric transport best-path --from <cell> --to <cell>"}),
+			feature("Semantic Memory", "tag-addressable + associative + episodic memory with TF similarity scoring", semMem != nil, emptyIf(semMem != nil, "semantic memory unavailable"), []string{"fabric semantic status", "fabric semantic store <id> <kind> <tags>", "fabric semantic related <id>"}),
+			feature("Distributed Object Fabric", "consistent hashing ring + replication + distributed GC", distFabric != nil, emptyIf(distFabric != nil, "distributed fabric unavailable"), []string{"fabric dobj status", "fabric dobj ring", "fabric dobj locate --key <name>", "fabric dobj gc"}),
+			feature("Universal Compute Fabric", "cell pool + placement planner + execution router + lifecycle manager", ucFabric != nil, emptyIf(ucFabric != nil, "universal compute fabric unavailable"), []string{"fabric fabric status", "fabric fabric cells", "fabric fabric execute <id> --cores N", "fabric fabric health"}),
+			feature("TreeML Intelligence", "pure Go GBDT / Random Forest / Isolation Forest / CUSUM change-point detection", len(inferMgr.Status(r.Context())) > 1, emptyIf(len(inferMgr.Status(r.Context())) > 1, "only heuristic backend loaded"), []string{"fabric intelligence", "POST /api/inference/predict"}),
 		}
 		kernelSnap := fabricKernel.Snapshot(r.Context())
 		json.NewEncoder(w).Encode(map[string]interface{}{
@@ -4798,6 +4804,391 @@ func main() {
 		default:
 			http.Error(w, `{"error":"use POST or GET"}`, http.StatusMethodNotAllowed)
 		}
+	})
+
+	// ── Execution Cognition Engine API ──
+	// Compile intent, reason capabilities, plan execution
+	mux.HandleFunc("/api/execution/cognition/status", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(execCog.Status())
+	})
+	mux.HandleFunc("/api/execution/cognition/compile", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			IntentID string                 `json:"intent_id"`
+			Label    string                 `json:"label"`
+			Goal     string                 `json:"goal"`
+			Payload  string                 `json:"payload"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		graph, err := execCog.CompileIntent(req.IntentID, req.Label, req.Goal, req.Payload, nil)
+		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		json.NewEncoder(w).Encode(graph)
+	})
+	mux.HandleFunc("/api/execution/cognition/plan", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			IntentID string `json:"intent_id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		graph, ok := map[string]*executioncognition.ExecutionGraph{}[""]; _ = graph; _ = ok
+		// Plan requires a compiled graph; for simplicity, compile + plan in one step
+		graph, err := execCog.CompileIntent(req.IntentID, "", "auto-plan", "", nil)
+		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		matches, err := execCog.ReasonCapabilities(graph)
+		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		plan, err := execCog.PlanExecution(graph, matches)
+		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		json.NewEncoder(w).Encode(plan)
+	})
+
+	// ── Adaptive Transport Engine API ──
+	mux.HandleFunc("/api/transport/status", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(adaptiveTransport.Status())
+	})
+	mux.HandleFunc("/api/transport/paths", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		from := r.URL.Query().Get("from")
+		to := r.URL.Query().Get("to")
+		if from == "" || to == "" {
+			http.Error(w, `{"error":"require from= and to= params"}`, 400); return
+		}
+		json.NewEncoder(w).Encode(adaptiveTransport.AllPathsTo(from, to))
+	})
+	mux.HandleFunc("/api/transport/best-path", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		from := r.URL.Query().Get("from")
+		to := r.URL.Query().Get("to")
+		if from == "" || to == "" {
+			http.Error(w, `{"error":"require from= and to= params"}`, 400); return
+		}
+		best := adaptiveTransport.BestPath(from, to)
+		if best == nil {
+			json.NewEncoder(w).Encode(map[string]string{"error":"no path found"})
+			return
+		}
+		json.NewEncoder(w).Encode(best)
+	})
+	mux.HandleFunc("/api/transport/record", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			From     string  `json:"from"`
+			To       string  `json:"to"`
+			PathType string  `json:"path_type"`
+			RTTMs    float64 `json:"rtt_ms"`
+			JitterMs float64 `json:"jitter_ms"`
+			Loss     float64 `json:"packet_loss"`
+			BwMbps   float64 `json:"bandwidth_mbps"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		adaptiveTransport.RecordPath(req.From, req.To, adaptivetransport.PathType(req.PathType), req.RTTMs, req.JitterMs, req.Loss, req.BwMbps)
+		json.NewEncoder(w).Encode(map[string]string{"status":"recorded"})
+	})
+
+	// ── Semantic Memory API ──
+	mux.HandleFunc("/api/semantic-memory/status", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"memory_pressure": semMem.MemoryPressure(),
+			"entries":        len(semMem.GetByKind("")),
+		})
+	})
+	mux.HandleFunc("/api/semantic-memory/store", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			ID         string            `json:"id"`
+			Kind       string            `json:"kind"`
+			Tags       []string          `json:"tags"`
+			Attributes map[string]string `json:"attributes"`
+			Source     string            `json:"source"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		opts := &semanticmemory.StoreOptions{
+			Kind: req.Kind, Tags: req.Tags, Attributes: req.Attributes, Source: req.Source,
+		}
+		entry := semMem.Store(req.ID, req.Kind, nil, 0, opts)
+		json.NewEncoder(w).Encode(entry)
+	})
+	mux.HandleFunc("/api/semantic-memory/get", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		id := r.URL.Query().Get("id")
+		if id != "" {
+			entry := semMem.Get(id)
+			if entry == nil { http.Error(w, `{"error":"not found"}`, 404); return }
+			json.NewEncoder(w).Encode(entry)
+			return
+		}
+		kind := r.URL.Query().Get("kind")
+		if kind != "" {
+			json.NewEncoder(w).Encode(semMem.GetByKind(kind))
+			return
+		}
+		tag := r.URL.Query().Get("tag")
+		if tag != "" {
+			json.NewEncoder(w).Encode(semMem.GetByTag(tag))
+			return
+		}
+		http.Error(w, `{"error":"use ?id=, ?kind=, or ?tag="}`, 400)
+	})
+	mux.HandleFunc("/api/semantic-memory/associate", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			FromID string  `json:"from_id"`
+			ToID   string  `json:"to_id"`
+			Kind   string  `json:"kind"`
+			Weight float64 `json:"weight"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		semMem.Associate(req.FromID, req.ToID, req.Kind, req.Weight)
+		json.NewEncoder(w).Encode(map[string]string{"status":"associated"})
+	})
+	mux.HandleFunc("/api/semantic-memory/related", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		id := r.URL.Query().Get("id")
+		if id == "" { http.Error(w, `{"error":"require ?id="}`, 400); return }
+		json.NewEncoder(w).Encode(semMem.FindRelated(id, 10))
+	})
+	mux.HandleFunc("/api/semantic-memory/episodic", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		limit := 50
+		if l := r.URL.Query().Get("limit"); l != "" {
+			if n, err := fmt.Sscanf(l, "%d", &limit); err != nil || n != 1 { limit = 50 }
+		}
+		filter := r.URL.Query().Get("type")
+		json.NewEncoder(w).Encode(semMem.RecentEpisodic(limit, filter))
+	})
+
+	// ── Distributed Object Fabric API ──
+	mux.HandleFunc("/api/distributed-fabric/status", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(distFabric.Stats())
+	})
+	mux.HandleFunc("/api/distributed-fabric/ring", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(distFabric.Ring.Stats())
+	})
+	mux.HandleFunc("/api/distributed-fabric/locate", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		key := r.URL.Query().Get("key")
+		if key == "" { http.Error(w, `{"error":"require ?key="}`, 400); return }
+		json.NewEncoder(w).Encode(distFabric.Locate(key))
+	})
+	mux.HandleFunc("/api/distributed-fabric/gc", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "GET":
+			json.NewEncoder(w).Encode(distFabric.GC.Stats())
+		case "POST":
+			collected := distFabric.GC.Collect()
+			json.NewEncoder(w).Encode(map[string]int{"collected": collected})
+		default:
+			http.Error(w, `{"error":"use GET or POST"}`, 405)
+		}
+	})
+
+	// ── Universal Compute Fabric API ──
+	mux.HandleFunc("/api/compute-fabric/status", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(ucFabric.Status())
+	})
+	mux.HandleFunc("/api/compute-fabric/cells", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.Method {
+		case "GET":
+			provider := r.URL.Query().Get("provider")
+			region := r.URL.Query().Get("region")
+			offering := r.URL.Query().Get("offering")
+			json.NewEncoder(w).Encode(ucFabric.Pool.List(provider, region, offering, true))
+		case "POST":
+			var req struct {
+				CellID   string  `json:"cell_id"`
+				Provider string  `json:"provider"`
+				Region   string  `json:"region"`
+				Offering string  `json:"offering"`
+				CPUCores int     `json:"cpu_cores"`
+				RAMGB    float64 `json:"ram_gb"`
+				DiskGB   uint64  `json:"disk_gb"`
+				BW       float64 `json:"bandwidth_mbps"`
+				Cost     float64 `json:"cost_per_hour"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				http.Error(w, `{"error":"invalid request"}`, 400); return
+			}
+			ucFabric.RegisterCell(req.CellID, req.Provider, req.Region, fleet.OfferingType(req.Offering), req.CPUCores, req.RAMGB, req.DiskGB, req.BW, req.Cost)
+			json.NewEncoder(w).Encode(map[string]string{"status":"registered"})
+		default:
+			http.Error(w, `{"error":"use GET or POST"}`, 405)
+		}
+	})
+	mux.HandleFunc("/api/compute-fabric/execute", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		var req struct {
+			WorkloadID string `json:"workload_id"`
+			MinCPUCores int    `json:"min_cpu_cores"`
+			MinRAMGB   float64 `json:"min_ram_gb"`
+			Replicas   int    `json:"replicas"`
+			Strategy   string `json:"strategy"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid request"}`, 400); return
+		}
+		reqs := &universalcomputefabric.WorkloadRequirements{
+			MinCPUCores: req.MinCPUCores,
+			MinRAMGB:    req.MinRAMGB,
+			Replicas:    req.Replicas,
+			Strategy:    req.Strategy,
+		}
+		route := ucFabric.ExecuteWorkload(req.WorkloadID, reqs)
+		json.NewEncoder(w).Encode(route)
+	})
+	mux.HandleFunc("/api/compute-fabric/health", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !authTokens.Verify(bearer) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+		return
+	}
+		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		w.Header().Set("Content-Type", "application/json")
+		h, un, ret := ucFabric.HealthCheck(r.Context())
+		json.NewEncoder(w).Encode(map[string]int{"healthy": h, "unhealthy": un, "retired": ret})
 	})
 
 	// Public HTTPS listener can also act as an authenticated HTTP/CONNECT proxy.

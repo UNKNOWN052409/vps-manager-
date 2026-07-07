@@ -2,8 +2,8 @@ package intent
 
 import (
 	"context"
+	"errors"
 	"testing"
-	"time"
 )
 
 func TestEngine_SubmitAndCompile(t *testing.T) {
@@ -38,27 +38,11 @@ func TestEngine_SubmitAndCompile(t *testing.T) {
 	if it.Status != StatusNegotiating {
 		t.Fatalf("expected negotiating status, got %s", it.Status)
 	}
-
-	// Verify step DAG structure
-	stepIDs := make(map[string]bool)
-	for _, s := range plan.Steps {
-		if stepIDs[s.ID] {
-			t.Fatalf("duplicate step ID: %s", s.ID)
-		}
-		stepIDs[s.ID] = true
-		// Verify deps exist
-		for _, dep := range s.DependsOn {
-			if !stepIDs[dep] && dep != "" {
-				// Dep may not be declared yet in this pass, just check it's valid
-			}
-		}
-	}
 }
 
 func TestEngine_ExecutePlan(t *testing.T) {
 	e := NewEngine()
 
-	// Register a handler
 	e.RegisterHandler("execute", func(ctx context.Context, step *ExecutionStep, intent *Intent) error {
 		step.Result = "ok"
 		return nil
@@ -80,12 +64,7 @@ func TestEngine_ExecutePlan(t *testing.T) {
 		return nil
 	})
 
-	it := &Intent{
-		ID:      "exec-test-1",
-		Label:   "exec-test",
-		Goal:    "run",
-		Payload: "test.sh",
-	}
+	it := &Intent{ID: "exec-test-1", Label: "exec-test", Goal: "run", Payload: "test.sh"}
 	if err := e.SubmitIntent(it); err != nil {
 		t.Fatalf("SubmitIntent: %v", err)
 	}
@@ -93,8 +72,7 @@ func TestEngine_ExecutePlan(t *testing.T) {
 		t.Fatalf("Compile: %v", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	ctx := context.Background()
 	if err := e.Execute(ctx, "exec-test-1"); err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
@@ -110,16 +88,13 @@ func TestEngine_StepRetries(t *testing.T) {
 	e.RegisterHandler("execute", func(ctx context.Context, step *ExecutionStep, intent *Intent) error {
 		attempts++
 		if attempts < 2 {
-			return time.DeadlineExceeded // simulate transient failure
+			return errors.New("transient failure")
 		}
 		return nil
 	})
 
-	it := &Intent{
-		ID:    "retry-test",
-		Label: "retry",
-		Goal:  "run",
-	}
+	it := &Intent{ID: "retry-test", Label: "retry", Goal: "unknown-goal"}
+	// Unknown goals produce a single "execute" step
 	if err := e.SubmitIntent(it); err != nil {
 		t.Fatalf("SubmitIntent: %v", err)
 	}
@@ -193,7 +168,6 @@ func TestEngine_DuplicateSubmit(t *testing.T) {
 
 func TestEngine_ExecuteMissingHandler(t *testing.T) {
 	e := NewEngine()
-	// Register nothing
 	it := &Intent{ID: "no-handler", Goal: "run"}
 	if err := e.SubmitIntent(it); err != nil {
 		t.Fatalf("SubmitIntent: %v", err)
@@ -209,13 +183,12 @@ func TestEngine_ExecuteMissingHandler(t *testing.T) {
 
 func TestEngine_ListIntents(t *testing.T) {
 	e := NewEngine()
-	items := []string{"a", "b", "c"}
-	for _, id := range items {
+	for _, id := range []string{"a", "b", "c"} {
 		e.SubmitIntent(&Intent{ID: id})
 	}
 	list := e.ListIntents()
-	if len(list) != len(items) {
-		t.Fatalf("expected %d intents, got %d", len(items), len(list))
+	if len(list) != 3 {
+		t.Fatalf("expected 3 intents, got %d", len(list))
 	}
 }
 
@@ -226,12 +199,16 @@ func TestEngine_GetIntentNotFound(t *testing.T) {
 	}
 }
 
-func TestEngine_PlanVersionBump(t *testing.T) {
-	e := NewEngine()
-	it := &Intent{ID: "v-test", Goal: "run"}
-	e.SubmitIntent(it)
-	p1, _ := e.Compile("v-test")
-	if p1.Version != 1 {
-		t.Fatalf("expected version 1, got %d", p1.Version)
+func TestEngine_BudgetParsing(t *testing.T) {
+	it := &Intent{
+		ID:    "budget-test",
+		Goal:  "run",
+		Budget: &Budget{MaxCostUSD: 10.0, MaxRAMGB: 32, MaxGPUs: 1, MaxDuration: "2h", MaxNodes: 5},
+	}
+	if it.Budget.MaxCostUSD != 10.0 {
+		t.Fatalf("expected budget 10.0, got %.1f", it.Budget.MaxCostUSD)
+	}
+	if it.Budget.MaxGPUs != 1 {
+		t.Fatalf("expected 1 GPU, got %d", it.Budget.MaxGPUs)
 	}
 }

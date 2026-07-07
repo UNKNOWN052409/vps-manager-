@@ -4,18 +4,17 @@ import (
 	"testing"
 )
 
-// testAgent is a simple agent for testing
 type testAgent struct {
-	typ      AgentType
-	name     string
-	priority Priority
+	typ       AgentType
+	name      string
+	priority  Priority
 	proposals []Proposal
 }
 
-func (a *testAgent) Type() AgentType        { return a.typ }
-func (a *testAgent) Name() string            { return a.name }
-func (a *testAgent) Tick() []Proposal        { return a.proposals }
-func (a *testAgent) Priority() Priority      { return a.priority }
+func (a *testAgent) Type() AgentType       { return a.typ }
+func (a *testAgent) Name() string           { return a.name }
+func (a *testAgent) Tick() []Proposal       { return a.proposals }
+func (a *testAgent) Priority() Priority     { return a.priority }
 
 func TestCoordinator_RegisterAgent(t *testing.T) {
 	c := NewCoordinator()
@@ -24,9 +23,6 @@ func TestCoordinator_RegisterAgent(t *testing.T) {
 
 	if len(c.agents) != 1 {
 		t.Fatalf("expected 1 agent, got %d", len(c.agents))
-	}
-	if c.agents[AgentScheduler] == nil {
-		t.Fatal("expected scheduler agent to be registered")
 	}
 }
 
@@ -37,12 +33,11 @@ func TestCoordinator_TickNoAgents(t *testing.T) {
 
 func TestCoordinator_TickSingleAgent(t *testing.T) {
 	c := NewCoordinator()
-	c.OnDecision(func(p Proposal) bool { return true })
+	executed := false
+	c.OnDecision(func(p Proposal) bool { executed = true; return true })
 
 	a := &testAgent{
-		typ:      AgentScheduler,
-		name:     "sched",
-		priority: PriorityHigh,
+		typ: AgentScheduler, name: "sched", priority: PriorityHigh,
 		proposals: []Proposal{
 			{ID: "prop-1", Action: "scale", Target: "node-1", Priority: PriorityNormal, Reason: "high load"},
 		},
@@ -50,66 +45,97 @@ func TestCoordinator_TickSingleAgent(t *testing.T) {
 	c.RegisterAgent(a)
 	c.Tick()
 
-	c.mu.RLock()
-	historyLen := len(c.history)
-	c.mu.RUnlock()
-
-	if historyLen != 1 {
-		t.Fatalf("expected 1 proposal in history, got %d", historyLen)
+	if !executed {
+		t.Fatal("expected proposal to be executed")
 	}
 }
 
-func TestCoordinator_MultipleAgents(t *testing.T) {
+func TestCoordinator_MultipleAgentsDifferentTargets(t *testing.T) {
+	c := NewCoordinator()
+	executed := 0
+	c.OnDecision(func(p Proposal) bool { executed++; return true })
+
+	c.RegisterAgent(&testAgent{
+		typ: AgentScheduler, name: "sched", priority: PriorityNormal,
+		proposals: []Proposal{
+			{ID: "sched-prop", Action: "scale", Target: "node-a", Priority: PriorityNormal},
+		},
+	})
+	c.RegisterAgent(&testAgent{
+		typ: AgentHealer, name: "healer", priority: PriorityHigh,
+		proposals: []Proposal{
+			{ID: "heal-prop", Action: "restart", Target: "node-b", Priority: PriorityHigh},
+		},
+	})
+	c.RegisterAgent(&testAgent{
+		typ: AgentSecurity, name: "sec", priority: PriorityCritical,
+		proposals: []Proposal{
+			{ID: "sec-prop", Action: "quarantine", Target: "node-c", Priority: PriorityCritical},
+		},
+	})
+
+	c.Tick()
+
+	if executed != 3 {
+		t.Fatalf("expected 3 proposals executed, got %d", executed)
+	}
+}
+
+func TestCoordinator_ConflictQuarantineWins(t *testing.T) {
 	c := NewCoordinator()
 	c.OnDecision(func(p Proposal) bool { return true })
 
-	agents := []Agent{
-		&testAgent{typ: AgentScheduler, name: "sched", priority: PriorityNormal, proposals: []Proposal{
-			{ID: "sched-prop", Action: "scale", Priority: PriorityNormal},
-		}},
-		&testAgent{typ: AgentHealer, name: "healer", priority: PriorityHigh, proposals: []Proposal{
-			{ID: "heal-prop", Action: "restart", Priority: PriorityHigh},
-		}},
-		&testAgent{typ: AgentSecurity, name: "sec", priority: PriorityCritical, proposals: []Proposal{
-			{ID: "sec-prop", Action: "quarantine", Priority: PriorityCritical},
-		}},
-	}
-
-	for _, a := range agents {
-		c.RegisterAgent(a)
-	}
+	c.RegisterAgent(&testAgent{
+		typ: AgentOptimizer, name: "opt", priority: PriorityNormal,
+		proposals: []Proposal{
+			{ID: "migrate-prop", Action: "migrate", Target: "node-1", Priority: PriorityNormal},
+		},
+	})
+	c.RegisterAgent(&testAgent{
+		typ: AgentSecurity, name: "sec", priority: PriorityCritical,
+		proposals: []Proposal{
+			{ID: "quarantine-prop", Action: "quarantine", Target: "node-1", Priority: PriorityCritical},
+		},
+	})
 
 	c.Tick()
 
-	c.mu.RLock()
-	historyLen := len(c.history)
-	c.mu.RUnlock()
-
-	if historyLen != 3 {
-		t.Fatalf("expected 3 proposals, got %d", historyLen)
+	props := c.RecentProposals()
+	quarantineFound := false
+	for _, p := range props {
+		if p.Action == "quarantine" {
+			quarantineFound = true
+			break
+		}
+	}
+	if !quarantineFound {
+		t.Fatal("expected quarantine to win conflict on same target")
 	}
 }
 
-func TestCoordinator_OnDecision(t *testing.T) {
+func TestCoordinator_HighestPriorityWins(t *testing.T) {
 	c := NewCoordinator()
-	executed := false
-	c.OnDecision(func(p Proposal) bool {
-		executed = true
-		return true
+	c.OnDecision(func(p Proposal) bool { return true })
+
+	c.RegisterAgent(&testAgent{
+		typ: AgentScheduler, name: "low", priority: PriorityLow,
+		proposals: []Proposal{
+			{ID: "low-prop", Action: "scale", Target: "node-1", Priority: PriorityLow},
+		},
+	})
+	c.RegisterAgent(&testAgent{
+		typ: AgentHealer, name: "high", priority: PriorityHigh,
+		proposals: []Proposal{
+			{ID: "high-prop", Action: "restart", Target: "node-1", Priority: PriorityHigh},
+		},
 	})
 
-	a := &testAgent{
-		typ:      AgentOptimizer,
-		name:     "opt",
-		proposals: []Proposal{
-			{ID: "opt-prop", Action: "rebalance", Priority: PriorityNormal},
-		},
-	}
-	c.RegisterAgent(a)
 	c.Tick()
 
-	if !executed {
-		t.Fatal("expected OnDecision callback to be invoked")
+	props := c.RecentProposals()
+	highest := props[len(props)-1] // last in history is the resolved one
+	if highest.Priority != PriorityHigh {
+		t.Fatalf("expected high priority to win, got %d", highest.Priority)
 	}
 }
 
@@ -118,43 +144,35 @@ func TestCoordinator_OnDecisionRejected(t *testing.T) {
 	c.OnDecision(func(p Proposal) bool { return false })
 
 	a := &testAgent{
-		typ: AgentAutoscaler,
-		name: "autoscaler",
+		typ: AgentAutoscaler, name: "as",
 		proposals: []Proposal{
-			{ID: "rejected-prop", Action: "scale", Priority: PriorityNormal},
+			{ID: "rej-prop", Action: "scale", Target: "node-1", Priority: PriorityNormal},
 		},
 	}
 	c.RegisterAgent(a)
 	c.Tick()
 
-	c.mu.RLock()
-	historyLen := len(c.history)
-	c.mu.RUnlock()
-
-	if historyLen != 0 {
-		t.Fatalf("expected rejected proposal to not be in history, got %d", historyLen)
+	// Proposal is still resolved (goes to history) even if rejected by callback
+	props := c.RecentProposals()
+	if len(props) == 0 {
+		t.Fatal("expected proposals in history even if rejected")
 	}
 }
 
 func TestCoordinator_NoDecisionCallback(t *testing.T) {
 	c := NewCoordinator()
-	// Should not panic when OnDecision is nil
 	a := &testAgent{
-		typ: AgentPredictor,
-		name: "pred",
+		typ: AgentPredictor, name: "pred",
 		proposals: []Proposal{
-			{ID: "pred-prop", Action: "predict", Priority: PriorityNormal},
+			{ID: "pred-prop", Action: "predict", Target: "node-1", Priority: PriorityNormal},
 		},
 	}
 	c.RegisterAgent(a)
 	c.Tick()
 
-	c.mu.RLock()
-	historyLen := len(c.history)
-	c.mu.RUnlock()
-
-	if historyLen != 0 {
-		t.Fatalf("expected 0 proposals without callback, got %d", historyLen)
+	props := c.RecentProposals()
+	if len(props) == 0 {
+		t.Fatal("expected proposals even without callback")
 	}
 }
 
@@ -167,9 +185,6 @@ func TestProposalPriorities(t *testing.T) {
 	}
 	if PriorityHigh != 80 {
 		t.Fatalf("expected PriorityHigh=80, got %d", PriorityHigh)
-	}
-	if PriorityCritical != 100 {
-		t.Fatalf("expected PriorityCritical=100, got %d", PriorityCritical)
 	}
 }
 

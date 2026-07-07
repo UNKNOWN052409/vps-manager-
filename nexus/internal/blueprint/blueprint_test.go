@@ -3,7 +3,6 @@ package blueprint
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -58,117 +57,152 @@ tags:
 	if bp.Constraints.BudgetUSD != 10.0 {
 		t.Fatalf("expected budget 10.0, got %.1f", bp.Constraints.BudgetUSD)
 	}
-	if bp.Constraints.GPU != "preferred" {
-		t.Fatalf("expected gpu preferred, got %s", bp.Constraints.GPU)
-	}
 	if len(bp.Inputs) != 1 {
 		t.Fatalf("expected 1 input, got %d", len(bp.Inputs))
 	}
 	if len(bp.Secrets) != 1 || bp.Secrets[0] != "API_KEY" {
 		t.Fatalf("expected [API_KEY] secret, got %v", bp.Secrets)
 	}
-	if len(bp.Outputs) != 1 {
-		t.Fatalf("expected 1 output, got %d", len(bp.Outputs))
-	}
-	if bp.Timeout != "1h" {
-		t.Fatalf("expected timeout 1h, got %s", bp.Timeout)
-	}
-	if bp.RetryPolicy == nil {
-		t.Fatal("expected retry policy")
-	}
-	if bp.RetryPolicy.MaxRetries != 3 {
-		t.Fatalf("expected 3 retries, got %d", bp.RetryPolicy.MaxRetries)
+}
+
+func TestNewRegistry(t *testing.T) {
+	r := NewRegistry()
+	if r == nil {
+		t.Fatal("expected registry to be non-nil")
 	}
 }
 
-func TestBlueprintRegistry(t *testing.T) {
+func TestRegistry_Create(t *testing.T) {
 	r := NewRegistry()
-
-	bp := &Blueprint{
-		ID:          "bp-test-1",
-		Name:        "test-bp",
-		Version:     "1.0",
-		Description: "Test blueprint",
-		Entry:       "run.sh",
-		Status:      "draft",
+	yamlData := []byte("name: test-bp\nversion: \"1.0\"\nentry: run.sh\n")
+	bp, err := r.Create("user-1", yamlData)
+	if err != nil {
+		t.Fatalf("Create: %v", err)
 	}
-
-	if err := r.Register(bp); err != nil {
-		t.Fatalf("Register: %v", err)
+	if bp.ID == "" {
+		t.Fatal("expected blueprint ID to be set")
 	}
+	if bp.Name != "test-bp" {
+		t.Fatalf("expected test-bp, got %s", bp.Name)
+	}
+	if bp.Owner != "user-1" {
+		t.Fatalf("expected owner user-1, got %s", bp.Owner)
+	}
+}
 
-	got := r.Get("bp-test-1")
+func TestRegistry_CreateFromStruct(t *testing.T) {
+	r := NewRegistry()
+	bp, err := r.CreateFromStruct("user-2", &Blueprint{
+		Name:    "struct-bp",
+		Version: "2.0",
+		Entry:   "app.py",
+	})
+	if err != nil {
+		t.Fatalf("CreateFromStruct: %v", err)
+	}
+	if bp.Name != "struct-bp" {
+		t.Fatalf("expected struct-bp, got %s", bp.Name)
+	}
+}
+
+func TestRegistry_Get(t *testing.T) {
+	r := NewRegistry()
+	created, _ := r.CreateFromStruct("u1", &Blueprint{Name: "get-test", Entry: "run.sh"})
+	got := r.Get(created.ID)
 	if got == nil {
 		t.Fatal("expected to find blueprint")
 	}
-	if got.Name != "test-bp" {
-		t.Fatalf("expected test-bp, got %s", got.Name)
-	}
-	if got.Version != "1.0" {
-		t.Fatalf("expected 1.0, got %s", got.Version)
+	if got.Name != "get-test" {
+		t.Fatalf("expected get-test, got %s", got.Name)
 	}
 }
 
-func TestBlueprintRegistry_List(t *testing.T) {
+func TestRegistry_GetNotFound(t *testing.T) {
 	r := NewRegistry()
-	r.Register(&Blueprint{ID: "bp-a", Name: "A"})
-	r.Register(&Blueprint{ID: "bp-b", Name: "B"})
-	r.Register(&Blueprint{ID: "bp-c", Name: "C"})
+	if bp := r.Get("nonexistent"); bp != nil {
+		t.Fatal("expected nil for nonexistent blueprint")
+	}
+}
 
-	list := r.List()
+func TestRegistry_List(t *testing.T) {
+	r := NewRegistry()
+	r.CreateFromStruct("u1", &Blueprint{Name: "bp-a", Entry: "a.sh"})
+	r.CreateFromStruct("u2", &Blueprint{Name: "bp-b", Entry: "b.sh"})
+	r.CreateFromStruct("u1", &Blueprint{Name: "bp-c", Entry: "c.sh"})
+
+	list := r.List("")
 	if len(list) != 3 {
 		t.Fatalf("expected 3 blueprints, got %d", len(list))
 	}
 }
 
-func TestBlueprintRegistry_Delete(t *testing.T) {
+func TestRegistry_ListByOwner(t *testing.T) {
 	r := NewRegistry()
-	r.Register(&Blueprint{ID: "bp-del"})
-	if err := r.Delete("bp-del"); err != nil {
+	r.CreateFromStruct("user-x", &Blueprint{Name: "x-1", Entry: "a.sh"})
+	r.CreateFromStruct("user-y", &Blueprint{Name: "y-1", Entry: "b.sh"})
+	r.CreateFromStruct("user-x", &Blueprint{Name: "x-2", Entry: "c.sh"})
+
+	// List by status "" returns all
+	list := r.List("")
+	if len(list) != 3 {
+		t.Fatalf("expected 3 blueprints, got %d", len(list))
+	}
+}
+
+func TestRegistry_Delete(t *testing.T) {
+	r := NewRegistry()
+	created, err := r.CreateFromStruct("u1", &Blueprint{Name: "del-test", Entry: "run.sh"})
+	if err != nil {
+		t.Fatalf("CreateFromStruct: %v", err)
+	}
+	if err := r.Delete(created.ID); err != nil {
 		t.Fatalf("Delete: %v", err)
 	}
-	if r.Get("bp-del") != nil {
+	if r.Get(created.ID) != nil {
 		t.Fatal("expected nil after delete")
 	}
 }
 
-func TestBlueprintRegistry_DuplicateID(t *testing.T) {
+func TestRegistry_Update(t *testing.T) {
 	r := NewRegistry()
-	r.Register(&Blueprint{ID: "bp-dup"})
-	err := r.Register(&Blueprint{ID: "bp-dup"})
-	if err == nil {
-		t.Fatal("expected error on duplicate blueprint ID")
-	}
-}
-
-func TestBlueprintToYAML(t *testing.T) {
-	bp := &Blueprint{
-		ID:          "bp-export",
-		Name:        "export-test",
-		Version:     "1.0",
-		Description: "Export test",
-		Entry:       "main.py",
-		Status:      "active",
-	}
-
-	out, err := yaml.Marshal(bp)
+	created, _ := r.CreateFromStruct("u1", &Blueprint{Name: "update-test", Entry: "old.sh"})
+	updated, err := r.Update(created.ID, []byte("name: updated-bp\nversion: \"2.0\"\nentry: new.sh\n"))
 	if err != nil {
-		t.Fatalf("Marshal: %v", err)
+		t.Fatalf("Update: %v", err)
 	}
-
-	var decoded Blueprint
-	if err := yaml.Unmarshal(out, &decoded); err != nil {
-		t.Fatalf("Unmarshal round-trip: %v", err)
-	}
-	if decoded.Name != "export-test" {
-		t.Fatalf("expected export-test, got %s", decoded.Name)
+	if updated.Name != "updated-bp" {
+		t.Fatalf("expected updated-bp, got %s", updated.Name)
 	}
 }
 
-func TestBlueprintRegistry_GetNotFound(t *testing.T) {
+func TestRegistry_IncrementExecutions(t *testing.T) {
 	r := NewRegistry()
-	if bp := r.Get("nonexistent"); bp != nil {
-		t.Fatal("expected nil for nonexistent blueprint")
+	created, _ := r.CreateFromStruct("u1", &Blueprint{Name: "exec-test", Entry: "exec.sh"})
+	r.IncrementExecutions(created.ID)
+	got := r.Get(created.ID)
+	if got.Executions != 1 {
+		t.Fatalf("expected 1 execution, got %d", got.Executions)
+	}
+}
+
+func TestRegistry_MarshalYAML(t *testing.T) {
+	r := NewRegistry()
+	created, _ := r.CreateFromStruct("u1", &Blueprint{Name: "yaml-test", Entry: "run.sh"})
+	out, err := r.MarshalYAML(created.ID)
+	if err != nil {
+		t.Fatalf("MarshalYAML: %v", err)
+	}
+	if !strings.Contains(string(out), "yaml-test") {
+		t.Fatal("expected YAML to contain blueprint name")
+	}
+}
+
+func TestRegistry_Stats(t *testing.T) {
+	r := NewRegistry()
+	r.CreateFromStruct("u1", &Blueprint{Name: "stats-test", Entry: "stats.sh"})
+	stats := r.Stats()
+	if stats == nil {
+		t.Fatal("expected stats to be non-nil")
 	}
 }
 
@@ -178,80 +212,27 @@ func TestBlueprintDefaults(t *testing.T) {
 		Entry:   "run.sh",
 		Version: "1.0",
 	}
-
-	_ = bp
-	// Blueprint should have zero values for optional fields
 	if bp.Status != "" {
 		t.Fatalf("expected empty status, got %s", bp.Status)
 	}
 	if bp.Constraints != nil {
 		t.Fatal("expected nil constraints")
 	}
-	if bp.RetryPolicy != nil {
-		t.Fatal("expected nil retry policy")
-	}
 	if bp.Executions != 0 {
 		t.Fatalf("expected 0 executions, got %d", bp.Executions)
 	}
 }
 
-func TestBlueprintTags(t *testing.T) {
-	bp := &Blueprint{
-		ID:   "bp-tags",
-		Name: "tags-test",
-		Tags: map[string]string{
-			"env":     "prod",
-			"team":    "ml",
-			"project": "llm",
-		},
-	}
-
-	r := NewRegistry()
-	r.Register(bp)
-
-	got := r.Get("bp-tags")
-	if got == nil {
-		t.Fatal("expected blueprint")
-	}
-	if len(got.Tags) != 3 {
-		t.Fatalf("expected 3 tags, got %d", len(got.Tags))
-	}
-	if got.Tags["team"] != "ml" {
-		t.Fatalf("expected team=ml, got %s", got.Tags["team"])
-	}
-}
-
-func TestBlueprintTimestampOnCreate(t *testing.T) {
-	r := NewRegistry()
-	bp := &Blueprint{ID: "bp-time", Name: "time-test"}
-	r.Register(bp)
-
-	got := r.Get("bp-time")
-	if got.CreatedAt.IsZero() {
-		t.Fatal("expected CreatedAt to be set")
-	}
-	if got.UpdatedAt.IsZero() {
-		t.Fatal("expected UpdatedAt to be set")
-	}
-	_ = time.Now() // verify time package imported
-}
-
-func TestBlueprintStringRoundTrip(t *testing.T) {
+func TestBlueprintRoundTrip(t *testing.T) {
 	original := `
 name: roundtrip
 version: "99.0"
-description: Test
+description: Round trip test
 entry: test.sh
 constraints:
   budget_usd: 50
   gpu: required
   max_nodes: 5
-inputs:
-  - path: /tmp/in
-    type: file
-outputs:
-  - path: /tmp/out
-    type: file
 `
 
 	var bp Blueprint
@@ -259,7 +240,6 @@ outputs:
 		t.Fatalf("Unmarshal: %v", err)
 	}
 
-	// Re-marshal and check it's valid
 	out, err := yaml.Marshal(&bp)
 	if err != nil {
 		t.Fatalf("Marshal: %v", err)
@@ -269,20 +249,18 @@ outputs:
 	}
 }
 
-func TestArtifactTypes(t *testing.T) {
-	tests := []struct {
-		artifact Artifact
-		valid    bool
-	}{
-		{Artifact{Path: "/tmp/f", Type: "file"}, true},
-		{Artifact{Path: "/tmp/d", Type: "directory"}, true},
-		{Artifact{Path: "*.log", Type: "glob"}, true},
-		{Artifact{Path: "/tmp/x", Type: "unknown"}, true}, // unknown types accepted
+func TestBlueprintTags(t *testing.T) {
+	r := NewRegistry()
+	bp, _ := r.CreateFromStruct("u1", &Blueprint{
+		Name: "tags-test",
+		Entry: "run.sh",
+		Tags: map[string]string{"env": "prod", "team": "ml"},
+	})
+	got := r.Get(bp.ID)
+	if len(got.Tags) != 2 {
+		t.Fatalf("expected 2 tags, got %d", len(got.Tags))
 	}
-
-	for _, tt := range tests {
-		if tt.artifact.Path == "" {
-			t.Error("artifact path should not be empty")
-		}
+	if got.Tags["env"] != "prod" {
+		t.Fatalf("expected env=prod, got %s", got.Tags["env"])
 	}
 }

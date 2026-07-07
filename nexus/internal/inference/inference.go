@@ -74,6 +74,9 @@ func NewManager() *Manager {
 func NewDefaultManager() *Manager {
 	m := NewManager()
 	m.Register(NewHeuristicBackend(), true)
+	// TreeML backend: pure Go GBDT + Isolation Forest. Registered as default
+	// for all tasks; if no model is loaded it falls back to heuristic.
+	m.Register(NewTreeMLBackend(""), false)
 	return m
 }
 

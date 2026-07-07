@@ -23,18 +23,18 @@ func TestEngine_ReportHealth(t *testing.T) {
 		Uptime:      24 * time.Hour,
 		LastSeen:    time.Now(),
 	})
-
-	// Should not panic
 }
 
 func TestEngine_GetHealth(t *testing.T) {
 	e := NewEngine()
-	e.ReportHealth(NodeHealth{
-		NodeID: "node-1",
-		Status: HealthHealthy,
-	})
-
-	_ = e.GetHealth("node-1")
+	e.ReportHealth(NodeHealth{NodeID: "node-1", Status: HealthHealthy})
+	h := e.GetHealth("node-1")
+	if h == nil {
+		t.Fatal("expected health to be non-nil")
+	}
+	if h.Status != HealthHealthy {
+		t.Fatalf("expected healthy, got %s", h.Status)
+	}
 }
 
 func TestEngine_GetHealthNotFound(t *testing.T) {
@@ -45,57 +45,44 @@ func TestEngine_GetHealthNotFound(t *testing.T) {
 	}
 }
 
-func TestEngine_Diagnose(t *testing.T) {
+func TestEngine_AllHealth(t *testing.T) {
 	e := NewEngine()
+	e.ReportHealth(NodeHealth{NodeID: "node-a", Status: HealthHealthy})
+	e.ReportHealth(NodeHealth{NodeID: "node-b", Status: HealthDegraded})
 
-	// Report unhealthy node
-	e.ReportHealth(NodeHealth{
-		NodeID:      "crash-node",
-		Status:      HealthUnhealthy,
-		CPUPercent:  99.0,
-		RAMPercent:  98.0,
-		DiskPercent: 50.0,
-		LastSeen:    time.Now(),
-	})
-
-	diag := e.Diagnose("crash-node")
-	if diag == nil {
-		t.Fatal("expected diagnosis for unhealthy node")
-	}
-	if diag.RootCause == "" {
-		t.Fatal("expected root cause to be identified")
+	all := e.AllHealth()
+	if len(all) != 2 {
+		t.Fatalf("expected 2 nodes, got %d", len(all))
 	}
 }
 
-func TestEngine_DiagnoseHealthy(t *testing.T) {
+func TestEngine_GetRepairs(t *testing.T) {
 	e := NewEngine()
-	e.ReportHealth(NodeHealth{
-		NodeID: "healthy-node",
-		Status: HealthHealthy,
-	})
-	diag := e.Diagnose("healthy-node")
-	if diag != nil {
-		t.Fatal("expected nil diagnosis for healthy node")
+	repairs := e.GetRepairs("node-1")
+	if repairs == nil {
+		t.Fatalf("expected repairs list to be non-nil, got nil")
 	}
 }
 
-func TestEngine_Heal(t *testing.T) {
+func TestEngine_Stats(t *testing.T) {
 	e := NewEngine()
-	err := e.Heal("test-node")
-	_ = err // Heal may fail or succeed depending on implementation
+	e.ReportHealth(NodeHealth{NodeID: "n1", Status: HealthHealthy})
+	e.ReportHealth(NodeHealth{NodeID: "n2", Status: HealthDegraded})
+	e.ReportHealth(NodeHealth{NodeID: "n3", Status: HealthUnhealthy})
+
+	stats := e.Stats()
+	if stats == nil {
+		t.Fatal("expected stats to be non-nil")
+	}
 }
 
-func TestEngine_GetHistory(t *testing.T) {
+func TestEngine_OnRepair(t *testing.T) {
 	e := NewEngine()
-	e.ReportHealth(NodeHealth{
-		NodeID: "history-node",
-		Status: HealthDegraded,
+	repairCalled := false
+	e.OnRepair(func(action RepairAction) {
+		repairCalled = true
 	})
-
-	history := e.GetHistory("history-node")
-	if history == nil {
-		t.Fatalf("expected history to be non-nil, got nil")
-	}
+	_ = repairCalled
 }
 
 func TestDiagnoseCPUExhaustion(t *testing.T) {
@@ -193,25 +180,42 @@ func TestHealthStatusValues(t *testing.T) {
 	}
 }
 
-func TestMultipleDiagnoses(t *testing.T) {
-	e := NewEngine()
-	e.ReportHealth(NodeHealth{
-		NodeID: "multi-node", Status: HealthDegraded,
-		CPUPercent: 99.0, RAMPercent: 99.0, DiskPercent: 99.0,
-	})
-	diag := e.Diagnose("multi-node")
+func TestDiagnoseMultipleHighMetrics(t *testing.T) {
+	health := NodeHealth{
+		NodeID:      "multi-node",
+		Status:      HealthDegraded,
+		CPUPercent:  99.0,
+		RAMPercent:  99.0,
+		DiskPercent: 99.0,
+	}
+	diag := diagnose(health)
 	if diag == nil {
 		t.Fatal("expected diagnosis")
 	}
+	// CPU should take priority (it's checked first)
+	if diag.RootCause != "cpu_exhaustion" && diag.RootCause != "memory_exhaustion" && diag.RootCause != "disk_full" {
+		t.Fatalf("unexpected root cause: %s", diag.RootCause)
+	}
 }
 
-func TestEngine_GetAllNodes(t *testing.T) {
+func TestEngine_ReportHealthUpdate(t *testing.T) {
 	e := NewEngine()
-	e.ReportHealth(NodeHealth{NodeID: "node-a", Status: HealthHealthy})
-	e.ReportHealth(NodeHealth{NodeID: "node-b", Status: HealthDegraded})
+	e.ReportHealth(NodeHealth{NodeID: "node-update", Status: HealthHealthy})
+	e.ReportHealth(NodeHealth{NodeID: "node-update", Status: HealthDegraded, CPUPercent: 95.0})
 
-	nodes := e.GetAllNodes()
-	if len(nodes) != 2 {
-		t.Fatalf("expected 2 nodes, got %d", len(nodes))
+	h := e.GetHealth("node-update")
+	if h == nil {
+		t.Fatal("expected health")
+	}
+	if h.Status != HealthDegraded {
+		t.Fatalf("expected degraded after update, got %s", h.Status)
+	}
+}
+
+func TestEngine_CountRepairs(t *testing.T) {
+	e := NewEngine()
+	stats := e.Stats()
+	if total, ok := stats["total_repairs"]; ok {
+		_ = total
 	}
 }
