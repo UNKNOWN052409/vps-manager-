@@ -29,6 +29,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -145,6 +146,8 @@ func main() {
 		cmdIntelligence(cfg, os.Args[2:])
 	case "autonomy", "auto":
 		cmdAutonomy(cfg, os.Args[2:])
+	case "policy", "arbiter", "arbitrate":
+		cmdPolicy(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -235,6 +238,9 @@ USAGE:
 
   fabric autonomy
     Show self-management decisions from the observe→predict→prevent→repair loop.
+
+  fabric policy
+    Show deterministic safety-first policy arbitration settings
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -715,6 +721,49 @@ func cmdAutonomy(cfg Config, args []string) {
 		}
 		fmt.Printf("%s %v %v on %v — %v\n", mark, d["stage"], d["action"], d["node_id"], d["reason"])
 		fmt.Printf("   risk=%v confidence=%v auto_safe=%v\n", d["risk"], d["confidence"], d["auto_safe"])
+	}
+}
+
+func cmdPolicy(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/kernel/policy/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Fabric Policy Arbiter")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Mode: %v\n", result["mode"])
+	fmt.Printf("Safety-first: %v\n", result["safety_first"])
+	fmt.Printf("Safety veto risk: %v\n", result["safety_veto_risk"])
+	if weights, ok := result["default_weights"].(map[string]interface{}); ok {
+		fmt.Println("Default weights:")
+		keys := make([]string, 0, len(weights))
+		for k := range weights {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Printf("  %s: %v\n", k, weights[k])
+		}
 	}
 }
 

@@ -1515,6 +1515,7 @@ func main() {
 	// workload-specific logic; specialized engines remain responsible for execution,
 	// transport, memory, knowledge, and evolution.
 	fabricKernel := fabrickernel.New(nexusID)
+	policyArbiter := fabrickernel.NewPolicyArbiter()
 	if dir := kernelStateDir(nexusID, memoryOnly); dir != "" {
 		if err := fabricKernel.EnablePersistence(dir); err != nil {
 			log.Printf("[Kernel] persistence disabled: %v", err)
@@ -1575,6 +1576,10 @@ func main() {
 		snap := autonomyEngine.Snapshot()
 		ready := autonomyEngine != nil
 		return fabrickernel.ComponentHealth{Ready: ready, Degraded: snap.Critical > 0 || snap.Warnings > 0, State: "observe→predict→prevent→repair loop active", Signals: map[string]interface{}{"nodes_observed": snap.NodesObserved, "decisions": len(snap.Decisions), "warnings": snap.Warnings, "critical": snap.Critical, "auto_safe_actions": snap.AutoSafeActions}}
+	})
+	fabricKernel.RegisterEngine("policy-arbiter", fabrickernel.PillarKernel, func(context.Context) fabrickernel.ComponentHealth {
+		ready := policyArbiter != nil
+		return fabrickernel.ComponentHealth{Ready: ready, State: "deterministic safety-first policy arbitration active", Signals: map[string]interface{}{"safety_veto_risk": policyArbiter.SafetyVetoRisk, "default_weights": policyArbiter.DefaultWeights}}
 	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
@@ -3567,6 +3572,39 @@ func main() {
 		}
 		json.NewEncoder(w).Encode(fabricKernel.Snapshot(r.Context()))
 	})
+	mux.HandleFunc("/api/kernel/policy/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"mode": "deterministic_offline", "safety_first": true, "safety_veto_risk": policyArbiter.SafetyVetoRisk, "default_weights": policyArbiter.DefaultWeights})
+	})
+	mux.HandleFunc("/api/kernel/policy/arbitrate", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
+			return
+		}
+		var req fabrickernel.ArbitrationRequest
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+			return
+		}
+		decision := policyArbiter.Arbitrate(req)
+		fabricKernel.Publish(fabrickernel.Event{Type: "policy.arbitrated", Source: "policy-arbiter", Pillar: fabrickernel.PillarKernel, Message: "policy arbitration completed", Data: map[string]interface{}{"intent": decision.Intent, "mode": decision.Mode, "winner": decision.Winner != nil, "denied": len(decision.Denied)}})
+		json.NewEncoder(w).Encode(decision)
+	})
 	mux.HandleFunc("/api/features/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3618,6 +3656,7 @@ func main() {
 			feature("Safe proxy", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric proxy --listen 127.0.0.1:1080", "curl -x http://127.0.0.1:1080 https://api.ipify.org"}),
 			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
 			feature("Autonomy loop", "observe→predict→prevent→repair decisions run continuously", true, nil, []string{"fabric autonomy", "fabric kernel"}),
+			feature("Policy arbitration", "deterministic safety-first arbitration resolves engine proposals", policyArbiter != nil, emptyIf(policyArbiter != nil, "policy arbiter unavailable"), []string{"fabric policy", "fabric kernel"}),
 			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
