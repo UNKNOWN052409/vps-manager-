@@ -351,7 +351,7 @@ func cmdStatus(cfg Config, args []string) {
 	fmt.Println("Fabric by Fancide — feature status")
 	fmt.Println(strings.Repeat("─", 58))
 	fmt.Printf("Core: %v\n", result["core"])
-	fmt.Printf("Cells: alive=%v linux=%v windows=%v crashed=%v\n", result["alive_cells"], result["alive_linux"], result["alive_windows"], result["crashed_cells"])
+	fmt.Printf("Cells: alive=%v linux=%v windows=%v recovering=%v crashed=%v\n", result["alive_cells"], result["alive_linux"], result["alive_windows"], result["recovering_cells"], result["crashed_cells"])
 	fmt.Printf("Next: %v\n\n", result["next_best"])
 	features, _ := result["features"].([]interface{})
 	for _, item := range features {

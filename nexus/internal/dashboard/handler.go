@@ -73,24 +73,24 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 // ── Node Types ──
 
 type nodeJSON struct {
-	ID        string  `json:"id"`
-	Group     string  `json:"group"`
-	Status    string  `json:"status"`
-	Platform  string  `json:"platform"`
-	Distro    string  `json:"distro"`
-	Arch      string  `json:"arch"`
-	CPUUsage  float64 `json:"cpu_usage"`
-	RAMUsage  float64 `json:"ram_usage"`
-	RAMTotal  float64 `json:"ram_total"`
-	DiskFree  uint64  `json:"disk_free"`
-	DiskTotal uint64  `json:"disk_total"`
-	NetSent   uint64  `json:"net_sent"`
-	NetRecv   uint64  `json:"net_recv"`
-	Uptime    uint64  `json:"uptime"`
-	Load1     float64 `json:"load_1"`
-	Load5     float64 `json:"load_5"`
-	LastSeen  string  `json:"last_seen"`
-	PeerID    string  `json:"peer_id"`
+	ID        string        `json:"id"`
+	Group     string        `json:"group"`
+	Status    string        `json:"status"`
+	Platform  string        `json:"platform"`
+	Distro    string        `json:"distro"`
+	Arch      string        `json:"arch"`
+	CPUUsage  float64       `json:"cpu_usage"`
+	RAMUsage  float64       `json:"ram_usage"`
+	RAMTotal  float64       `json:"ram_total"`
+	DiskFree  uint64        `json:"disk_free"`
+	DiskTotal uint64        `json:"disk_total"`
+	NetSent   uint64        `json:"net_sent"`
+	NetRecv   uint64        `json:"net_recv"`
+	Uptime    uint64        `json:"uptime"`
+	Load1     float64       `json:"load_1"`
+	Load5     float64       `json:"load_5"`
+	LastSeen  string        `json:"last_seen"`
+	PeerID    string        `json:"peer_id"`
 	Offering  *offeringJSON `json:"offering,omitempty"`
 }
 
@@ -140,7 +140,7 @@ func (h *Handler) serveNodes(w http.ResponseWriter, r *http.Request) {
 			DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
 			NetSent: n.NetSent, NetRecv: n.NetRecv,
 			Load1: n.Load1, Load5: n.Load5,
-			Uptime: n.Uptime,
+			Uptime:   n.Uptime,
 			LastSeen: n.LastSeen.Format(time.RFC3339),
 			PeerID:   h.NexusID,
 		}
@@ -204,12 +204,12 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 
 	type detailJSON struct {
 		nodeJSON
-		IP            string  `json:"ip,omitempty"`
-		Quarantined   bool    `json:"quarantined"`
-		Integrity     float64 `json:"integrity_score"`
-		TrafficSent   uint64  `json:"traffic_sent_rate"`
-		TrafficRecv   uint64  `json:"traffic_recv_rate"`
-		DesiredGroup  int     `json:"desired_replicas"`
+		IP           string  `json:"ip,omitempty"`
+		Quarantined  bool    `json:"quarantined"`
+		Integrity    float64 `json:"integrity_score"`
+		TrafficSent  uint64  `json:"traffic_sent_rate"`
+		TrafficRecv  uint64  `json:"traffic_recv_rate"`
+		DesiredGroup int     `json:"desired_replicas"`
 	}
 
 	d := detailJSON{
@@ -220,7 +220,7 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 			DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
 			NetSent: n.NetSent, NetRecv: n.NetRecv,
 			Load1: n.Load1, Load5: n.Load5,
-			Uptime: n.Uptime,
+			Uptime:   n.Uptime,
 			LastSeen: n.LastSeen.Format(time.RFC3339),
 			PeerID:   h.NexusID,
 		},
@@ -257,6 +257,7 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 type statsJSON struct {
 	Total        int     `json:"total"`
 	Alive        int     `json:"alive"`
+	Recovering   int     `json:"recovering"`
 	Crashed      int     `json:"crashed"`
 	UserShutdown int     `json:"user_shutdown"`
 	Overloaded   int     `json:"overloaded"`
@@ -284,6 +285,8 @@ func (h *Handler) serveStats(w http.ResponseWriter, r *http.Request) {
 			s.Alive++
 			cpuSum += n.CPUUsage
 			ramSum += n.RAMUsage
+		case fleet.StatusRecovering:
+			s.Recovering++
 		case fleet.StatusCrashed:
 			s.Crashed++
 		case fleet.StatusUserShutdown:
@@ -310,6 +313,8 @@ func (h *Handler) serveStats(w http.ResponseWriter, r *http.Request) {
 			switch p.Status {
 			case "ALIVE":
 				s.Alive++
+			case "RECOVERING":
+				s.Recovering++
 			case "CRASHED":
 				s.Crashed++
 			case "OVERLOADED":
@@ -395,13 +400,13 @@ func (h *Handler) serveGroupDetails(w http.ResponseWriter, r *http.Request) {
 // ── Mesh Overview ──
 
 type meshJSON struct {
-	NexusID       string          `json:"nexus_id"`
-	IsPrimary     bool            `json:"is_primary"`
-	Reservoir     fleet.Reservoir `json:"reservoir"`
-	Stats         statsJSON       `json:"stats"`
-	Groups        interface{}     `json:"groups"`
-	ConnectedWS   int             `json:"connected_ws"`
-	PendingCmds   int             `json:"pending_commands"`
+	NexusID     string          `json:"nexus_id"`
+	IsPrimary   bool            `json:"is_primary"`
+	Reservoir   fleet.Reservoir `json:"reservoir"`
+	Stats       statsJSON       `json:"stats"`
+	Groups      interface{}     `json:"groups"`
+	ConnectedWS int             `json:"connected_ws"`
+	PendingCmds int             `json:"pending_commands"`
 }
 
 func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
@@ -419,6 +424,8 @@ func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
 			s.Alive++
 			cpuSum += n.CPUUsage
 			ramSum += n.RAMUsage
+		case fleet.StatusRecovering:
+			s.Recovering++
 		case fleet.StatusCrashed:
 			s.Crashed++
 		case fleet.StatusUserShutdown:

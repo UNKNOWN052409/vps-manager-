@@ -2,6 +2,8 @@
 
 Fabric turns scattered compute into one intent-driven runtime.
 
+The architectural source of truth is [`FABRIC-MASTER-DIRECTIVE.md`](FABRIC-MASTER-DIRECTIVE.md).
+
 Install one binary on anything you own or can run code on — cloud servers, home PCs,
 managed sandboxes, notebooks, old laptops, Raspberry Pis, spot instances — and Fabric
 builds a live capability graph across them.

@@ -15,12 +15,13 @@ import (
 type NodeStatus string
 
 const (
-	StatusAlive         NodeStatus = "ALIVE"
-	StatusCrashed       NodeStatus = "CRASHED"
-	StatusUserShutdown  NodeStatus = "USER_SHUTDOWN"
-	StatusUnknown       NodeStatus = "UNKNOWN"
-	StatusOverloaded    NodeStatus = "OVERLOADED"
-	StatusQuarantined   NodeStatus = "QUARANTINED"
+	StatusAlive        NodeStatus = "ALIVE"
+	StatusRecovering   NodeStatus = "RECOVERING"
+	StatusCrashed      NodeStatus = "CRASHED"
+	StatusUserShutdown NodeStatus = "USER_SHUTDOWN"
+	StatusUnknown      NodeStatus = "UNKNOWN"
+	StatusOverloaded   NodeStatus = "OVERLOADED"
+	StatusQuarantined  NodeStatus = "QUARANTINED"
 )
 
 type Node struct {
@@ -45,32 +46,32 @@ type Node struct {
 	Offering   Offering // what this node contributes to the mesh Reservoir
 
 	// Security & Storage
-	QuarantinedAt   *time.Time  `json:"quarantined_at,omitempty"` // when quarantined
+	QuarantinedAt    *time.Time `json:"quarantined_at,omitempty"` // when quarantined
 	QuarantineReason string     `json:"quarantine_reason,omitempty"`
-	IntegrityScore  float64    `json:"integrity_score"`          // 0-100, lower = more suspicious
-	SyncTargets     []string   `json:"sync_targets,omitempty"`   // nodes this node syncs files with
+	IntegrityScore   float64    `json:"integrity_score"`        // 0-100, lower = more suspicious
+	SyncTargets      []string   `json:"sync_targets,omitempty"` // nodes this node syncs files with
 
 	// IP address (extracted from WebSocket connection)
 	IP string `json:"ip,omitempty"`
 
-	mu              sync.RWMutex
+	mu sync.RWMutex
 }
 
 // TrafficSummary holds per-node traffic deltas.
 type TrafficSummary struct {
-	NodeID     string
-	NetSent    uint64
-	NetRecv    uint64
-	SentRate   float64 // bytes/sec (over last interval)
-	RecvRate   float64
-	Timestamp  time.Time
+	NodeID    string
+	NetSent   uint64
+	NetRecv   uint64
+	SentRate  float64 // bytes/sec (over last interval)
+	RecvRate  float64
+	Timestamp time.Time
 }
 
 type OverloadRule struct {
-	CPUThreshold  float64 // >80%
-	RAMThreshold  float64 // >85%
-	NetThreshold  uint64  // >100MB delta per heartbeat
-	Cooldown      time.Duration
+	CPUThreshold float64 // >80%
+	RAMThreshold float64 // >85%
+	NetThreshold uint64  // >100MB delta per heartbeat
+	Cooldown     time.Duration
 }
 
 var DefaultOverloadRule = OverloadRule{
@@ -84,17 +85,17 @@ var DefaultOverloadRule = OverloadRule{
 
 // GroupState holds the desired and actual state for a group of VPS nodes.
 type GroupState struct {
-	Group           string  `json:"group"`
-	DesiredReplicas int     `json:"desired_replicas"`
-	MinReplicas     int     `json:"min_replicas"`      // minimum for autoscaler
-	MaxReplicas     int     `json:"max_replicas"`      // maximum for autoscaler
-	Autoscale       bool    `json:"autoscale"`          // enable autoscaler
-	TargetCPU       float64 `json:"target_cpu"`         // autoscale target CPU %
-	TargetRAM       float64 `json:"target_ram"`         // autoscale target RAM %
-	RolloutVersion  string  `json:"rollout_version"`    // current rollout version
-	RolloutStatus   string  `json:"rollout_status"`     // "", "in_progress", "completed", "failed"
-	RolloutBatch    int     `json:"rollout_batch"`      // batch size for rolling update
-	ServiceTemplate string  `json:"service_template"`   // JSON-encoded service spec
+	Group           string    `json:"group"`
+	DesiredReplicas int       `json:"desired_replicas"`
+	MinReplicas     int       `json:"min_replicas"`     // minimum for autoscaler
+	MaxReplicas     int       `json:"max_replicas"`     // maximum for autoscaler
+	Autoscale       bool      `json:"autoscale"`        // enable autoscaler
+	TargetCPU       float64   `json:"target_cpu"`       // autoscale target CPU %
+	TargetRAM       float64   `json:"target_ram"`       // autoscale target RAM %
+	RolloutVersion  string    `json:"rollout_version"`  // current rollout version
+	RolloutStatus   string    `json:"rollout_status"`   // "", "in_progress", "completed", "failed"
+	RolloutBatch    int       `json:"rollout_batch"`    // batch size for rolling update
+	ServiceTemplate string    `json:"service_template"` // JSON-encoded service spec
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
 }
@@ -119,61 +120,61 @@ type FleetSpec struct {
 }
 
 type FleetSpecSpec struct {
-	Replicas int            `json:"replicas" yaml:"replicas"`
-	Group    string         `json:"group" yaml:"group"`
-	Provider string         `json:"provider,omitempty" yaml:"provider,omitempty"`
-	Region   string         `json:"region,omitempty" yaml:"region,omitempty"`
-	Plan     string         `json:"plan,omitempty" yaml:"plan,omitempty"`
-	Services []ServiceTemplate `json:"services" yaml:"services"`
-	Env      map[string]string `json:"env,omitempty" yaml:"env,omitempty"`
-	AutoRevive bool `json:"autoRevive" yaml:"autoRevive"`
-	Autoscale   *struct {
+	Replicas   int               `json:"replicas" yaml:"replicas"`
+	Group      string            `json:"group" yaml:"group"`
+	Provider   string            `json:"provider,omitempty" yaml:"provider,omitempty"`
+	Region     string            `json:"region,omitempty" yaml:"region,omitempty"`
+	Plan       string            `json:"plan,omitempty" yaml:"plan,omitempty"`
+	Services   []ServiceTemplate `json:"services" yaml:"services"`
+	Env        map[string]string `json:"env,omitempty" yaml:"env,omitempty"`
+	AutoRevive bool              `json:"autoRevive" yaml:"autoRevive"`
+	Autoscale  *struct {
 		MinReplicas int     `json:"minReplicas" yaml:"minReplicas"`
 		MaxReplicas int     `json:"maxReplicas" yaml:"maxReplicas"`
 		TargetCPU   float64 `json:"targetCPU" yaml:"targetCPU"`
 		TargetRAM   float64 `json:"targetRAM" yaml:"targetRAM"`
 	} `json:"autoscale,omitempty" yaml:"autoscale,omitempty"`
 	RollingUpdate *struct {
-		BatchSize   int           `json:"batchSize" yaml:"batchSize"`
-		MinReadySec int           `json:"minReadySec" yaml:"minReadySec"`
+		BatchSize   int `json:"batchSize" yaml:"batchSize"`
+		MinReadySec int `json:"minReadySec" yaml:"minReadySec"`
 	} `json:"rollingUpdate,omitempty" yaml:"rollingUpdate,omitempty"`
 }
 
 type Manager struct {
-	db            *sql.DB
-	writeMu       sync.Mutex
-	nodesMu       sync.RWMutex
-	nodes         map[string]*Node
-	stopCh        chan struct{}
-	groupsMu      sync.RWMutex
-	groups        map[string]map[string]bool // groupName → set of nodeIDs
-	traffic       []TrafficSummary
-	trafficMu     sync.RWMutex
-	overloadRule  OverloadRule
-	trafficIdx    int
-	stateMu       sync.RWMutex
-	groupStates   map[string]*GroupState // groupName → desired state
-	fleetDB       *sql.DB                // separate DB for desired state
-	metricsLog    []MetricsSample
-	metricsMu     sync.RWMutex
-	metricsIdx    int
-	groupsDirty       bool                // whether groups index needs rebuild
-	persistCh         chan persistJob     // buffered channel for throttled persistence
+	db                 *sql.DB
+	writeMu            sync.Mutex
+	nodesMu            sync.RWMutex
+	nodes              map[string]*Node
+	stopCh             chan struct{}
+	groupsMu           sync.RWMutex
+	groups             map[string]map[string]bool // groupName → set of nodeIDs
+	traffic            []TrafficSummary
+	trafficMu          sync.RWMutex
+	overloadRule       OverloadRule
+	trafficIdx         int
+	stateMu            sync.RWMutex
+	groupStates        map[string]*GroupState // groupName → desired state
+	fleetDB            *sql.DB                // separate DB for desired state
+	metricsLog         []MetricsSample
+	metricsMu          sync.RWMutex
+	metricsIdx         int
+	groupsDirty        bool            // whether groups index needs rebuild
+	persistCh          chan persistJob // buffered channel for throttled persistence
 	closePersistChOnce sync.Once
 
-	onNodeJoin    []func(nodeID string) // callbacks when a node joins
-	onNodeLeave   []func(nodeID string) // callbacks when a node leaves
+	onNodeJoin  []func(nodeID string) // callbacks when a node joins
+	onNodeLeave []func(nodeID string) // callbacks when a node leaves
 }
 
 // persistJob describes a single node persistence request.
 type persistJob struct {
 	id, group, platform, distro, arch, status string
-	cpu, ram, ramTotal                       float64
-	diskFree, diskTotal                      uint64
-	netSent, netRecv                         uint64
-	load1, load5                             float64
-	uptime                                   uint64
-	now                                      time.Time
+	cpu, ram, ramTotal                        float64
+	diskFree, diskTotal                       uint64
+	netSent, netRecv                          uint64
+	load1, load5                              float64
+	uptime                                    uint64
+	now                                       time.Time
 }
 
 // ── Reservoir (Resource Pool) ──
@@ -224,11 +225,11 @@ type Reservoir struct {
 
 // MetricsSample stores a point-in-time metric summary for a group.
 type MetricsSample struct {
-	Group     string    `json:"group"`
-	AvgCPU    float64   `json:"avg_cpu"`
-	AvgRAM    float64   `json:"avg_ram"`
-	AliveCount int      `json:"alive_count"`
-	Timestamp time.Time `json:"timestamp"`
+	Group      string    `json:"group"`
+	AvgCPU     float64   `json:"avg_cpu"`
+	AvgRAM     float64   `json:"avg_ram"`
+	AliveCount int       `json:"alive_count"`
+	Timestamp  time.Time `json:"timestamp"`
 }
 
 func NewManager(dbPath string) *Manager {
@@ -445,7 +446,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	case m.persistCh <- persistJob{
 		id: id, group: group, platform: platform, distro: distro, arch: arch,
 		status: string(newStatus),
-		cpu: cpu, ram: ram, ramTotal: ramTotal,
+		cpu:    cpu, ram: ram, ramTotal: ramTotal,
 		diskFree: diskFree, diskTotal: diskTotal,
 		netSent: netSent, netRecv: netRecv,
 		load1: load1, load5: load5, uptime: uptime, now: now,
@@ -461,7 +462,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 		m.markGroupsDirty()
 	}
 
-	if oldStatus == StatusCrashed || oldStatus == StatusUnknown {
+	if oldStatus == StatusCrashed || oldStatus == StatusUnknown || oldStatus == StatusRecovering {
 		log.Printf("[Fleet] Node %s recovered from %s", id, oldStatus)
 	}
 }
@@ -675,7 +676,7 @@ func (m *Manager) MarkCrashed(id string) bool {
 		return false
 	}
 	node.mu.Lock()
-	if node.Status == StatusAlive || node.Status == StatusOverloaded {
+	if node.Status == StatusAlive || node.Status == StatusOverloaded || node.Status == StatusRecovering {
 		node.Status = StatusCrashed
 		node.mu.Unlock()
 		log.Printf("[Fleet] Node %s marked CRASHED", id)
@@ -687,20 +688,36 @@ func (m *Manager) MarkCrashed(id string) bool {
 }
 
 func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
+	// Two-stage failure classification:
+	//   ALIVE/OVERLOADED -> RECOVERING after the soft timeout.
+	//   RECOVERING       -> CRASHED only after a longer hard timeout.
+	//
+	// Outbound WebSocket Cells often survive transient Cloudflare/Wi-Fi/provider
+	// stalls by reconnecting. Calling those stalls CRASHED creates noisy UX and
+	// triggers unnecessary repair loops. Fabric treats the first missed window as
+	// connection healing, then escalates only when recovery did not happen.
+	hardTimeout := timeout * 4
+	if hardTimeout < timeout+30*time.Second {
+		hardTimeout = timeout + 30*time.Second
+	}
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
 	for range ticker.C {
-		type candidate struct{ id string }
+		type candidate struct {
+			id     string
+			status NodeStatus
+			stale  time.Duration
+		}
 		var candidates []candidate
 
 		m.nodesMu.RLock()
 		now := time.Now()
 		for _, node := range m.nodes {
 			node.mu.RLock()
-			if (node.Status == StatusAlive || node.Status == StatusOverloaded) &&
-				now.Sub(node.LastSeen) > timeout {
-				candidates = append(candidates, candidate{id: node.ID})
+			stale := now.Sub(node.LastSeen)
+			if (node.Status == StatusAlive || node.Status == StatusOverloaded || node.Status == StatusRecovering) && stale > timeout {
+				candidates = append(candidates, candidate{id: node.ID, status: node.Status, stale: stale})
 			}
 			node.mu.RUnlock()
 		}
@@ -710,6 +727,7 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 			continue
 		}
 
+		var recovering []string
 		var crashed []string
 		m.nodesMu.Lock()
 		for _, c := range candidates {
@@ -718,16 +736,24 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 				continue
 			}
 			node.mu.Lock()
-			if (node.Status == StatusAlive || node.Status == StatusOverloaded) &&
-				time.Since(node.LastSeen) > timeout {
+			stale := time.Since(node.LastSeen)
+			switch {
+			case (node.Status == StatusAlive || node.Status == StatusOverloaded) && stale > timeout:
+				node.Status = StatusRecovering
+				recovering = append(recovering, c.id)
+				log.Printf("[Fleet] Node %s RECOVERING: heartbeat stale for %s; waiting before crash escalation", c.id, stale.Round(time.Second))
+			case node.Status == StatusRecovering && stale > hardTimeout:
 				node.Status = StatusCrashed
 				crashed = append(crashed, c.id)
-				log.Printf("[Fleet] ALERT: Node %s CRASHED", c.id)
+				log.Printf("[Fleet] ALERT: Node %s CRASHED after %s without recovery", c.id, stale.Round(time.Second))
 			}
 			node.mu.Unlock()
 		}
 		m.nodesMu.Unlock()
 
+		for _, id := range recovering {
+			go m.updateNodeStatus(id, string(StatusRecovering))
+		}
 		for _, id := range crashed {
 			go m.updateNodeStatus(id, string(StatusCrashed))
 			onCrash(id)
@@ -801,10 +827,10 @@ func (m *Manager) SetDesiredReplicas(group string, replicas int) error {
 	gs, exists := m.groupStates[group]
 	if !exists {
 		gs = &GroupState{
-			Group:     group,
+			Group:       group,
 			MinReplicas: 1,
 			MaxReplicas: 100,
-			CreatedAt: time.Now(),
+			CreatedAt:   time.Now(),
 		}
 		m.groupStates[group] = gs
 	}

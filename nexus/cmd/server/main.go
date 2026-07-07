@@ -3321,6 +3321,7 @@ func main() {
 			return
 		}
 		alive, linuxAlive, crashed := 0, 0, 0
+		recovering := 0
 		windowsAlive := 0
 		gvisorAlive := 0
 		for _, n := range manager.ListNodes() {
@@ -3336,6 +3337,8 @@ func main() {
 				if strings.Contains(strings.ToLower(n.Distro), "gvisor") {
 					gvisorAlive++
 				}
+			} else if n.Status == fleet.StatusRecovering {
+				recovering++
 			} else if n.Status == fleet.StatusCrashed {
 				crashed++
 			}
@@ -3355,17 +3358,18 @@ func main() {
 			feature("Safe proxy", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric proxy --listen 127.0.0.1:1080", "curl -x http://127.0.0.1:1080 https://api.ipify.org"}),
 			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
-			feature("Crash supervision", "connector installs systemd Restart=always or cron watchdog on real VPS", true, nil, []string{"curl -fsSL https://ourproxy.sryze.cc/c/<code> | sh", "systemctl status fabric-cell.service"}),
+			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"brand":         "Fabric by Fancide — Universal Compute OS",
-			"core":          nexusID,
-			"alive_cells":   alive,
-			"alive_linux":   linuxAlive,
-			"alive_windows": windowsAlive,
-			"crashed_cells": crashed,
-			"features":      features,
-			"next_best":     nextBestAction(alive, linuxAlive),
+			"brand":            "Fabric by Fancide — Universal Compute OS",
+			"core":             nexusID,
+			"alive_cells":      alive,
+			"alive_linux":      linuxAlive,
+			"alive_windows":    windowsAlive,
+			"recovering_cells": recovering,
+			"crashed_cells":    crashed,
+			"features":         features,
+			"next_best":        nextBestAction(alive, linuxAlive),
 		})
 	})
 	mux.HandleFunc("/api/tunnel/direct/status", func(w http.ResponseWriter, r *http.Request) {
