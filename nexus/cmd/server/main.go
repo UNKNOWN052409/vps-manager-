@@ -803,6 +803,24 @@ func passiveStatePath(nexusID string, memoryOnly bool) string {
 	return filepath.Join(base, "core", nexusID, "passive-state.json")
 }
 
+func kernelStateDir(nexusID string, memoryOnly bool) string {
+	if memoryOnly {
+		return ""
+	}
+	if p := os.Getenv("FABRIC_KERNEL_STATE_DIR"); p != "" {
+		return p
+	}
+	base := os.Getenv("FABRIC_STATE_DIR")
+	if base == "" {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			base = filepath.Join(home, ".fabric")
+		} else {
+			base = filepath.Join(os.TempDir(), ".fabric")
+		}
+	}
+	return filepath.Join(base, "core", nexusID, "kernel")
+}
+
 func main() {
 	authTokens := newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
@@ -1497,6 +1515,13 @@ func main() {
 	// workload-specific logic; specialized engines remain responsible for execution,
 	// transport, memory, knowledge, and evolution.
 	fabricKernel := fabrickernel.New(nexusID)
+	if dir := kernelStateDir(nexusID, memoryOnly); dir != "" {
+		if err := fabricKernel.EnablePersistence(dir); err != nil {
+			log.Printf("[Kernel] persistence disabled: %v", err)
+		} else {
+			log.Printf("[Kernel] persistent state enabled at %s", dir)
+		}
+	}
 	cellCounts := func() (alive, recovering, crashedRecent, crashedOld int) {
 		for _, n := range manager.ListNodes() {
 			switch n.Status {

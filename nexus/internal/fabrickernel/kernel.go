@@ -6,7 +6,11 @@
 package fabrickernel
 
 import (
+	"bufio"
 	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"sort"
 	"sync"
 	"time"
@@ -68,6 +72,8 @@ type Snapshot struct {
 	Uptime       string            `json:"uptime"`
 	Ready        bool              `json:"ready"`
 	Degraded     bool              `json:"degraded"`
+	Persisted    bool              `json:"persisted"`
+	PersistPath  string            `json:"persist_path,omitempty"`
 	Pillars      []PillarHealth    `json:"pillars"`
 	Components   []ComponentHealth `json:"components"`
 	RecentEvents []Event           `json:"recent_events"`
@@ -81,12 +87,15 @@ type registeredEngine struct {
 
 // Kernel coordinates Fabric engines without embedding workload-specific logic.
 type Kernel struct {
-	id        string
-	startedAt time.Time
-	mu        sync.RWMutex
-	engines   map[string]registeredEngine
-	events    []Event
-	maxEvents int
+	id           string
+	startedAt    time.Time
+	mu           sync.RWMutex
+	engines      map[string]registeredEngine
+	events       []Event
+	maxEvents    int
+	persistDir   string
+	eventLog     string
+	snapshotFile string
 }
 
 // New creates a kernel with bounded event memory.
@@ -101,6 +110,41 @@ func New(id string) *Kernel {
 		events:    make([]Event, 0, 256),
 		maxEvents: 256,
 	}
+}
+
+// EnablePersistence stores kernel events and the latest snapshot on disk, and
+// restores recent events from previous Core runs. Persistence is local and
+// best-effort; errors are returned to the caller for logging but do not make the
+// kernel unusable.
+func (k *Kernel) EnablePersistence(dir string) error {
+	if dir == "" {
+		return nil
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	eventLog := filepath.Join(dir, "kernel-events.jsonl")
+	snapshotFile := filepath.Join(dir, "kernel-snapshot.json")
+	loaded, err := loadEvents(eventLog, k.maxEvents)
+	if err != nil {
+		return err
+	}
+	k.mu.Lock()
+	k.persistDir = dir
+	k.eventLog = eventLog
+	k.snapshotFile = snapshotFile
+	if len(loaded) > 0 {
+		k.events = loaded
+	}
+	k.mu.Unlock()
+	return nil
+}
+
+// PersistenceEnabled reports whether durable kernel state is active.
+func (k *Kernel) PersistenceEnabled() bool {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	return k.persistDir != ""
 }
 
 // RegisterEngine registers an engine with a health contract.
@@ -123,11 +167,15 @@ func (k *Kernel) Publish(evt Event) {
 		evt.ID = "ke-" + evt.Timestamp.Format("20060102150405.000000000")
 	}
 	k.mu.Lock()
-	defer k.mu.Unlock()
 	k.events = append(k.events, evt)
 	if len(k.events) > k.maxEvents {
 		copy(k.events, k.events[len(k.events)-k.maxEvents:])
 		k.events = k.events[:k.maxEvents]
+	}
+	eventLog := k.eventLog
+	k.mu.Unlock()
+	if eventLog != "" {
+		_ = appendEvent(eventLog, evt)
 	}
 }
 
@@ -204,14 +252,84 @@ func (k *Kernel) Snapshot(ctx context.Context) Snapshot {
 	}
 	sort.Slice(pillarList, func(i, j int) bool { return pillarList[i].Pillar < pillarList[j].Pillar })
 
-	return Snapshot{
+	k.mu.RLock()
+	persistDir := k.persistDir
+	snapshotFile := k.snapshotFile
+	k.mu.RUnlock()
+
+	snap := Snapshot{
 		KernelID:     k.id,
 		StartedAt:    k.startedAt,
 		Uptime:       time.Since(k.startedAt).Round(time.Second).String(),
 		Ready:        ready,
 		Degraded:     degraded,
+		Persisted:    persistDir != "",
+		PersistPath:  persistDir,
 		Pillars:      pillarList,
 		Components:   components,
 		RecentEvents: events,
 	}
+	if snapshotFile != "" {
+		_ = writeSnapshot(snapshotFile, snap)
+	}
+	return snap
+}
+
+func appendEvent(path string, evt Event) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	b, err := json.Marshal(evt)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(append(b, '\n')); err != nil {
+		return err
+	}
+	return nil
+}
+
+func loadEvents(path string, max int) ([]Event, error) {
+	f, err := os.Open(path)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	events := make([]Event, 0, max)
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		var evt Event
+		if err := json.Unmarshal(scanner.Bytes(), &evt); err != nil {
+			continue
+		}
+		if evt.ID == "" || evt.Type == "" {
+			continue
+		}
+		events = append(events, evt)
+		if len(events) > max {
+			copy(events, events[len(events)-max:])
+			events = events[:max]
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	return events, nil
+}
+
+func writeSnapshot(path string, snap Snapshot) error {
+	b, err := json.MarshalIndent(snap, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
 }

@@ -437,7 +437,11 @@ func cmdKernel(cfg Config, args []string) {
 	}
 	fmt.Println("Cognitive Fabric Kernel")
 	fmt.Println(strings.Repeat("─", 58))
-	fmt.Printf("Kernel: %v uptime=%v ready=%v degraded=%v\n\n", result["kernel_id"], result["uptime"], result["ready"], result["degraded"])
+	fmt.Printf("Kernel: %v uptime=%v ready=%v degraded=%v persisted=%v\n", result["kernel_id"], result["uptime"], result["ready"], result["degraded"], result["persisted"])
+	if path, _ := result["persist_path"].(string); path != "" {
+		fmt.Printf("State: %s\n", path)
+	}
+	fmt.Println()
 	if pillars, ok := result["pillars"].([]interface{}); ok {
 		fmt.Println("Pillars:")
 		for _, item := range pillars {

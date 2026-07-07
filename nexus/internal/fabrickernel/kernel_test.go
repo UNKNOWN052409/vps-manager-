@@ -2,6 +2,8 @@ package fabrickernel
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -47,5 +49,45 @@ func TestKernelEventBounded(t *testing.T) {
 	snap := k.Snapshot(context.Background())
 	if len(snap.RecentEvents) != 3 {
 		t.Fatalf("events=%d", len(snap.RecentEvents))
+	}
+}
+
+func TestKernelPersistenceRestoresEventsAndWritesSnapshot(t *testing.T) {
+	dir := t.TempDir()
+	k := New("persist-test")
+	k.maxEvents = 4
+	if err := k.EnablePersistence(dir); err != nil {
+		t.Fatal(err)
+	}
+	k.Publish(Event{Type: "autonomy.decision", Source: "test", Pillar: PillarKernel, Message: "persist me"})
+	k.RegisterEngine("ok", PillarKernel, func(context.Context) ComponentHealth { return ComponentHealth{Ready: true} })
+	snap := k.Snapshot(context.Background())
+	if !snap.Persisted || snap.PersistPath != dir {
+		t.Fatalf("not persisted: %+v", snap)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "kernel-events.jsonl")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "kernel-snapshot.json")); err != nil {
+		t.Fatal(err)
+	}
+
+	restarted := New("persist-test")
+	restarted.maxEvents = 4
+	if err := restarted.EnablePersistence(dir); err != nil {
+		t.Fatal(err)
+	}
+	restored := restarted.Snapshot(context.Background())
+	if len(restored.RecentEvents) == 0 {
+		t.Fatalf("expected restored events")
+	}
+	var saw bool
+	for _, evt := range restored.RecentEvents {
+		if evt.Type == "autonomy.decision" && evt.Message == "persist me" {
+			saw = true
+		}
+	}
+	if !saw {
+		t.Fatalf("persisted event missing: %+v", restored.RecentEvents)
 	}
 }
