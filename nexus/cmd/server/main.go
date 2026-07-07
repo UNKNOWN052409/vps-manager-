@@ -36,6 +36,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/audit"
 	"github.com/omega-vps/nexus/internal/auth"
+	"github.com/omega-vps/nexus/internal/autonomy"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
 	"github.com/omega-vps/nexus/internal/blueprint"
 	"github.com/omega-vps/nexus/internal/bot"
@@ -1395,6 +1396,12 @@ func main() {
 	}
 	log.Printf("[Inference] Embedded inference initialized with %d backend(s)", len(inferMgr.Status(context.Background())))
 
+	// ── Autonomy Engine ──
+	// Uses offline inference to turn live Cell signals into safe, explainable
+	// observe→predict→prevent→repair decisions.
+	autonomyEngine := autonomy.New(inferMgr)
+	log.Printf("[Autonomy] Self-management decision loop initialized")
+
 	// ── Policy Intelligence Engine ──
 	// High-level business policies compiled into runtime decisions.
 	polEngine := policy.NewEngine()
@@ -1539,7 +1546,43 @@ func main() {
 		ready := learnSched != nil && predAutoscaler != nil && predEngine != nil && twin != nil && len(backends) > 0
 		return fabrickernel.ComponentHealth{Ready: ready, State: "passive learning + digital twin + embedded inference initialized", Signals: map[string]interface{}{"learning_scheduler": learnSched != nil, "predictive_autoscaler": predAutoscaler != nil, "predictor": predEngine != nil, "digital_twin": twin != nil, "inference_backends": len(backends), "offline_default": len(backends) > 0 && backends[0].Kind == "offline_rules"}}
 	})
+	fabricKernel.RegisterEngine("autonomy-loop", fabrickernel.PillarKernel, func(context.Context) fabrickernel.ComponentHealth {
+		snap := autonomyEngine.Snapshot()
+		ready := autonomyEngine != nil
+		return fabrickernel.ComponentHealth{Ready: ready, Degraded: snap.Critical > 0 || snap.Warnings > 0, State: "observe→predict→prevent→repair loop active", Signals: map[string]interface{}{"nodes_observed": snap.NodesObserved, "decisions": len(snap.Decisions), "warnings": snap.Warnings, "critical": snap.Critical, "auto_safe_actions": snap.AutoSafeActions}}
+	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
+
+	// Autonomy loop: continuously evaluate fleet health with offline inference and
+	// publish explainable decisions. Safe decisions are advisory/observable; repair
+	// actions remain gated by existing provider/supervisor capabilities.
+	go func() {
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			signals := make([]autonomy.NodeSignal, 0)
+			for _, n := range manager.ListNodes() {
+				ramPct := n.RAMUsage
+				if n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {
+					ramPct = n.RAMUsage / n.RAMTotal * 100
+				}
+				diskPct := 0.0
+				if n.DiskTotal > 0 {
+					diskPct = float64(n.DiskTotal-n.DiskFree) / float64(n.DiskTotal) * 100
+				}
+				signals = append(signals, autonomy.NodeSignal{NodeID: n.ID, Status: string(n.Status), Platform: n.Platform, Distro: n.Distro, CPUPercent: n.CPUUsage, RAMPercent: ramPct, DiskPercent: diskPct, LastSeen: n.LastSeen})
+			}
+			decisions := autonomyEngine.Observe(context.Background(), signals)
+			for _, d := range decisions {
+				if d.Severity == "critical" || d.Severity == "warning" {
+					fabricKernel.Publish(fabrickernel.Event{Type: "autonomy.decision", Source: "autonomy-loop", Pillar: fabrickernel.PillarKernel, Message: d.Reason, Data: map[string]interface{}{"node_id": d.NodeID, "stage": d.Stage, "action": d.Action, "severity": d.Severity, "risk": d.Risk, "auto_safe": d.AutoSafe}})
+				}
+				if d.Stage == autonomy.StageRepair {
+					healEngine.ReportHealth(healing.NodeHealth{NodeID: d.NodeID, Status: healing.HealthUnhealthy, LastSeen: time.Now().Add(-2 * time.Minute)})
+				}
+			}
+		}
+	}()
 
 	// ── Trace UI Store ──
 	// Records every execution decision for full transparency.
@@ -3422,6 +3465,16 @@ func main() {
 		pruned := manager.PruneHistoricalCrashed(maxAge, 1000)
 		json.NewEncoder(w).Encode(map[string]interface{}{"pruned": pruned, "max_age": maxAge.String()})
 	})
+	mux.HandleFunc("/api/autonomy/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(autonomyEngine.Snapshot())
+	})
 	mux.HandleFunc("/api/inference/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3526,6 +3579,7 @@ func main() {
 			feature("Compute run", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric run \"hostname && nproc\""}),
 			feature("Safe proxy", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric proxy --listen 127.0.0.1:1080", "curl -x http://127.0.0.1:1080 https://api.ipify.org"}),
 			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
+			feature("Autonomy loop", "observe→predict→prevent→repair decisions run continuously", true, nil, []string{"fabric autonomy", "fabric kernel"}),
 			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),

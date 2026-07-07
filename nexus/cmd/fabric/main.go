@@ -141,6 +141,8 @@ func main() {
 		cmdKernel(cfg, os.Args[2:])
 	case "intelligence", "infer", "inference":
 		cmdIntelligence(cfg, os.Args[2:])
+	case "autonomy", "auto":
+		cmdAutonomy(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -225,6 +227,9 @@ USAGE:
 
   fabric intelligence
     Show local/offline inference backends. Cloud AI is not required.
+
+  fabric autonomy
+    Show self-management decisions from the observe→predict→prevent→repair loop.
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -512,6 +517,58 @@ func cmdIntelligence(cfg Config, args []string) {
 				fmt.Printf("   tasks: %s\n", joinInterfaces(tasks, ", "))
 			}
 		}
+	}
+}
+
+func cmdAutonomy(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/autonomy/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Fabric Autonomy Loop")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Nodes observed: %v\n", result["nodes_observed"])
+	fmt.Printf("Warnings: %v  Critical: %v  Auto-safe actions: %v\n\n", result["warnings"], result["critical"], result["auto_safe_actions"])
+	decisions, _ := result["decisions"].([]interface{})
+	if len(decisions) == 0 {
+		fmt.Println("No active autonomy decisions.")
+		return
+	}
+	limit := 12
+	if len(decisions) < limit {
+		limit = len(decisions)
+	}
+	for i := 0; i < limit; i++ {
+		d, _ := decisions[i].(map[string]interface{})
+		mark := "ℹ️"
+		switch d["severity"] {
+		case "critical":
+			mark = "🚨"
+		case "warning":
+			mark = "⚠️"
+		}
+		fmt.Printf("%s %v %v on %v — %v\n", mark, d["stage"], d["action"], d["node_id"], d["reason"])
+		fmt.Printf("   risk=%v confidence=%v auto_safe=%v\n", d["risk"], d["confidence"], d["auto_safe"])
 	}
 }
 

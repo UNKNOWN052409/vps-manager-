@@ -88,6 +88,7 @@ Check runtime readiness and Fabric OS pillars:
 fabric status
 fabric kernel
 fabric intelligence
+fabric autonomy
 ```
 
 ### Join a Cell
