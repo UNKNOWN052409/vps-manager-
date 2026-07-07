@@ -96,6 +96,7 @@ FABRIC_NODE_ID='$NODE'
 FABRIC_WORKDIR='$WORKDIR'
 FABRIC_STATE_DIR='$STATE_DIR'
 FABRIC_NO_PERSIST=1
+FABRIC_FOREGROUND=1
 EOF
   chmod 600 "$ENV_FILE" 2>/dev/null || true
 
@@ -109,11 +110,16 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=oneshot
-RemainAfterExit=yes
+Type=simple
 EnvironmentFile=$ENV_FILE
-ExecStart=/bin/sh -c 'FABRIC_NO_PERSIST=1 sh "$WORKDIR/fabric.sh" connect "\$FABRIC_CORE" "\$FABRIC_TOKEN" "\$FABRIC_NODE_ID"'
+WorkingDirectory=$WORKDIR
+ExecStart=/bin/sh -c 'FABRIC_NO_PERSIST=1 FABRIC_FOREGROUND=1 sh "$WORKDIR/fabric.sh" connect "\$FABRIC_CORE" "\$FABRIC_TOKEN" "\$FABRIC_NODE_ID"'
 ExecStop=/bin/sh -c 'sh "$WORKDIR/.connect" stop 2>/dev/null || true; sh "$WORKDIR/.connect-full" stop 2>/dev/null || true'
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=0
+KillSignal=SIGTERM
+TimeoutStopSec=20
 
 [Install]
 WantedBy=multi-user.target
@@ -121,15 +127,20 @@ EOF
     $SUDO systemctl daemon-reload >/dev/null 2>&1 || true
     $SUDO systemctl enable fabric-cell.service >/dev/null 2>&1 || true
     PERSIST_METHOD=systemd
-    say "Persistence: systemd fabric-cell.service enabled"
+    say "Persistence: systemd fabric-cell.service enabled with Restart=always"
+    say "Start now: ${SUDO:+$SUDO }systemctl restart fabric-cell.service"
+    say "Logs: ${SUDO:+$SUDO }journalctl -u fabric-cell.service -f"
+    say "Uninstall: ${SUDO:+$SUDO }systemctl disable --now fabric-cell.service; ${SUDO:+$SUDO }rm -f /etc/systemd/system/fabric-cell.service; rm -rf '$STATE_DIR'"
     return 0
   fi
 
   if command -v crontab >/dev/null 2>&1; then
-    CRON_CMD="@reboot . '$ENV_FILE'; FABRIC_NO_PERSIST=1 sh '$WORKDIR/fabric.sh' connect \"\$FABRIC_CORE\" \"\$FABRIC_TOKEN\" \"\$FABRIC_NODE_ID\" >>'$LOG' 2>&1"
-    (crontab -l 2>/dev/null | grep -v "fabric.sh' connect"; echo "$CRON_CMD") | crontab - 2>/dev/null || true
+    CRON_BOOT="@reboot . '$ENV_FILE'; FABRIC_NO_PERSIST=1 sh '$WORKDIR/fabric.sh' connect \"\$FABRIC_CORE\" \"\$FABRIC_TOKEN\" \"\$FABRIC_NODE_ID\" >>'$LOG' 2>&1"
+    CRON_WATCH="* * * * . '$ENV_FILE'; pgrep -f 'fabric-full-supervisor.sh' >/dev/null 2>&1 || FABRIC_NO_PERSIST=1 sh '$WORKDIR/fabric.sh' connect \"\$FABRIC_CORE\" \"\$FABRIC_TOKEN\" \"\$FABRIC_NODE_ID\" >>'$LOG' 2>&1"
+    (crontab -l 2>/dev/null | grep -v "fabric.sh' connect" | grep -v "fabric-full-supervisor.sh"; echo "$CRON_BOOT"; echo "$CRON_WATCH") | crontab - 2>/dev/null || true
     PERSIST_METHOD=cron
-    say "Persistence: cron @reboot installed"
+    say "Persistence: cron @reboot + 1-minute watchdog installed"
+    say "Uninstall: crontab -l | grep -v fabric.sh | grep -v fabric-full-supervisor.sh | crontab -"
   else
     PERSIST_METHOD=none
     say "Persistence: no systemd/cron detected; running foreground supervisor unless FABRIC_DETACH=1"
@@ -144,6 +155,17 @@ connect() {
   [ -n "$TOKEN" ] || { err "token required"; exit 1; }
   ensure_repo
   install_persistence "$CORE" "$TOKEN" "$NODE"
+  if [ "${PERSIST_METHOD:-none}" = "systemd" ] && [ "${FABRIC_USE_SERVICE_NOW:-1}" != "0" ]; then
+    SUDO="$(sudo_cmd)"
+    say "Starting Fabric Cell through systemd supervisor now..."
+    $SUDO systemctl restart fabric-cell.service >/dev/null 2>&1 || { err "systemd start failed; falling back to direct supervisor"; }
+    if $SUDO systemctl is-active --quiet fabric-cell.service 2>/dev/null; then
+      say "STARTED SYSTEMD FABRIC CELL ✅"
+      say "NODE_ID=$NODE"
+      say "Logs: ${SUDO:+$SUDO }journalctl -u fabric-cell.service -f"
+      return 0
+    fi
+  fi
   if [ "${PERSIST_METHOD:-none}" = "none" ] && [ "${FABRIC_DETACH:-}" != "1" ]; then
     export FABRIC_FOREGROUND=1
   fi
