@@ -813,6 +813,49 @@ func (m *Manager) ListNodes() []*Node {
 	return out
 }
 
+// PruneHistoricalCrashed removes bounded old CRASHED node records from memory and DB.
+// It never removes alive/recovering/user-shutdown nodes. This keeps ephemeral provider
+// churn from looking like an active outage while preserving recent failure visibility.
+func (m *Manager) PruneHistoricalCrashed(maxAge time.Duration, maxDelete int) int {
+	if maxAge <= 0 {
+		maxAge = 24 * time.Hour
+	}
+	if maxDelete <= 0 {
+		maxDelete = 100
+	}
+	now := time.Now()
+	ids := make([]string, 0, maxDelete)
+
+	m.nodesMu.Lock()
+	for id, node := range m.nodes {
+		if len(ids) >= maxDelete {
+			break
+		}
+		node.mu.RLock()
+		stale := node.Status == StatusCrashed && (node.LastSeen.IsZero() || now.Sub(node.LastSeen) > maxAge)
+		node.mu.RUnlock()
+		if stale {
+			delete(m.nodes, id)
+			ids = append(ids, id)
+		}
+	}
+	m.nodesMu.Unlock()
+
+	if len(ids) == 0 {
+		return 0
+	}
+	m.markGroupsDirty()
+	m.writeMu.Lock()
+	defer m.writeMu.Unlock()
+	for _, id := range ids {
+		if _, err := m.db.Exec(`DELETE FROM nodes WHERE id=?`, id); err != nil {
+			log.Printf("[Fleet] stale crash prune DB error for %s: %v", id, err)
+		}
+	}
+	log.Printf("[Fleet] Pruned %d historical crashed node records older than %s", len(ids), maxAge)
+	return len(ids)
+}
+
 // ── Desired State (K8s ReplicaSet) ──
 
 // SetDesiredReplicas sets the desired replica count for a group.

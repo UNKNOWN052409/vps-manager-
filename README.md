@@ -82,6 +82,13 @@ The Core prints a signed one-time invite and a repo-less join command.
 
 Provider-specific startup commands for Zo Computer, Render, Docker, Windows, generic VPS, and ultra-light Micro Cells are in [`CONNECT-COMMANDS.md`](CONNECT-COMMANDS.md).
 
+Check runtime readiness and Fabric OS pillars:
+
+```bash
+fabric status
+fabric kernel
+```
+
 ### Join a Cell
 
 ```bash

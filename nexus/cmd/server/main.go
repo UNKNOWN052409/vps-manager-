@@ -50,6 +50,7 @@ import (
 	"github.com/omega-vps/nexus/internal/events"
 	"github.com/omega-vps/nexus/internal/execgraph"
 	"github.com/omega-vps/nexus/internal/executor"
+	"github.com/omega-vps/nexus/internal/fabrickernel"
 	federated "github.com/omega-vps/nexus/internal/federated"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/gossip"
@@ -1253,6 +1254,26 @@ func main() {
 		}
 	})
 
+	// Historical crash pruning keeps ephemeral provider churn from appearing as an
+	// active outage forever. Recent crashes remain visible; old dead records are
+	// removed automatically unless explicitly disabled.
+	if os.Getenv("FABRIC_DISABLE_STALE_CRASH_PRUNE") != "1" {
+		go func() {
+			maxAge := 24 * time.Hour
+			if raw := os.Getenv("FABRIC_STALE_CRASH_MAX_AGE"); raw != "" {
+				if d, err := time.ParseDuration(raw); err == nil && d > 0 {
+					maxAge = d
+				}
+			}
+			manager.PruneHistoricalCrashed(maxAge, 1000)
+			ticker := time.NewTicker(time.Hour)
+			defer ticker.Stop()
+			for range ticker.C {
+				manager.PruneHistoricalCrashed(maxAge, 1000)
+			}
+		}()
+	}
+
 	// Tunnel (optional)
 	tunType := tunnel.TunnelNone
 	tunDomain := os.Getenv("TUNNEL_DOMAIN")
@@ -1452,6 +1473,61 @@ func main() {
 	// Execution Genome, and Cognitive Scheduler into one Observe→Learn→Plan→Execute loop.
 	eiEngine := execintelligence.NewEngine()
 	log.Printf("[Arch] Execution Intelligence Engine initialized")
+
+	// ── Cognitive Fabric Kernel ──
+	// The kernel coordinates engines and exposes pillar readiness. It does not run
+	// workload-specific logic; specialized engines remain responsible for execution,
+	// transport, memory, knowledge, and evolution.
+	fabricKernel := fabrickernel.New(nexusID)
+	cellCounts := func() (alive, recovering, crashedRecent, crashedOld int) {
+		for _, n := range manager.ListNodes() {
+			switch n.Status {
+			case fleet.StatusAlive, fleet.StatusOverloaded:
+				alive++
+			case fleet.StatusRecovering:
+				recovering++
+			case fleet.StatusCrashed:
+				if n.LastSeen.IsZero() || time.Since(n.LastSeen) > time.Hour {
+					crashedOld++
+				} else {
+					crashedRecent++
+				}
+			}
+		}
+		return
+	}
+	fabricKernel.RegisterEngine("kernel-event-bus", fabrickernel.PillarKernel, func(context.Context) fabrickernel.ComponentHealth {
+		return fabrickernel.ComponentHealth{Ready: true, State: "coordinating", Signals: map[string]interface{}{"nexus_id": nexusID, "primary": isPrimary, "raft_enabled": raftEnabled}}
+	})
+	fabricKernel.RegisterEngine("cell-registry", fabrickernel.PillarUniversalCompute, func(context.Context) fabrickernel.ComponentHealth {
+		alive, recovering, crashedRecent, crashedOld := cellCounts()
+		ready := alive > 0
+		blockers := emptyIf(ready, "no alive Cells")
+		return fabrickernel.ComponentHealth{Ready: ready, Degraded: recovering > 0 || crashedRecent > 0, State: map[bool]string{true: "cells online", false: "awaiting Cells"}[ready], Blockers: blockers, Signals: map[string]interface{}{"alive": alive, "recovering": recovering, "crashed_recent": crashedRecent, "crashed_old": crashedOld, "connections": connRegistry.Count()}}
+	})
+	fabricKernel.RegisterEngine("execution-cognition", fabrickernel.PillarExecutionCognition, func(context.Context) fabrickernel.ComponentHealth {
+		ready := intentEngine != nil && eiEngine != nil && cogSched != nil && execGraph != nil
+		return fabrickernel.ComponentHealth{Ready: ready, State: "intent→graph→plan pipeline loaded", Signals: map[string]interface{}{"intent_engine": intentEngine != nil, "execution_intelligence": eiEngine != nil, "cognitive_scheduler": cogSched != nil, "execution_graph": execGraph != nil}}
+	})
+	fabricKernel.RegisterEngine("adaptive-transport", fabrickernel.PillarAdaptiveTransport, func(context.Context) fabrickernel.ComponentHealth {
+		alive, recovering, crashedRecent, _ := cellCounts()
+		ready := reverseHub != nil && passiveEngine != nil && netFab != nil && alive > 0
+		return fabrickernel.ComponentHealth{Ready: ready, Degraded: recovering > 0 || crashedRecent > 0, State: map[bool]string{true: "reverse streams + passive scoring online", false: "waiting for transport-capable Cells"}[ready], Blockers: emptyIf(ready, "no alive transport Cells"), Signals: map[string]interface{}{"alive_paths": alive, "recovering_paths": recovering, "recent_path_failures": crashedRecent}}
+	})
+	fabricKernel.RegisterEngine("distributed-memory", fabrickernel.PillarDistributedMemory, func(context.Context) fabrickernel.ComponentHealth {
+		ready := memFabric != nil && objFab != nil && nodeStorageMgr != nil
+		alive, _, _, _ := cellCounts()
+		return fabrickernel.ComponentHealth{Ready: ready, Degraded: alive == 0, State: "object fabric + tiered memory initialized", Signals: map[string]interface{}{"cell_backends": alive, "object_fabric": objFab != nil, "tiered_memory": memFabric != nil}}
+	})
+	fabricKernel.RegisterEngine("knowledge-fabric", fabrickernel.PillarKnowledgeFabric, func(context.Context) fabrickernel.ComponentHealth {
+		ready := kfabEngine != nil && liveCapGraph != nil && genomeReg != nil && kg != nil
+		return fabrickernel.ComponentHealth{Ready: ready, State: "knowledge graph + genomes initialized", Signals: map[string]interface{}{"knowledge_engine": kfabEngine != nil, "living_capability_graph": liveCapGraph != nil, "genome_registry": genomeReg != nil}}
+	})
+	fabricKernel.RegisterEngine("evolution-engine", fabrickernel.PillarEvolution, func(context.Context) fabrickernel.ComponentHealth {
+		ready := learnSched != nil && predAutoscaler != nil && predEngine != nil && twin != nil
+		return fabrickernel.ComponentHealth{Ready: ready, State: "passive learning + digital twin initialized", Signals: map[string]interface{}{"learning_scheduler": learnSched != nil, "predictive_autoscaler": predAutoscaler != nil, "predictor": predEngine != nil, "digital_twin": twin != nil}}
+	})
+	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
 	// ── Trace UI Store ──
 	// Records every execution decision for full transparency.
@@ -3312,6 +3388,38 @@ func main() {
 		<-done
 		log.Printf("[ProxyWS] %s via %s", target, nodeID)
 	})
+	mux.HandleFunc("/api/fleet/stale-crashes/prune", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
+			return
+		}
+		maxAge := 24 * time.Hour
+		if raw := r.URL.Query().Get("max_age"); raw != "" {
+			if d, err := time.ParseDuration(raw); err == nil && d > 0 {
+				maxAge = d
+			}
+		}
+		pruned := manager.PruneHistoricalCrashed(maxAge, 1000)
+		json.NewEncoder(w).Encode(map[string]interface{}{"pruned": pruned, "max_age": maxAge.String()})
+	})
+	mux.HandleFunc("/api/kernel/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(fabricKernel.Snapshot(r.Context()))
+	})
 	mux.HandleFunc("/api/features/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3365,9 +3473,13 @@ func main() {
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
 		}
+		kernelSnap := fabricKernel.Snapshot(r.Context())
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"brand":                    "Fabric by Fancide — Universal Compute OS",
 			"core":                     nexusID,
+			"kernel_ready":             kernelSnap.Ready,
+			"kernel_degraded":          kernelSnap.Degraded,
+			"pillars":                  kernelSnap.Pillars,
 			"alive_cells":              alive,
 			"alive_linux":              linuxAlive,
 			"alive_windows":            windowsAlive,

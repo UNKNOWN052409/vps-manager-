@@ -137,6 +137,8 @@ func main() {
 		cmdProxy(cfg, os.Args[2:])
 	case "status", "features", "doctor":
 		cmdStatus(cfg, os.Args[2:])
+	case "kernel":
+		cmdKernel(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -215,6 +217,9 @@ USAGE:
 
   fabric status
     Show what Fabric features are currently visible/ready, blockers, and exact commands
+
+  fabric kernel
+    Show Cognitive Fabric Kernel pillar/component readiness
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -351,8 +356,25 @@ func cmdStatus(cfg Config, args []string) {
 	fmt.Println("Fabric by Fancide — feature status")
 	fmt.Println(strings.Repeat("─", 58))
 	fmt.Printf("Core: %v\n", result["core"])
+	fmt.Printf("Kernel: ready=%v degraded=%v\n", result["kernel_ready"], result["kernel_degraded"])
 	fmt.Printf("Cells: alive=%v linux=%v windows=%v recovering=%v crashed_recent=%v crashed_old=%v\n", result["alive_cells"], result["alive_linux"], result["alive_windows"], result["recovering_cells"], result["crashed_cells"], result["historical_crashed_cells"])
 	fmt.Printf("Next: %v\n\n", result["next_best"])
+	if pillars, ok := result["pillars"].([]interface{}); ok && len(pillars) > 0 {
+		fmt.Println("Fabric OS pillars:")
+		for _, item := range pillars {
+			p, _ := item.(map[string]interface{})
+			mark := "❌"
+			if ready, _ := p["ready"].(bool); ready {
+				mark = "✅"
+			}
+			degraded := ""
+			if d, _ := p["degraded"].(bool); d {
+				degraded = " degraded"
+			}
+			fmt.Printf("%s %v (%v/%v ready)%s\n", mark, p["pillar"], p["ready_count"], p["components"], degraded)
+		}
+		fmt.Println()
+	}
 	features, _ := result["features"].([]interface{})
 	for _, item := range features {
 		f, _ := item.(map[string]interface{})
@@ -375,6 +397,67 @@ func cmdStatus(cfg Config, args []string) {
 			}
 		}
 		fmt.Println()
+	}
+}
+
+func cmdKernel(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/kernel/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Cognitive Fabric Kernel")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Kernel: %v uptime=%v ready=%v degraded=%v\n\n", result["kernel_id"], result["uptime"], result["ready"], result["degraded"])
+	if pillars, ok := result["pillars"].([]interface{}); ok {
+		fmt.Println("Pillars:")
+		for _, item := range pillars {
+			p, _ := item.(map[string]interface{})
+			mark := "❌"
+			if ready, _ := p["ready"].(bool); ready {
+				mark = "✅"
+			}
+			degraded := ""
+			if d, _ := p["degraded"].(bool); d {
+				degraded = " degraded"
+			}
+			fmt.Printf("%s %v (%v/%v ready)%s\n", mark, p["pillar"], p["ready_count"], p["components"], degraded)
+			if blockers, ok := p["blockers"].([]interface{}); ok && len(blockers) > 0 {
+				for _, b := range blockers {
+					fmt.Printf("   - %v\n", b)
+				}
+			}
+		}
+	}
+	if comps, ok := result["components"].([]interface{}); ok {
+		fmt.Println("\nComponents:")
+		for _, item := range comps {
+			c, _ := item.(map[string]interface{})
+			mark := "❌"
+			if ready, _ := c["ready"].(bool); ready {
+				mark = "✅"
+			}
+			fmt.Printf("%s %v [%v] — %v\n", mark, c["name"], c["pillar"], c["state"])
+		}
 	}
 }
 

@@ -108,3 +108,31 @@ func TestRegistryConcurrentAccess(t *testing.T) {
 	wg.Wait()
 	t.Log("Registry concurrent access: OK (no panic)")
 }
+
+func TestPruneHistoricalCrashedKeepsActiveNodes(t *testing.T) {
+	dbPath := fmt.Sprintf("test_fleet_prune_%d.db", time.Now().UnixNano())
+	defer os.Remove(dbPath)
+	defer os.Remove(dbPath + "-shm")
+	defer os.Remove(dbPath + "-wal")
+
+	mgr := fleet.NewManager(dbPath)
+	mgr.UpdateHeartbeat("alive", "default", "linux", "ubuntu", "amd64", 1, 1, 2, 1, 2, 0, 0, 0, 0, 1, "127.0.0.1")
+	mgr.UpdateHeartbeat("stale", "default", "linux", "ubuntu", "amd64", 1, 1, 2, 1, 2, 0, 0, 0, 0, 1, "127.0.0.1")
+	mgr.MarkCrashed("stale")
+
+	// Force stale timestamp for the crashed node.
+	stale := mgr.GetNode("stale")
+	stale.LastSeen = time.Now().Add(-48 * time.Hour)
+	// GetNode returns the live pointer intentionally; update under node lock through heartbeat-safe path is not exposed.
+
+	pruned := mgr.PruneHistoricalCrashed(24*time.Hour, 10)
+	if pruned != 1 {
+		t.Fatalf("pruned=%d", pruned)
+	}
+	if mgr.GetNode("alive") == nil {
+		t.Fatalf("alive node was pruned")
+	}
+	if mgr.GetNode("stale") != nil {
+		t.Fatalf("stale crashed node still present")
+	}
+}
