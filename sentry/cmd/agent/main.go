@@ -1093,11 +1093,21 @@ func parseOffering(raw string) *protocol.Offering {
 }
 
 func wsScheme() string {
-	s := os.Getenv("SENTRY_WS_SCHEME")
-	if s == "" {
-		return "ws"
+	if s := os.Getenv("SENTRY_WS_SCHEME"); s != "" {
+		return s
 	}
-	return s
+	return "ws"
+}
+
+func wsSchemeForPort(host string, port int) string {
+	if s := os.Getenv("SENTRY_WS_SCHEME"); s != "" {
+		return s
+	}
+	// Port 443 implies WSS (WebSocket Secure over HTTPS)
+	if port == 443 {
+		return "wss"
+	}
+	return "ws"
 }
 
 func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *agent {
@@ -1133,7 +1143,7 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		offering:      off,
 		baseHost:      host,
 		basePort:      port,
-		nexusURL:      url.URL{Scheme: wsScheme(), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
+		nexusURL:      url.URL{Scheme: wsSchemeForPort(host, port), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
 		statsCol:      platform.NewCollector(),
 		stateEventCh:  make(chan protocol.StateEvent, 1024),
 		resultCh:      resultCh,
