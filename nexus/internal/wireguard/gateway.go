@@ -176,6 +176,55 @@ PersistentKeepalive = 25
 `, p.ClientPrivate, p.ClientAddress, p.DNS, p.ServerPublic, endpoint, p.AllowedIPs)
 }
 
+func PreflightScript(req Request) string {
+	req = Normalize(req, "")
+	return fmt.Sprintf(`#!/usr/bin/env sh
+set +e
+BLOCK=0
+PORT=%d
+say(){ printf '%%s\n' "$*"; }
+need(){ if command -v "$1" >/dev/null 2>&1; then say "OK command:$1"; else say "BLOCKER missing command:$1"; BLOCK=1; fi; }
+[ "$(uname -s 2>/dev/null)" = "Linux" ] && say "OK os:linux" || { say "BLOCKER requires Linux kernel"; BLOCK=1; }
+[ "$(id -u 2>/dev/null)" = "0" ] && say "OK root" || { say "BLOCKER requires root"; BLOCK=1; }
+need ip
+need wg
+if command -v wg-quick >/dev/null 2>&1; then say "OK command:wg-quick"; else say "WARN missing wg-quick; will try manual wg/ip setup"; fi
+if command -v iptables >/dev/null 2>&1; then say "OK command:iptables"; elif command -v nft >/dev/null 2>&1; then say "WARN nft present but iptables missing; NAT script currently expects iptables"; BLOCK=1; else say "BLOCKER missing iptables/nft for NAT"; BLOCK=1; fi
+WAN_IF=$(ip route show default 2>/dev/null | awk '/default/ {print $5; exit}')
+[ -n "$WAN_IF" ] && say "OK default_if:$WAN_IF" || { say "BLOCKER no default route interface"; BLOCK=1; }
+if command -v sysctl >/dev/null 2>&1; then say "OK sysctl:$(sysctl -n net.ipv4.ip_forward 2>/dev/null)"; else say "WARN missing sysctl"; fi
+if command -v ss >/dev/null 2>&1; then
+  if ss -lun 2>/dev/null | awk '{print $5}' | grep -Eq "(^|:)${PORT}$"; then say "WARN udp_port_${PORT}:already_listening"; else say "OK udp_port_${PORT}:free"; fi
+else
+  say "WARN missing ss; cannot check UDP listen port"
+fi
+PUB=""
+if command -v curl >/dev/null 2>&1; then PUB=$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null); fi
+if [ -z "$PUB" ] && command -v wget >/dev/null 2>&1; then PUB=$(wget -qO- --timeout=5 https://api.ipify.org 2>/dev/null); fi
+[ -n "$PUB" ] && say "OK public_ip:$PUB" || say "WARN could not detect public IP from Cell"
+exit $BLOCK
+`, req.ListenPort)
+}
+
+func VerifyScript(req Request) string {
+	req = Normalize(req, "")
+	return fmt.Sprintf(`#!/usr/bin/env sh
+set +e
+BLOCK=0
+IF=%s
+PORT=%d
+say(){ printf '%%s\n' "$*"; }
+if ip link show "$IF" >/dev/null 2>&1; then say "OK interface:$IF"; else say "BLOCKER interface_missing:$IF"; BLOCK=1; fi
+if command -v wg >/dev/null 2>&1 && wg show "$IF" >/dev/null 2>&1; then say "OK wg_show"; wg show "$IF"; else say "BLOCKER wg_show_failed"; BLOCK=1; fi
+FWD=$(sysctl -n net.ipv4.ip_forward 2>/dev/null)
+[ "$FWD" = "1" ] && say "OK ip_forward:1" || { say "BLOCKER ip_forward:$FWD"; BLOCK=1; }
+if command -v ss >/dev/null 2>&1; then
+  if ss -lun 2>/dev/null | awk '{print $5}' | grep -Eq "(^|:)${PORT}$"; then say "OK udp_listen:${PORT}"; else say "WARN udp_listen_not_visible:${PORT}"; fi
+fi
+exit $BLOCK
+`, shellQuote(req.Interface), req.ListenPort)
+}
+
 func ServerScript(p Plan) string {
 	serverIP := strings.Split(p.ServerCIDR, "/")[0]
 	return fmt.Sprintf(`#!/usr/bin/env sh

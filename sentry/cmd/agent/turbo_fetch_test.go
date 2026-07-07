@@ -37,6 +37,14 @@ func TestDoTurboFetchRange(t *testing.T) {
 	}
 }
 
+func TestTrustedExecEnvAllowsAllCommands(t *testing.T) {
+	t.Setenv("FABRIC_TRUSTED_EXEC", "1")
+	t.Setenv("SENTRY_EXEC_WHITELIST", "")
+	if got := parseSentryExecWhitelist(); got != nil {
+		t.Fatalf("FABRIC_TRUSTED_EXEC=1 should allow all commands, got %v", got)
+	}
+}
+
 func TestDoTurboFetchRejectsLargeChunk(t *testing.T) {
 	e := &Executor{}
 	res := e.doTurboFetch(map[string]string{

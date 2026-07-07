@@ -119,7 +119,12 @@ fabric connect \
   --out fabric-connect-kit
 
 # Requirements on the Cell: Linux, root, public UDP endpoint, wireguard-tools/wg,
-# iproute2, iptables, and trusted exec mode.
+# iproute2, iptables, and trusted exec mode (`FABRIC_TRUSTED_EXEC=1` or
+# `SENTRY_EXEC_WHITELIST=*` when launching the Cell).
+
+# First run preflight. It mutates nothing.
+fabric vpn wireguard --preflight --cell <linux-vps-cell-id> --endpoint <public-vps-ip-or-dns>
+
 fabric vpn wireguard \
   --cell <linux-vps-cell-id> \
   --endpoint <public-vps-ip-or-dns> \

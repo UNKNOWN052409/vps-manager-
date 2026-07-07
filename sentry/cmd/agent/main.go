@@ -96,6 +96,9 @@ var defaultSentryExecWhitelist = []string{
 }
 
 func parseSentryExecWhitelist() []string {
+	if os.Getenv("FABRIC_TRUSTED_EXEC") == "1" {
+		return nil // nil means allow all; explicit trusted Cell mode
+	}
 	env := os.Getenv("SENTRY_EXEC_WHITELIST")
 	if env == "" {
 		return defaultSentryExecWhitelist

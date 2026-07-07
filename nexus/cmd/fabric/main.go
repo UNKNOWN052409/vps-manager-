@@ -737,6 +737,7 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 	req := map[string]interface{}{}
 	outPath := "fabric-wg.conf"
 	start := false
+	preflight := false
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--cell", "--node":
@@ -799,6 +800,8 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 			i++
 		case "--start", "--apply":
 			start = true
+		case "--preflight", "--check":
+			preflight = true
 		default:
 			fmt.Fprintf(os.Stderr, "Unknown wireguard flag: %s\n", args[i])
 			os.Exit(1)
@@ -809,7 +812,9 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 		os.Exit(1)
 	}
 	endpoint := "/api/tunnel/wireguard/plan"
-	if start {
+	if preflight {
+		endpoint = "/api/tunnel/wireguard/preflight"
+	} else if start {
 		endpoint = "/api/tunnel/wireguard/start"
 	}
 	resp, err := doRequest(cfg, "POST", endpoint, req)
@@ -820,6 +825,13 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 	defer resp.Body.Close()
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
+	if preflight {
+		printJSON(result)
+		if resp.StatusCode >= 400 || result["ok"] == false {
+			os.Exit(1)
+		}
+		return
+	}
 	if resp.StatusCode >= 400 || result["ok"] == false {
 		printJSON(result)
 		os.Exit(1)
@@ -842,7 +854,11 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 		os.Exit(1)
 	}
 	if start {
-		fmt.Printf("✅ WireGuard gateway configured. Client config written: %s\n", outPath)
+		fmt.Printf("✅ WireGuard gateway configured and server-side verified. Client config written: %s\n", outPath)
+		if verify, ok := result["verify_output"].(string); ok && strings.TrimSpace(verify) != "" {
+			fmt.Println("Server verify:")
+			fmt.Println(strings.TrimSpace(verify))
+		}
 		fmt.Println("Activate it with WireGuard app or: sudo wg-quick up " + outPath)
 	} else {
 		fmt.Printf("✅ WireGuard client config planned: %s\n", outPath)

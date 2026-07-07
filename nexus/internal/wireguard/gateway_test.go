@@ -28,6 +28,22 @@ func TestGeneratePlan(t *testing.T) {
 	}
 }
 
+func TestPreflightAndVerifyScriptsContainSafetyChecks(t *testing.T) {
+	req := Normalize(Request{NodeID: "cell-a", ListenPort: 51820}, "203.0.113.10")
+	pre := PreflightScript(req)
+	for _, want := range []string{"requires Linux kernel", "requires root", "need wg", "udp_port_${PORT}"} {
+		if !strings.Contains(pre, want) {
+			t.Fatalf("preflight script missing %q:\n%s", want, pre)
+		}
+	}
+	verify := VerifyScript(req)
+	for _, want := range []string{"wg show", "ip_forward", "udp_listen"} {
+		if !strings.Contains(verify, want) {
+			t.Fatalf("verify script missing %q:\n%s", want, verify)
+		}
+	}
+}
+
 func TestValidateBlockers(t *testing.T) {
 	req := Normalize(Request{}, "")
 	blockers := Validate(req)

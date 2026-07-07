@@ -3401,6 +3401,61 @@ func main() {
 		plan.Script = ""
 		json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "plan": plan})
 	})
+	mux.HandleFunc("/api/tunnel/wireguard/preflight", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		var req fabricwg.Request
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		n := manager.GetNode(req.NodeID)
+		blockers := []string{}
+		if n == nil {
+			blockers = append(blockers, "Cell not found")
+		} else {
+			if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+				blockers = append(blockers, "Cell is not alive")
+			}
+			if n.Platform != "" && n.Platform != "linux" {
+				blockers = append(blockers, "WireGuard gateway requires a Linux Cell")
+			}
+		}
+		req = fabricwg.Normalize(req, "")
+		if req.NodeID == "" {
+			blockers = append(blockers, "node_id is required")
+		}
+		if len(blockers) > 0 {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "blockers": blockers})
+			return
+		}
+		cmd := protocol.Command{CmdID: fmt.Sprintf("wg-preflight-%s-%x", req.NodeID, time.Now().UnixNano()), Action: "exec", Params: map[string]string{"cmd": fabricwg.PreflightScript(req)}}
+		select {
+		case result := <-connRegistry.SendCommandMultiplexed(req.NodeID, cmd):
+			ok := result.Success && !strings.Contains(result.Output, "BLOCKER")
+			if !ok {
+				w.WriteHeader(http.StatusBadGateway)
+			}
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": ok, "node_id": req.NodeID, "output": result.Output, "success": result.Success})
+		case <-time.After(65 * time.Second):
+			w.WriteHeader(http.StatusGatewayTimeout)
+			json.NewEncoder(w).Encode(map[string]string{"error": "WireGuard preflight timed out"})
+		case <-r.Context().Done():
+			w.WriteHeader(499)
+			json.NewEncoder(w).Encode(map[string]string{"error": r.Context().Err().Error()})
+		}
+	})
 	mux.HandleFunc("/api/tunnel/wireguard/start", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method != "POST" {
@@ -3453,9 +3508,26 @@ func main() {
 				json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": result.Output, "blockers": []string{"Cell must run as root with wireguard-tools/iproute2/iptables and trusted exec enabled"}})
 				return
 			}
+			verifyCmd := protocol.Command{CmdID: fmt.Sprintf("wg-verify-%s-%x", plan.NodeID, time.Now().UnixNano()), Action: "exec", Params: map[string]string{"cmd": fabricwg.VerifyScript(req)}}
+			verifyOutput := ""
+			verifyOK := false
+			select {
+			case verify := <-connRegistry.SendCommandMultiplexed(plan.NodeID, verifyCmd):
+				verifyOutput = verify.Output
+				verifyOK = verify.Success && !strings.Contains(verify.Output, "BLOCKER")
+			case <-time.After(65 * time.Second):
+				verifyOutput = "verify timed out"
+			case <-r.Context().Done():
+				verifyOutput = r.Context().Err().Error()
+			}
+			if !verifyOK {
+				w.WriteHeader(http.StatusBadGateway)
+				json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": "WireGuard server setup did not verify", "server_output": result.Output, "verify_output": verifyOutput})
+				return
+			}
 			plan.ServerPrivate = ""
 			plan.Script = ""
-			json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "plan": plan, "server_output": result.Output, "client_config": plan.ClientConfig})
+			json.NewEncoder(w).Encode(map[string]interface{}{"ok": true, "plan": plan, "server_output": result.Output, "verify_output": verifyOutput, "client_config": plan.ClientConfig})
 		case <-time.After(65 * time.Second):
 			w.WriteHeader(http.StatusGatewayTimeout)
 			json.NewEncoder(w).Encode(map[string]string{"error": "WireGuard setup timed out"})
