@@ -385,6 +385,28 @@ func (m *Manager) RemoveNode(id string) {
 	}
 }
 
+// HandleDisconnect marks a node as RECOVERING instead of removing it entirely.
+// This prevents the "bar bar crash" problem where every WSS blip immediately
+// deletes the node. The node entry stays in the fleet manager with status
+// RECOVERING, and MonitorNodes handles the eventual RECOVERING→CRASHED
+// transition with proper timeouts. When the cell reconnects, UpdateHeartbeat
+// finds the existing entry and restores it to ALIVE.
+func (m *Manager) HandleDisconnect(id string) {
+	m.nodesMu.Lock()
+	node, exists := m.nodes[id]
+	m.nodesMu.Unlock()
+	if !exists {
+		return
+	}
+	node.mu.Lock()
+	if node.Status == StatusAlive || node.Status == StatusOverloaded {
+		node.Status = StatusRecovering
+		log.Printf("[Fleet] Node %s disconnected → RECOVERING (entry preserved for reconnection)", id)
+	}
+	node.mu.Unlock()
+	go m.updateNodeStatus(id, string(StatusRecovering))
+}
+
 // ── Heartbeat (extended with traffic, groups, platform) ──
 
 func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,

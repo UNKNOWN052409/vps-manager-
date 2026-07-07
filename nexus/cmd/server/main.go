@@ -92,6 +92,8 @@ import (
 
 	// New Architecture Packages
 	"github.com/omega-vps/nexus/internal/cognitive"
+	"github.com/omega-vps/nexus/internal/adaptivetransport"
+	"github.com/omega-vps/nexus/internal/executioncognition"
 	"github.com/omega-vps/nexus/internal/execintelligence"
 	"github.com/omega-vps/nexus/internal/genome"
 	"github.com/omega-vps/nexus/internal/knowledgefabric"
@@ -1581,6 +1583,14 @@ func main() {
 	eiEngine := execintelligence.NewEngine()
 	log.Printf("[Arch] Execution Intelligence Engine initialized")
 
+	// ── Execution Cognition Engine ──
+	execCog := executioncognition.New(manager, cogSched)
+	log.Printf("[Arch] Execution Cognition Engine initialized (v%d)", executioncognition.CompilerVersion)
+
+	// ── Adaptive Transport Engine ──
+	adaptiveTransport := adaptivetransport.New()
+	log.Printf("[Arch] Adaptive Transport Engine initialized (multipath + congestion + pool)")
+
 	// ── Cognitive Fabric Kernel ──
 	// The kernel coordinates engines and exposes pillar readiness. It does not run
 	// workload-specific logic; specialized engines remain responsible for execution,
@@ -1622,13 +1632,34 @@ func main() {
 		return fabrickernel.ComponentHealth{Ready: ready, Degraded: recovering > 0 || crashedRecent > 0, State: map[bool]string{true: "cells online", false: "awaiting Cells"}[ready], Blockers: blockers, Signals: map[string]interface{}{"alive": alive, "recovering": recovering, "crashed_recent": crashedRecent, "crashed_old": crashedOld, "connections": connRegistry.Count()}}
 	})
 	fabricKernel.RegisterEngine("execution-cognition", fabrickernel.PillarExecutionCognition, func(context.Context) fabrickernel.ComponentHealth {
-		ready := intentEngine != nil && eiEngine != nil && cogSched != nil && execGraph != nil
-		return fabrickernel.ComponentHealth{Ready: ready, State: "intent→graph→plan pipeline loaded", Signals: map[string]interface{}{"intent_engine": intentEngine != nil, "execution_intelligence": eiEngine != nil, "cognitive_scheduler": cogSched != nil, "execution_graph": execGraph != nil}}
+		ready := intentEngine != nil && eiEngine != nil && cogSched != nil && execGraph != nil && execCog != nil
+		status := execCog.Status()
+		return fabrickernel.ComponentHealth{Ready: ready, State: "intent→graph→plan pipeline loaded", Signals: map[string]interface{}{"intent_engine": intentEngine != nil, "execution_intelligence": eiEngine != nil, "cognitive_scheduler": cogSched != nil, "execution_graph": execGraph != nil, "execution_cognition": execCog != nil, "total_intents": status["total_intents"], "total_plans": status["total_plans"], "genome_actions": status["genome"].(map[string]interface{})["actions_tracked"]}}
 	})
 	fabricKernel.RegisterEngine("adaptive-transport", fabrickernel.PillarAdaptiveTransport, func(context.Context) fabrickernel.ComponentHealth {
 		alive, recovering, crashedRecent, _ := cellCounts()
 		ready := reverseHub != nil && passiveEngine != nil && netFab != nil && alive > 0
-		return fabrickernel.ComponentHealth{Ready: ready, Degraded: recovering > 0 || crashedRecent > 0, State: map[bool]string{true: "reverse streams + passive scoring online", false: "waiting for transport-capable Cells"}[ready], Blockers: emptyIf(ready, "no alive transport Cells"), Signals: map[string]interface{}{"alive_paths": alive, "recovering_paths": recovering, "recent_path_failures": crashedRecent}}
+		transportStatus := adaptiveTransport.Status()
+		stateStr := "waiting for transport-capable Cells"
+		if ready {
+			stateStr = "multipath fabric + congestion intelligence + bandwidth pool active"
+		}
+		return fabrickernel.ComponentHealth{
+			Ready:    ready,
+			Degraded: recovering > 0 || crashedRecent > 0,
+			State:    stateStr,
+			Blockers: emptyIf(ready, "no alive transport Cells"),
+			Signals: map[string]interface{}{
+				"alive_paths":         alive,
+				"recovering_paths":    recovering,
+				"paths_tracked":       transportStatus["paths_tracked"],
+				"healthy_paths":       transportStatus["healthy_paths"],
+				"avg_rtt_ms":          transportStatus["avg_rtt_ms"],
+				"congestion_patterns": transportStatus["congestion_patterns"],
+				"failover_count":      transportStatus["failover_count"],
+				"bandwidth_pool":      transportStatus["bandwidth_pool"],
+			},
+		}
 	})
 	fabricKernel.RegisterEngine("distributed-memory", fabrickernel.PillarDistributedMemory, func(context.Context) fabrickernel.ComponentHealth {
 		ready := memFabric != nil && objFab != nil && nodeStorageMgr != nil
@@ -5208,9 +5239,13 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			reg.Unregister(conn)
 			if nodeID != "" {
 				if !strings.HasPrefix(nodeID, "client-") {
+					// HandleDisconnect keeps the node entry as RECOVERING instead of
+					// deleting it. This prevents the "bar bar crash" cycle where every
+					// WSS blip (Cloudflare timeout, network stall, server restart)
+					// immediately destroys the node. The cell can reconnect seamlessly.
+					manager.HandleDisconnect(nodeID)
 					lifecycleMgr.UnregisterNode(nodeID)
-					manager.RemoveNode(nodeID)
-					auditLogger.Info("fleet", "node_leave", nodeID, r.RemoteAddr, "Node left mesh", nil)
+					auditLogger.Info("fleet", "node_disconnect", nodeID, r.RemoteAddr, "Node WSS disconnected, awaiting reconnection", nil)
 				}
 				nodeStorageMgr.RemoveNode(nodeID)
 			}
