@@ -9,6 +9,7 @@ package backup
 import (
 	"archive/tar"
 	"compress/gzip"
+	"crypto/rand"
 	"fmt"
 	"io"
 	"log"
@@ -61,7 +62,14 @@ func (e *Engine) CreateBackup(scope, target string) (*Backup, error) {
 	}
 
 	e.mu.Lock()
-	id := fmt.Sprintf("bkp-%x", time.Now().UnixNano())
+	idBytes := make([]byte, 8)
+	var id string
+	if _, err := rand.Read(idBytes); err != nil {
+		// fallback to timestamp
+		id = fmt.Sprintf("bkp-%x", time.Now().UnixNano())
+	} else {
+		id = fmt.Sprintf("bkp-%x", idBytes)
+	}
 	bp := &Backup{
 		ID:        id,
 		Scope:     scope,

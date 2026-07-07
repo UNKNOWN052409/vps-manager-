@@ -129,11 +129,12 @@ func (cp *CellProfile) RecordFailure(downtimeSecs float64) {
 	defer cp.mu.Unlock()
 
 	cp.FailureCount++
+	lastFailure := cp.LastFailure // save before overwriting
 	cp.LastFailure = time.Now()
 
-	// Update MTBF
+	// Update MTBF using the previous failure time
 	if cp.FailureCount > 1 {
-		uptimeHours := time.Since(cp.LastFailure).Hours()
+		uptimeHours := time.Since(lastFailure).Hours()
 		cp.MTBFHours = (cp.MTBFHours*float64(cp.FailureCount-1) + uptimeHours) / float64(cp.FailureCount)
 	}
 

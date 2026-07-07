@@ -1520,7 +1520,9 @@ func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
 	if conn == nil {
 		return
 	}
-	_ = a.writeWS(conn, websocket.TextMessage, data, 5*time.Second)
+	if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
+		log.Printf("[Agent] sendResult write error: %v", err)
+	}
 }
 
 func (a *agent) sendStreamFrame(frame protocol.StreamFrame) {
@@ -1652,7 +1654,9 @@ func (a *agent) sendLifespan() {
 		return
 	}
 
-	_ = a.writeWS(conn, websocket.TextMessage, data, 5*time.Second)
+	if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
+		log.Printf("[Agent] lifespan write error: %v", err)
+	}
 	log.Printf("[Agent] Declared lifespan platform=%s", platform)
 }
 
@@ -1767,7 +1771,9 @@ func (a *agent) sendShutdown() {
 	sd := protocol.Shutdown{NodeID: a.id, Token: a.token}
 	env := protocol.NewEnvelope(protocol.TypeShutdown, sd)
 	data := protocol.MarshalEnv(env)
-	_ = a.writeWS(conn, websocket.TextMessage, data, 3*time.Second)
+	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
+		log.Printf("[Agent] sendShutdown write error: %v", err)
+	}
 }
 
 // ── TLS Configuration ──

@@ -973,18 +973,23 @@ func main() {
 
 	// ── Prometheus Metrics Exporter ──
 	metricsExporter := metrics.NewExporter()
-	go func() {
+	goSafe(func(ctx context.Context) {
 		ticker := time.NewTicker(15 * time.Second)
 		defer ticker.Stop()
-		for range ticker.C {
-			snap := metrics.BuildSnapshot(manager,
-				connRegistry.Count(), connRegistry.Limit(), connRegistry.PendingCount(),
-				controllerStatsProvider{reconciler: reconciler, autoscaler: autoscaler},
-				len(peerURLs),
-			)
-			metricsExporter.Update(snap)
+		for {
+			select {
+			case <-ticker.C:
+				snap := metrics.BuildSnapshot(manager,
+					connRegistry.Count(), connRegistry.Limit(), connRegistry.PendingCount(),
+					controllerStatsProvider{reconciler: reconciler, autoscaler: autoscaler},
+					len(peerURLs),
+				)
+				metricsExporter.Update(snap)
+			case <-ctx.Done():
+				return
+			}
 		}
-	}()
+	})
 
 	// ── Deca Engine System (10 connection methods) ──
 	slotMgr := deca.NewSlotManager()
@@ -1050,14 +1055,19 @@ func main() {
 	nodeStorageMgr := mount.NewNodeStorageManager()
 
 	// Start virtual computer refresh loop (every 30s)
-	go func() {
+	goSafe(func(ctx context.Context) {
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
 		virtualComputer.Refresh()
-		for range ticker.C {
-			virtualComputer.Refresh()
+		for {
+			select {
+			case <-ticker.C:
+				virtualComputer.Refresh()
+			case <-ctx.Done():
+				return
+			}
 		}
-	}()
+	})
 
 	// Start universal reverse bandwidth proxy on configurable port.
 	// Unlike the legacy direct-IP proxy, this works everywhere because traffic rides
@@ -1066,11 +1076,11 @@ func main() {
 	if bwProxyPort == 0 {
 		bwProxyPort = 1080 // HTTP/CONNECT proxy
 	}
-	go func() {
+	goSafe(func(ctx context.Context) {
 		if err := reverse.StartHTTPProxy(fmt.Sprintf(":%d", bwProxyPort), reverseHub, manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine); err != nil {
 			log.Printf("[ReverseProxy] Failed to start: %v", err)
 		}
-	}()
+	})
 
 	// ── Live Rebalancing ──
 	// When a node joins or leaves, immediately refresh the virtual computer spec.
