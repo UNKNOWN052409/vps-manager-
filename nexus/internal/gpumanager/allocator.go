@@ -13,19 +13,25 @@ import (
 	"log"
 	"sync"
 
-	"github.com/omega-vps/nexus/internal/capability"
+	"github.com/omega-vps/nexus/internal/livingcap"
 )
+
+// CapabilityLister defines the interface for querying cell capabilities.
+type CapabilityLister interface {
+	AllCells() []*livingcap.CellProfile
+	FindBest(workloadType string, maxResults int) []livingcap.CellProfileSnapshot
+}
 
 // GPUAllocator manages GPU-aware placement decisions.
 type GPUAllocator struct {
 	mu      sync.RWMutex
-	capGraph *capability.Graph
+	capSource CapabilityLister
 }
 
 // NewGPUAllocator creates a GPU-aware allocation manager.
-func NewGPUAllocator(capGraph *capability.Graph) *GPUAllocator {
+func NewGPUAllocator(capSource CapabilityLister) *GPUAllocator {
 	return &GPUAllocator{
-		capGraph: capGraph,
+		capSource: capSource,
 	}
 }
 
@@ -49,64 +55,47 @@ type GPURecommendation struct {
 // FindGPUCandidates queries the capability graph for GPU-capable nodes
 // and returns them ranked by match quality.
 func (ga *GPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendation {
-	if ga.capGraph == nil {
-		log.Println("[GPU] No capability graph available — skipping GPU-aware scheduling")
+	if ga.capSource == nil {
+		log.Println("[GPU] No capability source available — skipping GPU-aware scheduling")
 		return nil
 	}
 
-	// Build a capability requirement
-	capReq := capability.WorkloadRequirements{
-		ID: "gpu-placement",
-		Requirements: []capability.Requirement{
-			{
-				Capability: capability.CapVRAMGB,
-				MinValue:   req.MinVRAMGB,
-				IdealValue: req.MinVRAMGB * 2, // 2x min is ideal
-				Weight:     0.5,
-			},
-			{
-				Capability: capability.CapGPUCount,
-				MinValue:   float64(req.MinGPUs),
-				IdealValue: float64(req.MinGPUs) * 2,
-				Weight:     0.3,
-			},
-		},
+	// Get all cells
+	cells := ga.capSource.AllCells()
+	if len(cells) == 0 {
+		log.Println("[GPU] No cells available for GPU allocation")
+		return nil
 	}
 
-	// If specific GPU model preferred, add it as an affinity
-	if req.PreferredGPU != "" {
-		capReq.AffinityTags = map[string]string{
-			capability.CapGPUModel: "1",
+	var results []GPURecommendation
+	for _, cell := range cells {
+		// Check if cell has GPU capability (GPUModel set or VRAM > 0)
+		hasGPU := cell.GPUModel != "" || cell.VRAMGB > 0
+		if !hasGPU {
+			continue
 		}
-	}
 
-	candidates := ga.capGraph.FindCandidates(capReq)
-	if len(candidates) == 0 {
-		log.Printf("[GPU] No GPU-capable nodes found for %d GB VRAM requirement", int(req.MinVRAMGB))
-		return nil
-	}
+		score := 1.0
 
-	results := make([]GPURecommendation, 0, len(candidates))
-	for _, c := range candidates {
+		// Check VRAM
+		if cell.VRAMGB < req.MinVRAMGB {
+			continue
+		}
+		if cell.VRAMGB >= req.MinVRAMGB*2 {
+			score += 0.2 // bonus for having 2x min VRAM
+		}
+
+		// Check GPU count
+		if cell.CPUCount < req.MinGPUs*1000 { // rough proxy: each GPU ~= 1000 cores
+			continue
+		}
+
 		rec := GPURecommendation{
-			NodeID:  c.NodeID,
-			Score:   c.Score,
+			NodeID:  cell.ID,
+			VRAMGB:  cell.VRAMGB,
+			GPUModel: cell.GPUModel,
+			Score:   score,
 		}
-
-		// Extract GPU details from capability set
-		cs := ga.capGraph.GetNode(c.NodeID)
-		if cs != nil {
-			if vram, ok := cs.Get(capability.CapVRAMGB); ok {
-				rec.VRAMGB = vram.Value
-			}
-			if gpus, ok := cs.Get(capability.CapGPUCount); ok {
-				rec.GPUs = int(gpus.Value)
-			}
-			if model, ok := cs.Get(capability.CapGPUModel); ok {
-				rec.GPUModel = model.Unit
-			}
-		}
-
 		results = append(results, rec)
 	}
 

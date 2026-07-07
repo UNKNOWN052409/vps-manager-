@@ -88,6 +88,11 @@ import (
 	"github.com/omega-vps/nexus/internal/vnc"
 	fabricwg "github.com/omega-vps/nexus/internal/wireguard"
 	"github.com/omega-vps/nexus/internal/workload"
+	"github.com/omega-vps/nexus/internal/apipublish"
+	"github.com/omega-vps/nexus/internal/backup"
+	"github.com/omega-vps/nexus/internal/datalocality"
+	"github.com/omega-vps/nexus/internal/gpumanager"
+	"github.com/omega-vps/nexus/internal/notebook"
 	"github.com/omega-vps/nexus/internal/ztp"
 
 	// New Architecture Packages
@@ -1581,6 +1586,26 @@ func main() {
 	// Plans optimal execution sequences instead of just "find best node".
 	cogSched := cognitive.NewScheduler()
 	log.Printf("[Arch] Cognitive Scheduler initialized")
+
+	// ── NEW: GPU Allocation Manager ──
+	// Routes GPU workloads to GPU-capable Cells.
+	gpuMgr := gpumanager.NewGPUAllocator(liveCapGraph)
+	log.Printf("[Arch] GPU Allocation Manager initialized")
+
+	// ── NEW: Data Locality Planner ──
+	// Tracks data placement across Cells for locality-aware scheduling.
+	dataLocPlanner := datalocality.NewPlanner()
+	log.Printf("[Arch] Data Locality Planner initialized")
+
+	// ── TIER 4 Feature Modules ──
+	nbLauncher := notebook.NewLauncher()
+	bindAddr := "localhost:9090"
+	if h := os.Getenv("BIND_HOST"); h != "" {
+		bindAddr = h + ":9090"
+	}
+	apiPublisher := apipublish.NewPublisher("https://" + bindAddr)
+	bkpEngine := backup.NewEngine(backup.StorageLocal)
+	log.Printf("[Arch] Notebook launcher, API publisher, Backup engine initialized")
 
 	// ── NEW: Execution Intelligence Engine ──
 	// The core innovation — ties together Knowledge Fabric, Living Capability Graph,
@@ -4726,21 +4751,46 @@ func main() {
 		var req struct {
 			Name     string `json:"name"`
 			Provider string `json:"provider"`
+			GPU      bool   `json:"gpu"`
 		}
 		json.NewDecoder(r.Body).Decode(&req)
-		// Find a Cell capable of running notebooks
-		best := liveCapGraph.FindBest("interactive", 1)
-		if len(best) == 0 {
-			json.NewEncoder(w).Encode(map[string]string{
-				"error": "no suitable Cell found for notebook",
+
+		// GPU-aware notebook if requested — use GPU allocator
+		gpuEnabled := req.GPU
+		if gpuEnabled && gpuMgr != nil {
+			gpuCandidates := gpuMgr.FindGPUCandidates(gpumanager.GPURequirement{
+				MinVRAMGB: 4,
+				MinGPUs:   1,
+			})
+			if len(gpuCandidates) == 0 {
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"name":  req.Name,
+					"error": "no GPU-capable Cell available",
+					"gpu":   false,
+				})
+				return
+			}
+		}
+
+		nb, err := nbLauncher.Launch(r.Context(), notebook.LaunchOptions{
+			Name:       req.Name,
+			Provider:   req.Provider,
+			GPUEnabled: gpuEnabled,
+			Image:      selectNotebookImage(gpuEnabled),
+		})
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error": err.Error(),
 			})
 			return
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"name":  req.Name,
-			"url":   fmt.Sprintf("https://%s.provider/notebook/%s", best[0].ID, req.Name),
-			"cell":  best[0].ID,
-			"token": fmt.Sprintf("nb-%x", time.Now().UnixNano()),
+			"name":  nb.Name,
+			"url":   nb.URL,
+			"cell":  nb.CellID,
+			"token": nb.Token,
+			"gpu":   gpuEnabled,
+			"id":    nb.ID,
 		})
 	})
 	mux.HandleFunc("/api/endpoints", func(w http.ResponseWriter, r *http.Request) {
@@ -4755,10 +4805,18 @@ func main() {
 			Target string `json:"target"`
 		}
 		json.NewDecoder(r.Body).Decode(&req)
+		ep, err := apiPublisher.Publish(req.Name, req.Target, req.Port)
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error": err.Error(),
+			})
+			return
+		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"name": req.Name,
-			"url":  fmt.Sprintf("https://api.fabric/%s", req.Name),
-			"port": req.Port,
+			"name":   ep.Name,
+			"url":    ep.URL,
+			"port":   ep.Port,
+			"status": ep.Status,
 		})
 	})
 	mux.HandleFunc("/api/backup", func(w http.ResponseWriter, r *http.Request) {
@@ -4767,10 +4825,50 @@ func main() {
 			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
 			return
 		}
+		var req struct {
+			Scope  string `json:"scope"`
+			Target string `json:"target"`
+		}
+		json.NewDecoder(r.Body).Decode(&req)
+		if req.Scope == "" {
+			req.Scope = "workload"
+		}
+		bp, err := bkpEngine.CreateBackup(req.Scope, req.Target)
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error": err.Error(),
+			})
+			return
+		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"id":         fmt.Sprintf("backup-%x", time.Now().UnixNano()),
-			"size_bytes": 1048576,
-			"status":     "completed",
+			"id":         bp.ID,
+			"scope":      bp.Scope,
+			"target":     bp.Target,
+			"size_bytes": bp.SizeBytes,
+			"status":     bp.Status,
+		})
+	})
+	// ── Data Locality API ──
+	mux.HandleFunc("/api/datalocality/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(dataLocPlanner.Stats())
+	})
+	mux.HandleFunc("/api/datalocality/locate", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		dsID := r.URL.Query().Get("dataset")
+		if dsID == "" {
+			json.NewEncoder(w).Encode(map[string]string{"error": "dataset query param required"})
+			return
+		}
+		locs := dataLocPlanner.GetLocations(dsID)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"dataset":    dsID,
+			"locations":  locs,
+			"count":      len(locs),
 		})
 	})
 	// ── File Staging API ──
@@ -5469,6 +5567,14 @@ func nextBestAction(alive, linuxAlive int) string {
 		return "Add a Linux VPS Cell to unlock WireGuard VPN: install the Cell agent on a real Linux VPS"
 	}
 	return "All 7 pillars live. Try: fabric cognition status | fabric transport status | fabric fabric status | fabric semantic status | fabric dobj status"
+}
+
+// selectNotebookImage picks the best notebook Docker image.
+func selectNotebookImage(gpu bool) string {
+	if gpu {
+		return "jupyter/pytorch-notebook:cuda-latest"
+	}
+	return "jupyter/datascience-notebook:latest"
 }
 
 func isHTTPProxyRequest(r *http.Request) bool {

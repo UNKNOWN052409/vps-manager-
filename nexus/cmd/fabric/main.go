@@ -2009,24 +2009,35 @@ func cmdInspect(cfg Config, args []string) {
 
 func cmdOpen(cfg Config, args []string) {
 	if len(args) < 1 {
-		fmt.Println("Usage: fabric open notebook <name> [--provider p]")
+		fmt.Println("Usage: fabric open notebook <name> [--provider p] [--gpu]")
 		os.Exit(1)
 	}
 
 	name := args[0]
 	provider := ""
+	gpu := false
 	for i := 1; i < len(args); i++ {
-		if args[i] == "--provider" && i+1 < len(args) {
-			provider = args[i+1]
-			i++
+		switch args[i] {
+		case "--provider":
+			if i+1 < len(args) {
+				provider = args[i+1]
+				i++
+			}
+		case "--gpu":
+			gpu = true
 		}
 	}
 
-	// Request a notebook cell
-	resp, err := doRequest(cfg, "POST", "/api/notebooks", map[string]interface{}{
+	body := map[string]interface{}{
 		"name":     name,
 		"provider": provider,
-	})
+	}
+	if gpu {
+		body["gpu"] = true
+	}
+
+	// Request a notebook cell
+	resp, err := doRequest(cfg, "POST", "/api/notebooks", body)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
