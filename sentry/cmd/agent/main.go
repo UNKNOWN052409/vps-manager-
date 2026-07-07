@@ -1591,6 +1591,37 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 
 		if err != nil {
 			log.Printf("Connection lost: %v", err)
+
+			// ── Post-Drop Backoff ──
+			// When the connection drops (readLoop returns error), we apply
+			// adaptive backoff BEFORE the next dial attempt. This prevents
+			// the noisy 4-second reconnect cycle when Cloudflare tunnel
+			// or network blips drop the connection (dial succeeds every time
+			// because the server is up, so the old pre-dial backoff never fired).
+			//
+			// Tunnel blip (EOF/1006): jump to maxBackoff immediately.
+			// Other errors: 1.5x exponential up to maxBackoff.
+
+			isEOF := strings.Contains(err.Error(), "EOF") ||
+				strings.Contains(err.Error(), "reset") ||
+				strings.Contains(err.Error(), "close 1006")
+
+			if isEOF && tunnelMode {
+				backoff = maxBackoff
+			} else if backoff < maxBackoff {
+				backoff = time.Duration(float64(backoff) * 1.5)
+				if backoff > maxBackoff {
+					backoff = maxBackoff
+				}
+			}
+
+			jittered := jitter(backoff)
+			log.Printf("Reconnecting in %v...", jittered)
+			select {
+			case <-a.ctx.Done():
+				return
+			case <-time.After(jittered):
+			}
 		}
 	}
 }
