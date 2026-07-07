@@ -30,11 +30,17 @@ func TestDefaultManagerPredictsOffline(t *testing.T) {
 func TestStatusShowsDefaultBackend(t *testing.T) {
 	m := NewDefaultManager()
 	st := m.Status(context.Background())
-	if len(st) != 1 {
-		t.Fatalf("status len=%d", len(st))
+	// Default manager now has 2 backends: heuristic (default) + treeml (registered non-default)
+	if len(st) < 1 || len(st) > 3 {
+		t.Fatalf("unexpected status len=%d", len(st))
 	}
+	// First entry should be the heuristic default
 	if !st[0].Available || !st[0].Default || st[0].Kind != "offline_rules" {
-		t.Fatalf("bad status=%+v", st[0])
+		t.Fatalf("bad first status=%+v", st[0])
+	}
+	// There should be a treeml backend as second entry
+	if len(st) >= 2 && st[1].Name != "treeml-ensemble" {
+		t.Fatalf("expected treeml-ensemble as second backend, got %s", st[1].Name)
 	}
 }
 

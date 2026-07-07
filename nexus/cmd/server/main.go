@@ -5463,12 +5463,12 @@ func safeDiv(a, b float64) float64 {
 
 func nextBestAction(alive, linuxAlive int) string {
 	if alive == 0 {
-		return "Connect a Cell: curl -fsSL https://ourproxy.sryze.cc/c/<code> | sh"
+		return "Connect a Cell: run a VPS agent, edge device, or container with 'fabric connect'"
 	}
 	if linuxAlive == 0 {
-		return "Use compute/proxy/Turbo now; connect a real Linux VPS Cell for WireGuard full-device VPN"
+		return "Add a Linux VPS Cell to unlock WireGuard VPN: install the Cell agent on a real Linux VPS"
 	}
-	return "Run WireGuard preflight, then start VPN gateway"
+	return "All 7 pillars live. Try: fabric cognition status | fabric transport status | fabric fabric status | fabric semantic status | fabric dobj status"
 }
 
 func isHTTPProxyRequest(r *http.Request) bool {
