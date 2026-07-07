@@ -20,9 +20,31 @@ package execintelligence
 import (
 	"fmt"
 	"log"
+	"math"
+	"math/rand"
+	"strings"
 	"sync"
 	"time"
 )
+
+// ── Retry Configuration ──
+
+const (
+	maxPlanRetries     = 3                     // max retry attempts when planning fails or returns no plans
+	retryBaseDelay     = 500 * time.Millisecond // initial delay between retries
+	retryMaxDelay      = 5 * time.Second        // cap on retry delay
+	retryJitter        = 0.3                    // ±30% jitter on retry delay
+)
+
+// retryDelay computes exponential backoff with jitter for retry n (0-indexed).
+func retryDelay(attempt int) time.Duration {
+	base := float64(retryBaseDelay) * math.Pow(2, float64(attempt))
+	cap := float64(retryMaxDelay)
+	window := math.Min(cap, base)
+	// Full jitter: random between 0 and window
+	delay := time.Duration(rand.Int63n(int64(window)))
+	return delay
+}
 
 // ── Execution Request ──
 
@@ -57,6 +79,7 @@ type Plan struct {
 	Reasons           []string               `json:"reasons"`
 	KnowledgeUsed     []string               `json:"knowledge_used"` // what knowledge informed this
 	GenomeProfile     map[string]interface{} `json:"genome_profile,omitempty"`
+	RetryCount        int                    `json:"retry_count"`    // how many retries were needed
 	CreatedAt         time.Time              `json:"created_at"`
 }
 
@@ -78,6 +101,7 @@ type Outcome struct {
 // ── Engine ──
 
 // Engine is the Execution Intelligence engine.
+
 type Engine struct {
 	mu              sync.RWMutex
 	knowledgeFn     func(domain, target, key string) (float64, bool)                                           // query Knowledge Fabric
@@ -136,14 +160,62 @@ func (e *Engine) OnOutcome(fn func(planID, cellID string, cost float64, duration
 	e.outcomeFn = fn
 }
 
-// ── Execute (The Core Loop) ──
+func isTransientPlanError(err error) bool {
+	if err == nil {
+		return false
+	}
+	errStr := err.Error()
+	// These errors indicate temporary conditions that may resolve on retry
+	transientPatterns := []string{
+		"no viable execution plan",
+		"planning failed",
+		"no cells available",
+		"temporarily unavailable",
+		"capacity exceeded",
+		"timeout",
+	}
+	for _, p := range transientPatterns {
+		if strings.Contains(errStr, p) {
+			return true
+		}
+	}
+	return false
+}
 
-// Execute takes a user request and runs the passive Probe→Observe→Score→Plan→Execute→Validate→Update loop.
 func (e *Engine) Execute(req Request) (*Plan, error) {
 	log.Printf("[ExecIntel] Processing request: %s (type=%s, budget=$%.2f)", req.Label, req.WorkloadType, req.BudgetUSD)
 
 	start := time.Now()
+	var lastErr error
+	var retryCount int
 
+	for attempt := 0; attempt <= maxPlanRetries; attempt++ {
+		if attempt > 0 {
+			delay := retryDelay(attempt - 1)
+			log.Printf("[ExecIntel] Retry %d/%d after %v (reason: %v)", attempt, maxPlanRetries, delay, lastErr)
+			time.Sleep(delay)
+			retryCount = attempt
+		}
+
+		plan, err := e.executeOnce(req, start)
+		if err == nil {
+			plan.RetryCount = retryCount
+			return plan, nil
+		}
+
+		lastErr = err
+
+		// Only retry on transient errors
+		if !isTransientPlanError(err) {
+			break
+		}
+	}
+
+	return nil, fmt.Errorf("execution plan failed after %d retries: %w", retryCount, lastErr)
+}
+
+// executeOnce runs one iteration of the Execute loop.
+func (e *Engine) executeOnce(req Request, start time.Time) (*Plan, error) {
 	// Phase 1: Consult Knowledge Fabric
 	knowledgeUsed := e.gatherKnowledge(req)
 
@@ -278,61 +350,59 @@ func (e *Engine) RecordOutcome(outcome Outcome) {
 			"cell_id":        outcome.CellID,
 			"duration_ms":    outcome.Duration.Milliseconds(),
 			"cost_usd":       outcome.CostUSD,
-			"failed":         !outcome.Success,
+			"success":        outcome.Success,
 			"failure_reason": outcome.FailureReason,
-		}
-		if outcome.Metrics != nil {
-			for k, v := range outcome.Metrics {
-				sig[k] = v
-			}
+			"completed_at":   outcome.CompletedAt,
 		}
 		e.genomeObserveFn(outcome.WorkloadID, sig)
 	}
 
-	// Feed to Knowledge Fabric (provider cost/reliability data)
-	if e.knowledgeFn != nil {
-		if outcome.CostUSD > 0 {
-			_ = outcome.CostUSD // Knowledge Fabric would store this
-		}
-	}
+	log.Printf("[ExecIntel] Outcome recorded for %s: success=%v, cost=$%.4f", outcome.WorkloadID, outcome.Success, outcome.CostUSD)
 }
 
-// gatherKnowledge queries the Knowledge Fabric for relevant information.
+// ── Knowledge Fabric Gathering ──
+
+// gatherKnowledge queries the Knowledge Fabric for structured data about the workload.
 func (e *Engine) gatherKnowledge(req Request) []string {
-	var used []string
 	if e.knowledgeFn == nil {
-		return used
+		return nil
 	}
 
-	// Provider cost trends
-	if req.BudgetUSD > 0 {
-		if val, ok := e.knowledgeFn("provider_behavior", "any", "avg_cost_per_hour"); ok && val > 0 {
-			used = append(used, fmt.Sprintf("Provider cost trend: $%.4f/hr", val))
+	var used []string
+
+	// Query provider reliability
+	if score, ok := e.knowledgeFn("provider", req.WorkloadType, "reliability"); ok {
+		used = append(used, fmt.Sprintf("provider_reliability=%.2f", score))
+	}
+
+	// Query cost benchmarks
+	if cost, ok := e.knowledgeFn("cost", req.WorkloadType, "avg_cost_per_hour"); ok {
+		used = append(used, fmt.Sprintf("avg_cost=%.4f", cost))
+	}
+
+	// Query preferred region performance
+	if req.PreferredRegion != "" {
+		if perf, ok := e.knowledgeFn("region", req.PreferredRegion, "avg_latency_ms"); ok {
+			used = append(used, fmt.Sprintf("region_latency=%.0f", perf))
 		}
 	}
 
-	// Failure patterns
-	if val, ok := e.knowledgeFn("failure_pattern", "any", "failure_rate"); ok && val > 0 {
-		used = append(used, fmt.Sprintf("Failure rate trend: %.2f%%", val*100))
-	}
-
-	// Scheduling insights
-	if val, ok := e.knowledgeFn("scheduling_insight", req.WorkloadType, "best_provider"); ok {
-		used = append(used, fmt.Sprintf("Scheduling insight: best provider score=%.2f", val))
+	// Query GPU availability if needed
+	if req.RequiresGPU {
+		if avail, ok := e.knowledgeFn("gpu", "available", "count"); ok {
+			used = append(used, fmt.Sprintf("gpu_available=%.0f", avail))
+		}
 	}
 
 	return used
 }
 
-// RecentPlans returns recent execution plans.
-func (e *Engine) RecentPlans(n int) []Plan {
+// PlanHistory returns recent plan history.
+func (e *Engine) PlanHistory() []Plan {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
-	if n > len(e.planHistory) {
-		n = len(e.planHistory)
-	}
-	out := make([]Plan, n)
-	copy(out, e.planHistory[len(e.planHistory)-n:])
+	out := make([]Plan, len(e.planHistory))
+	copy(out, e.planHistory)
 	return out
 }
 
@@ -340,11 +410,22 @@ func (e *Engine) RecentPlans(n int) []Plan {
 func (e *Engine) Stats() map[string]interface{} {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
+
+	total := len(e.planHistory)
+	successful := 0
+	for _, p := range e.planHistory {
+		if p.Confidence > 0.7 {
+			successful++
+		}
+	}
+
 	return map[string]interface{}{
-		"total_plans":    len(e.planHistory),
-		"has_knowledge":  e.knowledgeFn != nil,
-		"has_capability": e.capabilityFn != nil,
-		"has_genome":     e.genomeFn != nil,
-		"has_planner":    e.planFn != nil,
+		"total_plans":       total,
+		"high_confidence":   successful,
+		"max_history":       e.maxHistory,
+		"knowledge_loaded":  e.knowledgeFn != nil,
+		"capability_loaded": e.capabilityFn != nil,
+		"genome_loaded":     e.genomeFn != nil,
+		"planner_loaded":    e.planFn != nil,
 	}
 }

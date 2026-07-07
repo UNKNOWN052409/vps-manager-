@@ -34,20 +34,27 @@ function ensureBinary() {
 
   // Binary not found — try to download
   const name = getBinaryName();
-  const url = `https://github.com/UNKNOWN052409/vps-manager-/releases/download/v${PACKAGE_VERSION}/${name}`;
-  console.error(`[fabric-cell] Binary not found at ${binPath}`);
-  console.error(`[fabric-cell] Downloading from ${url}...`);
+  const urls = [
+    `https://github.com/UNKNOWN052409/vps-manager-/releases/download/v${PACKAGE_VERSION}/${name}`,
+    `https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/${name}`,
+  ];
 
-  try {
-    execSync(`curl -fsSL "${url}" -o "${binPath}"`, { stdio: 'inherit' });
-    fs.chmodSync(binPath, 0o755);
-    console.error(`[fabric-cell] Downloaded ${name}`);
-  } catch (e) {
-    console.error(`[fabric-cell] Download failed. Build it yourself:`);
-    console.error(`  cd sentry && go build -o "${binPath}" ./cmd/agent/`);
-    process.exit(1);
+  for (const url of urls) {
+    console.error(`[fabric-cell] Trying ${url}...`);
+    try {
+      execSync(`curl -fsSL "${url}" -o "${binPath}"`, { stdio: 'pipe' });
+      fs.chmodSync(binPath, 0o755);
+      console.error(`[fabric-cell] Downloaded ${name}`);
+      return binPath;
+    } catch (e) {
+      console.error(`[fabric-cell] Failed`);
+    }
   }
-  return binPath;
+
+  console.error(`[fabric-cell] Download failed from all sources.`);
+  console.error(`[fabric-cell] Use the install script instead:`);
+  console.error(`  curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/install-fabric-cell.sh | sh -s install`);
+  process.exit(1);
 }
 
 function main() {

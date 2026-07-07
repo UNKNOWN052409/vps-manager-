@@ -13,9 +13,13 @@
 package capsule
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"log"
+	"math"
+	"math/rand"
 	"sync"
 	"time"
 )
@@ -182,4 +186,170 @@ type MigrateCheckpoint struct {
 	StateData interface{} `json:"state_data"`
 	MemDump   []byte      `json:"mem_dump,omitempty"`
 	CreatedAt time.Time   `json:"created_at"`
+}
+
+// ── Restart Policy Watcher ──
+// Watches for failed capsules and restarts them according to their
+// manifest's RestartPolicy. Uses exponential backoff between retries
+// to prevent restart storms.
+
+const (
+	watcherPollInterval = 5 * time.Second            // how often to check for failed capsules
+	restartMaxBackoff   = 5 * time.Minute             // max delay between retries
+	restartBaseBackoff  = 2 * time.Second             // initial delay
+	restartCleanupAge   = 30 * time.Minute            // remove "always" capsules after this long failing
+)
+
+// RestartWatcher monitors a Capsule Registry and enforces restart policies.
+// It ensures that capsules with RestartPolicy="always" or "on_failure" are
+// automatically restarted when they fail, with exponential backoff.
+type RestartWatcher struct {
+	reg      *Registry
+	restarter func(capsuleID string) error // called to restart a capsule on a node
+
+	mu        sync.Mutex
+	retries   map[string]int       // capsuleID → attempt count
+	nextTry   map[string]time.Time // capsuleID → earliest next restart time
+	stopped   bool
+}
+
+// NewRestartWatcher creates a restart policy watcher.
+// restarter is the function that re-launches a capsule (e.g., assign to a node + update state).
+func NewRestartWatcher(reg *Registry, restarter func(capsuleID string) error) *RestartWatcher {
+	return &RestartWatcher{
+		reg:       reg,
+		restarter: restarter,
+		retries:   make(map[string]int),
+		nextTry:   make(map[string]time.Time),
+	}
+}
+
+// Start begins polling the registry for failed capsules.
+// Runs until ctx is cancelled.
+func (w *RestartWatcher) Start(ctx context.Context) {
+	log.Println("[CapsuleWatcher] Restart policy watcher started (poll every 5s)")
+	ticker := time.NewTicker(watcherPollInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			log.Println("[CapsuleWatcher] Watcher stopped")
+			return
+		case <-ticker.C:
+			w.tick()
+		}
+	}
+}
+
+// tick processes one poll cycle.
+func (w *RestartWatcher) tick() {
+	failed := w.reg.List(StateFailed)
+	now := time.Now()
+	cleanupCutoff := now.Add(-restartCleanupAge)
+
+	for _, c := range failed {
+		policy := c.Manifest.RestartPolicy
+		switch policy {
+		case "", "never":
+			// Remove from registry if it's been dead long enough to avoid memory leak
+			if c.UpdatedAt.Before(cleanupCutoff) {
+				w.reg.Remove(c.ID)
+				w.mu.Lock()
+				delete(w.retries, c.ID)
+				delete(w.nextTry, c.ID)
+				w.mu.Unlock()
+			}
+			continue
+
+		case "on_failure":
+			w.mu.Lock()
+			next, ok := w.nextTry[c.ID]
+			if ok && now.Before(next) {
+				w.mu.Unlock()
+				continue // still in backoff
+			}
+			w.retries[c.ID]++
+			attempt := w.retries[c.ID]
+			w.mu.Unlock()
+
+			w.restartWithBackoff(c.ID, attempt)
+
+		case "always":
+			w.mu.Lock()
+			next, ok := w.nextTry[c.ID]
+			if ok && now.Before(next) {
+				w.mu.Unlock()
+				continue
+			}
+			w.retries[c.ID]++
+			attempt := w.retries[c.ID]
+			w.mu.Unlock()
+
+			w.restartWithBackoff(c.ID, attempt)
+		}
+	}
+}
+
+// restartWithBackoff attempts to restart a capsule with exponential backoff.
+func (w *RestartWatcher) restartWithBackoff(capsuleID string, attempt int) {
+	log.Printf("[CapsuleWatcher] Restarting %s (attempt %d, policy=%s)",
+		capsuleID, attempt, w.reg.Get(capsuleID).Manifest.RestartPolicy)
+
+	err := w.restarter(capsuleID)
+	if err != nil {
+		// Compute exponential backoff with full jitter
+		base := float64(restartBaseBackoff) * math.Pow(2, float64(attempt-1))
+		cap := float64(restartMaxBackoff)
+		window := math.Min(cap, base)
+		wait := time.Duration(rand.Int63n(int64(window)))
+
+		w.mu.Lock()
+		w.nextTry[capsuleID] = time.Now().Add(wait)
+		w.mu.Unlock()
+
+		log.Printf("[CapsuleWatcher] Restart %s failed: %v — next attempt in %v",
+			capsuleID, err, wait.Round(time.Second))
+		return
+	}
+
+	// Success — reset backoff
+	w.mu.Lock()
+	delete(w.retries, capsuleID)
+	delete(w.nextTry, capsuleID)
+	w.mu.Unlock()
+
+	log.Printf("[CapsuleWatcher] %s restarted successfully", capsuleID)
+}
+
+// ResetBackoff clears retry state for a capsule (call when manually restarted).
+func (w *RestartWatcher) ResetBackoff(capsuleID string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	delete(w.retries, capsuleID)
+	delete(w.nextTry, capsuleID)
+}
+
+// Stats returns watcher statistics.
+func (w *RestartWatcher) Stats() map[string]interface{} {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	total := 0
+	byPolicy := map[string]int{"never": 0, "on_failure": 0, "always": 0}
+	for _, c := range w.reg.List("") {
+		p := c.Manifest.RestartPolicy
+		if p == "" {
+			p = "never"
+		}
+		byPolicy[p]++
+		total++
+	}
+
+	return map[string]interface{}{
+		"total_capsules":    total,
+		"by_policy":         byPolicy,
+		"active_retries":    len(w.retries),
+		"failed_capsules":   len(w.reg.List(StateFailed)),
+	}
 }

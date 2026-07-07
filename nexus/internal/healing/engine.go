@@ -10,11 +10,19 @@
 package healing
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"sync"
 	"time"
 )
+
+// Reviver is the interface the healing engine uses to trigger node-level restarts.
+// This is typically implemented by provider.AutoReviver.
+type Reviver interface {
+	Revive(ctx context.Context, nodeID string) error
+	ResetBackoff(nodeID string)
+}
 
 // ── Health ──
 
@@ -123,6 +131,10 @@ type Engine struct {
 	activeRepairs map[string]bool // nodeID → true if a repair is in progress
 	onRepair      func(action RepairAction)
 	maxRetries    int
+
+	// Reviver integration — when diagnosis suggests restart_or_reprovision,
+	// the engine calls reviver.Revive() to actually power-cycle the node.
+	reviver Reviver
 }
 
 // NewEngine creates a self-healing engine.
@@ -133,6 +145,16 @@ func NewEngine() *Engine {
 		activeRepairs: make(map[string]bool),
 		maxRetries:    3,
 	}
+}
+
+// SetReviver registers a Reviver that the healing engine calls when
+// a restart_or_reprovision diagnosis is made. This bridges the gap
+// between "what's wrong" (healing) and "fix it" (provider.Reviver).
+func (e *Engine) SetReviver(r Reviver) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.reviver = r
+	log.Println("[Healing] Reviver integrated — restart diagnoses will trigger node revive")
 }
 
 // ReportHealth receives a health update from a node.
@@ -198,22 +220,42 @@ func (e *Engine) healNode(nodeID string) {
 
 	// Execute the actual repair action based on diagnosis
 	var result string
+	var reviveErr error
 	switch diagnosis.Suggested {
 	case "scale_up", "scale_up_or_migrate":
-		// In production: trigger autoscaler or migration
 		result = fmt.Sprintf("Requested scale-up for %s (CPU: %.1f%%, RAM: %.1f%%)",
 			nodeID, health.CPUPercent, health.RAMPercent)
 		log.Printf("[Healing] ACTION: Scale up %s", nodeID)
 
 	case "cleanup_or_attach_storage":
-		// In production: trigger disk cleanup or attach EBS
 		result = fmt.Sprintf("Requested disk cleanup for %s (Disk: %.1f%%)", nodeID, health.DiskPercent)
 		log.Printf("[Healing] ACTION: Cleanup disk on %s", nodeID)
 
 	case "restart_or_reprovision":
-		// In production: restart the node or reprovision
-		result = fmt.Sprintf("Requested restart for %s (last seen %.0fs ago)", nodeID, time.Since(health.LastSeen).Seconds())
-		log.Printf("[Healing] ACTION: Restart %s", nodeID)
+		// ── Reviver Integration ──
+		// Instead of just logging, actually attempt to revive the node.
+		// The reviver handles its own backoff and circuit breaker.
+		e.mu.RLock()
+		rev := e.reviver
+		e.mu.RUnlock()
+
+		if rev != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			reviveErr = rev.Revive(ctx, nodeID)
+			cancel()
+
+			if reviveErr == nil {
+				result = fmt.Sprintf("Revive initiated for %s (last seen %.0fs ago)",
+					nodeID, time.Since(health.LastSeen).Seconds())
+			} else {
+				result = fmt.Sprintf("Revive failed for %s: %v", nodeID, reviveErr)
+			}
+		} else {
+			result = fmt.Sprintf("Requested restart for %s but no reviver configured (last seen %.0fs ago)",
+				nodeID, time.Since(health.LastSeen).Seconds())
+		}
+
+		log.Printf("[Healing] ACTION: Restart %s → %s", nodeID, result)
 
 	case "investigate_logs":
 		result = fmt.Sprintf("Requested log investigation for %s (status: %s)", nodeID, health.Status)
@@ -226,6 +268,10 @@ func (e *Engine) healNode(nodeID string) {
 
 	action.Status = "completed"
 	action.Result = result
+
+	if reviveErr != nil {
+		log.Printf("[Healing] Revive error for %s: %v", nodeID, reviveErr)
+	}
 
 	log.Printf("[Healing] Repaired %s: %s → %s", nodeID, diagnosis.RootCause, result)
 }

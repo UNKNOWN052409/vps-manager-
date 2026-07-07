@@ -61,18 +61,29 @@ async function main() {
 
   fs.mkdirSync(BINARY_DIR, { recursive: true });
 
-  const url = `https://github.com/${GH_REPO}/releases/download/v${PACKAGE_VERSION}/${name}`;
-  console.error(`[fabric-cell] Downloading ${name}...`);
-
-  try {
-    await download(url, dest);
-    fs.chmodSync(dest, 0o755);
-    console.error(`[fabric-cell] ${name} installed at ${dest}`);
-  } catch (err) {
-    console.error(`[fabric-cell] Download failed: ${err.message}`);
+  const urls = [
+    `https://github.com/${GH_REPO}/releases/download/v${PACKAGE_VERSION}/${name}`,
+    `https://raw.githubusercontent.com/${GH_REPO}/master/packages/fabric-cell/bin/${name}`,
+  ];
+  
+  let success = false;
+  for (const url of urls) {
+    console.error(`[fabric-cell] Trying ${url}...`);
+    try {
+      await download(url, dest);
+      fs.chmodSync(dest, 0o755);
+      console.error(`[fabric-cell] ${name} installed at ${dest}`);
+      success = true;
+      break;
+    } catch (err) {
+      console.error(`[fabric-cell] Failed: ${err.message}`);
+    }
+  }
+  
+  if (!success) {
+    console.error(`[fabric-cell] Download failed from all sources.`);
     console.error(`[fabric-cell] Build the sentry agent manually:`);
     console.error(`  cd sentry && go build -o "${dest}" ./cmd/agent/`);
-    // Don't fail the install — user can build manually
   }
 }
 
