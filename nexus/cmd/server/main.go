@@ -57,6 +57,7 @@ import (
 	"github.com/omega-vps/nexus/internal/healing"
 	"github.com/omega-vps/nexus/internal/hybridstate"
 	"github.com/omega-vps/nexus/internal/hypervisor"
+	"github.com/omega-vps/nexus/internal/inference"
 	"github.com/omega-vps/nexus/internal/intent"
 	"github.com/omega-vps/nexus/internal/kgraph"
 	lb "github.com/omega-vps/nexus/internal/lb"
@@ -1384,6 +1385,16 @@ func main() {
 	// Forecasts node, disk, and provider failures before they happen.
 	predEngine := predictor.NewEngine()
 
+	// ── Embedded Inference Layer ──
+	// Offline-first pluggable inference. The default backend is deterministic
+	// local heuristics; external providers are registered only when explicitly
+	// configured and are never mandatory.
+	inferMgr := inference.NewDefaultManager()
+	if endpoint := os.Getenv("FABRIC_INFERENCE_ENDPOINT"); endpoint != "" {
+		inferMgr.Register(inference.ExternalBackend{NameValue: "external-explicit", Endpoint: endpoint}, false)
+	}
+	log.Printf("[Inference] Embedded inference initialized with %d backend(s)", len(inferMgr.Status(context.Background())))
+
 	// ── Policy Intelligence Engine ──
 	// High-level business policies compiled into runtime decisions.
 	polEngine := policy.NewEngine()
@@ -1523,9 +1534,10 @@ func main() {
 		ready := kfabEngine != nil && liveCapGraph != nil && genomeReg != nil && kg != nil
 		return fabrickernel.ComponentHealth{Ready: ready, State: "knowledge graph + genomes initialized", Signals: map[string]interface{}{"knowledge_engine": kfabEngine != nil, "living_capability_graph": liveCapGraph != nil, "genome_registry": genomeReg != nil}}
 	})
-	fabricKernel.RegisterEngine("evolution-engine", fabrickernel.PillarEvolution, func(context.Context) fabrickernel.ComponentHealth {
-		ready := learnSched != nil && predAutoscaler != nil && predEngine != nil && twin != nil
-		return fabrickernel.ComponentHealth{Ready: ready, State: "passive learning + digital twin initialized", Signals: map[string]interface{}{"learning_scheduler": learnSched != nil, "predictive_autoscaler": predAutoscaler != nil, "predictor": predEngine != nil, "digital_twin": twin != nil}}
+	fabricKernel.RegisterEngine("evolution-engine", fabrickernel.PillarEvolution, func(ctx context.Context) fabrickernel.ComponentHealth {
+		backends := inferMgr.Status(ctx)
+		ready := learnSched != nil && predAutoscaler != nil && predEngine != nil && twin != nil && len(backends) > 0
+		return fabrickernel.ComponentHealth{Ready: ready, State: "passive learning + digital twin + embedded inference initialized", Signals: map[string]interface{}{"learning_scheduler": learnSched != nil, "predictive_autoscaler": predAutoscaler != nil, "predictor": predEngine != nil, "digital_twin": twin != nil, "inference_backends": len(backends), "offline_default": len(backends) > 0 && backends[0].Kind == "offline_rules"}}
 	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
@@ -3410,6 +3422,50 @@ func main() {
 		pruned := manager.PruneHistoricalCrashed(maxAge, 1000)
 		json.NewEncoder(w).Encode(map[string]interface{}{"pruned": pruned, "max_age": maxAge.String()})
 	})
+	mux.HandleFunc("/api/inference/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"offline_first":      true,
+			"mandatory_cloud_ai": false,
+			"backends":           inferMgr.Status(r.Context()),
+		})
+	})
+	mux.HandleFunc("/api/inference/predict", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
+			return
+		}
+		var req struct {
+			Task  inference.Task  `json:"task"`
+			Input inference.Input `json:"input"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+			return
+		}
+		pred, err := inferMgr.Predict(r.Context(), req.Task, req.Input)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		json.NewEncoder(w).Encode(pred)
+	})
 	mux.HandleFunc("/api/kernel/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3470,6 +3526,7 @@ func main() {
 			feature("Compute run", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric run \"hostname && nproc\""}),
 			feature("Safe proxy", "ready when alive Cells exist", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric proxy --listen 127.0.0.1:1080", "curl -x http://127.0.0.1:1080 https://api.ipify.org"}),
 			feature("Turbo downloads", "ready for HTTP origins with real Range support", alive > 0, emptyIf(alive > 0, "no alive Cells"), []string{"fabric turbo https://raw.githubusercontent.com/vim/vim/master/runtime/doc/options.txt -o options.txt --parallel 2 --chunks 2"}),
+			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
 		}

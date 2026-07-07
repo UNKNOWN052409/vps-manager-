@@ -139,6 +139,8 @@ func main() {
 		cmdStatus(cfg, os.Args[2:])
 	case "kernel":
 		cmdKernel(cfg, os.Args[2:])
+	case "intelligence", "infer", "inference":
+		cmdIntelligence(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -220,6 +222,9 @@ USAGE:
 
   fabric kernel
     Show Cognitive Fabric Kernel pillar/component readiness
+
+  fabric intelligence
+    Show local/offline inference backends. Cloud AI is not required.
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -459,6 +464,63 @@ func cmdKernel(cfg Config, args []string) {
 			fmt.Printf("%s %v [%v] — %v\n", mark, c["name"], c["pillar"], c["state"])
 		}
 	}
+}
+
+func cmdIntelligence(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/inference/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+	fmt.Println("Fabric Embedded Intelligence")
+	fmt.Println(strings.Repeat("─", 58))
+	fmt.Printf("Offline-first: %v\n", result["offline_first"])
+	fmt.Printf("Mandatory cloud AI: %v\n\n", result["mandatory_cloud_ai"])
+	if backends, ok := result["backends"].([]interface{}); ok {
+		fmt.Println("Backends:")
+		for _, item := range backends {
+			b, _ := item.(map[string]interface{})
+			mark := "❌"
+			if available, _ := b["available"].(bool); available {
+				mark = "✅"
+			}
+			def := ""
+			if d, _ := b["default"].(bool); d {
+				def = " default"
+			}
+			fmt.Printf("%s %v [%v]%s\n", mark, b["name"], b["kind"], def)
+			if tasks, ok := b["tasks"].([]interface{}); ok && len(tasks) > 0 {
+				fmt.Printf("   tasks: %s\n", joinInterfaces(tasks, ", "))
+			}
+		}
+	}
+}
+
+func joinInterfaces(values []interface{}, sep string) string {
+	parts := make([]string, 0, len(values))
+	for _, v := range values {
+		parts = append(parts, fmt.Sprint(v))
+	}
+	return strings.Join(parts, sep)
 }
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──

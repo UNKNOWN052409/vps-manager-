@@ -87,6 +87,7 @@ Check runtime readiness and Fabric OS pillars:
 ```bash
 fabric status
 fabric kernel
+fabric intelligence
 ```
 
 ### Join a Cell
