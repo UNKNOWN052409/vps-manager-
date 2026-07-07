@@ -132,10 +132,17 @@ func TestCoordinator_HighestPriorityWins(t *testing.T) {
 
 	c.Tick()
 
-	props := c.RecentProposals()
-	highest := props[len(props)-1] // last in history is the resolved one
+	// History contains resolved proposals after conflict resolution
+	hist := c.History()
+	if len(hist) == 0 {
+		t.Fatal("expected at least one resolved proposal")
+	}
+	highest := hist[len(hist)-1]
 	if highest.Priority != PriorityHigh {
 		t.Fatalf("expected high priority to win, got %d", highest.Priority)
+	}
+	if highest.Action != "restart" {
+		t.Fatalf("expected restart action to win, got %s", highest.Action)
 	}
 }
 

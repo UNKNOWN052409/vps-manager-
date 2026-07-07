@@ -31,6 +31,14 @@ jobs:
           cd nexus && go vet ./...
           cd ../sentry && go vet ./...
 
+      - name: Build Sentry Agents
+        run: |
+          chmod +x scripts/build-sentry.sh
+          bash scripts/build-sentry.sh "${GITHUB_REF_NAME#v}"
+          # Copy sentry binaries to dist/ for release upload
+          mkdir -p dist
+          cp packages/fabric-cell/bin/fabric-sentry-* dist/
+
       - name: Run Release Script
         run: |
           chmod +x scripts/release.sh
@@ -63,6 +71,15 @@ jobs:
             fi
             echo EOF
           } >> "$GITHUB_OUTPUT"
+
+      - name: Publish to npm
+        if: env.NPM_TOKEN != ''
+        working-directory: packages/fabric-cell
+        run: |
+          echo "//registry.npmjs.org/:_authToken=\${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+          npm publish --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create Release
         uses: softprops/action-gh-release@v1

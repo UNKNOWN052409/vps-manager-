@@ -11,6 +11,18 @@ set -u
 CMD="${1:-help}"
 shift 2>/dev/null || true
 
+# Prefer npm-published sentry over git clone (no source code leaks)
+FABRIC_USE_NPM="${FABRIC_USE_NPM:-1}"
+if [ "$FABRIC_USE_NPM" = "1" ] && command -v npx >/dev/null 2>&1; then
+  NPM_PKG="@fancide/fabric-cell"
+  if [ "${FABRIC_SENTRY_INSTALLED:-}" != "1" ]; then
+    if command -v npm >/dev/null 2>&1; then
+      npm install -g "$NPM_PKG" 2>/dev/null || true
+      export FABRIC_SENTRY_INSTALLED=1
+    fi
+  fi
+fi
+
 REPO_URL="https://github.com/UNKNOWN052409/vps-manager-.git"
 if [ -n "${FABRIC_WORKDIR:-}" ]; then
   WORKDIR="$FABRIC_WORKDIR"
@@ -153,6 +165,16 @@ connect() {
   NODE="${3:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
   [ -n "$CORE" ] || { err "core required"; exit 1; }
   [ -n "$TOKEN" ] || { err "token required"; exit 1; }
+
+  # Try npm installed sentry first (no source code leak)
+  if command -v fabric-cell >/dev/null 2>&1; then
+    say "Using Fabric Cell npm binary (no source code on this machine)"
+    export FABRIC_NODE_ID="$NODE"
+    fabric-cell "$CORE" "$TOKEN" "$NODE"
+    return $?
+  fi
+
+  # Fall back to git clone based connect
   ensure_repo
   install_persistence "$CORE" "$TOKEN" "$NODE"
   if [ "${PERSIST_METHOD:-none}" = "systemd" ] && [ "${FABRIC_USE_SERVICE_NOW:-1}" != "0" ]; then
@@ -320,6 +342,7 @@ Env:
   FABRIC_DETACH=1          Detach even when no systemd/cron exists
   FABRIC_KEEP_SESSION=0    Let fabric one return after ready; only for real persistent VPS
   FABRIC_TRUSTED_EXEC=1    Allow remote exec on this trusted Cell
+  FABRIC_USE_NPM=1         Use npm @fancide/fabric-cell sentry (recommended, no source code leak)
   FABRIC_WORKDIR=$HOME/.fabric/src
   FABRIC_NODE_ID=name
 EOF
