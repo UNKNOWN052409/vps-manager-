@@ -233,6 +233,18 @@ USAGE:
   fabric publish api <name> [--port N] [--target <workload-id>]
     Expose a workload as an API endpoint
 
+  fabric fleet upgrade [--node <id>] [--url <url>]
+    Upgrade all cells to latest binary (no SSH required)
+
+  fabric fleet tunnel
+    Show bandwidth aggregation pool / proxy info per cell
+
+  fabric fleet status
+    Comprehensive fleet health: alive/crashed/recovering + tunnel info
+
+  fabric fleet deploy-watchdog [--url <url>]
+    Deploy crash-recovery watchdog on all cells
+
   fabric backup data [--all]
     Trigger a data backup across all Cells
 
@@ -1869,16 +1881,25 @@ func cmdFleet(cfg Config, args []string) {
 		fmt.Println("Usage: fabric fleet <subcommand>")
 		fmt.Println("")
 		fmt.Println("Subcommands:")
-		fmt.Println("  upgrade     Upgrade all connected cells (no SSH required)")
-		fmt.Println("  shutdown    Gracefully shut down all connected cells")
+		fmt.Println("  upgrade            Upgrade all connected cells (no SSH required)")
+		fmt.Println("  tunnel             Show bandwidth aggregation pool / proxy info")
+		fmt.Println("  status             Show comprehensive fleet health")
+		fmt.Println("  deploy-watchdog    Deploy crash-recovery watchdog on all cells")
 		os.Exit(1)
 	}
 
 	switch args[0] {
 	case "upgrade", "update", "deploy":
 		cmdFleetUpgrade(cfg, args[1:])
+	case "tunnel", "proxy", "bandwidth":
+		cmdFleetTunnel(cfg)
+	case "status", "health", "info":
+		cmdFleetStatus(cfg)
+	case "deploy-watchdog", "watchdog":
+		cmdFleetWatchdog(cfg, args[1:])
 	default:
 		fmt.Printf("Unknown fleet subcommand: %s\n", args[0])
+		fmt.Println("Valid subcommands: upgrade, tunnel, status, deploy-watchdog")
 		os.Exit(1)
 	}
 }
@@ -1987,11 +2008,170 @@ func cmdFleetUpgrade(cfg Config, args []string) {
 	}
 	fmt.Println()
 
+	// Post-upgrade: deploy watchdog if all upgraded
 	if allUpgraded {
-		fmt.Println("✅ All cells upgraded successfully! (Reconnecting with new binary...)")
+		fmt.Println("✅ All cells upgraded! Deploying watchdog for crash auto-recovery...")
+		cmdFleetWatchdog(cfg, []string{})
+		fmt.Println()
+		fmt.Println("📡 Tunnel info — cells acting as bandwidth pool:")
+		cmdFleetTunnel(cfg)
+		fmt.Println()
+		fmt.Println("✅ Fleet upgrade complete. Cells will auto-restart with new binary.")
 	} else {
 		fmt.Println("⚠️  Some cells failed. Check logs with `fabric doctor`.")
 		fmt.Println("   Retry: fabric fleet upgrade")
+	}
+}
+
+func cmdFleetTunnel(cfg Config) {
+	resp, err := doRequest(cfg, "GET", "/api/fleet/tunnel", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var nodes []map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&nodes)
+
+	if len(nodes) == 0 {
+		fmt.Println("  No active cells in tunnel pool.")
+		return
+	}
+
+	fmt.Printf("  %-25s %-18s %-10s %-6s %s\n", "CELL", "ADDRESS", "PLATFORM", "PROXY", "STATUS")
+	fmt.Printf("  %s\n", strings.Repeat("─", 75))
+	for _, n := range nodes {
+		id, _ := n["node_id"].(string)
+		addr, _ := n["address"].(string)
+		platform, _ := n["platform"].(string)
+		proxyPort := 0
+		if p, ok := n["proxy_port"].(float64); ok {
+			proxyPort = int(p)
+		}
+		status, _ := n["status"].(string)
+		shortID := id
+		if len(shortID) > 23 {
+			shortID = shortID[:23] + ".."
+		}
+		fmt.Printf("  %-25s %-18s %-10s :%-5d %s\n", shortID, addr, platform, proxyPort, status)
+	}
+}
+
+func cmdFleetStatus(cfg Config) {
+	resp, err := doRequest(cfg, "GET", "/api/nodes", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	var nodes []map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&nodes)
+
+	alive := 0
+	linux := 0
+	windows := 0
+	recovering := 0
+	crashed := 0
+
+	for _, n := range nodes {
+		status, _ := n["status"].(string)
+		platform, _ := n["platform"].(string)
+		switch status {
+		case "alive", "overloaded":
+			alive++
+			if strings.Contains(strings.ToLower(platform), "linux") {
+				linux++
+			} else if strings.Contains(strings.ToLower(platform), "windows") {
+				windows++
+			}
+		case "recovering":
+			recovering++
+		case "crashed":
+			crashed++
+		}
+	}
+
+	fmt.Println("📊 Fleet Status")
+	fmt.Println(strings.Repeat("─", 40))
+	fmt.Printf("  Total cells:     %d\n", len(nodes))
+	fmt.Printf("  Alive:           %d ✅\n", alive)
+	fmt.Printf("    ├ Linux:       %d\n", linux)
+	fmt.Printf("    └ Windows:     %d\n", windows)
+	if recovering > 0 {
+		fmt.Printf("  Recovering:      %d ⚠️\n", recovering)
+	}
+	if crashed > 0 {
+		fmt.Printf("  Crashed:         %d ❌\n", crashed)
+	}
+	fmt.Println()
+
+	// Show tunnel info
+	fmt.Println("🌐 Bandwidth Tunnel Pool:")
+	cmdFleetTunnel(cfg)
+}
+
+func cmdFleetWatchdog(cfg Config, args []string) {
+	customURL := ""
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--url" && i+1 < len(args) {
+			customURL = args[i+1]
+			i++
+		}
+	}
+
+	resp, err := doRequest(cfg, "GET", "/api/nodes", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var nodes []map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&nodes)
+
+	targets := []string{}
+	for _, n := range nodes {
+		status, _ := n["status"].(string)
+		if status == "alive" || status == "overloaded" {
+			if id, ok := n["id"].(string); ok {
+				targets = append(targets, id)
+			}
+		}
+	}
+
+	if len(targets) == 0 {
+		fmt.Println("  No alive cells to deploy watchdog.")
+		return
+	}
+
+	fmt.Printf("🐕 Deploying watchdog on %d cell(s)...\n", len(targets))
+
+	body := map[string]interface{}{
+		"nodes": targets,
+		"action": "deploy_watchdog",
+	}
+	if customURL != "" {
+		body["url"] = customURL
+	}
+
+	bodyJSON, _ := json.Marshal(body)
+	resp, err = doRequest(cfg, "POST", "/api/fleet/upgrade", bytes.NewReader(bodyJSON))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&result)
+
+	if ok, _ := result["success"].(bool); ok {
+		succeeded := int(result["succeeded"].(float64))
+		fmt.Printf("  ✅ Watchdog deployed on %d/%d cells\n", succeeded, len(targets))
+	} else {
+		fmt.Printf("  ❌ Watchdog deployment failed: %v\n", result["error"])
 	}
 }
 

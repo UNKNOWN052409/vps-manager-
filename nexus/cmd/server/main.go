@@ -3189,10 +3189,11 @@ func main() {
 			return
 		}
 
-		// Parse optional target list and download URL
+		// Parse optional target list, action, and download URL
 		var req struct {
-			Nodes []string `json:"nodes,omitempty"` // empty = all connected cells
-			URL   string   `json:"url,omitempty"`   // custom binary URL (optional)
+			Nodes  []string `json:"nodes,omitempty"`  // empty = all connected cells
+			URL    string   `json:"url,omitempty"`    // custom binary URL (optional)
+			Action string   `json:"action,omitempty"` // "self_update" (default) or "deploy_watchdog"
 		}
 		if r.Body != nil {
 			json.NewDecoder(r.Body).Decode(&req)
@@ -3211,7 +3212,13 @@ func main() {
 			return
 		}
 
-		// Build params for self_update command
+		// Determine action (default: self_update)
+		action := req.Action
+		if action == "" {
+			action = "self_update"
+		}
+
+		// Build params
 		params := map[string]string{}
 		if req.URL != "" {
 			params["url"] = req.URL
@@ -3233,8 +3240,8 @@ func main() {
 				defer wg.Done()
 
 				cmd := protocol.Command{
-					CmdID:  fmt.Sprintf("upgrade-%s-%x", nid, time.Now().UnixNano()),
-					Action: "self_update",
+					CmdID:  fmt.Sprintf("fleet-%s-%s-%x", action, nid, time.Now().UnixNano()),
+					Action: action,
 					Params: params,
 				}
 
@@ -3273,6 +3280,7 @@ func main() {
 			"failed":        len(targets) - successCount,
 			"results":       results,
 			"all_upgraded":  successCount == len(targets),
+			"action":        action,
 		})
 	})
 
@@ -3301,6 +3309,48 @@ func main() {
 	mux.HandleFunc("/api/autoscaler/decisions", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(predAutoscaler.RecentDecisions(20))
+	})
+
+	// ── Fleet Tunnel Info (Bandwidth Aggregation) ──
+	mux.HandleFunc("/api/fleet/tunnel", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+
+		type tunnelNode struct {
+			NodeID     string `json:"node_id"`
+			ProxyPort  int    `json:"proxy_port"`
+			Address    string `json:"address"`
+			Platform   string `json:"platform"`
+			Status     string `json:"status"`
+			Alive      bool   `json:"alive"`
+		}
+
+		nodes := manager.ListNodes()
+		result := make([]tunnelNode, 0, len(nodes))
+		for _, n := range nodes {
+			if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+				continue
+			}
+			ip := n.IP
+			if ip == "" {
+				ip = "unknown"
+			}
+			tn := tunnelNode{
+				NodeID:   n.ID,
+				Address:  ip,
+				Platform: n.Platform,
+				Status:   string(n.Status),
+				Alive:    n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded,
+				ProxyPort: 3128, // default proxy port
+			}
+			result = append(result, tn)
+		}
+		json.NewEncoder(w).Encode(result)
 	})
 
 	// ── Prediction Engine API ──

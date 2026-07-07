@@ -179,6 +179,8 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doRestartVPS(cmd.Params)
 	case "self_update":
 		result = e.doSelfUpdate(cmd.Params)
+	case "deploy_watchdog":
+		result = e.doDeployWatchdog(cmd.Params)
 	default:
 		result = protocol.CommandResult{
 			CmdID: cmd.CmdID, Success: false,
@@ -315,6 +317,116 @@ func (e *Executor) doRestartVPS(params map[string]string) protocol.CommandResult
 		os.Exit(0)
 	}()
 	return protocol.CommandResult{Success: true, Output: "restart initiated (exit + supervisor)"}
+}
+
+func (e *Executor) doDeployWatchdog(params map[string]string) protocol.CommandResult {
+	// ── Deploy Watchdog Process Supervisor ──
+	// Downloads the watchdog binary from GitHub raw (or custom URL) and
+	// starts it as a systemd service or background process.
+	//
+	// The watchdog monitors the sentry agent and restarts it on crash,
+	// providing crash auto-recovery without manual intervention.
+
+	// Detect binary URL
+	downloadURL := params["url"]
+	if downloadURL == "" {
+		mirror := os.Getenv("FABRIC_CELL_MIRROR")
+		if mirror == "" {
+			mirror = "https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin"
+		} else {
+			mirror = strings.TrimRight(mirror, "/")
+		}
+		downloadURL = fmt.Sprintf("%s/watchdog-linux-amd64", mirror)
+	}
+
+	installDir := "/opt/omegavps/bin"
+	watchdogPath := filepath.Join(installDir, "watchdog")
+
+	log.Printf("[DeployWatchdog] Downloading from %s", downloadURL)
+
+	// ── Create install directory ──
+	exec.Command("mkdir", "-p", installDir).Run()
+
+	// ── Download watchdog binary ──
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("create request: %v", err)}
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("download: %v", err)}
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("download returned %s", resp.Status)}
+	}
+
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("read body: %v", err)}
+	}
+
+	if len(data) < 512*1024 {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("binary too small: %d bytes", len(data))}
+	}
+
+	// ── Atomic write ──
+	tmpPath := fmt.Sprintf("%s.tmp.%d", watchdogPath, os.Getpid())
+	if err := os.WriteFile(tmpPath, data, 0755); err != nil {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("write: %v", err)}
+	}
+	if err := os.Rename(tmpPath, watchdogPath); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("rename: %v", err)}
+	}
+
+	log.Printf("[DeployWatchdog] Installed at %s (%d bytes)", watchdogPath, len(data))
+
+	// ── Install as systemd service (if available) ──
+	svcName := "fabric-watchdog"
+	svcContent := fmt.Sprintf(`[Unit]
+Description=Fabric Watchdog - Sentry Process Supervisor
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%s
+Restart=always
+RestartSec=10
+Environment=WATCHDOG_SERVICES=fabric-sentry
+
+[Install]
+WantedBy=multi-user.target
+`, watchdogPath)
+
+	svcPath := "/etc/systemd/system/" + svcName + ".service"
+	if err := os.WriteFile(svcPath, []byte(svcContent), 0644); err == nil {
+		// systemd available — enable and start
+		exec.Command("systemctl", "daemon-reload").Run()
+		exec.Command("systemctl", "enable", svcName).Run()
+		exec.Command("systemctl", "start", svcName).Run()
+		log.Printf("[DeployWatchdog] Started as systemd service: %s", svcName)
+	} else {
+		// Fallback: run directly in background
+		log.Printf("[DeployWatchdog] systemd not available, running directly")
+		cmd := exec.Command(watchdogPath)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Env = append(os.Environ(), "WATCHDOG_SERVICES=fabric-sentry")
+		if err := cmd.Start(); err != nil {
+			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("start: %v", err)}
+		}
+	}
+
+	return protocol.CommandResult{
+		Success: true,
+		Output:  fmt.Sprintf("watchdog deployed at %s (%d bytes)", watchdogPath, len(data)),
+	}
 }
 
 func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult {
