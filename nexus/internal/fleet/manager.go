@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"math/rand"
 	"sync"
 	"time"
 
@@ -802,6 +803,13 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 	defer ticker.Stop()
 
 	for range ticker.C {
+		// ── Heartbeat Jitter ──
+		// At each poll cycle, the effective timeout gets ±10% jitter.
+		// This prevents thundering-herd reconnection when many cells
+		// reconnect simultaneously after a network blip. Without jitter,
+		// all N cells would reconnect in lockstep, creating a SYN flood.
+		jitterFactor := 0.9 + 0.2*rand.Float64()
+		jitteredTimeout := time.Duration(float64(timeout) * jitterFactor)
 		type candidate struct {
 			id     string
 			status NodeStatus
@@ -824,7 +832,7 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 			// get the full restartGracePeriod before we even consider them stale.
 			// This prevents a server restart from immediately flooding the system
 			// with RECOVERING/CRASHED events for all previously-alive cells.
-			effectiveTimeout := timeout
+			effectiveTimeout := jitteredTimeout
 			if node.LastSeen.Before(m.serverStartedAt) {
 				effectiveTimeout = m.restartGracePeriod
 			}
@@ -856,8 +864,8 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 			node.mu.Lock()
 			stale := time.Since(node.LastSeen)
 			// Compute effective timeout again inside the write lock for consistency.
-			effectiveTimeout := timeout
 			useGrace := node.LastSeen.Before(m.serverStartedAt) && time.Since(m.serverStartedAt) < m.restartGracePeriod
+			effectiveTimeout := jitteredTimeout
 			if useGrace {
 				effectiveTimeout = m.restartGracePeriod
 			}

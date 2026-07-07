@@ -1309,12 +1309,10 @@ func main() {
 		log.Fatal("NEXUS_AUTH_TOKEN is required — refusing to run an unauthenticated Core")
 	}
 
-	// Reaper
+	// Reaper — with circuit breaker integration
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		// Heartbeat timeout sourced from online optimizer (CMA-ES tuned).
-		// The optimizer adjusts this between 10s-120s based on fleet stability.
 		timeoutSec := time.Duration(optimizer.Get("heartbeat_timeout_seconds")) * time.Second
 		if timeoutSec < 10*time.Second {
 			timeoutSec = 30 * time.Second // safe default
@@ -1324,6 +1322,16 @@ func main() {
 			if tgBot != nil {
 				tgBot.SendAlert(id, "CRASHED")
 			}
+			// Circuit breaker check — skip auto-revive if circuit is tripped
+			if manager.IsCircuitTripped(id) {
+				bs := manager.CircuitStatus(id)
+				log.Printf("[CircuitBreaker] ⛔ Auto-revive BLOCKED for %s: circuit %s (%d crashes in window, %d consecutive)",
+					id, bs.State, bs.Crashes, bs.Consecutive)
+				if tgBot != nil {
+					tgBot.SendAlert(id, fmt.Sprintf("CIRCUIT_OPEN — %d crashes in window, %d consecutive", bs.Crashes, bs.Consecutive))
+				}
+				return
+			}
 			if reviver.HasProvider() {
 				wg.Add(1)
 				go func(nid string) {
@@ -1331,8 +1339,11 @@ func main() {
 					log.Printf("[Revive] Auto-reviving %s...", nid)
 					if err := reviver.Revive(context.Background(), nid); err != nil {
 						log.Printf("[Revive] Failed: %v", err)
+						// Circuit breaker already recorded crash in MarkCrashed
 					} else {
-						log.Printf("[Revive] %s reboot initiated", nid)
+						log.Printf("[Revive] %s reboot initiated — resetting circuit breaker", nid)
+						manager.RecordRevive(nid)
+						reviver.ResetBackoff(nid)
 					}
 				}(id)
 			}
@@ -1458,6 +1469,22 @@ func main() {
 	// ── Execution Capsules Registry ──
 	// Portable execution units that migrate between any runtime/backend.
 	capsuleReg := capsule.NewRegistry()
+	// Restart policy watcher enforces capsule restart policies ("always", "on_failure")
+	// using exponential backoff. It monitors the registry and re-launches failed capsules.
+	capsuleWatcher := capsule.NewRestartWatcher(capsuleReg, func(capsuleID string) error {
+		cap := capsuleReg.Get(capsuleID)
+		if cap == nil {
+			return fmt.Errorf("capsule %s not found", capsuleID)
+		}
+		// Reset state back to "created" so the scheduler can re-assign it
+		return capsuleReg.UpdateState(capsuleID, capsule.StateCreated)
+	})
+	// Start in background
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		capsuleWatcher.Start(shutdownCtx)
+	}()
 
 	// ── Cross-Provider Hypervisor ──
 	// Unified abstraction over any cloud, VPS, bare metal, notebook, or edge.
@@ -1517,6 +1544,9 @@ func main() {
 	// ── Self-Healing Engine ──
 	// Diagnose root cause and repair instead of simply restarting.
 	healEngine := healing.NewEngine()
+	// Wire healing engine to provider reviver — when diagnosis says "restart this node",
+	// the healing engine actually calls Revive() instead of just logging.
+	healEngine.SetReviver(reviver)
 
 	// ── Multi-Agent Runtime ──
 	// Specialized agents cooperating under a coordinator.
@@ -3088,6 +3118,23 @@ func main() {
 	mux.HandleFunc("/api/capsules", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(capsuleReg.List(""))
+	})
+
+	// ── Capsule Watcher Stats ──
+	mux.HandleFunc("/api/capsules/watcher", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(capsuleWatcher.Stats())
+	})
+
+	// ── Fleet Circuit Breaker Status ──
+	mux.HandleFunc("/api/fleet/circuit-breaker", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		nodeID := r.URL.Query().Get("node_id")
+		if nodeID == "" {
+			json.NewEncoder(w).Encode(map[string]string{"error": "node_id query param required"})
+			return
+		}
+		json.NewEncoder(w).Encode(manager.CircuitStatus(nodeID))
 	})
 
 	// ── Hypervisor API ──
