@@ -36,6 +36,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/omega-vps/protocol"
 )
 
 const Version = "3.0.0"
@@ -72,10 +73,10 @@ func getEnv(key, def string) string {
 }
 
 func httpClient() *http.Client {
-	if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
-		return &http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+	return &http.Client{
+		Timeout:   30 * time.Second,
+		Transport: &http.Transport{TLSClientConfig: protocol.TLSConfig("")},
 	}
-	return &http.Client{Timeout: 30 * time.Second}
 }
 
 func apiURL(cfg Config, path string) string {

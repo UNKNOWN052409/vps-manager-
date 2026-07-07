@@ -125,7 +125,7 @@ func NewTelegramBot(token string, adminChatIDs string, manager *fleet.Manager, r
 
 func (t *TelegramBot) Start() {
 	u := tgbotapi.NewUpdate(0)
-	u.Timeout = 60
+	u.Timeout = 60 // long-poll timeout in seconds (Telegram API default)
 	updates := t.Bot.GetUpdatesChan(u)
 	for update := range updates {
 		if update.Message == nil || !update.Message.IsCommand() {

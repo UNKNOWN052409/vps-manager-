@@ -1633,8 +1633,12 @@ func main() {
 	if h := os.Getenv("BIND_HOST"); h != "" {
 		bindAddr = h + ":9090"
 	}
-	apiPublisher := apipublish.NewPublisher("https://" + bindAddr)
-	bkpEngine := backup.NewEngine(backup.StorageLocal)
+	apiPublisher := apipublish.NewPublisher("https://"+bindAddr, nil)
+	bkpDir := filepath.Join(os.TempDir(), "fabric-backups")
+	if d := os.Getenv("FABRIC_BACKUP_DIR"); d != "" {
+		bkpDir = d
+	}
+	bkpEngine := backup.NewEngine(bkpDir)
 	log.Printf("[Arch] Notebook launcher, API publisher, Backup engine initialized")
 
 	// ── NEW: Execution Intelligence Engine ──
@@ -2423,6 +2427,9 @@ func main() {
 	log.Printf("[OmegaVPS] All %d advanced runtime packages initialized ✓", 26)
 
 	mux := http.NewServeMux()
+
+	// Register API publisher routes (for fabric publish api)
+	apiPublisher.SetMux(mux)
 
 	// Auth routes (direct on mux — Go ServeMux matches longest prefix first)
 	mux.HandleFunc("/login", authenticator.HandleLogin)
@@ -4683,7 +4690,11 @@ func main() {
 				newIntent.Budget = &intent.Budget{MaxCostUSD: bp.Constraints.BudgetUSD}
 			}
 			intentEngine.SubmitIntent(newIntent)
-			go intentEngine.Compile(newIntent.ID)
+			go func(id string) {
+				if _, err := intentEngine.Compile(id); err != nil {
+					log.Printf("[Intent] Compile failed for %s: %v", id, err)
+				}
+			}(newIntent.ID)
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"intent_id": newIntent.ID,
 				"status":    "submitted",
@@ -5373,30 +5384,49 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]int{"healthy": h, "unhealthy": un, "retired": ret})
 	})
 
-	// Static file: serve npm tarball for cell installation (no GitHub URL needed)
-	// Try common locations for the tarball
+	// Static files: serve cell install assets (no GitHub URL needed)
 	wd, _ := os.Getwd()
 	pkgDirs := []string{
-		filepath.Join(wd, "packages", "fabric-cell.tgz"),
-		filepath.Join(wd, "..", "packages", "fabric-cell.tgz"),
+		filepath.Join(wd, "packages"),
+		filepath.Join(wd, "..", "packages"),
 	}
-	var pkgTgz string
+	var pkgDir string
 	for _, p := range pkgDirs {
-		if _, err := os.Stat(p); err == nil {
-			pkgTgz = p
+		if fi, err := os.Stat(p); err == nil && fi.IsDir() {
+			pkgDir = p
 			break
 		}
 	}
-	if pkgTgz == "" {
-		log.Printf("[Install] npm tarball not found (skip — place at packages/fabric-cell.tgz)")
+	if pkgDir == "" {
+		log.Printf("[Install] packages dir not found (skip — place at cwd/packages/)")
 	} else {
-		log.Printf("[Install] Serving npm tarball from %s", pkgTgz)
-		mux.HandleFunc("/install/packages/fabric-cell.tgz", func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Content-Type", "application/gzip")
-			w.Header().Set("Content-Disposition", "attachment; filename=fabric-cell.tgz")
-			http.ServeFile(w, r, pkgTgz)
-		})
-		log.Printf("[Install] → npm install -g https://ourproxy.sryze.cc/install/packages/fabric-cell.tgz")
+		// Serve tarball for npm install
+		tgzPath := filepath.Join(pkgDir, "fabric-cell.tgz")
+		if _, err := os.Stat(tgzPath); err == nil {
+			mux.HandleFunc("/install/packages/fabric-cell.tgz", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/gzip")
+				w.Header().Set("Content-Disposition", "attachment; filename=fabric-cell.tgz")
+				http.ServeFile(w, r, tgzPath)
+			})
+			log.Printf("[Install] npm tarball → https://ourproxy.sryze.cc/install/packages/fabric-cell.tgz")
+		}
+
+		// Serve raw binary for direct download (smaller, no TLS issues with npm)
+		binDir := filepath.Join(pkgDir, "fabric-cell", "bin")
+		if fi, err := os.Stat(binDir); err == nil && fi.IsDir() {
+			mux.HandleFunc("/install/fabric-cell/", func(w http.ResponseWriter, r *http.Request) {
+				name := strings.TrimPrefix(r.URL.Path, "/install/fabric-cell/")
+				name = filepath.Base(name) // security: no path traversal
+				binPath := filepath.Join(binDir, name)
+				if _, err := os.Stat(binPath); err != nil {
+					http.NotFound(w, r)
+					return
+				}
+				w.Header().Set("Content-Type", "application/octet-stream")
+				http.ServeFile(w, r, binPath)
+			})
+			log.Printf("[Install] raw binaries → https://ourproxy.sryze.cc/install/fabric-cell/fabric-sentry-linux-amd64")
+		}
 	}
 
 	// Public HTTPS listener can also act as an authenticated HTTP/CONNECT proxy.

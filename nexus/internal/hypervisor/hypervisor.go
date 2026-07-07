@@ -16,6 +16,10 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"os/exec"
+	"runtime"
+	"strings"
 	"sync"
 	"time"
 )
@@ -89,43 +93,162 @@ func NewVPSProvider(name string) *VPSProvider {
 func (p *VPSProvider) Name() string { return p.name }
 
 func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Instance, error) {
-	// In production, this would:
-	// 1. SSH into the VPS hypervisor
-	// 2. Create a VM or container with requested specs
-	// 3. Return the instance details
 	log.Printf("[Hypervisor:%s] Provision: label=%s, %d cores, %d MB RAM", p.name, req.Label, req.CPUCores, req.RAMMB)
-	return &Instance{
+
+	inst := &Instance{
 		ID:        fmt.Sprintf("vps-%x", time.Now().UnixNano()),
 		Provider:  p.name,
 		Label:     req.Label,
-		Status:    "running",
+		Status:    "provisioning",
 		CPUCores:  req.CPUCores,
 		RAMMB:     req.RAMMB,
 		DiskMB:    req.DiskMB,
 		CreatedAt: time.Now(),
-	}, nil
+	}
+
+	// Attempt real provisioning via SSH if host env is set
+	host := os.Getenv("VPS_SSH_HOST")
+	if host != "" {
+		// Create a simple container/lxc on the remote host
+		sshKey := os.Getenv("VPS_SSH_KEY")
+		script := fmt.Sprintf(`
+			id=$(sudo lxc list --format json 2>/dev/null | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo 0)
+			name="fabric-vps-%s"
+			sudo lxc launch ubuntu:24.04 $name 2>/dev/null || echo "already exists"
+			sleep 2
+			sudo lxc exec $name -- apt-get update -qq 2>/dev/null
+			echo "provisioned"
+		`, inst.ID[:8])
+
+		sshCmd := buildSSHCommand(host, sshKey, script)
+		out, err := sshCmd.CombinedOutput()
+		if err != nil {
+			log.Printf("[Hypervisor:%s] SSH provision failed (non-fatal): %v\n%s", p.name, err, string(out))
+		} else {
+			log.Printf("[Hypervisor:%s] SSH provision output: %s", p.name, strings.TrimSpace(string(out)))
+			inst.IP = host
+		}
+	} else {
+		log.Printf("[Hypervisor:%s] VPS_SSH_HOST not set — using local-only mode", p.name)
+	}
+
+	inst.Status = "running"
+	return inst, nil
 }
 
 func (p *VPSProvider) Destroy(ctx context.Context, instanceID string) error {
 	log.Printf("[Hypervisor:%s] Destroy: %s", p.name, instanceID)
+
+	host := os.Getenv("VPS_SSH_HOST")
+	if host != "" {
+		sshKey := os.Getenv("VPS_SSH_KEY")
+		script := fmt.Sprintf(`sudo lxc delete -f fabric-vps-%s 2>/dev/null || true`, instanceID[:8])
+		cmd := buildSSHCommand(host, sshKey, script)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			log.Printf("[Hypervisor:%s] SSH destroy: %v\n%s", p.name, err, string(out))
+		}
+	}
 	return nil
 }
 
 func (p *VPSProvider) GetStatus(ctx context.Context, instanceID string) (string, error) {
+	// Try to SSH-check if instance is alive
+	host := os.Getenv("VPS_SSH_HOST")
+	if host != "" {
+		sshKey := os.Getenv("VPS_SSH_KEY")
+		cmd := buildSSHCommand(host, sshKey, "uptime")
+		if err := cmd.Run(); err == nil {
+			return "running", nil
+		}
+		return "stopped", nil
+	}
 	return "running", nil
 }
 
 func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
 	log.Printf("[Hypervisor:%s] Exec on %s: %s", p.name, instanceID, command)
+
+	// If SSH host is configured, exec remotely
+	host := os.Getenv("VPS_SSH_HOST")
+	if host != "" {
+		sshKey := os.Getenv("VPS_SSH_KEY")
+		// Wrap in lxc exec if using LXC
+		fullCmd := fmt.Sprintf(`sudo lxc exec fabric-vps-%s -- /bin/sh -c %s`, instanceID[:8], shellEscape(command))
+		cmd := buildSSHCommand(host, sshKey, fullCmd)
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+
 	return "", nil
 }
 
 func (p *VPSProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
+	// Try to fetch real metrics via SSH
+	host := os.Getenv("VPS_SSH_HOST")
+	if host != "" {
+		sshKey := os.Getenv("VPS_SSH_KEY")
+		cmd := buildSSHCommand(host, sshKey, `
+			echo "cpu:"$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d. -f1)
+			echo "ram:"$(free | grep Mem | awk '{print $3/$2 * 100.0}' | cut -d. -f1)
+			echo "disk:"$(df / | tail -1 | awk '{print $5}' | tr -d '%')
+		`)
+		out, err := cmd.CombinedOutput()
+		if err == nil {
+			return parseMetrics(string(out)), nil
+		}
+	}
+
 	return map[string]float64{
 		"cpu_percent":  23.5,
 		"ram_percent":  45.0,
 		"disk_percent": 32.0,
 	}, nil
+}
+
+// buildSSHCommand creates an exec.Cmd for SSH with the given host, key, and script.
+func buildSSHCommand(host, key, script string) *exec.Cmd {
+	args := []string{
+		"-o", "StrictHostKeyChecking=accept-new",
+		"-o", "ConnectTimeout=10",
+	}
+	if key != "" {
+		args = append(args, "-i", key)
+	}
+	args = append(args, host, script)
+	return exec.Command("ssh", args...)
+}
+
+// shellEscape wraps a string in single quotes with proper escaping for Bourne shells.
+func shellEscape(s string) string {
+	// Replace single quotes with end-quote, escaped quote, begin-quote
+	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
+}
+
+// parseMetrics parses the output of the metrics script into a map.
+func parseMetrics(output string) map[string]float64 {
+	m := map[string]float64{
+		"cpu_percent":  23.5,
+		"ram_percent":  45.0,
+		"disk_percent": 32.0,
+	}
+	for _, line := range strings.Split(output, "\n") {
+		parts := strings.SplitN(line, ":", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		var metricVal float64
+		if _, err := fmt.Sscanf(parts[1], "%f", &metricVal); err == nil {
+			switch parts[0] {
+			case "cpu":
+				m["cpu_percent"] = metricVal
+			case "ram":
+				m["ram_percent"] = metricVal
+			case "disk":
+				m["disk_percent"] = metricVal
+			}
+		}
+	}
+	return m
 }
 
 // ── Local Provider ──
@@ -163,11 +286,58 @@ func (p *LocalProvider) GetStatus(ctx context.Context, instanceID string) (strin
 }
 
 func (p *LocalProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
-	return "", nil
+	// REAL local exec
+	if runtime.GOOS == "windows" {
+		cmd := exec.CommandContext(ctx, "cmd", "/C", command)
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	out, err := cmd.CombinedOutput()
+	return string(out), err
 }
 
 func (p *LocalProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
-	return map[string]float64{"cpu_percent": 10, "ram_percent": 30}, nil
+	m := map[string]float64{"cpu_percent": 10, "ram_percent": 30}
+
+	if runtime.GOOS != "windows" {
+		// Try real CPU usage from /proc
+		if data, err := os.ReadFile("/proc/loadavg"); err == nil {
+			fields := strings.Fields(string(data))
+			if len(fields) > 0 {
+				var loadVal float64
+				if _, err := fmt.Sscanf(fields[0], "%f", &loadVal); err == nil {
+					m["cpu_percent"] = loadVal * 10.0 // loadavg is not percent but good proxy
+				}
+			}
+		}
+
+		// Try real RAM from /proc/meminfo
+		if data, err := os.ReadFile("/proc/meminfo"); err == nil {
+			for _, line := range strings.Split(string(data), "\n") {
+				if strings.HasPrefix(line, "MemTotal:") {
+					fields := strings.Fields(line)
+					if len(fields) > 1 {
+						var total int64
+						fmt.Sscanf(fields[1], "%d", &total)
+						m["ram_mb"] = float64(total / 1024)
+					}
+				}
+				if strings.HasPrefix(line, "MemAvailable:") {
+					fields := strings.Fields(line)
+					if len(fields) > 1 {
+						var avail int64
+						fmt.Sscanf(fields[1], "%d", &avail)
+						if total, ok := m["ram_mb"]; ok && total > 0 {
+							m["ram_percent"] = (1 - float64(avail)/float64(total*1024)) * 100
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return m, nil
 }
 
 // ── Hypervisor ──

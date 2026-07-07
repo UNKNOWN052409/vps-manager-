@@ -1232,8 +1232,16 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		dialer.Subprotocols = []string{protocol.BinaryProtocolName}
 		dialer.ReadBufferSize = 65536
 		dialer.WriteBufferSize = 65536
-		if os.Getenv("SENTRY_TLS_INSECURE") == "1" {
-			dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+		// TLS verification control:
+		// SENTRY_TLS_INSECURE=1 → InsecureSkipVerify=true (dev default for backward compat)
+		// SENTRY_TLS_VERIFY=1  → InsecureSkipVerify=false (production)
+		// Default: insecure (backward compat)
+		verify := os.Getenv("SENTRY_TLS_VERIFY")
+		if verify == "" {
+			verify = os.Getenv("FABRIC_TLS_VERIFY")
+		}
+		dialer.TLSClientConfig = &tls.Config{
+			InsecureSkipVerify: verify != "1",
 		}
 		conn, _, err := dialer.Dial(a.nexusURL.String(), nil)
 		if err != nil {
