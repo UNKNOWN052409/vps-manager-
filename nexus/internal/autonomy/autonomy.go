@@ -77,6 +77,7 @@ type Engine struct {
 	mu            sync.RWMutex
 	predictor     Predictor
 	decisions     []Decision
+	current       map[string]Decision
 	max           int
 	updatedAt     time.Time
 	nodesObserved int
@@ -84,22 +85,39 @@ type Engine struct {
 
 // New creates an autonomy engine.
 func New(p Predictor) *Engine {
-	return &Engine{predictor: p, max: 500, decisions: make([]Decision, 0, 128)}
+	return &Engine{predictor: p, max: 500, decisions: make([]Decision, 0, 128), current: make(map[string]Decision)}
 }
 
 // Observe evaluates node signals and updates the decision log.
 func (e *Engine) Observe(ctx context.Context, signals []NodeSignal) []Decision {
 	now := time.Now()
 	out := make([]Decision, 0, len(signals))
+	seen := make(map[string]struct{}, len(signals))
+	nextCurrent := make(map[string]Decision)
 	for _, sig := range signals {
 		if sig.NodeID == "" {
 			continue
 		}
-		out = append(out, e.decide(ctx, sig, now)...)
+		seen[sig.NodeID] = struct{}{}
+		decisions := e.decide(ctx, sig, now)
+		out = append(out, decisions...)
+		if len(decisions) > 0 {
+			nextCurrent[sig.NodeID] = decisions[0]
+		}
 	}
 	e.mu.Lock()
 	e.updatedAt = now
 	e.nodesObserved = len(signals)
+	for nodeID, decision := range nextCurrent {
+		e.current[nodeID] = decision
+	}
+	for nodeID := range e.current {
+		if _, ok := seen[nodeID]; ok {
+			if _, hasDecision := nextCurrent[nodeID]; !hasDecision {
+				delete(e.current, nodeID)
+			}
+		}
+	}
 	e.decisions = append(e.decisions, out...)
 	if len(e.decisions) > e.max {
 		e.decisions = e.decisions[len(e.decisions)-e.max:]
@@ -182,7 +200,10 @@ func (e *Engine) decide(ctx context.Context, sig NodeSignal, now time.Time) []De
 func (e *Engine) Snapshot() Snapshot {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
-	decisions := append([]Decision(nil), e.decisions...)
+	decisions := make([]Decision, 0, len(e.current))
+	for _, decision := range e.current {
+		decisions = append(decisions, decision)
+	}
 	sort.Slice(decisions, func(i, j int) bool { return decisions[i].CreatedAt.After(decisions[j].CreatedAt) })
 	s := Snapshot{UpdatedAt: e.updatedAt, NodesObserved: e.nodesObserved, Decisions: decisions}
 	for _, d := range decisions {

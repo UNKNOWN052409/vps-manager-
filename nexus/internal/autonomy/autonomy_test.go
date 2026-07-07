@@ -58,3 +58,15 @@ func TestObserveHistoricalCrashIsNotActiveCritical(t *testing.T) {
 		t.Fatalf("historical crash counted critical: %+v", s)
 	}
 }
+
+func TestSnapshotCountsCurrentDecisionsOnly(t *testing.T) {
+	e := New(inference.NewDefaultManager())
+	e.Observe(context.Background(), []NodeSignal{{NodeID: "n1", Status: "ALIVE", DiskPercent: 95, LastSeen: time.Now()}})
+	if s := e.Snapshot(); s.Warnings != 1 || len(s.Decisions) != 1 {
+		t.Fatalf("expected active warning: %+v", s)
+	}
+	e.Observe(context.Background(), []NodeSignal{{NodeID: "n1", Status: "ALIVE", DiskPercent: 10, LastSeen: time.Now()}})
+	if s := e.Snapshot(); s.Warnings != 0 || len(s.Decisions) != 0 {
+		t.Fatalf("stale decision should have cleared: %+v", s)
+	}
+}
