@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"log"
 	"net/http"
 	"sort"
 	"sync"
@@ -244,12 +243,12 @@ func (b *Builder) Build() *Trace {
 // ── HTTP Handlers ──
 
 // UIHandler serves the embedded static UI.
-func UIHandler() http.Handler {
+func UIHandler() (http.Handler, error) {
 	subFS, err := fs.Sub(staticFiles, "static")
 	if err != nil {
-		log.Fatalf("[TraceUI] Failed to get static sub FS: %v", err)
+		return nil, fmt.Errorf("[TraceUI] static sub FS: %w", err)
 	}
-	return http.FileServer(http.FS(subFS))
+	return http.FileServer(http.FS(subFS)), nil
 }
 
 // APIHandler returns HTTP handlers for trace API access.

@@ -232,10 +232,10 @@ type MetricsSample struct {
 	Timestamp  time.Time `json:"timestamp"`
 }
 
-func NewManager(dbPath string) *Manager {
+func NewManager(dbPath string) (*Manager, error) {
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
-		log.Fatalf("[Fleet] Failed to open DB: %v", err)
+		return nil, fmt.Errorf("[Fleet] open DB: %w", err)
 	}
 
 	// Schema v2 with groups + traffic + platform
@@ -262,7 +262,7 @@ func NewManager(dbPath string) *Manager {
 			created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
 	`); err != nil {
-		log.Fatalf("[Fleet] Schema init: %v", err)
+		return nil, fmt.Errorf("[Fleet] schema init: %w", err)
 	}
 	if _, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_nodes_group ON nodes(node_group)`); err != nil {
 		log.Printf("[Fleet] Index warn: %v", err)
@@ -322,7 +322,7 @@ func NewManager(dbPath string) *Manager {
 	m.loadState()
 	m.loadDesiredState()
 	m.rebuildGroups()
-	return m
+	return m, nil
 }
 
 func (m *Manager) Stop() {

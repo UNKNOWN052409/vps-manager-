@@ -9,7 +9,11 @@ import (
 )
 
 func testManager(name string) *fleet.Manager {
-	return fleet.NewManager(fmt.Sprintf("file:%s-%d?mode=memory&cache=shared", name, time.Now().UnixNano()))
+	m, err := fleet.NewManager(fmt.Sprintf("file:%s-%d?mode=memory&cache=shared", name, time.Now().UnixNano()))
+	if err != nil {
+		panic(err)
+	}
+	return m
 }
 
 func TestPickEgressDoesNotTreatMicrosoftAsMicroCell(t *testing.T) {

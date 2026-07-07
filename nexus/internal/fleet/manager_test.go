@@ -17,7 +17,10 @@ func TestManagerConcurrentHeartbeats(t *testing.T) {
 	defer os.Remove(dbPath + "-shm")
 	defer os.Remove(dbPath + "-wal")
 
-	mgr := fleet.NewManager(dbPath)
+	mgr, err := fleet.NewManager(dbPath)
+	if err != nil {
+		t.Fatalf("NewManager: %v", err)
+	}
 
 	numNodes := 500
 	var wg sync.WaitGroup
@@ -115,7 +118,10 @@ func TestPruneHistoricalCrashedKeepsActiveNodes(t *testing.T) {
 	defer os.Remove(dbPath + "-shm")
 	defer os.Remove(dbPath + "-wal")
 
-	mgr := fleet.NewManager(dbPath)
+	mgr, err := fleet.NewManager(dbPath)
+	if err != nil {
+		t.Fatalf("NewManager: %v", err)
+	}
 	mgr.UpdateHeartbeat("alive", "default", "linux", "ubuntu", "amd64", 1, 1, 2, 1, 2, 0, 0, 0, 0, 1, "127.0.0.1")
 	mgr.UpdateHeartbeat("stale", "default", "linux", "ubuntu", "amd64", 1, 1, 2, 1, 2, 0, 0, 0, 0, 1, "127.0.0.1")
 	mgr.MarkCrashed("stale")

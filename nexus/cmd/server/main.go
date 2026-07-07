@@ -842,6 +842,21 @@ func main() {
 		log.Println("[Core] 🔄 NEXUS_MEMORY_ONLY=true — running entirely in memory (no persistence)")
 	}
 
+	// ── Graceful Shutdown Infrastructure ──
+	shutdownCtx, shutdownCancel := context.WithCancel(context.Background())
+	defer shutdownCancel()
+	var wg sync.WaitGroup
+
+	// goSafe spawns a goroutine tracked by the shutdown WaitGroup.
+	// Callers MUST pass a function that accepts a context and respects cancellation.
+	goSafe := func(fn func(ctx context.Context)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			fn(shutdownCtx)
+		}()
+	}
+
 	dbPath := func(name string) string {
 		if memoryOnly {
 			return fmt.Sprintf("file:mem-%s-%s?mode=memory&cache=shared", nexusID, name)
@@ -849,7 +864,10 @@ func main() {
 		return fmt.Sprintf("%s_%s.db", name, nexusID)
 	}
 
-	manager := fleet.NewManager(dbPath("fleet"))
+	manager, err := fleet.NewManager(dbPath("fleet"))
+	if err != nil {
+		log.Fatalf("Fleet init: %v", err)
+	}
 	defer manager.Stop()
 
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
@@ -862,15 +880,20 @@ func main() {
 		} else {
 			log.Printf("[Passive] state loaded from %s", passiveState)
 		}
-		go func() {
+		goSafe(func(ctx context.Context) {
 			ticker := time.NewTicker(30 * time.Second)
 			defer ticker.Stop()
-			for range ticker.C {
-				if err := passiveEngine.Save(passiveState); err != nil {
-					log.Printf("[Passive] autosave failed: %v", err)
+			for {
+				select {
+				case <-ticker.C:
+					if err := passiveEngine.Save(passiveState); err != nil {
+						log.Printf("[Passive] autosave failed: %v", err)
+					}
+				case <-ctx.Done():
+					return
 				}
 			}
-		}()
+		})
 	}
 	rateLimiter := fleet.NewRateLimiter(10.0, 20)
 	reviver := provider.NewAutoReviver()
@@ -1257,28 +1280,36 @@ func main() {
 	}
 
 	// Reaper
-	go manager.MonitorNodes(30*time.Second, func(id string) {
-		log.Printf("NOTIFICATION: Node %s is down!", id)
-		if tgBot != nil {
-			tgBot.SendAlert(id, "CRASHED")
-		}
-		if reviver.HasProvider() {
-			go func(nid string) {
-				log.Printf("[Revive] Auto-reviving %s...", nid)
-				if err := reviver.Revive(context.Background(), nid); err != nil {
-					log.Printf("[Revive] Failed: %v", err)
-				} else {
-					log.Printf("[Revive] %s reboot initiated", nid)
-				}
-			}(id)
-		}
-	})
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		manager.MonitorNodes(30*time.Second, func(id string) {
+			log.Printf("NOTIFICATION: Node %s is down!", id)
+			if tgBot != nil {
+				tgBot.SendAlert(id, "CRASHED")
+			}
+			if reviver.HasProvider() {
+				wg.Add(1)
+				go func(nid string) {
+					defer wg.Done()
+					log.Printf("[Revive] Auto-reviving %s...", nid)
+					if err := reviver.Revive(context.Background(), nid); err != nil {
+						log.Printf("[Revive] Failed: %v", err)
+					} else {
+						log.Printf("[Revive] %s reboot initiated", nid)
+					}
+				}(id)
+			}
+		})
+	}()
 
 	// Historical crash pruning keeps ephemeral provider churn from appearing as an
 	// active outage forever. Recent crashes remain visible; old dead records are
 	// removed automatically unless explicitly disabled.
 	if os.Getenv("FABRIC_DISABLE_STALE_CRASH_PRUNE") != "1" {
+		wg.Add(1)
 		go func() {
+			defer wg.Done()
 			maxAge := 24 * time.Hour
 			if raw := os.Getenv("FABRIC_STALE_CRASH_MAX_AGE"); raw != "" {
 				if d, err := time.ParseDuration(raw); err == nil && d > 0 {
@@ -1349,7 +1380,11 @@ func main() {
 	// Peer polling (only primary aggregates peers)
 	if isPrimary && len(peerURLs) > 0 {
 		log.Printf("Primary Nexus %s — polling %d peer(s): %v", nexusID, len(peerURLs), peerURLs)
-		go pollPeers(peerURLs, nexusID)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			pollPeers(peerURLs, nexusID)
+		}()
 	} else if len(peerURLs) > 0 {
 		log.Printf("Secondary Nexus %s — will be polled by primary", nexusID)
 	}
@@ -2715,6 +2750,16 @@ func main() {
 					json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 					return
 				}
+				// Auto-execute after compile
+				wg.Add(1)
+				go func(intentID string) {
+					defer wg.Done()
+					execCtx, execCancel := context.WithTimeout(shutdownCtx, 5*time.Minute)
+					defer execCancel()
+					if err := intentEngine.Execute(execCtx, intentID); err != nil {
+						log.Printf("[Intent] %s execution failed: %v", intentID, err)
+					}
+				}(it.ID)
 				created = append(created, it)
 			}
 			w.WriteHeader(http.StatusCreated)
@@ -2729,8 +2774,13 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		id := strings.TrimPrefix(r.URL.Path, "/api/intents/")
 		if r.Method == "POST" {
-			ctx := context.Background()
-			go intentEngine.Execute(ctx, id)
+			wg.Add(1)
+			go func(intentID string) {
+				defer wg.Done()
+				execCtx, execCancel := context.WithTimeout(shutdownCtx, 5*time.Minute)
+				defer execCancel()
+				intentEngine.Execute(execCtx, intentID)
+			}(id)
 			json.NewEncoder(w).Encode(map[string]string{"status": "executing"})
 			return
 		}
@@ -2741,6 +2791,35 @@ func main() {
 		}
 		json.NewEncoder(w).Encode(it)
 	})
+
+	// ── Intent auto-execution scheduler ──
+	// Monitors for intents stuck in "negotiating" status and auto-executes them.
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				for _, it := range intentEngine.ListIntents() {
+					if it.Status == intent.StatusNegotiating || it.Status == intent.StatusCompiling {
+						wg.Add(1)
+						go func(intentID string) {
+							defer wg.Done()
+							execCtx, execCancel := context.WithTimeout(shutdownCtx, 5*time.Minute)
+							defer execCancel()
+							if err := intentEngine.Execute(execCtx, intentID); err != nil {
+								log.Printf("[IntentScheduler] %s execution failed: %v", intentID, err)
+							}
+						}(it.ID)
+					}
+				}
+			case <-shutdownCtx.Done():
+				return
+			}
+		}
+	}()
 
 	// ── Execution Graph API ──
 	mux.HandleFunc("/api/execgraph", func(w http.ResponseWriter, r *http.Request) {
@@ -4329,7 +4408,11 @@ func main() {
 	})
 
 	// ── Trace UI API ──
-	mux.Handle("/trace/", http.StripPrefix("/trace/", traceui.UIHandler()))
+	traceUIHandler, err := traceui.UIHandler()
+	if err != nil {
+		log.Fatalf("TraceUI init: %v", err)
+	}
+	mux.Handle("/trace/", http.StripPrefix("/trace/", traceUIHandler))
 	mux.HandleFunc("/api/trace/stats", traceui.StatsHandler(traceStore))
 	mux.HandleFunc("/api/trace", traceui.APIHandler(traceStore))
 
@@ -4499,6 +4582,24 @@ func main() {
 		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 		<-sigCh
 		log.Println("Shutting down...")
+
+		// 1. Cancel the root context — signals all tracked goroutines to stop
+		shutdownCancel()
+
+		// 2. Wait for all tracked goroutines with 15s hard timeout
+		doneCh := make(chan struct{}, 1)
+		go func() {
+			wg.Wait()
+			close(doneCh)
+		}()
+		select {
+		case <-doneCh:
+			log.Println("All goroutines stopped")
+		case <-time.After(15 * time.Second):
+			log.Println("⚠️ Timed out waiting for goroutines — forcing shutdown")
+		}
+
+		// 3. Save passive state
 		if passiveState != "" {
 			if err := passiveEngine.Save(passiveState); err != nil {
 				log.Printf("[Passive] shutdown save failed: %v", err)
@@ -4507,7 +4608,7 @@ func main() {
 			}
 		}
 
-		// Stop controllers
+		// 4. Stop controllers
 		if reconciler != nil {
 			reconciler.Stop()
 		}
@@ -4515,6 +4616,7 @@ func main() {
 			autoscaler.Stop()
 		}
 
+		// 5. Shutdown HTTP server with 10s timeout
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		srv.Shutdown(ctx)
