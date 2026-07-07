@@ -1578,6 +1578,22 @@ func main() {
 	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
+	// Cross-engine event bridge: autonomy publishes repair intent to the Kernel;
+	// healing consumes it through a subscription instead of direct coupling.
+	healingSub := fabricKernel.Subscribe(fabrickernel.EventFilter{Type: "autonomy.decision", Source: "autonomy-loop"}, 64, false)
+	go func() {
+		for evt := range healingSub.Events {
+			if evt.Data == nil || fmt.Sprint(evt.Data["stage"]) != string(autonomy.StageRepair) {
+				continue
+			}
+			nodeID := fmt.Sprint(evt.Data["node_id"])
+			if nodeID == "" || nodeID == "<nil>" {
+				continue
+			}
+			healEngine.ReportHealth(healing.NodeHealth{NodeID: nodeID, Status: healing.HealthUnhealthy, LastSeen: time.Now().Add(-2 * time.Minute)})
+		}
+	}()
+
 	// Autonomy loop: continuously evaluate fleet health with offline inference and
 	// publish explainable decisions. Safe decisions are advisory/observable; repair
 	// actions remain gated by existing provider/supervisor capabilities.
@@ -1601,9 +1617,6 @@ func main() {
 			for _, d := range decisions {
 				if d.Severity == "critical" || d.Severity == "warning" {
 					fabricKernel.Publish(fabrickernel.Event{Type: "autonomy.decision", Source: "autonomy-loop", Pillar: fabrickernel.PillarKernel, Message: d.Reason, Data: map[string]interface{}{"node_id": d.NodeID, "stage": d.Stage, "action": d.Action, "severity": d.Severity, "risk": d.Risk, "auto_safe": d.AutoSafe}})
-				}
-				if d.Stage == autonomy.StageRepair {
-					healEngine.ReportHealth(healing.NodeHealth{NodeID: d.NodeID, Status: healing.HealthUnhealthy, LastSeen: time.Now().Add(-2 * time.Minute)})
 				}
 			}
 		}

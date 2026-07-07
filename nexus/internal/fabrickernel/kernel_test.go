@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestKernelSnapshotAggregatesPillars(t *testing.T) {
@@ -49,6 +50,56 @@ func TestKernelEventBounded(t *testing.T) {
 	snap := k.Snapshot(context.Background())
 	if len(snap.RecentEvents) != 3 {
 		t.Fatalf("events=%d", len(snap.RecentEvents))
+	}
+}
+
+func TestKernelSubscriptionsDeliverMatchingEvents(t *testing.T) {
+	k := New("sub-test")
+	sub := k.Subscribe(EventFilter{Type: "autonomy.decision", Pillar: PillarKernel}, 2, false)
+	defer sub.Cancel()
+	k.Publish(Event{Type: "other", Pillar: PillarKernel, Message: "ignore"})
+	k.Publish(Event{Type: "autonomy.decision", Pillar: PillarKernel, Message: "deliver"})
+	select {
+	case evt := <-sub.Events:
+		if evt.Message != "deliver" {
+			t.Fatalf("wrong event delivered: %+v", evt)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for event")
+	}
+	if snap := k.Snapshot(context.Background()); snap.EventSubscribers != 1 {
+		t.Fatalf("subscriber count=%d", snap.EventSubscribers)
+	}
+}
+
+func TestKernelSubscriptionReplayAndDropAccounting(t *testing.T) {
+	k := New("replay-test")
+	k.Publish(Event{Type: "tick", Message: "one"})
+	k.Publish(Event{Type: "tick", Message: "two"})
+	sub := k.Subscribe(EventFilter{Type: "tick"}, 1, true)
+	defer sub.Cancel()
+	select {
+	case evt := <-sub.Events:
+		if evt.Message != "one" {
+			t.Fatalf("expected first replayed event, got %+v", evt)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for replay")
+	}
+	if snap := k.Snapshot(context.Background()); snap.DroppedDeliveries == 0 {
+		t.Fatalf("expected dropped replay delivery when buffer full")
+	}
+}
+
+func TestKernelSubscriptionCancelClosesChannel(t *testing.T) {
+	k := New("cancel-test")
+	sub := k.Subscribe(EventFilter{}, 1, false)
+	sub.Cancel()
+	if _, ok := <-sub.Events; ok {
+		t.Fatal("subscription channel should be closed")
+	}
+	if snap := k.Snapshot(context.Background()); snap.EventSubscribers != 0 {
+		t.Fatalf("subscriber count=%d", snap.EventSubscribers)
 	}
 }
 
