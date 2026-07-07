@@ -23,6 +23,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/optimizer"
 )
 
 // ── Plan Candidate ──
@@ -297,7 +299,23 @@ func (s *Scheduler) scorePlan(cell CellView, constraints Constraints, wait, exec
 	// Workload compatibility
 	score += cell.WorkloadScore * 0.10
 
-	return math.Max(0, score)
+	// Migration CPU threshold: when CPU availability drops below this
+	// threshold (0.0-1.0), the plan score is penalized to trigger migration.
+	// The optimizer tunes this value between 0.1 (tolerate very high CPU)
+	// and 0.9 (migrate at slightest pressure). Default 0.30 = 30% free = migrate.
+	cpuThreshold := optimizer.Get("scheduling_migration_cpu_threshold")
+	if cpuThreshold < 0.05 {
+		cpuThreshold = 0.30
+	} else if cpuThreshold > 0.95 {
+		cpuThreshold = 0.95
+	}
+	if cell.CPUAvailable < cpuThreshold {
+		// CPU pressure penalizes the score; the closer CPU is to 0, the worse.
+		cpuPenalty := (cpuThreshold - cell.CPUAvailable) * 0.3
+		score -= cpuPenalty
+	}
+
+	return math.Max(0.01, score)
 }
 
 // estimateDuration estimates how long execution will take on a Cell.

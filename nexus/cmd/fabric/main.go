@@ -150,6 +150,8 @@ func main() {
 		cmdPolicy(cfg, os.Args[2:])
 	case "context", "ctx":
 		cmdContext(cfg, os.Args[2:])
+	case "optimize", "optimiser", "optimizer", "opt":
+		cmdOptimize(cfg, os.Args[2:])
 	case "vpn", "tunnel":
 		cmdVPN(cfg, os.Args[2:])
 	case "ls", "list":
@@ -244,8 +246,9 @@ USAGE:
   fabric policy
     Show deterministic safety-first policy arbitration settings
 
-  fabric context
-    Show shared Kernel execution contexts
+  fabric optimize
+    Show active CMA-ES passive optimizer state and best parameters.
+    Use --json for machine-readable output.
 
   fabric connect [--mode auto|proxy|wireguard] [--cell id] [--endpoint public-ip] [--start]
     Safe one-shot connection planner. Writes apply/rollback files; never changes
@@ -437,6 +440,7 @@ func cmdDoctor(cfg Config, args []string) {
 	kernel, kErr := getAPIJSON(cfg, "/api/kernel/status")
 	autonomy, aErr := getAPIJSON(cfg, "/api/autonomy/status")
 	inference, iErr := getAPIJSON(cfg, "/api/inference/status")
+	optimizerSt, oErr := getAPIJSON(cfg, "/api/optimizer/status")
 
 	recs := make([]map[string]interface{}, 0)
 	addRec := func(severity, area, problem string, commands ...string) {
@@ -453,6 +457,20 @@ func cmdDoctor(cfg Config, args []string) {
 	}
 	if iErr != nil {
 		addRec("warning", "intelligence", "inference status unavailable: "+iErr.Error(), "fabric intelligence")
+	}
+	if oErr != nil {
+		addRec("warning", "optimizer", "optimizer status unavailable: "+oErr.Error(), "fabric optimize")
+	} else {
+		cmaes, _ := optimizerSt["cmaes"].(map[string]interface{})
+		if cmaes != nil {
+			if conv, _ := cmaes["converged"].(bool); conv {
+				addRec("ok", "optimizer", "passive CMA-ES optimizer has converged; params at ceiling level", "fabric optimize")
+			} else if gen, _ := cmaes["generation"].(float64); gen < 3 {
+				addRec("info", "optimizer", fmt.Sprintf("passive CMA-ES still exploring (gen=%.0f); no ceiling yet", gen), "fabric optimize")
+			} else {
+				addRec("info", "optimizer", fmt.Sprintf("passive CMA-ES optimizing (gen=%.0f, best=%.4f)", gen, num(cmaes["best_fitness"])), "fabric optimize")
+			}
+		}
 	}
 
 	alive := num(features["alive_cells"])
@@ -505,7 +523,14 @@ func cmdDoctor(cfg Config, args []string) {
 	fmt.Printf("Core: %v\n", features["core"])
 	fmt.Printf("Kernel: ready=%v degraded=%v persisted=%v\n", kernel["ready"], kernel["degraded"], kernel["persisted"])
 	fmt.Printf("Cells: alive=%.0f linux=%.0f recovering=%.0f crashed_recent=%.0f crashed_old=%.0f\n", alive, linuxAlive, recovering, crashedRecent, crashedOld)
-	fmt.Printf("Autonomy: warnings=%.0f critical=%.0f auto_safe=%.0f\n\n", num(autonomy["warnings"]), num(autonomy["critical"]), num(autonomy["auto_safe_actions"]))
+	fmt.Printf("Autonomy: warnings=%.0f critical=%.0f auto_safe=%.0f\n", num(autonomy["warnings"]), num(autonomy["critical"]), num(autonomy["auto_safe_actions"]))
+	if oErr == nil {
+		cmaes, _ := optimizerSt["cmaes"].(map[string]interface{})
+		if cmaes != nil {
+			fmt.Printf("Optimizer: gen=%.0f eval=%.0f best=%.4f converged=%v\n", num(cmaes["generation"]), num(cmaes["evaluations"]), num(cmaes["best_fitness"]), cmaes["converged"])
+		}
+	}
+
 	fmt.Println("Recommendations:")
 	for _, rec := range recs {
 		mark := "ℹ️"
@@ -768,6 +793,60 @@ func cmdPolicy(cfg Config, args []string) {
 		sort.Strings(keys)
 		for _, k := range keys {
 			fmt.Printf("  %s: %v\n", k, weights[k])
+		}
+	}
+}
+
+func cmdOptimize(cfg Config, args []string) {
+	jsonOut := false
+	for _, a := range args {
+		if a == "--json" {
+			jsonOut = true
+		}
+	}
+	resp, err := doRequest(cfg, "GET", "/api/optimizer/status", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	if resp.StatusCode >= 400 || jsonOut {
+		printJSON(result)
+		if resp.StatusCode >= 400 {
+			os.Exit(1)
+		}
+		return
+	}
+
+	cmaes, _ := result["cmaes"].(map[string]interface{})
+	gen := num(cmaes["generation"])
+	evals := num(cmaes["evaluations"])
+	best := num(cmaes["best_fitness"])
+	sigma := num(cmaes["sigma"])
+	converged, _ := cmaes["converged"].(bool)
+	applyCount := num(result["apply_count"])
+	domainCount := num(result["domain_count"])
+
+	fmt.Printf("Online Optimizer (CMA-ES) gen=%.0f eval=%.0f best=%.4f sigma=%.3f converged=%v params=%.0f\n",
+		gen, evals, best, sigma, converged, domainCount)
+	fmt.Printf("Applied: %.0f times, last=%v\n",
+		applyCount, result["last_apply"])
+
+	if params, ok := result["params"].([]interface{}); ok {
+		fmt.Println("Active Parameters:")
+		for _, p := range params {
+			pm := p.(map[string]interface{})
+			cur := num(pm["current"])
+			minV := num(pm["min"])
+			maxV := num(pm["max"])
+			pct := (cur - minV) / (maxV - minV) * 100
+			fmt.Printf("  %s = %.1f %s [%.0f%%] (%s)\n",
+				pm["name"], cur, pm["unit"], pct, pm["description"])
 		}
 	}
 }

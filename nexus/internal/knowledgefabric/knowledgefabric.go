@@ -19,6 +19,8 @@ import (
 	"math"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/optimizer"
 )
 
 // ── Knowledge Types ──
@@ -69,11 +71,31 @@ type KnowledgeStore struct {
 }
 
 // NewKnowledgeStore creates a knowledge store.
+// The cache_ttl_seconds optimizer parameter (range 60-604800) controls how
+// long knowledge records are kept. Shorter TTL = more responsive to change.
+// Longer TTL = more stable knowledge base.
 func NewKnowledgeStore() *KnowledgeStore {
+	// Read TTL from optimizer for ceiling-level cache tuning
+	ttlSec := optimizer.Get("cache_ttl_seconds")
+	if ttlSec < 60 {
+		ttlSec = 60 // minimum 1 minute
+	} else if ttlSec > 604800 {
+		ttlSec = 604800 // maximum 7 days
+	}
 	return &KnowledgeStore{
 		records:  make(map[string]*KnowledgeRecord),
-		maxAge:   7 * 24 * time.Hour, // 7 days TTL
+		maxAge:   time.Duration(ttlSec) * time.Second,
 		maxTotal: 10000,
+	}
+}
+
+// refreshMaxAge reads the current cache_ttl_seconds from the optimizer
+// and updates maxAge. This allows ceiling-level passive tuning of how
+// long knowledge is retained.
+func (ks *KnowledgeStore) refreshMaxAge() {
+	ttlSec := optimizer.Get("cache_ttl_seconds")
+	if ttlSec >= 60 && ttlSec <= 604800 {
+		ks.maxAge = time.Duration(ttlSec) * time.Second
 	}
 }
 
@@ -82,6 +104,9 @@ func NewKnowledgeStore() *KnowledgeStore {
 func (ks *KnowledgeStore) Observe(kind KnowledgeKind, source, target, key string, value float64, confidence Confidence) *KnowledgeRecord {
 	ks.mu.Lock()
 	defer ks.mu.Unlock()
+
+	// Refresh TTL from optimizer on every observation for ceiling-level responsiveness.
+	ks.refreshMaxAge()
 
 	recordKey := fmt.Sprintf("%s:%s:%s", kind, target, key)
 	existing, ok := ks.records[recordKey]

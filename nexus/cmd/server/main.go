@@ -821,6 +821,24 @@ func kernelStateDir(nexusID string, memoryOnly bool) string {
 	return filepath.Join(base, "core", nexusID, "kernel")
 }
 
+func optimizerStateDir(nexusID string, memoryOnly bool) string {
+	if memoryOnly {
+		return ""
+	}
+	if p := os.Getenv("FABRIC_OPTIMIZER_STATE_DIR"); p != "" {
+		return p
+	}
+	base := os.Getenv("FABRIC_STATE_DIR")
+	if base == "" {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			base = filepath.Join(home, ".fabric")
+		} else {
+			base = filepath.Join(os.TempDir(), ".fabric")
+		}
+	}
+	return filepath.Join(base, "core", nexusID, "optimizer")
+}
+
 func main() {
 	authTokens := newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
@@ -1283,7 +1301,13 @@ func main() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		manager.MonitorNodes(30*time.Second, func(id string) {
+		// Heartbeat timeout sourced from online optimizer (CMA-ES tuned).
+		// The optimizer adjusts this between 10s-120s based on fleet stability.
+		timeoutSec := time.Duration(optimizer.Get("heartbeat_timeout_seconds")) * time.Second
+		if timeoutSec < 10*time.Second {
+			timeoutSec = 30 * time.Second // safe default
+		}
+		manager.MonitorNodes(timeoutSec, func(id string) {
 			log.Printf("NOTIFICATION: Node %s is down!", id)
 			if tgBot != nil {
 				tgBot.SendAlert(id, "CRASHED")
@@ -1427,9 +1451,21 @@ func main() {
 	// Unified abstraction over any cloud, VPS, bare metal, notebook, or edge.
 	hv := hypervisor.NewHypervisor()
 
-	// ── Economic Optimizer ──
-	// Multi-objective optimization across latency, cost, reliability, and energy.
-	_ = optimizer.NewOptimizer() // available via /api/optimizer/objectives
+	// ── Online Optimizer (CMA-ES) ──
+	// Ceiling-level passive optimization engine. Uses CMA-ES to tune Fabric's
+	// own parameters (transport weights, proxy bandwidth, turbo parallelism,
+	// scheduling thresholds, cache TTLs, heartbeat timeouts) based on passively
+	// observed fleet metrics. No AI APIs, no cloud ML.
+	optStateDir := optimizerStateDir(nexusID, memoryOnly)
+	onlineOptimizer := optimizer.NewOnlineOptimizer(optStateDir)
+	if optStateDir != "" {
+		if err := onlineOptimizer.LoadState(); err != nil {
+			log.Printf("[Optimizer] state load: %v", err)
+		} else {
+			log.Printf("[Optimizer] state restored from %s", optStateDir)
+		}
+	}
+	onlineOptimizer.InitGlobal() // subsystems call optimizer.Get() to read tuned params
 
 	// ── Predictive Autoscaler ──
 	// Scales before demand arrives using ML-like forecasting.
@@ -1621,6 +1657,11 @@ func main() {
 		ready := kernelContexts != nil
 		return fabrickernel.ComponentHealth{Ready: ready, State: "shared intent/workload context registry active", Signals: map[string]interface{}{"contexts": kernelContexts.Count(), "max_contexts": 1024}}
 	})
+	fabricKernel.RegisterEngine("online-optimizer", fabrickernel.PillarEvolution, func(context.Context) fabrickernel.ComponentHealth {
+		ready := onlineOptimizer != nil
+		st := onlineOptimizer.CMAESState()
+		return fabrickernel.ComponentHealth{Ready: ready, Degraded: st.Converged, State: fmt.Sprintf("CMA-ES gen=%d evals=%d best=%.4f sigma=%.3f", st.Gen, st.Evals, st.BestFval, st.Sigma), Signals: map[string]interface{}{"generation": st.Gen, "evaluations": st.Evals, "best_fitness": st.BestFval, "sigma": st.Sigma, "converged": st.Converged, "domains": len(onlineOptimizer.Domains()), "params_applied": onlineOptimizer.Status()["apply_count"]}}
+	})
 	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
 
 	// Cross-engine event bridge: autonomy publishes repair intent to the Kernel;
@@ -1662,6 +1703,59 @@ func main() {
 			for _, d := range decisions {
 				if d.Severity == "critical" || d.Severity == "warning" {
 					fabricKernel.Publish(fabrickernel.Event{Type: "autonomy.decision", Source: "autonomy-loop", Pillar: fabrickernel.PillarKernel, Message: d.Reason, Data: map[string]interface{}{"node_id": d.NodeID, "stage": d.Stage, "action": d.Action, "severity": d.Severity, "risk": d.Risk, "auto_safe": d.AutoSafe}})
+				}
+			}
+		}
+	}()
+
+	// Online optimizer loop: runs CMA-ES passively on fleet metrics.
+	// Each tick collects health stats, evaluates the current parameter candidate,
+	// and advances the optimization. Applied params affect transport, proxy,
+	// turbo, scheduling, heartbeat, and cache behavior.
+	go func() {
+		ticker := time.NewTicker(60 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			nodes := manager.ListNodes()
+			alive, recovering, crashedRecent := 0, 0, 0
+			var cpuSum, ramSum, diskSum float64
+			for _, n := range nodes {
+				switch n.Status {
+				case fleet.StatusAlive, fleet.StatusOverloaded:
+					alive++
+					cpuSum += n.CPUUsage
+					ramPct := n.RAMUsage
+					if n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {
+						ramPct = n.RAMUsage / n.RAMTotal * 100
+					}
+					ramSum += ramPct
+					diskPct := 0.0
+					if n.DiskTotal > 0 {
+						diskPct = float64(n.DiskTotal-n.DiskFree) / float64(n.DiskTotal) * 100
+					}
+					diskSum += diskPct
+				case fleet.StatusRecovering:
+					recovering++
+				case fleet.StatusCrashed:
+					if !n.LastSeen.IsZero() && time.Since(n.LastSeen) <= time.Hour {
+						crashedRecent++
+					}
+				}
+			}
+			aliveF := float64(alive)
+			ms := optimizer.MetricSnapshot{
+				AliveCells:      alive,
+				RecoveringCells: recovering,
+				CrashedRecent:   crashedRecent,
+				AvgCPUPercent:   safeDiv(cpuSum, aliveF),
+				AvgRAMPercent:   safeDiv(ramSum, aliveF),
+				AvgDiskPercent:  safeDiv(diskSum, aliveF),
+				Timestamp:       time.Now(),
+			}
+			onlineOptimizer.Tick(context.Background(), ms)
+			if onlineOptimizer.Gen()%6 == 0 {
+				if err := onlineOptimizer.SaveState(); err != nil {
+					log.Printf("[Optimizer] save state: %v", err)
 				}
 			}
 		}
@@ -3715,6 +3809,64 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
 		}
 	})
+	mux.HandleFunc("/api/optimizer/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(onlineOptimizer.Status())
+	})
+	mux.HandleFunc("/api/optimizer/params", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		switch r.Method {
+		case http.MethodGet:
+			json.NewEncoder(w).Encode(map[string]interface{}{"params": onlineOptimizer.CurrentParams(), "best_params": onlineOptimizer.BestParams(), "domains": onlineOptimizer.Domains()})
+		case http.MethodPost:
+			var req struct {
+				Params map[string]float64 `json:"params"`
+			}
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+				return
+			}
+			onlineOptimizer.ApplyParams(req.Params)
+			fabricKernel.Publish(fabrickernel.Event{Type: "optimizer.params.applied", Source: "online-optimizer", Pillar: fabrickernel.PillarKernel, Message: "optimizer parameters manually overridden"})
+			json.NewEncoder(w).Encode(map[string]interface{}{"applied": req.Params})
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "method not allowed"})
+		}
+	})
+	mux.HandleFunc("/api/optimizer/history", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"history": onlineOptimizer.History(50)})
+	})
+	mux.HandleFunc("/api/optimizer/metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"snapshots": onlineOptimizer.Metrics(20)})
+	})
 	mux.HandleFunc("/api/features/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -3768,6 +3920,7 @@ func main() {
 			feature("Autonomy loop", "observe→predict→prevent→repair decisions run continuously", true, nil, []string{"fabric autonomy", "fabric kernel"}),
 			feature("Policy arbitration", "deterministic safety-first arbitration resolves engine proposals", policyArbiter != nil, emptyIf(policyArbiter != nil, "policy arbiter unavailable"), []string{"fabric policy", "fabric kernel"}),
 			feature("Shared execution context", "Kernel context registry lets engines coordinate intent/workload state", kernelContexts != nil, emptyIf(kernelContexts != nil, "context registry unavailable"), []string{"fabric context", "fabric kernel"}),
+			feature("Online optimizer", "CMA-ES passively tunes Fabric parameters from observed metrics", onlineOptimizer != nil, emptyIf(onlineOptimizer != nil, "optimizer not available"), []string{"fabric optimize", "fabric kernel"}),
 			feature("Embedded intelligence", "offline-first inference backend is loaded; cloud AI is optional only", len(inferMgr.Status(r.Context())) > 0, emptyIf(len(inferMgr.Status(r.Context())) > 0, "no inference backend loaded"), []string{"fabric intelligence", "fabric kernel"}),
 			feature("WireGuard full-device VPN", "requires real Linux VPS root + public UDP", linuxAlive > 0, wgBlockers, []string{"fabric vpn wireguard --preflight --cell <linux-vps-cell> --endpoint <vps-public-ip>", "fabric vpn wireguard --start --cell <linux-vps-cell> --endpoint <vps-public-ip> -o fabric-wg.conf"}),
 			feature("Crash supervision", "two-stage RECOVERING→CRASHED detection plus systemd/cron watchdog on real VPS", true, nil, []string{"fabric status", "journalctl -u fabric-cell.service -f"}),
@@ -4807,6 +4960,13 @@ func emptyIf(ok bool, blocker string) []string {
 		return nil
 	}
 	return []string{blocker}
+}
+
+func safeDiv(a, b float64) float64 {
+	if b == 0 {
+		return 0
+	}
+	return a / b
 }
 
 func nextBestAction(alive, linuxAlive int) string {

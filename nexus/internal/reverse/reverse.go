@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net"
 	"net/http"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/protocol"
 )
 
@@ -229,11 +231,22 @@ func PickEgressNodeWithScorer(mgr *fleet.Manager, preferred string, scorer Bandw
 		if fallbackMbps <= 0 {
 			fallbackMbps = 10
 		}
+		// Ceiling-level bandwidth cap from the optimizer.
+		// proxy_bandwidth_mbps (range 1-1000) limits how aggressively the proxy
+		// favors high-bandwidth cells. At low cap (1 Mbps), the proxy distributes
+		// evenly. At high cap (1000 Mbps), bandwidth becomes the dominant factor.
+		bwCap := optimizer.Get("proxy_bandwidth_mbps")
+		if bwCap < 1 {
+			bwCap = 50
+		} else if bwCap > 1000 {
+			bwCap = 1000
+		}
+		cappedMbps := math.Min(fallbackMbps, bwCap)
 		if scorer != nil {
-			learned, _ := scorer.ScoreBandwidth(n.ID, fallbackMbps)
-			score += int64(learned * 1000)
+			learned, _ := scorer.ScoreBandwidth(n.ID, cappedMbps)
+			score += int64(math.Min(learned, bwCap) * 1000)
 		} else {
-			score += int64(n.Offering.BWGB) * 100
+			score += int64(cappedMbps) * 100
 		}
 		// Prefer calmer nodes for big downloads.
 		score -= int64(n.CPUUsage * 10)

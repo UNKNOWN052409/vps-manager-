@@ -10,6 +10,8 @@ import (
 	"math"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/optimizer"
 )
 
 // ── Path Metrics ──
@@ -27,34 +29,54 @@ type PathMetrics struct {
 }
 
 // PathQuality computes an overall quality score (0.0-1.0) for a path.
+// The transport_path_weight optimizer parameter controls how aggressively
+// the fabric penalizes poor paths. At high weight (0.95), even small
+// degradation triggers path switching. At low weight (0.05), the fabric
+// tolerates congestion and sticks with the current path.
 func (pm PathMetrics) PathQuality() float64 {
+	// Read transport sensitivity from the optimizer (range 0.05-0.95).
+	// This is the ceiling-level tuning knob for transport aggressiveness.
+	// Higher = more sensitive to degradation (switch paths aggressively)
+	// Lower = more tolerant (stick with current path longer)
+	sensitivity := optimizer.Get("transport_path_weight")
+	if sensitivity <= 0 {
+		sensitivity = 0.5 // default middle ground
+	}
+	if sensitivity < 0.05 {
+		sensitivity = 0.05
+	}
+	if sensitivity > 0.95 {
+		sensitivity = 0.95
+	}
+
 	score := 1.0
 
 	// RTT penalty: <5ms = perfect, >200ms = unusable
+	// Higher sensitivity = harsher penalty
 	if pm.RTTMs > 200 {
-		score -= 0.5
+		score -= 0.5 * (0.5 + sensitivity)
 	} else if pm.RTTMs > 50 {
-		score -= 0.2
+		score -= 0.2 * (0.5 + sensitivity)
 	}
 
 	// Jitter penalty
 	if pm.JitterMs > 50 {
-		score -= 0.2
+		score -= 0.2 * (0.5 + sensitivity)
 	} else if pm.JitterMs > 20 {
-		score -= 0.1
+		score -= 0.1 * (0.5 + sensitivity)
 	}
 
 	// Packet loss penalty
 	if pm.PacketLoss > 0.05 {
-		score -= 0.3
+		score -= 0.3 * (0.5 + sensitivity)
 	} else if pm.PacketLoss > 0.01 {
-		score -= 0.1
+		score -= 0.1 * (0.5 + sensitivity)
 	}
 
 	// Congestion penalty
-	score -= pm.Congestion * 0.5
+	score -= pm.Congestion * 0.5 * (0.5 + sensitivity)
 
-	return math.Max(0, score)
+	return math.Max(0.01, score)
 }
 
 // ── Network Fabric ──

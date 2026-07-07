@@ -23,6 +23,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/optimizer"
 )
 
 // ── Scoring Dimensions ──
@@ -216,12 +218,17 @@ func predictedLoadScore(n NodeSnapshot) float64 {
 
 // Score computes a 0.0–1.0 composite score for a node.
 // Returns 0.0 for non-alive nodes.
+// Reliability weight is dynamically tuned by the online optimizer.
 func (s *Scorer) Score(n NodeSnapshot) float64 {
 	if !n.Alive {
 		return 0.0
 	}
 
 	w := s.weights
+	relW := w.Reliability
+	if optRel := optimizer.Get("reliability_weight"); optRel > 0 {
+		relW = optRel
+	}
 
 	score :=
 		w.CPU*cpuScore(n) +
@@ -229,7 +236,7 @@ func (s *Scorer) Score(n NodeSnapshot) float64 {
 			w.Disk*diskScore(n) +
 			w.Latency*latencyScore(n) +
 			w.Network*networkScore(n) +
-			w.Reliability*s.ReliabilityScore(n.ID) +
+			relW*s.ReliabilityScore(n.ID) +
 			w.CacheLoc*cacheScore(n) +
 			w.Provider*providerScore(n) +
 			w.PowerCost*costScore(n) +

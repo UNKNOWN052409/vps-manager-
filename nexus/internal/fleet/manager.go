@@ -9,6 +9,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/protocol"
 )
 
@@ -161,6 +162,14 @@ type Manager struct {
 	groupsDirty        bool            // whether groups index needs rebuild
 	persistCh          chan persistJob // buffered channel for throttled persistence
 	closePersistChOnce sync.Once
+	restartGracePeriod time.Duration // cells stale this long after restart are NOT marked crashed
+	serverStartedAt    time.Time     // wall clock; cells with LastSeen before this get restart grace
+
+	// Server-side connectivity awareness: records when WE lost connectivity
+	// to prevent falsely marking cells as crashed during our own downtime.
+	serverConnectivityMu    sync.RWMutex
+	serverDisconnectedAt    time.Time     // when server detected its own connectivity loss
+	serverDisconnectReason  string        // "wss_reconnect", "network_down", etc.
 
 	onNodeJoin  []func(nodeID string) // callbacks when a node joins
 	onNodeLeave []func(nodeID string) // callbacks when a node leaves
@@ -264,20 +273,29 @@ func NewManager(dbPath string) (*Manager, error) {
 	`); err != nil {
 		return nil, fmt.Errorf("[Fleet] schema init: %w", err)
 	}
+	// Enable WAL mode + busy timeout to prevent SQLITE_BUSY under concurrent fleet access.
+	if _, err := db.Exec(`PRAGMA journal_mode=WAL`); err != nil {
+		log.Printf("[Fleet] WAL mode not available: %v", err)
+	}
+	if _, err := db.Exec(`PRAGMA busy_timeout=5000`); err != nil {
+		log.Printf("[Fleet] busy_timeout not set: %v", err)
+	}
 	if _, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_nodes_group ON nodes(node_group)`); err != nil {
 		log.Printf("[Fleet] Index warn: %v", err)
 	}
 
 	m := &Manager{
-		db:           db,
-		nodes:        make(map[string]*Node),
-		groups:       make(map[string]map[string]bool),
-		stopCh:       make(chan struct{}),
-		groupStates:  make(map[string]*GroupState),
-		metricsLog:   make([]MetricsSample, 0, 500),
-		overloadRule: DefaultOverloadRule,
-		traffic:      make([]TrafficSummary, 0, 1000),
-		persistCh:    make(chan persistJob, 5000), // buffer 5000 persist jobs for burst tolerance
+		db:                db,
+		nodes:             make(map[string]*Node),
+		groups:            make(map[string]map[string]bool),
+		stopCh:            make(chan struct{}),
+		groupStates:       make(map[string]*GroupState),
+		metricsLog:        make([]MetricsSample, 0, 500),
+		overloadRule:      DefaultOverloadRule,
+		traffic:           make([]TrafficSummary, 0, 1000),
+		persistCh:         make(chan persistJob, 5000),
+		restartGracePeriod: 5 * time.Minute,
+		serverStartedAt:    time.Now(),
 	}
 
 	// Start persist worker and group rebuild loop
@@ -700,6 +718,13 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 	if hardTimeout < timeout+30*time.Second {
 		hardTimeout = timeout + 30*time.Second
 	}
+	// The online optimizer can override the recovery window for ceiling-level tuning.
+	if optRecovery := optimizer.Get("recovery_window_seconds"); optRecovery > 0 {
+		recoveryDur := time.Duration(optRecovery) * time.Second
+		if recoveryDur > timeout+5*time.Second {
+			hardTimeout = recoveryDur
+		}
+	}
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
@@ -713,10 +738,30 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 
 		m.nodesMu.RLock()
 		now := time.Now()
+		// Check if the server itself recently had a connectivity interruption.
+		// If so, all cells get grace period — don't falsely blame them.
+		m.serverConnectivityMu.RLock()
+		serverHadIssues := !m.serverDisconnectedAt.IsZero() && now.Sub(m.serverDisconnectedAt) < m.restartGracePeriod
+		m.serverConnectivityMu.RUnlock()
+
 		for _, node := range m.nodes {
 			node.mu.RLock()
 			stale := now.Sub(node.LastSeen)
-			if (node.Status == StatusAlive || node.Status == StatusOverloaded || node.Status == StatusRecovering) && stale > timeout {
+			// Restart-aware grace period: nodes with LastSeen before server start
+			// get the full restartGracePeriod before we even consider them stale.
+			// This prevents a server restart from immediately flooding the system
+			// with RECOVERING/CRASHED events for all previously-alive cells.
+			effectiveTimeout := timeout
+			if node.LastSeen.Before(m.serverStartedAt) {
+				effectiveTimeout = m.restartGracePeriod
+			}
+			// Server-side connectivity interruption: all cells get grace period.
+			// The server itself was disconnected, so cells' heartbeat loss is
+			// OUR fault, not theirs.
+			if serverHadIssues && m.restartGracePeriod > effectiveTimeout {
+				effectiveTimeout = m.restartGracePeriod
+			}
+			if (node.Status == StatusAlive || node.Status == StatusOverloaded || node.Status == StatusRecovering) && stale > effectiveTimeout {
 				candidates = append(candidates, candidate{id: node.ID, status: node.Status, stale: stale})
 			}
 			node.mu.RUnlock()
@@ -737,15 +782,37 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 			}
 			node.mu.Lock()
 			stale := time.Since(node.LastSeen)
+			// Compute effective timeout again inside the write lock for consistency.
+			effectiveTimeout := timeout
+			useGrace := node.LastSeen.Before(m.serverStartedAt) && time.Since(m.serverStartedAt) < m.restartGracePeriod
+			if useGrace {
+				effectiveTimeout = m.restartGracePeriod
+			}
+			// Server-side connectivity check
+			now := time.Now()
+			m.serverConnectivityMu.RLock()
+			serverHadIssues := !m.serverDisconnectedAt.IsZero() && now.Sub(m.serverDisconnectedAt) < m.restartGracePeriod
+			m.serverConnectivityMu.RUnlock()
+			if serverHadIssues && m.restartGracePeriod > effectiveTimeout {
+				effectiveTimeout = m.restartGracePeriod
+			}
 			switch {
-			case (node.Status == StatusAlive || node.Status == StatusOverloaded) && stale > timeout:
+			case (node.Status == StatusAlive || node.Status == StatusOverloaded) && stale > effectiveTimeout:
+				// Silent transition during grace period: no log, no event, no callback.
+				// This prevents noisy crash reporting after server restart or connectivity blip.
 				node.Status = StatusRecovering
-				recovering = append(recovering, c.id)
-				log.Printf("[Fleet] Node %s RECOVERING: heartbeat stale for %s; waiting before crash escalation", c.id, stale.Round(time.Second))
+				if !useGrace && !serverHadIssues {
+					// Only log when NOT in grace — real stale detection
+					recovering = append(recovering, c.id)
+					log.Printf("[Fleet] Node %s RECOVERING: heartbeat stale for %s; waiting before crash escalation", c.id, stale.Round(time.Second))
+				}
 			case node.Status == StatusRecovering && stale > hardTimeout:
-				node.Status = StatusCrashed
-				crashed = append(crashed, c.id)
-				log.Printf("[Fleet] ALERT: Node %s CRASHED after %s without recovery", c.id, stale.Round(time.Second))
+				// Only escalate to CRASHED if we're outside grace period
+				if !useGrace && !serverHadIssues {
+					node.Status = StatusCrashed
+					crashed = append(crashed, c.id)
+					log.Printf("[Fleet] ALERT: Node %s CRASHED after %s without recovery", c.id, stale.Round(time.Second))
+				}
 			}
 			node.mu.Unlock()
 		}
@@ -759,6 +826,28 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 			onCrash(id)
 		}
 	}
+}
+
+// RecordServerDisconnect tells the fleet manager that the server itself
+// experienced a connectivity interruption. This prevents cells from being
+// falsely marked as crashed during the server's own downtime.
+// After the server reconnects, cells that haven't been seen since before
+// the disconnect get the restartGracePeriod grace before RECOVERING.
+func (m *Manager) RecordServerDisconnect(reason string) {
+	m.serverConnectivityMu.Lock()
+	m.serverDisconnectedAt = time.Now()
+	m.serverDisconnectReason = reason
+	m.serverConnectivityMu.Unlock()
+	log.Printf("[Fleet] Server disconnect recorded: %s (cells get grace period)", reason)
+}
+
+// ClearServerDisconnect clears the server disconnect record after reconnection.
+func (m *Manager) ClearServerDisconnect() {
+	m.serverConnectivityMu.Lock()
+	m.serverDisconnectedAt = time.Time{}
+	m.serverDisconnectReason = ""
+	m.serverConnectivityMu.Unlock()
+	log.Printf("[Fleet] Server disconnect cleared — normal monitoring resumed")
 }
 
 func (m *Manager) GetNode(id string) *Node {

@@ -273,9 +273,10 @@ func (ce *CommandEnforcer) Stats() map[string]interface{} {
 	}
 }
 
-// LogAuthorized logs a successful command execution.
+// LogAuthorized logs a command forwarded to the Cell for execution.
+// Final authorization happens on the Cell side via its exec whitelist.
 func (ce *CommandEnforcer) LogAuthorized(role, cellID, command string) {
-	log.Printf("[CommandPolicy] ALLOWED: role=%s cell=%s cmd=%q", role, cellID, command)
+	log.Printf("[CommandPolicy] FORWARDED: role=%s cell=%s cmd=%q", role, cellID, command)
 }
 
 // LogDenied logs a denied command execution attempt.

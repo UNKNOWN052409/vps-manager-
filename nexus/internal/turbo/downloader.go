@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/protocol"
 )
 
@@ -398,6 +399,9 @@ func optionsFromRequest(r *http.Request) Options {
 		}
 	}
 	parallel := 4
+	if optParallel := int(optimizer.Get("turbo_parallelism")); optParallel > 0 {
+		parallel = optParallel
+	}
 	if raw := firstNonEmpty(r.URL.Query().Get("parallel"), getenv("FABRIC_TURBO_PARALLELISM")); raw != "" {
 		if v, err := strconv.Atoi(raw); err == nil && v > 0 {
 			parallel = v
