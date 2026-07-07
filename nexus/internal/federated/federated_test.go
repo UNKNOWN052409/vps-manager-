@@ -10,6 +10,10 @@ func TestNewEngine(t *testing.T) {
 	if e == nil {
 		t.Fatal("expected engine to be non-nil")
 	}
+	// Should have 1 self peer for single-node operation
+	if len(e.ListPeers()) != 1 {
+		t.Fatalf("expected 1 self peer, got %d", len(e.ListPeers()))
+	}
 }
 
 func TestEngine_AddPeer(t *testing.T) {
@@ -17,11 +21,9 @@ func TestEngine_AddPeer(t *testing.T) {
 	e.AddPeer("peer-1", "http://10.0.0.1:9092", "", "default", 1.0)
 
 	peers := e.ListPeers()
-	if len(peers) != 1 {
-		t.Fatalf("expected 1 peer, got %d", len(peers))
-	}
-	if peers[0].ID != "peer-1" {
-		t.Fatalf("expected peer-1, got %s", peers[0].ID)
+	// 1 self + 1 added = 2
+	if len(peers) != 2 {
+		t.Fatalf("expected 2 peers (self + peer-1), got %d", len(peers))
 	}
 }
 
@@ -29,8 +31,9 @@ func TestEngine_RemovePeer(t *testing.T) {
 	e := NewEngine("cluster-a", "default")
 	e.AddPeer("peer-1", "", "", "default", 1.0)
 	e.RemovePeer("peer-1")
-	if len(e.ListPeers()) != 0 {
-		t.Fatal("expected 0 peers after removal")
+	// Should only have self peer left
+	if len(e.ListPeers()) != 1 {
+		t.Fatalf("expected 1 peer (self) after removal, got %d", len(e.ListPeers()))
 	}
 }
 
@@ -40,8 +43,9 @@ func TestEngine_ListPeers(t *testing.T) {
 	e.AddPeer("peer-2", "", "", "default", 1.0)
 
 	peers := e.ListPeers()
-	if len(peers) != 2 {
-		t.Fatalf("expected 2 peers, got %d", len(peers))
+	// 1 self + 2 added = 3
+	if len(peers) != 3 {
+		t.Fatalf("expected 3 peers (self + peer-1 + peer-2), got %d", len(peers))
 	}
 }
 
@@ -181,8 +185,9 @@ func TestEngine_AddPeerDuplicate(t *testing.T) {
 	e.AddPeer("unique-peer", "", "", "default", 2.0)
 
 	peers := e.ListPeers()
-	if len(peers) != 1 {
-		t.Fatalf("expected 1 peer, got %d", len(peers))
+	// 1 self + 1 added unique = 2
+	if len(peers) != 2 {
+		t.Fatalf("expected 2 peers (self + unique-peer), got %d", len(peers))
 	}
 }
 

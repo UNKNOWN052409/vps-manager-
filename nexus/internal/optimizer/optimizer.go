@@ -8,6 +8,7 @@
 package optimizer
 
 import (
+	"fmt"
 	"log"
 	"math"
 	"sort"
@@ -230,92 +231,143 @@ func (o *Optimizer) RecordOutcome(record OptimizationRecord) {
 	}
 }
 
-// Learn adjusts objective weights based on historical outcomes.
-// Uses a small bounded correction to reduce scoring error.
-// If the optimizer consistently over-estimates a dimension, it reduces
-// that dimension's weight. This is deterministic heuristic tuning, not ML.
+// ── SGD State ──
+
+type sgdState struct {
+	momentum map[string]float64
+	step     int
+}
+
+var optSGD = &sgdState{
+	momentum: make(map[string]float64),
+}
+
+// computeActualSatisfaction estimates the true satisfaction of a past decision.
+func (o *Optimizer) computeActualSatisfaction(record OptimizationRecord) (float64, error) {
+	for _, opt := range record.Input {
+		if opt.NodeID != record.Selected {
+			continue
+		}
+		return o.evaluate(opt, o.objectives), nil
+	}
+	return 0, fmt.Errorf("selected placement %s not found in input", record.Selected)
+}
+
+// extractMetric gets a metric value from a placement option.
+func (o *Optimizer) extractMetric(opt PlacementOption, name string) (float64, error) {
+	switch name {
+	case "latency_ms":
+		return opt.LatencyMs, nil
+	case "cost_per_hour":
+		return opt.CostPerHour, nil
+	case "reliability":
+		return opt.Reliability, nil
+	case "energy_watts":
+		return opt.EnergyWatts, nil
+	case "bandwidth_gbps":
+		return opt.BandwidthGbps, nil
+	case "data_locality":
+		return opt.DataLocality, nil
+	}
+	return 0, fmt.Errorf("unknown metric: %s", name)
+}
+
+// normalizeMetric normalizes a metric value to 0-1 range for gradient computation.
+func (o *Optimizer) normalizeMetric(val float64, obj Objective) float64 {
+	if obj.Ideal > obj.Min {
+		if val >= obj.Ideal {
+			return 1.0
+		} else if val <= obj.Min {
+			return 0.0
+		}
+		return (val - obj.Min) / (obj.Ideal - obj.Min)
+	}
+	if val <= obj.Ideal {
+		return 1.0
+	} else if val >= obj.Max {
+		return 0.0
+	}
+	return 1.0 - (val-obj.Ideal)/(obj.Max-obj.Ideal)
+}
+
+// Learn adjusts objective weights using mini-batch SGD with momentum.
+// Uses recent history as training data — the optimizer learns which dimensions
+// it consistently over- or under-estimates and adjusts accordingly.
 func (o *Optimizer) Learn() {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 
-	if len(o.history) < 5 {
-		return // need minimum data
+	const batchSize = 50
+	const momentumFactor = 0.9
+
+	if len(o.history) < 3 {
+		return
 	}
 
-	// Analyze last 50 outcomes
-	window := 50
-	if len(o.history) < window {
-		window = len(o.history)
+	batch := o.history
+	if len(batch) > batchSize {
+		batch = batch[len(batch)-batchSize:]
 	}
-	recent := o.history[len(o.history)-window:]
 
-	// Compute average scoring error per objective dimension
-	// by comparing selected scores with actual outcomes.
-	totalError := 0.0
-	dimensionErrors := make(map[string]float64)
-	dimensionCount := make(map[string]int)
-
-	for _, record := range recent {
-		// Estimate scoring error from the record.
-		// In production, store selected vs actual per dimension.
-		if len(record.Input) == 0 {
+	currentLoss := 0.0
+	count := 0
+	for _, record := range batch {
+		actual, err := o.computeActualSatisfaction(record)
+		if err != nil {
 			continue
 		}
+		currentLoss += math.Pow(record.ActualScore-actual, 2)
+		count++
+	}
+	if count == 0 {
+		return
+	}
+	currentLoss /= float64(count)
 
-		// Find the selected placement and compute its actual score
-		var selectedOpt *PlacementOption
+	lr := 0.05 * math.Exp(-float64(optSGD.step)/200.0)
+	if lr < 0.001 {
+		lr = 0.001
+	}
+	if currentLoss < 0.01 {
+		lr *= 0.5
+	}
+	optSGD.step++
+
+	weightGradients := make(map[string]float64)
+	dimCount := make(map[string]int)
+
+	for _, record := range batch {
 		for _, opt := range record.Input {
-			if opt.NodeID == record.Selected {
-				selectedOpt = &opt
-				break
+			if opt.NodeID != record.Selected {
+				continue
+			}
+			pred := record.ActualScore
+			for _, obj := range o.objectives {
+				val, err := o.extractMetric(opt, obj.Name)
+				if err != nil {
+					continue
+				}
+				normalized := o.normalizeMetric(val, obj)
+				grad := 2 * (pred - normalized) * normalized
+				weightGradients[obj.Name] += grad
+				dimCount[obj.Name]++
 			}
 		}
-		if selectedOpt == nil {
-			continue
-		}
-
-		predictedScore := record.ActualScore
-
-		// Compute what the score would be with slightly different weights
-		// This gives us a gradient direction
-		objCopy := make([]Objective, len(o.objectives))
-		copy(objCopy, o.objectives)
-
-		for i := range objCopy {
-			savedWeight := objCopy[i].Weight
-
-			// Test: what if this dimension had 10% more weight?
-			objCopy[i].Weight = savedWeight * 1.1
-			testScore := o.evaluate(*selectedOpt, objCopy)
-
-			// Error is the difference between predicted and test
-			err := predictedScore - testScore
-			dimensionErrors[objCopy[i].Name] += err
-			dimensionCount[objCopy[i].Name]++
-
-			objCopy[i].Weight = savedWeight
-		}
 	}
 
-	// Apply bounded weight adjustments.
-	learningRate := 0.01
+	totalWeight := 0.0
 	for i := range o.objectives {
 		name := o.objectives[i].Name
-		if dimensionCount[name] > 0 {
-			avgErr := dimensionErrors[name] / float64(dimensionCount[name])
-			totalError += math.Abs(avgErr)
-
-			// If we consistently over-estimated this dimension, reduce its weight
-			// If we under-estimated, increase it
-			adjustment := avgErr * learningRate
-			o.objectives[i].Weight = math.Max(0.01, math.Min(0.5, o.objectives[i].Weight-adjustment))
+		if dimCount[name] == 0 {
+			totalWeight += o.objectives[i].Weight
+			continue
 		}
-	}
-
-	// Renormalize weights to sum to ~1.0
-	totalWeight := 0.0
-	for _, obj := range o.objectives {
-		totalWeight += obj.Weight
+		avgGrad := weightGradients[name] / float64(dimCount[name])
+		prevVelocity := optSGD.momentum[name]
+		velocity := momentumFactor*prevVelocity - lr*avgGrad
+		optSGD.momentum[name] = velocity
+		o.objectives[i].Weight = math.Max(0.01, math.Min(0.50, o.objectives[i].Weight+velocity))
+		totalWeight += o.objectives[i].Weight
 	}
 	if totalWeight > 0 {
 		for i := range o.objectives {
@@ -323,8 +375,9 @@ func (o *Optimizer) Learn() {
 		}
 	}
 
-	if totalError > 0.01 {
-		log.Printf("[Optimizer] Learn: adjusted %d objectives, total_error=%.4f", len(o.objectives), totalError)
+	if currentLoss > 0.001 {
+		log.Printf("[Optimizer] SGD learn: step=%d, loss=%.6f, lr=%.4f, %d objectives",
+			optSGD.step, currentLoss, lr, len(weightGradients))
 	}
 }
 

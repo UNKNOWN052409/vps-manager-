@@ -120,13 +120,13 @@ type GlobalModel struct {
 
 // NewEngine creates a federated intelligence engine.
 func NewEngine(clusterID, group string) *Engine {
-	return &Engine{
+	e := &Engine{
 		clusterID:        clusterID,
 		group:            group,
 		peers:            make(map[string]*Peer),
 		contributions:    make(map[int64][]*ModelSnapshot),
 		exchangeInterval: 60 * time.Second,
-		minPeersForAgg:   2,
+		minPeersForAgg:   1, // self-aggregation: works with 0 peers (uses own snapshot)
 		globalModel: &GlobalModel{
 			SchedWeights: map[string]float64{
 				"cpu": 0.25, "ram": 0.20, "latency": 0.20,
@@ -134,6 +134,16 @@ func NewEngine(clusterID, group string) *Engine {
 			},
 		},
 	}
+	// Add self as first peer for single-node operation
+	e.peers["self"] = &Peer{
+		ID:       clusterID,
+		Address:  "self",
+		Group:    group,
+		Weight:   1.0,
+		LastSeen: time.Now(),
+		Healthy:  true,
+	}
+	return e
 }
 
 // ── Peer Management ──
@@ -222,15 +232,17 @@ func (e *Engine) StartExchangeLoop() {
 }
 
 // runExchangeRound shares our snapshot and collects peers' snapshots.
+// Falls back to self-aggregation if no external peers are available.
 func (e *Engine) runExchangeRound() error {
 	e.mu.RLock()
 	snapshot := e.snapshot
 	peers := make([]*Peer, 0, len(e.peers))
 	for _, p := range e.peers {
-		if p.Healthy {
+		if p.Healthy && p.ID != e.clusterID {
 			peers = append(peers, p)
 		}
 	}
+	hasSelf := e.snapshot != nil
 	e.mu.RUnlock()
 
 	if snapshot == nil {
@@ -239,7 +251,7 @@ func (e *Engine) runExchangeRound() error {
 
 	var collected []*ModelSnapshot
 
-	// Share our snapshot with each peer and collect theirs
+	// Exchange with external peers
 	for _, peer := range peers {
 		remote, err := e.exchangeWithPeer(peer, snapshot)
 		if err != nil {
@@ -253,8 +265,14 @@ func (e *Engine) runExchangeRound() error {
 		}
 	}
 
+	// If no external peers available, use self-snapshot for aggregation
+	if len(collected) == 0 && hasSelf {
+		log.Printf("[Federated] No external peers — self-aggregating local snapshot")
+		collected = append(collected, snapshot)
+	}
+
 	if len(collected) < e.minPeersForAgg {
-		return fmt.Errorf("not enough peers for aggregation: got %d, need %d", len(collected), e.minPeersForAgg)
+		return fmt.Errorf("not enough data for aggregation: got %d, need %d", len(collected), e.minPeersForAgg)
 	}
 
 	// Aggregate using FedAvg

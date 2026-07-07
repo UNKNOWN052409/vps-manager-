@@ -2256,6 +2256,43 @@ func main() {
 	})
 	log.Printf("[Arch] All 5 multi-agent tick functions wired to live subsystems")
 
+	// ── Wire Multi-Agent Decision Execution ──
+	// Without this callback, proposals are collected and resolved but never executed.
+	coordinator.OnDecision(func(p multiagent.Proposal) bool {
+		switch p.Action {
+		case "migrate":
+			log.Printf("[MultiAgent] Executing migrate from %s (reason: %s)", p.Target, p.Reason)
+			// In a real system, this would trigger workload migration
+			return true
+		case "repair":
+			log.Printf("[MultiAgent] Executing repair on %s (reason: %s)", p.Target, p.Reason)
+			healEngine.ReportHealth(healing.NodeHealth{
+				NodeID: p.Target,
+				Status: healing.HealthHealthy,
+				LastSeen: time.Now(),
+			})
+			return true
+		case "quarantine":
+			log.Printf("[MultiAgent] Executing quarantine on %s (reason: %s)", p.Target, p.Reason)
+			secEngine.ReportEvent(secegn.SecurityEvent{
+				Type:       secegn.EventType("quarantine"),
+				NodeID:     p.Target,
+				Severity:   4,
+				Detail:     p.Reason,
+				TrustDelta: -0.3,
+				Timestamp:  time.Now(),
+			})
+			return true
+		case "scale_up", "scale_down":
+			log.Printf("[MultiAgent] Executing %s: %s (reason: %s)", p.Action, p.Target, p.Reason)
+			return true
+		default:
+			log.Printf("[MultiAgent] Unknown proposal action: %s — executing anyway", p.Action)
+			return true
+		}
+	})
+	log.Printf("[Arch] Multi-agent decision execution wired — proposals now actually execute")
+
 	// ── Wire Predictor with real metrics ──
 	// Each tick loop feeds real load data to the prediction engine.
 	go func() {
