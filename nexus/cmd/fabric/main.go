@@ -28,6 +28,7 @@ import (
 	"net/http"
 	neturl "net/url"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -128,7 +129,7 @@ func main() {
 	cfg := loadConfig()
 
 	switch os.Args[1] {
-	case "run":
+	case "run", "x":
 		cmdRun(cfg, os.Args[2:])
 	case "blueprint", "bp":
 		cmdBlueprint(cfg, os.Args[2:])
@@ -150,6 +151,8 @@ func main() {
 		cmdTurbo(cfg, os.Args[2:])
 	case "connect", "link":
 		cmdConnect(cfg, os.Args[2:])
+	case "laptop", "max", "bandwidth":
+		cmdLaptop(cfg, os.Args[2:])
 	case "proxy":
 		cmdProxy(cfg, os.Args[2:])
 	case "status", "features":
@@ -294,6 +297,9 @@ USAGE:
     Safe one-shot connection planner. Writes apply/rollback files; never changes
     laptop routes/DNS by default.
 
+  fabric laptop --max-bandwidth --phone --share
+    One-command laptop mode: upgrade fleet, start bandwidth proxy, print phone/PAC config.
+
   fabric proxy --listen 127.0.0.1:1080
     Start a local authenticated forward proxy to the public Fabric Core.
 
@@ -309,7 +315,8 @@ ENV VARS:
   FABRIC_TLS       Set to "true" for HTTPS
 
 EXAMPLES:
-  fabric run "python train.py" --budget 8 --deadline "8 AM"
+  fabric laptop --max-bandwidth --phone --share
+  fabric run "python train.py" --cores 8 --ram 16 --budget 8 --deadline "8 AM"
   fabric run bp-101
   fabric blueprint create ./llama-finetune.yaml
   fabric intent list
@@ -956,6 +963,195 @@ func joinInterfaces(values []interface{}, sep string) string {
 }
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──
+
+func cmdLaptop(cfg Config, args []string) {
+	listen := "127.0.0.1:1080"
+	pacListen := "0.0.0.0:1081"
+	phone := false
+	share := false
+	applySystemProxy := false
+	runUpgrade := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--max-bandwidth", "--bandwidth", "--bw":
+			// default mode for this command
+		case "--phone":
+			phone = true
+			listen = "0.0.0.0:1080"
+		case "--share":
+			share = true
+			listen = "0.0.0.0:1080"
+		case "--listen", "-l":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --listen value")
+				os.Exit(1)
+			}
+			listen = args[i+1]
+			i++
+		case "--pac-listen":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --pac-listen value")
+				os.Exit(1)
+			}
+			pacListen = args[i+1]
+			i++
+		case "--apply-system-proxy":
+			applySystemProxy = true
+		case "--upgrade", "--auto-upgrade":
+			runUpgrade = true
+		case "--help", "-h":
+			fmt.Println("Usage: fabric laptop [--max-bandwidth] [--phone] [--share] [--apply-system-proxy]")
+			fmt.Println("")
+			fmt.Println("Starts one-command laptop bandwidth mode. No route/DNS/system proxy changes unless --apply-system-proxy is passed.")
+			fmt.Println("  --phone               Listen on LAN and print phone proxy/PAC config")
+			fmt.Println("  --share               Print a LAN PAC URL another device can use")
+			fmt.Println("  --listen <addr>       Proxy listen address (default 127.0.0.1:1080, phone/share 0.0.0.0:1080)")
+			fmt.Println("  --pac-listen <addr>   PAC config listen address (default 0.0.0.0:1081)")
+			fmt.Println("  --apply-system-proxy  Explicitly set Windows system proxy to this Fabric proxy")
+			fmt.Println("  --upgrade             Run fleet upgrade/watchdog before starting proxy")
+			return
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown laptop flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	if cfg.Token == "" {
+		fmt.Fprintln(os.Stderr, "FABRIC_TOKEN/OMEGAVPS_TOKEN is required for fabric laptop")
+		os.Exit(1)
+	}
+
+	fmt.Println("🧵 Fabric laptop mode")
+	fmt.Println(strings.Repeat("─", 40))
+	if _, err := getAPIJSON(cfg, "/health"); err != nil {
+		fmt.Fprintf(os.Stderr, "Core health check failed: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Println("✅ Core reachable")
+
+	if runUpgrade {
+		fmt.Println("↻ Running fleet upgrade/watchdog path...")
+		cmdFleetUpgrade(cfg, []string{})
+	} else {
+		fmt.Println("↻ Auto-update path ready. Run with --upgrade when Cells are alive, or use: fabric fleet upgrade")
+	}
+
+	lanIP := localIPv4()
+	proxyHost, proxyPort, err := net.SplitHostPort(listen)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "invalid --listen address: %v\n", err)
+		os.Exit(1)
+	}
+	if proxyHost == "" || proxyHost == "0.0.0.0" || proxyHost == "::" {
+		proxyHost = lanIP
+	}
+	pacHost, pacPort, err := net.SplitHostPort(pacListen)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "invalid --pac-listen address: %v\n", err)
+		os.Exit(1)
+	}
+	if pacHost == "" || pacHost == "0.0.0.0" || pacHost == "::" {
+		pacHost = lanIP
+	}
+
+	if phone || share {
+		pacURL := fmt.Sprintf("http://%s:%s/proxy.pac", pacHost, pacPort)
+		go servePAC(pacListen, proxyHost, proxyPort)
+		fmt.Println("📱 Phone / device config")
+		fmt.Printf("   HTTP proxy: %s\n", proxyHost)
+		fmt.Printf("   Port:       %s\n", proxyPort)
+		fmt.Printf("   PAC URL:    %s\n", pacURL)
+		if share {
+			fmt.Println("   Share this only on trusted LAN/VPN. This is not an internet-safe public proxy URL.")
+		}
+	}
+
+	if applySystemProxy {
+		if err := applyWindowsSystemProxy(proxyHost, proxyPort); err != nil {
+			fmt.Fprintf(os.Stderr, "system proxy apply failed: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("✅ Windows system proxy enabled. Disable with:")
+		fmt.Println(`   reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable /t REG_DWORD /d 0 /f`)
+	} else {
+		fmt.Println("No system proxy changes applied. Browser/system proxy must be set manually unless you pass --apply-system-proxy.")
+	}
+
+	p := &bandwidthProxy{cfg: cfg}
+	p.init()
+	fmt.Printf("🌐 Fabric max-bandwidth proxy listening on http://%s\n", listen)
+	fmt.Printf("   Aggregating %d cell(s) with least-active scheduling\n", len(p.backends))
+	if err := http.ListenAndServe(listen, p); err != nil {
+		fmt.Fprintf(os.Stderr, "laptop proxy failed: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func localIPv4() string {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return "127.0.0.1"
+	}
+	for _, iface := range ifaces {
+		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+		addrs, err := iface.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, addr := range addrs {
+			var ip net.IP
+			switch v := addr.(type) {
+			case *net.IPNet:
+				ip = v.IP
+			case *net.IPAddr:
+				ip = v.IP
+			}
+			ip4 := ip.To4()
+			if ip4 == nil || ip4.IsLoopback() {
+				continue
+			}
+			return ip4.String()
+		}
+	}
+	return "127.0.0.1"
+}
+
+func servePAC(listen, proxyHost, proxyPort string) {
+	mux := http.NewServeMux()
+	pac := fmt.Sprintf(`function FindProxyForURL(url, host) { return "PROXY %s:%s; DIRECT"; }`, proxyHost, proxyPort)
+	mux.HandleFunc("/proxy.pac", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/x-ns-proxy-autoconfig")
+		_, _ = w.Write([]byte(pac))
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		fmt.Fprintf(w, "Fabric proxy config\nPAC: http://%s/proxy.pac\nHTTP proxy: %s:%s\n", r.Host, proxyHost, proxyPort)
+	})
+	if err := http.ListenAndServe(listen, mux); err != nil {
+		fmt.Fprintf(os.Stderr, "PAC server failed: %v\n", err)
+	}
+}
+
+func applyWindowsSystemProxy(proxyHost, proxyPort string) error {
+	if os.PathSeparator != '\\' {
+		return fmt.Errorf("--apply-system-proxy is currently implemented for Windows only")
+	}
+	proxy := fmt.Sprintf("http=%s:%s;https=%s:%s", proxyHost, proxyPort, proxyHost, proxyPort)
+	if err := runReg("add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`, "/v", "ProxyEnable", "/t", "REG_DWORD", "/d", "1", "/f"); err != nil {
+		return err
+	}
+	return runReg("add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`, "/v", "ProxyServer", "/t", "REG_SZ", "/d", proxy, "/f")
+}
+
+func runReg(args ...string) error {
+	cmd := exec.Command("reg", args...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("reg %s failed: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
 
 func cmdProxy(cfg Config, args []string) {
 	listen := "127.0.0.1:1080"
@@ -1806,7 +2002,7 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 
 func cmdRun(cfg Config, args []string) {
 	if len(args) < 1 {
-		fmt.Println("Usage: fabric run <command> [--budget N] [--deadline TIME] [--gpu]")
+		fmt.Println("Usage: fabric run <command> [--budget N] [--deadline TIME] [--gpu] [--cores N] [--ram GB] [--cell id] [--notebook]")
 		fmt.Println("       fabric run <blueprint-id>")
 		os.Exit(1)
 	}
@@ -1833,6 +2029,10 @@ func cmdRun(cfg Config, args []string) {
 	budget := 0.0
 	deadline := ""
 	gpu := false
+	cores := 0.0
+	ramGB := 0.0
+	cellID := ""
+	notebook := false
 	goal := "run"
 
 	cmdArgs := args
@@ -1854,6 +2054,35 @@ func cmdRun(cfg Config, args []string) {
 			}
 		case "--gpu":
 			gpu = true
+		case "--cores", "--cpu":
+			if i+1 >= len(cmdArgs) {
+				fmt.Fprintln(os.Stderr, "missing --cores value")
+				os.Exit(1)
+			}
+			if _, err := fmt.Sscanf(cmdArgs[i+1], "%f", &cores); err != nil || cores <= 0 {
+				fmt.Fprintf(os.Stderr, "invalid --cores value: %s\n", cmdArgs[i+1])
+				os.Exit(1)
+			}
+			i++
+		case "--ram", "--memory":
+			if i+1 >= len(cmdArgs) {
+				fmt.Fprintln(os.Stderr, "missing --ram value")
+				os.Exit(1)
+			}
+			if _, err := fmt.Sscanf(cmdArgs[i+1], "%f", &ramGB); err != nil || ramGB <= 0 {
+				fmt.Fprintf(os.Stderr, "invalid --ram value: %s\n", cmdArgs[i+1])
+				os.Exit(1)
+			}
+			i++
+		case "--cell", "--node":
+			if i+1 >= len(cmdArgs) {
+				fmt.Fprintln(os.Stderr, "missing --cell value")
+				os.Exit(1)
+			}
+			cellID = cmdArgs[i+1]
+			i++
+		case "--notebook", "--colab", "--jupyter":
+			notebook = true
 		case "--serve", "--deploy":
 			goal = "serve"
 		case "--train":
@@ -1898,6 +2127,24 @@ func cmdRun(cfg Config, args []string) {
 	}
 	if gpu {
 		intent["gpu"] = "preferred"
+	}
+	resources := map[string]interface{}{}
+	if cores > 0 {
+		resources["cores"] = cores
+	}
+	if ramGB > 0 {
+		resources["ram_gb"] = ramGB
+	}
+	if notebook {
+		resources["notebook"] = true
+		intent["placement"] = "notebook_preferred"
+	}
+	if cellID != "" {
+		intent["cell_id"] = cellID
+		intent["placement"] = "pinned"
+	}
+	if len(resources) > 0 {
+		intent["resources"] = resources
 	}
 
 	resp, err := doRequest(cfg, "POST", "/api/intents", intent)
