@@ -980,7 +980,7 @@ func cmdProxy(cfg Config, args []string) {
 			fmt.Println("  --listen, -l <addr>    Listen address (default: 127.0.0.1:1080)")
 			fmt.Println("  --bandwidth, --bw, -b  Multi-cell bandwidth aggregation mode.")
 			fmt.Println("                          Routes traffic through ALL alive cells,")
-			fmt.Println("                          load-balanced round-robin for max throughput.")
+			fmt.Println("                          least-active scheduling for max throughput.")
 			fmt.Println("  --help, -h             Show this help")
 			fmt.Println("")
 			fmt.Println("Examples:")
@@ -1004,7 +1004,7 @@ func cmdProxy(cfg Config, args []string) {
 		p := &bandwidthProxy{cfg: cfg}
 		p.init()
 		fmt.Printf("🌐 Fabric bandwidth proxy listening on http://%s\n", listen)
-		fmt.Printf("   Aggregating %d cell(s) — round-robin load balancing\n", len(p.backends))
+		fmt.Printf("   Aggregating %d cell(s) — least-active max-bandwidth scheduling\n", len(p.backends))
 		fmt.Println("   No routes, DNS, or system proxy settings are changed.")
 		if err := http.ListenAndServe(listen, p); err != nil {
 			fmt.Fprintf(os.Stderr, "proxy failed: %v\n", err)
@@ -1026,34 +1026,56 @@ type bandwidthProxy struct {
 	cfg      Config
 	backends []*bwBackend
 	mu       sync.Mutex
-	next     int // round-robin counter
+	next     int // tie-breaker for least-active scheduling
 }
 
 type bwBackend struct {
-	nodeID  string
-	address string // IP:port of cell
-	alive   bool
+	nodeID   string
+	address  string // IP:port of cell, informational only
+	alive    bool
+	active   int
+	failures int
 }
 
 func (p *bandwidthProxy) init() {
-	// Fetch alive cells from tunnel endpoint
+	if err := p.refreshBackends(true); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: couldn't fetch cell list: %v\n", err)
+	}
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			_ = p.refreshBackends(false)
+		}
+	}()
+}
+
+func (p *bandwidthProxy) refreshBackends(verbose bool) error {
 	resp, err := doRequest(p.cfg, "GET", "/api/fleet/tunnel", nil)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: couldn't fetch cell list: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Falling back to single-cell mode.\n")
-		return
+		return err
 	}
 	defer resp.Body.Close()
 
 	var nodes []map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&nodes); err != nil {
-		fmt.Fprintf(os.Stderr, "Error decoding nodes: %v\n", err)
-		return
+		return err
 	}
 
+	current := map[string]*bwBackend{}
+	p.mu.Lock()
+	for _, b := range p.backends {
+		current[b.nodeID] = b
+	}
+	p.mu.Unlock()
+
+	fresh := make([]*bwBackend, 0, len(nodes))
 	for _, n := range nodes {
 		nodeID, _ := n["node_id"].(string)
-		proxyPort := 3128 // default
+		if nodeID == "" {
+			continue
+		}
+		proxyPort := 3128
 		if p, ok := n["proxy_port"].(float64); ok {
 			proxyPort = int(p)
 		}
@@ -1063,37 +1085,80 @@ func (p *bandwidthProxy) init() {
 		if status != "alive" && status != "overloaded" {
 			continue
 		}
-		p.backends = append(p.backends, &bwBackend{
-			nodeID:  nodeID,
-			address: fmt.Sprintf("%s:%d", ip, proxyPort),
-			alive:   true,
-		})
+		b := current[nodeID]
+		if b == nil {
+			b = &bwBackend{nodeID: nodeID}
+		}
+		b.address = fmt.Sprintf("%s:%d", ip, proxyPort)
+		b.alive = true
+		b.failures = 0
+		fresh = append(fresh, b)
 	}
 
-	if len(p.backends) == 0 {
-		fmt.Println("   ⚠️  No alive cells found. Add --bandwidth after cells connect, or use without --bandwidth for single-cell mode.")
-	} else {
-		for _, b := range p.backends {
-			fmt.Printf("   • %s (proxy at %s)\n", b.nodeID, b.address)
+	p.mu.Lock()
+	p.backends = fresh
+	p.mu.Unlock()
+
+	if verbose {
+		if len(fresh) == 0 {
+			fmt.Println("   ⚠️  No alive cells found. Add --bandwidth after cells connect, or use without --bandwidth for single-cell mode.")
+		} else {
+			for _, b := range fresh {
+				fmt.Printf("   • %s (proxy at %s)\n", b.nodeID, b.address)
+			}
 		}
+	}
+	return nil
+}
+
+func (p *bandwidthProxy) pickBackend() *bwBackend {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	var best *bwBackend
+	for i := 0; i < len(p.backends); i++ {
+		b := p.backends[(p.next+i)%len(p.backends)]
+		if !b.alive {
+			continue
+		}
+		if best == nil || b.active < best.active || (b.active == best.active && b.failures < best.failures) {
+			best = b
+		}
+	}
+	if best == nil {
+		return nil
+	}
+	best.active++
+	p.next++
+	return best
+}
+
+func (p *bandwidthProxy) releaseBackend(b *bwBackend, success bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if b.active > 0 {
+		b.active--
+	}
+	if success {
+		b.failures = 0
+		return
+	}
+	b.failures++
+	if b.failures >= 3 {
+		b.alive = false
 	}
 }
 
 func (p *bandwidthProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// Round-robin pick a backend
-	p.mu.Lock()
-	if len(p.backends) == 0 {
-		p.mu.Unlock()
-		http.Error(w, "no cells available", http.StatusServiceUnavailable)
+	backend := p.pickBackend()
+	if backend == nil {
+		_ = p.refreshBackends(false)
+		backend = p.pickBackend()
+	}
+	if backend == nil {
+		http.Error(w, "no alive cells available for bandwidth pool", http.StatusServiceUnavailable)
 		return
 	}
-	idx := p.next % len(p.backends)
-	p.next++
-	backend := p.backends[idx]
-	p.mu.Unlock()
 
-	// Tunnel through this backend's local proxy (port 3128)
-	// Use WebSocket route through the server: /api/proxy/ws?target=localhost:3128&node_id=cell-id
 	if r.Method == http.MethodConnect {
 		p.handleConnect(w, r, backend)
 		return
@@ -1137,6 +1202,9 @@ func (p *bandwidthProxy) dialNodeProxyWS(nodeID, target string) (net.Conn, error
 }
 
 func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
+	success := false
+	defer func() { p.releaseBackend(backend, success) }()
+
 	core, err := p.dialNodeProxyWS(backend.nodeID, r.Host)
 	if err != nil {
 		http.Error(w, "connect Fabric bandwidth websocket via "+backend.nodeID+": "+err.Error(), http.StatusBadGateway)
@@ -1153,12 +1221,22 @@ func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, b
 		core.Close()
 		return
 	}
-	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
-	go proxyCopy(core, client)
-	go proxyCopy(client, core)
+	if _, err := client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n")); err != nil {
+		core.Close()
+		client.Close()
+		return
+	}
+	success = true
+	done := make(chan struct{}, 2)
+	go func() { proxyCopy(core, client); done <- struct{}{} }()
+	go func() { proxyCopy(client, core); done <- struct{}{} }()
+	<-done
 }
 
 func (p *bandwidthProxy) handleHTTP(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
+	success := false
+	defer func() { p.releaseBackend(backend, success) }()
+
 	if r.URL == nil || !r.URL.IsAbs() {
 		http.Error(w, "proxy requests must use absolute URLs", http.StatusBadRequest)
 		return
@@ -1197,6 +1275,7 @@ func (p *bandwidthProxy) handleHTTP(w http.ResponseWriter, r *http.Request, back
 	}
 	w.WriteHeader(resp.StatusCode)
 	_, _ = io.Copy(w, resp.Body)
+	success = resp.StatusCode < 500
 }
 
 type localProxy struct{ cfg Config }
