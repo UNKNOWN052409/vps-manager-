@@ -457,13 +457,14 @@ func shellPolling(nodeID string, cfg Config) {
 			continue
 		}
 
+		defer resp.Body.Close()
+
 		var result struct {
 			Success bool   `json:"success"`
 			Output  string `json:"output"`
 			Error   string `json:"error"`
 		}
 		json.NewDecoder(resp.Body).Decode(&result)
-		resp.Body.Close()
 
 		if result.Error != "" {
 			fmt.Fprintf(os.Stderr, "Error: %s\n", result.Error)

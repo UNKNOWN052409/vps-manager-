@@ -123,6 +123,10 @@ var allowedOrigins []string
 // apiRateLimiter is a per-IP rate limiter for REST API endpoints.
 var apiRateLimiter = fleet.NewRateLimiter(30.0, 60) // 30 req/s burst 60
 
+// authTokens holds the single bearer token used to authenticate all /api/* requests.
+// Set via NEXUS_AUTH_TOKEN env var. Initialized in main().
+var authTokens *authTokenStore
+
 func init() {
 	raw := os.Getenv("ALLOWED_ORIGINS")
 	if raw == "*" {
@@ -181,6 +185,72 @@ func apiRateLimitMiddleware(next http.Handler) http.Handler {
 			return
 		}
 		next.ServeHTTP(w, r)
+	})
+}
+
+// apiAuthMiddleware requires a valid Bearer token for all /api/* endpoints
+// except those in the public allowlist (invite redemption, micro heartbeats, etc.).
+// Non-API paths (/health, /login, /, etc.) are always allowed.
+func apiAuthMiddleware(next http.Handler) http.Handler {
+	// Public API paths that don't require a Bearer token.
+	// These have their own internal auth (e.g., micro tokens, invite codes).
+	publicAPIPaths := map[string]bool{
+		"/api/invites/redeem":      true, // new user invites
+		"/api/invites/redeem-slot": true, // slot-based invites
+		"/api/micro/heartbeat":     true, // cell heartbeats (use microAuth)
+		"/api/micro/poll":          true, // cell polling
+		"/api/micro/result":        true, // cell result submission
+	}
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Always allow OPTIONS (CORS preflight) and non-API paths
+		if r.Method == "OPTIONS" || !strings.HasPrefix(r.URL.Path, "/api/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// Allow public API paths
+		if publicAPIPaths[r.URL.Path] {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// Require valid Bearer token for all other /api/* endpoints
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized — provide NEXUS_AUTH_TOKEN as Bearer token"})
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+// loggingResponseWriter captures the HTTP status code for structured logging.
+type loggingResponseWriter struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (lrw *loggingResponseWriter) WriteHeader(code int) {
+	lrw.statusCode = code
+	lrw.ResponseWriter.WriteHeader(code)
+}
+
+// apiLogMiddleware logs every API request in structured JSON format.
+// Replaces raw fmt.Printf with structured logging for log parsing.
+func apiLogMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		lrw := &loggingResponseWriter{ResponseWriter: w, statusCode: http.StatusOK}
+		next.ServeHTTP(lrw, r)
+		log.Printf(
+			`{"ts":%q,"severity":"info","component":"http","method":%q,"path":%q,"status":%d,"duration_ms":%d}`,
+			time.Now().UTC().Format(time.RFC3339Nano),
+			r.Method, r.URL.Path, lrw.statusCode, time.Since(start).Milliseconds(),
+		)
 	})
 }
 
@@ -852,7 +922,7 @@ func optimizerStateDir(nexusID string, memoryOnly bool) string {
 }
 
 func main() {
-	authTokens := newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
+	authTokens = newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
 	adminChatIDs := os.Getenv("ADMIN_CHAT_IDS")
 	tlsCert := os.Getenv("TLS_CERT_PATH")
@@ -4013,7 +4083,12 @@ func main() {
 			http.Error(w, "target host:port required", http.StatusBadRequest)
 			return
 		}
-		nodeID := reverse.PickEgressNodeWithScorer(manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine)
+		// Optional node_id param for multi-cell bandwidth aggregation.
+		// If empty, auto-picks the best egress node (original behavior).
+		nodeID := r.URL.Query().Get("node_id")
+		if nodeID == "" {
+			nodeID = reverse.PickEgressNodeWithScorer(manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine)
+		}
 		if nodeID == "" {
 			http.Error(w, "no alive Fabric Cell available for WebSocket proxy", http.StatusServiceUnavailable)
 			return
@@ -5629,9 +5704,11 @@ func main() {
 		mux.ServeHTTP(w, r)
 	})
 
-	// Wrap mux with CORS + rate limiting middleware
+	// Wrap mux with CORS + auth + rate limiting + logging middleware
 	// CORS middleware must be outermost to handle preflight OPTIONS requests.
-	handler := corsMiddleware(apiRateLimitMiddleware(proxyAwareMux))
+	// Auth middleware is inner to CORS so preflight requests are not blocked.
+	// Logging is innermost to capture only processed requests.
+	handler := corsMiddleware(apiAuthMiddleware(apiRateLimitMiddleware(apiLogMiddleware(proxyAwareMux))))
 
 	addr := fmt.Sprintf(":%d", port)
 	srv := &http.Server{
@@ -6538,3 +6615,4 @@ func findPort(preferred string, defaultPort int) (int, net.Listener) {
 	log.Fatalf("No available port found after 100 attempts (starting from %d)", start)
 	return 0, nil
 }
+

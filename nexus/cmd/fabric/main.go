@@ -26,6 +26,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"net/http/httputil"
 	neturl "net/url"
 	"os"
 	"path"
@@ -945,6 +946,7 @@ func joinInterfaces(values []interface{}, sep string) string {
 
 func cmdProxy(cfg Config, args []string) {
 	listen := "127.0.0.1:1080"
+	bandwidthMode := false
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--listen", "-l":
@@ -954,6 +956,27 @@ func cmdProxy(cfg Config, args []string) {
 			}
 			listen = args[i+1]
 			i++
+		case "--bandwidth", "--bw", "-b":
+			bandwidthMode = true
+		case "--help", "-h":
+			fmt.Println("Usage: fabric proxy [flags]")
+			fmt.Println("")
+			fmt.Println("Start a local authenticated forward proxy to the Fabric mesh.")
+			fmt.Println("")
+			fmt.Println("Flags:")
+			fmt.Println("  --listen, -l <addr>    Listen address (default: 127.0.0.1:1080)")
+			fmt.Println("  --bandwidth, --bw, -b  Multi-cell bandwidth aggregation mode.")
+			fmt.Println("                          Routes traffic through ALL alive cells,")
+			fmt.Println("                          load-balanced round-robin for max throughput.")
+			fmt.Println("  --help, -h             Show this help")
+			fmt.Println("")
+			fmt.Println("Examples:")
+			fmt.Println("  fabric proxy")
+			fmt.Println("  fabric proxy --listen 0.0.0.0:8080")
+			fmt.Println("  fabric proxy --bandwidth          # Use all 3 cells")
+			fmt.Println("")
+			fmt.Println("Set your browser/system proxy to the listen address.")
+			return
 		default:
 			fmt.Fprintf(os.Stderr, "Unknown proxy flag: %s\n", args[i])
 			os.Exit(1)
@@ -963,6 +986,20 @@ func cmdProxy(cfg Config, args []string) {
 		fmt.Fprintln(os.Stderr, "FABRIC_TOKEN/OMEGAVPS_TOKEN is required for fabric proxy")
 		os.Exit(1)
 	}
+
+	if bandwidthMode {
+		p := &bandwidthProxy{cfg: cfg}
+		p.init()
+		fmt.Printf("🌐 Fabric bandwidth proxy listening on http://%s\n", listen)
+		fmt.Printf("   Aggregating %d cell(s) — round-robin load balancing\n", len(p.backends))
+		fmt.Println("   No routes, DNS, or system proxy settings are changed.")
+		if err := http.ListenAndServe(listen, p); err != nil {
+			fmt.Fprintf(os.Stderr, "proxy failed: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
+
 	p := &localProxy{cfg: cfg}
 	fmt.Printf("Fabric local proxy listening on http://%s -> %s (Ctrl+C to stop)\n", listen, cfg.BaseURL())
 	fmt.Println("No routes, DNS, or system proxy settings are changed by this process.")
@@ -970,6 +1007,263 @@ func cmdProxy(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "proxy failed: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+type bandwidthProxy struct {
+	cfg       Config
+	backends  []*bwBackend
+	mu        sync.Mutex
+	next      int // round-robin counter
+}
+
+type bwBackend struct {
+	nodeID  string
+	address string // IP:port of cell
+	alive   bool
+}
+
+func (p *bandwidthProxy) init() {
+	// Fetch alive cells from tunnel endpoint
+	resp, err := doRequest(p.cfg, "GET", "/api/fleet/tunnel", nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: couldn't fetch cell list: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Falling back to single-cell mode.\n")
+		return
+	}
+	defer resp.Body.Close()
+
+	var nodes []map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&nodes)
+
+	for _, n := range nodes {
+		nodeID, _ := n["node_id"].(string)
+		proxyPort := 3128 // default
+		if p, ok := n["proxy_port"].(float64); ok {
+			proxyPort = int(p)
+		}
+		ip, _ := n["address"].(string)
+		status, _ := n["status"].(string)
+		if status != "alive" && status != "overloaded" {
+			continue
+		}
+		p.backends = append(p.backends, &bwBackend{
+			nodeID:  nodeID,
+			address: fmt.Sprintf("%s:%d", ip, proxyPort),
+			alive:   true,
+		})
+	}
+
+	if len(p.backends) == 0 {
+		fmt.Println("   ⚠️  No alive cells found. Add --bandwidth after cells connect, or use without --bandwidth for single-cell mode.")
+	} else {
+		for _, b := range p.backends {
+			fmt.Printf("   • %s (proxy at %s)\n", b.nodeID, b.address)
+		}
+	}
+}
+
+func (p *bandwidthProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Round-robin pick a backend
+	p.mu.Lock()
+	if len(p.backends) == 0 {
+		p.mu.Unlock()
+		http.Error(w, "no cells available", http.StatusServiceUnavailable)
+		return
+	}
+	idx := p.next % len(p.backends)
+	p.next++
+	backend := p.backends[idx]
+	p.mu.Unlock()
+
+	// Tunnel through this backend's local proxy (port 3128)
+	// Use WebSocket route through the server: /api/proxy/ws?target=localhost:3128&node_id=cell-id
+	if r.Method == http.MethodConnect {
+		p.handleConnect(w, r, backend)
+		return
+	}
+	p.handleHTTP(w, r, backend)
+}
+
+func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
+	target := r.URL.Host // host:port from CONNECT
+	if target == "" {
+		http.Error(w, "missing host", http.StatusBadRequest)
+		return
+	}
+
+	// Open WebSocket tunnel through server to this cell's proxy
+	// The cell's proxy handles the CONNECT to target
+	proxyTarget := fmt.Sprintf("localhost:%d", 3128) // cell's own proxy
+	u := neturl.URL{
+		Scheme: "ws",
+		Host:   p.cfg.CoreAddr,
+		Path:   "/api/proxy/ws",
+	}
+	if p.cfg.UseTLS {
+		u.Scheme = "wss"
+	}
+	q := u.Query()
+	q.Set("target", proxyTarget)
+	q.Set("node_id", backend.nodeID)
+	u.RawQuery = q.Encode()
+
+	dialer := websocket.Dialer{HandshakeTimeout: 30 * time.Second}
+	if p.cfg.UseTLS {
+		dialer.TLSClientConfig = &tls.Config{
+			InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1",
+			ServerName:         strings.Split(p.cfg.CoreAddr, ":")[0],
+		}
+	}
+	h := http.Header{}
+	h.Set("Authorization", "Bearer "+p.cfg.Token)
+
+	ws, resp, err := dialer.Dial(u.String(), h)
+	if err != nil {
+		if resp != nil && resp.Body != nil {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+			resp.Body.Close()
+			http.Error(w, strings.TrimSpace(string(body)), http.StatusBadGateway)
+			return
+		}
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer ws.Close()
+
+	// Hijack the connection
+	hijacker, ok := w.(http.Hijacker)
+	if !ok {
+		http.Error(w, "hijacking not supported", http.StatusInternalServerError)
+		return
+	}
+	clientConn, _, err := hijacker.Hijack()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		return
+	}
+	defer clientConn.Close()
+
+	// Send 200 Connection Established to client
+	clientConn.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
+
+	// Now relay raw TCP through WebSocket
+	// The WebSocket is connected to the cell's proxy (port 3128)
+	// We send the CONNECT target as raw bytes through the tunnel, then relay
+	// Send the CONNECT verb to the cell proxy first
+	clientConn.Write([]byte(fmt.Sprintf("CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", target, target)))
+
+	// Proxy in both directions
+	var wg sync.WaitGroup
+	wg.Add(2)
+
+	// WebSocket → client
+	go func() {
+		defer wg.Done()
+		for {
+			_, data, err := ws.ReadMessage()
+			if err != nil {
+				return
+			}
+			clientConn.Write(data)
+		}
+	}()
+
+	// client → WebSocket
+	go func() {
+		defer wg.Done()
+		buf := make([]byte, 32*1024)
+		for {
+			n, err := clientConn.Read(buf)
+			if n > 0 {
+				if err := ws.WriteMessage(websocket.BinaryMessage, buf[:n]); err != nil {
+					return
+				}
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+
+	wg.Wait()
+}
+
+func (p *bandwidthProxy) handleHTTP(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
+	// For regular HTTP requests, tunnel through the cell's proxy too
+	// Cell proxy at localhost:3128 handles the outbound request
+	targetHost := r.Host
+	if targetHost == "" {
+		http.Error(w, "missing Host header", http.StatusBadRequest)
+		return
+	}
+
+	proxyTarget := fmt.Sprintf("localhost:%d", 3128)
+	u := neturl.URL{
+		Scheme: "ws",
+		Host:   p.cfg.CoreAddr,
+		Path:   "/api/proxy/ws",
+	}
+	if p.cfg.UseTLS {
+		u.Scheme = "wss"
+	}
+	q := u.Query()
+	q.Set("target", proxyTarget)
+	q.Set("node_id", backend.nodeID)
+	u.RawQuery = q.Encode()
+
+	dialer := websocket.Dialer{HandshakeTimeout: 30 * time.Second}
+	if p.cfg.UseTLS {
+		dialer.TLSClientConfig = &tls.Config{
+			InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1",
+			ServerName:         strings.Split(p.cfg.CoreAddr, ":")[0],
+		}
+	}
+	h := http.Header{}
+	h.Set("Authorization", "Bearer "+p.cfg.Token)
+
+	ws, resp, err := dialer.Dial(u.String(), h)
+	if err != nil {
+		if resp != nil && resp.Body != nil {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+			resp.Body.Close()
+			http.Error(w, strings.TrimSpace(string(body)), http.StatusBadGateway)
+			return
+		}
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer ws.Close()
+
+	// Send HTTP request through WebSocket to cell's proxy
+	reqBytes, _ := httputil.DumpRequestOut(r, true)
+	if err := ws.WriteMessage(websocket.BinaryMessage, reqBytes); err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	// Read response from WS
+	_, respData, err := ws.ReadMessage()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	// Parse HTTP response
+	resp2, err := http.ReadResponse(bufio.NewReader(bytes.NewReader(respData)), r)
+	if err != nil {
+		w.Write(respData)
+		return
+	}
+	defer resp2.Body.Close()
+
+	// Copy headers
+	for k, vv := range resp2.Header {
+		for _, v := range vv {
+			w.Header().Add(k, v)
+		}
+	}
+	w.WriteHeader(resp2.StatusCode)
+	io.Copy(w, resp2.Body)
 }
 
 type localProxy struct{ cfg Config }

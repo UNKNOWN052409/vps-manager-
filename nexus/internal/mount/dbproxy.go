@@ -387,12 +387,23 @@ func (b *DBProxyBackend) Close() error {
 }
 
 func quoteTable(name, dbType string) string {
+	// Sanitize: strip any character that isn't alphanumeric or underscore.
+	// This prevents SQL injection via embedded quotes or semicolons.
+	sanitized := strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' {
+			return r
+		}
+		return '_'
+	}, name)
+	if sanitized == "" {
+		return `"unknown"`
+	}
 	switch dbType {
 	case "postgres":
-		return `"` + name + `"`
+		return `"` + sanitized + `"`
 	case "mysql":
-		return "`" + name + "`"
+		return "`" + sanitized + "`"
 	default:
-		return `"` + name + `"`
+		return `"` + sanitized + `"`
 	}
 }
