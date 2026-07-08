@@ -130,9 +130,10 @@ type Executor struct {
 	distro        *platform.DistroInfo      // detected at startup — knows Ubuntu vs Arch vs Alpine
 	execWhitelist []string                  // allowed commands for exec; nil = allow all
 	stateEventFn  func(protocol.StateEvent) // called when a meaningful state change is detected
+	edgeStartFn   func(map[string]string) protocol.CommandResult
 }
 
-func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent)) *Executor {
+func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
 	execWhitelist := parseSentryExecWhitelist()
 	if execWhitelist == nil {
 		log.Println("[Executor] Exec policy: unrestricted admin mode enabled by explicit configuration")
@@ -147,6 +148,7 @@ func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, sta
 		distro:        platform.GetDistro(), // detect once at startup
 		execWhitelist: execWhitelist,
 		stateEventFn:  stateEventFn,
+		edgeStartFn:   edgeStartFn,
 	}
 }
 
@@ -189,6 +191,12 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doSelfUpdate(cmd.Params)
 	case "deploy_watchdog":
 		result = e.doDeployWatchdog(cmd.Params)
+	case "edge_cache_start":
+		if e.edgeStartFn == nil {
+			result = protocol.CommandResult{Success: false, Output: "edge cache start hook unavailable"}
+		} else {
+			result = e.edgeStartFn(cmd.Params)
+		}
 	default:
 		result = protocol.CommandResult{
 			CmdID: cmd.CmdID, Success: false,
@@ -1427,16 +1435,17 @@ type streamDataPayload struct {
 }
 
 type agent struct {
-	id       string
-	token    string
-	group    string
-	services []protocol.ServiceAdvert
-	baseHost string
-	basePort int
-	nexusURL url.URL
-	exec     *Executor
-	statsCol *platform.Collector
-	offering *protocol.Offering
+	id        string
+	token     string
+	group     string
+	services  []protocol.ServiceAdvert
+	serviceMu sync.Mutex
+	baseHost  string
+	basePort  int
+	nexusURL  url.URL
+	exec      *Executor
+	statsCol  *platform.Collector
+	offering  *protocol.Offering
 
 	connMu sync.RWMutex
 	conn   *websocket.Conn
@@ -1590,7 +1599,7 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		default:
 			log.Printf("[Agent] State event channel full, dropping %s", evt.Type)
 		}
-	})
+	}, a.startEdgeCacheFromCommand)
 	return a
 }
 
@@ -2185,6 +2194,26 @@ func (a *agent) advertiseStorage() {
 	}
 }
 
+func (a *agent) serviceSnapshot() []protocol.ServiceAdvert {
+	a.serviceMu.Lock()
+	defer a.serviceMu.Unlock()
+	out := make([]protocol.ServiceAdvert, len(a.services))
+	copy(out, a.services)
+	return out
+}
+
+func (a *agent) addServiceAdvert(name string, port int) {
+	a.serviceMu.Lock()
+	defer a.serviceMu.Unlock()
+	for i := range a.services {
+		if a.services[i].Name == name {
+			a.services[i].Port = port
+			return
+		}
+	}
+	a.services = append(a.services, protocol.ServiceAdvert{Name: name, Port: port})
+}
+
 func (a *agent) sendHeartbeat() {
 	a.connMu.RLock()
 	conn := a.conn
@@ -2228,7 +2257,7 @@ func (a *agent) sendHeartbeat() {
 		// Uses real /etc/os-release + uname + init detection
 		Distro:   platform.GetDistro().DistroSummary(),
 		Arch:     stats.Arch,
-		Services: a.services,
+		Services: a.serviceSnapshot(),
 		Offering: offering,
 	}
 

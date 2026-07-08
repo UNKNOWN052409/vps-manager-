@@ -3652,9 +3652,10 @@ func main() {
 
 		// Parse optional target list, action, and download URL
 		var req struct {
-			Nodes  []string `json:"nodes,omitempty"`  // empty = all connected cells
-			URL    string   `json:"url,omitempty"`    // custom binary URL (optional)
-			Action string   `json:"action,omitempty"` // "self_update" (default) or "deploy_watchdog"
+			Nodes  []string          `json:"nodes,omitempty"`  // empty = all connected cells
+			URL    string            `json:"url,omitempty"`    // custom binary URL (optional)
+			Action string            `json:"action,omitempty"` // "self_update" (default), "deploy_watchdog", "edge_cache_start"
+			Params map[string]string `json:"params,omitempty"` // action-specific params
 		}
 		if r.Body != nil {
 			json.NewDecoder(r.Body).Decode(&req)
@@ -3681,6 +3682,9 @@ func main() {
 
 		// Build params
 		params := map[string]string{}
+		for k, v := range req.Params {
+			params[k] = v
+		}
 		if req.URL != "" {
 			params["url"] = req.URL
 		}
@@ -4530,6 +4534,30 @@ func main() {
 		w.Header().Set("X-Fabric-Capacity-Truth", "served-through-current-Fabric-path; 10Gbps requires public edge capacity, not laptop tunnel")
 		downloader := &turbo.Downloader{Manager: manager, Registry: connRegistry, Scorer: passiveEngine}
 		downloader.ServeHTTP(w, r, share.URL)
+	})
+
+	mux.HandleFunc("/api/download/resolve", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		share, ok := downloadShares.Get(r.URL.Query().Get("token"))
+		if !ok {
+			http.Error(w, "download token expired or not found", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"token":   share.Token,
+			"name":    share.Name,
+			"url":     share.URL,
+			"expires": share.Expires.Format(time.RFC3339),
+		})
 	})
 
 	mux.HandleFunc("/api/download/capacity", func(w http.ResponseWriter, r *http.Request) {

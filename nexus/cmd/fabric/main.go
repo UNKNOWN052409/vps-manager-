@@ -161,6 +161,8 @@ func main() {
 		cmdLaptop(cfg, os.Args[2:])
 	case "share":
 		cmdShare(cfg, os.Args[2:])
+	case "edge":
+		cmdEdge(cfg, os.Args[2:])
 	case "proxy":
 		cmdProxy(cfg, os.Args[2:])
 	case "status", "features":
@@ -313,6 +315,9 @@ USAGE:
 
   fabric share download <url> --name game.zip --ttl 24h
     Create a signed public Turbo download URL for one file you are allowed to distribute.
+
+  fabric edge deploy --port 8088 --public-base http://EDGE-IP:8088
+    Start public edge cache mode on connected Cells. Users download from edge directly.
 
   fabric proxy --listen 127.0.0.1:1080
     Start a local authenticated forward proxy to the public Fabric Core.
@@ -978,6 +983,125 @@ func joinInterfaces(values []interface{}, sep string) string {
 }
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──
+
+func cmdEdge(cfg Config, args []string) {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		fmt.Println("Usage:")
+		fmt.Println("  fabric edge deploy [--port 8088] [--listen :8088] [--cache-dir /var/cache/fabric-edge] [--nodes id1,id2] [--public-base http://EDGE-IP:8088]")
+		fmt.Println("  fabric edge capacity")
+		fmt.Println("")
+		fmt.Println("Starts public edge cache mode on connected Cells. Bytes are served by the edge Cell, not by laptop Core.")
+		return
+	}
+	switch args[0] {
+	case "deploy", "start":
+		cmdEdgeDeploy(cfg, args[1:])
+	case "capacity", "status":
+		resp, err := doRequest(cfg, "GET", "/api/download/capacity", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var out map[string]interface{}
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		printJSON(out)
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown edge subcommand: %s\n", args[0])
+		os.Exit(1)
+	}
+}
+
+func cmdEdgeDeploy(cfg Config, args []string) {
+	params := map[string]string{"port": "8088"}
+	var nodes []string
+	publicBase := ""
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--port":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --port value")
+				os.Exit(1)
+			}
+			params["port"] = args[i+1]
+			i++
+		case "--listen":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --listen value")
+				os.Exit(1)
+			}
+			params["listen"] = args[i+1]
+			i++
+		case "--cache-dir":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --cache-dir value")
+				os.Exit(1)
+			}
+			params["cache_dir"] = args[i+1]
+			i++
+		case "--max-cache-bytes":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --max-cache-bytes value")
+				os.Exit(1)
+			}
+			params["max_cache_bytes"] = args[i+1]
+			i++
+		case "--max-object-bytes":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --max-object-bytes value")
+				os.Exit(1)
+			}
+			params["max_object_bytes"] = args[i+1]
+			i++
+		case "--public-base":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --public-base value")
+				os.Exit(1)
+			}
+			publicBase = strings.TrimRight(args[i+1], "/")
+			i++
+		case "--nodes":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --nodes value")
+				os.Exit(1)
+			}
+			for _, n := range strings.Split(args[i+1], ",") {
+				if n = strings.TrimSpace(n); n != "" {
+					nodes = append(nodes, n)
+				}
+			}
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown edge deploy flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	body := map[string]interface{}{"action": "edge_cache_start", "params": params}
+	if len(nodes) > 0 {
+		body["nodes"] = nodes
+	}
+	resp, err := doRequest(cfg, "POST", "/api/fleet/upgrade", body)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "decode edge deploy response: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Println("🌍 Fabric public edge cache deploy result")
+	fmt.Println(strings.Repeat("─", 48))
+	printJSON(result)
+	if publicBase != "" {
+		fmt.Println("")
+		fmt.Println("Edge URL form for an existing signed download link:")
+		fmt.Printf("  %s/dl/<fdl_token>/<filename>\n", publicBase)
+	}
+	fmt.Println("")
+	fmt.Println("Truth: edge cache mode moves bytes to the VPS edge. 10Gbps still requires enough public Mbps and external benchmark proof.")
+}
 
 func cmdShareDownload(cfg Config, args []string) {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
