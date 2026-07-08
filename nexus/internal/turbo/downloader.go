@@ -63,16 +63,52 @@ type chunkResult struct {
 	Trace    []string
 }
 
-// ServeHTTP streams a URL through multiple Cells using HTTP ranges.
+// ServeHTTP streams a URL through multiple Cells using HTTP byte ranges.
+// Production download clients and game launchers depend on HEAD + Range; this
+// handler preserves those semantics instead of forcing full-file buffering.
 func (d *Downloader) ServeHTTP(w http.ResponseWriter, r *http.Request, target string) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 	opts := optionsFromRequest(r)
 	meta, err := probeOrigin(r.Context(), target)
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error(), nil)
 		return
 	}
-	if meta.Size > opts.MaxMB*1024*1024 {
-		writeJSONError(w, http.StatusRequestEntityTooLarge, "file exceeds FABRIC_TURBO_MAX_MB", map[string]interface{}{"max_mb": opts.MaxMB, "size": meta.Size})
+
+	ctype := meta.ContentType
+	if ctype == "" {
+		ctype = "application/octet-stream"
+	}
+	w.Header().Set("Accept-Ranges", "bytes")
+	w.Header().Set("Content-Type", ctype)
+	w.Header().Set("X-Fabric-Turbo", "v2")
+
+	if r.Method == http.MethodHead {
+		w.Header().Set("Content-Length", strconv.FormatInt(meta.Size, 10))
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	requested := byteRange{Start: 0, End: meta.Size - 1}
+	status := http.StatusOK
+	if rawRange := strings.TrimSpace(r.Header.Get("Range")); rawRange != "" {
+		parsed, err := parseSingleHTTPRange(rawRange, meta.Size)
+		if err != nil {
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", meta.Size))
+			http.Error(w, err.Error(), http.StatusRequestedRangeNotSatisfiable)
+			return
+		}
+		requested = parsed
+		status = http.StatusPartialContent
+	}
+
+	requestedBytes := requested.End - requested.Start + 1
+	if requestedBytes > opts.MaxMB*1024*1024 {
+		writeJSONError(w, http.StatusRequestEntityTooLarge, "requested response exceeds FABRIC_TURBO_MAX_MB; use HTTP Range/download manager chunks", map[string]interface{}{"max_mb": opts.MaxMB, "requested_bytes": requestedBytes, "size": meta.Size})
 		return
 	}
 
@@ -82,7 +118,39 @@ func (d *Downloader) ServeHTTP(w http.ResponseWriter, r *http.Request, target st
 		return
 	}
 
-	chunks := planChunks(meta.Size, opts.Chunks, opts.Parallelism, len(candidates))
+	chunks := planChunksForRange(requested.Start, requested.End, opts.Chunks, opts.Parallelism, len(candidates))
+	results, failed, err := d.fetchChunks(r.Context(), target, chunks, candidates, opts)
+	if err != nil {
+		writeJSONError(w, 499, err.Error(), nil)
+		return
+	}
+	if failed != nil {
+		writeJSONError(w, http.StatusBadGateway, "Turbo chunk failed after retries", map[string]interface{}{
+			"chunk": failed.Index,
+			"range": fmt.Sprintf("%d-%d", failed.Start, failed.End),
+			"error": failed.Err,
+			"trace": failed.Trace,
+		})
+		return
+	}
+
+	traceParts, usedNodes := summarizeResults(results)
+	w.Header().Set("Content-Length", strconv.FormatInt(requestedBytes, 10))
+	w.Header().Set("X-Fabric-Turbo-Chunks", strconv.Itoa(len(results)))
+	w.Header().Set("X-Fabric-Turbo-Nodes", strconv.Itoa(len(usedNodes)))
+	w.Header().Set("X-Fabric-Turbo-Trace", strings.Join(traceParts, ";"))
+	if status == http.StatusPartialContent {
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", requested.Start, requested.End, meta.Size))
+	}
+	w.WriteHeader(status)
+	for _, res := range results {
+		if _, err := w.Write(res.Data); err != nil {
+			return
+		}
+	}
+}
+
+func (d *Downloader) fetchChunks(ctx context.Context, target string, chunks []byteRange, candidates []candidate, opts Options) ([]chunkResult, *chunkResult, error) {
 	results := make([]chunkResult, len(chunks))
 	jobs := make(chan int)
 	var wg sync.WaitGroup
@@ -95,55 +163,37 @@ func (d *Downloader) ServeHTTP(w http.ResponseWriter, r *http.Request, target st
 		go func(workerID int) {
 			defer wg.Done()
 			for idx := range jobs {
-				results[idx] = d.fetchChunk(r.Context(), target, chunks[idx], idx, candidates, opts)
+				results[idx] = d.fetchChunk(ctx, target, chunks[idx], idx, candidates, opts)
 			}
 		}(i)
 	}
 	for i := range chunks {
 		select {
 		case jobs <- i:
-		case <-r.Context().Done():
+		case <-ctx.Done():
 			close(jobs)
 			wg.Wait()
-			writeJSONError(w, 499, r.Context().Err().Error(), nil)
-			return
+			return nil, nil, ctx.Err()
 		}
 	}
 	close(jobs)
 	wg.Wait()
+	for i := range results {
+		if results[i].Err != "" {
+			return results, &results[i], nil
+		}
+	}
+	return results, nil, nil
+}
 
+func summarizeResults(results []chunkResult) ([]string, map[string]bool) {
 	traceParts := make([]string, 0, len(results))
 	usedNodes := map[string]bool{}
 	for _, res := range results {
-		if res.Err != "" {
-			writeJSONError(w, http.StatusBadGateway, "Turbo chunk failed after retries", map[string]interface{}{
-				"chunk": res.Index,
-				"range": fmt.Sprintf("%d-%d", res.Start, res.End),
-				"error": res.Err,
-				"trace": res.Trace,
-			})
-			return
-		}
 		usedNodes[res.Node] = true
 		traceParts = append(traceParts, fmt.Sprintf("%d:%s:%dB:%s", res.Index, res.Node, res.Bytes, res.Duration.Round(time.Millisecond)))
 	}
-
-	ctype := meta.ContentType
-	if ctype == "" {
-		ctype = "application/octet-stream"
-	}
-	w.Header().Set("Content-Type", ctype)
-	w.Header().Set("Content-Length", strconv.FormatInt(meta.Size, 10))
-	w.Header().Set("X-Fabric-Turbo", "v2")
-	w.Header().Set("X-Fabric-Turbo-Chunks", strconv.Itoa(len(results)))
-	w.Header().Set("X-Fabric-Turbo-Nodes", strconv.Itoa(len(usedNodes)))
-	w.Header().Set("X-Fabric-Turbo-Trace", strings.Join(traceParts, ";"))
-	w.WriteHeader(http.StatusOK)
-	for _, res := range results {
-		if _, err := w.Write(res.Data); err != nil {
-			return
-		}
-	}
+	return traceParts, usedNodes
 }
 
 type originMeta struct {
@@ -198,6 +248,65 @@ func probeOrigin(ctx context.Context, target string) (originMeta, error) {
 }
 
 type byteRange struct{ Start, End int64 }
+
+func parseSingleHTTPRange(raw string, size int64) (byteRange, error) {
+	if size <= 0 {
+		return byteRange{}, fmt.Errorf("empty origin")
+	}
+	if !strings.HasPrefix(raw, "bytes=") {
+		return byteRange{}, fmt.Errorf("only bytes ranges are supported")
+	}
+	spec := strings.TrimSpace(strings.TrimPrefix(raw, "bytes="))
+	if spec == "" || strings.Contains(spec, ",") {
+		return byteRange{}, fmt.Errorf("only a single byte range is supported")
+	}
+	parts := strings.SplitN(spec, "-", 2)
+	if len(parts) != 2 {
+		return byteRange{}, fmt.Errorf("invalid byte range")
+	}
+	startText := strings.TrimSpace(parts[0])
+	endText := strings.TrimSpace(parts[1])
+	if startText == "" {
+		suffix, err := strconv.ParseInt(endText, 10, 64)
+		if err != nil || suffix <= 0 {
+			return byteRange{}, fmt.Errorf("invalid suffix byte range")
+		}
+		if suffix > size {
+			suffix = size
+		}
+		return byteRange{Start: size - suffix, End: size - 1}, nil
+	}
+	start, err := strconv.ParseInt(startText, 10, 64)
+	if err != nil || start < 0 {
+		return byteRange{}, fmt.Errorf("invalid byte range start")
+	}
+	end := size - 1
+	if endText != "" {
+		end, err = strconv.ParseInt(endText, 10, 64)
+		if err != nil || end < 0 {
+			return byteRange{}, fmt.Errorf("invalid byte range end")
+		}
+	}
+	if start >= size || end < start {
+		return byteRange{}, fmt.Errorf("byte range not satisfiable")
+	}
+	if end >= size {
+		end = size - 1
+	}
+	return byteRange{Start: start, End: end}, nil
+}
+
+func planChunksForRange(start, end int64, requested, parallelism, candidateCount int) []byteRange {
+	if start < 0 || end < start {
+		return nil
+	}
+	chunks := planChunks(end-start+1, requested, parallelism, candidateCount)
+	for i := range chunks {
+		chunks[i].Start += start
+		chunks[i].End += start
+	}
+	return chunks
+}
 
 func planChunks(size int64, requested, parallelism, candidateCount int) []byteRange {
 	if size <= 0 {

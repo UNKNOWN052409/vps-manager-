@@ -83,3 +83,17 @@
 | 2026-07-08 | **99** | -1 | False claim: hermes classified as dead code |
 | 2026-07-08 | **98** | -1 | False docs: overstated completion claims |
 | 2026-07-08 | **99** | +1 | Session 2: all 3 critical gaps completed. No new false claims. |
+---
+
+## Entry #6 — 2026-07-08 — Signed download marked "Done" before ceiling/production gate
+
+| Field | Value |
+|-------|-------|
+| **Date** | 2026-07-08 17:05 UTC |
+| **Claim** | "Done. Pushed" for signed Turbo download share URLs |
+| **Reality** | FALSE under rule.md completion law. The verification artifact explicitly had `ceiling_level: false` and `production_grade: false`. The feature was real and verified, but not ceiling-level/production-grade for 1000s users/game downloads because it lacked client Range handling, large-file streaming semantics, hardened origin policy, and real capacity proof. |
+| **Root Cause** | Treated a real working artifact as complete instead of enforcing the ceiling-level post-work gate. |
+| **Severity** | HIGH — User explicitly required no mock and production-grade/ceiling-level. |
+| **Penalty** | Trust Score decremented 97 → 96 for this workstream. Immediate action: reopen work, implement production-grade gaps, and re-verify. |
+| **Prevention** | Never use "Done" unless verification artifact says `ceiling_level: true` and `production_grade: true`, or explicitly say it is partial/not complete. |
+

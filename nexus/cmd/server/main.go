@@ -182,6 +182,9 @@ func (s *downloadShareStore) Create(name, origin string, ttl time.Duration) (dow
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return downloadShare{}, fmt.Errorf("origin url must be http or https")
 	}
+	if err := validateDownloadOrigin(u); err != nil {
+		return downloadShare{}, err
+	}
 	tok, err := newRandomToken()
 	if err != nil {
 		return downloadShare{}, err
@@ -605,6 +608,80 @@ func (s *authTokenStore) Verify(bearer string) bool {
 
 func (s *authTokenStore) Rotate(token string) {
 	s.v.Store(token)
+}
+
+func downloadCapacitySnapshot(manager *fleet.Manager, reg *fleet.ConnRegistry) map[string]interface{} {
+	alive := 0
+	connected := 0
+	connectedIDs := map[string]bool{}
+	if reg != nil {
+		for _, id := range reg.GetConnectedIDs() {
+			connectedIDs[id] = true
+		}
+	}
+	if manager != nil {
+		for _, n := range manager.ListNodes() {
+			if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
+				alive++
+			}
+			if connectedIDs[n.ID] {
+				connected++
+			}
+		}
+	}
+	configuredMbps := 0
+	if raw := strings.TrimSpace(os.Getenv("FABRIC_PUBLIC_DOWNLOAD_CAPACITY_MBPS")); raw != "" {
+		if v, err := strconv.Atoi(raw); err == nil && v > 0 {
+			configuredMbps = v
+		}
+	}
+	publicEdgeMode := strings.EqualFold(os.Getenv("FABRIC_PUBLIC_EDGE_DOWNLOAD"), "1")
+	targetMbps := 10000
+	ready10G := publicEdgeMode && configuredMbps >= targetMbps
+	return map[string]interface{}{
+		"alive_cells":                    alive,
+		"connected_cells":                connected,
+		"public_edge_mode":               publicEdgeMode,
+		"configured_public_mbps":         configuredMbps,
+		"target_mbps":                    targetMbps,
+		"ready_for_10gbps":               ready10G,
+		"truth":                          "ready_for_10gbps is true only when public edge mode is enabled and configured public capacity is >= target; benchmark proof is still required before claiming throughput",
+		"current_cloudflare_tunnel_note": "Cloudflare tunnel/laptop Core path is not a 10Gbps public edge serving architecture",
+	}
+}
+
+func validateDownloadOrigin(u *url.URL) error {
+	if strings.EqualFold(os.Getenv("FABRIC_ALLOW_PRIVATE_DOWNLOAD_ORIGINS"), "1") {
+		return nil
+	}
+	host := u.Hostname()
+	if host == "" {
+		return fmt.Errorf("origin host required")
+	}
+	lower := strings.ToLower(strings.TrimSuffix(host, "."))
+	if lower == "localhost" || strings.HasSuffix(lower, ".localhost") || strings.HasSuffix(lower, ".local") {
+		return fmt.Errorf("private/local download origins are blocked by default")
+	}
+	ips, err := net.LookupIP(host)
+	if err != nil {
+		return fmt.Errorf("origin DNS lookup failed: %w", err)
+	}
+	if len(ips) == 0 {
+		return fmt.Errorf("origin DNS lookup returned no addresses")
+	}
+	for _, ip := range ips {
+		if isPrivateOriginIP(ip) {
+			return fmt.Errorf("private/local download origin IP %s is blocked by default", ip.String())
+		}
+	}
+	return nil
+}
+
+func isPrivateOriginIP(ip net.IP) bool {
+	if ip == nil {
+		return true
+	}
+	return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast()
 }
 
 func mustURLHost(raw string) string {
@@ -4455,6 +4532,20 @@ func main() {
 		downloader.ServeHTTP(w, r, share.URL)
 	})
 
+	mux.HandleFunc("/api/download/capacity", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(downloadCapacitySnapshot(manager, connRegistry))
+	})
+
 	mux.HandleFunc("/api/share/download", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -4494,7 +4585,8 @@ func main() {
 			"name":           share.Name,
 			"origin_host":    mustURLHost(share.URL),
 			"expires":        share.Expires.Format(time.RFC3339),
-			"truth":          "This is a signed Turbo download URL. 10Gbps requires real public edge capacity and must be verified by benchmark.",
+			"capacity":       downloadCapacitySnapshot(manager, connRegistry),
+			"truth":          "This is a signed Turbo download URL. 10Gbps requires real public edge capacity and benchmark proof.",
 			"not_open_proxy": true,
 		})
 	})
