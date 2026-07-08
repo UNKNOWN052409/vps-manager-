@@ -23,7 +23,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version: '1.22'
           cache: true
 
       - name: Go Vet
@@ -73,10 +73,10 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish to npm
-        if: env.NPM_TOKEN != ''
+        if: secrets.NPM_TOKEN != ''
         working-directory: packages/fabric-cell
         run: |
-          echo "//registry.npmjs.org/:_authToken=\${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
           npm publish --access public
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
