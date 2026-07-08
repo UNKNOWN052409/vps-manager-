@@ -153,6 +153,8 @@ func main() {
 		cmdConnect(cfg, os.Args[2:])
 	case "laptop", "max", "bandwidth":
 		cmdLaptop(cfg, os.Args[2:])
+	case "share":
+		cmdShare(cfg, os.Args[2:])
 	case "proxy":
 		cmdProxy(cfg, os.Args[2:])
 	case "status", "features":
@@ -300,6 +302,9 @@ USAGE:
   fabric laptop --max-bandwidth --phone --share
     One-command laptop mode: upgrade fleet, start bandwidth proxy, print phone/PAC config.
 
+  fabric share bandwidth --name friend --ttl 24h
+    Create a limited bandwidth-share npm one-liner for a phone/friend device.
+
   fabric proxy --listen 127.0.0.1:1080
     Start a local authenticated forward proxy to the public Fabric Core.
 
@@ -316,6 +321,7 @@ ENV VARS:
 
 EXAMPLES:
   fabric laptop --max-bandwidth --phone --share
+  fabric share bandwidth --name phone --ttl 24h
   fabric run "python train.py" --cores 8 --ram 16 --budget 8 --deadline "8 AM"
   fabric run bp-101
   fabric blueprint create ./llama-finetune.yaml
@@ -963,6 +969,67 @@ func joinInterfaces(values []interface{}, sep string) string {
 }
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──
+
+func cmdShare(cfg Config, args []string) {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		fmt.Println("Usage: fabric share bandwidth [--name <label>] [--ttl 24h]")
+		fmt.Println("")
+		fmt.Println("Creates a limited bandwidth-share token and prints a one-line npm command.")
+		return
+	}
+	if args[0] != "bandwidth" && args[0] != "bw" && args[0] != "internet" {
+		fmt.Fprintf(os.Stderr, "Unknown share type: %s\n", args[0])
+		os.Exit(1)
+	}
+	name := "friend"
+	ttl := "24h"
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "--name", "-n":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --name value")
+				os.Exit(1)
+			}
+			name = args[i+1]
+			i++
+		case "--ttl":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --ttl value")
+				os.Exit(1)
+			}
+			ttl = args[i+1]
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown share flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	body, err := json.Marshal(map[string]string{"name": name, "ttl": ttl})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "marshal share request: %v\n", err)
+		os.Exit(1)
+	}
+	resp, err := doRequest(cfg, "POST", "/api/share/bandwidth", bytes.NewReader(body))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "decode share response: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Println("🔗 Fabric bandwidth share created")
+	fmt.Println(strings.Repeat("─", 40))
+	fmt.Printf("Name:    %v\n", result["name"])
+	fmt.Printf("Expires: %v\n", result["expires"])
+	fmt.Println("")
+	fmt.Println("Send this ONE command:")
+	fmt.Println(result["command"])
+	fmt.Println("")
+	fmt.Println("Phone note: Termux can start the local proxy. Whole-phone mobile-data routing needs Android VPN/WireGuard mode; Wi-Fi proxy/PAC works for apps that respect proxy settings.")
+}
 
 func cmdLaptop(cfg Config, args []string) {
 	listen := "127.0.0.1:1080"

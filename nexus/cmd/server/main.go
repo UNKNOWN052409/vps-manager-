@@ -129,6 +129,82 @@ var apiRateLimiter = fleet.NewRateLimiter(30.0, 60) // 30 req/s burst 60
 // is bound to the admin user; browser/session bearer tokens resolve to their
 // stored user label so command policy enforcement can use the caller's role.
 var authTokens *authTokenStore
+var bandwidthShares = newBandwidthShareStore()
+
+type bandwidthShare struct {
+	Token   string    `json:"token"`
+	Name    string    `json:"name"`
+	Created time.Time `json:"created"`
+	Expires time.Time `json:"expires"`
+}
+
+type bandwidthShareStore struct {
+	mu     sync.Mutex
+	path   string
+	shares map[string]bandwidthShare
+}
+
+func newBandwidthShareStore() *bandwidthShareStore {
+	return &bandwidthShareStore{shares: make(map[string]bandwidthShare)}
+}
+
+func (s *bandwidthShareStore) SetPath(path string) {
+	s.mu.Lock()
+	s.path = path
+	if data, err := os.ReadFile(path); err == nil {
+		_ = json.Unmarshal(data, &s.shares)
+	}
+	s.mu.Unlock()
+}
+
+func (s *bandwidthShareStore) saveLocked() {
+	if s.path == "" {
+		return
+	}
+	data, err := json.MarshalIndent(s.shares, "", "  ")
+	if err != nil {
+		return
+	}
+	tmp := s.path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0600); err == nil {
+		_ = os.Rename(tmp, s.path)
+	}
+}
+
+func (s *bandwidthShareStore) Create(name string, ttl time.Duration) (bandwidthShare, error) {
+	if ttl <= 0 || ttl > 30*24*time.Hour {
+		ttl = 24 * time.Hour
+	}
+	tok, err := newRandomToken()
+	if err != nil {
+		return bandwidthShare{}, err
+	}
+	if name == "" {
+		name = "bandwidth-share"
+	}
+	share := bandwidthShare{Token: "fbw_" + tok, Name: name, Created: time.Now(), Expires: time.Now().Add(ttl)}
+	s.mu.Lock()
+	s.shares[share.Token] = share
+	s.saveLocked()
+	s.mu.Unlock()
+	return share, nil
+}
+
+func (s *bandwidthShareStore) Verify(token string) bool {
+	if !strings.HasPrefix(token, "fbw_") {
+		return false
+	}
+	now := time.Now()
+	s.mu.Lock()
+	share, ok := s.shares[token]
+	if ok && now.After(share.Expires) {
+		delete(s.shares, token)
+		s.saveLocked()
+		ok = false
+	}
+	s.mu.Unlock()
+	return ok
+}
 
 func init() {
 	raw := os.Getenv("ALLOWED_ORIGINS")
@@ -218,9 +294,16 @@ func apiAuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
+		// Bandwidth share tokens are scoped to the WebSocket proxy endpoint only.
+		// They must not authenticate any admin/API endpoint.
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if r.URL.Path == "/api/proxy/ws" && bandwidthShares.Verify(bearer) {
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), auth.ContextKeyUser, "bandwidth-share")))
+			return
+		}
+
 		// Require valid Bearer token for all other /api/* endpoints and bind
 		// the request context to the token's actual user label.
-		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 		userLabel, ok := authTokens.UserFor(bearer)
 		if !ok {
 			w.Header().Set("Content-Type", "application/json")
@@ -1300,6 +1383,7 @@ func main() {
 	os.MkdirAll(dataDir, 0755)
 	usedInvitesPath := filepath.Join(dataDir, "used_invites.json")
 	loadUsedInvites(usedInvitesPath)
+	bandwidthShares.SetPath(filepath.Join(dataDir, "bandwidth_shares.json"))
 	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
 		if os.Getenv("FABRIC_ALLOW_INSECURE_CORE") != "true" {
 			log.Fatal("TLS disable requested but FABRIC_ALLOW_INSECURE_CORE=true was not set — refusing plaintext Core")
@@ -4258,9 +4342,48 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(tun.Status())
 	})
-	mux.HandleFunc("/api/proxy/ws", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/share/bandwidth", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !authTokens.Verify(bearer) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			Name string `json:"name"`
+			TTL  string `json:"ttl"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		ttl := 24 * time.Hour
+		if req.TTL != "" {
+			if parsed, err := time.ParseDuration(req.TTL); err == nil {
+				ttl = parsed
+			}
+		}
+		share, err := bandwidthShares.Create(req.Name, ttl)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		coreHost := r.Host
+		cmd := fmt.Sprintf("npm install -g https://%s/install/packages/fabric-cell.tgz && fabric-cell internet %s %s --phone", coreHost, coreHost, share.Token)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"token":       share.Token,
+			"name":        share.Name,
+			"expires":     share.Expires.Format(time.RFC3339),
+			"command":     cmd,
+			"phone_hint":  "Run the command in Termux, then set Android Wi-Fi proxy/PAC to the printed local address. Whole-phone mobile-data VPN requires WireGuard/Android VPN mode.",
+			"safety_note": "Share token is scoped to bandwidth proxy only. It is not an admin token.",
+		})
+	})
+
+	mux.HandleFunc("/api/proxy/ws", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) && !bandwidthShares.Verify(bearer) {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -4270,13 +4393,31 @@ func main() {
 			return
 		}
 		// Optional node_id param for multi-cell bandwidth aggregation.
-		// If empty, auto-picks the best egress node (original behavior).
+		// If empty, pick only from currently connected WebSocket Cells.
 		nodeID := r.URL.Query().Get("node_id")
-		if nodeID == "" {
-			nodeID = reverse.PickEgressNodeWithScorer(manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine)
+		connected := connRegistry.GetConnectedIDs()
+		isConnected := func(id string) bool {
+			for _, cid := range connected {
+				if cid == id {
+					return true
+				}
+			}
+			return false
+		}
+		if nodeID != "" && !isConnected(nodeID) {
+			http.Error(w, "selected Fabric Cell is not connected", http.StatusServiceUnavailable)
+			return
 		}
 		if nodeID == "" {
-			http.Error(w, "no alive Fabric Cell available for WebSocket proxy", http.StatusServiceUnavailable)
+			preferred := reverse.PickEgressNodeWithScorer(manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine)
+			if preferred != "" && isConnected(preferred) {
+				nodeID = preferred
+			} else if len(connected) > 0 {
+				nodeID = connected[0]
+			}
+		}
+		if nodeID == "" {
+			http.Error(w, "no connected Fabric Cell available for WebSocket proxy", http.StatusServiceUnavailable)
 			return
 		}
 		ws, err := upgrader.Upgrade(w, r, nil)
