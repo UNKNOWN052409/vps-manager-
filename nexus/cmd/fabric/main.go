@@ -1047,7 +1047,10 @@ func (p *bandwidthProxy) init() {
 	defer resp.Body.Close()
 
 	var nodes []map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&nodes)
+	if err := json.NewDecoder(resp.Body).Decode(&nodes); err != nil {
+		fmt.Fprintf(os.Stderr, "Error decoding nodes: %v\n", err)
+		return
+	}
 
 	for _, n := range nodes {
 		nodeID, _ := n["node_id"].(string)
@@ -1158,13 +1161,17 @@ func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, b
 	defer clientConn.Close()
 
 	// Send 200 Connection Established to client
-	clientConn.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
+	if _, err := clientConn.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n")); err != nil {
+		return
+	}
 
 	// Now relay raw TCP through WebSocket
 	// The WebSocket is connected to the cell's proxy (port 3128)
 	// We send the CONNECT target as raw bytes through the tunnel, then relay
 	// Send the CONNECT verb to the cell proxy first
-	clientConn.Write([]byte(fmt.Sprintf("CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", target, target)))
+	if _, err := clientConn.Write([]byte(fmt.Sprintf("CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", target, target))); err != nil {
+		return
+	}
 
 	// Proxy in both directions
 	var wg sync.WaitGroup
@@ -1178,7 +1185,9 @@ func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, b
 			if err != nil {
 				return
 			}
-			clientConn.Write(data)
+			if _, err := clientConn.Write(data); err != nil {
+				return
+			}
 		}
 	}()
 
@@ -1288,17 +1297,6 @@ func (p *localProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.handleHTTP(w, r)
-}
-
-func (p *localProxy) dialCore() (net.Conn, error) {
-	if p.cfg.UseTLS {
-		conf := &tls.Config{ServerName: strings.Split(p.cfg.CoreAddr, ":")[0]}
-		if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
-			conf.InsecureSkipVerify = true
-		}
-		return tls.Dial("tcp", p.cfg.CoreAddr, conf)
-	}
-	return net.Dial("tcp", p.cfg.CoreAddr)
 }
 
 func (p *localProxy) dialProxyWS(target string) (net.Conn, error) {
@@ -1666,7 +1664,10 @@ func cmdVPN(cfg Config, args []string) {
 		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+			fmt.Fprintf(os.Stderr, "Error decoding VPN status: %v\n", err)
+			os.Exit(1)
+		}
 		printJSON(result)
 	case "wireguard", "wg":
 		cmdVPNWireGuard(cfg, args[1:])
@@ -1703,7 +1704,10 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 				os.Exit(1)
 			}
 			var port int
-			fmt.Sscanf(args[i+1], "%d", &port)
+			if _, err := fmt.Sscanf(args[i+1], "%d", &port); err != nil {
+				fmt.Fprintf(os.Stderr, "invalid --port value: %v\n", err)
+				os.Exit(1)
+			}
 			req["listen_port"] = port
 			i++
 		case "--interface":
@@ -1828,7 +1832,10 @@ func cmdRun(cfg Config, args []string) {
 		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
+		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+			fmt.Fprintf(os.Stderr, "Error decoding blueprint execution response: %v\n", err)
+			os.Exit(1)
+		}
 		printJSON(result)
 		return
 	}
@@ -1845,7 +1852,10 @@ func cmdRun(cfg Config, args []string) {
 		switch cmdArgs[i] {
 		case "--budget":
 			if i+1 < len(cmdArgs) {
-				fmt.Sscanf(cmdArgs[i+1], "%f", &budget)
+				if _, err := fmt.Sscanf(cmdArgs[i+1], "%f", &budget); err != nil {
+					fmt.Fprintf(os.Stderr, "invalid --budget value: %v\n", err)
+					os.Exit(1)
+				}
 				i++
 			}
 		case "--deadline":

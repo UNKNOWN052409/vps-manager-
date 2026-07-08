@@ -33,7 +33,6 @@ type Publisher struct {
 	mu        sync.Mutex
 	endpoints map[string]*Endpoint
 	baseURL   string
-	proxy     *httputil.ReverseProxy
 	mux       *http.ServeMux
 	client    *http.Client
 }

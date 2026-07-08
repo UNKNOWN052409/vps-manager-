@@ -230,6 +230,9 @@ func detectShell() string {
 	return "/bin/sh"
 }
 
+var _ = getHomeDir
+var _ = expandEnv
+
 // getHomeDir returns the current user's home directory.
 func getHomeDir() string {
 	usr, err := user.Current()

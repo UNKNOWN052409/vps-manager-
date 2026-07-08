@@ -267,9 +267,15 @@ func APIHandler(store *Store) http.HandlerFunc {
 					http.Error(w, `{"error":"trace not found"}`, http.StatusNotFound)
 					return
 				}
-				json.NewEncoder(w).Encode(trace)
+				if err := json.NewEncoder(w).Encode(trace); err != nil {
+					http.Error(w, `{"error":"encode failed"}`, http.StatusInternalServerError)
+					return
+				}
 			} else {
-				json.NewEncoder(w).Encode(store.List())
+				if err := json.NewEncoder(w).Encode(store.List()); err != nil {
+					http.Error(w, `{"error":"encode failed"}`, http.StatusInternalServerError)
+					return
+				}
 			}
 
 		case http.MethodDelete:
@@ -279,7 +285,10 @@ func APIHandler(store *Store) http.HandlerFunc {
 				return
 			}
 			store.Delete(id)
-			json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "deleted"}); err != nil {
+				http.Error(w, `{"error":"encode failed"}`, http.StatusInternalServerError)
+				return
+			}
 
 		default:
 			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
@@ -291,6 +300,9 @@ func APIHandler(store *Store) http.HandlerFunc {
 func StatsHandler(store *Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(store.Stats())
+		if err := json.NewEncoder(w).Encode(store.Stats()); err != nil {
+			http.Error(w, `{"error":"encode failed"}`, http.StatusInternalServerError)
+			return
+		}
 	}
 }

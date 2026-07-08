@@ -274,10 +274,7 @@ func checkWebSocketOrigin(r *http.Request) bool {
 			scheme = "https"
 		}
 		expected := fmt.Sprintf("%s://%s", scheme, r.Host)
-		if origin == expected {
-			return true
-		}
-		return false
+		return origin == expected
 	}
 
 	// If ALLOWED_ORIGINS is set, check against it
@@ -3121,9 +3118,8 @@ func main() {
 		maxUses, _ := validate.ExtractInt(vals, "max_uses")
 		expiryStr, _ := validate.ExtractString(vals, "expiry")
 		expiry, _ := time.ParseDuration(expiryStr)
-		slotsRaw, _ := vals["slots"]
 		slotLimits := make(map[auth.ResourceType]int)
-		if slotsMap, ok := slotsRaw.(map[string]any); ok {
+		if slotsMap, ok := vals["slots"].(map[string]any); ok {
 			for k, v := range slotsMap {
 				if f, ok := v.(float64); ok {
 					slotLimits[auth.ResourceType(k)] = int(f)
@@ -4025,6 +4021,19 @@ func main() {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
+		}
+		// Validate NodeID to prevent injection attacks
+		if len(req.NodeID) > 64 || len(req.NodeID) < 1 {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": "node_id must be 1-64 characters"})
+			return
+		}
+		for _, c := range req.NodeID {
+			if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.') {
+				w.WriteHeader(http.StatusBadRequest)
+				json.NewEncoder(w).Encode(map[string]string{"error": "node_id contains invalid characters (allowed: a-z A-Z 0-9 - _ .)"})
+				return
+			}
 		}
 		if req.Group == "" {
 			req.Group = "default"
@@ -4941,7 +4950,7 @@ func main() {
 			return
 		}
 
-		strategy := executor.SplitByNode
+		var strategy executor.ChunkStrategy
 		switch req.Strategy {
 		case "count":
 			strategy = executor.SplitByCount
@@ -6031,6 +6040,8 @@ func main() {
 // controllerStatsProvider implements metrics.ControllerStatsProvider by wrapping
 // the reconciler and autoscaler. This avoids an import cycle between metrics
 // and controller packages.
+var _ = turboDownload
+
 func turboDownload(w http.ResponseWriter, r *http.Request, target string, manager *fleet.Manager, reg *fleet.ConnRegistry) {
 	if target == "" {
 		w.Header().Set("Content-Type", "application/json")

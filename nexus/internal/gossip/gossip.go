@@ -184,7 +184,6 @@ func (m *Message) encode() []byte {
 	offset := 3 + len(from)
 	buf[offset] = byte(len(m.Members) >> 8)
 	buf[offset+1] = byte(len(m.Members))
-	offset += 2
 
 	for _, mem := range m.Members {
 		mid := []byte(mem.ID)
@@ -631,6 +630,9 @@ func (n *Node) suspectNode(id string) {
 	n.fireChange(id, StatusSuspect)
 	n.gossipSuspect(id)
 }
+
+var _ = (*Node).markDead
+var _ = (*Node).gossipDead
 
 func (n *Node) markDead(id string) {
 	n.mu.Lock()

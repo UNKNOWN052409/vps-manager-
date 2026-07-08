@@ -27,7 +27,6 @@ package universalcomputefabric
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"math"
 	"sort"
@@ -706,4 +705,3 @@ func (f *Fabric) Status() map[string]interface{} {
 }
 
 var _ = context.Context(nil)
-var _ = fmt.Sprintf("")

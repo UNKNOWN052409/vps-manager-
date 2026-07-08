@@ -167,7 +167,7 @@ func (s *Scheduler) Plan(workloadID string, constraints Constraints, cells []Cel
 		// If GPU is busy, consider waiting
 		waitDuration := time.Duration(0)
 		if cell.GPUBusyUntil.After(time.Now()) {
-			waitDuration = cell.GPUBusyUntil.Sub(time.Now())
+			waitDuration = time.Until(cell.GPUBusyUntil)
 		}
 
 		// ── Reason about cache ──

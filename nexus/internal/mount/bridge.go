@@ -278,7 +278,11 @@ func (b *DriveBridgeBackend) gdriveList(vpath string) ([]FileInfo, error) {
 	var entries []FileInfo
 	for _, f := range result.Files {
 		var size int64
-		fmt.Sscanf(f.Size, "%d", &size)
+		if f.Size != "" {
+			if _, err := fmt.Sscanf(f.Size, "%d", &size); err != nil {
+				return nil, err
+			}
+		}
 		modTime, _ := time.Parse(time.RFC3339, f.ModifiedTime)
 
 		isDir := f.MimeType == "application/vnd.google-apps.folder"
@@ -347,8 +351,13 @@ func (b *DriveBridgeBackend) gdriveResolvePath(vpath string) (string, error) {
 				MimeType string `json:"mimeType"`
 			} `json:"files"`
 		}
-		json.NewDecoder(resp.Body).Decode(&result)
-		resp.Body.Close()
+		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+			_ = resp.Body.Close()
+			return "", err
+		}
+		if err := resp.Body.Close(); err != nil {
+			return "", err
+		}
 
 		if len(result.Files) == 0 {
 			// Create folder if it doesn't exist
@@ -726,7 +735,14 @@ func (b *HTTPBackend) Remove(p string) error {
 
 func (b *HTTPBackend) Rename(src, dst string) error {
 	// Not supported on remote HTTP — read + write + delete
-	data, err := io.ReadAll(b.MustOpenRead(src))
+	r, err := b.OpenRead(src)
+	if err != nil {
+		return err
+	}
+	data, err := io.ReadAll(r)
+	if closeErr := r.Close(); closeErr != nil && err == nil {
+		err = closeErr
+	}
 	if err != nil {
 		return err
 	}
@@ -734,8 +750,13 @@ func (b *HTTPBackend) Rename(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	w.Write(data)
-	w.Close()
+	if _, err := w.Write(data); err != nil {
+		_ = w.Close()
+		return err
+	}
+	if err := w.Close(); err != nil {
+		return err
+	}
 	return b.Remove(src)
 }
 

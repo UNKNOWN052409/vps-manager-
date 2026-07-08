@@ -50,8 +50,6 @@ const (
 	DefaultVNCPort = "5900"
 	// WebSocket read/write buffer size
 	bufferSize = 1024 * 64 // 64KB for smooth frame buffer
-	// VNC protocol frame interval (for bandwidth-based scaling)
-	frameInterval = 50 * time.Millisecond // ~20fps target
 )
 
 // ── VNC WebSocket Origin Check ──

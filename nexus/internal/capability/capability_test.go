@@ -84,8 +84,8 @@ func TestGraph_RegisterAndFind(t *testing.T) {
 
 	// Verify breakdown
 	if len(candidates[0].Match) > 0 {
-		if score, ok := candidates[0].Match["vram_gb"]; ok && score > 0.5 {
-			// expected
+		if score, ok := candidates[0].Match["vram_gb"]; !ok || score <= 0.5 {
+			t.Fatalf("expected vram_gb match score > 0.5, got %v (ok=%v)", score, ok)
 		}
 	}
 }

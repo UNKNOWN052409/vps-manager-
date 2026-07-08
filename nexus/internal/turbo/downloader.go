@@ -376,7 +376,7 @@ func (d *Downloader) runRangeCommand(ctx context.Context, nodeID string, cmd pro
 	select {
 	case result := <-d.Registry.SendCommandMultiplexed(nodeID, cmd):
 		if !result.Success {
-			return nil, fmt.Errorf(trimErr(result.Output))
+			return nil, fmt.Errorf("%s", trimErr(result.Output))
 		}
 		out := strings.TrimSpace(result.Output)
 		data, err := base64.StdEncoding.DecodeString(out)

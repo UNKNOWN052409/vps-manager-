@@ -286,7 +286,7 @@ func (e *Engine) PredictLatency(fromNode, toNode string, rttMs, jitterMs float64
 		RTTMs:      smoothRTT,
 		JitterMs:   smoothJitter,
 		Confidence: confidence,
-		Window:     time.Now().Sub(lastTimestamp),
+		Window:     time.Since(lastTimestamp),
 		Timestamp:  time.Now(),
 	}
 

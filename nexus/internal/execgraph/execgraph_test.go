@@ -230,8 +230,12 @@ func TestHistory(t *testing.T) {
 	r.SubmitGraph(&ExecutionGraph{ID: "g1", Tasks: []*Task{{ID: "t1", Action: "noop", Status: TaskPending}}})
 	r.SubmitGraph(&ExecutionGraph{ID: "g2", Tasks: []*Task{{ID: "t2", Action: "noop", Status: TaskPending}}})
 
-	r.Execute(context.Background(), "g1", false)
-	r.Execute(context.Background(), "g2", false)
+	if err := r.Execute(context.Background(), "g1", false); err != nil {
+		t.Fatalf("execute g1 failed: %v", err)
+	}
+	if err := r.Execute(context.Background(), "g2", false); err != nil {
+		t.Fatalf("execute g2 failed: %v", err)
+	}
 
 	history := r.History()
 	if len(history) < 2 {

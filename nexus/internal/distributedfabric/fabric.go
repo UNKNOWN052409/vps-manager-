@@ -5,7 +5,6 @@ package distributedfabric
 
 import (
 	"crypto/sha256"
-	"encoding/binary"
 	"fmt"
 	"hash/crc32"
 	"log"
@@ -423,13 +422,6 @@ func hashKey(key string) uint32 {
 	return crc32.ChecksumIEEE(h[:4])
 }
 
-// RingToInt converts a 32-bit hash to a consistent integer for ring placement.
-func hashToInt(h uint32) int64 {
-	var buf [4]byte
-	binary.BigEndian.PutUint32(buf[:], h)
-	return int64(binary.BigEndian.Uint32(buf[:]))
-}
-
 // ValidateReplication ensures that an object has the expected number of replicas.
 func ValidateReplication(owners []string, expected int) string {
 	if len(owners) >= expected {
@@ -440,5 +432,3 @@ func ValidateReplication(owners []string, expected int) string {
 	}
 	return "lost"
 }
-
-var _ = fmt.Sprintf("")

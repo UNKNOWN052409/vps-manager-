@@ -125,7 +125,9 @@ func (mm *MountManager) DestroyMount(id string) error {
 
 	// Unmount using our own system
 	if target.MountPath != "" {
-		UnmountLocal(target)
+		if err := UnmountLocal(target); err != nil {
+			return err
+		}
 	}
 
 	if target.FileServer != nil {
@@ -162,7 +164,9 @@ func (mm *MountManager) Cleanup() {
 	}
 
 	for _, c := range mm.closers {
-		UnmountLocal(c)
+		if err := UnmountLocal(c); err != nil {
+			log.Printf("[Mount] cleanup unmount failed for %T: %v", c, err)
+		}
 	}
 
 	mm.targets = make(map[string]*MountTarget)
@@ -198,7 +202,6 @@ type NodeStorageManager struct {
 	mu      sync.RWMutex
 	nodes   map[string]*nodeStorage // nodeID → storage info
 	unified *MultiBackend           // aggregated namespace
-	labels  []string                // ordered backends for MultiBackend
 }
 
 type nodeStorage struct {

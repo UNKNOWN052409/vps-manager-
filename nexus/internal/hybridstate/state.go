@@ -193,13 +193,11 @@ func (s *ORSet) Values() []string {
 // RaftState is a minimal Raft consensus implementation for strongly-consistent metadata.
 // In production, use an actual Raft library (hashicorp/raft, etc.).
 type RaftState struct {
-	mu       sync.Mutex
-	term     uint64
-	votedFor string
-	leader   string
-	peers    []string
-	log      []LogEntry
-	state    map[string]string // key-value store for metadata
+	mu    sync.Mutex
+	term  uint64
+	peers []string
+	log   []LogEntry
+	state map[string]string // key-value store for metadata
 }
 
 // LogEntry is a single entry in the Raft log.
@@ -268,9 +266,6 @@ type HybridState struct {
 	activeNodes       *ORSet                // currently active nodes
 	knownProviders    *GSet                 // known providers
 	reliabilityScores map[string]*PNCounter // node ID → reliability counter
-
-	// Sync callbacks
-	onSync func(crdtData interface{})
 }
 
 // NewHybridState creates the hybrid CRDT+Raft state manager.

@@ -311,7 +311,7 @@ func (e *Engine) FindRelated(id string, maxResults int) []*SemanticEntry {
 	entryVec := e.termFreq[id]
 	e.mu.RUnlock()
 
-	if entryVec == nil || len(entryVec) == 0 {
+	if len(entryVec) == 0 {
 		// Fall back to direct associations
 		assocs := e.GetAssociations(id)
 		var related []*SemanticEntry
@@ -599,5 +599,3 @@ func normalizeTag(tag string) string {
 }
 
 // ── Helpers ──
-
-var _ = fmt.Sprintf("")

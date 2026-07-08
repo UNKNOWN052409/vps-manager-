@@ -44,14 +44,20 @@ func TestLocalDirBackendCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatalf("OpenWrite: %v", err)
 	}
-	w.Write([]byte("hello"))
-	w.Close()
+	if _, err := w.Write([]byte("hello")); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("Close writer: %v", err)
+	}
 
 	r, err := b.OpenRead("test.txt")
 	if err != nil {
 		t.Fatalf("OpenRead: %v", err)
 	}
-	r.Close()
+	if err := r.Close(); err != nil {
+		t.Fatalf("Close reader: %v", err)
+	}
 
 	fi, err := b.Stat("test.txt")
 	if err != nil {

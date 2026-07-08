@@ -476,8 +476,7 @@ func UnmountLocal(closer interface{}) error {
 		return nil
 	}
 	if server, ok := closer.(*fuse.Server); ok {
-		server.Unmount()
-		return nil
+		return server.Unmount()
 	}
 	if c, ok := closer.(io.Closer); ok {
 		return c.Close()
@@ -638,7 +637,9 @@ func (sc *VPSSyncClient) syncOnce() {
 		localPath := path.Join(sc.LocalRoot, e.Name)
 
 		if e.IsDir {
-			os.MkdirAll(localPath, 0755)
+			if err := os.MkdirAll(localPath, 0755); err != nil {
+				continue
+			}
 			continue
 		}
 
@@ -655,11 +656,15 @@ func (sc *VPSSyncClient) syncOnce() {
 		}
 
 		data, err := io.ReadAll(reader)
-		reader.Close()
+		if closeErr := reader.Close(); closeErr != nil && err == nil {
+			err = closeErr
+		}
 		if err != nil {
 			continue
 		}
 
-		os.WriteFile(localPath, data, 0644)
+		if err := os.WriteFile(localPath, data, 0644); err != nil {
+			continue
+		}
 	}
 }

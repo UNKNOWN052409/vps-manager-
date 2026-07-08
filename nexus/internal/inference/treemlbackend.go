@@ -100,7 +100,7 @@ func (b *TreeMLBackend) predictFailureRisk(input Input) (Prediction, error) {
 	features := b.inputToFeatures(input, []string{"cpu_percent", "ram_percent", "disk_percent", "heartbeat_stale_seconds", "recent_failures"})
 	signals := map[string]interface{}{}
 
-	score := 0.5 // default
+	var score float64
 	confidence := 0.6
 	reason := "treeml fallback (no model loaded)"
 
@@ -157,7 +157,7 @@ func (b *TreeMLBackend) predictPlacement(input Input) (Prediction, error) {
 	features := b.inputToFeatures(input, []string{"cpu_percent", "ram_percent", "reliability", "cache_affinity", "transport_score"})
 	signals := map[string]interface{}{}
 
-	score := 0.5
+	var score float64
 	confidence := 0.65
 	reason := "treeml fallback (no model loaded)"
 
@@ -192,7 +192,7 @@ func (b *TreeMLBackend) predictLatency(input Input) (Prediction, error) {
 	features := b.inputToFeatures(input, []string{"ewma_latency_ms", "jitter_ms", "last_latency_ms", "packet_loss"})
 	signals := map[string]interface{}{}
 
-	score := 0.5
+	var score float64
 	confidence := 0.6
 	reason := "treeml fallback (no model loaded)"
 

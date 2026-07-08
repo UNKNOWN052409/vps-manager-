@@ -12,7 +12,6 @@ import (
 	"path"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -25,7 +24,6 @@ type FileServer struct {
 	AuthToken string // optional bearer token for auth
 
 	server   *http.Server
-	mu       sync.Mutex
 	listener net.Listener
 }
 
@@ -65,7 +63,11 @@ func (fs *FileServer) Start() (int, error) {
 		IdleTimeout:  120 * time.Second,
 	}
 
-	go fs.server.Serve(ln)
+	go func() {
+		if err := fs.server.Serve(ln); err != nil && err != http.ErrServerClosed {
+			log.Printf("[Mount] FileServer serve error: %v", err)
+		}
+	}()
 	log.Printf("[Mount] FileServer started on port %d (backend=%T)", actualPort, fs.Backend)
 	return actualPort, nil
 }
@@ -76,7 +78,9 @@ func (fs *FileServer) Stop() {
 	if fs.server != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		fs.server.Shutdown(ctx)
+		if err := fs.server.Shutdown(ctx); err != nil {
+			log.Printf("[Mount] FileServer shutdown error: %v", err)
+		}
 	}
 }
 
@@ -362,7 +366,9 @@ func (fs *FileServer) walkDir(p string, paths *[]string) error {
 		childPath := path.Join(p, e.Name)
 		*paths = append(*paths, childPath)
 		if e.IsDir {
-			fs.walkDir(childPath, paths)
+			if err := fs.walkDir(childPath, paths); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -389,18 +395,35 @@ func (fs *FileServer) listDirHTML(w http.ResponseWriter, r *http.Request, p stri
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	io.WriteString(w, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Index of `)
-	io.WriteString(w, p)
-	io.WriteString(w, `</title>
+	write := func(s string) bool {
+		if _, err := io.WriteString(w, s); err != nil {
+			log.Printf("[Mount] directory listing write error: %v", err)
+			return false
+		}
+		return true
+	}
+	if !write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Index of `) {
+		return
+	}
+	if !write(p) {
+		return
+	}
+	if !write(`</title>
 <style>body{font-family:system-ui;max-width:800px;margin:2em auto;padding:0 1em}
 table{width:100%}th{text-align:left}td{padding:4px 8px}
 tr:nth-child(even){background:#f5f5f5}a{color:#0066cc;text-decoration:none}
 .dir{font-weight:bold}.size{text-align:right;color:#666}
 .time{color:#666;font-size:0.9em}
-</style></head><body><h1>Index of `)
-	io.WriteString(w, p)
-	io.WriteString(w, `</h1><table>
-<tr><th>Name</th><th>Size</th><th>Modified</th></tr>`)
+</style></head><body><h1>Index of `) {
+		return
+	}
+	if !write(p) {
+		return
+	}
+	if !write(`</h1><table>
+<tr><th>Name</th><th>Size</th><th>Modified</th></tr>`) {
+		return
+	}
 
 	// Parent directory link
 	if p != "/" {
@@ -408,7 +431,10 @@ tr:nth-child(even){background:#f5f5f5}a{color:#0066cc;text-decoration:none}
 		if parent == "." {
 			parent = "/"
 		}
-		fmt.Fprintf(w, `<tr><td class="dir"><a href="%s">📁 ..</a></td><td></td><td></td></tr>`, parent)
+		if _, err := fmt.Fprintf(w, `<tr><td class="dir"><a href="%s">📁 ..</a></td><td></td><td></td></tr>`, parent); err != nil {
+			log.Printf("[Mount] directory listing parent write error: %v", err)
+			return
+		}
 	}
 
 	for _, e := range entries {
@@ -417,11 +443,16 @@ tr:nth-child(even){background:#f5f5f5}a{color:#0066cc;text-decoration:none}
 		if e.IsDir {
 			name = "📁 " + name
 		}
-		fmt.Fprintf(w, `<tr><td><a href="%s">%s</a></td><td class="size">%s</td><td class="time">%s</td></tr>`,
-			href, name, formatSize(e.Size), e.ModTime.Format("2006-01-02 15:04"))
+		if _, err := fmt.Fprintf(w, `<tr><td><a href="%s">%s</a></td><td class="size">%s</td><td class="time">%s</td></tr>`,
+			href, name, formatSize(e.Size), e.ModTime.Format("2006-01-02 15:04")); err != nil {
+			log.Printf("[Mount] directory listing row write error: %v", err)
+			return
+		}
 	}
 
-	w.Write([]byte(`</table></body></html>`))
+	if !write(`</table></body></html>`) {
+		return
+	}
 }
 
 // ── Helpers ──

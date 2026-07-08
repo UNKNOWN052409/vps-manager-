@@ -35,7 +35,9 @@ func TestMemoryBackendStoreLoad(t *testing.T) {
 
 func TestMemoryBackendDelete(t *testing.T) {
 	b := NewMemoryBackend()
-	b.Store("key-2", []byte("v2"))
+	if err := b.Store("key-2", []byte("v2")); err != nil {
+		t.Fatalf("Store: %v", err)
+	}
 	err := b.Delete("key-2")
 	if err != nil {
 		t.Fatalf("Delete: %v", err)

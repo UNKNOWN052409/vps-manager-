@@ -311,12 +311,13 @@ func LoadXGBoostJSON(data []byte) (*Model, error) {
 		numFeatures = len(xgbModel.Learner.FeatureNames)
 	}
 
-	model := NewModel(ModelGBDT, baseScore)
-	model.NumFeatures = numFeatures
-	model.NumClasses = numClasses
 	if numClasses <= 1 {
 		numClasses = 1
 	}
+
+	model := NewModel(ModelGBDT, baseScore)
+	model.NumFeatures = numFeatures
+	model.NumClasses = numClasses
 
 	for i, xgbTree := range gbm.Trees {
 		weight := 1.0

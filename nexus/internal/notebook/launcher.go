@@ -40,7 +40,6 @@ type Notebook struct {
 type Launcher struct {
 	mu        sync.Mutex
 	notebooks map[string]*Notebook
-	cmd       *exec.Cmd
 }
 
 // NewLauncher creates a notebook launcher.
@@ -260,6 +259,10 @@ func findFreePort() (int, error) {
 	ln.Close()
 	return port, nil
 }
+
+var _ = findJupyterPython
+var _ = validatePort
+var _ = installJupyterIfMissing
 
 // findJupyterPython returns the path to jupyter's python or the system python.
 func findJupyterPython() string {

@@ -238,6 +238,8 @@ func parseInviteSlotTime(raw string) (time.Time, error) {
 
 // RedeemSlot attempts to redeem an invite slot for a specific resource type.
 // Returns error if quota exhausted or invite invalid.
+var _ = (*SlotManager).inviteLimit
+
 func (sm *SlotManager) inviteLimit(token string, resourceType ResourceType) (int, error) {
 	var limit int
 	err := sm.db.QueryRow(

@@ -126,9 +126,15 @@ func TestRegistry_GetNotFound(t *testing.T) {
 
 func TestRegistry_List(t *testing.T) {
 	r := NewRegistry()
-	r.CreateFromStruct("u1", &Blueprint{Name: "bp-a", Entry: "a.sh"})
-	r.CreateFromStruct("u2", &Blueprint{Name: "bp-b", Entry: "b.sh"})
-	r.CreateFromStruct("u1", &Blueprint{Name: "bp-c", Entry: "c.sh"})
+	if _, err := r.CreateFromStruct("u1", &Blueprint{Name: "bp-a", Entry: "a.sh"}); err != nil {
+		t.Fatalf("CreateFromStruct bp-a failed: %v", err)
+	}
+	if _, err := r.CreateFromStruct("u2", &Blueprint{Name: "bp-b", Entry: "b.sh"}); err != nil {
+		t.Fatalf("CreateFromStruct bp-b failed: %v", err)
+	}
+	if _, err := r.CreateFromStruct("u1", &Blueprint{Name: "bp-c", Entry: "c.sh"}); err != nil {
+		t.Fatalf("CreateFromStruct bp-c failed: %v", err)
+	}
 
 	list := r.List("")
 	if len(list) != 3 {

@@ -328,9 +328,12 @@ func (a *AutoScaler) evaluate() {
 					if newReplicas <= state.MaxReplicas {
 						log.Printf("[Controller] AutoScale UP %s: %d→%d (CPU:%.0f%% RAM:%.0f%%)",
 							group, state.DesiredReplicas, newReplicas, avgCPU, avgRAM)
-						a.manager.SetDesiredReplicas(group, newReplicas)
-						a.lastScaleUp[group] = now
-						a.breachCount[group] = 0
+						if err := a.manager.SetDesiredReplicas(group, newReplicas); err != nil {
+							log.Printf("[Controller] autoscale up failed for %s: %v", group, err)
+						} else {
+							a.lastScaleUp[group] = now
+							a.breachCount[group] = 0
+						}
 					}
 				}
 			}
@@ -341,9 +344,12 @@ func (a *AutoScaler) evaluate() {
 					if newReplicas >= state.MinReplicas && newReplicas >= 1 {
 						log.Printf("[Controller] AutoScale DOWN %s: %d→%d (CPU:%.0f%% RAM:%.0f%%)",
 							group, state.DesiredReplicas, newReplicas, avgCPU, avgRAM)
-						a.manager.SetDesiredReplicas(group, newReplicas)
-						a.lastScaleDown[group] = now
-						a.breachCount[group] = 0
+						if err := a.manager.SetDesiredReplicas(group, newReplicas); err != nil {
+							log.Printf("[Controller] autoscale down failed for %s: %v", group, err)
+						} else {
+							a.lastScaleDown[group] = now
+							a.breachCount[group] = 0
+						}
 					}
 				}
 			}
@@ -362,7 +368,6 @@ type RolloutController struct {
 	manager  *fleet.Manager
 	registry *fleet.ConnRegistry
 	stopCh   chan struct{}
-	mu       sync.Mutex
 }
 
 // NewRolloutController creates a new rollout controller.
@@ -386,11 +391,18 @@ func (rc *RolloutController) StartRollout(group, version string, batchSize int, 
 	}
 
 	// Serialize services to JSON for storage
-	svcJSON, _ := json.Marshal(services)
+	svcJSON, err := json.Marshal(services)
+	if err != nil {
+		return fmt.Errorf("marshal services: %w", err)
+	}
 
 	// Mark rollout start
-	rc.manager.SetRolloutVersion(group, version, "in_progress")
-	rc.manager.SetServiceTemplate(group, string(svcJSON))
+	if err := rc.manager.SetRolloutVersion(group, version, "in_progress"); err != nil {
+		return fmt.Errorf("set rollout in progress: %w", err)
+	}
+	if err := rc.manager.SetServiceTemplate(group, string(svcJSON)); err != nil {
+		return fmt.Errorf("set service template: %w", err)
+	}
 
 	alive := rc.manager.ListNodesInGroup(group)
 	aliveNodes := make([]*fleet.Node, 0, len(alive))
@@ -440,7 +452,9 @@ func (rc *RolloutController) StartRollout(group, version string, batchSize int, 
 		}
 	}
 
-	rc.manager.SetRolloutVersion(group, version, "completed")
+	if err := rc.manager.SetRolloutVersion(group, version, "completed"); err != nil {
+		return fmt.Errorf("set rollout completed: %w", err)
+	}
 	log.Printf("[Rollout] Rollout completed for group %s (version=%s)", group, version)
 	return nil
 }

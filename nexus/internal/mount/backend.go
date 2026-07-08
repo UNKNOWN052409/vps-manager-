@@ -84,7 +84,9 @@ func (b *LocalDirBackend) OpenRead(path string) (io.ReadCloser, error) {
 
 func (b *LocalDirBackend) OpenWrite(path string) (io.WriteCloser, error) {
 	full := b.realPath(path)
-	os.MkdirAll(filepath.Dir(full), 0755)
+	if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+		return nil, err
+	}
 	return os.Create(full)
 }
 
@@ -308,16 +310,26 @@ func (b *MemFSBackend) Rename(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	data, _ := io.ReadAll(r)
-	r.Close()
+	data, err := io.ReadAll(r)
+	if closeErr := r.Close(); closeErr != nil && err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return err
+	}
 
 	// Write to dst
 	w, err := b.OpenWrite(dst)
 	if err != nil {
 		return err
 	}
-	w.Write(data)
-	w.Close()
+	if _, err := w.Write(data); err != nil {
+		_ = w.Close()
+		return err
+	}
+	if err := w.Close(); err != nil {
+		return err
+	}
 
 	// Remove src
 	return b.Remove(src)

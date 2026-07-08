@@ -336,9 +336,9 @@ func (f *MeshFSM) Snapshot() (raft.FSMSnapshot, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	return &meshSnapshot{
-		leader:  f.leader,
-		members: f.members,
-		data:    f.log,
+		Leader:  f.leader,
+		Members: f.members,
+		Data:    f.log,
 	}, nil
 }
 
@@ -350,18 +350,18 @@ func (f *MeshFSM) Restore(rc io.ReadCloser) error {
 		return err
 	}
 	f.mu.Lock()
-	f.leader = snap.leader
-	f.members = snap.members
-	f.log = snap.data
+	f.leader = snap.Leader
+	f.members = snap.Members
+	f.log = snap.Data
 	f.mu.Unlock()
 	return nil
 }
 
 // meshSnapshot implements raft.FSMSnapshot.
 type meshSnapshot struct {
-	leader  string
-	members []string
-	data    [][]byte
+	Leader  string   `json:"leader"`
+	Members []string `json:"members"`
+	Data    [][]byte `json:"data"`
 }
 
 func (s *meshSnapshot) Persist(sink raft.SnapshotSink) error {

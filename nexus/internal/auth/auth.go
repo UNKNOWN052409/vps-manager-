@@ -71,7 +71,7 @@ func (l *loginRateLimiter) check(key string) error {
 
 	// Check if currently locked out
 	if time.Now().Before(a.lockedUntil) {
-		remaining := a.lockedUntil.Sub(time.Now()).Seconds()
+		remaining := time.Until(a.lockedUntil).Seconds()
 		return fmt.Errorf("too many attempts — try again in %.0f seconds", remaining)
 	}
 
@@ -157,10 +157,7 @@ func isSafeRedirect(url string) bool {
 	// Allow relative URLs only
 	if strings.HasPrefix(url, "/") {
 		// Block protocol-relative URLs (//evil.com) which bypass CORS
-		if strings.HasPrefix(url, "//") {
-			return false
-		}
-		return true
+		return !strings.HasPrefix(url, "//")
 	}
 	// Reject all absolute URLs (prevents open redirect to external sites)
 	return false

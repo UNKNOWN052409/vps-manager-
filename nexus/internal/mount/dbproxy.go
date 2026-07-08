@@ -9,7 +9,6 @@ import (
 	"os"
 	"path"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -23,7 +22,6 @@ type DBProxyBackend struct {
 	db     *sql.DB
 	dbType string
 	tables []string
-	mu     sync.RWMutex
 }
 
 // NewDBProxyBackend creates a DB proxy backend for a database connection.
@@ -56,8 +54,13 @@ func (b *DBProxyBackend) discoverTables() ([]string, error) {
 	var tables []string
 	for rows.Next() {
 		var name string
-		rows.Scan(&name)
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
 		tables = append(tables, name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return tables, nil
 }
@@ -202,7 +205,10 @@ func (b *DBProxyBackend) getColumns(tableName string) ([]columnInfo, error) {
 	// information_schema returns: column_name, data_type
 	// SHOW COLUMNS returns: Field, Type, Null, Key, Default, Extra
 
-	colNames, _ := rows.Columns()
+	colNames, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
 	isPragma := len(colNames) >= 2 && colNames[0] == "cid"
 
 	for rows.Next() {
@@ -210,13 +216,20 @@ func (b *DBProxyBackend) getColumns(tableName string) ([]columnInfo, error) {
 			var cid, notnull, pk int
 			var name, colType string
 			var dflt interface{}
-			rows.Scan(&cid, &name, &colType, &notnull, &dflt, &pk)
+			if err := rows.Scan(&cid, &name, &colType, &notnull, &dflt, &pk); err != nil {
+				return nil, err
+			}
 			cols = append(cols, columnInfo{Name: name, Type: colType})
 		} else {
 			var name, colType string
-			rows.Scan(&name, &colType)
+			if err := rows.Scan(&name, &colType); err != nil {
+				return nil, err
+			}
 			cols = append(cols, columnInfo{Name: name, Type: colType})
 		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return cols, nil
 }
@@ -270,7 +283,9 @@ func (b *DBProxyBackend) rowsToCSV(rows *sql.Rows) (io.ReadCloser, error) {
 
 	var buf strings.Builder
 	writer := csv.NewWriter(&buf)
-	writer.Write(columns)
+	if err := writer.Write(columns); err != nil {
+		return nil, err
+	}
 
 	for rows.Next() {
 		values := make([]interface{}, len(columns))
@@ -279,7 +294,9 @@ func (b *DBProxyBackend) rowsToCSV(rows *sql.Rows) (io.ReadCloser, error) {
 			ptrs[i] = &values[i]
 		}
 
-		rows.Scan(ptrs...)
+		if err := rows.Scan(ptrs...); err != nil {
+			return nil, err
+		}
 		record := make([]string, len(columns))
 		for i, val := range values {
 			if val == nil {
@@ -290,9 +307,17 @@ func (b *DBProxyBackend) rowsToCSV(rows *sql.Rows) (io.ReadCloser, error) {
 				record[i] = fmt.Sprintf("%v", val)
 			}
 		}
-		writer.Write(record)
+		if err := writer.Write(record); err != nil {
+			return nil, err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	writer.Flush()
+	if err := writer.Error(); err != nil {
+		return nil, err
+	}
 
 	return io.NopCloser(strings.NewReader(buf.String())), nil
 }
@@ -357,7 +382,7 @@ func (b *DBProxyBackend) Stat(vpath string) (FileInfo, error) {
 	if err == nil {
 		for _, t := range tables {
 			if vpath == t || strings.HasPrefix(vpath, t+"/") {
-				return FileInfo{Name: path.Base(vpath), IsDir: strings.HasPrefix(vpath, t+"/") == false, ModTime: time.Now()}, nil
+				return FileInfo{Name: path.Base(vpath), IsDir: !strings.HasPrefix(vpath, t+"/"), ModTime: time.Now()}, nil
 			}
 		}
 	}

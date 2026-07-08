@@ -58,7 +58,6 @@ type OnlineOptimizer struct {
 	snapshots     []MetricSnapshot
 	bestParams    map[string]float64
 	bestFitness   float64
-	running       bool
 	gen           int
 	stateDir      string
 	lastApplyTime time.Time

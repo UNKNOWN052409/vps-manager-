@@ -210,7 +210,6 @@ type RestartWatcher struct {
 	mu      sync.Mutex
 	retries map[string]int       // capsuleID → attempt count
 	nextTry map[string]time.Time // capsuleID → earliest next restart time
-	stopped bool
 }
 
 // NewRestartWatcher creates a restart policy watcher.

@@ -105,7 +105,6 @@ type Engine struct {
 	// Configuration
 	exchangeInterval time.Duration
 	minPeersForAgg   int
-	aggregationRound int
 }
 
 // GlobalModel is the aggregated model after a round of FedAvg.

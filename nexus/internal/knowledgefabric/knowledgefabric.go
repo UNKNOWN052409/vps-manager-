@@ -214,13 +214,10 @@ func (ks *KnowledgeStore) prune() {
 	if len(ks.records) <= ks.maxTotal {
 		return
 	}
-	// Remove oldest records
-	oldest := make([]string, 0, len(ks.records)-ks.maxTotal)
+	// Remove expired records
 	for k, r := range ks.records {
 		if time.Since(r.LastUpdated) > r.TTL {
 			delete(ks.records, k)
-		} else {
-			oldest = append(oldest, k)
 		}
 	}
 	// If still over limit, remove oldest by last updated

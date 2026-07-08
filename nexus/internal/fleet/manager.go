@@ -57,6 +57,9 @@ const (
 	halfOpenMaxRetry    = 1                // one revive attempt in half-open state
 )
 
+var _ = breakerThreshold
+var _ = (*Manager).persistNode
+
 // breakerThreshold returns whether the crash count exceeds the configured threshold.
 func breakerThreshold(crashes []time.Time, window time.Duration, now time.Time) bool {
 	cutoff := now.Add(-window)
@@ -199,7 +202,6 @@ type Manager struct {
 	trafficIdx         int
 	stateMu            sync.RWMutex
 	groupStates        map[string]*GroupState // groupName → desired state
-	fleetDB            *sql.DB                // separate DB for desired state
 	metricsLog         []MetricsSample
 	metricsMu          sync.RWMutex
 	metricsIdx         int

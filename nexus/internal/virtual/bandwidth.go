@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
@@ -41,7 +40,6 @@ type BandwidthProxy struct {
 	manager     *fleet.Manager
 	port        int
 	proxyPort   int // port on VPS nodes that accepts forwarded traffic
-	roundRobin  atomic.Uint64
 	mu          sync.RWMutex
 	nodeClients map[string]*http.Client // per-node HTTP clients
 	server      *http.Server
@@ -87,7 +85,11 @@ func (bp *BandwidthProxy) Start() error {
 	}
 
 	log.Printf("[Bandwidth] Proxy started on port %d", bp.port)
-	go bp.server.Serve(ln)
+	go func() {
+		if err := bp.server.Serve(ln); err != nil && err != http.ErrServerClosed {
+			log.Printf("[Bandwidth] proxy server error: %v", err)
+		}
+	}()
 	go bp.refreshLoop()
 	return nil
 }
@@ -301,7 +303,10 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.WriteHeader(resp.StatusCode)
-	io.Copy(w, resp.Body)
+	if _, err := io.Copy(w, resp.Body); err != nil {
+		log.Printf("[Bandwidth] response copy error: %v", err)
+		return
+	}
 
 	log.Printf("[Bandwidth] Routed %s %s through %s (via %s)",
 		r.Method, targetURL.Host, route.NodeID, route.Address)
@@ -405,12 +410,16 @@ func (tp *TCPProxy) handleConn(clientConn net.Conn) {
 	wg.Add(2)
 
 	go func() {
-		io.Copy(backendConn, clientConn)
-		wg.Done()
+		defer wg.Done()
+		if _, err := io.Copy(backendConn, clientConn); err != nil {
+			log.Printf("[Bandwidth] client-to-backend copy error: %v", err)
+		}
 	}()
 	go func() {
-		io.Copy(clientConn, backendConn)
-		wg.Done()
+		defer wg.Done()
+		if _, err := io.Copy(clientConn, backendConn); err != nil {
+			log.Printf("[Bandwidth] backend-to-client copy error: %v", err)
+		}
 	}()
 
 	wg.Wait()
@@ -467,7 +476,9 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 	}
 
 	// No auth
-	conn.Write([]byte{0x05, 0x00})
+	if _, err := conn.Write([]byte{0x05, 0x00}); err != nil {
+		return
+	}
 
 	// Read request
 	n, err = conn.Read(buf)
@@ -499,12 +510,16 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 	// Route through bandwidth proxy — pick a node
 	route := ss.proxy.pickRoute()
 	if route == nil {
-		conn.Write([]byte{0x05, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
+		if _, err := conn.Write([]byte{0x05, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}); err != nil {
+			log.Printf("[SOCKS] failed to send failure response: %v", err)
+		}
 		return
 	}
 
 	// SOCKS requires a real Cell-side TCP tunnel. Do not silently fall back to
 	// local Core egress; that would misrepresent bandwidth routing and leak policy.
 	log.Printf("[SOCKS] Cell tunnel unavailable for route %s to %s:%d", route.NodeID, host, port)
-	conn.Write([]byte{0x05, 0x07, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
+	if _, err := conn.Write([]byte{0x05, 0x07, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}); err != nil {
+		log.Printf("[SOCKS] failed to send unsupported response: %v", err)
+	}
 }
