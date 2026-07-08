@@ -74,8 +74,14 @@ func getEnv(key, def string) string {
 }
 
 func httpClient() *http.Client {
+	timeout := 120 * time.Second
+	if raw := os.Getenv("FABRIC_HTTP_TIMEOUT"); raw != "" {
+		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
+			timeout = parsed
+		}
+	}
 	return &http.Client{
-		Timeout:   30 * time.Second,
+		Timeout:   timeout,
 		Transport: &http.Transport{TLSClientConfig: protocol.TLSConfig("")},
 	}
 }
