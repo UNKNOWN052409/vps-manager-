@@ -46,12 +46,12 @@ type ColabEngine struct {
 }
 
 type colabNode struct {
-	info        *NodeInfo
-	cookie      string
-	runtimeID   string
-	sessionID   string
-	kernelID    string
-	status      EngineStatus
+	info      *NodeInfo
+	cookie    string
+	runtimeID string
+	sessionID string
+	kernelID  string
+	status    EngineStatus
 }
 
 // NewColabEngine creates a new Google Colab engine.
@@ -171,11 +171,11 @@ func (e *ColabEngine) discoverRuntimes(ctx context.Context, cookie string) (*col
 
 	var result struct {
 		Runtimes []struct {
-			ID         string `json:"id"`
-			SessionID  string `json:"sessionId"`
-			KernelID   string `json:"kernelId"`
-			Backend    string `json:"backend"`
-			State      string `json:"state"`
+			ID        string `json:"id"`
+			SessionID string `json:"sessionId"`
+			KernelID  string `json:"kernelId"`
+			Backend   string `json:"backend"`
+			State     string `json:"state"`
 		} `json:"runtimes"`
 	}
 
@@ -301,12 +301,12 @@ func (e *ColabEngine) Exec(ctx context.Context, nodeID string, command string, t
 func (e *ColabEngine) execViaKernel(ctx context.Context, n *colabNode, command string, start time.Time) (*ExecResult, error) {
 	// Jupyter kernel execution request
 	execReq := map[string]interface{}{
-		"code": []string{command},
-		"silent":      false,
-		"store_history": false,
+		"code":             []string{command},
+		"silent":           false,
+		"store_history":    false,
 		"user_expressions": map[string]string{},
-		"allow_stdin": false,
-		"stop_on_error": true,
+		"allow_stdin":      false,
+		"stop_on_error":    true,
 	}
 
 	body, _ := json.Marshal(execReq)
@@ -334,16 +334,16 @@ func (e *ColabEngine) execViaKernel(ctx context.Context, n *colabNode, command s
 			Stderr:     string(bodyBytes),
 			ExitCode:   1,
 			DurationMs: time.Since(start).Milliseconds(),
-			Error:     fmt.Sprintf("kernel returned %s", resp.Status),
+			Error:      fmt.Sprintf("kernel returned %s", resp.Status),
 		}, nil
 	}
 
 	var result struct {
-		Status   string `json:"status"`
-		Output   string `json:"output"`
-		Error    string `json:"error"`
+		Status    string `json:"status"`
+		Output    string `json:"output"`
+		Error     string `json:"error"`
 		ErrorName string `json:"errorName"`
-		Text     string `json:"text"`
+		Text      string `json:"text"`
 	}
 	json.NewDecoder(resp.Body).Decode(&result)
 

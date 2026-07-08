@@ -3,14 +3,14 @@
 //
 // Three memory systems:
 //
-//   Semantic Space — objects addressable by tags, categories, attributes
-//     ["project:fabric", "type:config", "env:prod"] → [obj1, obj3]
+//	Semantic Space — objects addressable by tags, categories, attributes
+//	  ["project:fabric", "type:config", "env:prod"] → [obj1, obj3]
 //
-//   Associative Memory — "find things related to X" using term-frequency
-//     overlap scoring with no ML dependence (pure TF heuristic)
+//	Associative Memory — "find things related to X" using term-frequency
+//	  overlap scoring with no ML dependence (pure TF heuristic)
 //
-//   Episodic Memory — time-ordered memory of intents, outcomes, and events
-//     with temporal queries ("what happened in the last hour")
+//	Episodic Memory — time-ordered memory of intents, outcomes, and events
+//	  with temporal queries ("what happened in the last hour")
 //
 // All memory is stored in the underlying DKM fabric and benefits from
 // automatic promotion/demotion across L1-L4 tiers.
@@ -39,25 +39,25 @@ const (
 type MemoryType string
 
 const (
-	TypeSemantic   MemoryType = "semantic"   // tag/attribute-addressable
+	TypeSemantic    MemoryType = "semantic"    // tag/attribute-addressable
 	TypeAssociative MemoryType = "associative" // association-addressable
-	TypeEpisodic   MemoryType = "episodic"   // time-ordered event
+	TypeEpisodic    MemoryType = "episodic"    // time-ordered event
 )
 
 // ── Semantic Entry ──
 
 // SemanticEntry is a unit of semantic memory.
 type SemanticEntry struct {
-	ID         string                 `json:"id"`
-	Kind       string                 `json:"kind"`       // "intent", "config", "result", "cell_state", "knowledge"
-	Tags       []string               `json:"tags"`       // hierarchical tags: ["project:fabric", "type:config"]
-	Attributes map[string]string      `json:"attributes"` // key-value attributes
-	Data       interface{}            `json:"-"`
-	DataSize   int64                  `json:"data_size"`
-	CreatedAt  time.Time              `json:"created_at"`
-	AccessedAt time.Time              `json:"accessed_at"`
-	AccessCount int64                 `json:"access_count"`
-	Source     string                 `json:"source,omitempty"` // engine that created this
+	ID          string            `json:"id"`
+	Kind        string            `json:"kind"`       // "intent", "config", "result", "cell_state", "knowledge"
+	Tags        []string          `json:"tags"`       // hierarchical tags: ["project:fabric", "type:config"]
+	Attributes  map[string]string `json:"attributes"` // key-value attributes
+	Data        interface{}       `json:"-"`
+	DataSize    int64             `json:"data_size"`
+	CreatedAt   time.Time         `json:"created_at"`
+	AccessedAt  time.Time         `json:"accessed_at"`
+	AccessCount int64             `json:"access_count"`
+	Source      string            `json:"source,omitempty"` // engine that created this
 }
 
 // ── Association ──
@@ -77,7 +77,7 @@ type Association struct {
 type EpisodicRecord struct {
 	ID        string                 `json:"id"`
 	Timestamp time.Time              `json:"timestamp"`
-	Type      string                 `json:"type"` // "intent", "outcome", "crash", "heal", "decision"
+	Type      string                 `json:"type"`  // "intent", "outcome", "crash", "heal", "decision"
 	Actor     string                 `json:"actor"` // engine or cell that generated this
 	Summary   string                 `json:"summary"`
 	Detail    map[string]interface{} `json:"detail,omitempty"`
@@ -92,15 +92,15 @@ type EpisodicRecord struct {
 //   - episodic: sorted ring buffer of recent events
 //   - termFreq: ID → term-frequency vector for similarity scoring
 type Engine struct {
-	mu            sync.RWMutex
-	tagInverted   map[string]map[string]bool      // tag → entryIDs
-	entries       map[string]*SemanticEntry
-	associations  map[string][]*Association        // fromID → associations
-	episodic      []*EpisodicRecord                // sorted by timestamp desc
-	termFreq      map[string]map[string]float64    // entryID → {term → frequency}
+	mu           sync.RWMutex
+	tagInverted  map[string]map[string]bool // tag → entryIDs
+	entries      map[string]*SemanticEntry
+	associations map[string][]*Association     // fromID → associations
+	episodic     []*EpisodicRecord             // sorted by timestamp desc
+	termFreq     map[string]map[string]float64 // entryID → {term → frequency}
 
-	maxEpisodic   int
-	maxEntries    int
+	maxEpisodic int
+	maxEntries  int
 
 	// Callbacks
 	onEntryStored func(entry *SemanticEntry)
@@ -137,16 +137,16 @@ func (e *Engine) Store(id, kind string, data interface{}, dataSize int64, opts *
 	}
 
 	entry := &SemanticEntry{
-		ID:         id,
-		Kind:       kind,
-		Tags:       opts.Tags,
-		Attributes: opts.Attributes,
-		Data:       data,
-		DataSize:   dataSize,
-		CreatedAt:  time.Now(),
-		AccessedAt: time.Now(),
+		ID:          id,
+		Kind:        kind,
+		Tags:        opts.Tags,
+		Attributes:  opts.Attributes,
+		Data:        data,
+		DataSize:    dataSize,
+		CreatedAt:   time.Now(),
+		AccessedAt:  time.Now(),
 		AccessCount: 1,
-		Source:     opts.Source,
+		Source:      opts.Source,
 	}
 
 	e.mu.Lock()
@@ -448,8 +448,8 @@ func (e *Engine) Prune(keepRatio float64) int {
 
 	// Collect entries sorted by access count + recency
 	type scored struct {
-		id     string
-		score  float64
+		id    string
+		score float64
 	}
 	scoredEntries := make([]scored, 0, len(e.entries))
 	now := time.Now()

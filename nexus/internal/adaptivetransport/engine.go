@@ -8,15 +8,15 @@
 //
 // Architecture:
 //
-//   Multipath Fabric — tracks every known path between Cells
-//         ↓
-//   Congestion Tracker — records patterns, predicts future congestion
-//         ↓
-//   Bandwidth Pool — aggregates bandwidth across multiple cells
-//         ↓
-//   Connection Healer — automatic failover and reconnection
-//         ↓
-//   Transport Knowledge Cache — everything learned is cached locally
+//	Multipath Fabric — tracks every known path between Cells
+//	      ↓
+//	Congestion Tracker — records patterns, predicts future congestion
+//	      ↓
+//	Bandwidth Pool — aggregates bandwidth across multiple cells
+//	      ↓
+//	Connection Healer — automatic failover and reconnection
+//	      ↓
+//	Transport Knowledge Cache — everything learned is cached locally
 //
 // Every transport event updates the engine's internal models. No training
 // interruption. No cloud dependency. Pure passive optimization.
@@ -46,12 +46,12 @@ const (
 type PathType string
 
 const (
-	PathDirectTCP   PathType = "direct_tcp"
-	PathWebSocket   PathType = "websocket"
-	PathTunnel      PathType = "tunnel"
-	PathRelay       PathType = "relay"
-	PathWireGuard   PathType = "wireguard"
-	PathProxy       PathType = "proxy"
+	PathDirectTCP PathType = "direct_tcp"
+	PathWebSocket PathType = "websocket"
+	PathTunnel    PathType = "tunnel"
+	PathRelay     PathType = "relay"
+	PathWireGuard PathType = "wireguard"
+	PathProxy     PathType = "proxy"
 )
 
 // ── Path Record ──
@@ -63,10 +63,10 @@ type PathRecord struct {
 	PathType    PathType  `json:"path_type"`
 	RTTMs       float64   `json:"rtt_ms"`
 	JitterMs    float64   `json:"jitter_ms"`
-	PacketLoss  float64   `json:"packet_loss"`  // 0.0-1.0
+	PacketLoss  float64   `json:"packet_loss"` // 0.0-1.0
 	Bandwidth   float64   `json:"bandwidth_mbps"`
-	Congestion  float64   `json:"congestion"`   // 0.0-1.0
-	Reliability float64   `json:"reliability"`  // 0.0-1.0 (EWMA)
+	Congestion  float64   `json:"congestion"`  // 0.0-1.0
+	Reliability float64   `json:"reliability"` // 0.0-1.0 (EWMA)
 	Samples     int       `json:"samples"`
 	FirstSeen   time.Time `json:"first_seen"`
 	LastSeen    time.Time `json:"last_seen"`
@@ -107,7 +107,7 @@ func (p *PathRecord) PathScore() float64 {
 
 // CongestionPattern records a learned congestion pattern for a time-of-day.
 type CongestionPattern struct {
-	TimeOfDay    time.Duration `json:"time_of_day"`    // nanoseconds since midnight
+	TimeOfDay    time.Duration `json:"time_of_day"` // nanoseconds since midnight
 	AvgLatency   float64       `json:"avg_latency_ms"`
 	AvgJitter    float64       `json:"avg_jitter_ms"`
 	AvgLoss      float64       `json:"avg_loss"`
@@ -381,7 +381,7 @@ type bwAllocation struct {
 	StreamID  string    `json:"stream_id"`
 	CellID    string    `json:"cell_id"`
 	Allocated float64   `json:"allocated_mbps"` // Mbps allocated
-	Used      float64   `json:"used_mbps"`       // actual Mbps used
+	Used      float64   `json:"used_mbps"`      // actual Mbps used
 	Created   time.Time `json:"created"`
 	LastUsed  time.Time `json:"last_used"`
 }
@@ -478,18 +478,18 @@ type Healer struct {
 	knownConns      map[string]*connHealth // connectionID → health
 	healThreshold   float64                // reliability below this triggers heal
 	checkInterval   time.Duration
-	totalRecoveries int                    // total successful heal events
+	totalRecoveries int // total successful heal events
 }
 
 type connHealth struct {
-	ConnID      string       `json:"conn_id"`
-	FromNode    string       `json:"from_node"`
-	ToNode      string       `json:"to_node"`
-	PathType    PathType     `json:"path_type"`
-	Reliability float64      `json:"reliability"`
-	LastOK      time.Time    `json:"last_ok"`
-	FailureCount int         `json:"failure_count"`
-	HealCount   int          `json:"heal_count"`
+	ConnID       string    `json:"conn_id"`
+	FromNode     string    `json:"from_node"`
+	ToNode       string    `json:"to_node"`
+	PathType     PathType  `json:"path_type"`
+	Reliability  float64   `json:"reliability"`
+	LastOK       time.Time `json:"last_ok"`
+	FailureCount int       `json:"failure_count"`
+	HealCount    int       `json:"heal_count"`
 }
 
 // NewHealer creates a connection healer.
@@ -595,16 +595,16 @@ func (e *Engine) Status() map[string]interface{} {
 	bwStats := e.bwPool.Stats()
 
 	return map[string]interface{}{
-		"paths_tracked":      len(e.paths),
-		"healthy_paths":      healthyPaths,
-		"avg_rtt_ms":         math.Round(avgRTT*10) / 10,
-		"path_breakdown":     pathStats,
+		"paths_tracked":       len(e.paths),
+		"healthy_paths":       healthyPaths,
+		"avg_rtt_ms":          math.Round(avgRTT*10) / 10,
+		"path_breakdown":      pathStats,
 		"congestion_patterns": len(e.congestion),
-		"total_failovers":    e.totalFailovers,
-		"last_failover":      e.lastFailover.Format(time.RFC3339),
-		"bandwidth_pool":     bwStats,
-		"failover_count":     e.totalFailovers,
-		"recovery_count":     e.totalRecoveries,
+		"total_failovers":     e.totalFailovers,
+		"last_failover":       e.lastFailover.Format(time.RFC3339),
+		"bandwidth_pool":      bwStats,
+		"failover_count":      e.totalFailovers,
+		"recovery_count":      e.totalRecoveries,
 	}
 }
 

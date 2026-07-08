@@ -18,12 +18,12 @@ type mockCell struct {
 	reasons  []string
 }
 
-func (m mockCell) GetCellID() string                       { return m.cellID }
-func (m mockCell) GetProvider() string                      { return m.provider }
-func (m mockCell) GetCostUSD() float64                      { return m.costUSD }
-func (m mockCell) GetTotalTime() time.Duration              { return m.totalT }
-func (m mockCell) GetScore() float64                        { return m.score }
-func (m mockCell) GetReasons() []string                     { return m.reasons }
+func (m mockCell) GetCellID() string           { return m.cellID }
+func (m mockCell) GetProvider() string         { return m.provider }
+func (m mockCell) GetCostUSD() float64         { return m.costUSD }
+func (m mockCell) GetTotalTime() time.Duration { return m.totalT }
+func (m mockCell) GetScore() float64           { return m.score }
+func (m mockCell) GetReasons() []string        { return m.reasons }
 
 type mockGenome struct{}
 

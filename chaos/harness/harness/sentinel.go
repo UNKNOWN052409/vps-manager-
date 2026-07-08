@@ -31,7 +31,7 @@ type SentinelSim struct {
 	alive      atomic.Bool
 	hbInterval time.Duration
 	stopCh     chan struct{}
-	stopOnce   sync.Once  // prevents double-close of stopCh
+	stopOnce   sync.Once // prevents double-close of stopCh
 	coreURL    string
 
 	// Metrics

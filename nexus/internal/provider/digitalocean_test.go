@@ -69,13 +69,13 @@ func TestDigitalOceanNameMethod(t *testing.T) {
 func TestDigitalOceanRequestFormat(t *testing.T) {
 	// Test that we construct requests correctly without hitting real API
 	do := &digitalOcean{token: "test-token-abc"}
-	
+
 	// We can't easily test doReq without DI, but we can verify
 	// the structure is set up correctly
 	if do.token != "test-token-abc" {
 		t.Error("token not stored correctly")
 	}
-	
+
 	// The actual HTTP request format would be tested if we had
 	// a configurable base URL for dependency injection
 	t.Log("Provider HTTP contract tests require base URL injection")
@@ -86,7 +86,7 @@ func TestDigitalOceanCreateBodyFormat(t *testing.T) {
 	// We can't easily test this without DI, but we document the expected format
 	t.Log("Expected POST /droplets body format:")
 	t.Log(`{"name":"...","region":"...","size":"...","image":"...","tags":["..."],"ssh_keys":[]}`)
-	
+
 	// To fully test this, digitalOcean needs:
 	// 1. A configurable base URL field
 	// 2. Or a configurable http.Client

@@ -30,10 +30,10 @@ import (
 // ── Retry Configuration ──
 
 const (
-	maxPlanRetries     = 3                     // max retry attempts when planning fails or returns no plans
-	retryBaseDelay     = 500 * time.Millisecond // initial delay between retries
-	retryMaxDelay      = 5 * time.Second        // cap on retry delay
-	retryJitter        = 0.3                    // ±30% jitter on retry delay
+	maxPlanRetries = 3                      // max retry attempts when planning fails or returns no plans
+	retryBaseDelay = 500 * time.Millisecond // initial delay between retries
+	retryMaxDelay  = 5 * time.Second        // cap on retry delay
+	retryJitter    = 0.3                    // ±30% jitter on retry delay
 )
 
 // retryDelay computes exponential backoff with jitter for retry n (0-indexed).
@@ -79,7 +79,7 @@ type Plan struct {
 	Reasons           []string               `json:"reasons"`
 	KnowledgeUsed     []string               `json:"knowledge_used"` // what knowledge informed this
 	GenomeProfile     map[string]interface{} `json:"genome_profile,omitempty"`
-	RetryCount        int                    `json:"retry_count"`    // how many retries were needed
+	RetryCount        int                    `json:"retry_count"` // how many retries were needed
 	CreatedAt         time.Time              `json:"created_at"`
 }
 

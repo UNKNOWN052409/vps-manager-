@@ -237,7 +237,7 @@ func TestGraph_FindBest(t *testing.T) {
 func TestGraph_FindBest_Limit(t *testing.T) {
 	g := NewGraph()
 	for i := 0; i < 5; i++ {
-			cid := fmt.Sprintf("c%d", i)
+		cid := fmt.Sprintf("c%d", i)
 		c := g.RegisterCell(cid, "do", "nyc3")
 		c.SetWorkloadScore("batch", 0.8)
 	}

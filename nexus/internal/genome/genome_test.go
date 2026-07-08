@@ -95,7 +95,7 @@ func TestGenome_ObserveExecution_Failure(t *testing.T) {
 	sig := ExecSignature{
 		CellID: "c1", Failed: true,
 		FailureReason: "OOM",
-		DurationMs: 1000, Timestamp: time.Now(),
+		DurationMs:    1000, Timestamp: time.Now(),
 	}
 	g.ObserveExecution(sig)
 

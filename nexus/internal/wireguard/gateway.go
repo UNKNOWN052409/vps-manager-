@@ -44,13 +44,13 @@ type Request struct {
 }
 
 type Result struct {
-	Plan          Plan     `json:"plan"`
-	OK            bool     `json:"ok"`
-	Output        string   `json:"output,omitempty"`
-	Error         string   `json:"error,omitempty"`
-	VerifyOutput  string   `json:"verify_output,omitempty"`
-	PreflightOK   bool     `json:"preflight_ok,omitempty"`
-	PreflightLog  []string `json:"preflight_log,omitempty"`
+	Plan         Plan     `json:"plan"`
+	OK           bool     `json:"ok"`
+	Output       string   `json:"output,omitempty"`
+	Error        string   `json:"error,omitempty"`
+	VerifyOutput string   `json:"verify_output,omitempty"`
+	PreflightOK  bool     `json:"preflight_ok,omitempty"`
+	PreflightLog []string `json:"preflight_log,omitempty"`
 }
 
 type Plan struct {

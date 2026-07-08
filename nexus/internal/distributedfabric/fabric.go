@@ -27,12 +27,12 @@ const (
 
 // RingNode represents a cell on the consistent hashing ring.
 type RingNode struct {
-	ID        string    `json:"id"`
-	Address   string    `json:"address"`
-	Weight    int       `json:"weight"` // 1-100, affects replica placement
-	Online    bool      `json:"online"`
-	LastSeen  time.Time `json:"last_seen"`
-	Capacity  float64   `json:"capacity"` // available capacity 0.0-1.0
+	ID       string    `json:"id"`
+	Address  string    `json:"address"`
+	Weight   int       `json:"weight"` // 1-100, affects replica placement
+	Online   bool      `json:"online"`
+	LastSeen time.Time `json:"last_seen"`
+	Capacity float64   `json:"capacity"` // available capacity 0.0-1.0
 }
 
 // RingSlot is a virtual slot on the consistent hashing ring.
@@ -49,9 +49,9 @@ type ConsistentHashRing struct {
 	replicas int        // desired replica count
 
 	// Statistics
-	totalKeys        int64
-	totalRebalances  int
-	lastRebalance    time.Time
+	totalKeys       int64
+	totalRebalances int
+	lastRebalance   time.Time
 }
 
 // NewRing creates a consistent hashing ring.
@@ -275,10 +275,10 @@ func (rm *ReplicaManager) Stats() map[string]interface{} {
 	rm.mu.Lock()
 	defer rm.mu.Unlock()
 	return map[string]interface{}{
-		"total_syncs":    rm.totalSyncs,
-		"failed_syncs":   rm.failedSyncs,
-		"pending_repls":  rm.pendingReplications,
-		"replication":    rm.ring.replicas,
+		"total_syncs":   rm.totalSyncs,
+		"failed_syncs":  rm.failedSyncs,
+		"pending_repls": rm.pendingReplications,
+		"replication":   rm.ring.replicas,
 	}
 }
 
@@ -289,7 +289,7 @@ type GC struct {
 	mu         sync.Mutex
 	refCounts  map[string]int64 // object key → reference count
 	marked     map[string]bool  // objects marked for GC
-	collectors []func()        // collector callbacks
+	collectors []func()         // collector callbacks
 
 	totalCollected int64
 	bytesCollected int64
@@ -375,11 +375,11 @@ func (g *GC) Stats() map[string]interface{} {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return map[string]interface{}{
-		"ref_counts":       len(g.refCounts),
-		"marked_for_gc":    len(g.marked),
-		"total_collected":  g.totalCollected,
-		"bytes_collected":  g.bytesCollected,
-		"last_collect":     g.lastCollect.Format(time.RFC3339),
+		"ref_counts":      len(g.refCounts),
+		"marked_for_gc":   len(g.marked),
+		"total_collected": g.totalCollected,
+		"bytes_collected": g.bytesCollected,
+		"last_collect":    g.lastCollect.Format(time.RFC3339),
 	}
 }
 
@@ -410,9 +410,9 @@ func (dm *DistributionManager) Locate(key string) []string {
 // Stats returns comprehensive distribution stats.
 func (dm *DistributionManager) Stats() map[string]interface{} {
 	return map[string]interface{}{
-		"ring":       dm.Ring.Stats(),
+		"ring":        dm.Ring.Stats(),
 		"replication": dm.Replica.Stats(),
-		"gc":         dm.GC.Stats(),
+		"gc":          dm.GC.Stats(),
 	}
 }
 

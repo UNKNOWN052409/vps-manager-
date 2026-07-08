@@ -213,8 +213,8 @@ func (p *Planner) Stats() map[string]interface{} {
 		totalLocations += len(locs)
 	}
 	return map[string]interface{}{
-		"datasets_tracked":  datasets,
-		"total_locations":   totalLocations,
-		"cells_tracked":     len(p.bandwidth),
+		"datasets_tracked": datasets,
+		"total_locations":  totalLocations,
+		"cells_tracked":    len(p.bandwidth),
 	}
 }

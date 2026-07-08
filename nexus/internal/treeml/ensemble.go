@@ -26,7 +26,7 @@ import (
 // Node is a single node in a decision tree.
 type Node struct {
 	ID        int     `json:"id"`
-	Feature   int     `json:"feature"`             // feature index to split on (-1 for leaf)
+	Feature   int     `json:"feature"`              // feature index to split on (-1 for leaf)
 	Threshold float64 `json:"threshold,omitempty"`  // split threshold
 	Left      *Node   `json:"-"`                    // left child (≤ threshold)
 	Right     *Node   `json:"-"`                    // right child (> threshold)
@@ -72,9 +72,9 @@ func (t *Tree) Predict(features []float64) float64 {
 type ModelType string
 
 const (
-	ModelGBDT        ModelType = "gbdt"
+	ModelGBDT         ModelType = "gbdt"
 	ModelRandomForest ModelType = "random_forest"
-	ModelIsolation   ModelType = "isolation_forest"
+	ModelIsolation    ModelType = "isolation_forest"
 )
 
 // Model is a tree ensemble (GBDT, RandomForest, etc.)
@@ -94,8 +94,8 @@ type Model struct {
 // NewModel creates an empty tree ensemble model.
 func NewModel(modelType ModelType, baseScore float64) *Model {
 	return &Model{
-		Type:      modelType,
-		BaseScore: baseScore,
+		Type:       modelType,
+		BaseScore:  baseScore,
 		NumClasses: 1,
 	}
 }
@@ -242,10 +242,10 @@ type XGBoostJSONModel struct {
 }
 
 type XGBoostLearner struct {
-	Attributes   map[string]interface{} `json:"attributes"`
-	FeatureNames []string               `json:"feature_names"`
-	Features     XGBoostFeatureInfo     `json:"feature_types"`
-	GradientBooster XGBoostGBM          `json:"gradient_booster"`
+	Attributes         map[string]interface{} `json:"attributes"`
+	FeatureNames       []string               `json:"feature_names"`
+	Features           XGBoostFeatureInfo     `json:"feature_types"`
+	GradientBooster    XGBoostGBM             `json:"gradient_booster"`
 	LearnerModelParams map[string]interface{} `json:"learner_model_param"`
 }
 
@@ -259,12 +259,12 @@ type XGBoostGBM struct {
 }
 
 type XGBoostGBMModel struct {
-	NumClasses int           `json:"num_class"`
-	NumFeatures int          `json:"num_feature"`
-	Trees      []XGBoostTree `json:"trees"`
-	TreeInfo   []interface{} `json:"tree_info"`
-	BaseScore  float64       `json:"base_score"`
-	Weights    []float64     `json:"weights"`
+	NumClasses  int           `json:"num_class"`
+	NumFeatures int           `json:"num_feature"`
+	Trees       []XGBoostTree `json:"trees"`
+	TreeInfo    []interface{} `json:"tree_info"`
+	BaseScore   float64       `json:"base_score"`
+	Weights     []float64     `json:"weights"`
 }
 
 // XGBoostTreeCondition is a split condition in an XGBoost tree.
@@ -278,20 +278,20 @@ type XGBoostTreeCondition struct {
 
 // XGBoostTreeStat contains leaf statistics.
 type XGBoostTreeStat struct {
-	ID       int     `json:"id"`
+	ID        int     `json:"id"`
 	LeafValue float64 `json:"leaf_value"`
-	Cover    float64 `json:"cover"`
+	Cover     float64 `json:"cover"`
 }
 
 // XGBoostTree is a single tree in XGBoost's JSON dump format.
 type XGBoostTree struct {
-	ID             int                    `json:"id"`
-	Depth          int                    `json:"depth"`
-	Conditions     []XGBoostTreeCondition `json:"conditions"`
-	Statistics     []XGBoostTreeStat      `json:"statistics"`
-	LeafConditions []XGBoostTreeCondition `json:"leaf_conditions,omitempty"`
+	ID              int                    `json:"id"`
+	Depth           int                    `json:"depth"`
+	Conditions      []XGBoostTreeCondition `json:"conditions"`
+	Statistics      []XGBoostTreeStat      `json:"statistics"`
+	LeafConditions  []XGBoostTreeCondition `json:"leaf_conditions,omitempty"`
 	SplitConditions []XGBoostTreeCondition `json:"split_conditions,omitempty"`
-	TreeParam      map[string]interface{} `json:"tree_param,omitempty"`
+	TreeParam       map[string]interface{} `json:"tree_param,omitempty"`
 }
 
 // LoadXGBoostJSON loads a model from XGBoost's JSON dump format.
@@ -465,10 +465,10 @@ type ITNode struct {
 
 // IsolationForest is an ensemble of isolation trees for anomaly detection.
 type IsolationForest struct {
-	mu        sync.RWMutex
-	Trees     []*IsolationTree
+	mu         sync.RWMutex
+	Trees      []*IsolationTree
 	SampleSize int
-	NumTrees  int
+	NumTrees   int
 }
 
 // NewIsolationForest creates an isolation forest.
@@ -690,12 +690,12 @@ func (d *ChangePointDetector) Stats() map[string]interface{} {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return map[string]interface{}{
-		"mean":       d.mean,
-		"std":        d.std,
-		"cusum_pos":  d.cusumPos,
-		"cusum_neg":  d.cusumNeg,
-		"threshold":  d.threshold,
-		"samples":    d.n,
+		"mean":      d.mean,
+		"std":       d.std,
+		"cusum_pos": d.cusumPos,
+		"cusum_neg": d.cusumNeg,
+		"threshold": d.threshold,
+		"samples":   d.n,
 	}
 }
 

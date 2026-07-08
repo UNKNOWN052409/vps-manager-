@@ -252,9 +252,9 @@ constraints:
 func TestBlueprintTags(t *testing.T) {
 	r := NewRegistry()
 	bp, _ := r.CreateFromStruct("u1", &Blueprint{
-		Name: "tags-test",
+		Name:  "tags-test",
 		Entry: "run.sh",
-		Tags: map[string]string{"env": "prod", "team": "ml"},
+		Tags:  map[string]string{"env": "prod", "team": "ml"},
 	})
 	got := r.Get(bp.ID)
 	if len(got.Tags) != 2 {

@@ -201,8 +201,8 @@ func TestEngine_GetIntentNotFound(t *testing.T) {
 
 func TestEngine_BudgetParsing(t *testing.T) {
 	it := &Intent{
-		ID:    "budget-test",
-		Goal:  "run",
+		ID:     "budget-test",
+		Goal:   "run",
 		Budget: &Budget{MaxCostUSD: 10.0, MaxRAMGB: 32, MaxGPUs: 1, MaxDuration: "2h", MaxNodes: 5},
 	}
 	if it.Budget.MaxCostUSD != 10.0 {

@@ -6,5 +6,7 @@ import (
 
 func TestNew(t *testing.T) {
 	b := New()
-	if b == nil { t.Fatal("expected non-nil") }
+	if b == nil {
+		t.Fatal("expected non-nil")
+	}
 }

@@ -6,7 +6,9 @@ import (
 
 func TestEngineInitialState(t *testing.T) {
 	e := NewEngine(t.TempDir())
-	if e == nil { t.Fatal("NewEngine() returned nil") }
+	if e == nil {
+		t.Fatal("NewEngine() returned nil")
+	}
 }
 
 func TestEngineList_Empty(t *testing.T) {
@@ -26,21 +28,29 @@ func TestEngineGet_NotFound(t *testing.T) {
 func TestEngineCreateBackup_NoTarget(t *testing.T) {
 	e := NewEngine(t.TempDir())
 	_, err := e.CreateBackup("data", "")
-	if err == nil { t.Error("expected error with empty target") }
+	if err == nil {
+		t.Error("expected error with empty target")
+	}
 }
 
 func TestEngineRestore_NonExistent(t *testing.T) {
 	e := NewEngine(t.TempDir())
 	err := e.RestoreBackup("nonexistent", t.TempDir())
-	if err == nil { t.Error("expected error") }
+	if err == nil {
+		t.Error("expected error")
+	}
 }
 
 func TestBackupFields(t *testing.T) {
 	b := &Backup{ID: "backup-1", Scope: "test", Status: "completed", SizeBytes: 1024}
-	if b.ID != "backup-1" { t.Errorf("ID = %q", b.ID) }
+	if b.ID != "backup-1" {
+		t.Errorf("ID = %q", b.ID)
+	}
 }
 
 func TestEngineStats(t *testing.T) {
 	e := NewEngine(t.TempDir())
-	if s := e.Stats(); s == nil { t.Fatal("Stats() returned nil") }
+	if s := e.Stats(); s == nil {
+		t.Fatal("Stats() returned nil")
+	}
 }

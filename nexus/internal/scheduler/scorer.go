@@ -319,8 +319,8 @@ func (s *Scorer) TopN(nodes []NodeSnapshot, n int) []ScoredNode {
 
 // ScoredNode pairs a node ID with its computed score and decision traces.
 type ScoredNode struct {
-	NodeID string      `json:"node_id"`
-	Score  float64     `json:"score"`
+	NodeID string       `json:"node_id"`
+	Score  float64      `json:"score"`
 	Traces []ScoreTrace `json:"traces,omitempty"`
 }
 

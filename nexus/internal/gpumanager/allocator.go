@@ -24,7 +24,7 @@ type CapabilityLister interface {
 
 // GPUAllocator manages GPU-aware placement decisions.
 type GPUAllocator struct {
-	mu      sync.RWMutex
+	mu        sync.RWMutex
 	capSource CapabilityLister
 }
 
@@ -45,11 +45,11 @@ type GPURequirement struct {
 
 // GPURecommendation is a placement recommendation for a GPU workload.
 type GPURecommendation struct {
-	NodeID  string  `json:"node_id"`
-	VRAMGB  float64 `json:"vram_gb"`
-	GPUs    int     `json:"gpus"`
+	NodeID   string  `json:"node_id"`
+	VRAMGB   float64 `json:"vram_gb"`
+	GPUs     int     `json:"gpus"`
 	GPUModel string  `json:"gpu_model,omitempty"`
-	Score   float64 `json:"score"`
+	Score    float64 `json:"score"`
 }
 
 // FindGPUCandidates queries the capability graph for GPU-capable nodes
@@ -91,10 +91,10 @@ func (ga *GPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendatio
 		}
 
 		rec := GPURecommendation{
-			NodeID:  cell.ID,
-			VRAMGB:  cell.VRAMGB,
+			NodeID:   cell.ID,
+			VRAMGB:   cell.VRAMGB,
 			GPUModel: cell.GPUModel,
-			Score:   score,
+			Score:    score,
 		}
 		results = append(results, rec)
 	}

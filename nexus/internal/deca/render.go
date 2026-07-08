@@ -105,8 +105,8 @@ func (e *RenderEngine) Connect(ctx context.Context, creds Credentials) (*NodeInf
 		RAMGB:          64,
 		BWGB:           2000,
 		Metadata: map[string]string{
-			"endpoint":      creds.RenderURL,
-			"connected":     fmt.Sprintf("%v", err == nil),
+			"endpoint":  creds.RenderURL,
+			"connected": fmt.Sprintf("%v", err == nil),
 		},
 	}
 

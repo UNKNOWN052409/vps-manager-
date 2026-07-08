@@ -29,7 +29,7 @@ import (
 // IsolationForest for anomaly detection, CUSUM for change-point detection.
 type TreeMLBackend struct {
 	mu        sync.RWMutex
-	models    map[string]*treeml.Model      // name → loaded GBDT/RF model
+	models    map[string]*treeml.Model           // name → loaded GBDT/RF model
 	forests   map[string]*treeml.IsolationForest // name → fitted isolation forest
 	detectors map[string]*treeml.ChangePointDetector
 	modelDir  string

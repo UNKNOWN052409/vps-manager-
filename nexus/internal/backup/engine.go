@@ -23,7 +23,7 @@ import (
 // Backup represents a snapshot operation.
 type Backup struct {
 	ID          string    `json:"id"`
-	Scope       string    `json:"scope"` // "workload", "cell", "global"
+	Scope       string    `json:"scope"`  // "workload", "cell", "global"
 	Target      string    `json:"target"` // workload ID, cell ID, or file/dir path
 	SizeBytes   int64     `json:"size_bytes"`
 	Status      string    `json:"status"` // "running", "completed", "failed"
@@ -35,9 +35,9 @@ type Backup struct {
 
 // Engine manages backup operations.
 type Engine struct {
-	mu         sync.Mutex
-	backups    map[string]*Backup
-	baseDir    string // where backup artifacts are stored
+	mu      sync.Mutex
+	backups map[string]*Backup
+	baseDir string // where backup artifacts are stored
 }
 
 // NewEngine creates a backup engine.

@@ -4,15 +4,15 @@
 //
 // This is not an AI system. It is a deterministic compilation pipeline:
 //
-//   Intent → ∫(Intent Compiler) → Execution Graph (DAG)
-//                                         ↓
-//                              ∫(Capability Reasoner) → Scored Candidates
-//                                         ↓
-//                              ∫(Execution Planner) → Optimized Schedule
-//                                         ↓
-//                              ∫(Checkpoint Engine) → Failure-Prediction Points
-//                                         ↓
-//                              Final Execution Plan → Kernel → Cells
+//	Intent → ∫(Intent Compiler) → Execution Graph (DAG)
+//	                                      ↓
+//	                           ∫(Capability Reasoner) → Scored Candidates
+//	                                      ↓
+//	                           ∫(Execution Planner) → Optimized Schedule
+//	                                      ↓
+//	                           ∫(Checkpoint Engine) → Failure-Prediction Points
+//	                                      ↓
+//	                           Final Execution Plan → Kernel → Cells
 //
 // Every execution contributes back to the Knowledge Fabric and Execution
 // Genome, continuously improving future compilations.
@@ -35,10 +35,10 @@ import (
 // ── Pillar Identity ──
 
 const (
-	PillarName        = "execution_cognition_engine"
-	ComponentName     = "execution-cognition"
-	CompilerVersion   = 2
-	ProtocolVersion   = 1
+	PillarName      = "execution_cognition_engine"
+	ComponentName   = "execution-cognition"
+	CompilerVersion = 2
+	ProtocolVersion = 1
 )
 
 // ── Intent Categories ──
@@ -46,13 +46,13 @@ const (
 type IntentCategory string
 
 const (
-	CategoryRun      IntentCategory = "run"       // run a command/model
-	CategoryTrain    IntentCategory = "train"     // train a model
-	CategoryDeploy   IntentCategory = "deploy"    // deploy a service
-	CategoryDownload IntentCategory = "download"  // download a file
-	CategoryBuild    IntentCategory = "build"     // build an artifact
-	CategoryServe    IntentCategory = "serve"     // serve a workload
-	CategoryBackup   IntentCategory = "backup"    // backup data
+	CategoryRun      IntentCategory = "run"      // run a command/model
+	CategoryTrain    IntentCategory = "train"    // train a model
+	CategoryDeploy   IntentCategory = "deploy"   // deploy a service
+	CategoryDownload IntentCategory = "download" // download a file
+	CategoryBuild    IntentCategory = "build"    // build an artifact
+	CategoryServe    IntentCategory = "serve"    // serve a workload
+	CategoryBackup   IntentCategory = "backup"   // backup data
 	CategoryUnknown  IntentCategory = "unknown"
 )
 
@@ -61,8 +61,8 @@ const (
 // ExecutionNode represents one step in the execution DAG.
 type ExecutionNode struct {
 	ID           string            `json:"id"`
-	Action       string            `json:"action"`       // "provision", "execute", "transfer", "checkpoint", "verify", "cleanup"
-	Label        string            `json:"label"`        // human-readable description
+	Action       string            `json:"action"` // "provision", "execute", "transfer", "checkpoint", "verify", "cleanup"
+	Label        string            `json:"label"`  // human-readable description
 	Category     IntentCategory    `json:"category"`
 	Requirements *ResourceReqs     `json:"requirements,omitempty"`
 	Dependencies []string          `json:"dependencies"` // IDs of nodes that must complete first
@@ -74,35 +74,35 @@ type ExecutionNode struct {
 
 // ResourceReqs describes what a single execution step needs.
 type ResourceReqs struct {
-	MinCPUCores  int     `json:"min_cpu_cores"`
-	MinRAMGB     float64 `json:"min_ram_gb"`
-	RequiresGPU  bool    `json:"requires_gpu"`
-	MinVRAMGB    float64 `json:"min_vram_gb,omitempty"`
-	GPUModel     string  `json:"gpu_model,omitempty"`
-	MinDiskGB    uint64  `json:"min_disk_gb,omitempty"`
-	PreferRegion string  `json:"prefer_region,omitempty"`
-	MaxLatencyMs float64 `json:"max_latency_ms,omitempty"`
+	MinCPUCores   int     `json:"min_cpu_cores"`
+	MinRAMGB      float64 `json:"min_ram_gb"`
+	RequiresGPU   bool    `json:"requires_gpu"`
+	MinVRAMGB     float64 `json:"min_vram_gb,omitempty"`
+	GPUModel      string  `json:"gpu_model,omitempty"`
+	MinDiskGB     uint64  `json:"min_disk_gb,omitempty"`
+	PreferRegion  string  `json:"prefer_region,omitempty"`
+	MaxLatencyMs  float64 `json:"max_latency_ms,omitempty"`
 	BandwidthMbps float64 `json:"bandwidth_mbps,omitempty"`
 }
 
 // ExecutionGraph is a compiled DAG of execution steps.
 type ExecutionGraph struct {
-	IntentID    string           `json:"intent_id"`
-	Label       string           `json:"label"`
-	Category    IntentCategory   `json:"category"`
-	Nodes       []*ExecutionNode `json:"nodes"`
-	CreatedAt   time.Time        `json:"created_at"`
-	Version     int              `json:"version"`
+	IntentID  string           `json:"intent_id"`
+	Label     string           `json:"label"`
+	Category  IntentCategory   `json:"category"`
+	Nodes     []*ExecutionNode `json:"nodes"`
+	CreatedAt time.Time        `json:"created_at"`
+	Version   int              `json:"version"`
 }
 
 // ── Capability Match ──
 
 // CellMatch scores how well a Cell matches an execution node's requirements.
 type CellMatch struct {
-	CellID     string  `json:"cell_id"`
-	NodeID     string  `json:"node_id"`
-	Score      float64 `json:"score"`       // 0.0-1.0
-	Confidence float64 `json:"confidence"`  // 0.0-1.0
+	CellID     string   `json:"cell_id"`
+	NodeID     string   `json:"node_id"`
+	Score      float64  `json:"score"`      // 0.0-1.0
+	Confidence float64  `json:"confidence"` // 0.0-1.0
 	Reasons    []string `json:"reasons"`
 	Risks      []string `json:"risks"`
 }
@@ -111,27 +111,27 @@ type CellMatch struct {
 
 // AssignedStep is an execution node assigned to a specific Cell.
 type AssignedStep struct {
-	NodeID     string    `json:"node_id"`
-	CellID     string    `json:"cell_id"`
-	Action     string    `json:"action"`
-	Sequence   int       `json:"sequence"` // global execution order (topological sort)
-	EstimatedCost float64 `json:"estimated_cost"`
+	NodeID        string        `json:"node_id"`
+	CellID        string        `json:"cell_id"`
+	Action        string        `json:"action"`
+	Sequence      int           `json:"sequence"` // global execution order (topological sort)
+	EstimatedCost float64       `json:"estimated_cost"`
 	EstimatedTime time.Duration `json:"estimated_time"`
-	Checkpoint bool      `json:"checkpoint"`
+	Checkpoint    bool          `json:"checkpoint"`
 }
 
 // ExecutionPlan is the final optimized plan ready for execution.
 type ExecutionPlan struct {
-	IntentID     string           `json:"intent_id"`
-	Label        string           `json:"label"`
-	Category     IntentCategory   `json:"category"`
-	Steps        []AssignedStep   `json:"steps"`
-	TotalCost    float64          `json:"total_cost"`
-	TotalTime    time.Duration    `json:"total_time"`
-	Checkpoints  int              `json:"checkpoints"`  // how many checkpoints inserted
-	Parallelism  int              `json:"parallelism"`   // max parallel steps
-	Version      int              `json:"version"`
-	CompiledAt   time.Time        `json:"compiled_at"`
+	IntentID    string         `json:"intent_id"`
+	Label       string         `json:"label"`
+	Category    IntentCategory `json:"category"`
+	Steps       []AssignedStep `json:"steps"`
+	TotalCost   float64        `json:"total_cost"`
+	TotalTime   time.Duration  `json:"total_time"`
+	Checkpoints int            `json:"checkpoints"` // how many checkpoints inserted
+	Parallelism int            `json:"parallelism"` // max parallel steps
+	Version     int            `json:"version"`
+	CompiledAt  time.Time      `json:"compiled_at"`
 }
 
 // ── Execution Cognition Engine ──
@@ -139,13 +139,13 @@ type ExecutionPlan struct {
 // Engine is the main Execution Cognition Engine.
 // It compiles intent → graph → plan using deterministic, passive intelligence.
 type Engine struct {
-	mu               sync.RWMutex
-	graphs           map[string]*ExecutionGraph
-	plans            map[string]*ExecutionPlan
-	genome           *ExecutionGenome
-	capabilityGraph  CapabilitySource
-	scheduler        *cognitive.Scheduler
-	compilerVersion  int
+	mu              sync.RWMutex
+	graphs          map[string]*ExecutionGraph
+	plans           map[string]*ExecutionPlan
+	genome          *ExecutionGenome
+	capabilityGraph CapabilitySource
+	scheduler       *cognitive.Scheduler
+	compilerVersion int
 
 	// Statistics
 	totalIntents     int
@@ -499,7 +499,7 @@ func (e *Engine) scoreCellForReqs(cell *fleet.Node, reqs *ResourceReqs) (float64
 
 	// RAM check
 	if reqs.MinRAMGB > 0 {
-		availRAM := cell.RAMTotal*(1-cell.RAMUsage/100) / 1024 // approx GB
+		availRAM := cell.RAMTotal * (1 - cell.RAMUsage/100) / 1024 // approx GB
 		_ = availRAM
 		if cell.RAMUsage > 85 {
 			risks = append(risks, "High RAM pressure")
@@ -767,10 +767,10 @@ type failureStats struct {
 // NewExecutionGenome creates a new execution genome store.
 func NewExecutionGenome() *ExecutionGenome {
 	return &ExecutionGenome{
-		actionOutcomes:    make(map[string]actionStats),
-		providerRel:       make(map[string]providerStats),
-		failurePatterns:   make(map[string]failureStats),
-		maxRecords:        10000,
+		actionOutcomes:  make(map[string]actionStats),
+		providerRel:     make(map[string]providerStats),
+		failurePatterns: make(map[string]failureStats),
+		maxRecords:      10000,
 	}
 }
 
@@ -878,7 +878,7 @@ func (g *ExecutionGenome) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"actions_tracked":  totalActions,
+		"actions_tracked":   totalActions,
 		"providers_tracked": totalProviders,
 		"failure_patterns":  totalFailures,
 		"avg_success_rate":  avgSuccessRate,
@@ -898,16 +898,16 @@ func (e *Engine) Status() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"compiler_version":   e.compilerVersion,
-		"total_intents":      e.totalIntents,
-		"total_plans":        e.totalPlans,
-		"total_checkpoints":  e.totalCheckpoints,
-		"total_failures":     e.totalFailures,
+		"compiler_version":    e.compilerVersion,
+		"total_intents":       e.totalIntents,
+		"total_plans":         e.totalPlans,
+		"total_checkpoints":   e.totalCheckpoints,
+		"total_failures":      e.totalFailures,
 		"avg_compile_time_ms": e.avgCompileTime.Milliseconds(),
-		"last_compile":       e.lastCompileTime.Format(time.RFC3339),
-		"genome":             genomeStats,
-		"live_graphs":        len(e.graphs),
-		"live_plans":         len(e.plans),
+		"last_compile":        e.lastCompileTime.Format(time.RFC3339),
+		"genome":              genomeStats,
+		"live_graphs":         len(e.graphs),
+		"live_plans":          len(e.plans),
 	}
 }
 

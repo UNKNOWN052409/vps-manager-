@@ -31,9 +31,9 @@ import (
 
 // WSAgentEngine deploys the sentry WS agent and manages connections.
 type WSAgentEngine struct {
-	mu      sync.RWMutex
-	nodes   map[string]*wsNode
-	client  *http.Client
+	mu     sync.RWMutex
+	nodes  map[string]*wsNode
+	client *http.Client
 }
 
 type wsNode struct {
@@ -101,11 +101,11 @@ func (e *WSAgentEngine) Connect(ctx context.Context, creds Credentials) (*NodeIn
 		GPUs:           deployResult.gpus,
 		GPUModel:       deployResult.gpuModel,
 		Metadata: map[string]string{
-			"deploy_method":  deployMethod,
-			"nexus_addr":     creds.NexusAddr,
-			"agent_version":  deployResult.version,
-			"platform":       deployResult.platform,
-			"deploy_output":  deployResult.output,
+			"deploy_method": deployMethod,
+			"nexus_addr":    creds.NexusAddr,
+			"agent_version": deployResult.version,
+			"platform":      deployResult.platform,
+			"deploy_output": deployResult.output,
 		},
 	}
 
@@ -458,9 +458,9 @@ func (e *WSAgentEngine) execViaAgentHTTP(ctx context.Context, n *wsNode, command
 	defer resp.Body.Close()
 
 	var result struct {
-		Success  bool   `json:"success"`
-		Output   string `json:"output"`
-		Error    string `json:"error"`
+		Success bool   `json:"success"`
+		Output  string `json:"output"`
+		Error   string `json:"error"`
 	}
 
 	respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 1024*1024))

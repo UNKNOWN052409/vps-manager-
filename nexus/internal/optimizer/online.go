@@ -72,9 +72,9 @@ type OnlineOptimizer struct {
 	candidateEvals   int // how many metric snapshots have been accumulated for this candidate
 
 	// Convergence-driven restart
-	RestartCount    int           // number of auto-restarts (narrowed refinements)
-	convergedBest   []float64     // best params at convergence, used as next restart's mean
-	restartCooldown time.Time     // don't restart again until this time
+	RestartCount    int       // number of auto-restarts (narrowed refinements)
+	convergedBest   []float64 // best params at convergence, used as next restart's mean
+	restartCooldown time.Time // don't restart again until this time
 }
 
 // NewOnlineOptimizer creates the online optimizer with default parameters.

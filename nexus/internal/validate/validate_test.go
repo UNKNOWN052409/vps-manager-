@@ -44,7 +44,7 @@ func TestMinString(t *testing.T) {
 		value string
 		want  bool
 	}{
-		{"ab", true},   // too short
+		{"ab", true},    // too short
 		{"abc", false},  // exactly min
 		{"abcd", false}, // longer
 	}
@@ -68,9 +68,9 @@ func TestMaxString(t *testing.T) {
 		value string
 		want  bool
 	}{
-		{"hello", false},  // exactly max
-		{"hi", false},     // under
-		{"hello!", true},  // over
+		{"hello", false}, // exactly max
+		{"hi", false},    // under
+		{"hello!", true}, // over
 	}
 
 	for _, tt := range tests {
@@ -156,9 +156,9 @@ func TestValidator(t *testing.T) {
 
 	// Missing fields (nil values)
 	errs = v.Validate(map[string]any{
-		"name": "",
+		"name":  "",
 		"email": "",
-		"role": "admin",
+		"role":  "admin",
 	})
 	if errs.Passed {
 		t.Error("expected validation errors, got passed")

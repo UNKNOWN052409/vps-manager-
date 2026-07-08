@@ -155,9 +155,9 @@ func TestScheduler_Plan_ModelCached(t *testing.T) {
 	cells := []CellView{
 		{
 			ID: "cached-cell", Provider: "do",
-			CachedModels:  []string{"my-model"},
-			GPUModel:      "A100", VRAMGB: 80,
-			CostPerHour:  1.0, UptimePct: 99.9,
+			CachedModels: []string{"my-model"},
+			GPUModel:     "A100", VRAMGB: 80,
+			CostPerHour: 1.0, UptimePct: 99.9,
 			WorkloadScore: 0.9, CPUAvailable: 0.5,
 			RAMAvailableGB: 16,
 		},
@@ -341,12 +341,24 @@ func TestPlanCandidateGetters(t *testing.T) {
 		CostUSD: 0.5, TotalTime: 5 * time.Minute,
 		Score: 0.95, Reasons: []string{"good"},
 	}
-	if p.GetCellID() != "test-cell" { t.Fatal("GetCellID mismatch") }
-	if p.GetProvider() != "do" { t.Fatal("GetProvider mismatch") }
-	if p.GetCostUSD() != 0.5 { t.Fatal("GetCostUSD mismatch") }
-	if p.GetTotalTime() != 5*time.Minute { t.Fatal("GetTotalTime mismatch") }
-	if p.GetScore() != 0.95 { t.Fatal("GetScore mismatch") }
-	if len(p.GetReasons()) != 1 { t.Fatal("GetReasons mismatch") }
+	if p.GetCellID() != "test-cell" {
+		t.Fatal("GetCellID mismatch")
+	}
+	if p.GetProvider() != "do" {
+		t.Fatal("GetProvider mismatch")
+	}
+	if p.GetCostUSD() != 0.5 {
+		t.Fatal("GetCostUSD mismatch")
+	}
+	if p.GetTotalTime() != 5*time.Minute {
+		t.Fatal("GetTotalTime mismatch")
+	}
+	if p.GetScore() != 0.95 {
+		t.Fatal("GetScore mismatch")
+	}
+	if len(p.GetReasons()) != 1 {
+		t.Fatal("GetReasons mismatch")
+	}
 }
 
 func TestBuildReasons(t *testing.T) {
@@ -358,16 +370,32 @@ func TestBuildReasons(t *testing.T) {
 	foundLowCost := false
 	foundReliable := false
 	for _, r := range reasons {
-		if r == "Model already cached on c1 — zero load time" { foundCached = true }
-		if r == "Data already local — no transfer needed" { foundData = true }
-		if r == "Low cost: $0.0500/hr" { foundLowCost = true }
-		if r == "Highly reliable: >99% uptime" { foundReliable = true }
+		if r == "Model already cached on c1 — zero load time" {
+			foundCached = true
+		}
+		if r == "Data already local — no transfer needed" {
+			foundData = true
+		}
+		if r == "Low cost: $0.0500/hr" {
+			foundLowCost = true
+		}
+		if r == "Highly reliable: >99% uptime" {
+			foundReliable = true
+		}
 	}
 
-	if !foundCached { t.Fatal("expected model cached reason") }
-	if !foundData { t.Fatal("expected data cached reason") }
-	if !foundLowCost { t.Fatalf("expected low cost reason, got %v", reasons) }
-	if !foundReliable { t.Fatal("expected reliability reason") }
+	if !foundCached {
+		t.Fatal("expected model cached reason")
+	}
+	if !foundData {
+		t.Fatal("expected data cached reason")
+	}
+	if !foundLowCost {
+		t.Fatalf("expected low cost reason, got %v", reasons)
+	}
+	if !foundReliable {
+		t.Fatal("expected reliability reason")
+	}
 }
 
 func TestBuildReasons_Fallback(t *testing.T) {

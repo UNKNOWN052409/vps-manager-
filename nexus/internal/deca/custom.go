@@ -31,11 +31,11 @@ type CustomEngine struct {
 }
 
 type customNode struct {
-	info   *NodeInfo
-	script string
-	env    map[string]string
+	info    *NodeInfo
+	script  string
+	env     map[string]string
 	workDir string
-	status EngineStatus
+	status  EngineStatus
 }
 
 // NewCustomEngine creates a new custom script engine.

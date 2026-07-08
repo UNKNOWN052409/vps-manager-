@@ -42,19 +42,19 @@ const (
 
 // breakerEntry tracks crash history per node.
 type breakerEntry struct {
-	state        CircuitState
-	crashes      []time.Time // timestamps of recent crash events
-	consecutive  int         // consecutive crash-revive cycles
-	lastCrash    time.Time
-	lastRevive   time.Time
-	openedAt     time.Time   // when circuit was opened
+	state       CircuitState
+	crashes     []time.Time // timestamps of recent crash events
+	consecutive int         // consecutive crash-revive cycles
+	lastCrash   time.Time
+	lastRevive  time.Time
+	openedAt    time.Time // when circuit was opened
 }
 
 const (
-	maxCrashWindow    = 3                     // crashes within window → open
-	crashWindowDuration = 30 * time.Minute    // sliding window
-	circuitCooldown   = 60 * time.Minute      // how long circuit stays open before half-open
-	halfOpenMaxRetry  = 1                     // one revive attempt in half-open state
+	maxCrashWindow      = 3                // crashes within window → open
+	crashWindowDuration = 30 * time.Minute // sliding window
+	circuitCooldown     = 60 * time.Minute // how long circuit stays open before half-open
+	halfOpenMaxRetry    = 1                // one revive attempt in half-open state
 )
 
 // breakerThreshold returns whether the crash count exceeds the configured threshold.
@@ -211,9 +211,9 @@ type Manager struct {
 
 	// Server-side connectivity awareness: records when WE lost connectivity
 	// to prevent falsely marking cells as crashed during our own downtime.
-	serverConnectivityMu    sync.RWMutex
-	serverDisconnectedAt    time.Time     // when server detected its own connectivity loss
-	serverDisconnectReason  string        // "wss_reconnect", "network_down", etc.
+	serverConnectivityMu   sync.RWMutex
+	serverDisconnectedAt   time.Time // when server detected its own connectivity loss
+	serverDisconnectReason string    // "wss_reconnect", "network_down", etc.
 
 	onNodeJoin  []func(nodeID string) // callbacks when a node joins
 	onNodeLeave []func(nodeID string) // callbacks when a node leaves
@@ -333,18 +333,18 @@ func NewManager(dbPath string) (*Manager, error) {
 	}
 
 	m := &Manager{
-		db:                db,
-		nodes:             make(map[string]*Node),
-		groups:            make(map[string]map[string]bool),
-		stopCh:            make(chan struct{}),
-		groupStates:       make(map[string]*GroupState),
-		metricsLog:        make([]MetricsSample, 0, 500),
-		overloadRule:      DefaultOverloadRule,
-		traffic:           make([]TrafficSummary, 0, 1000),
-		persistCh:         make(chan persistJob, 5000),
+		db:                 db,
+		nodes:              make(map[string]*Node),
+		groups:             make(map[string]map[string]bool),
+		stopCh:             make(chan struct{}),
+		groupStates:        make(map[string]*GroupState),
+		metricsLog:         make([]MetricsSample, 0, 500),
+		overloadRule:       DefaultOverloadRule,
+		traffic:            make([]TrafficSummary, 0, 1000),
+		persistCh:          make(chan persistJob, 5000),
 		restartGracePeriod: 5 * time.Minute,
 		serverStartedAt:    time.Now(),
-		breakers:          make(map[string]*breakerEntry),
+		breakers:           make(map[string]*breakerEntry),
 	}
 
 	// Start persist worker and group rebuild loop

@@ -23,7 +23,7 @@ import (
 //   - Session management: /v1/sessions
 
 const (
-	lightningAPIBase  = "https://api.lightning.ai/v1"
+	lightningAPIBase = "https://api.lightning.ai/v1"
 )
 
 // LightningEngine connects to Lightning AI workspaces via REST API.
@@ -110,10 +110,10 @@ func (e *LightningEngine) Connect(ctx context.Context, creds Credentials) (*Node
 		CPUCores:       8,
 		RAMGB:          32,
 		Metadata: map[string]string{
-			"user":       userInfo.UserID,
-			"team":       team,
-			"cluster":    cluster,
-			"workspace":  workspaceID,
+			"user":      userInfo.UserID,
+			"team":      team,
+			"cluster":   cluster,
+			"workspace": workspaceID,
 		},
 	}
 

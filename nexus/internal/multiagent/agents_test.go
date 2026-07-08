@@ -11,10 +11,10 @@ type testAgent struct {
 	proposals []Proposal
 }
 
-func (a *testAgent) Type() AgentType       { return a.typ }
-func (a *testAgent) Name() string           { return a.name }
-func (a *testAgent) Tick() []Proposal       { return a.proposals }
-func (a *testAgent) Priority() Priority     { return a.priority }
+func (a *testAgent) Type() AgentType    { return a.typ }
+func (a *testAgent) Name() string       { return a.name }
+func (a *testAgent) Tick() []Proposal   { return a.proposals }
+func (a *testAgent) Priority() Priority { return a.priority }
 
 func TestCoordinator_RegisterAgent(t *testing.T) {
 	c := NewCoordinator()

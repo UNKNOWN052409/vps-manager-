@@ -58,9 +58,9 @@ type AutoReviver struct {
 	providers []Reviver
 	creators  []Creator
 
-	mu        sync.Mutex
-	backoff   map[string]*backoffEntry // nodeID → backoff state
-	reviveIn  map[string]time.Time     // nodeID → earliest next revive time
+	mu       sync.Mutex
+	backoff  map[string]*backoffEntry // nodeID → backoff state
+	reviveIn map[string]time.Time     // nodeID → earliest next revive time
 }
 
 func NewAutoReviver() *AutoReviver {

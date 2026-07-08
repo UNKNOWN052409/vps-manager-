@@ -6,7 +6,9 @@ import (
 
 func TestNewMarketplace(t *testing.T) {
 	m := NewMarketplace()
-	if m == nil { t.Fatal("expected non-nil") }
+	if m == nil {
+		t.Fatal("expected non-nil")
+	}
 }
 
 func TestCreateListing(t *testing.T) {

@@ -53,7 +53,7 @@ func TestFindJupyter(t *testing.T) {
 }
 
 func TestGenerateToken(t *testing.T) {
-	token := generateToken(8)  // 8 bytes = 16 hex chars
+	token := generateToken(8) // 8 bytes = 16 hex chars
 	if len(token) != 16 {
 		t.Errorf("expected token length 16 (8 bytes hex-encoded), got %d", len(token))
 	}
@@ -99,10 +99,10 @@ func TestNotebookFields(t *testing.T) {
 
 func TestLaunchOptions(t *testing.T) {
 	opts := LaunchOptions{
-		Name:     "test",
-		Provider: "docker",
+		Name:       "test",
+		Provider:   "docker",
 		GPUEnabled: true,
-		Image:    "ubuntu:22.04",
+		Image:      "ubuntu:22.04",
 	}
 	if opts.Name != "test" {
 		t.Errorf("Name = %q, want %q", opts.Name, "test")

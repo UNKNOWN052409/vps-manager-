@@ -159,6 +159,4 @@ func cellID(c *candidate) string {
 	return c.Node.ID
 }
 
-
-
 // ── Test helpers ──

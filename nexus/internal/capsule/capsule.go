@@ -194,23 +194,23 @@ type MigrateCheckpoint struct {
 // to prevent restart storms.
 
 const (
-	watcherPollInterval = 5 * time.Second            // how often to check for failed capsules
-	restartMaxBackoff   = 5 * time.Minute             // max delay between retries
-	restartBaseBackoff  = 2 * time.Second             // initial delay
-	restartCleanupAge   = 30 * time.Minute            // remove "always" capsules after this long failing
+	watcherPollInterval = 5 * time.Second  // how often to check for failed capsules
+	restartMaxBackoff   = 5 * time.Minute  // max delay between retries
+	restartBaseBackoff  = 2 * time.Second  // initial delay
+	restartCleanupAge   = 30 * time.Minute // remove "always" capsules after this long failing
 )
 
 // RestartWatcher monitors a Capsule Registry and enforces restart policies.
 // It ensures that capsules with RestartPolicy="always" or "on_failure" are
 // automatically restarted when they fail, with exponential backoff.
 type RestartWatcher struct {
-	reg      *Registry
+	reg       *Registry
 	restarter func(capsuleID string) error // called to restart a capsule on a node
 
-	mu        sync.Mutex
-	retries   map[string]int       // capsuleID → attempt count
-	nextTry   map[string]time.Time // capsuleID → earliest next restart time
-	stopped   bool
+	mu      sync.Mutex
+	retries map[string]int       // capsuleID → attempt count
+	nextTry map[string]time.Time // capsuleID → earliest next restart time
+	stopped bool
 }
 
 // NewRestartWatcher creates a restart policy watcher.
@@ -347,9 +347,9 @@ func (w *RestartWatcher) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"total_capsules":    total,
-		"by_policy":         byPolicy,
-		"active_retries":    len(w.retries),
-		"failed_capsules":   len(w.reg.List(StateFailed)),
+		"total_capsules":  total,
+		"by_policy":       byPolicy,
+		"active_retries":  len(w.retries),
+		"failed_capsules": len(w.reg.List(StateFailed)),
 	}
 }

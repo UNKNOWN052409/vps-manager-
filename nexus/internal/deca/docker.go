@@ -18,9 +18,9 @@ import (
 
 // DockerEngine connects to remote Docker daemons via the Docker API.
 type DockerEngine struct {
-	mu      sync.RWMutex
-	nodes   map[string]*dockerNode
-	client  *http.Client
+	mu     sync.RWMutex
+	nodes  map[string]*dockerNode
+	client *http.Client
 }
 
 type dockerNode struct {
@@ -161,24 +161,24 @@ func (e *DockerEngine) Disconnect(ctx context.Context, nodeID string) error {
 
 // dockerExecResult represents the Docker Exec Inspect response.
 type dockerExecInspect struct {
-	ID        string `json:"Id"`
-	Running   bool   `json:"Running"`
-	ExitCode  int    `json:"ExitCode"`
-	OpenStdin bool   `json:"OpenStdin"`
-	OpenStderr bool  `json:"OpenStderr"`
-	OpenStdout bool  `json:"OpenStdout"`
-	CanRemove  bool  `json:"CanRemove"`
+	ID          string `json:"Id"`
+	Running     bool   `json:"Running"`
+	ExitCode    int    `json:"ExitCode"`
+	OpenStdin   bool   `json:"OpenStdin"`
+	OpenStderr  bool   `json:"OpenStderr"`
+	OpenStdout  bool   `json:"OpenStdout"`
+	CanRemove   bool   `json:"CanRemove"`
 	ContainerID string `json:"ContainerID"`
-	Pid        int    `json:"Pid"`
+	Pid         int    `json:"Pid"`
 }
 
 // dockerContainerList represents a container from Docker API.
 type dockerContainer struct {
-	ID    string `json:"Id"`
-	Names []string `json:"Names"`
-	Image string `json:"Image"`
-	State string `json:"State"`
-	Status string `json:"Status"`
+	ID     string   `json:"Id"`
+	Names  []string `json:"Names"`
+	Image  string   `json:"Image"`
+	State  string   `json:"State"`
+	Status string   `json:"Status"`
 }
 
 func (e *DockerEngine) Exec(ctx context.Context, nodeID string, command string, timeout time.Duration) (*ExecResult, error) {

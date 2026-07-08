@@ -9,20 +9,20 @@
 //
 // Architecture:
 //
-//   ┌──────────────────────────────────────────┐
-//   │           Universal Compute Fabric        │
-//   │  ┌──────────┐ ┌──────────┐ ┌──────────┐  │
-//   │  │ Cell Pool │ │ Placement│ │Lifecycle │  │
-//   │  │ Manager   │ │ Planner  │ │ Manager  │  │
-//   │  └────┬─────┘ └────┬─────┘ └────┬─────┘  │
-//   │       │             │            │         │
-//   │  ┌────┴─────────────┴────────────┴─────┐  │
-//   │  │          Execution Router           │  │
-//   │  └────────────────┬────────────────────┘  │
-//   └───────────────────┼───────────────────────┘
-//                       │
-//          ┌────────────┼────────────┐
-//       VPS Cells   Edge Cells   Container Cells
+//	┌──────────────────────────────────────────┐
+//	│           Universal Compute Fabric        │
+//	│  ┌──────────┐ ┌──────────┐ ┌──────────┐  │
+//	│  │ Cell Pool │ │ Placement│ │Lifecycle │  │
+//	│  │ Manager   │ │ Planner  │ │ Manager  │  │
+//	│  └────┬─────┘ └────┬─────┘ └────┬─────┘  │
+//	│       │             │            │         │
+//	│  ┌────┴─────────────┴────────────┴─────┐  │
+//	│  │          Execution Router           │  │
+//	│  └────────────────┬────────────────────┘  │
+//	└───────────────────┼───────────────────────┘
+//	                    │
+//	       ┌────────────┼────────────┐
+//	    VPS Cells   Edge Cells   Container Cells
 package universalcomputefabric
 
 import (
@@ -51,45 +51,45 @@ const (
 
 // CellPool manages a pool of compute Cells from various providers.
 type CellPool struct {
-	mu          sync.RWMutex
-	cells       map[string]*PooledCell
-	byProvider  map[string]map[string]bool // provider → set of cell IDs
-	byRegion    map[string]map[string]bool // region → set of cell IDs
-	byOffering  map[string]map[string]bool // offering type → set of cell IDs
+	mu         sync.RWMutex
+	cells      map[string]*PooledCell
+	byProvider map[string]map[string]bool // provider → set of cell IDs
+	byRegion   map[string]map[string]bool // region → set of cell IDs
+	byOffering map[string]map[string]bool // offering type → set of cell IDs
 
 	maxPoolSize int
 }
 
 // PooledCell is a cell in the compute pool.
 type PooledCell struct {
-	ID          string                `json:"id"`
-	Provider    string                `json:"provider"`  // "vps", "edge", "container", "local"
-	Region      string                `json:"region"`
-	Offering    fleet.OfferingType    `json:"offering"`
-	Status      fleet.NodeStatus      `json:"status"`
-	CPUCores    int                   `json:"cpu_cores"`
-	RAMGB       float64               `json:"ram_gb"`
-	DiskGB      uint64                `json:"disk_gb"`
-	Bandwidth   float64               `json:"bandwidth_mbps"`
-	CostPerHour float64               `json:"cost_per_hour"`
-	Score       float64               `json:"score"`       // composite score from optimizer
-	LastSeen    time.Time             `json:"last_seen"`
-	JoinedAt    time.Time             `json:"joined_at"`
+	ID          string             `json:"id"`
+	Provider    string             `json:"provider"` // "vps", "edge", "container", "local"
+	Region      string             `json:"region"`
+	Offering    fleet.OfferingType `json:"offering"`
+	Status      fleet.NodeStatus   `json:"status"`
+	CPUCores    int                `json:"cpu_cores"`
+	RAMGB       float64            `json:"ram_gb"`
+	DiskGB      uint64             `json:"disk_gb"`
+	Bandwidth   float64            `json:"bandwidth_mbps"`
+	CostPerHour float64            `json:"cost_per_hour"`
+	Score       float64            `json:"score"` // composite score from optimizer
+	LastSeen    time.Time          `json:"last_seen"`
+	JoinedAt    time.Time          `json:"joined_at"`
 
 	// Measured metrics
-	CPUUsage    float64               `json:"cpu_usage"`
-	RAMUsage    float64               `json:"ram_usage"`
-	LoadAvg1    float64               `json:"load_avg_1"`
-	UptimeHours float64               `json:"uptime_hours"`
+	CPUUsage    float64 `json:"cpu_usage"`
+	RAMUsage    float64 `json:"ram_usage"`
+	LoadAvg1    float64 `json:"load_avg_1"`
+	UptimeHours float64 `json:"uptime_hours"`
 }
 
 // NewCellPool creates a compute cell pool.
 func NewCellPool() *CellPool {
 	return &CellPool{
-		cells:      make(map[string]*PooledCell),
-		byProvider: make(map[string]map[string]bool),
-		byRegion:   make(map[string]map[string]bool),
-		byOffering: make(map[string]map[string]bool),
+		cells:       make(map[string]*PooledCell),
+		byProvider:  make(map[string]map[string]bool),
+		byRegion:    make(map[string]map[string]bool),
+		byOffering:  make(map[string]map[string]bool),
 		maxPoolSize: 10000,
 	}
 }
@@ -297,11 +297,11 @@ func (cp *CellPool) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"total_cells":    len(cp.cells),
-		"alive_cells":    aliveCount,
-		"total_cores":    totalCores,
-		"total_ram_gb":   totalRAM,
-		"by_provider":    providerBreakdown,
+		"total_cells":  len(cp.cells),
+		"alive_cells":  aliveCount,
+		"total_cores":  totalCores,
+		"total_ram_gb": totalRAM,
+		"by_provider":  providerBreakdown,
 	}
 }
 
@@ -478,24 +478,24 @@ func parseInt(s string, defaultVal int) int {
 
 // LifecycleManager manages autonomous cell lifecycle (register, health check, retire).
 type LifecycleManager struct {
-	pool           *CellPool
-	hv             *hypervisor.Hypervisor
-	mu             sync.Mutex
-	checkInterval  time.Duration
-	retireAfter    time.Duration // retire cells unseen for this long
-	autoProvision  bool
+	pool              *CellPool
+	hv                *hypervisor.Hypervisor
+	mu                sync.Mutex
+	checkInterval     time.Duration
+	retireAfter       time.Duration // retire cells unseen for this long
+	autoProvision     bool
 	rebalanceInterval time.Duration
-	lastRebalance  time.Time
+	lastRebalance     time.Time
 }
 
 // NewLifecycleManager creates a lifecycle manager.
 func NewLifecycleManager(pool *CellPool, hv *hypervisor.Hypervisor) *LifecycleManager {
 	return &LifecycleManager{
-		pool:            pool,
-		hv:              hv,
-		checkInterval:   30 * time.Second,
-		retireAfter:     10 * time.Minute,
-		autoProvision:   false, // off by default; set to true for autonomous mode
+		pool:              pool,
+		hv:                hv,
+		checkInterval:     30 * time.Second,
+		retireAfter:       10 * time.Minute,
+		autoProvision:     false, // off by default; set to true for autonomous mode
 		rebalanceInterval: 5 * time.Minute,
 	}
 }
@@ -541,12 +541,12 @@ func (lm *LifecycleManager) Rebalance() {
 func (lm *LifecycleManager) Stats() map[string]interface{} {
 	poolStats := lm.pool.Stats()
 	return map[string]interface{}{
-		"pool":               poolStats,
-		"auto_provision":     lm.autoProvision,
-		"check_interval_s":   lm.checkInterval.Seconds(),
-		"retire_after_s":     lm.retireAfter.Seconds(),
+		"pool":                 poolStats,
+		"auto_provision":       lm.autoProvision,
+		"check_interval_s":     lm.checkInterval.Seconds(),
+		"retire_after_s":       lm.retireAfter.Seconds(),
 		"rebalance_interval_s": lm.rebalanceInterval.Seconds(),
-		"last_rebalance":     lm.lastRebalance.Format(time.RFC3339),
+		"last_rebalance":       lm.lastRebalance.Format(time.RFC3339),
 	}
 }
 
@@ -562,12 +562,12 @@ type ExecutionRoute struct {
 
 // ExecutionRouter routes execution requests to the best cells.
 type ExecutionRouter struct {
-	pool     *CellPool
-	planner  *PlacementPlanner
-	mu       sync.Mutex
+	pool    *CellPool
+	planner *PlacementPlanner
+	mu      sync.Mutex
 
-	totalRouted    int
-	totalFailures  int
+	totalRouted   int
+	totalFailures int
 }
 
 // NewExecutionRouter creates an execution router.
@@ -626,12 +626,12 @@ func (er *ExecutionRouter) Stats() map[string]interface{} {
 
 // Fabric is the top-level Universal Compute Fabric.
 type Fabric struct {
-	Pool      *CellPool
-	Planner   *PlacementPlanner
-	Lifecycle *LifecycleManager
-	Router    *ExecutionRouter
-	Hypervisor   *hypervisor.Hypervisor
-	mu        sync.Mutex
+	Pool       *CellPool
+	Planner    *PlacementPlanner
+	Lifecycle  *LifecycleManager
+	Router     *ExecutionRouter
+	Hypervisor *hypervisor.Hypervisor
+	mu         sync.Mutex
 
 	startedAt time.Time
 }
@@ -690,18 +690,18 @@ func (f *Fabric) Status() map[string]interface{} {
 	poolStats := f.Pool.Stats()
 
 	return map[string]interface{}{
-		"started_at":        f.startedAt.Format(time.RFC3339),
-		"uptime_seconds":    int(time.Since(f.startedAt).Seconds()),
-		"total_cells":       poolStats["total_cells"],
-		"alive_cells":       poolStats["alive_cells"],
-		"total_cores":       cores,
-		"total_ram_gb":      ram,
-		"total_disk_gb":     disk,
-		"cells":             cells,
-		"pool":              poolStats,
-		"planner":           f.Planner.Stats(),
-		"router":            f.Router.Stats(),
-		"lifecycle":         f.Lifecycle.Stats(),
+		"started_at":     f.startedAt.Format(time.RFC3339),
+		"uptime_seconds": int(time.Since(f.startedAt).Seconds()),
+		"total_cells":    poolStats["total_cells"],
+		"alive_cells":    poolStats["alive_cells"],
+		"total_cores":    cores,
+		"total_ram_gb":   ram,
+		"total_disk_gb":  disk,
+		"cells":          cells,
+		"pool":           poolStats,
+		"planner":        f.Planner.Stats(),
+		"router":         f.Router.Stats(),
+		"lifecycle":      f.Lifecycle.Stats(),
 	}
 }
 
