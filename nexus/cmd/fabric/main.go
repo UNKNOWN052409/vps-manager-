@@ -26,7 +26,6 @@ import (
 	"math"
 	"net"
 	"net/http"
-	"net/http/httputil"
 	neturl "net/url"
 	"os"
 	"path"
@@ -1060,6 +1059,7 @@ func (p *bandwidthProxy) init() {
 		}
 		ip, _ := n["address"].(string)
 		status, _ := n["status"].(string)
+		status = strings.ToLower(status)
 		if status != "alive" && status != "overloaded" {
 			continue
 		}
@@ -1101,192 +1101,102 @@ func (p *bandwidthProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.handleHTTP(w, r, backend)
 }
 
-func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
-	target := r.URL.Host // host:port from CONNECT
-	if target == "" {
-		http.Error(w, "missing host", http.StatusBadRequest)
-		return
-	}
-
-	// Open WebSocket tunnel through server to this cell's proxy
-	// The cell's proxy handles the CONNECT to target
-	proxyTarget := fmt.Sprintf("localhost:%d", 3128) // cell's own proxy
-	u := neturl.URL{
-		Scheme: "ws",
-		Host:   p.cfg.CoreAddr,
-		Path:   "/api/proxy/ws",
-	}
+func (p *bandwidthProxy) dialNodeProxyWS(nodeID, target string) (net.Conn, error) {
+	scheme := "ws"
 	if p.cfg.UseTLS {
-		u.Scheme = "wss"
+		scheme = "wss"
 	}
+	u := neturl.URL{Scheme: scheme, Host: p.cfg.CoreAddr, Path: "/api/proxy/ws"}
 	q := u.Query()
-	q.Set("target", proxyTarget)
-	q.Set("node_id", backend.nodeID)
+	q.Set("target", target)
+	q.Set("node_id", nodeID)
 	u.RawQuery = q.Encode()
 
 	dialer := websocket.Dialer{HandshakeTimeout: 30 * time.Second}
 	if p.cfg.UseTLS {
-		dialer.TLSClientConfig = &tls.Config{
-			InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1",
-			ServerName:         strings.Split(p.cfg.CoreAddr, ":")[0],
+		dialer.TLSClientConfig = &tls.Config{ServerName: strings.Split(p.cfg.CoreAddr, ":")[0]}
+		if os.Getenv("FABRIC_TLS_INSECURE") == "1" {
+			dialer.TLSClientConfig.InsecureSkipVerify = true
 		}
 	}
 	h := http.Header{}
 	h.Set("Authorization", "Bearer "+p.cfg.Token)
-
 	ws, resp, err := dialer.Dial(u.String(), h)
 	if err != nil {
 		if resp != nil && resp.Body != nil {
-			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
-			resp.Body.Close()
-			http.Error(w, strings.TrimSpace(string(body)), http.StatusBadGateway)
-			return
+			body, readErr := io.ReadAll(io.LimitReader(resp.Body, 2048))
+			_ = resp.Body.Close()
+			if readErr != nil {
+				return nil, fmt.Errorf("%w: <body read error: %v>", err, readErr)
+			}
+			return nil, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(body)))
 		}
-		http.Error(w, err.Error(), http.StatusBadGateway)
-		return
+		return nil, err
 	}
-	defer ws.Close()
+	return &wsNetConn{ws: ws, readCh: make(chan []byte, 64), closed: make(chan struct{})}, nil
+}
 
-	// Hijack the connection
-	hijacker, ok := w.(http.Hijacker)
-	if !ok {
-		http.Error(w, "hijacking not supported", http.StatusInternalServerError)
-		return
-	}
-	clientConn, _, err := hijacker.Hijack()
+func (p *bandwidthProxy) handleConnect(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
+	core, err := p.dialNodeProxyWS(backend.nodeID, r.Host)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		http.Error(w, "connect Fabric bandwidth websocket via "+backend.nodeID+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	defer clientConn.Close()
-
-	// Send 200 Connection Established to client
-	if _, err := clientConn.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n")); err != nil {
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		core.Close()
+		http.Error(w, "hijack unsupported", http.StatusInternalServerError)
 		return
 	}
-
-	// Now relay raw TCP through WebSocket
-	// The WebSocket is connected to the cell's proxy (port 3128)
-	// We send the CONNECT target as raw bytes through the tunnel, then relay
-	// Send the CONNECT verb to the cell proxy first
-	if _, err := clientConn.Write([]byte(fmt.Sprintf("CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", target, target))); err != nil {
+	client, _, err := hj.Hijack()
+	if err != nil {
+		core.Close()
 		return
 	}
-
-	// Proxy in both directions
-	var wg sync.WaitGroup
-	wg.Add(2)
-
-	// WebSocket → client
-	go func() {
-		defer wg.Done()
-		for {
-			_, data, err := ws.ReadMessage()
-			if err != nil {
-				return
-			}
-			if _, err := clientConn.Write(data); err != nil {
-				return
-			}
-		}
-	}()
-
-	// client → WebSocket
-	go func() {
-		defer wg.Done()
-		buf := make([]byte, 32*1024)
-		for {
-			n, err := clientConn.Read(buf)
-			if n > 0 {
-				if err := ws.WriteMessage(websocket.BinaryMessage, buf[:n]); err != nil {
-					return
-				}
-			}
-			if err != nil {
-				return
-			}
-		}
-	}()
-
-	wg.Wait()
+	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
+	go proxyCopy(core, client)
+	go proxyCopy(client, core)
 }
 
 func (p *bandwidthProxy) handleHTTP(w http.ResponseWriter, r *http.Request, backend *bwBackend) {
-	// For regular HTTP requests, tunnel through the cell's proxy too
-	// Cell proxy at localhost:3128 handles the outbound request
-	targetHost := r.Host
-	if targetHost == "" {
-		http.Error(w, "missing Host header", http.StatusBadRequest)
+	if r.URL == nil || !r.URL.IsAbs() {
+		http.Error(w, "proxy requests must use absolute URLs", http.StatusBadRequest)
 		return
 	}
-
-	proxyTarget := fmt.Sprintf("localhost:%d", 3128)
-	u := neturl.URL{
-		Scheme: "ws",
-		Host:   p.cfg.CoreAddr,
-		Path:   "/api/proxy/ws",
-	}
-	if p.cfg.UseTLS {
-		u.Scheme = "wss"
-	}
-	q := u.Query()
-	q.Set("target", proxyTarget)
-	q.Set("node_id", backend.nodeID)
-	u.RawQuery = q.Encode()
-
-	dialer := websocket.Dialer{HandshakeTimeout: 30 * time.Second}
-	if p.cfg.UseTLS {
-		dialer.TLSClientConfig = &tls.Config{
-			InsecureSkipVerify: os.Getenv("FABRIC_TLS_INSECURE") == "1",
-			ServerName:         strings.Split(p.cfg.CoreAddr, ":")[0],
+	addr := r.URL.Host
+	if !strings.Contains(addr, ":") {
+		if r.URL.Scheme == "https" {
+			addr += ":443"
+		} else {
+			addr += ":80"
 		}
 	}
-	h := http.Header{}
-	h.Set("Authorization", "Bearer "+p.cfg.Token)
-
-	ws, resp, err := dialer.Dial(u.String(), h)
+	core, err := p.dialNodeProxyWS(backend.nodeID, addr)
 	if err != nil {
-		if resp != nil && resp.Body != nil {
-			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
-			resp.Body.Close()
-			http.Error(w, strings.TrimSpace(string(body)), http.StatusBadGateway)
-			return
-		}
-		http.Error(w, err.Error(), http.StatusBadGateway)
+		http.Error(w, "connect Fabric bandwidth websocket via "+backend.nodeID+": "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	defer ws.Close()
-
-	// Send HTTP request through WebSocket to cell's proxy
-	reqBytes, _ := httputil.DumpRequestOut(r, true)
-	if err := ws.WriteMessage(websocket.BinaryMessage, reqBytes); err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+	defer core.Close()
+	out := r.Clone(r.Context())
+	out.RequestURI = ""
+	out.Header = out.Header.Clone()
+	if err := out.Write(core); err != nil {
+		http.Error(w, "write proxy request: "+err.Error(), http.StatusBadGateway)
 		return
 	}
-
-	// Read response from WS
-	_, respData, err := ws.ReadMessage()
+	resp, err := http.ReadResponse(bufio.NewReader(core), out)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+		http.Error(w, "read proxy response: "+err.Error(), http.StatusBadGateway)
 		return
 	}
-
-	// Parse HTTP response
-	resp2, err := http.ReadResponse(bufio.NewReader(bytes.NewReader(respData)), r)
-	if err != nil {
-		w.Write(respData)
-		return
-	}
-	defer resp2.Body.Close()
-
-	// Copy headers
-	for k, vv := range resp2.Header {
-		for _, v := range vv {
+	defer resp.Body.Close()
+	for k, vals := range resp.Header {
+		for _, v := range vals {
 			w.Header().Add(k, v)
 		}
 	}
-	w.WriteHeader(resp2.StatusCode)
-	io.Copy(w, resp2.Body)
+	w.WriteHeader(resp.StatusCode)
+	_, _ = io.Copy(w, resp.Body)
 }
 
 type localProxy struct{ cfg Config }
@@ -2395,6 +2305,7 @@ func cmdFleetStatus(cfg Config) {
 
 	for _, n := range nodes {
 		status, _ := n["status"].(string)
+		status = strings.ToLower(status)
 		platform, _ := n["platform"].(string)
 		switch status {
 		case "alive", "overloaded":

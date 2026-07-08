@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -241,6 +242,20 @@ type loggingResponseWriter struct {
 func (lrw *loggingResponseWriter) WriteHeader(code int) {
 	lrw.statusCode = code
 	lrw.ResponseWriter.WriteHeader(code)
+}
+
+func (lrw *loggingResponseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	hijacker, ok := lrw.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, fmt.Errorf("wrapped response writer does not support hijacking")
+	}
+	return hijacker.Hijack()
+}
+
+func (lrw *loggingResponseWriter) Flush() {
+	if flusher, ok := lrw.ResponseWriter.(http.Flusher); ok {
+		flusher.Flush()
+	}
 }
 
 // apiLogMiddleware logs every API request in structured JSON format.
@@ -996,6 +1011,7 @@ func main() {
 
 	connRegistry := fleet.NewConnRegistry(int(maxConns))
 	reverseHub := reverse.NewHub(connRegistry)
+	var passiveSaveShutdown atomic.Bool // Prevents race between autosave ticker and shutdown save
 	passiveEngine := passive.NewEngine()
 	passiveState := passiveStatePath(nexusID, memoryOnly)
 	if passiveState != "" {
@@ -1010,8 +1026,10 @@ func main() {
 			for {
 				select {
 				case <-ticker.C:
-					if err := passiveEngine.Save(passiveState); err != nil {
-						log.Printf("[Passive] autosave failed: %v", err)
+					if !passiveSaveShutdown.Load() {
+						if err := passiveEngine.Save(passiveState); err != nil {
+							log.Printf("[Passive] autosave failed: %v", err)
+						}
 					}
 				case <-ctx.Done():
 					return
@@ -3753,6 +3771,13 @@ func main() {
 	// Internal peer API (every Nexus exposes this so primary can poll)
 	mux.HandleFunc("/internal/nodes", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		// Internal endpoints require authentication
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		local := manager.ListNodes()
 		type nodeOut struct {
 			ID        string  `json:"id"`
@@ -3787,6 +3812,13 @@ func main() {
 	})
 	mux.HandleFunc("/internal/stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		// Internal endpoints require authentication
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		nodes := manager.ListNodes()
 		var s peerStatsData
 		var cpuSum float64
@@ -3814,6 +3846,13 @@ func main() {
 	})
 	mux.HandleFunc("/internal/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		// Internal endpoints require authentication
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"status": "ok", "nexus_id": nexusID,
 			"nodes": connRegistry.Count(), "is_primary": isPrimary,
@@ -5992,6 +6031,7 @@ func main() {
 		}
 
 		// 3. Save passive state
+		passiveSaveShutdown.Store(true) // Prevent ticker from saving during shutdown
 		if passiveState != "" {
 			if err := passiveEngine.Save(passiveState); err != nil {
 				log.Printf("[Passive] shutdown save failed: %v", err)
