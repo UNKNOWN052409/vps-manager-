@@ -311,6 +311,9 @@ USAGE:
   fabric share bandwidth --name friend --ttl 24h
     Create a limited bandwidth-share npm one-liner for a phone/friend device.
 
+  fabric share download <url> --name game.zip --ttl 24h
+    Create a signed public Turbo download URL for one file you are allowed to distribute.
+
   fabric proxy --listen 127.0.0.1:1080
     Start a local authenticated forward proxy to the public Fabric Core.
 
@@ -976,11 +979,69 @@ func joinInterfaces(values []interface{}, sep string) string {
 
 // ── LOCAL AUTHENTICATED PROXY FORWARDER ──
 
+func cmdShareDownload(cfg Config, args []string) {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		fmt.Println("Usage: fabric share download <url> [--name file.bin] [--ttl 24h]")
+		fmt.Println("Creates a signed public Turbo download URL for one file you own or may distribute.")
+		return
+	}
+	origin := args[0]
+	name := ""
+	ttl := "24h"
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "--name", "-n":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --name value")
+				os.Exit(1)
+			}
+			name = args[i+1]
+			i++
+		case "--ttl":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "missing --ttl value")
+				os.Exit(1)
+			}
+			ttl = args[i+1]
+			i++
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown download share flag: %s\n", args[i])
+			os.Exit(1)
+		}
+	}
+	resp, err := doRequest(cfg, "POST", "/api/share/download", map[string]string{"url": origin, "name": name, "ttl": ttl})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		fmt.Fprintf(os.Stderr, "decode download share response: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Println("🎮 Fabric signed download URL created")
+	fmt.Println(strings.Repeat("─", 40))
+	fmt.Printf("Name:    %v\n", result["name"])
+	fmt.Printf("Origin:  %v\n", result["origin_host"])
+	fmt.Printf("Expires: %v\n", result["expires"])
+	fmt.Println("")
+	fmt.Println(result["url"])
+	fmt.Println("")
+	fmt.Println("Truth: this is a signed Turbo URL, not a 10Gbps claim. Run a benchmark before sharing at scale.")
+}
+
 func cmdShare(cfg Config, args []string) {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		fmt.Println("Usage: fabric share bandwidth [--name <label>] [--ttl 24h]")
+		fmt.Println("Usage:")
+		fmt.Println("  fabric share bandwidth [--name <label>] [--ttl 24h]")
+		fmt.Println("  fabric share download <url> [--name file.bin] [--ttl 24h]")
 		fmt.Println("")
-		fmt.Println("Creates a limited bandwidth-share token and prints a one-line npm command.")
+		fmt.Println("Creates scoped share links. Download shares are for files you own or are allowed to distribute.")
+		return
+	}
+	if args[0] == "download" || args[0] == "dl" {
+		cmdShareDownload(cfg, args[1:])
 		return
 	}
 	if args[0] != "bandwidth" && args[0] != "bw" && args[0] != "internet" {
@@ -1010,12 +1071,7 @@ func cmdShare(cfg Config, args []string) {
 			os.Exit(1)
 		}
 	}
-	body, err := json.Marshal(map[string]string{"name": name, "ttl": ttl})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "marshal share request: %v\n", err)
-		os.Exit(1)
-	}
-	resp, err := doRequest(cfg, "POST", "/api/share/bandwidth", bytes.NewReader(body))
+	resp, err := doRequest(cfg, "POST", "/api/share/bandwidth", map[string]string{"name": name, "ttl": ttl})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)

@@ -26,6 +26,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -130,6 +131,90 @@ var apiRateLimiter = fleet.NewRateLimiter(30.0, 60) // 30 req/s burst 60
 // stored user label so command policy enforcement can use the caller's role.
 var authTokens *authTokenStore
 var bandwidthShares = newBandwidthShareStore()
+var downloadShares = newDownloadShareStore()
+
+type downloadShare struct {
+	Token   string    `json:"token"`
+	Name    string    `json:"name"`
+	URL     string    `json:"url"`
+	Created time.Time `json:"created"`
+	Expires time.Time `json:"expires"`
+}
+
+type downloadShareStore struct {
+	mu     sync.Mutex
+	path   string
+	shares map[string]downloadShare
+}
+
+func newDownloadShareStore() *downloadShareStore {
+	return &downloadShareStore{shares: make(map[string]downloadShare)}
+}
+
+func (s *downloadShareStore) SetPath(path string) {
+	s.mu.Lock()
+	s.path = path
+	if data, err := os.ReadFile(path); err == nil {
+		_ = json.Unmarshal(data, &s.shares)
+	}
+	s.mu.Unlock()
+}
+
+func (s *downloadShareStore) saveLocked() {
+	if s.path == "" {
+		return
+	}
+	data, err := json.MarshalIndent(s.shares, "", "  ")
+	if err != nil {
+		return
+	}
+	tmp := s.path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0600); err == nil {
+		_ = os.Rename(tmp, s.path)
+	}
+}
+
+func (s *downloadShareStore) Create(name, origin string, ttl time.Duration) (downloadShare, error) {
+	if ttl <= 0 || ttl > 30*24*time.Hour {
+		ttl = 24 * time.Hour
+	}
+	u, err := url.Parse(origin)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return downloadShare{}, fmt.Errorf("origin url must be http or https")
+	}
+	tok, err := newRandomToken()
+	if err != nil {
+		return downloadShare{}, err
+	}
+	if name == "" {
+		name = path.Base(u.Path)
+		if name == "." || name == "/" || name == "" {
+			name = "download.bin"
+		}
+	}
+	share := downloadShare{Token: "fdl_" + tok, Name: name, URL: origin, Created: time.Now(), Expires: time.Now().Add(ttl)}
+	s.mu.Lock()
+	s.shares[share.Token] = share
+	s.saveLocked()
+	s.mu.Unlock()
+	return share, nil
+}
+
+func (s *downloadShareStore) Get(token string) (downloadShare, bool) {
+	if !strings.HasPrefix(token, "fdl_") {
+		return downloadShare{}, false
+	}
+	now := time.Now()
+	s.mu.Lock()
+	share, ok := s.shares[token]
+	if ok && now.After(share.Expires) {
+		delete(s.shares, token)
+		s.saveLocked()
+		ok = false
+	}
+	s.mu.Unlock()
+	return share, ok
+}
 
 type bandwidthShare struct {
 	Token   string    `json:"token"`
@@ -520,6 +605,14 @@ func (s *authTokenStore) Verify(bearer string) bool {
 
 func (s *authTokenStore) Rotate(token string) {
 	s.v.Store(token)
+}
+
+func mustURLHost(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return u.Host
 }
 
 func newRandomToken() (string, error) {
@@ -1384,6 +1477,7 @@ func main() {
 	usedInvitesPath := filepath.Join(dataDir, "used_invites.json")
 	loadUsedInvites(usedInvitesPath)
 	bandwidthShares.SetPath(filepath.Join(dataDir, "bandwidth_shares.json"))
+	downloadShares.SetPath(filepath.Join(dataDir, "download_shares.json"))
 	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
 		if os.Getenv("FABRIC_ALLOW_INSECURE_CORE") != "true" {
 			log.Fatal("TLS disable requested but FABRIC_ALLOW_INSECURE_CORE=true was not set — refusing plaintext Core")
@@ -4342,6 +4436,69 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(tun.Status())
 	})
+	mux.HandleFunc("/dl/", func(w http.ResponseWriter, r *http.Request) {
+		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/dl/"), "/")
+		if len(parts) == 0 || parts[0] == "" {
+			http.NotFound(w, r)
+			return
+		}
+		share, ok := downloadShares.Get(parts[0])
+		if !ok {
+			http.Error(w, "download link expired or not found", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", share.Name))
+		w.Header().Set("X-Fabric-Download-Share", "true")
+		w.Header().Set("X-Fabric-Origin-Host", mustURLHost(share.URL))
+		w.Header().Set("X-Fabric-Capacity-Truth", "served-through-current-Fabric-path; 10Gbps requires public edge capacity, not laptop tunnel")
+		downloader := &turbo.Downloader{Manager: manager, Registry: connRegistry, Scorer: passiveEngine}
+		downloader.ServeHTTP(w, r, share.URL)
+	})
+
+	mux.HandleFunc("/api/share/download", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			URL  string `json:"url"`
+			Name string `json:"name"`
+			TTL  string `json:"ttl"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "invalid json", http.StatusBadRequest)
+			return
+		}
+		ttl := 24 * time.Hour
+		if req.TTL != "" {
+			if parsed, err := time.ParseDuration(req.TTL); err == nil {
+				ttl = parsed
+			}
+		}
+		share, err := downloadShares.Create(req.Name, req.URL, ttl)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		coreHost := r.Host
+		publicURL := fmt.Sprintf("https://%s/dl/%s/%s", coreHost, share.Token, url.PathEscape(share.Name))
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"url":            publicURL,
+			"token":          share.Token,
+			"name":           share.Name,
+			"origin_host":    mustURLHost(share.URL),
+			"expires":        share.Expires.Format(time.RFC3339),
+			"truth":          "This is a signed Turbo download URL. 10Gbps requires real public edge capacity and must be verified by benchmark.",
+			"not_open_proxy": true,
+		})
+	})
+
 	mux.HandleFunc("/api/share/bandwidth", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
