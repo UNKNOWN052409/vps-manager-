@@ -103,7 +103,21 @@ func doRequest(cfg Config, method, path string, body interface{}) (*http.Respons
 	if cfg.Token != "" {
 		req.Header.Set("Authorization", "Bearer "+cfg.Token)
 	}
-	return client.Do(req)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	// Non-2xx responses are errors — include body snippet for debugging.
+	if resp.StatusCode >= 400 {
+		defer resp.Body.Close()
+		errBody, _ := io.ReadAll(resp.Body)
+		snippet := string(errBody)
+		if len(snippet) > 512 {
+			snippet = snippet[:512]
+		}
+		return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, snippet)
+	}
+	return resp, nil
 }
 
 func main() {
@@ -1010,10 +1024,10 @@ func cmdProxy(cfg Config, args []string) {
 }
 
 type bandwidthProxy struct {
-	cfg       Config
-	backends  []*bwBackend
-	mu        sync.Mutex
-	next      int // round-robin counter
+	cfg      Config
+	backends []*bwBackend
+	mu       sync.Mutex
+	next     int // round-robin counter
 }
 
 type bwBackend struct {
@@ -2443,7 +2457,7 @@ func cmdFleetWatchdog(cfg Config, args []string) {
 	fmt.Printf("🐕 Deploying watchdog on %d cell(s)...\n", len(targets))
 
 	body := map[string]interface{}{
-		"nodes": targets,
+		"nodes":  targets,
 		"action": "deploy_watchdog",
 	}
 	if customURL != "" {
@@ -2731,17 +2745,49 @@ func cmdPublish(cfg Config, args []string) {
 
 // ── BACKUP ──
 
-func cmdBackup(cfg Config, args []string) {
-	all := false
-	for _, a := range args {
-		if a == "--all" {
-			all = true
+func parseBackupRequest(args []string) (map[string]interface{}, error) {
+	body := map[string]interface{}{"scope": "workload"}
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--all":
+			body["scope"] = "all"
+			if _, ok := body["target"]; !ok {
+				body["target"] = "."
+			}
+		case "--scope":
+			if i+1 >= len(args) {
+				return nil, fmt.Errorf("missing value for --scope")
+			}
+			body["scope"] = args[i+1]
+			i++
+		case "--target":
+			if i+1 >= len(args) {
+				return nil, fmt.Errorf("missing value for --target")
+			}
+			body["target"] = args[i+1]
+			i++
+		default:
+			if strings.HasPrefix(args[i], "-") {
+				return nil, fmt.Errorf("unknown backup flag: %s", args[i])
+			}
+			if _, exists := body["target"]; exists {
+				return nil, fmt.Errorf("multiple backup targets provided")
+			}
+			body["target"] = args[i]
 		}
 	}
+	if _, ok := body["target"]; !ok {
+		return nil, fmt.Errorf("backup target required: fabric backup <file-or-dir>")
+	}
+	return body, nil
+}
 
-	body := map[string]interface{}{}
-	if all {
-		body["scope"] = "all"
+func cmdBackup(cfg Config, args []string) {
+	body, err := parseBackupRequest(args)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		fmt.Println("Usage: fabric backup <file-or-dir> [--scope workload|cell|global] or fabric backup --all")
+		os.Exit(1)
 	}
 
 	resp, err := doRequest(cfg, "POST", "/api/backup", body)
@@ -2771,7 +2817,6 @@ func cmdBackup(cfg Config, args []string) {
 			fmt.Printf("   Size: %.0f KB\n", size/1024)
 		}
 	}
-	_ = all
 }
 
 // ── STAGE ──
@@ -2819,6 +2864,12 @@ func cmdStage(cfg Config, args []string) {
 	id, _ := result["id"].(string)
 	status, _ := result["status"].(string)
 	size, _ := result["size_bytes"].(float64)
+	if status != "staged" {
+		reason, _ := result["error"].(string)
+		fmt.Fprintf(os.Stderr, "Stage failed for %s → %s on %s: %s\n", source, target, cellID, reason)
+		fmt.Fprintf(os.Stderr, "   Transfer ID: %s [%s]\n", id, status)
+		os.Exit(1)
+	}
 	fmt.Printf("✅ Staged %s (%d bytes) to %s\n", source, int64(size), cellID)
 	fmt.Printf("   Transfer ID: %s [%s]\n", id, status)
 }
@@ -2837,11 +2888,17 @@ func cmdCognition(cfg Config, args []string) {
 	switch args[0] {
 	case "status":
 		resp, err := doRequest(cfg, "GET", "/api/execution/cognition/status", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if resp.StatusCode >= 400 || jsonOut { printJSON(result); return }
+		if resp.StatusCode >= 400 || jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Println("\n🧠 Execution Cognition Engine")
 		fmt.Println(strings.Repeat("─", 52))
 		fmt.Printf("Intents compiled:  %.0f\n", result["total_intents"])
@@ -2860,15 +2917,23 @@ func cmdCognition(cfg Config, args []string) {
 			os.Exit(1)
 		}
 		payload := ""
-		if len(args) > 4 { payload = args[4] }
+		if len(args) > 4 {
+			payload = args[4]
+		}
 		body := map[string]string{"intent_id": args[1], "label": args[2], "goal": args[3], "payload": payload}
 		b := mustMarshal(body)
 		resp, err := doRequest(cfg, "POST", "/api/execution/cognition/compile", bytes.NewReader(b))
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Printf("\n📋 Execution Graph: %s (%s)\n", result["label"], result["category"])
 		fmt.Println(strings.Repeat("─", 52))
 		nodes, _ := result["nodes"].([]interface{})
@@ -2876,7 +2941,9 @@ func cmdCognition(cfg Config, args []string) {
 			node, _ := n.(map[string]interface{})
 			deps, _ := node["dependencies"].([]interface{})
 			mark := "   "
-			if cp, _ := node["checkpoint"].(bool); cp { mark = "🔒 " }
+			if cp, _ := node["checkpoint"].(bool); cp {
+				mark = "🔒 "
+			}
 			fmt.Printf("%s%s: %s (deps: %v)\n", mark, node["action"], node["label"], deps)
 		}
 		fmt.Printf("\nTotal nodes: %d, version: %.0f\n", len(nodes), result["version"])
@@ -2888,18 +2955,26 @@ func cmdCognition(cfg Config, args []string) {
 		body := map[string]string{"intent_id": args[1], "goal": args[2]}
 		b := mustMarshal(body)
 		resp, err := doRequest(cfg, "POST", "/api/execution/cognition/plan", bytes.NewReader(b))
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Printf("\n📋 Execution Plan: %s\n", result["label"])
 		fmt.Println(strings.Repeat("─", 52))
 		steps, _ := result["steps"].([]interface{})
 		for _, s := range steps {
 			step, _ := s.(map[string]interface{})
 			cp := ""
-			if c, _ := step["checkpoint"].(bool); c { cp = " 🔒" }
+			if c, _ := step["checkpoint"].(bool); c {
+				cp = " 🔒"
+			}
 			fmt.Printf(" #%.0f %s → %s  cell=%s cost=$%.4f%s\n",
 				step["sequence"], step["action"], step["node_id"], step["cell_id"], step["estimated_cost"], cp)
 		}
@@ -2925,7 +3000,10 @@ func cmdTransport(cfg Config, args []string) {
 	jsonOut := hasFlag(args, "--json")
 	apiCall := func(method, path string, body io.Reader) map[string]interface{} {
 		resp, err := doRequest(cfg, method, path, body)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
@@ -2934,7 +3012,10 @@ func cmdTransport(cfg Config, args []string) {
 	switch args[0] {
 	case "status":
 		result := apiCall("GET", "/api/transport/status", nil)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Println("\n🌐 Adaptive Transport Engine")
 		fmt.Println(strings.Repeat("─", 52))
 		fmt.Printf("Paths tracked:     %.0f\n", result["paths_tracked"])
@@ -2944,7 +3025,9 @@ func cmdTransport(cfg Config, args []string) {
 		fmt.Printf("Congestion patts:  %.0f\n", result["congestion_patterns"])
 		if breakdown, ok := result["path_breakdown"].(map[string]interface{}); ok {
 			fmt.Println("Path types:")
-			for k, v := range breakdown { fmt.Printf("  %s: %.0f\n", k, v) }
+			for k, v := range breakdown {
+				fmt.Printf("  %s: %.0f\n", k, v)
+			}
 		}
 		if bw, ok := result["bandwidth_pool"].(map[string]interface{}); ok {
 			fmt.Printf("Bandwidth pool:    %.0f active, %.0f Mbps allocated\n",
@@ -2958,16 +3041,23 @@ func cmdTransport(cfg Config, args []string) {
 			os.Exit(1)
 		}
 		resp, err := doRequest(cfg, "GET", "/api/transport/paths?from="+from+"&to="+to, nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		if jsonOut {
 			var result interface{}
 			json.NewDecoder(resp.Body).Decode(&result)
-			printJSON(result); return
+			printJSON(result)
+			return
 		}
 		var paths []interface{}
 		json.NewDecoder(resp.Body).Decode(&paths)
-		if len(paths) == 0 { fmt.Println("No paths found"); return }
+		if len(paths) == 0 {
+			fmt.Println("No paths found")
+			return
+		}
 		fmt.Printf("\nPaths %s → %s:\n", from, to)
 		for _, p := range paths {
 			pr, _ := p.(map[string]interface{})
@@ -2983,8 +3073,14 @@ func cmdTransport(cfg Config, args []string) {
 			os.Exit(1)
 		}
 		result := apiCall("GET", "/api/transport/best-path?from="+from+"&to="+to, nil)
-		if jsonOut { printJSON(result); return }
-		if errStr, ok := result["error"]; ok { fmt.Println("Error:", errStr); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
+		if errStr, ok := result["error"]; ok {
+			fmt.Println("Error:", errStr)
+			return
+		}
 		fmt.Printf("\n🌟 Best path %s → %s:\n", from, to)
 		if pt, _ := result["path_type"].(string); pt != "" {
 			fmt.Printf("  Type:  %s\n", pt)
@@ -3010,7 +3106,8 @@ func cmdTransport(cfg Config, args []string) {
 		apiCall("POST", "/api/transport/record", bytes.NewReader(b))
 		fmt.Println("✅ Path recorded")
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown subcommand: %s\n", args[0]); os.Exit(1)
+		fmt.Fprintf(os.Stderr, "Unknown subcommand: %s\n", args[0])
+		os.Exit(1)
 	}
 }
 
@@ -3019,7 +3116,9 @@ func calcPathScore(pr map[string]interface{}) float64 {
 	jit, _ := pr["jitter_ms"].(float64)
 	loss, _ := pr["packet_loss"].(float64)
 	rel, _ := pr["reliability"].(float64)
-	if rel == 0 { rel = 0.5 }
+	if rel == 0 {
+		rel = 0.5
+	}
 	return (1-math.Min(rtt/500, 1))*0.3 + (1-math.Min(jit/100, 1))*0.15 + (1-loss)*0.25 + rel*0.15 + 0.15
 }
 
@@ -3034,11 +3133,17 @@ func cmdSemantic(cfg Config, args []string) {
 	switch args[0] {
 	case "status":
 		resp, err := doRequest(cfg, "GET", "/api/semantic-memory/status", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Println("\nSemantic Memory")
 		fmt.Println(strings.Repeat("─", 52))
 		if p, ok := result["memory_pressure"].(float64); ok {
@@ -3052,9 +3157,14 @@ func cmdSemantic(cfg Config, args []string) {
 		body := map[string]interface{}{"id": args[1], "kind": args[2], "tags": args[3:]}
 		b := mustMarshal(body)
 		resp, err := doRequest(cfg, "POST", "/api/semantic-memory/store", bytes.NewReader(b))
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		resp.Body.Close()
-		if !jsonOut { fmt.Println("Stored") }
+		if !jsonOut {
+			fmt.Println("Stored")
+		}
 	case "get":
 		if len(args) < 2 {
 			fmt.Fprintln(os.Stderr, "Usage: fabric semantic get <id|--kind=X|--tag=X>")
@@ -3064,10 +3174,17 @@ func cmdSemantic(cfg Config, args []string) {
 		tag := flagValue(args, "--tag", "")
 		id := args[1]
 		path := "/api/semantic-memory/get?id=" + id
-		if kind != "" { path = "/api/semantic-memory/get?kind=" + kind }
-		if tag != "" { path = "/api/semantic-memory/get?tag=" + tag }
+		if kind != "" {
+			path = "/api/semantic-memory/get?kind=" + kind
+		}
+		if tag != "" {
+			path = "/api/semantic-memory/get?tag=" + tag
+		}
 		resp, err := doRequest(cfg, "GET", path, nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	case "associate":
@@ -3076,30 +3193,49 @@ func cmdSemantic(cfg Config, args []string) {
 			os.Exit(1)
 		}
 		weight := 1.0
-		if len(args) > 4 { weight = parseFloat(args[4], 1.0) }
+		if len(args) > 4 {
+			weight = parseFloat(args[4], 1.0)
+		}
 		body := map[string]interface{}{"from_id": args[1], "to_id": args[2], "kind": args[3], "weight": weight}
 		b := mustMarshal(body)
 		resp, err := doRequest(cfg, "POST", "/api/semantic-memory/associate", bytes.NewReader(b))
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		resp.Body.Close()
-		if !jsonOut { fmt.Println("Associated") }
+		if !jsonOut {
+			fmt.Println("Associated")
+		}
 	case "related":
-		if len(args) < 2 { fmt.Fprintln(os.Stderr, "Usage: fabric semantic related <id>"); os.Exit(1) }
+		if len(args) < 2 {
+			fmt.Fprintln(os.Stderr, "Usage: fabric semantic related <id>")
+			os.Exit(1)
+		}
 		resp, err := doRequest(cfg, "GET", "/api/semantic-memory/related?id="+args[1], nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	case "episodic":
 		limit := flagValue(args, "--limit", "50")
 		filter := flagValue(args, "--type", "")
 		path := "/api/semantic-memory/episodic?limit=" + limit
-		if filter != "" { path += "&type=" + filter }
+		if filter != "" {
+			path += "&type=" + filter
+		}
 		resp, err := doRequest(cfg, "GET", path, nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0]); os.Exit(1)
+		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0])
+		os.Exit(1)
 	}
 }
 
@@ -3114,16 +3250,25 @@ func cmdDistribute(cfg Config, args []string) {
 	switch args[0] {
 	case "status":
 		resp, err := doRequest(cfg, "GET", "/api/distributed-fabric/status", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	case "ring":
 		resp, err := doRequest(cfg, "GET", "/api/distributed-fabric/ring", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Println("\nConsistent Hashing Ring")
 		fmt.Printf("Nodes:       %.0f\n", result["nodes"])
 		fmt.Printf("Online:      %.0f\n", result["online"])
@@ -3132,26 +3277,41 @@ func cmdDistribute(cfg Config, args []string) {
 		fmt.Printf("Rebalances:  %.0f\n", result["total_rebalances"])
 	case "locate":
 		key := flagValue(args, "--key", "")
-		if key == "" { fmt.Fprintln(os.Stderr, "Use: fabric dobj locate --key <name>"); os.Exit(1) }
+		if key == "" {
+			fmt.Fprintln(os.Stderr, "Use: fabric dobj locate --key <name>")
+			os.Exit(1)
+		}
 		resp, err := doRequest(cfg, "GET", "/api/distributed-fabric/locate?key="+key, nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	case "gc":
 		if len(args) > 1 && args[1] == "run" {
 			resp, err := doRequest(cfg, "POST", "/api/distributed-fabric/gc", nil)
-			if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+				os.Exit(1)
+			}
 			defer resp.Body.Close()
 			jsonOutput(resp, jsonOut)
-			if !jsonOut { fmt.Println("GC run complete") }
+			if !jsonOut {
+				fmt.Println("GC run complete")
+			}
 		} else {
 			resp, err := doRequest(cfg, "GET", "/api/distributed-fabric/gc", nil)
-			if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+				os.Exit(1)
+			}
 			defer resp.Body.Close()
 			jsonOutput(resp, jsonOut)
 		}
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0]); os.Exit(1)
+		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0])
+		os.Exit(1)
 	}
 }
 
@@ -3166,11 +3326,17 @@ func cmdComputeFabric(cfg Config, args []string) {
 	switch args[0] {
 	case "status":
 		resp, err := doRequest(cfg, "GET", "/api/compute-fabric/status", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Println("\nUniversal Compute Fabric")
 		fmt.Println(strings.Repeat("─", 52))
 		fmt.Printf("Total cells:   %.0f\n", result["total_cells"])
@@ -3183,15 +3349,22 @@ func cmdComputeFabric(cfg Config, args []string) {
 		provider := flagValue(args, "--provider", "")
 		region := flagValue(args, "--region", "")
 		path := "/api/compute-fabric/cells?"
-		if provider != "" { path += "provider=" + provider + "&" }
-		if region != "" { path += "region=" + region + "&" }
+		if provider != "" {
+			path += "provider=" + provider + "&"
+		}
+		if region != "" {
+			path += "region=" + region + "&"
+		}
 		resp, err := doRequest(cfg, "GET", path, nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		jsonOutput(resp, jsonOut)
 	case "execute":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: fabric fabric execute <workload-id> <--cores=N> [--ram=N] [--strategy=spread]")
+		if len(args) < 2 {
+			fmt.Fprintln(os.Stderr, "Usage: fabric fabric execute <workload-id> [--cmd <command>] [--cores=N] [--ram=N] [--strategy=spread]")
 			os.Exit(1)
 		}
 		cores := parseIntFlag(args, "--cores", 1)
@@ -3202,28 +3375,48 @@ func cmdComputeFabric(cfg Config, args []string) {
 			"workload_id": args[1], "min_cpu_cores": cores, "min_ram_gb": ram,
 			"replicas": replicas, "strategy": strategy,
 		}
-		b := mustMarshal(body)
-		resp, err := doRequest(cfg, "POST", "/api/compute-fabric/execute", bytes.NewReader(b))
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if cmd := flagValue(args, "--cmd", ""); cmd != "" {
+			body["command"] = cmd
+		}
+		resp, err := doRequest(cfg, "POST", "/api/compute-fabric/execute", body)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		cells, _ := result["cell_ids"].([]interface{})
-		fmt.Printf("\nExecuting %s on %d cells\n", result["workload_id"], len(cells))
-		for _, c := range cells { fmt.Printf("  - %v\n", c) }
+		fmt.Printf("\nCompute fabric %s for %s on %d cells\n", result["status"], result["workload_id"], len(cells))
+		for _, c := range cells {
+			fmt.Printf("  - %v\n", c)
+		}
+		if out, _ := result["output"].(string); out != "" {
+			fmt.Println(out)
+		}
 	case "health":
 		resp, err := doRequest(cfg, "POST", "/api/compute-fabric/health", nil)
-		if err != nil { fmt.Fprintf(os.Stderr, "Error: %v\n", err); os.Exit(1) }
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		if jsonOut { printJSON(result); return }
+		if jsonOut {
+			printJSON(result)
+			return
+		}
 		fmt.Printf("Healthy:   %.0f\n", result["healthy"])
 		fmt.Printf("Unhealthy: %.0f\n", result["unhealthy"])
 		fmt.Printf("Retired:   %.0f\n", result["retired"])
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0]); os.Exit(1)
+		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0])
+		os.Exit(1)
 	}
 }
 
@@ -3233,37 +3426,51 @@ func cmdComputeFabric(cfg Config, args []string) {
 
 func hasFlag(args []string, flag string) bool {
 	for _, a := range args {
-		if a == flag { return true }
+		if a == flag {
+			return true
+		}
 	}
 	return false
 }
 
 func flagValue(args []string, flag, defaultVal string) string {
 	for i, a := range args {
-		if a == flag && i+1 < len(args) { return args[i+1] }
+		if a == flag && i+1 < len(args) {
+			return args[i+1]
+		}
 	}
 	return defaultVal
 }
 
 func parseFloatFlag(args []string, flag string, defaultVal float64) float64 {
 	v := flagValue(args, flag, "")
-	if v == "" { return defaultVal }
+	if v == "" {
+		return defaultVal
+	}
 	var f float64
-	if _, err := fmt.Sscanf(v, "%f", &f); err != nil { return defaultVal }
+	if _, err := fmt.Sscanf(v, "%f", &f); err != nil {
+		return defaultVal
+	}
 	return f
 }
 
 func parseIntFlag(args []string, flag string, defaultVal int) int {
 	v := flagValue(args, flag, "")
-	if v == "" { return defaultVal }
+	if v == "" {
+		return defaultVal
+	}
 	var n int
-	if _, err := fmt.Sscanf(v, "%d", &n); err != nil { return defaultVal }
+	if _, err := fmt.Sscanf(v, "%d", &n); err != nil {
+		return defaultVal
+	}
 	return n
 }
 
 func parseFloat(s string, defaultVal float64) float64 {
 	var f float64
-	if _, err := fmt.Sscanf(s, "%f", &f); err != nil { return defaultVal }
+	if _, err := fmt.Sscanf(s, "%f", &f); err != nil {
+		return defaultVal
+	}
 	return f
 }
 

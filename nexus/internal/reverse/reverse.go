@@ -29,7 +29,7 @@ type Hub struct {
 	byID map[string]*Conn
 }
 
-// BandwidthScorer is implemented by the passive intelligence engine.
+// BandwidthScorer is implemented by the passive observation engine.
 // It lets the proxy learn which Cells actually deliver bytes fastest.
 type BandwidthScorer interface {
 	ScoreBandwidth(nodeID string, fallbackMbps float64) (float64, []string)

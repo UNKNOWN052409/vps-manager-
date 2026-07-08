@@ -13,11 +13,16 @@
 package workload
 
 import (
+	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -119,6 +124,8 @@ type FileStager struct {
 	mu         sync.RWMutex
 	stagingDir string
 	transfers  map[string]*FileTransfer
+	registry   *fleet.ConnRegistry
+	maxBytes   int64
 }
 
 // FileTransfer represents one file being staged.
@@ -139,14 +146,26 @@ func NewFileStager(stagingDir string) *FileStager {
 	return &FileStager{
 		stagingDir: stagingDir,
 		transfers:  make(map[string]*FileTransfer),
+		maxBytes:   8 * 1024 * 1024,
 	}
 }
 
-// StageFile initiates staging of a file to a target Cell.
-func (fs *FileStager) StageFile(source, target, cellID string) *FileTransfer {
+// NewFileStagerWithRegistry creates a file stager that can transfer bytes to connected Cells.
+func NewFileStagerWithRegistry(stagingDir string, registry *fleet.ConnRegistry) *FileStager {
+	fs := NewFileStager(stagingDir)
+	fs.registry = registry
+	return fs
+}
+
+// SetRegistry wires the Cell connection registry used for real staging transfers.
+func (fs *FileStager) SetRegistry(registry *fleet.ConnRegistry) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
+	fs.registry = registry
+}
 
+// StageFile transfers a local file or directory tree to a target path on a connected Cell.
+func (fs *FileStager) StageFile(source, target, cellID string) *FileTransfer {
 	t := &FileTransfer{
 		ID:        fmt.Sprintf("stage-%x", time.Now().UnixNano()),
 		Source:    source,
@@ -155,26 +174,203 @@ func (fs *FileStager) StageFile(source, target, cellID string) *FileTransfer {
 		Status:    "staging",
 		StartedAt: time.Now(),
 	}
+	defer func() {
+		fs.mu.Lock()
+		fs.transfers[t.ID] = t
+		fs.mu.Unlock()
+	}()
 
-	// Resolve source path relative to staging dir
+	if cellID == "" || cellID == "auto" {
+		fs.failTransfer(t, "cell_id must name a connected Cell; auto staging is not a real transfer")
+		return t
+	}
+	if target == "" || strings.Contains(target, "\x00") {
+		fs.failTransfer(t, "target path is required and must not contain NUL")
+		return t
+	}
+
 	fullSource := source
-	if !strings.HasPrefix(source, "/") && !strings.Contains(source, ":") {
-		fullSource = fs.stagingDir + "/" + source
+	if !filepath.IsAbs(source) && !strings.Contains(source, ":") {
+		fullSource = filepath.Join(fs.stagingDir, source)
 	}
-
 	info, err := os.Stat(fullSource)
-	if err == nil {
-		t.SizeBytes = info.Size()
+	if err != nil {
+		fs.failTransfer(t, fmt.Sprintf("stat source: %v", err))
+		return t
 	}
 
-	// In production: actual file transfer (rsync, scp, or object store)
-	// For now: mark as staged immediately (files assumed pre-positioned)
+	if info.IsDir() {
+		if err := fs.stageDirectory(t, fullSource, target, cellID); err != nil {
+			fs.failTransfer(t, err.Error())
+			return t
+		}
+	} else {
+		t.SizeBytes = info.Size()
+		if err := fs.stageRegularFile(fullSource, target, cellID, info.Mode()); err != nil {
+			fs.failTransfer(t, err.Error())
+			return t
+		}
+	}
+
 	t.Status = "staged"
 	t.CompletedAt = time.Now()
-
-	fs.transfers[t.ID] = t
 	log.Printf("[FileStager] Staged %s → %s on %s (%d bytes)", source, target, cellID, t.SizeBytes)
 	return t
+}
+
+func (fs *FileStager) stageDirectory(t *FileTransfer, sourceDir, targetDir, cellID string) error {
+	return filepath.WalkDir(sourceDir, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		rel, err := filepath.Rel(sourceDir, path)
+		if err != nil {
+			return err
+		}
+		remotePath := remoteStagePath(targetDir, rel)
+		if entry.IsDir() {
+			return fs.stageMkdir(remotePath, cellID)
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		t.SizeBytes += info.Size()
+		return fs.stageRegularFile(path, remotePath, cellID, info.Mode())
+	})
+}
+
+func remoteStagePath(base, rel string) string {
+	if rel == "." || rel == "" {
+		return base
+	}
+	return strings.TrimRight(base, "/") + "/" + filepath.ToSlash(rel)
+}
+
+func (fs *FileStager) stageMkdir(target, cellID string) error {
+	cmd := protocol.Command{
+		CmdID:  fmt.Sprintf("stage-mkdir-%s-%d", cellID, time.Now().UnixNano()),
+		Action: "mkdir",
+		Params: map[string]string{"path": target, "mode": "0755"},
+	}
+	return fs.sendStagingCommand(cellID, cmd)
+}
+
+func (fs *FileStager) stageRegularFile(source, target, cellID string, mode os.FileMode) error {
+	info, err := os.Stat(source)
+	if err != nil {
+		return fmt.Errorf("stat source: %w", err)
+	}
+	shaHex, err := fileSHA256(source)
+	if err != nil {
+		return err
+	}
+	modeText := fmt.Sprintf("%04o", mode.Perm())
+	if info.Size() <= fs.inlineLimit() {
+		data, err := os.ReadFile(source)
+		if err != nil {
+			return fmt.Errorf("read source: %w", err)
+		}
+		cmd := protocol.Command{
+			CmdID:  fmt.Sprintf("stage-%s-%d", cellID, time.Now().UnixNano()),
+			Action: "write_file",
+			Params: map[string]string{
+				"path":        target,
+				"data_base64": base64.StdEncoding.EncodeToString(data),
+				"sha256":      shaHex,
+				"mode":        modeText,
+			},
+		}
+		return fs.sendStagingCommand(cellID, cmd)
+	}
+	return fs.stageRegularFileChunked(source, target, cellID, info.Size(), shaHex, modeText)
+}
+
+func (fs *FileStager) inlineLimit() int64 {
+	if fs.maxBytes <= 0 {
+		return 1024 * 1024
+	}
+	return fs.maxBytes
+}
+
+func fileSHA256(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", fmt.Errorf("open source: %w", err)
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", fmt.Errorf("hash source: %w", err)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+func (fs *FileStager) stageRegularFileChunked(source, target, cellID string, size int64, shaHex, modeText string) error {
+	f, err := os.Open(source)
+	if err != nil {
+		return fmt.Errorf("open source: %w", err)
+	}
+	defer f.Close()
+	chunkSize := fs.inlineLimit()
+	if chunkSize < 64*1024 {
+		chunkSize = 64 * 1024
+	}
+	total := int((size + chunkSize - 1) / chunkSize)
+	transferID := fmt.Sprintf("%s-%d", cellID, time.Now().UnixNano())
+	buf := make([]byte, int(chunkSize))
+	for index := 0; index < total; index++ {
+		n, readErr := io.ReadFull(f, buf)
+		if readErr == io.ErrUnexpectedEOF || readErr == io.EOF {
+			readErr = nil
+		}
+		if readErr != nil {
+			return fmt.Errorf("read chunk %d: %w", index, readErr)
+		}
+		cmd := protocol.Command{
+			CmdID:  fmt.Sprintf("stage-chunk-%s-%d-%d", cellID, time.Now().UnixNano(), index),
+			Action: "write_file_chunk",
+			Params: map[string]string{
+				"path":        target,
+				"transfer_id": transferID,
+				"index":       fmt.Sprintf("%d", index),
+				"total":       fmt.Sprintf("%d", total),
+				"data_base64": base64.StdEncoding.EncodeToString(buf[:n]),
+				"sha256":      shaHex,
+				"mode":        modeText,
+			},
+		}
+		if err := fs.sendStagingCommand(cellID, cmd); err != nil {
+			return fmt.Errorf("chunk %d/%d: %w", index+1, total, err)
+		}
+	}
+	return nil
+}
+
+func (fs *FileStager) sendStagingCommand(cellID string, cmd protocol.Command) error {
+	fs.mu.RLock()
+	registry := fs.registry
+	fs.mu.RUnlock()
+	if registry == nil {
+		return fmt.Errorf("file stager has no Cell connection registry")
+	}
+	resultCh := registry.SendCommandMultiplexed(cellID, cmd)
+	select {
+	case result := <-resultCh:
+		if !result.Success {
+			return fmt.Errorf("%s", result.Output)
+		}
+		return nil
+	case <-time.After(60 * time.Second):
+		return fmt.Errorf("timeout waiting for Cell %s result", cmd.Action)
+	}
+}
+
+func (fs *FileStager) failTransfer(t *FileTransfer, errMsg string) {
+	t.Status = "failed"
+	t.Error = errMsg
+	t.CompletedAt = time.Now()
+	log.Printf("[FileStager] FAILED %s → %s on %s: %s", t.Source, t.Target, t.CellID, errMsg)
 }
 
 // GetTransfer returns the status of a file transfer by ID.

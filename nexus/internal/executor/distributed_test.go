@@ -361,5 +361,5 @@ func TestDispatchAll_Concurrent(t *testing.T) {
 			}
 		}()
 	}
-	wg.Done()
+	wg.Wait()
 }

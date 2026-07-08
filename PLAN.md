@@ -102,7 +102,7 @@ safe migration is planned, but product-facing language should use Fabric vocabul
 
 ## 6. Security Plan
 
-### Done
+### Verified Done
 
 - Invites are signed claims
 - Unsigned invites rejected
@@ -110,12 +110,16 @@ safe migration is planned, but product-facing language should use Fabric vocabul
 - Join token is returned only during redemption
 - Redeemed invite IDs persist on disk
 - Core refuses to run without authentication token
-- Role-based permissions for Weaves
-- Command policy per role ✅ (`internal/auth/commandpolicy.go`)
-- Per-Cell command allowlists by default ✅
-- Invite max-use and scoped capabilities ✅ (`internal/auth/invite_slots.go`)
-- Audit Trace for every execution (via TraceUI)
-- Signed release binaries with checksums ✅ (`scripts/release.sh`, `.github/workflows/release.yml`)
+- Role-based permissions data model for Weaves
+- Signed release local build script creates binaries and checksums (`scripts/release.sh`)
+
+### Partial / Not Done Under `rule.md`
+
+- Command policy per role exists; guest deny precedence is fixed; session bearer-token requests bind to user labels/roles; role/cell policy edits persist. Remaining gap: full non-admin API E2E.
+- Per-Cell command allowlists exist in the enforcer and persist in SQLite; still need running-Core E2E before production claims.
+- Invite max-use and scoped per-invite slot capabilities are persisted/enforced with tests. Remaining gap: multi-Core/cluster redemption verification if horizontally scaled.
+- Audit Trace exists for intent execution path, but not every execution/control-plane action.
+- GitHub release signing exists as workflow intent, but GPG key import/signature artifact naming must be verified before claiming complete.
 
 ---
 

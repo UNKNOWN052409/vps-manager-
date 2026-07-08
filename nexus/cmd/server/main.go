@@ -34,10 +34,12 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/omega-vps/nexus/internal/apipublish"
 	"github.com/omega-vps/nexus/internal/audit"
 	"github.com/omega-vps/nexus/internal/auth"
 	"github.com/omega-vps/nexus/internal/autonomy"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
+	"github.com/omega-vps/nexus/internal/backup"
 	"github.com/omega-vps/nexus/internal/blueprint"
 	"github.com/omega-vps/nexus/internal/bot"
 	"github.com/omega-vps/nexus/internal/capability"
@@ -45,6 +47,7 @@ import (
 	"github.com/omega-vps/nexus/internal/consensus"
 	"github.com/omega-vps/nexus/internal/controller"
 	dash "github.com/omega-vps/nexus/internal/dashboard"
+	"github.com/omega-vps/nexus/internal/datalocality"
 	"github.com/omega-vps/nexus/internal/deca"
 	"github.com/omega-vps/nexus/internal/digitaltwin"
 	"github.com/omega-vps/nexus/internal/dkm"
@@ -55,6 +58,7 @@ import (
 	federated "github.com/omega-vps/nexus/internal/federated"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/gossip"
+	"github.com/omega-vps/nexus/internal/gpumanager"
 	"github.com/omega-vps/nexus/internal/healing"
 	"github.com/omega-vps/nexus/internal/hybridstate"
 	"github.com/omega-vps/nexus/internal/hypervisor"
@@ -69,6 +73,7 @@ import (
 	"github.com/omega-vps/nexus/internal/mount"
 	"github.com/omega-vps/nexus/internal/multiagent"
 	"github.com/omega-vps/nexus/internal/netfabric"
+	"github.com/omega-vps/nexus/internal/notebook"
 	"github.com/omega-vps/nexus/internal/objectfabric"
 	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/nexus/internal/output"
@@ -88,26 +93,22 @@ import (
 	"github.com/omega-vps/nexus/internal/vnc"
 	fabricwg "github.com/omega-vps/nexus/internal/wireguard"
 	"github.com/omega-vps/nexus/internal/workload"
-	"github.com/omega-vps/nexus/internal/apipublish"
-	"github.com/omega-vps/nexus/internal/backup"
-	"github.com/omega-vps/nexus/internal/datalocality"
-	"github.com/omega-vps/nexus/internal/gpumanager"
-	"github.com/omega-vps/nexus/internal/notebook"
 	"github.com/omega-vps/nexus/internal/ztp"
 
 	// New Architecture Packages
-	"github.com/omega-vps/nexus/internal/cognitive"
 	"github.com/omega-vps/nexus/internal/adaptivetransport"
-	"github.com/omega-vps/nexus/internal/executioncognition"
+	"github.com/omega-vps/nexus/internal/cognitive"
 	"github.com/omega-vps/nexus/internal/execintelligence"
+	"github.com/omega-vps/nexus/internal/executioncognition"
 	"github.com/omega-vps/nexus/internal/genome"
 	"github.com/omega-vps/nexus/internal/knowledgefabric"
 	"github.com/omega-vps/nexus/internal/livingcap"
 
 	// Distributed Memory & Intelligence
-	"github.com/omega-vps/nexus/internal/semanticmemory"
 	"github.com/omega-vps/nexus/internal/distributedfabric"
+	"github.com/omega-vps/nexus/internal/semanticmemory"
 	"github.com/omega-vps/nexus/internal/universalcomputefabric"
+	"github.com/omega-vps/nexus/internal/validate"
 
 	"github.com/omega-vps/protocol"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -123,8 +124,9 @@ var allowedOrigins []string
 // apiRateLimiter is a per-IP rate limiter for REST API endpoints.
 var apiRateLimiter = fleet.NewRateLimiter(30.0, 60) // 30 req/s burst 60
 
-// authTokens holds the single bearer token used to authenticate all /api/* requests.
-// Set via NEXUS_AUTH_TOKEN env var. Initialized in main().
+// authTokens authenticates /api/* bearer tokens. The legacy NEXUS_AUTH_TOKEN
+// is bound to the admin user; browser/session bearer tokens resolve to their
+// stored user label so command policy enforcement can use the caller's role.
 var authTokens *authTokenStore
 
 func init() {
@@ -215,16 +217,18 @@ func apiAuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		// Require valid Bearer token for all other /api/* endpoints
+		// Require valid Bearer token for all other /api/* endpoints and bind
+		// the request context to the token's actual user label.
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !authTokens.Verify(bearer) {
+		userLabel, ok := authTokens.UserFor(bearer)
+		if !ok {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
-			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized — provide NEXUS_AUTH_TOKEN as Bearer token"})
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized — provide a valid bearer token"})
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), auth.ContextKeyUser, userLabel)))
 	})
 }
 
@@ -375,12 +379,14 @@ func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
 var microCells = newMicroHub()
 
 type authTokenStore struct {
-	v atomic.Value // string
+	v      atomic.Value // string: legacy admin token
+	lookup atomic.Value // func(string) (string, bool): bearer token -> user label
 }
 
 func newAuthTokenStore(token string) *authTokenStore {
 	s := &authTokenStore{}
 	s.v.Store(token)
+	s.lookup.Store(func(string) (string, bool) { return "", false })
 	return s
 }
 
@@ -391,9 +397,30 @@ func (s *authTokenStore) Current() string {
 	return ""
 }
 
-func (s *authTokenStore) Verify(bearer string) bool {
+func (s *authTokenStore) BindLookup(fn func(string) (string, bool)) {
+	if fn == nil {
+		fn = func(string) (string, bool) { return "", false }
+	}
+	s.lookup.Store(fn)
+}
+
+func (s *authTokenStore) UserFor(bearer string) (string, bool) {
+	if bearer == "" {
+		return "", false
+	}
 	token := s.Current()
-	return token != "" && subtle.ConstantTimeCompare([]byte(bearer), []byte(token)) == 1
+	if token != "" && subtle.ConstantTimeCompare([]byte(bearer), []byte(token)) == 1 {
+		return auth.RoleAdmin, true
+	}
+	if fn, ok := s.lookup.Load().(func(string) (string, bool)); ok {
+		return fn(bearer)
+	}
+	return "", false
+}
+
+func (s *authTokenStore) Verify(bearer string) bool {
+	_, ok := s.UserFor(bearer)
+	return ok
 }
 
 func (s *authTokenStore) Rotate(token string) {
@@ -1106,7 +1133,7 @@ func main() {
 	defer wlMgr.Close()
 
 	// ── File Stager (Pre-Execution File Staging) ──
-	fileStager := workload.NewFileStager("/var/lib/fabric/staging")
+	fileStager := workload.NewFileStagerWithRegistry("/var/lib/fabric/staging", connRegistry)
 	log.Printf("[Stager] File staging initialized (dir=/var/lib/fabric/staging)")
 
 	// ── Lifecycle Manager (Pre-emptive VPS Restart) ──
@@ -1280,6 +1307,13 @@ func main() {
 		log.Fatalf("Auth init: %v", err)
 	}
 	defer authenticator.Close()
+	authTokens.BindLookup(func(token string) (string, bool) {
+		session, err := authenticator.ValidateSession(token)
+		if err != nil || session == nil || session.UserLabel == "" {
+			return "", false
+		}
+		return session.UserLabel, true
+	})
 
 	// ── Permission System (Multi-User + Device Access Control) ──
 	permMgr, err := auth.NewPermissionManager(authenticator.DB())
@@ -1293,7 +1327,10 @@ func main() {
 	}
 
 	// ── Command Policy Enforcer (Role + Per-Cell allowlists) ──
-	cmdEnforcer := auth.NewCommandEnforcer()
+	cmdEnforcer, err := auth.NewPersistentCommandEnforcer(authenticator.DB())
+	if err != nil {
+		log.Fatalf("Command policy init: %v", err)
+	}
 
 	// ── Slot Manager (Resource-based invite limits) ──
 	inviteSlotMgr, err := auth.NewSlotManager(authenticator.DB())
@@ -1596,7 +1633,7 @@ func main() {
 	onlineOptimizer.InitGlobal() // subsystems call optimizer.Get() to read tuned params
 
 	// ── Predictive Autoscaler ──
-	// Scales before demand arrives using ML-like forecasting.
+	// Scales before demand arrives using EWMA-based forecasting.
 	predAutoscaler := predictscale.NewAutoscaler(predictscale.DefaultPolicy(), len(manager.ListNodes()))
 
 	// ── Failure & Latency Prediction Engine ──
@@ -1619,7 +1656,7 @@ func main() {
 	autonomyEngine := autonomy.New(inferMgr)
 	log.Printf("[Autonomy] Self-management decision loop initialized")
 
-	// ── Policy Intelligence Engine ──
+	// ── Policy Engine ──
 	// High-level business policies compiled into runtime decisions.
 	polEngine := policy.NewEngine()
 	for _, p := range policy.DefaultPolicies() {
@@ -1730,11 +1767,11 @@ func main() {
 	bkpEngine := backup.NewEngine(bkpDir)
 	log.Printf("[Arch] Notebook launcher, API publisher, Backup engine initialized")
 
-	// ── NEW: Execution Intelligence Engine ──
+	// ── Execution Planner ──
 	// The core innovation — ties together Knowledge Fabric, Living Capability Graph,
 	// Execution Genome, and Cognitive Scheduler into one Observe→Learn→Plan→Execute loop.
 	eiEngine := execintelligence.NewEngine()
-	log.Printf("[Arch] Execution Intelligence Engine initialized")
+	log.Printf("[Arch] passive execution planner initialized")
 
 	// ── Execution Cognition Engine ──
 	execCog := executioncognition.New(manager, cogSched)
@@ -1841,8 +1878,8 @@ func main() {
 			Ready: ready,
 			State: "tag-addressable + associative + episodic memory",
 			Signals: map[string]interface{}{
-				"semantic_memory":  semMem != nil,
-				"memory_pressure":  pressure,
+				"semantic_memory": semMem != nil,
+				"memory_pressure": pressure,
 			},
 		}
 	})
@@ -1859,7 +1896,7 @@ func main() {
 			Signals: map[string]interface{}{
 				"ring_nodes":  rstats["ring"],
 				"replication": rstats["replication"],
-				"gc":         rstats["gc"],
+				"gc":          rstats["gc"],
 			},
 		}
 	})
@@ -1874,13 +1911,13 @@ func main() {
 			Degraded: ready && status["alive_cells"].(int) == 0,
 			State:    "cell pool + placement planner + lifecycle + execution router",
 			Signals: map[string]interface{}{
-				"total_cells": status["total_cells"],
-				"alive_cells": status["alive_cells"],
-				"total_cores": status["total_cores"],
+				"total_cells":  status["total_cells"],
+				"alive_cells":  status["alive_cells"],
+				"total_cores":  status["total_cores"],
 				"total_ram_gb": status["total_ram_gb"],
-				"pool":        status["pool"],
-				"planner":     status["planner"],
-				"lifecycle":   status["lifecycle"],
+				"pool":         status["pool"],
+				"planner":      status["planner"],
+				"lifecycle":    status["lifecycle"],
 			},
 		}
 	})
@@ -2049,7 +2086,7 @@ func main() {
 		log.Printf("[ZTP] %s notification: %s", severity, message)
 	})
 
-	// ── Wire Execution Intelligence to all subsystems ──
+	// ── Wire execution planner to all subsystems ──
 	eiEngine.OnKnowledge(func(domain, target, key string) (float64, bool) {
 		rec := kfabEngine.Store().Query(knowledgefabric.KnowledgeKind(domain), target, key)
 		if rec != nil {
@@ -2103,22 +2140,70 @@ func main() {
 			WorkloadType: workloadTypeStr,
 		}
 
+		// GPU-aware filtering: if GPU required, use GPUAllocator to pre-filter
+		var gpuFiltered []livingcap.CellProfileSnapshot
+		if cogConstraints.RequiresGPU && gpuMgr != nil {
+			gpuReqs := gpumanager.GPURequirement{
+				MinVRAMGB: cogConstraints.MinVRAMGB,
+				MinGPUs:   1,
+			}
+			for _, candidate := range gpuMgr.FindGPUCandidates(gpuReqs) {
+				cp := liveCapGraph.GetCell(candidate.NodeID)
+				if cp != nil {
+					gpuFiltered = append(gpuFiltered, cp.Snapshot())
+				}
+			}
+			log.Printf("[GPU] Filtered %d GPU-capable cells with VRAM>=%.1fGB", len(gpuFiltered), cogConstraints.MinVRAMGB)
+		}
+
 		// Convert cells to cognitive.CellView
 		var cellViews []cognitive.CellView
 		if cellsSlice, ok := cells.([]interface{}); ok {
+			// When GPU-filtered, only process cells in the filtered set
+			gpuFilterMap := make(map[string]bool, len(gpuFiltered))
+			for _, f := range gpuFiltered {
+				gpuFilterMap[f.ID] = true
+			}
 			for _, c := range cellsSlice {
 				if cp, ok := c.(livingcap.CellProfileSnapshot); ok {
+					if len(gpuFilterMap) > 0 && !gpuFilterMap[cp.ID] {
+						continue // filtered out by GPU requirements
+					}
+					// Capability-backed passive bandwidth/latency scores
+					bwScore, _ := passiveEngine.ScoreBandwidth(cp.ID, cp.BandwidthGB*1000/8)
+					latencyScore := 0.5
+					if cp.BandwidthGB > 0 {
+						latencyScore = math.Min(1.0, cp.BandwidthGB/10.0)
+					}
+					// Check policy: skip cells denied by placement policy
+					if allowed, reason := polEngine.CheckPlacement(workloadID, cp.ID, map[string]interface{}{
+						"cpu":      cp.AvgCPUPercent / 100.0,
+						"memory":   cp.AvgRAMPercent / 100.0,
+						"gpu":      cp.GPUModel,
+						"provider": cp.Provider,
+						"region":   cp.Region,
+						"cost":     cp.ActualCost,
+					}); !allowed {
+						log.Printf("[Policy] Skipping cell %s for %s: %s", cp.ID[:8], workloadID, reason)
+						continue
+					}
 					cellViews = append(cellViews, cognitive.CellView{
-						ID:             cp.ID,
-						Provider:       cp.Provider,
-						Region:         cp.Region,
-						CPUAvailable:   cp.AvgCPUPercent / 100.0,
-						RAMAvailableGB: cp.RAMGB * (1 - cp.AvgRAMPercent/100),
-						GPUModel:       cp.GPUModel,
-						VRAMGB:         cp.VRAMGB,
-						CostPerHour:    cp.ActualCost,
-						UptimePct:      cp.UptimePercent,
-						WorkloadScore:  cp.GetWorkloadScore(workloadTypeStr),
+						ID:                    cp.ID,
+						Provider:              cp.Provider,
+						Region:                cp.Region,
+						CPUAvailable:          cp.AvgCPUPercent / 100.0,
+						RAMAvailableGB:        cp.RAMGB * (1 - cp.AvgRAMPercent/100),
+						GPUModel:              cp.GPUModel,
+						VRAMGB:                cp.VRAMGB,
+						GPUBusyUntil:          time.Time{}, // filled by cell GPU schedule if tracked
+						CachedModels:          nil,
+						CachedData:            nil,
+						CostPerHour:           cp.ActualCost,
+						UptimePct:             cp.UptimePercent,
+						WorkloadScore:         cp.GetWorkloadScore(workloadTypeStr),
+						MigrationCost:         cp.AvgMigrateInSecs,
+						PassiveBandwidthScore: bwScore,
+						PassiveLatencyScore:   latencyScore,
 					})
 				}
 			}
@@ -2135,38 +2220,52 @@ func main() {
 		cogSched.RecordOutcome(planID, cellID, cost, duration, success)
 	})
 
-	log.Printf("[Arch] Execution Intelligence wired to Knowledge Fabric, Living Capability, Genome, and Cognitive Scheduler")
+	log.Printf("[Arch] passive execution planner wired to Knowledge Fabric, Living Capability, Genome, and Cognitive Scheduler")
 
-	// ── Wire Intent Engine → File Stager + Execution Intelligence + Output Collector + Trace Store ──
-	// Every intent execution now uses the full Observe→Learn→Plan→Execute loop.
+	// ── Wire Intent Engine → Execution Planner + Output Collector + Trace Store ──
+	// Non-execute lifecycle actions must fail loudly until they have real handlers.
 	for _, action := range []string{"provision", "deploy", "monitor", "cleanup"} {
 		action := action
 		intentEngine.RegisterHandler(action, func(ctx context.Context, step *intent.ExecutionStep, it *intent.Intent) error {
-			outCollector.RecordSystem(it.ID, step.ID, action+" ok")
-			step.Result = action + " ok"
-			return nil
+			err := fmt.Errorf("intent action %q is not implemented by this Core", action)
+			outCollector.RecordSystem(it.ID, step.ID, err.Error())
+			step.Result = err.Error()
+			return err
 		})
 	}
 	intentEngine.RegisterHandler("execute", func(ctx context.Context, step *intent.ExecutionStep, it *intent.Intent) error {
 		outCollector.RecordSystem(it.ID, step.ID, "Executing: "+it.Payload)
 
-		// Stage files before execution if payload references a file
-		if strings.HasPrefix(it.Payload, "./") || strings.HasPrefix(it.Payload, "/") || strings.Contains(it.Payload, ".py") || strings.Contains(it.Payload, ".sh") {
-			cellID := "auto" // Execution Intelligence will select
-			fileStager.StageFile(it.Payload, "/tmp/"+it.ID, cellID)
-			log.Printf("[Intent] Staged %s for execution", it.Payload)
-		}
-
 		traceBuilder := traceui.NewTraceBuilder(it.ID, it.Label, it.Goal)
-		traceBuilder.AddDecision("execution", "Workload execution", it.Payload, "Scheduled via Execution Intelligence", 1.0, 0.0, nil)
+		traceBuilder.AddDecision("execution", "Workload execution", it.Payload, "Scheduled via passive execution planner", 1.0, 0.0, nil)
+
+		// Record budget/deadline constraints in trace
+		if it.Budget != nil && it.Budget.MaxCostUSD > 0 {
+			traceBuilder.AddDecision("budget", "Budget constraint", fmt.Sprintf("$%.2f", it.Budget.MaxCostUSD), "User-set maximum cost", 1.0, it.Budget.MaxCostUSD, nil)
+		}
+		if it.Deadline != nil && !it.Deadline.IsZero() {
+			traceBuilder.AddDecision("deadline", "Deadline constraint", it.Deadline.Format(time.RFC3339),
+				fmt.Sprintf("Must complete by %s (%s from now)", it.Deadline.Format(time.RFC3339), time.Until(*it.Deadline).Round(time.Second)), 1.0, 0, nil)
+		}
 
 		// Check genome for learning history
 		g := genomeReg.Get(it.ID)
 		if g == nil {
 			g = genomeReg.GetOrCreate(it.ID, it.Goal, it.Label)
 		}
+		// Add passive bandwidth/latency scores for alive Cells
+		aliveCells := manager.ListNodes()
+		for _, n := range aliveCells {
+			if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
+				bwScore, reasons := passiveEngine.ScoreBandwidth(n.ID, 100)
+				if len(reasons) > 0 {
+					traceBuilder.AddDecision("passive_score", fmt.Sprintf("Cell %s bandwidth", n.ID[:8]), fmt.Sprintf("%.2f", bwScore),
+						fmt.Sprintf("Passive bandwidth EWMA: %.2f (%s)", bwScore, reasons[0]), bwScore/100, 0, nil)
+				}
+			}
+		}
 
-		// Plan via Execution Intelligence
+		// Plan via passive execution planner
 		deadlineStr := ""
 		if it.Deadline != nil {
 			deadlineStr = it.Deadline.Format(time.RFC3339)
@@ -2185,7 +2284,7 @@ func main() {
 		})
 		if err != nil {
 			alive := 0
-			for _, n := range manager.ListNodes() {
+			for _, n := range aliveCells {
 				if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
 					alive++
 				}
@@ -2206,7 +2305,7 @@ func main() {
 				})
 				return err
 			}
-			traceBuilder.AddDecision("planning", "Plan fallback", it.Payload, "Execution Intelligence had no candidate graph yet; falling back to alive Fleet Cells", 0.5, 0, nil)
+			traceBuilder.AddDecision("planning", "Plan fallback", it.Payload, "Passive planner had no candidate graph yet; falling back to alive Fleet Cells", 0.5, 0, nil)
 			plan = &execintelligence.Plan{
 				ID:                fmt.Sprintf("ei-fallback-%x", time.Now().UnixNano()),
 				WorkloadID:        it.ID,
@@ -2225,8 +2324,12 @@ func main() {
 
 		// Record plan decisions in trace
 		for _, reason := range plan.Reasons {
-			traceBuilder.AddDecision("planning", "Cell selection", plan.SelectedCellID, reason, plan.Confidence, 0, nil)
+			traceBuilder.AddDecision("planning", "Cell selection", plan.SelectedCellID, reason, plan.Confidence, plan.EstimatedCost, nil)
 		}
+		traceBuilder.AddDecision("cost", "Estimated cost", fmt.Sprintf("$%.4f", plan.EstimatedCost),
+			fmt.Sprintf("Estimated cost $%.4f on %s (%s)", plan.EstimatedCost, plan.SelectedCellID, plan.SelectedProvider), plan.Confidence, plan.EstimatedCost, nil)
+		traceBuilder.AddDecision("planning", "Candidates evaluated", fmt.Sprintf("%d", plan.Candidates),
+			fmt.Sprintf("%d candidate plans evaluated; knowledge used: %v", plan.Candidates, plan.KnowledgeUsed), plan.Confidence, 0, nil)
 		traceBuilder.AddDecision("genome", "Execution Genome", it.ID,
 			fmt.Sprintf("%d prior executions, success rate %.0f%%", g.ExecCount, g.SuccessRate*100), 1.0, 0, nil)
 
@@ -2238,7 +2341,7 @@ func main() {
 			nodeIDs = append(nodeIDs, plan.SelectedCellID)
 		}
 		if len(nodeIDs) == 0 {
-			for _, n := range manager.ListNodes() {
+			for _, n := range aliveCells {
 				if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
 					nodeIDs = append(nodeIDs, n.ID)
 				}
@@ -2250,9 +2353,16 @@ func main() {
 		execOut, execErr := distExec.RunDistributed(ctx, nodeIDs, it.Payload, executor.SplitByNode, "concat", 120*time.Second)
 		durationMs := time.Since(execStart).Milliseconds()
 		if execErr != nil {
-			traceBuilder.AddDecision("execution", "Command failed", strings.Join(nodeIDs, ","), execErr.Error(), 0, 0, nil)
+			traceBuilder.AddDecision("execution", "Command failed", strings.Join(nodeIDs, ","), execErr.Error(), 0, plan.EstimatedCost, nil)
+			traceBuilder.AddDecision("passive_update", "Record failure", "",
+				fmt.Sprintf("Recording failure on cells %v", nodeIDs), 0, 0, nil)
 			traceBuilder.Complete("failed", plan.EstimatedCost, durationMs)
 			traceStore.Record(traceBuilder.Build())
+
+			// Record negative outcome for passive learning
+			for _, nid := range nodeIDs {
+				passiveEngine.ObserveBandwidth(nid, 0, 0, false, execErr.Error())
+			}
 			return execErr
 		}
 		step.Result = execOut
@@ -2269,6 +2379,11 @@ func main() {
 			CompletedAt: time.Now(),
 		})
 
+		// Update passive engine with successful outcome
+		for _, nid := range nodeIDs {
+			passiveEngine.ObserveBandwidth(nid, int64(durationMs*100), time.Duration(durationMs)*time.Millisecond, true, "")
+		}
+
 		obsSig := genome.ExecSignature{
 			WorkloadID:   it.ID,
 			WorkloadType: it.Goal,
@@ -2282,7 +2397,7 @@ func main() {
 		traceBuilder.Complete("completed", plan.EstimatedCost, durationMs/2)
 		traceStore.Record(traceBuilder.Build())
 
-		log.Printf("[Intent] %s executed via Execution Intelligence → cell=%s cost=$%.4f genome=%d prior execs",
+		log.Printf("[Intent] %s executed via passive execution planner → cell=%s cost=$%.4f genome=%d prior execs",
 			it.ID[:8], plan.SelectedCellID, plan.EstimatedCost, g.ExecCount)
 		return nil
 	})
@@ -2390,8 +2505,8 @@ func main() {
 		case "repair":
 			log.Printf("[MultiAgent] Executing repair on %s (reason: %s)", p.Target, p.Reason)
 			healEngine.ReportHealth(healing.NodeHealth{
-				NodeID: p.Target,
-				Status: healing.HealthHealthy,
+				NodeID:   p.Target,
+				Status:   healing.HealthHealthy,
 				LastSeen: time.Now(),
 			})
 			return true
@@ -2663,19 +2778,19 @@ func main() {
 			json.NewEncoder(w).Encode(out)
 
 		case "POST":
-			var req struct {
-				Label string `json:"label"`
-				Role  string `json:"role"`
-			}
-			r.Body = http.MaxBytesReader(w, r.Body, 4096)
-			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				json.NewEncoder(w).Encode(map[string]string{"error": "bad request: " + err.Error()})
+			vals := validate.DecodeAndValidate(w, r, validate.Validator{
+				"label": {validate.Required, validate.MinString(1), validate.MaxString(100)},
+				"role":  {validate.OneOf("admin", "member", "guest")},
+			}, 4096)
+			if vals == nil {
 				return
 			}
-			if req.Role == "" {
-				req.Role = auth.RoleMember
+			label, _ := validate.ExtractString(vals, "label")
+			role, ok := validate.ExtractString(vals, "role")
+			if !ok || role == "" {
+				role = auth.RoleMember
 			}
-			user, err := permMgr.CreateUser(req.Label, req.Role)
+			user, err := permMgr.CreateUser(label, role)
 			if err != nil {
 				w.WriteHeader(http.StatusConflict)
 				json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
@@ -2995,22 +3110,27 @@ func main() {
 			http.Error(w, `{"error":"POST required"}`, http.StatusMethodNotAllowed)
 			return
 		}
-		var req struct {
-			Label   string         `json:"label"`
-			MaxUses int            `json:"max_uses"`
-			Expiry  string         `json:"expiry"` // duration like "72h"
-			Slots   map[string]int `json:"slots"`  // resource_type → max
+		vals := validate.DecodeAndValidate(w, r, validate.Validator{
+			"label":    {validate.Required, validate.MinString(1), validate.MaxString(100)},
+			"max_uses": {validate.MinNumeric(0), validate.MaxNumeric(10000)},
+		}, 4096)
+		if vals == nil {
+			return // error already written by DecodeAndValidate
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
-			return
-		}
-		expiry, _ := time.ParseDuration(req.Expiry)
+		label, _ := validate.ExtractString(vals, "label")
+		maxUses, _ := validate.ExtractInt(vals, "max_uses")
+		expiryStr, _ := validate.ExtractString(vals, "expiry")
+		expiry, _ := time.ParseDuration(expiryStr)
+		slotsRaw, _ := vals["slots"]
 		slotLimits := make(map[auth.ResourceType]int)
-		for k, v := range req.Slots {
-			slotLimits[auth.ResourceType(k)] = v
+		if slotsMap, ok := slotsRaw.(map[string]any); ok {
+			for k, v := range slotsMap {
+				if f, ok := v.(float64); ok {
+					slotLimits[auth.ResourceType(k)] = int(f)
+				}
+			}
 		}
-		invite, err := inviteSlotMgr.CreateInviteWithSlots("api", req.Label, expiry, req.MaxUses, slotLimits)
+		invite, err := inviteSlotMgr.CreateInviteWithSlots("api", label, expiry, maxUses, slotLimits)
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 			return
@@ -3023,17 +3143,19 @@ func main() {
 			http.Error(w, `{"error":"POST required"}`, http.StatusMethodNotAllowed)
 			return
 		}
-		var req struct {
-			Token        string `json:"token"`
-			CellID       string `json:"cell_id"`
-			Company      string `json:"company"`
-			ResourceType string `json:"resource_type"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		vals := validate.DecodeAndValidate(w, r, validate.Validator{
+			"token":   {validate.Required},
+			"cell_id": {validate.Required},
+		}, 4096)
+		if vals == nil {
 			return
 		}
-		err := inviteSlotMgr.RedeemSlot(req.Token, req.CellID, req.Company, auth.ResourceType(req.ResourceType))
+		token, _ := validate.ExtractString(vals, "token")
+		cellID, _ := validate.ExtractString(vals, "cell_id")
+		company, _ := validate.ExtractString(vals, "company")
+		resourceType, _ := validate.ExtractString(vals, "resource_type")
+
+		err := inviteSlotMgr.RedeemSlot(token, cellID, company, auth.ResourceType(resourceType))
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"success": false,
@@ -3043,8 +3165,8 @@ func main() {
 		}
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"success":       true,
-			"cell_id":       req.CellID,
-			"resource_type": req.ResourceType,
+			"cell_id":       cellID,
+			"resource_type": resourceType,
 		})
 	})
 
@@ -3344,13 +3466,13 @@ func main() {
 		}
 
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"success":       successCount == len(targets),
-			"total":         len(targets),
-			"succeeded":     successCount,
-			"failed":        len(targets) - successCount,
-			"results":       results,
-			"all_upgraded":  successCount == len(targets),
-			"action":        action,
+			"success":      successCount == len(targets),
+			"total":        len(targets),
+			"succeeded":    successCount,
+			"failed":       len(targets) - successCount,
+			"results":      results,
+			"all_upgraded": successCount == len(targets),
+			"action":       action,
 		})
 	})
 
@@ -3392,12 +3514,12 @@ func main() {
 		}
 
 		type tunnelNode struct {
-			NodeID     string `json:"node_id"`
-			ProxyPort  int    `json:"proxy_port"`
-			Address    string `json:"address"`
-			Platform   string `json:"platform"`
-			Status     string `json:"status"`
-			Alive      bool   `json:"alive"`
+			NodeID    string `json:"node_id"`
+			ProxyPort int    `json:"proxy_port"`
+			Address   string `json:"address"`
+			Platform  string `json:"platform"`
+			Status    string `json:"status"`
+			Alive     bool   `json:"alive"`
 		}
 
 		nodes := manager.ListNodes()
@@ -3411,11 +3533,11 @@ func main() {
 				ip = "unknown"
 			}
 			tn := tunnelNode{
-				NodeID:   n.ID,
-				Address:  ip,
-				Platform: n.Platform,
-				Status:   string(n.Status),
-				Alive:    n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded,
+				NodeID:    n.ID,
+				Address:   ip,
+				Platform:  n.Platform,
+				Status:    string(n.Status),
+				Alive:     n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded,
 				ProxyPort: 3128, // default proxy port
 			}
 			result = append(result, tn)
@@ -3472,7 +3594,7 @@ func main() {
 		json.NewEncoder(w).Encode(hybridSt.Stats())
 	})
 
-	// ── Passive Intelligence API ──
+	// ── Passive Observation API ──
 	mux.HandleFunc("/api/passive/snapshot", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(passiveEngine.Snapshot())
@@ -3537,6 +3659,22 @@ func main() {
 		json.NewEncoder(w).Encode(mkt.RecentDeals(20))
 	})
 
+	// ── Provider Pricing API ──
+	priceModel := optimizer.GetPriceModel()
+	mux.HandleFunc("/api/provider/prices", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		prices := priceModel.ListPrices()
+		if prices == nil {
+			json.NewEncoder(w).Encode([]optimizer.ProviderPriceEntry{})
+			return
+		}
+		json.NewEncoder(w).Encode(prices)
+	})
+	mux.HandleFunc("/api/provider/prices/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(priceModel.Stats())
+	})
+
 	// ── Learning Scheduler API ──
 	mux.HandleFunc("/api/learnsched/weights", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3572,7 +3710,7 @@ func main() {
 		}
 
 		result := nodeScorer.Rank(snapshots)
-		breakdowns := make(map[string]map[string]float64)
+		breakdowns := make(map[string]interface{})
 		for _, s := range snapshots {
 			breakdowns[s.ID] = nodeScorer.Breakdown(s)
 		}
@@ -5151,13 +5289,18 @@ func main() {
 			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
 			return
 		}
-		var req struct {
-			Name   string `json:"name"`
-			Port   int    `json:"port"`
-			Target string `json:"target"`
+		vals := validate.DecodeAndValidate(w, r, validate.Validator{
+			"name":   {validate.Required, validate.MinString(1), validate.MaxString(100)},
+			"port":   {validate.MinNumeric(1), validate.MaxNumeric(65535)},
+			"target": {validate.Required, validate.MinString(1), validate.MaxString(500)},
+		}, 8192)
+		if vals == nil {
+			return
 		}
-		json.NewDecoder(r.Body).Decode(&req)
-		ep, err := apiPublisher.Publish(req.Name, req.Target, req.Port)
+		name, _ := validate.ExtractString(vals, "name")
+		target, _ := validate.ExtractString(vals, "target")
+		port, _ := validate.ExtractInt(vals, "port")
+		ep, err := apiPublisher.Publish(name, target, port)
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error": err.Error(),
@@ -5177,15 +5320,19 @@ func main() {
 			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
 			return
 		}
-		var req struct {
-			Scope  string `json:"scope"`
-			Target string `json:"target"`
+		vals := validate.DecodeAndValidate(w, r, validate.Validator{
+			"scope":  {validate.OneOf("workload", "cell", "global", "data", "config", "full", "all")},
+			"target": {validate.Required, validate.MaxString(255)},
+		}, 8192)
+		if vals == nil {
+			return
 		}
-		json.NewDecoder(r.Body).Decode(&req)
-		if req.Scope == "" {
-			req.Scope = "workload"
+		scope, _ := validate.ExtractString(vals, "scope")
+		target, _ := validate.ExtractString(vals, "target")
+		if scope == "" {
+			scope = "workload"
 		}
-		bp, err := bkpEngine.CreateBackup(req.Scope, req.Target)
+		bp, err := bkpEngine.CreateBackup(scope, target)
 		if err != nil {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error": err.Error(),
@@ -5218,9 +5365,9 @@ func main() {
 		}
 		locs := dataLocPlanner.GetLocations(dsID)
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"dataset":    dsID,
-			"locations":  locs,
-			"count":      len(locs),
+			"dataset":   dsID,
+			"locations": locs,
+			"count":     len(locs),
 		})
 	})
 	// ── File Staging API ──
@@ -5260,116 +5407,140 @@ func main() {
 	// Compile intent, reason capabilities, plan execution
 	mux.HandleFunc("/api/execution/cognition/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(execCog.Status())
 	})
 	mux.HandleFunc("/api/execution/cognition/compile", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
-			IntentID string                 `json:"intent_id"`
-			Label    string                 `json:"label"`
-			Goal     string                 `json:"goal"`
-			Payload  string                 `json:"payload"`
+			IntentID string `json:"intent_id"`
+			Label    string `json:"label"`
+			Goal     string `json:"goal"`
+			Payload  string `json:"payload"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
 		graph, err := execCog.CompileIntent(req.IntentID, req.Label, req.Goal, req.Payload, nil)
-		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		if err != nil {
+			http.Error(w, `{"error":"`+err.Error()+`"}`, 500)
+			return
+		}
 		json.NewEncoder(w).Encode(graph)
 	})
 	mux.HandleFunc("/api/execution/cognition/plan", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
 			IntentID string `json:"intent_id"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
-		graph, ok := map[string]*executioncognition.ExecutionGraph{}[""]; _ = graph; _ = ok
 		// Plan requires a compiled graph; for simplicity, compile + plan in one step
 		graph, err := execCog.CompileIntent(req.IntentID, "", "auto-plan", "", nil)
-		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		if err != nil {
+			http.Error(w, `{"error":"`+err.Error()+`"}`, 500)
+			return
+		}
 		matches, err := execCog.ReasonCapabilities(graph)
-		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		if err != nil {
+			http.Error(w, `{"error":"`+err.Error()+`"}`, 500)
+			return
+		}
 		plan, err := execCog.PlanExecution(graph, matches)
-		if err != nil { http.Error(w, `{"error":"`+err.Error()+`"}`, 500); return }
+		if err != nil {
+			http.Error(w, `{"error":"`+err.Error()+`"}`, 500)
+			return
+		}
 		json.NewEncoder(w).Encode(plan)
 	})
 
 	// ── Adaptive Transport Engine API ──
 	mux.HandleFunc("/api/transport/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(adaptiveTransport.Status())
 	})
 	mux.HandleFunc("/api/transport/paths", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		from := r.URL.Query().Get("from")
 		to := r.URL.Query().Get("to")
 		if from == "" || to == "" {
-			http.Error(w, `{"error":"require from= and to= params"}`, 400); return
+			http.Error(w, `{"error":"require from= and to= params"}`, 400)
+			return
 		}
 		json.NewEncoder(w).Encode(adaptiveTransport.AllPathsTo(from, to))
 	})
 	mux.HandleFunc("/api/transport/best-path", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		from := r.URL.Query().Get("from")
 		to := r.URL.Query().Get("to")
 		if from == "" || to == "" {
-			http.Error(w, `{"error":"require from= and to= params"}`, 400); return
+			http.Error(w, `{"error":"require from= and to= params"}`, 400)
+			return
 		}
 		best := adaptiveTransport.BestPath(from, to)
 		if best == nil {
-			json.NewEncoder(w).Encode(map[string]string{"error":"no path found"})
+			json.NewEncoder(w).Encode(map[string]string{"error": "no path found"})
 			return
 		}
 		json.NewEncoder(w).Encode(best)
 	})
 	mux.HandleFunc("/api/transport/record", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
 			From     string  `json:"from"`
@@ -5381,34 +5552,53 @@ func main() {
 			BwMbps   float64 `json:"bandwidth_mbps"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
 		adaptiveTransport.RecordPath(req.From, req.To, adaptivetransport.PathType(req.PathType), req.RTTMs, req.JitterMs, req.Loss, req.BwMbps)
-		json.NewEncoder(w).Encode(map[string]string{"status":"recorded"})
+		json.NewEncoder(w).Encode(map[string]string{"status": "recorded"})
+	})
+	mux.HandleFunc("/api/transport/predict", func(w http.ResponseWriter, r *http.Request) {
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		now := time.Now()
+		predicted := adaptiveTransport.PredictCongestion(now)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"predicted_congestion": predicted,
+			"at":                   now.Format(time.RFC3339),
+		})
 	})
 
 	// ── Semantic Memory API ──
 	mux.HandleFunc("/api/semantic-memory/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"memory_pressure": semMem.MemoryPressure(),
-			"entries":        len(semMem.GetByKind("")),
+			"entries":         len(semMem.GetByKind("")),
 		})
 	})
 	mux.HandleFunc("/api/semantic-memory/store", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
 			ID         string            `json:"id"`
@@ -5418,7 +5608,8 @@ func main() {
 			Source     string            `json:"source"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
 		opts := &semanticmemory.StoreOptions{
 			Kind: req.Kind, Tags: req.Tags, Attributes: req.Attributes, Source: req.Source,
@@ -5428,16 +5619,19 @@ func main() {
 	})
 	mux.HandleFunc("/api/semantic-memory/get", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		id := r.URL.Query().Get("id")
 		if id != "" {
 			entry := semMem.Get(id)
-			if entry == nil { http.Error(w, `{"error":"not found"}`, 404); return }
+			if entry == nil {
+				http.Error(w, `{"error":"not found"}`, 404)
+				return
+			}
 			json.NewEncoder(w).Encode(entry)
 			return
 		}
@@ -5455,12 +5649,15 @@ func main() {
 	})
 	mux.HandleFunc("/api/semantic-memory/associate", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
 			FromID string  `json:"from_id"`
@@ -5469,34 +5666,40 @@ func main() {
 			Weight float64 `json:"weight"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
 		semMem.Associate(req.FromID, req.ToID, req.Kind, req.Weight)
-		json.NewEncoder(w).Encode(map[string]string{"status":"associated"})
+		json.NewEncoder(w).Encode(map[string]string{"status": "associated"})
 	})
 	mux.HandleFunc("/api/semantic-memory/related", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		id := r.URL.Query().Get("id")
-		if id == "" { http.Error(w, `{"error":"require ?id="}`, 400); return }
+		if id == "" {
+			http.Error(w, `{"error":"require ?id="}`, 400)
+			return
+		}
 		json.NewEncoder(w).Encode(semMem.FindRelated(id, 10))
 	})
 	mux.HandleFunc("/api/semantic-memory/episodic", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		limit := 50
 		if l := r.URL.Query().Get("limit"); l != "" {
-			if n, err := fmt.Sscanf(l, "%d", &limit); err != nil || n != 1 { limit = 50 }
+			if n, err := fmt.Sscanf(l, "%d", &limit); err != nil || n != 1 {
+				limit = 50
+			}
 		}
 		filter := r.URL.Query().Get("type")
 		json.NewEncoder(w).Encode(semMem.RecentEpisodic(limit, filter))
@@ -5505,43 +5708,46 @@ func main() {
 	// ── Distributed Object Fabric API ──
 	mux.HandleFunc("/api/distributed-fabric/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(distFabric.Stats())
 	})
 	mux.HandleFunc("/api/distributed-fabric/ring", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(distFabric.Ring.Stats())
 	})
 	mux.HandleFunc("/api/distributed-fabric/locate", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		key := r.URL.Query().Get("key")
-		if key == "" { http.Error(w, `{"error":"require ?key="}`, 400); return }
+		if key == "" {
+			http.Error(w, `{"error":"require ?key="}`, 400)
+			return
+		}
 		json.NewEncoder(w).Encode(distFabric.Locate(key))
 	})
 	mux.HandleFunc("/api/distributed-fabric/gc", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		switch r.Method {
 		case "GET":
@@ -5557,21 +5763,21 @@ func main() {
 	// ── Universal Compute Fabric API ──
 	mux.HandleFunc("/api/compute-fabric/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(ucFabric.Status())
 	})
 	mux.HandleFunc("/api/compute-fabric/cells", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		switch r.Method {
 		case "GET":
@@ -5592,32 +5798,38 @@ func main() {
 				Cost     float64 `json:"cost_per_hour"`
 			}
 			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				http.Error(w, `{"error":"invalid request"}`, 400); return
+				http.Error(w, `{"error":"invalid request"}`, 400)
+				return
 			}
 			ucFabric.RegisterCell(req.CellID, req.Provider, req.Region, fleet.OfferingType(req.Offering), req.CPUCores, req.RAMGB, req.DiskGB, req.BW, req.Cost)
-			json.NewEncoder(w).Encode(map[string]string{"status":"registered"})
+			json.NewEncoder(w).Encode(map[string]string{"status": "registered"})
 		default:
 			http.Error(w, `{"error":"use GET or POST"}`, 405)
 		}
 	})
 	mux.HandleFunc("/api/compute-fabric/execute", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		var req struct {
-			WorkloadID string `json:"workload_id"`
-			MinCPUCores int    `json:"min_cpu_cores"`
-			MinRAMGB   float64 `json:"min_ram_gb"`
-			Replicas   int    `json:"replicas"`
-			Strategy   string `json:"strategy"`
+			WorkloadID  string  `json:"workload_id"`
+			Command     string  `json:"command"`
+			MinCPUCores int     `json:"min_cpu_cores"`
+			MinRAMGB    float64 `json:"min_ram_gb"`
+			Replicas    int     `json:"replicas"`
+			Strategy    string  `json:"strategy"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400); return
+			http.Error(w, `{"error":"invalid request"}`, 400)
+			return
 		}
 		reqs := &universalcomputefabric.WorkloadRequirements{
 			MinCPUCores: req.MinCPUCores,
@@ -5626,16 +5838,45 @@ func main() {
 			Strategy:    req.Strategy,
 		}
 		route := ucFabric.ExecuteWorkload(req.WorkloadID, reqs)
-		json.NewEncoder(w).Encode(route)
+		resp := map[string]interface{}{
+			"workload_id": route.WorkloadID,
+			"cell_ids":    route.CellIDs,
+			"provider":    route.Provider,
+			"parallel":    route.Parallel,
+			"status":      "planned",
+		}
+		if req.Command != "" {
+			if len(route.CellIDs) == 0 {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				resp["status"] = "failed"
+				resp["error"] = "no routed Cells available for execution"
+				json.NewEncoder(w).Encode(resp)
+				return
+			}
+			out, err := distExec.RunDistributed(r.Context(), route.CellIDs, req.Command, executor.SplitByNode, "concat", 120*time.Second)
+			if err != nil {
+				w.WriteHeader(http.StatusBadGateway)
+				resp["status"] = "failed"
+				resp["error"] = err.Error()
+				json.NewEncoder(w).Encode(resp)
+				return
+			}
+			resp["status"] = "completed"
+			resp["output"] = out
+		}
+		json.NewEncoder(w).Encode(resp)
 	})
 	mux.HandleFunc("/api/compute-fabric/health", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !authTokens.Verify(bearer) {
-		w.WriteHeader(http.StatusUnauthorized)
-		json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-		return
-	}
-		if r.Method != "POST" { http.Error(w, `{"error":"use POST"}`, 405); return }
+		if !authTokens.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, 405)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		h, un, ret := ucFabric.HealthCheck(r.Context())
 		json.NewEncoder(w).Encode(map[string]int{"healthy": h, "unhealthy": un, "retired": ret})
@@ -6615,4 +6856,3 @@ func findPort(preferred string, defaultPort int) (int, net.Listener) {
 	log.Fatalf("No available port found after 100 attempts (starting from %d)", start)
 	return 0, nil
 }
-

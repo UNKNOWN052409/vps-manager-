@@ -14,6 +14,7 @@ package intent
 import (
 	"context"
 	"fmt"
+	"log"
 	"sync"
 	"time"
 )
@@ -71,7 +72,8 @@ type ExecutionPlan struct {
 	TotalCost float64         `json:"total_cost_est"`
 	TotalTime time.Duration   `json:"total_time_est"`
 	CreatedAt time.Time       `json:"created_at"`
-	Version   int             `json:"version"` // bumped on re-plan
+	Version   int             `json:"version"`
+	Status    string          `json:"status,omitempty"` // "", "budget_exceeded", "deadline_missed" // bumped on re-plan
 }
 
 // ExecutionStep is a single unit of work in the plan.
@@ -161,6 +163,18 @@ func (e *Engine) Compile(intentID string) (*ExecutionPlan, error) {
 	// Estimate cost and time
 	plan.TotalCost = estimateCost(steps)
 	plan.TotalTime = estimateTime(steps)
+
+	// ── Budget / Deadline Enforcement ──
+	// Validate that the compiled plan fits within constraints.
+	// If a constraint would be violated, mark it and let the caller decide.
+	if err := ValidateBudget(intent.Budget, steps); err != nil {
+		log.Printf("[Intent] %s budget validation: %v", intentID, err)
+		plan.Status = "budget_exceeded"
+	}
+	if err := ValidateDeadline(intent.Deadline); err != nil {
+		log.Printf("[Intent] %s deadline validation: %v", intentID, err)
+		plan.Status = "deadline_missed"
+	}
 
 	e.mu.Lock()
 	e.plans[intentID] = plan
@@ -299,38 +313,15 @@ func (e *Engine) compileGoal(intent *Intent) []ExecutionStep {
 
 	switch intent.Goal {
 	case "run", "execute", "train":
+		// Run-style intents execute the provided command. Do not add fake
+		// provision/deploy/monitor/cleanup steps unless those handlers are real.
 		steps = append(steps,
-			ExecutionStep{
-				ID:         fmt.Sprintf("%s-provision", intent.ID),
-				Action:     "provision",
-				DependsOn:  []string{},
-				MaxRetries: 2,
-			},
-			ExecutionStep{
-				ID:         fmt.Sprintf("%s-deploy", intent.ID),
-				Action:     "deploy",
-				DependsOn:  []string{fmt.Sprintf("%s-provision", intent.ID)},
-				Payload:    intent.Payload,
-				MaxRetries: 2,
-			},
 			ExecutionStep{
 				ID:         fmt.Sprintf("%s-execute", intent.ID),
 				Action:     "execute",
-				DependsOn:  []string{fmt.Sprintf("%s-deploy", intent.ID)},
 				Payload:    intent.Payload,
+				DependsOn:  []string{},
 				MaxRetries: 1,
-			},
-			ExecutionStep{
-				ID:         fmt.Sprintf("%s-monitor", intent.ID),
-				Action:     "monitor",
-				DependsOn:  []string{fmt.Sprintf("%s-execute", intent.ID)},
-				MaxRetries: 0,
-			},
-			ExecutionStep{
-				ID:         fmt.Sprintf("%s-cleanup", intent.ID),
-				Action:     "cleanup",
-				DependsOn:  []string{fmt.Sprintf("%s-monitor", intent.ID)},
-				MaxRetries: 0,
 			},
 		)
 
@@ -398,4 +389,60 @@ func estimateCost(steps []ExecutionStep) float64 {
 func estimateTime(steps []ExecutionStep) time.Duration {
 	// In production, this would use historical execution times.
 	return 30 * time.Second
+}
+
+// BudgetExceededError is returned when an execution would exceed the intent's budget.
+type BudgetExceededError struct {
+	BudgetUSD    float64
+	EstimatedUSD float64
+}
+
+func (e BudgetExceededError) Error() string {
+	return fmt.Sprintf("estimated cost $%.2f exceeds budget $%.2f", e.EstimatedUSD, e.BudgetUSD)
+}
+
+// DeadlineMissedError is returned when an execution cannot meet its deadline.
+type DeadlineMissedError struct {
+	Deadline            time.Time
+	EstimatedCompletion time.Time
+}
+
+func (e DeadlineMissedError) Error() string {
+	return fmt.Sprintf("estimated completion %s exceeds deadline %s", e.EstimatedCompletion.Format(time.RFC3339), e.Deadline.Format(time.RFC3339))
+}
+
+// ValidateBudget checks if the estimated cost fits within the intent's budget.
+// Returns nil if no budget is set or the budget is sufficient.
+func ValidateBudget(budget *Budget, steps []ExecutionStep) error {
+	if budget == nil || budget.MaxCostUSD <= 0 {
+		return nil // no budget constraint
+	}
+	estimated := estimateCost(steps)
+	if estimated > budget.MaxCostUSD {
+		return BudgetExceededError{BudgetUSD: budget.MaxCostUSD, EstimatedUSD: estimated}
+	}
+	return nil
+}
+
+// ValidateDeadline checks if the estimated completion time meets the deadline.
+// Returns nil if no deadline is set or the deadline is achievable.
+func ValidateDeadline(deadline *time.Time) error {
+	if deadline == nil || deadline.IsZero() {
+		return nil // no deadline constraint
+	}
+	// Deadline must be in the future
+	if deadline.Before(time.Now()) {
+		return DeadlineMissedError{
+			Deadline:            *deadline,
+			EstimatedCompletion: time.Now(),
+		}
+	}
+	estimatedCompletion := time.Now().Add(estimateTime(nil))
+	if estimatedCompletion.After(*deadline) {
+		return DeadlineMissedError{
+			Deadline:            *deadline,
+			EstimatedCompletion: estimatedCompletion,
+		}
+	}
+	return nil
 }

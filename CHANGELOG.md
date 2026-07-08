@@ -1,5 +1,90 @@
 # Changelog
 
+## Unreleased — Zero-trust repair work
+
+### Coverage Measurement and Provider Tests (2026-07-08 late afternoon)
+
+**Measured actual test coverage:**
+- Total statement coverage: **18.8%** (reality check: far below "100% coverage" claims)
+- High coverage packages (>90%): kgraph (100%), genome (97.8%), scheduler (97.8%), digitaltwin (96.3%), knowledgefabric (95.3%), execintelligence (94.8%)
+- Critical gaps: cmd/server (1.4%), cmd/fabric (0.7%), security (1.2%), consensus (2.7%), storage (0.8%)
+- Documentation: `vault/verification/vps-manager/test_results/2026-07-08_coverage_measurement.md`
+- Under `rule.md`: Cannot claim production-ready with 18.8% coverage; 90%+ packages demonstrate real capability; infrastructure packages need work
+
+**Added provider contract test structure:**
+- Created `nexus/internal/provider/digitalocean_test.go` with HTTP contract test framework
+- Documents that providers need base URL dependency injection for full HTTP contract testing
+- Tests compile and pass but document architectural gap: providers hardcode API URLs
+- Real contract tests blocked until providers accept configurable `http.Client` or base URL
+
+**Updated documentation with reality:**
+- STATUS.md now reports 18.8% measured statement coverage
+- PLAN.md updated: command policy persistence complete, remaining gaps documented
+- README.md updated: command policy persistence noted
+- CHANGELOG.md updated: recorded command policy persistence repair
+
+**Improved security package coverage:**
+- Added 11 comprehensive tests for quarantine controller threat detection logic
+- Security package coverage: 1.2% → 46.5% (38.75x improvement)
+- Total coverage: 18.8% → 19.0%
+- Tests cover: ThreatLevel.String(), ring buffer, event retrieval, all 5 threat detection patterns (crypto miner, ransomware, I/O contention, data exfiltration, rootkit)
+- Documentation: `vault/verification/vps-manager/test_results/2026-07-08_security_coverage_improvement.md`
+- 14 security tests now passing (was 3 trivial tests)
+- Still need ~90%+ for production-grade security package
+
+All tests pass after repairs.
+
+### Zero-Trust Audit Round 2 (2026-07-08 afternoon)
+
+Comprehensive source-level verification audit found and fixed 3 critical issues:
+
+- **CRITICAL: B2 false claim discovered** — `cmd/fabric/main.go` doRequest() function had ZERO 4xx/5xx status code checking despite being marked as implemented in session summary. Added proper error handling: `if resp.StatusCode >= 400` with body snippet in error message. All 50+ callers now catch HTTP errors automatically instead of showing blank output.
+  - Evidence: `cmd/fabric/main.go:107-116`
+  - Logged in `vault/punishment/false_claims_log.md` Entry #4
+  - Trust score decremented 98 → 97
+
+- **Duplicate handler registration** — `/api/transport/status` was registered twice in `cmd/server/main.go` (at lines ~5420 and ~5491). This would cause panic at server startup with "multiple registrations for pattern" error. Removed duplicate registration.
+  - Verification: `grep -c '/api/transport/status' cmd/server/main.go` now returns 1
+
+- **time.RFC3339 typo** — Fixed `time.RFC3336` (non-existent constant) to `time.RFC3339` in `cmd/server/main.go`. This was causing compilation issues in time formatting.
+
+All fixes verified:
+```bash
+go build ./...
+go test ./...
+go vet ./...
+```
+
+### Earlier Repairs (2026-07-08 morning)
+
+- Downgraded overstated documentation claims in README, PLAN, CHANGELOG, and STATUS.
+- Added real staging commands: Core sends `write_file`, `write_file_chunk`, and `mkdir` Cell commands; Sentry writes atomically and verifies SHA256 for file and chunked transfers.
+- Fixed guest command policy semantics so documented read-only guest commands are allowed while commands outside the allowlist remain blocked.
+- Fixed backup CLI target parsing and added `cmd/fabric` tests, so every `nexus` package now has at least one test.
+- Persist/enforce per-invite slot limits, scope same-company limits per invite, and harden redemption with an immediate DB transaction plus concurrent redemption test.
+- Removed fake run-style intent lifecycle steps; unsupported lifecycle actions now fail loudly instead of returning `ok`.
+- Removed fake VPS hypervisor success/metrics when no real SSH host is configured.
+- Removed unsafe local command fallback from cloud API connector execution.
+- Added optional UCF command dispatch through the distributed executor after placement.
+- Bound session bearer tokens to their actual user label/role in API request context; legacy `NEXUS_AUTH_TOKEN` remains admin-only by design.
+- Persisted command role policies and per-Cell allowlists in SQLite with reload tests.
+- Fixed a broken executor concurrency test that called `WaitGroup.Done()` instead of `WaitGroup.Wait()`.
+- Added Sentry file write/chunk/mkdir, FileStager failure, API auth binding, persistent command policy, guest command policy, invite slot, concurrent redemption, and backup parser tests.
+
+## Audit correction — Zero-trust status downgrade (2026-07-08)
+
+The previous documentation overstated several features as complete. Under `rule.md`, these are now explicitly downgraded until verified by executing logic:
+
+- Command policies were **partial** at audit time: enforcement existed, but API bearer-token role binding and guest allow/deny semantics needed fixes. These are now repaired for session bearer tokens and guest defaults.
+- Invite slots were **partial** at audit time: max-use existed, but per-invite slot overrides were not persisted/enforced per invite. This is now repaired for single-Core DB-backed redemption.
+- File staging was **not complete** at audit time: the code marked transfers staged without actually transferring bytes.
+- Universal Compute Fabric execution is **not complete**: it returns a placement route, not real execution.
+- Overlay networking is **not complete**: virtual IP assignment / tunnel command generation exists, but no full STUN/TUN packet network.
+- Repository cleanup claims were false in the local workspace: generated binaries, DBs, and `nul` artifacts were still present.
+- Test coverage claims were overstated: `nexus/cmd/fabric` had no tests at audit time and line coverage was not measured. Parser tests have since been added; line coverage is still not measured as 100%.
+
+See [`STATUS.md`](STATUS.md) for the current source of truth.
+
 ## v3.1.0 — Command Policies, Invite Slots & Signed Releases (2026-07-06)
 
 ### ⚡ Command Policy per Role + Per-Cell Allowlists

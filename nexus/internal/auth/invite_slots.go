@@ -11,6 +11,7 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
@@ -121,6 +122,13 @@ func NewSlotManager(db *sql.DB) (*SlotManager, error) {
 			resource_type TEXT PRIMARY KEY,
 			max_slots     INTEGER NOT NULL DEFAULT 0
 		);
+		CREATE TABLE IF NOT EXISTS invite_slot_limits (
+			invite_token  TEXT NOT NULL,
+			resource_type TEXT NOT NULL,
+			max_slots     INTEGER NOT NULL DEFAULT 0,
+			PRIMARY KEY (invite_token, resource_type),
+			FOREIGN KEY (invite_token) REFERENCES invites(token)
+		);
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("slot tables: %w", err)
@@ -166,13 +174,19 @@ func (sm *SlotManager) CreateInviteWithSlots(createdBy, label string, expiry tim
 		return nil, fmt.Errorf("save invite: %w", err)
 	}
 
-	// Insert slot limits for this invite (store in a separate table for invite-specific limits)
-	// For now, use global defaults + any overrides
+	// Persist invite-specific slot limits. Defaults are materialized so redemption
+	// never silently falls back to a changed global value for an already-minted invite.
 	slots := make([]ResourceSlot, 0, len(AllResourceTypes))
 	for _, rt := range AllResourceTypes {
-		maxSlots := sm.limits[rt] // global default
+		maxSlots := sm.limits[rt]
 		if override, ok := slotLimits[rt]; ok {
 			maxSlots = override
+		}
+		if _, err := tx.Exec(
+			"INSERT INTO invite_slot_limits (invite_token, resource_type, max_slots) VALUES (?, ?, ?)",
+			token, string(rt), maxSlots,
+		); err != nil {
+			return nil, fmt.Errorf("save invite slot limit: %w", err)
 		}
 		slots = append(slots, ResourceSlot{
 			ResourceType:     rt,
@@ -203,91 +217,166 @@ func (sm *SlotManager) CreateInviteWithSlots(createdBy, label string, expiry tim
 
 // ── Redemption with Slot Check ──
 
+func parseInviteSlotTime(raw string) (time.Time, error) {
+	layouts := []string{
+		time.RFC3339Nano,
+		time.RFC3339,
+		"2006-01-02 15:04:05.999999999-07:00",
+		"2006-01-02 15:04:05.999999999Z07:00",
+		"2006-01-02 15:04:05",
+	}
+	var lastErr error
+	for _, layout := range layouts {
+		parsed, err := time.Parse(layout, raw)
+		if err == nil {
+			return parsed, nil
+		}
+		lastErr = err
+	}
+	return time.Time{}, lastErr
+}
+
 // RedeemSlot attempts to redeem an invite slot for a specific resource type.
 // Returns error if quota exhausted or invite invalid.
+func (sm *SlotManager) inviteLimit(token string, resourceType ResourceType) (int, error) {
+	var limit int
+	err := sm.db.QueryRow(
+		"SELECT max_slots FROM invite_slot_limits WHERE invite_token=? AND resource_type=?",
+		token, string(resourceType),
+	).Scan(&limit)
+	if err == nil {
+		return limit, nil
+	}
+	if err != sql.ErrNoRows {
+		return 0, fmt.Errorf("read invite slot limit: %w", err)
+	}
+	if defaultLimit, ok := sm.limits[resourceType]; ok {
+		return defaultLimit, nil
+	}
+	return 0, fmt.Errorf("unknown resource type %q", resourceType)
+}
+
 func (sm *SlotManager) RedeemSlot(token, cellID, company string, resourceType ResourceType) error {
 	sm.mu.Lock()
 	defer sm.mu.Unlock()
 
-	// Check invite validity
+	if token == "" || cellID == "" {
+		return fmt.Errorf("invite token and cell_id are required")
+	}
+
+	ctx := context.Background()
+	conn, err := sm.db.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire db connection: %w", err)
+	}
+	defer conn.Close()
+
+	// BEGIN IMMEDIATE takes SQLite's write lock before quota reads, making the
+	// read-check-insert-update sequence atomic across concurrent redeemers.
+	if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
+		return fmt.Errorf("begin immediate tx: %w", err)
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			conn.ExecContext(ctx, "ROLLBACK")
+		}
+	}()
+
 	var maxUses, useCount int
 	var expires string
 	var used bool
-	err := sm.db.QueryRow(
+	err = conn.QueryRowContext(ctx,
 		"SELECT used, max_uses, use_count, expires_at FROM invites WHERE token=?",
 		token,
 	).Scan(&used, &maxUses, &useCount, &expires)
 	if err != nil {
 		return fmt.Errorf("invite not found")
 	}
-
 	if used {
 		return fmt.Errorf("invite already fully used")
 	}
-
-	expiresAt, _ := time.Parse("2006-01-02 15:04:05", expires)
+	expiresAt, err := parseInviteSlotTime(expires)
+	if err != nil {
+		return fmt.Errorf("invalid invite expiry: %w", err)
+	}
 	if time.Now().After(expiresAt) {
 		return fmt.Errorf("invite expired")
 	}
-
-	// Check max uses
 	if maxUses > 0 && useCount >= maxUses {
 		return fmt.Errorf("invite max uses (%d) exhausted", maxUses)
 	}
 
-	// Check if cell ID already registered
 	var existing int
-	sm.db.QueryRow("SELECT COUNT(*) FROM invite_usage WHERE cell_id=?", cellID).Scan(&existing)
+	if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM invite_usage WHERE cell_id=?", cellID).Scan(&existing); err != nil {
+		return fmt.Errorf("check existing cell: %w", err)
+	}
 	if existing > 0 {
 		return fmt.Errorf("cell %s already registered with another invite", cellID)
 	}
 
-	// Check resource slot limits
-	limit := sm.limits[resourceType]
-	var currentUsage int
-	sm.db.QueryRow("SELECT COUNT(*) FROM invite_usage WHERE resource_type=?", string(resourceType)).Scan(&currentUsage)
-	if currentUsage >= limit {
-		return fmt.Errorf("resource %s slot limit (%d) reached", resourceType, limit)
+	var limit int
+	err = conn.QueryRowContext(ctx,
+		"SELECT max_slots FROM invite_slot_limits WHERE invite_token=? AND resource_type=?",
+		token, string(resourceType),
+	).Scan(&limit)
+	if err == sql.ErrNoRows {
+		var ok bool
+		if limit, ok = sm.limits[resourceType]; !ok {
+			return fmt.Errorf("unknown resource type %q", resourceType)
+		}
+	} else if err != nil {
+		return fmt.Errorf("read invite slot limit: %w", err)
+	}
+	if limit < 0 {
+		return fmt.Errorf("resource %s has invalid negative slot limit (%d)", resourceType, limit)
 	}
 
-	// Check same-company limit
+	var currentUsage int
+	if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM invite_usage WHERE invite_token=? AND resource_type=?", token, string(resourceType)).Scan(&currentUsage); err != nil {
+		return fmt.Errorf("count resource usage: %w", err)
+	}
+	if currentUsage >= limit {
+		return fmt.Errorf("resource %s slot limit (%d) reached for invite", resourceType, limit)
+	}
+
 	if company != "" {
 		var sameCompanyCount int
-		sm.db.QueryRow("SELECT COUNT(*) FROM invite_usage WHERE company=?", company).Scan(&sameCompanyCount)
+		if err := conn.QueryRowContext(ctx, "SELECT COUNT(*) FROM invite_usage WHERE invite_token=? AND company=?", token, company).Scan(&sameCompanyCount); err != nil {
+			return fmt.Errorf("count same-company usage: %w", err)
+		}
 		if sameCompanyCount >= 2 {
-			return fmt.Errorf("same company limit (2) reached for %s — use a different provider", company)
+			return fmt.Errorf("same company limit (2) reached for %s on this invite — use a different provider", company)
 		}
 	}
 
-	// All checks passed — redeem
-	tx, err := sm.db.Begin()
-	if err != nil {
-		return fmt.Errorf("begin tx: %w", err)
-	}
-	defer tx.Rollback()
-
-	// Record usage
-	_, err = tx.Exec(
+	if _, err := conn.ExecContext(ctx,
 		"INSERT INTO invite_usage (invite_token, resource_type, cell_id, company) VALUES (?, ?, ?, ?)",
-		token, string(resourceType), cellID, company)
-	if err != nil {
+		token, string(resourceType), cellID, company,
+	); err != nil {
 		return fmt.Errorf("record usage: %w", err)
 	}
 
-	// Increment use count
 	newCount := useCount + 1
 	newUsed := 0
 	if maxUses > 0 && newCount >= maxUses {
-		newUsed = 1 // mark as fully used
+		newUsed = 1
 	}
-	_, err = tx.Exec("UPDATE invites SET use_count=?, used=? WHERE token=?", newCount, newUsed, token)
+	res, err := conn.ExecContext(ctx, "UPDATE invites SET use_count=?, used=? WHERE token=? AND use_count=?", newCount, newUsed, token, useCount)
 	if err != nil {
 		return fmt.Errorf("update invite: %w", err)
 	}
+	if rows, err := res.RowsAffected(); err != nil || rows != 1 {
+		if err != nil {
+			return fmt.Errorf("read invite update count: %w", err)
+		}
+		return fmt.Errorf("invite redemption race detected")
+	}
 
-	if err := tx.Commit(); err != nil {
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
 		return fmt.Errorf("commit: %w", err)
 	}
+	committed = true
 
 	log.Printf("[SlotManager] Slot redeemed: token=%s cell=%s type=%s company=%s (use %d/%d)",
 		token[:8], cellID, resourceType, company, newCount, maxUses)

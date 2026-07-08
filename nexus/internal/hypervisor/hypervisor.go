@@ -129,7 +129,7 @@ func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Ins
 			inst.IP = host
 		}
 	} else {
-		log.Printf("[Hypervisor:%s] VPS_SSH_HOST not set — using local-only mode", p.name)
+		return nil, fmt.Errorf("VPS_SSH_HOST not set; use LocalProvider for local execution or configure a real VPS SSH host")
 	}
 
 	inst.Status = "running"
@@ -162,7 +162,7 @@ func (p *VPSProvider) GetStatus(ctx context.Context, instanceID string) (string,
 		}
 		return "stopped", nil
 	}
-	return "running", nil
+	return "unknown", fmt.Errorf("VPS_SSH_HOST not set; cannot determine VPS status")
 }
 
 func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
@@ -179,7 +179,7 @@ func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (str
 		return string(out), err
 	}
 
-	return "", nil
+	return "", fmt.Errorf("VPS_SSH_HOST not set; cannot execute on VPS instance")
 }
 
 func (p *VPSProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
@@ -198,11 +198,7 @@ func (p *VPSProvider) GetMetrics(ctx context.Context, instanceID string) (map[st
 		}
 	}
 
-	return map[string]float64{
-		"cpu_percent":  23.5,
-		"ram_percent":  45.0,
-		"disk_percent": 32.0,
-	}, nil
+	return nil, fmt.Errorf("VPS_SSH_HOST not set; cannot collect VPS metrics")
 }
 
 // buildSSHCommand creates an exec.Cmd for SSH with the given host, key, and script.
@@ -226,11 +222,7 @@ func shellEscape(s string) string {
 
 // parseMetrics parses the output of the metrics script into a map.
 func parseMetrics(output string) map[string]float64 {
-	m := map[string]float64{
-		"cpu_percent":  23.5,
-		"ram_percent":  45.0,
-		"disk_percent": 32.0,
-	}
+	m := map[string]float64{}
 	for _, line := range strings.Split(output, "\n") {
 		parts := strings.SplitN(line, ":", 2)
 		if len(parts) != 2 {

@@ -9,6 +9,8 @@
 package auth
 
 import (
+	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"strings"
@@ -65,7 +67,9 @@ func DefaultRolePolicies() map[string]*CommandPolicy {
 				"whoami", "df", "free", "grep",
 			},
 			Denied: []string{
-				"*",
+				"rm *", "rm -rf *", "dd *",
+				"mkfs*", "fdisk*", "reboot", "shutdown", "poweroff",
+				"kill -9*", "killall*",
 			},
 		},
 	}
@@ -89,6 +93,7 @@ type CommandEnforcer struct {
 	mu            sync.RWMutex
 	rolePolicies  map[string]*CommandPolicy
 	cellAllowlist map[string]*CellAllowlist
+	db            *sql.DB
 }
 
 // NewCommandEnforcer creates a command policy enforcer with default role policies.
@@ -99,6 +104,102 @@ func NewCommandEnforcer() *CommandEnforcer {
 	}
 }
 
+// NewPersistentCommandEnforcer creates a command enforcer backed by SQLite.
+func NewPersistentCommandEnforcer(db *sql.DB) (*CommandEnforcer, error) {
+	ce := NewCommandEnforcer()
+	ce.db = db
+	if err := ce.initPersistence(); err != nil {
+		return nil, err
+	}
+	if err := ce.loadPersistedPolicies(); err != nil {
+		return nil, err
+	}
+	return ce, nil
+}
+
+func (ce *CommandEnforcer) initPersistence() error {
+	if ce.db == nil {
+		return nil
+	}
+	_, err := ce.db.Exec(`
+		CREATE TABLE IF NOT EXISTS command_role_policies (
+			role TEXT PRIMARY KEY,
+			allowed_json TEXT NOT NULL,
+			denied_json TEXT NOT NULL,
+			max_args INTEGER NOT NULL DEFAULT 0,
+			block_net INTEGER NOT NULL DEFAULT 0,
+			block_fs_write INTEGER NOT NULL DEFAULT 0,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		);
+		CREATE TABLE IF NOT EXISTS command_cell_allowlists (
+			cell_id TEXT PRIMARY KEY,
+			allowed_json TEXT NOT NULL,
+			denied_json TEXT NOT NULL,
+			block_all INTEGER NOT NULL DEFAULT 0,
+			max_commands INTEGER NOT NULL DEFAULT 0,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		);
+	`)
+	if err != nil {
+		return fmt.Errorf("command policy tables: %w", err)
+	}
+	return nil
+}
+
+func (ce *CommandEnforcer) loadPersistedPolicies() error {
+	if ce.db == nil {
+		return nil
+	}
+	rows, err := ce.db.Query("SELECT role, allowed_json, denied_json, max_args, block_net, block_fs_write FROM command_role_policies")
+	if err != nil {
+		return fmt.Errorf("load role command policies: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p CommandPolicy
+		var allowedJSON, deniedJSON string
+		var blockNet, blockFSWrite int
+		if err := rows.Scan(&p.Role, &allowedJSON, &deniedJSON, &p.MaxArgs, &blockNet, &blockFSWrite); err != nil {
+			return err
+		}
+		if err := json.Unmarshal([]byte(allowedJSON), &p.Allowed); err != nil {
+			return fmt.Errorf("decode allowed policy for role %s: %w", p.Role, err)
+		}
+		if err := json.Unmarshal([]byte(deniedJSON), &p.Denied); err != nil {
+			return fmt.Errorf("decode denied policy for role %s: %w", p.Role, err)
+		}
+		p.BlockNet = blockNet != 0
+		p.BlockFSWrite = blockFSWrite != 0
+		ce.rolePolicies[p.Role] = &p
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+
+	rows, err = ce.db.Query("SELECT cell_id, allowed_json, denied_json, block_all, max_commands FROM command_cell_allowlists")
+	if err != nil {
+		return fmt.Errorf("load cell command allowlists: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var al CellAllowlist
+		var allowedJSON, deniedJSON string
+		var blockAll int
+		if err := rows.Scan(&al.CellID, &allowedJSON, &deniedJSON, &blockAll, &al.MaxCommands); err != nil {
+			return err
+		}
+		if err := json.Unmarshal([]byte(allowedJSON), &al.Allowed); err != nil {
+			return fmt.Errorf("decode allowed commands for cell %s: %w", al.CellID, err)
+		}
+		if err := json.Unmarshal([]byte(deniedJSON), &al.Denied); err != nil {
+			return fmt.Errorf("decode denied commands for cell %s: %w", al.CellID, err)
+		}
+		al.BlockAll = blockAll != 0
+		ce.cellAllowlist[al.CellID] = &al
+	}
+	return rows.Err()
+}
+
 // ── Role Policy Management ──
 
 // SetRolePolicy sets or replaces the command policy for a role.
@@ -106,6 +207,29 @@ func (ce *CommandEnforcer) SetRolePolicy(policy *CommandPolicy) {
 	ce.mu.Lock()
 	defer ce.mu.Unlock()
 	ce.rolePolicies[policy.Role] = policy
+	if ce.db != nil {
+		if err := ce.persistRolePolicy(policy); err != nil {
+			log.Printf("[CommandPolicy] persist role policy %s failed: %v", policy.Role, err)
+		}
+	}
+}
+
+func (ce *CommandEnforcer) persistRolePolicy(policy *CommandPolicy) error {
+	allowed, err := json.Marshal(policy.Allowed)
+	if err != nil {
+		return err
+	}
+	denied, err := json.Marshal(policy.Denied)
+	if err != nil {
+		return err
+	}
+	_, err = ce.db.Exec(`
+		INSERT OR REPLACE INTO command_role_policies
+		(role, allowed_json, denied_json, max_args, block_net, block_fs_write, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+		policy.Role, string(allowed), string(denied), policy.MaxArgs, boolInt(policy.BlockNet), boolInt(policy.BlockFSWrite),
+	)
+	return err
 }
 
 // GetRolePolicy returns the command policy for a role.
@@ -121,7 +245,31 @@ func (ce *CommandEnforcer) GetRolePolicy(role string) *CommandPolicy {
 func (ce *CommandEnforcer) SetCellAllowlist(cellID string, allowlist *CellAllowlist) {
 	ce.mu.Lock()
 	defer ce.mu.Unlock()
+	allowlist.CellID = cellID
 	ce.cellAllowlist[cellID] = allowlist
+	if ce.db != nil {
+		if err := ce.persistCellAllowlist(allowlist); err != nil {
+			log.Printf("[CommandPolicy] persist cell allowlist %s failed: %v", cellID, err)
+		}
+	}
+}
+
+func (ce *CommandEnforcer) persistCellAllowlist(allowlist *CellAllowlist) error {
+	allowed, err := json.Marshal(allowlist.Allowed)
+	if err != nil {
+		return err
+	}
+	denied, err := json.Marshal(allowlist.Denied)
+	if err != nil {
+		return err
+	}
+	_, err = ce.db.Exec(`
+		INSERT OR REPLACE INTO command_cell_allowlists
+		(cell_id, allowed_json, denied_json, block_all, max_commands, updated_at)
+		VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+		allowlist.CellID, string(allowed), string(denied), boolInt(allowlist.BlockAll), allowlist.MaxCommands,
+	)
+	return err
 }
 
 // GetCellAllowlist returns the allowlist for a Cell.
@@ -136,6 +284,18 @@ func (ce *CommandEnforcer) RemoveCellAllowlist(cellID string) {
 	ce.mu.Lock()
 	defer ce.mu.Unlock()
 	delete(ce.cellAllowlist, cellID)
+	if ce.db != nil {
+		if _, err := ce.db.Exec("DELETE FROM command_cell_allowlists WHERE cell_id=?", cellID); err != nil {
+			log.Printf("[CommandPolicy] delete cell allowlist %s failed: %v", cellID, err)
+		}
+	}
+}
+
+func boolInt(v bool) int {
+	if v {
+		return 1
+	}
+	return 0
 }
 
 // ── Authorization Check ──

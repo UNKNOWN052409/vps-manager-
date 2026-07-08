@@ -241,10 +241,10 @@ func (e *APIEngine) detectHardware(ctx context.Context, cfg providerConfig, apiK
 	switch cfg.name {
 	case "vast", "vast.ai":
 		var instances []struct {
-			NumGPUs    int     `json:"num_gpus"`
-			CPUCores   int     `json:"cpu_cores"`
-			RAMMB      float64 `json:"ram"`
-			GPUName    string  `json:"gpu_name"`
+			NumGPUs  int     `json:"num_gpus"`
+			CPUCores int     `json:"cpu_cores"`
+			RAMMB    float64 `json:"ram"`
+			GPUName  string  `json:"gpu_name"`
 		}
 		if json.NewDecoder(resp.Body).Decode(&instances) == nil && len(instances) > 0 {
 			return instances[0].NumGPUs, instances[0].CPUCores, instances[0].RAMMB / 1024
@@ -309,7 +309,7 @@ func (e *APIEngine) Exec(ctx context.Context, nodeID string, command string, tim
 		}
 	}
 
-	return e.execGeneric(ctx, n, command, start)
+	return nil, fmt.Errorf("no remote execution path available for provider %s; refusing local fallback", n.provider)
 }
 
 // execViaProviderAPI executes via the provider's REST API.
@@ -386,32 +386,6 @@ func (e *APIEngine) execViaCLI(ctx context.Context, n *apiNode, command string, 
 	return &ExecResult{
 		Stdout:     string(output),
 		Stderr:     "",
-		ExitCode:   exitCode,
-		DurationMs: time.Since(start).Milliseconds(),
-		Error:      errstring(err),
-	}, nil
-}
-
-// execGeneric fallback — just runs the command locally.
-func (e *APIEngine) execGeneric(ctx context.Context, n *apiNode, command string, start time.Time) (*ExecResult, error) {
-	cmd := exec.CommandContext(ctx, "sh", "-c", command)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	err := cmd.Run()
-	exitCode := 0
-	if err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok {
-			exitCode = exitErr.ExitCode()
-		} else {
-			exitCode = 1
-		}
-	}
-
-	return &ExecResult{
-		Stdout:     stdout.String(),
-		Stderr:     stderr.String(),
 		ExitCode:   exitCode,
 		DurationMs: time.Since(start).Milliseconds(),
 		Error:      errstring(err),

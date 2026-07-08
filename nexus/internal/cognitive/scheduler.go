@@ -1,12 +1,12 @@
 // Package cognitive contains Fabric's passive plan scheduler.
 //
 // The package name is kept for compatibility, but the implementation is not
-// cognitive AI and not ML-native. It answers questions like:
+// ML-native. It answers questions like:
 //
 //	"If I delay 18 seconds, a GPU becomes free. Cost drops 40%.
 //	 Data is already cached. Is that worth waiting for?"
 //
-// This is deterministic planning, not an AI scheduler.
+// This is deterministic planning, not a learned scheduler.
 //
 // The passive scheduler:
 //   - Scores timing, cost, cache locality, reliability, and constraints
@@ -49,7 +49,7 @@ type PlanCandidate struct {
 	PredictedOutcome string        `json:"predicted_outcome"`
 }
 
-// ── Getter methods for Execution Intelligence integration ──
+// ── Getter methods for passive execution planner integration ──
 
 // GetCellID returns the plan's target cell.
 func (p PlanCandidate) GetCellID() string { return p.CellID }
@@ -101,6 +101,9 @@ type CellView struct {
 	UptimePct      float64   `json:"uptime_pct"`
 	WorkloadScore  float64   `json:"workload_score"` // 0.0-1.0 for this workload type
 	MigrationCost  float64   `json:"migration_cost"` // cost to migrate here
+	// Passive scores from the passive engine (bandwidth/latency EWMA)
+	PassiveBandwidthScore float64 `json:"passive_bandwidth_score"` // higher is better
+	PassiveLatencyScore   float64 `json:"passive_latency_score"`   // higher is better
 }
 
 // ── Passive Plan Scheduler ──
@@ -313,6 +316,23 @@ func (s *Scheduler) scorePlan(cell CellView, constraints Constraints, wait, exec
 		// CPU pressure penalizes the score; the closer CPU is to 0, the worse.
 		cpuPenalty := (cpuThreshold - cell.CPUAvailable) * 0.3
 		score -= cpuPenalty
+	}
+
+	// ── Passive bandwidth/latency boost ──
+	// Cells with proven bandwidth and low latency get a small score boost.
+	if cell.PassiveBandwidthScore > 0 {
+		score += math.Min(0.10, cell.PassiveBandwidthScore*0.05)
+	}
+	if cell.PassiveLatencyScore > 0 {
+		score += math.Min(0.10, cell.PassiveLatencyScore*0.05)
+	}
+
+	// ── Provider cost competitiveness boost ──
+	// Cells with competitive pricing against known market rates get a boost.
+	priceModel := optimizer.GetPriceModel()
+	relScore := priceModel.RelativeCostScore(cell.Provider, cell.GPUModel)
+	if relScore > 0.5 {
+		score += math.Min(0.08, (relScore-0.5)*0.10)
 	}
 
 	return math.Max(0.01, score)

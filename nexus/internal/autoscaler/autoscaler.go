@@ -1,5 +1,5 @@
 // Package autoscaler implements Predictive Autoscaling — scaling resources
-// before demand arrives using ML-like forecasting.
+// before demand arrives using EWMA-based forecasting.
 //
 // Uses sliding-window analysis of historical load patterns to predict future
 // demand. Supports:

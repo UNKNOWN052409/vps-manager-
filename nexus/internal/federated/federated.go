@@ -118,7 +118,7 @@ type GlobalModel struct {
 	ParticipantCount int                `json:"participant_count"`
 }
 
-// NewEngine creates a federated intelligence engine.
+// NewEngine creates a federated aggregation engine.
 func NewEngine(clusterID, group string) *Engine {
 	e := &Engine{
 		clusterID:        clusterID,

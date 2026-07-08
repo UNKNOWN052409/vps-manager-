@@ -38,17 +38,21 @@ Fabric decides where and how to run it.
 
 ---
 
-## Current Working Foundation
+## Current Verified Foundation
+
+This section follows `rule.md`: only verified executing logic is marked working.
 
 - Outbound WebSocket/HTTPS Cell connection
 - Core health endpoint and live Cell registry
-- CLI/TUI for connected compute
-- Remote command execution through connected Cells
+- CLI/TUI surfaces for connected compute
+- Remote command execution through connected Cells when the Cell permits the command
 - Signed invite codes with no embedded join token
 - One-time invite redemption with persistent used-invite storage
 - Core-served repo-less installer: `curl https://core/i/<invite> | bash`
 - Recovery invite minted during redemption for wipe-prone providers
 - Cloudflare tunnel support for exposing a Core
+
+Current partial/not-complete areas are tracked in [`STATUS.md`](STATUS.md). Do not treat roadmap/product examples as complete unless STATUS marks them verified.
 
 ---
 
@@ -139,9 +143,11 @@ Properties:
 
 ## ⚡ Command Policies & Per-Cell Allowlists
 
+> Status: **partial**. The enforcer exists and `/api/nodes/exec` calls it, but role identity for bearer-token API requests and guest allow/deny precedence need fixes before this is production-ready. See `STATUS.md`.
+
 ### Role-Based Command Policies
 
-Every user role has a predefined command allowlist:
+Every user role has a predefined command allowlist in code, but the documented behavior below is the target behavior until the API role-resolution gaps are fixed:
 
 | Role | Can Run | Blocked |
 |------|---------|---------|
@@ -165,7 +171,7 @@ POST /api/policies/commands/check
 # Response → {"allowed": false, "reason": "command denied by role member policy"}
 ```
 
-Policy enforcement happens **before** the command reaches the target Cell. Both role policy and cell allowlist must pass.
+Policy enforcement is intended to happen **before** the command reaches the target Cell. Current server code calls the policy enforcer before dispatch, session bearer tokens bind to the caller's user label/role, role/cell policy edits persist in SQLite, and the Cell also has its own exec whitelist. The legacy `NEXUS_AUTH_TOKEN` remains an explicit admin token.
 
 ### Policy Management API
 
@@ -181,7 +187,7 @@ POST /api/policies/commands/check     # Dry-run authorization check
 
 ## 🎟️ Invite Max-Use & Slot-Based Resource Limits
 
-Invites now support Render-style slot quotas per resource type.
+> Status: **implemented with remaining hardening**. Max-use and per-invite slot limits are persisted/enforced with tests, including concurrent redemption inside one Core process. Remaining work: multi-Core/cluster redemption tests and broader E2E coverage.
 
 ### Default Slot Limits
 

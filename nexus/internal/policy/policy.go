@@ -1,4 +1,4 @@
-// Package policy implements the Policy Intelligence Engine — high-level business
+// Package policy implements the Policy Engine — high-level business
 // policies compiled into runtime decisions.
 //
 // Examples:
@@ -90,7 +90,7 @@ type Engine struct {
 	policies map[string]*Policy
 }
 
-// NewEngine creates a policy intelligence engine.
+// NewEngine creates a policy engine.
 func NewEngine() *Engine {
 	return &Engine{
 		policies: make(map[string]*Policy),

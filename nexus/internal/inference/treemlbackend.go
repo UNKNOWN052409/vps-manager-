@@ -25,7 +25,7 @@ import (
 // ── TreeMLBackend ──
 
 // TreeMLBackend wraps treeml.Model + treeml.IsolationForest as an inference.Backend.
-// It is the ceiling-level offline intelligence engine: GBDT for regression,
+// It is the offline inference backend: GBDT for regression,
 // IsolationForest for anomaly detection, CUSUM for change-point detection.
 type TreeMLBackend struct {
 	mu        sync.RWMutex

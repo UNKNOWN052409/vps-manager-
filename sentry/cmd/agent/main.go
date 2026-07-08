@@ -6,16 +6,19 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"io"
 	"log"
 	"math/big"
+	mrand "math/rand"
 	"net"
 	"net/http"
 	"net/url"
@@ -26,7 +29,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	mrand "math/rand"
 	"strconv"
 	"strings"
 	"sync"
@@ -163,6 +165,12 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doUpdateConfig(cmd.Params)
 	case "exec":
 		result = e.doExec(cmd.Params)
+	case "write_file":
+		result = e.doWriteFile(cmd.Params)
+	case "write_file_chunk":
+		result = e.doWriteFileChunk(cmd.Params)
+	case "mkdir":
+		result = e.doMkdir(cmd.Params)
 	case "turbo_fetch":
 		result = e.doTurboFetch(cmd.Params)
 	case "quarantine_peer":
@@ -632,6 +640,163 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 		return protocol.CommandResult{Success: false, Output: string(out) + ": " + err.Error()}
 	}
 	return protocol.CommandResult{Success: true, Output: string(out)}
+}
+
+func (e *Executor) doWriteFile(params map[string]string) protocol.CommandResult {
+	targetPath := params["path"]
+	encoded := params["data_base64"]
+	wantSHA := strings.ToLower(strings.TrimSpace(params["sha256"]))
+	if targetPath == "" {
+		return protocol.CommandResult{Success: false, Output: "missing path"}
+	}
+	if encoded == "" {
+		return protocol.CommandResult{Success: false, Output: "missing data_base64"}
+	}
+	if strings.Contains(targetPath, "\x00") {
+		return protocol.CommandResult{Success: false, Output: "path contains NUL"}
+	}
+	cleanPath := filepath.Clean(targetPath)
+	if !filepath.IsAbs(cleanPath) {
+		return protocol.CommandResult{Success: false, Output: "path must be absolute"}
+	}
+
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: "base64 decode: " + err.Error()}
+	}
+	if len(data) > 8*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: "write_file payload exceeds 8MiB"}
+	}
+	sum := sha256.Sum256(data)
+	gotSHA := hex.EncodeToString(sum[:])
+	if wantSHA != "" && gotSHA != wantSHA {
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("sha256 mismatch: got %s want %s", gotSHA, wantSHA)}
+	}
+
+	mode := os.FileMode(0644)
+	if rawMode := params["mode"]; rawMode != "" {
+		if parsed, err := strconv.ParseUint(rawMode, 8, 32); err == nil {
+			mode = os.FileMode(parsed)
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(cleanPath), 0755); err != nil {
+		return protocol.CommandResult{Success: false, Output: "mkdir: " + err.Error()}
+	}
+	tmpPath := fmt.Sprintf("%s.tmp.%d", cleanPath, os.Getpid())
+	if err := os.WriteFile(tmpPath, data, mode); err != nil {
+		return protocol.CommandResult{Success: false, Output: "write temp: " + err.Error()}
+	}
+	if err := os.Rename(tmpPath, cleanPath); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: "rename: " + err.Error()}
+	}
+	return protocol.CommandResult{Success: true, Output: fmt.Sprintf("wrote %d bytes to %s sha256=%s", len(data), cleanPath, gotSHA)}
+}
+
+func (e *Executor) doWriteFileChunk(params map[string]string) protocol.CommandResult {
+	targetPath := params["path"]
+	transferID := params["transfer_id"]
+	encoded := params["data_base64"]
+	wantSHA := strings.ToLower(strings.TrimSpace(params["sha256"]))
+	if targetPath == "" || transferID == "" {
+		return protocol.CommandResult{Success: false, Output: "missing path or transfer_id"}
+	}
+	if strings.Contains(targetPath, "\x00") || strings.Contains(transferID, string(os.PathSeparator)) || strings.Contains(transferID, "\x00") {
+		return protocol.CommandResult{Success: false, Output: "invalid path or transfer_id"}
+	}
+	cleanPath := filepath.Clean(targetPath)
+	if !filepath.IsAbs(cleanPath) {
+		return protocol.CommandResult{Success: false, Output: "path must be absolute"}
+	}
+	index, err := strconv.Atoi(params["index"])
+	if err != nil || index < 0 {
+		return protocol.CommandResult{Success: false, Output: "invalid chunk index"}
+	}
+	total, err := strconv.Atoi(params["total"])
+	if err != nil || total <= 0 || index >= total {
+		return protocol.CommandResult{Success: false, Output: "invalid chunk total"}
+	}
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: "base64 decode: " + err.Error()}
+	}
+	if len(data) > 8*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: "write_file_chunk payload exceeds 8MiB"}
+	}
+	if err := os.MkdirAll(filepath.Dir(cleanPath), 0755); err != nil {
+		return protocol.CommandResult{Success: false, Output: "mkdir: " + err.Error()}
+	}
+	mode := os.FileMode(0644)
+	if rawMode := params["mode"]; rawMode != "" {
+		if parsed, err := strconv.ParseUint(rawMode, 8, 32); err == nil {
+			mode = os.FileMode(parsed)
+		}
+	}
+	tmpPath := filepath.Join(filepath.Dir(cleanPath), "."+filepath.Base(cleanPath)+"."+transferID+".part")
+	flag := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if index == 0 {
+		flag |= os.O_TRUNC
+	}
+	f, err := os.OpenFile(tmpPath, flag, mode)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: "open chunk temp: " + err.Error()}
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return protocol.CommandResult{Success: false, Output: "write chunk: " + err.Error()}
+	}
+	if err := f.Close(); err != nil {
+		return protocol.CommandResult{Success: false, Output: "close chunk temp: " + err.Error()}
+	}
+	if index != total-1 {
+		return protocol.CommandResult{Success: true, Output: fmt.Sprintf("stored chunk %d/%d for %s", index+1, total, cleanPath)}
+	}
+	dataAll, err := os.ReadFile(tmpPath)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: "read assembled temp: " + err.Error()}
+	}
+	sum := sha256.Sum256(dataAll)
+	gotSHA := hex.EncodeToString(sum[:])
+	if wantSHA != "" && gotSHA != wantSHA {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("sha256 mismatch: got %s want %s", gotSHA, wantSHA)}
+	}
+	if err := os.Chmod(tmpPath, mode); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: "chmod temp: " + err.Error()}
+	}
+	if err := os.Rename(tmpPath, cleanPath); err != nil {
+		os.Remove(tmpPath)
+		return protocol.CommandResult{Success: false, Output: "rename: " + err.Error()}
+	}
+	return protocol.CommandResult{Success: true, Output: fmt.Sprintf("assembled %d chunks to %s sha256=%s", total, cleanPath, gotSHA)}
+}
+
+func (e *Executor) doMkdir(params map[string]string) protocol.CommandResult {
+	targetPath := params["path"]
+	if targetPath == "" {
+		return protocol.CommandResult{Success: false, Output: "missing path"}
+	}
+	if strings.Contains(targetPath, "\x00") {
+		return protocol.CommandResult{Success: false, Output: "path contains NUL"}
+	}
+	cleanPath := filepath.Clean(targetPath)
+	if !filepath.IsAbs(cleanPath) {
+		return protocol.CommandResult{Success: false, Output: "path must be absolute"}
+	}
+	mode := os.FileMode(0755)
+	if rawMode := params["mode"]; rawMode != "" {
+		if parsed, err := strconv.ParseUint(rawMode, 8, 32); err == nil {
+			mode = os.FileMode(parsed)
+		}
+	}
+	if err := os.MkdirAll(cleanPath, mode); err != nil {
+		return protocol.CommandResult{Success: false, Output: "mkdir: " + err.Error()}
+	}
+	if err := os.Chmod(cleanPath, mode); err != nil {
+		return protocol.CommandResult{Success: false, Output: "chmod: " + err.Error()}
+	}
+	return protocol.CommandResult{Success: true, Output: "created directory " + cleanPath}
 }
 
 func (e *Executor) doTurboFetch(params map[string]string) protocol.CommandResult {

@@ -15,7 +15,7 @@
 //	Predicted load     — forecasted load in next window
 //
 // Scores are 0.0–1.0 per dimension, combined via weighted sum.
-// Weights are configurable. Future: replace weighted sum with ML model.
+// Weights are configurable.
 package scheduler
 
 import (
@@ -214,14 +214,18 @@ func predictedLoadScore(n NodeSnapshot) float64 {
 	return 1.0 - math.Max(0.0, math.Min(n.PredictedLoad, 1.0))
 }
 
-// ── Composite Scoring ──
+// ScoreTrace explains one dimension's contribution to a composite score.
+type ScoreTrace struct {
+	Dimension string  `json:"dimension"`
+	Score     float64 `json:"score"`
+	Weight    float64 `json:"weight"`
+	Reason    string  `json:"reason"`
+}
 
-// Score computes a 0.0–1.0 composite score for a node.
-// Returns 0.0 for non-alive nodes.
-// Reliability weight is dynamically tuned by the online optimizer.
-func (s *Scorer) Score(n NodeSnapshot) float64 {
+// ScoreWithTrace returns (score, traces) where traces explain each dimension.
+func (s *Scorer) ScoreWithTrace(n NodeSnapshot) (float64, []ScoreTrace) {
 	if !n.Alive {
-		return 0.0
+		return 0.0, []ScoreTrace{{Dimension: "alive", Score: 0, Weight: 1, Reason: "node is not alive"}}
 	}
 
 	w := s.weights
@@ -230,18 +234,51 @@ func (s *Scorer) Score(n NodeSnapshot) float64 {
 		relW = optRel
 	}
 
-	score :=
-		w.CPU*cpuScore(n) +
-			w.RAM*ramScore(n) +
-			w.Disk*diskScore(n) +
-			w.Latency*latencyScore(n) +
-			w.Network*networkScore(n) +
-			relW*s.ReliabilityScore(n.ID) +
-			w.CacheLoc*cacheScore(n) +
-			w.Provider*providerScore(n) +
-			w.PowerCost*costScore(n) +
-			w.Predicted*predictedLoadScore(n)
+	traces := []ScoreTrace{
+		traceDim("cpu", cpuScore(n), w.CPU),
+		traceDim("ram", ramScore(n), w.RAM),
+		traceDim("disk", diskScore(n), w.Disk),
+		traceDim("latency", latencyScore(n), w.Latency),
+		traceDim("network", networkScore(n), w.Network),
+		traceDim("reliability", s.ReliabilityScore(n.ID), relW),
+		traceDim("cache", cacheScore(n), w.CacheLoc),
+		traceDim("provider", providerScore(n), w.Provider),
+		traceDim("cost", costScore(n), w.PowerCost),
+		traceDim("predicted", predictedLoadScore(n), w.Predicted),
+	}
 
+	var total float64
+	for _, t := range traces {
+		total += t.Score * t.Weight
+	}
+	return total, traces
+}
+
+// traceDim builds a single trace entry with a human-readable reason.
+func traceDim(name string, score, weight float64) ScoreTrace {
+	return ScoreTrace{Dimension: name, Score: score, Weight: weight, Reason: reasonFor(name, score)}
+}
+
+func reasonFor(dim string, score float64) string {
+	switch {
+	case score >= 0.9:
+		return "excellent"
+	case score >= 0.7:
+		return "good"
+	case score >= 0.4:
+		return "fair"
+	case score > 0:
+		return "poor"
+	default:
+		return "unavailable"
+	}
+}
+
+// Score computes a 0.0–1.0 composite score for a node.
+// Returns 0.0 for non-alive nodes.
+// Reliability weight is dynamically tuned by the online optimizer.
+func (s *Scorer) Score(n NodeSnapshot) float64 {
+	score, _ := s.ScoreWithTrace(n)
 	return score
 }
 
@@ -249,9 +286,11 @@ func (s *Scorer) Score(n NodeSnapshot) float64 {
 func (s *Scorer) Rank(nodes []NodeSnapshot) []ScoredNode {
 	result := make([]ScoredNode, 0, len(nodes))
 	for _, n := range nodes {
+		score, traces := s.ScoreWithTrace(n)
 		result = append(result, ScoredNode{
 			NodeID: n.ID,
-			Score:  s.Score(n),
+			Score:  score,
+			Traces: traces,
 		})
 	}
 	sort.Slice(result, func(i, j int) bool {
@@ -278,31 +317,27 @@ func (s *Scorer) TopN(nodes []NodeSnapshot, n int) []ScoredNode {
 	return ranked[:n]
 }
 
-// ScoredNode pairs a node ID with its computed score.
+// ScoredNode pairs a node ID with its computed score and decision traces.
 type ScoredNode struct {
-	NodeID string  `json:"node_id"`
-	Score  float64 `json:"score"`
+	NodeID string      `json:"node_id"`
+	Score  float64     `json:"score"`
+	Traces []ScoreTrace `json:"traces,omitempty"`
 }
 
 // ── Dimension Breakdown (for debugging / observability) ──
 
-// Breakdown returns the per-dimension scores for a node.
-func (s *Scorer) Breakdown(n NodeSnapshot) map[string]float64 {
+// Breakdown returns per-dimension scores with trace reasons.
+func (s *Scorer) Breakdown(n NodeSnapshot) map[string]interface{} {
 	if !n.Alive {
-		return map[string]float64{"alive": 0}
+		return map[string]interface{}{"alive": 0.0, "reason": "node is not alive"}
 	}
 
-	return map[string]float64{
-		"cpu":         cpuScore(n),
-		"ram":         ramScore(n),
-		"disk":        diskScore(n),
-		"latency":     latencyScore(n),
-		"network":     networkScore(n),
-		"reliability": s.ReliabilityScore(n.ID),
-		"cache":       cacheScore(n),
-		"provider":    providerScore(n),
-		"cost":        costScore(n),
-		"predicted":   predictedLoadScore(n),
-		"composite":   s.Score(n),
+	_, traces := s.ScoreWithTrace(n)
+	out := map[string]interface{}{}
+	for _, t := range traces {
+		out[t.Dimension] = t.Score
+		out[t.Dimension+"_reason"] = t.Reason
 	}
+	out["composite"] = s.Score(n)
+	return out
 }

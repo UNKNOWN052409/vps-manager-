@@ -1,16 +1,16 @@
-// Package adaptivetransport implements the Adaptive Transport Engine.
+// Package adaptivetransport implements multi-path adaptive transport.
 //
 // Mission: Treat all networks as one adaptive transport fabric.
 //
-// This is not a routing protocol. It is a deterministic, passive intelligence
-// engine that continuously minimizes effective latency across all available
+// This is not a routing protocol. It is a deterministic, passive engine
+// that continuously minimizes effective latency across all available
 // network paths without requiring any external ML, cloud AI, or paid APIs.
 //
 // Architecture:
 //
 //   Multipath Fabric — tracks every known path between Cells
 //         ↓
-//   Congestion Intelligence — learns patterns, predicts future congestion
+//   Congestion Tracker — records patterns, predicts future congestion
 //         ↓
 //   Bandwidth Pool — aggregates bandwidth across multiple cells
 //         ↓
@@ -305,7 +305,7 @@ func (e *Engine) BestAvailableNode(toNode string, cells []*fleet.Node) string {
 	return bestNode
 }
 
-// ── Congestion Intelligence ──
+// ── Congestion Tracker ──
 
 // PredictCongestion predicts expected congestion at a given time of day.
 // Returns predicted latency multiplier (1.0 = normal, >1.0 = congested).
@@ -532,6 +532,7 @@ func (h *Healer) ReportFailure(connID string) bool {
 	if needsHeal {
 		ch.HealCount++
 		h.engine.RecordFailure(ch.FromNode, ch.ToNode, ch.PathType)
+		h.engine.totalRecoveries++
 	}
 	h.mu.Unlock()
 

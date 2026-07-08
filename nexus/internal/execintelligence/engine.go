@@ -1,4 +1,4 @@
-// Package execintelligence implements Fabric's passive execution decision engine.
+// Package execintelligence implements Fabric's passive execution planner.
 //
 // This package is intentionally not ML-native. It does not call LLMs, hosted
 // models, or hidden inference APIs. It ranks plans from deterministic inputs:
@@ -64,7 +64,7 @@ type Request struct {
 
 // ── Execution Plan (Result) ──
 
-// Plan is the complete execution plan produced by Execution Intelligence.
+// Plan is the complete execution plan produced by the passive execution planner.
 type Plan struct {
 	ID                string                 `json:"id"`
 	WorkloadID        string                 `json:"workload_id"`
@@ -100,7 +100,7 @@ type Outcome struct {
 
 // ── Engine ──
 
-// Engine is the Execution Intelligence engine.
+// Engine is the passive execution planner.
 
 type Engine struct {
 	mu              sync.RWMutex
@@ -114,7 +114,7 @@ type Engine struct {
 	maxHistory      int
 }
 
-// NewEngine creates the Execution Intelligence engine.
+// NewEngine creates the passive execution planner.
 func NewEngine() *Engine {
 	return &Engine{
 		planHistory: make([]Plan, 0, 100),

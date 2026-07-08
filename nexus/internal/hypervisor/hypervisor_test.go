@@ -20,37 +20,15 @@ func TestNewVPSProvider(t *testing.T) {
 	}
 }
 
-func TestVPSProviderProvision_LocalOnly(t *testing.T) {
-	p := NewVPSProvider("local-test")
-	inst, err := p.Provision(context.Background(), ProvisionRequest{
-		Label:    "test-instance",
-		CPUCores: 2,
-		RAMMB:    4096,
-		DiskMB:   20480,
-	})
-	if err != nil {
-		t.Fatalf("Provision failed: %v", err)
+func TestVPSProviderProvisionWithoutSSHHostFails(t *testing.T) {
+	t.Setenv("VPS_SSH_HOST", "")
+	p := NewVPSProvider("vps-test")
+	inst, err := p.Provision(context.Background(), ProvisionRequest{Label: "test-instance", CPUCores: 2, RAMMB: 4096, DiskMB: 20480})
+	if err == nil {
+		t.Fatalf("expected error when VPS_SSH_HOST is not set")
 	}
-	if inst == nil {
-		t.Fatal("Provision returned nil instance")
-	}
-	if inst.ID == "" {
-		t.Error("expected non-empty ID")
-	}
-	if inst.Label != "test-instance" {
-		t.Errorf("Label = %q, want %q", inst.Label, "test-instance")
-	}
-	if inst.CPUCores != 2 {
-		t.Errorf("CPUCores = %d, want 2", inst.CPUCores)
-	}
-	if inst.RAMMB != 4096 {
-		t.Errorf("RAMMB = %d, want 4096", inst.RAMMB)
-	}
-	if inst.Status != "running" {
-		t.Errorf("Status = %q, want %q", inst.Status, "running")
-	}
-	if inst.Provider != "local-test" {
-		t.Errorf("Provider = %q, want %q", inst.Provider, "local-test")
+	if inst != nil {
+		t.Fatalf("expected nil instance on unconfigured VPS provider")
 	}
 }
 
@@ -62,25 +40,19 @@ func TestVPSProviderDestroy(t *testing.T) {
 	}
 }
 
-func TestVPSProviderGetStatus_LocalOnly(t *testing.T) {
+func TestVPSProviderGetStatusWithoutSSHHostFails(t *testing.T) {
+	t.Setenv("VPS_SSH_HOST", "")
 	p := NewVPSProvider("test-provider")
-	status, err := p.GetStatus(context.Background(), "any-instance")
-	if err != nil {
-		t.Fatalf("GetStatus failed: %v", err)
-	}
-	if status != "running" {
-		t.Errorf("Status = %q, want %q", status, "running")
+	if _, err := p.GetStatus(context.Background(), "any-instance"); err == nil {
+		t.Fatalf("expected status error when VPS_SSH_HOST is not set")
 	}
 }
 
-func TestVPSProviderExec_LocalOnly(t *testing.T) {
+func TestVPSProviderExecWithoutSSHHostFails(t *testing.T) {
+	t.Setenv("VPS_SSH_HOST", "")
 	p := NewVPSProvider("test-provider")
-	out, err := p.Exec(context.Background(), "any-instance", "echo hello")
-	if err != nil {
-		t.Fatalf("Exec failed: %v", err)
-	}
-	if out != "" {
-		t.Logf("Exec output: %s", out)
+	if _, err := p.Exec(context.Background(), "any-instance", "echo hello"); err == nil {
+		t.Fatalf("expected exec error when VPS_SSH_HOST is not set")
 	}
 }
 
@@ -117,19 +89,11 @@ func TestInstanceFields(t *testing.T) {
 	}
 }
 
-func TestVPSProviderGetMetrics(t *testing.T) {
+func TestVPSProviderGetMetricsWithoutSSHHostFails(t *testing.T) {
+	t.Setenv("VPS_SSH_HOST", "")
 	p := NewVPSProvider("test-provider")
-	metrics, err := p.GetMetrics(context.Background(), "any-instance")
-	if err != nil {
-		t.Fatalf("GetMetrics failed: %v", err)
-	}
-	if metrics == nil {
-		t.Fatal("GetMetrics returned nil")
-	}
-	if cpu, ok := metrics["cpu_percent"]; ok {
-		if cpu < 0 || cpu > 100 {
-			t.Errorf("unexpected cpu_percent: %f", cpu)
-		}
+	if _, err := p.GetMetrics(context.Background(), "any-instance"); err == nil {
+		t.Fatalf("expected metrics error when VPS_SSH_HOST is not set")
 	}
 }
 

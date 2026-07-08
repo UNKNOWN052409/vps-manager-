@@ -147,3 +147,98 @@ func TestRank_Empty(t *testing.T) {
 		t.Fatal("expected empty result")
 	}
 }
+
+func TestScoreWithTrace(t *testing.T) {
+	s := NewScorer()
+	node := NodeSnapshot{
+		ID: "test", Alive: true, CPUAvailable: 0.9, RAMAvailable: 0.8,
+		UptimeHours: 100, ProviderScore: 1.0,
+	}
+	score, traces := s.ScoreWithTrace(node)
+	if score <= 0 {
+		t.Fatalf("expected positive score, got %.4f", score)
+	}
+	if len(traces) == 0 {
+		t.Fatal("expected non-empty traces")
+	}
+	hasCPU := false
+	for _, tr := range traces {
+		if tr.Dimension == "cpu" {
+			hasCPU = true
+			if tr.Reason == "" {
+				t.Fatal("expected non-empty reason for cpu")
+			}
+		}
+	}
+	if !hasCPU {
+		t.Fatal("expected cpu in traces")
+	}
+}
+
+func TestScoreWithTrace_Dead(t *testing.T) {
+	s := NewScorer()
+	node := NodeSnapshot{ID: "dead"}
+	score, traces := s.ScoreWithTrace(node)
+	if score != 0 {
+		t.Fatalf("expected 0 for dead node, got %.4f", score)
+	}
+	if len(traces) != 1 || traces[0].Reason != "node is not alive" {
+		t.Fatalf("expected dead trace, got %+v", traces)
+	}
+}
+
+func TestBreakdown_WithReasons(t *testing.T) {
+	s := NewScorer()
+	node := NodeSnapshot{ID: "b1", Alive: true, CPUAvailable: 0.5, RAMAvailable: 0.5, UptimeHours: 10}
+	b := s.Breakdown(node)
+	if _, ok := b["cpu"]; !ok {
+		t.Fatal("expected cpu in breakdown")
+	}
+	if _, ok := b["cpu_reason"]; !ok {
+		t.Fatal("expected cpu_reason in breakdown")
+	}
+	if b["composite"].(float64) <= 0 {
+		t.Fatal("expected positive composite")
+	}
+}
+
+func TestBest(t *testing.T) {
+	s := NewScorer()
+	nodes := []NodeSnapshot{
+		{ID: "low", Alive: true, CPUAvailable: 0.1},
+		{ID: "high", Alive: true, CPUAvailable: 0.9, RAMAvailable: 0.9, UptimeHours: 100},
+	}
+	best := s.Best(nodes)
+	if best == nil || best.NodeID != "high" {
+		t.Fatalf("expected 'high', got %v", best)
+	}
+}
+
+func TestBest_Empty(t *testing.T) {
+	s := NewScorer()
+	if s.Best(nil) != nil {
+		t.Fatal("expected nil for empty input")
+	}
+}
+
+func TestTopN(t *testing.T) {
+	s := NewScorer()
+	nodes := []NodeSnapshot{
+		{ID: "a", Alive: true, CPUAvailable: 0.9, RAMAvailable: 0.9, UptimeHours: 100},
+		{ID: "b", Alive: true, CPUAvailable: 0.5, RAMAvailable: 0.5, UptimeHours: 50},
+		{ID: "c", Alive: true, CPUAvailable: 0.1, RAMAvailable: 0.1, UptimeHours: 1},
+	}
+	top2 := s.TopN(nodes, 2)
+	if len(top2) != 2 {
+		t.Fatalf("expected 2, got %d", len(top2))
+	}
+}
+
+func TestTopN_Cap(t *testing.T) {
+	s := NewScorer()
+	nodes := []NodeSnapshot{{ID: "a", Alive: true, CPUAvailable: 0.5, RAMAvailable: 0.5, UptimeHours: 1}}
+	top := s.TopN(nodes, 99)
+	if len(top) != 1 {
+		t.Fatalf("expected 1, got %d", len(top))
+	}
+}
