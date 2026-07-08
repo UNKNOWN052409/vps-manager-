@@ -166,7 +166,7 @@ func (n *vpsNode) Lookup(ctx context.Context, name string, out *fuse.EntryOut) (
 	}
 
 	// Create inode in the tree
-	childInode := n.NewInode(ctx, child, fs.StableAttr{
+	childInode := n.Inode.NewInode(ctx, child, fs.StableAttr{
 		Mode: func() uint32 {
 			if child.IsDir {
 				return syscall.S_IFDIR
@@ -252,7 +252,7 @@ func (n *vpsNode) Mkdir(ctx context.Context, name string, mode uint32, out *fuse
 		IsDir:   true,
 	}
 
-	childInode := n.NewInode(ctx, child, fs.StableAttr{
+	childInode := n.Inode.NewInode(ctx, child, fs.StableAttr{
 		Mode: syscall.S_IFDIR,
 	})
 

@@ -2776,8 +2776,8 @@ func main() {
 
 		case "POST":
 			vals := validate.DecodeAndValidate(w, r, validate.Validator{
-				"label": {validate.Required, validate.MinString(1), validate.MaxString(100)},
-				"role":  {validate.OneOf("admin", "member", "guest")},
+				"label": []validate.Rule{validate.Required, validate.MinString(1), validate.MaxString(100)},
+				"role":  []validate.Rule{validate.OneOf("admin", "member", "guest")},
 			}, 4096)
 			if vals == nil {
 				return
@@ -3108,8 +3108,8 @@ func main() {
 			return
 		}
 		vals := validate.DecodeAndValidate(w, r, validate.Validator{
-			"label":    {validate.Required, validate.MinString(1), validate.MaxString(100)},
-			"max_uses": {validate.MinNumeric(0), validate.MaxNumeric(10000)},
+			"label":    []validate.Rule{validate.Required, validate.MinString(1), validate.MaxString(100)},
+			"max_uses": []validate.Rule{validate.MinNumeric(0), validate.MaxNumeric(10000)},
 		}, 4096)
 		if vals == nil {
 			return // error already written by DecodeAndValidate

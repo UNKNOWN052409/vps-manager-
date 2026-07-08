@@ -9,7 +9,7 @@ on:
     branches: [master, main]
 
 env:
-  GOVERSION: "1.26"
+  GOVERSION: "1.23"
 
 jobs:
   build-and-test:
@@ -66,6 +66,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
 
       - name: Check formatting
         run: |
