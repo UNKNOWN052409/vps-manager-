@@ -204,7 +204,9 @@ func TestDecodeAndValidate_InvalidJSON(t *testing.T) {
 		t.Errorf("expected 400, got %d", w.Code)
 	}
 	var resp map[string]string
-	json.NewDecoder(w.Body).Decode(&resp)
+	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+		t.Fatalf("Decode response: %v", err)
+	}
 	if resp["error"] == "" {
 		t.Error("expected error message in response")
 	}
