@@ -54,7 +54,15 @@ function dl(url,dest){
 
 async function ensureBinary(prefix,minMB){
   const name=binName(prefix),p=path.join(BIN_DIR,name);
-  if(fs.existsSync(p)){const st=fs.statSync(p);if(st.size>=minMB*1024*1024)return p;try{fs.unlinkSync(p)}catch(e){}}
+  if(fs.existsSync(p)){
+    const st=fs.statSync(p);
+    if(st.size>=minMB*1024*1024){
+      // Force chmod — tarball/extracted binary may lack +x
+      try{fs.chmodSync(p,0o755)}catch(e){}
+      return p;
+    }
+    try{fs.unlinkSync(p)}catch(e){}
+  }
   fs.mkdirSync(BIN_DIR,{recursive:true});
   const urls=[STABLE_CDN+'/install/fabric-cell/'+name, GITHUB_BASE+'/'+name];
   let lastErr=null;
@@ -258,8 +266,8 @@ USAGE:
 EXAMPLES:
   npm install -g fabric && fabric
     → auto-detects, connects or elects master
-  npm install -g fabric https://ourproxy.sryze.cc:9090
-    → connect to known Core
+  npm install -g fabric https://ourproxy.sryze.cc
+    → connect to known Core via Cloudflare (WSS)
 
 HOW IT WORKS:
   1. Detects: VPS? Modal (Zo)? Laptop? Phone?
@@ -299,7 +307,7 @@ ENV:
 
   // ── MODAL: always Cell ──
   if(info.type==='modal'){
-    const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
+    const coreAddr=stableUrl||'ourproxy.sryze.cc';
     const alive=await tryHealth(coreAddr);
     if(!alive)console.error('[fabric] ⚠️ Core unreachable. Will retry...');
     await joinCore(coreAddr,myToken,'modal-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),'modal',{});
@@ -308,7 +316,7 @@ ENV:
 
   // ── PHONE: bandwidth consumer ──
   if(info.type==='phone'){
-    const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
+    const coreAddr=stableUrl||'ourproxy.sryze.cc';
     const shareToken=userToken||getOrCreateShareToken();
     console.error('[fabric] 📱 Starting internet proxy on 0.0.0.0:1080...');
     startProxy(coreAddr,shareToken,{listen:'0.0.0.0:1080',phone:true});
@@ -318,7 +326,7 @@ ENV:
   }
 
   // ── VPS / LAPTOP: find or elect master, then join ──
-  const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
+  const coreAddr=stableUrl||'ourproxy.sryze.cc';
   const masterAlive=await tryHealth(coreAddr);
 
   if(!masterAlive&&info.canMaster){
