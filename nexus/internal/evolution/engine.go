@@ -29,10 +29,10 @@ type Engine struct {
 	lastLoop  time.Time
 
 	// Core components
-	genomes  *Registry
-	bench    *BenchmarkRunner
-	twin     TwinSimulator // digital twin interface (injected)
-	kernel   EventPublisher // fabric kernel interface (injected)
+	genomes *Registry
+	bench   *BenchmarkRunner
+	twin    TwinSimulator  // digital twin interface (injected)
+	kernel  EventPublisher // fabric kernel interface (injected)
 
 	// Evolution state
 	loopCount      int64
@@ -48,7 +48,7 @@ type Engine struct {
 	minObservations int64         // minimum observations before evolving
 
 	// Loop metrics
-	loopDurations []float64 // recent loop durations in ms
+	loopDurations  []float64 // recent loop durations in ms
 	maxLoopHistory int
 }
 
@@ -74,24 +74,24 @@ type EventPublisher interface {
 
 // PolicyChange represents an evolution of a policy parameter or rule.
 type PolicyChange struct {
-	Kind        GenomeKind `json:"kind"`
-	Policy      string     `json:"policy"`      // e.g. "bandwidth_allocation", "retry_policy"
-	Parameter   string     `json:"parameter"`   // e.g. "max_retries", "congestion_threshold"
-	OldValue    float64    `json:"old_value"`
-	NewValue    float64    `json:"new_value"`
-	Confidence  float64    `json:"confidence"`   // 0.0-1.0 how confident the change is good
-	Reason      string     `json:"reason"`       // why this change was made
-	Simulated   bool       `json:"simulated"`    // was it verified in digital twin?
-	DeployedAt  time.Time  `json:"deployed_at,omitempty"`
+	Kind       GenomeKind `json:"kind"`
+	Policy     string     `json:"policy"`    // e.g. "bandwidth_allocation", "retry_policy"
+	Parameter  string     `json:"parameter"` // e.g. "max_retries", "congestion_threshold"
+	OldValue   float64    `json:"old_value"`
+	NewValue   float64    `json:"new_value"`
+	Confidence float64    `json:"confidence"` // 0.0-1.0 how confident the change is good
+	Reason     string     `json:"reason"`     // why this change was made
+	Simulated  bool       `json:"simulated"`  // was it verified in digital twin?
+	DeployedAt time.Time  `json:"deployed_at,omitempty"`
 }
 
 // ArchitectureChange represents an evolution of the runtime's structure.
 type ArchitectureChange struct {
-	Component   string `json:"component"`    // e.g. "adaptive_transport", "memory_cache"
-	Change      string `json:"change"`       // e.g. "enable_multipath", "increase_cache_layer"
-	Reason      string `json:"reason"`
-	Simulated   bool   `json:"simulated"`
-	DeployedAt  time.Time `json:"deployed_at,omitempty"`
+	Component  string    `json:"component"` // e.g. "adaptive_transport", "memory_cache"
+	Change     string    `json:"change"`    // e.g. "enable_multipath", "increase_cache_layer"
+	Reason     string    `json:"reason"`
+	Simulated  bool      `json:"simulated"`
+	DeployedAt time.Time `json:"deployed_at,omitempty"`
 }
 
 // ── Engine Lifecycle ──
@@ -109,11 +109,11 @@ func New(id string, twin TwinSimulator, kernel EventPublisher) *Engine {
 		bench:           NewBenchmarkRunner(200),
 		twin:            twin,
 		kernel:          kernel,
-		loopInterval:    30 * time.Second,  // meta-loop runs every 30s
-		evolutionRate:   0.3,               // conservative: evolve 30% of observed potential
-		benchInterval:   10,                // full benchmark every 10 loops
+		loopInterval:    30 * time.Second, // meta-loop runs every 30s
+		evolutionRate:   0.3,              // conservative: evolve 30% of observed potential
+		benchInterval:   10,               // full benchmark every 10 loops
 		loopCounter:     0,
-		minObservations: 50,                // need at least 50 observations before evolving
+		minObservations: 50, // need at least 50 observations before evolving
 		maxLoopHistory:  100,
 	}
 }
@@ -212,11 +212,11 @@ func (e *Engine) runLoop(ctx context.Context) {
 	// Publish loop event
 	if e.kernel != nil {
 		e.kernel.PublishEvent("evolution.loop_completed", e.id, map[string]interface{}{
-			"loop_count":        count,
-			"duration_ms":       math.Round(loopDuration*100) / 100,
+			"loop_count":         count,
+			"duration_ms":        math.Round(loopDuration*100) / 100,
 			"total_observations": totalObs,
-			"policy_version":    e.policyVersion,
-			"arch_version":      e.archVersion,
+			"policy_version":     e.policyVersion,
+			"arch_version":       e.archVersion,
 		})
 	}
 }
@@ -278,10 +278,10 @@ func (e *Engine) kindForSource(source string) GenomeKind {
 	sourceToKind := map[string]GenomeKind{
 		// Execution Cognition
 		"execution_cognition": GenomeExecution,
-		"intent":             GenomeExecution,
-		"scheduler":          GenomeExecution,
-		"placement":          GenomeExecution,
-		"executor":           GenomeExecution,
+		"intent":              GenomeExecution,
+		"scheduler":           GenomeExecution,
+		"placement":           GenomeExecution,
+		"executor":            GenomeExecution,
 
 		// Adaptive Transport
 		"adaptive_transport": GenomeTransport,
@@ -297,18 +297,18 @@ func (e *Engine) kindForSource(source string) GenomeKind {
 		"replication":     GenomeMemory,
 
 		// Security
-		"security":  GenomeSecurity,
+		"security":   GenomeSecurity,
 		"quarantine": GenomeSecurity,
-		"auth":      GenomeSecurity,
+		"auth":       GenomeSecurity,
 
 		// Policy
-		"policy":     GenomePolicy,
+		"policy":      GenomePolicy,
 		"arbitration": GenomePolicy,
 
 		// Bandwidth
-		"bandwidth":   GenomeBandwidth,
+		"bandwidth":       GenomeBandwidth,
 		"bandwidth_proxy": GenomeBandwidth,
-		"traffic":     GenomeBandwidth,
+		"traffic":         GenomeBandwidth,
 
 		// Stability
 		"stability":    GenomeStability,
@@ -317,9 +317,9 @@ func (e *Engine) kindForSource(source string) GenomeKind {
 		"crash_detect": GenomeStability,
 
 		// Session
-		"session":      GenomeSession,
-		"connection":   GenomeSession,
-		"reconnect":    GenomeSession,
+		"session":    GenomeSession,
+		"connection": GenomeSession,
+		"reconnect":  GenomeSession,
 
 		// Knowledge
 		"knowledge_fabric": GenomeKnowledge,
@@ -776,19 +776,19 @@ func (e *Engine) Status() map[string]interface{} {
 	archChanges := e.archVersion
 
 	return map[string]interface{}{
-		"id":                e.id,
-		"uptime_seconds":    time.Since(e.createdAt).Seconds(),
-		"loop_count":        e.loopCount,
-		"loop_interval_ms":  e.loopInterval.Milliseconds(),
+		"id":                   e.id,
+		"uptime_seconds":       time.Since(e.createdAt).Seconds(),
+		"loop_count":           e.loopCount,
+		"loop_interval_ms":     e.loopInterval.Milliseconds(),
 		"avg_loop_duration_ms": avgLoopDuration,
-		"evolution_rate":    e.evolutionRate,
-		"policy_version":    policyChanges,
-		"arch_version":      archChanges,
-		"runtime_version":   e.runtimeVersion,
-		"genomes":           genomeStats,
-		"benchmarks":        map[string]int{"total": len(benchHistory), "latest": len(latestBenchmarks)},
-		"latest_benchmarks": latestBenchmarks,
-		"last_loop":         e.lastLoop.Format(time.RFC3339),
+		"evolution_rate":       e.evolutionRate,
+		"policy_version":       policyChanges,
+		"arch_version":         archChanges,
+		"runtime_version":      e.runtimeVersion,
+		"genomes":              genomeStats,
+		"benchmarks":           map[string]int{"total": len(benchHistory), "latest": len(latestBenchmarks)},
+		"latest_benchmarks":    latestBenchmarks,
+		"last_loop":            e.lastLoop.Format(time.RFC3339),
 	}
 }
 

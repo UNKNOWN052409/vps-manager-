@@ -16,20 +16,20 @@ type BenchmarkID string
 
 // BenchmarkResult captures the outcome of a single benchmark.
 type BenchmarkResult struct {
-	ID          BenchmarkID          `json:"id"`
-	Name        string               `json:"name"`
-	Kind        GenomeKind           `json:"kind"` // which subsystem was benchmarked
-	StartedAt   time.Time            `json:"started_at"`
-	CompletedAt time.Time            `json:"completed_at"`
-	DurationMs  int64                `json:"duration_ms"`
-	Metrics     map[string]float64   `json:"metrics"` // key metric name → value
-	Labels      map[string]string    `json:"labels,omitempty"`
-	Improvement map[string]float64   `json:"improvement,omitempty"` // metric → % change vs baseline
-	ComparedTo  BenchmarkID          `json:"compared_to,omitempty"` // baseline benchmark ID
-	Passed      bool                 `json:"passed"`                // did it meet the threshold?
-	Thresholds  map[string]float64   `json:"thresholds,omitempty"`  // metric → pass threshold
-	Errors      []string             `json:"errors,omitempty"`
-	SubResults  []*BenchmarkResult   `json:"sub_results,omitempty"`
+	ID          BenchmarkID        `json:"id"`
+	Name        string             `json:"name"`
+	Kind        GenomeKind         `json:"kind"` // which subsystem was benchmarked
+	StartedAt   time.Time          `json:"started_at"`
+	CompletedAt time.Time          `json:"completed_at"`
+	DurationMs  int64              `json:"duration_ms"`
+	Metrics     map[string]float64 `json:"metrics"` // key metric name → value
+	Labels      map[string]string  `json:"labels,omitempty"`
+	Improvement map[string]float64 `json:"improvement,omitempty"` // metric → % change vs baseline
+	ComparedTo  BenchmarkID        `json:"compared_to,omitempty"` // baseline benchmark ID
+	Passed      bool               `json:"passed"`                // did it meet the threshold?
+	Thresholds  map[string]float64 `json:"thresholds,omitempty"`  // metric → pass threshold
+	Errors      []string           `json:"errors,omitempty"`
+	SubResults  []*BenchmarkResult `json:"sub_results,omitempty"`
 }
 
 // BenchmarkFunc is a function that runs a benchmark and returns results.
@@ -37,9 +37,9 @@ type BenchmarkFunc func(ctx context.Context) (*BenchmarkResult, error)
 
 // BenchmarkRunner manages benchmark execution, baselines, and comparison.
 type BenchmarkRunner struct {
-	mu        sync.RWMutex
-	baselines map[GenomeKind]*BenchmarkResult // most recent "before" per kind
-	history   []*BenchmarkResult              // all benchmark results
+	mu         sync.RWMutex
+	baselines  map[GenomeKind]*BenchmarkResult // most recent "before" per kind
+	history    []*BenchmarkResult              // all benchmark results
 	maxHistory int
 }
 

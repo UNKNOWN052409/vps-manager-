@@ -23,16 +23,16 @@ import (
 type GenomeKind string
 
 const (
-	GenomeExecution  GenomeKind = "execution"
-	GenomeTransport  GenomeKind = "transport"
-	GenomeMemory     GenomeKind = "memory"
-	GenomeSecurity   GenomeKind = "security"
-	GenomePolicy     GenomeKind = "policy"
-	GenomeBandwidth  GenomeKind = "bandwidth"
-	GenomeStability  GenomeKind = "stability"
-	GenomeSession    GenomeKind = "session"
-	GenomeKnowledge  GenomeKind = "knowledge"
-	GenomeEvolution  GenomeKind = "evolution" // meta: evolution engine's own genome
+	GenomeExecution GenomeKind = "execution"
+	GenomeTransport GenomeKind = "transport"
+	GenomeMemory    GenomeKind = "memory"
+	GenomeSecurity  GenomeKind = "security"
+	GenomePolicy    GenomeKind = "policy"
+	GenomeBandwidth GenomeKind = "bandwidth"
+	GenomeStability GenomeKind = "stability"
+	GenomeSession   GenomeKind = "session"
+	GenomeKnowledge GenomeKind = "knowledge"
+	GenomeEvolution GenomeKind = "evolution" // meta: evolution engine's own genome
 )
 
 // GenomeID uniquely identifies a genome within a kind.
@@ -81,14 +81,14 @@ type Observation struct {
 
 // GenomeSnapshot is a serializable view of a genome at a point in time.
 type GenomeSnapshot struct {
-	ID               GenomeID             `json:"id"`
-	Kind             GenomeKind           `json:"kind"`
-	ObservationCount int64                `json:"observation_count"`
-	AgeSeconds       float64              `json:"age_seconds"`
-	Profile          map[string]float64   `json:"profile"`
-	Labels           map[string]string    `json:"labels,omitempty"`
-	TopMetrics       []MetricSummary      `json:"top_metrics,omitempty"`
-	LastUpdated      time.Time            `json:"last_updated"`
+	ID               GenomeID           `json:"id"`
+	Kind             GenomeKind         `json:"kind"`
+	ObservationCount int64              `json:"observation_count"`
+	AgeSeconds       float64            `json:"age_seconds"`
+	Profile          map[string]float64 `json:"profile"`
+	Labels           map[string]string  `json:"labels,omitempty"`
+	TopMetrics       []MetricSummary    `json:"top_metrics,omitempty"`
+	LastUpdated      time.Time          `json:"last_updated"`
 }
 
 // MetricSummary summarizes a single metric's observed behavior.
@@ -111,16 +111,16 @@ type MetricSummary struct {
 // genericGenome is a reusable genome implementation that works for any subsystem.
 // It stores metric observations and computes statistical summaries with trending.
 type genericGenome struct {
-	mu            sync.RWMutex
-	id            GenomeID
-	kind          GenomeKind
-	created       time.Time
-	lastUpdated   time.Time
-	obsCount      int64
-	metrics       map[string][]float64 // metric name → values (bounded ring buffer)
-	maxPerMetric  int
-	labels        map[string]string
-	trends        map[string]trendData // metric → trend calculation
+	mu           sync.RWMutex
+	id           GenomeID
+	kind         GenomeKind
+	created      time.Time
+	lastUpdated  time.Time
+	obsCount     int64
+	metrics      map[string][]float64 // metric name → values (bounded ring buffer)
+	maxPerMetric int
+	labels       map[string]string
+	trends       map[string]trendData // metric → trend calculation
 }
 
 type trendData struct {
@@ -421,9 +421,9 @@ func (r *Registry) Stats() map[string]interface{} {
 	}
 
 	return map[string]interface{}{
-		"total_genomes":    totalGenomes,
+		"total_genomes":      totalGenomes,
 		"total_observations": totalObs,
-		"by_kind":          kindCounts,
+		"by_kind":            kindCounts,
 	}
 }
 

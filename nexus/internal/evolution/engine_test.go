@@ -312,7 +312,7 @@ func TestEngineStartStop(t *testing.T) {
 	kernel := &mockKernel{}
 	e := New("test-startstop", twin, kernel)
 	e.SetLoopInterval(20 * time.Millisecond) // fast loop for test
-	e.SetMinObservations(1000) // don't actually evolve, just test start/stop
+	e.SetMinObservations(1000)               // don't actually evolve, just test start/stop
 
 	// Run the loop 3 times manually instead of depending on ticker timing
 	for i := 0; i < 3; i++ {
