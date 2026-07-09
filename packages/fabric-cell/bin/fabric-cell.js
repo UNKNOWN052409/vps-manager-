@@ -121,8 +121,11 @@ function getOrCreateShareToken(){
 async function tryHealth(addr){
   try{
     const{h,p}=splitHP(addr);
+    const useTLS=p===443||addr.includes('ourproxy.sryze.cc');
+    const proto=useTLS?https:http;
     return await new Promise(r=>{
-      const req=http.get({host:h,port:p,path:'/health',timeout:5000},res=>{
+      const opts={host:h,port:p,path:'/health',timeout:5000,rejectUnauthorized:false};
+      const req=proto.get(opts,res=>{
         let d='';res.on('data',c=>d+=c);res.on('end',()=>r(d.includes('ok')));
       });
       req.on('error',()=>r(false));req.on('timeout',()=>{req.destroy();r(false)});
