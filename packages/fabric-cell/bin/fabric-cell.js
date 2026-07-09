@@ -1,23 +1,21 @@
 #!/usr/bin/env node
 /**
- * Fabric Cell v4.0.0 — Universal Compute OS
+ * Fabric v4.0.0 — Universal Compute OS
  * Zero Go. Zero git. One npm install.
  *
  * USAGE:
  *   npm install -g fabric
- *   fabric                          # auto-detect mode, join/elect master
- *   fabric <stable-cf-url> <token>  # connect to a known Core
+ *   fabric [<stable-cf-url>] [<token>]
  *
- * Auto-Detection:
- *   - Modal sandbox (Zo)     → Cell (cannot be master)
- *   - Linux VPS (real)       → tries to be master, else Cell
- *   - Windows laptop         → Cell with bandwidth proxy
- *   - Android Termux         → Phone consumer mode
- *   - macOS                  → Cell
+ * Auto-Detection & Decision:
+ *   • Modal (Zo)  → Cell (cannot be master, ephemeral)
+ *   • Real VPS    → tries to be master, else Cell
+ *   • Laptop      → Cell + bandwidth proxy (share internet)
+ *   • Phone       → Cell + bandwidth consumer
  *
- * Auto Token:
- *   Each node generates its own token on first run, stores it.
- *   The first "capable" node claims master automatically.
+ * Each node auto-generates its own token (~/.fabric/token).
+ * First capable node claims master automatically.
+ * Phone works via WiFi → Fabric proxy even without mobile coverage.
  */
 
 const {spawn}=require('child_process');
@@ -78,24 +76,21 @@ function detectPlatform(){
   const p=process.platform;
   const h=os.hostname().toLowerCase();
   const hasModal=!!(process.env.MODAL_CONTAINER_ID||process.env.ZO_COMPUTER);
-  const isPhone=p==='android'||p==='linux'&&(h.includes('localhost')||!fs.existsSync('/proc/1/stat'))||process.env.TERMUX_VERSION;
+  const isPhone=!!(p==='android'||process.env.TERMUX_VERSION||(p==='linux'&&!fs.existsSync('/proc/1/stat')));
 
-  if(isPhone||p==='android')return{type:'phone',canMaster:false,needBinary:true,proxy:true,desc:'📱 Phone'};
-  if(hasModal||h.includes('modal')||h.includes('sandbox')||!!process.env.ZO_COMPUTER)return{type:'modal',canMaster:false,needBinary:true,proxy:false,desc:'☁️ Modal (Zo)'};
-  if(p==='win32')return{type:'laptop',canMaster:false,needBinary:true,proxy:true,desc:'💻 Windows'};
-  if(p==='darwin')return{type:'laptop',canMaster:true,needBinary:true,proxy:true,desc:'🍎 macOS'};
-  // Linux — check if it's a real VPS or container
+  if(isPhone||p==='android')return{type:'phone',canMaster:false,desc:'📱 Phone'};
+  if(hasModal||h.includes('modal')||h.includes('sandbox'))return{type:'modal',canMaster:false,desc:'☁️ Modal (Zo)'};
+  if(p==='win32')return{type:'laptop',canMaster:false,desc:'💻 Windows'};
+  if(p==='darwin')return{type:'laptop',canMaster:true,desc:'🍎 macOS'};
+  // Linux — check RAM/CPU for VPS vs tiny
   let ramMB=0;
   try{const m=fs.readFileSync('/proc/meminfo','utf8').match(/MemTotal:\s+(\d+)/);if(m)ramMB=parseInt(m[1])/1024;}catch(e){}
-  const cpuCores=os.cpus().length;
-  if(ramMB>1024&&cpuCores>1)return{type:'vps',canMaster:true,needBinary:true,proxy:false,desc:'🖥️ VPS'};
-  return{type:'tiny',canMaster:true,needBinary:true,proxy:false,desc:'📦 Tiny Linux'};
+  if(ramMB>1024&&os.cpus().length>1)return{type:'vps',canMaster:true,desc:'🖥️ VPS'};
+  return{type:'tiny',canMaster:true,desc:'📦 Tiny Linux'};
 }
 
-function tryStat(f){try{return fs.statSync(f).size}catch(e){return null}}
-
 // ═════════════════════════════════════════════════════════
-// TOKEN MANAGEMENT (auto-generated, per-node)
+// TOKEN MANAGEMENT
 // ═════════════════════════════════════════════════════════
 
 function getOrCreateToken(){
@@ -103,8 +98,7 @@ function getOrCreateToken(){
   const tf=path.join(STATE_DIR,'token');
   if(fs.existsSync(tf))return fs.readFileSync(tf,'utf8').trim();
   const tok=crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(tf,tok,'utf8');
-  fs.chmodSync(tf,0o600);
+  fs.writeFileSync(tf,tok,'utf8');fs.chmodSync(tf,0o600);
   return tok;
 }
 
@@ -112,48 +106,37 @@ function getOrCreateShareToken(){
   const sf=path.join(STATE_DIR,'share-token');
   if(fs.existsSync(sf))return fs.readFileSync(sf,'utf8').trim();
   const tok=crypto.randomBytes(16).toString('hex');
-  fs.writeFileSync(sf,tok,'utf8');
-  fs.chmodSync(sf,0o600);
+  fs.writeFileSync(sf,tok,'utf8');fs.chmodSync(sf,0o600);
   return tok;
 }
 
-// ═════════════════════════════════════════════════════════
-// AUTO MASTER ELECTION
-// ═════════════════════════════════════════════════════════
+async function tryHealth(addr){
+  try{
+    const{h,p}=splitHP(addr);
+    return await new Promise(r=>{
+      const req=http.get({host:h,port:p,path:'/health',timeout:5000},res=>{
+        let d='';res.on('data',c=>d+=c);res.on('end',()=>r(d.includes('ok')));
+      });
+      req.on('error',()=>r(false));req.on('timeout',()=>{req.destroy();r(false)});
+    });
+  }catch(e){return false}
+}
 
 async function tryElectMaster(port,token){
-  // Check if Core is already running somewhere
   const coreState=path.join(STATE_DIR,'core-state.json');
   let knownMaster=null;
   if(fs.existsSync(coreState)){
     try{knownMaster=JSON.parse(fs.readFileSync(coreState,'utf8'))}catch(e){}
   }
-
-  // If we know a master, try to connect first
   if(knownMaster&&knownMaster.addr){
     const alive=await tryHealth(knownMaster.addr);
     if(alive){console.error('[fabric] Found existing master at',knownMaster.addr);return knownMaster;}
   }
-
-  // Start master on this node (best effort)
-  // Only non-Modal, capable nodes try to be master
-  const info=detectPlatform();
-  if(!info.canMaster){
-    // Modal/phone/laptop — we must find a master
-    // For now: try ourproxy.sryze.cc
-    const defaultMaster='ourproxy.sryze.cc:9090';
-    const alive=await tryHealth(defaultMaster);
-    if(alive)return{addr:defaultMaster,token};
-    return{addr:defaultMaster,token}; // will fail gracefully
-  }
-
-  // Start master on our port
+  // Start master
   console.error('[fabric] Starting Core master on port',port,'...');
   const bp=await ensureBinary('fabric-server',5);
   const c=spawn(bp,['--port',port],{stdio:'pipe',env:{...process.env,NEXUS_AUTH_TOKEN:token,NEXUS_PORT:String(port),NEXUS_DISABLE_TLS:'true'}});
   c.stderr.on('data',d=>process.stderr.write(d));
-
-  // Wait for health
   for(let i=0;i<20;i++){
     await new Promise(r=>setTimeout(r,1000));
     const alive=await tryHealth('127.0.0.1:'+port);
@@ -169,21 +152,8 @@ async function tryElectMaster(port,token){
   return{addr:'127.0.0.1:'+port,token};
 }
 
-async function tryHealth(addr){
-  try{
-    const{h,p}=splitHP(addr);
-    return await new Promise(r=>{
-      const req=http.get({host:h,port:p,path:'/health',timeout:5000},res=>{
-        let d='';res.on('data',c=>d+=c);res.on('end',()=>r(d.includes('ok')));
-      });
-      req.on('error',()=>r(false));
-      req.on('timeout',()=>{req.destroy();r(false)});
-    });
-  }catch(e){return false}
-}
-
 // ═════════════════════════════════════════════════════════
-// WEB SOCKET PROXY (for phone/laptop bandwidth)
+// WEB SOCKET PROXY
 // ═════════════════════════════════════════════════════════
 
 function wsFr(d){
@@ -218,8 +188,8 @@ function cWS(core,token,target){
     sock.setTimeout(30000);
     sock.on('connect',()=>{sock.write('GET '+wsPath+' HTTP/1.1\r\nHost: '+core+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+key+'\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: omegavps-binary\r\nAuthorization: Bearer '+token+'\r\n\r\n')});
     sock.on('data',c=>{
-      if(!ready){hand=Buffer.concat([hand,c]);let i=hand.indexOf('\r\n\r\n');if(i<0)return;let hd=hand.slice(0,i).toString('latin1');if(!hd.startsWith('HTTP/1.1 101')&&!hd.startsWith('HTTP/1.0 101')){sock.destroy();return rej(Error(hd.split('\r\n')[0]||'ws fail'))}ready=true;let r=hand.slice(i+4);if(r.length){st.b=Buffer.concat([st.b,r]);parseFr(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose())}return res(api)}
-      st.b=Buffer.concat([st.b,c]);parseFr(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose());
+      if(!ready){hand=Buffer.concat([hand,c]);let i=hand.indexOf('\r\n\r\n');if(i<0)return;let hd=hand.slice(0,i).toString('latin1');if(!hd.startsWith('HTTP/1.1 101')&&!hd.startsWith('HTTP/1.0 101')){sock.destroy();return rej(Error(hd.split('\r\n')[0]||'ws fail'))}ready=true;let r=hand.slice(i+4);if(r.length){st.b=Buffer.concat([st.b,r]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose())}return res(api)}
+      st.b=Buffer.concat([st.b,c]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose());
     });
     sock.on('timeout',()=>{sock.destroy();rej(Error('ws t/o'))});
     sock.on('error',rej);sock.on('close',()=>{if(api.onClose)api.onClose()});
@@ -234,7 +204,25 @@ function startProxy(core,token,opts){
     .listen(parseInt(pPort,10),listen.split(':')[0]);
   http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/x-ns-proxy-autoconfig'});r.end('function FindProxyForURL(u,h){return"PROXY '+pHost+':'+pPort+'; DIRECT"}')}).listen(parseInt(pacLs.split(':').pop(),10),pacLs.split(':')[0]);
   console.error('[fabric] 🌐 Proxy active: http://'+listen+' (PAC: http://'+pHost+':'+pacLs.split(':').pop()+'/proxy.pac)');
-  if(opts.phone)console.error('[fabric] Set WiFi proxy to',getLocalIP()+':'+pPort);
+  if(opts.phone)console.error('[fabric] 📱 Set WiFi proxy to',getLocalIP()+':'+pPort);
+}
+
+// ═════════════════════════════════════════════════════════
+// RUNNER: spawn sentry Cell with auto-reconnect
+// ═════════════════════════════════════════════════════════
+
+async function joinCore(coreAddr,token,nodeId,group,extraEnv){
+  const bp=await ensureBinary('fabric-sentry',1);
+  const env={...process.env,NEXUS_ADDR:coreAddr,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};
+  const c=spawn(bp,[],{stdio:'inherit',env});
+  c.on('exit',code=>{
+    console.error('[fabric] Disconnected (code '+code+'). Reconnecting in 5s...');
+    setTimeout(()=>main(),5000);
+  });
+  c.on('error',e=>{
+    console.error('[fabric] Error:',e.message);
+    setTimeout(()=>main(),5000);
+  });
 }
 
 // ═════════════════════════════════════════════════════════
@@ -245,7 +233,6 @@ async function main(){
   const args=process.argv.slice(2);
   const first=args[0]||'';
 
-  // Show help
   if(first==='--help'||first==='-h'||first==='help'){
     console.log(`
 Fabric v4.0.0 — Universal Compute OS
@@ -253,39 +240,34 @@ Fabric v4.0.0 — Universal Compute OS
 
 USAGE:
   fabric [<stable-cf-url>] [<token>]
-    Auto-detect device type, auto-connect or auto-elect master.
-    If no URL given, tries known Core.
 
 EXAMPLES:
   npm install -g fabric && fabric
-    → auto-detects phone/laptop/VPS, connects or elects master
-  npm install -g fabric && fabric https://ourproxy.cc:9090
-    → connects to stable Core at ourproxy.cc
+    → auto-detects, connects or elects master
+  npm install -g fabric https://ourproxy.sryze.cc:9090
+    → connect to known Core
 
 HOW IT WORKS:
   1. Detects: VPS? Modal (Zo)? Laptop? Phone?
-  2. Modal (Zo) → auto-joins as Cell (cannot be master, ephemeral)
-  3. Real VPS → tries to be master, else joins as Cell
-  4. Laptop → Cell + bandwidth proxy (share internet)
-  5. Phone → Cell + bandwidth consumption (--phone mode)
+  2. Modal → auto-join Cell (can't be master)
+  3. Real VPS → try master else Cell
+  4. Laptop → Cell + bandwidth proxy
+  5. Phone → Cell + bandwidth consumer
 
-  Each node auto-generates its token (stored in ~/.fabric/token).
-  If phone has no mobile coverage: use WiFi → Fabric proxy → internet
+  Each node auto-generates its own token (~/.fabric/token).
+  First capable node claims master.
+  Phone: WiFi → Fabric proxy works without mobile coverage.
 
 ENV:
-  FABRIC_STATE_DIR   Override state directory (default: ~/.fabric)
-  FABRIC_PORT        Override master port (default: 9090)
-  FABRIC_PROXY       Force proxy mode: socks, phone, off
-  FABRIC_CDN         Override binary download URL
+  FABRIC_STATE_DIR   State dir (default: ~/.fabric)
+  FABRIC_PORT        Master port (default: 9090)
+  FABRIC_CDN         Binary download mirror
 `);
     return;
   }
 
-  // Parse arguments
   const stableUrl=args[0]||'';
   const userToken=args[1]||'';
-
-  // Detect what kind of device this is
   const info=detectPlatform();
   const myToken=userToken||getOrCreateToken();
   const port=process.env.FABRIC_PORT||'9090';
@@ -296,115 +278,50 @@ ENV:
   console.error('╚══════════════════════════════════════════╝');
   console.error('');
   console.error('  Device:   '+info.desc);
-  console.error('  Type:     '+info.type);
   console.error('  Host:     '+os.hostname());
   console.error('  IP:       '+getLocalIP());
   console.error('  Token:    '+myToken.slice(0,16)+'...');
   console.error('');
 
-  // ── Modal → always join as cell, never master ──
+  // ── MODAL: always Cell ──
   if(info.type==='modal'){
     const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
-    // Try health
     const alive=await tryHealth(coreAddr);
-    if(!alive)console.error('[fabric] ⚠️ Core at '+coreAddr+' unreachable. Will retry...');
-
-    console.error('[fabric] Joining as Cell...');
-    const bp=await ensureBinary('fabric-sentry',1);
-    const c=spawn(bp,[],{stdio:'inherit',env:{
-      ...process.env,
-      NEXUS_ADDR:coreAddr,
-      NEXUS_AUTH_TOKEN:myToken,
-      SENTRY_NODE_ID:'modal-'+os.hostname().split('.')[0]+'-'+crypto.randomBytes(4).toString('hex'),
-      SENTRY_GROUP:'modal'
-    }});
-    c.on('exit',code=>{
-      console.error('[fabric] Cell died (code '+code+'). Restarting in 5s...');
-      setTimeout(()=>main(),5000);
-    });
-    c.on('error',e=>{
-      console.error('[fabric] Cell error:',e.message);
-      setTimeout(()=>main(),5000);
-    });
+    if(!alive)console.error('[fabric] ⚠️ Core unreachable. Will retry...');
+    await joinCore(coreAddr,myToken,'modal-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),'modal',{});
     return;
   }
 
-  // ── Phone → join as internet consumer ──
+  // ── PHONE: bandwidth consumer ──
   if(info.type==='phone'){
     const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
     const shareToken=userToken||getOrCreateShareToken();
-    console.error('[fabric] 📱 Phone mode: starting internet proxy...');
+    console.error('[fabric] 📱 Starting internet proxy on 0.0.0.0:1080...');
     startProxy(coreAddr,shareToken,{listen:'0.0.0.0:1080',phone:true});
     console.error('[fabric] 📱 Set WiFi proxy to '+getLocalIP()+':1080');
-    // Keep alive
-    setInterval(async()=>{
-      try{await tryHealth(coreAddr)}catch(e){}
-    },30000);
+    setInterval(()=>tryHealth(coreAddr).catch(e=>{}),30000);
     return;
   }
 
-  // ── VPS / Laptop: try to elect master first, then join ──
-  if(info.canMaster){
-    // Try known Core first
-    const knownAddr=stableUrl||'ourproxy.sryze.cc:9090';
-    const alive=await tryHealth(knownAddr);
-    if(alive){
-      console.error('[fabric] Core active at',knownAddr+'. Joining as Cell.');
-    }else{
-      // No master found — become master
-      console.error('[fabric] No active Core found. Electing self as master...');
-      const master=await tryElectMaster(port,myToken);
-      if(master.addr.startsWith('127.0.0.1')){
-        // We are the master — just start the server
-        return;
-      }
-      // Use discovered master
-      knownCore=master.addr;
-    }
-
-    console.error('[fabric] Joining as Cell...');
-    const bp=await ensureBinary('fabric-sentry',1);
-    const nodeId=info.type+'-'+os.hostname().split('.')[0]+'-'+crypto.randomBytes(4).toString('hex');
-    const c=spawn(bp,[],{stdio:'inherit',env:{
-      ...process.env,
-      NEXUS_ADDR:knownCore,
-      NEXUS_AUTH_TOKEN:myToken,
-      SENTRY_NODE_ID:nodeId,
-      SENTRY_GROUP:info.type
-    }});
-    c.on('exit',code=>{
-      console.error('[fabric] Disconnected (code '+code+'). Reconnecting in 5s...');
-      setTimeout(()=>main(),5000);
-    });
-    c.on('error',e=>{
-      console.error('[fabric] Error:',e.message);
-      setTimeout(()=>main(),5000);
-    });
-    return;
-  }
-
-  // ── Laptop (Windows/macOS): Cell + bandwidth proxy ──
+  // ── VPS / LAPTOP: find or elect master, then join ──
   const coreAddr=stableUrl||'ourproxy.sryze.cc:9090';
-  console.error('[fabric] Starting Cell + bandwidth proxy...');
-  const bp=await ensureBinary('fabric-sentry',1);
-  const nodeId=info.type+'-'+os.hostname().split('.')[0]+'-'+crypto.randomBytes(4).toString('hex');
-  const c=spawn(bp,[],{stdio:'inherit',env:{
-    ...process.env,
-    NEXUS_ADDR:coreAddr,
-    NEXUS_AUTH_TOKEN:myToken,
-    SENTRY_NODE_ID:nodeId,
-    SENTRY_GROUP:info.type,
-    FABRIC_BW_GB:process.env.FABRIC_BW_GB||'100',
-    FABRIC_DISABLE_STORAGE:'true'
-  }});
-  c.on('exit',code=>{
-    console.error('[fabric] Disconnected (code '+code+'). Reconnecting in 5s...');
-    setTimeout(()=>main(),5000);
-  });
-  c.on('error',e=>{
-    console.error('[fabric] Error:',e.message);
-    setTimeout(()=>main(),5000);
-  });
+  const masterAlive=await tryHealth(coreAddr);
+
+  if(!masterAlive&&info.canMaster){
+    console.error('[fabric] No active master. Electing self...');
+    const m=await tryElectMaster(port,myToken);
+    if(m.addr.startsWith('127.0.0.1')){
+      return; // we ARE the master
+    }
+    // discovered master at different addr
+    await joinCore(m.addr,myToken,info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),info.type,{});
+    return;
+  }
+
+  // ── JOIN as Cell ──
+  const nodeId=info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex');
+  const extraEnv=info.type==='laptop'?{FABRIC_BW_GB:'100',FABRIC_DISABLE_STORAGE:'true'}:{};
+  await joinCore(coreAddr,myToken,nodeId,info.type,extraEnv);
 }
 
 if(require.main===module)main();
