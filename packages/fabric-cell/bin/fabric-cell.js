@@ -211,9 +211,23 @@ function startProxy(core,token,opts){
 // RUNNER: spawn sentry Cell with auto-reconnect
 // ═════════════════════════════════════════════════════════
 
+function resolveCore(addr){
+  // Cloudflare tunnel detection: https://ourproxy.sryze.cc → port 443 + TLS
+  if(addr.includes('ourproxy.sryze.cc')||addr.startsWith('https://')){
+    const h=addr.replace(/^https?:\/\//,'').split(':')[0];
+    return{h,p:443,tls:true};
+  }
+  // Normal: host:port
+  const i=addr.lastIndexOf(':');
+  if(i<=0)return{h:addr,p:9090,tls:false};
+  return{h:addr.slice(0,i),p:parseInt(addr.slice(i+1),10)||9090,tls:addr.includes('443')};
+}
+
 async function joinCore(coreAddr,token,nodeId,group,extraEnv){
   const bp=await ensureBinary('fabric-sentry',1);
-  const env={...process.env,NEXUS_ADDR:coreAddr,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};
+  const resolved=resolveCore(coreAddr);
+  const env={...process.env,NEXUS_ADDR:resolved.h+':'+resolved.p,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};
+  if(resolved.tls)env.OMEGAVPS_TLS='true';
   const c=spawn(bp,[],{stdio:'inherit',env});
   c.on('exit',code=>{
     console.error('[fabric] Disconnected (code '+code+'). Reconnecting in 5s...');
