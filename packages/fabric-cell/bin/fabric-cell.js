@@ -93,8 +93,9 @@ function detectPlatform(){
   // Linux — check RAM/CPU for VPS vs tiny
   let ramMB=0;
   try{const m=fs.readFileSync('/proc/meminfo','utf8').match(/MemTotal:\s+(\d+)/);if(m)ramMB=parseInt(m[1])/1024;}catch(e){}
-  if(ramMB>1024&&os.cpus().length>1)return{type:'vps',canMaster:true,desc:'🖥️ VPS'};
-  return{type:'tiny',canMaster:true,desc:'📦 Tiny Linux'};
+  const cpuCount=os.cpus().length;
+  if(ramMB>1024&&cpuCount>1)return{type:'vps',canMaster:true,desc:'🖥️ VPS',ramMB,cpuCount};
+  return{type:'tiny',canMaster:true,desc:'📦 Tiny Linux',ramMB,cpuCount};
 }
 
 // ═════════════════════════════════════════════════════════
@@ -308,16 +309,20 @@ ENV:
   console.error('  Token:    '+myToken.slice(0,16)+'...');
   console.error('');
 
-  // ── MODAL: always Cell ──
+  // ── MODAL: always Cell — offers compute + bandwidth + storage ──
   if(info.type==='modal'){
     const coreAddr=stableUrl||'ourproxy.sryze.cc';
     const alive=await tryHealth(coreAddr);
     if(!alive)console.error('[fabric] ⚠️ Core unreachable. Will retry...');
-    await joinCore(coreAddr,myToken,'modal-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),'modal',{});
+    const extraEnv={
+      SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=1000',
+      OMEGAVPS_TLS:'true'
+    };
+    await joinCore(coreAddr,myToken,'modal-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),'modal',extraEnv);
     return;
   }
 
-  // ── PHONE: bandwidth consumer ──
+  // ── PHONE: bandwidth consumer (socks proxy, no sentry) ──
   if(info.type==='phone'){
     const coreAddr=stableUrl||'ourproxy.sryze.cc';
     const shareToken=userToken||getOrCreateShareToken();
@@ -343,9 +348,17 @@ ENV:
     return;
   }
 
-  // ── JOIN as Cell ──
+  // ── JOIN as Cell with full resource offering ──
   const nodeId=info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex');
-  const extraEnv=info.type==='laptop'?{FABRIC_BW_GB:'100',FABRIC_DISABLE_STORAGE:'true'}:{};
+  let extraEnv={};
+  if(info.type==='laptop'||info.type==='macos'){
+    extraEnv={SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=100',SENTRY_DISABLE_STORAGE:'true'};
+  }else if(info.type==='vps'){
+    const diskGB=Math.floor((info.ramMB||4096)*0.5);
+    extraEnv={SENTRY_OFFERING:'type=full,cpu='+(info.cpuCount||os.cpus().length)+',bw=2000,disk='+diskGB};
+  }else{
+    extraEnv={SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=500'};
+  }
   await joinCore(coreAddr,myToken,nodeId,info.type,extraEnv);
 }
 
