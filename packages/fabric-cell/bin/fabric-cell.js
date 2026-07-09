@@ -1,409 +1,160 @@
 #!/usr/bin/env node
 /**
- * Fabric Cell — binary runner.
- * Thin npm package: no bundled binaries. Downloads the sentry agent
- * from the Fabric Core server on first run.
- *
- * Usage: fabric-cell connect <core-host:port> <token> [node-id]
+ * Fabric Cell v3.0.0 — Universal Compute OS
+ * Thin npm package: downloads binaries on first run.
+ * Commands: server, connect, one, internet
  */
 
-const { spawn } = require('child_process');
-const https = require('https');
-const http = require('http');
-const net = require('net');
-const tls = require('tls');
-const crypto = require('crypto');
-const path = require('path');
-const fs = require('fs');
+const {spawn}=require('child_process');
+const https=require('https'),http=require('http');
+const net=require('net'),tls=require('tls'),crypto=require('crypto');
+const path=require('path'),fs=require('fs'),os=require('os');
 
-const BIN_DIR = path.join(__dirname, '..', 'bin');
-// Binary download mirror: GitHub raw (reliable, fast) or user-override via FABRIC_CELL_MIRROR
-const BINARY_BASE = process.env.FABRIC_CELL_MIRROR || 'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin';
+const BIN_DIR=path.join(__dirname,'..','bin');
+const BINARY_BASE=process.env.FABRIC_CELL_MIRROR||'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin';
 
-function getBinaryName() {
-  const platform = process.platform;
-  const arch = process.arch;
-  const osMap = { win32: 'windows', linux: 'linux', darwin: 'darwin' };
-  const archMap = { x64: 'amd64', arm64: 'arm64' };
-  const os = osMap[platform] || 'linux';
-  const cpu = archMap[arch] || 'amd64';
-  const ext = platform === 'win32' ? '.exe' : '';
-  return `fabric-sentry-${os}-${cpu}${ext}`;
-}
+function getPlat(){return{os:{win32:'windows',linux:'linux',darwin:'darwin'}[process.platform]||'linux',arch:{x64:'amd64',arm64:'arm64'}[process.arch]||'amd64'};}
+function binName(p){const x=getPlat();return p+'-'+x.os+'-'+x.arch+(x.os==='windows'?'.exe':'');}
 
-function getBinaryPath() {
-  return path.join(BIN_DIR, getBinaryName());
-}
-
-/** Atomic download: write to .tmp, then rename. Never leaves partial file. */
-function downloadAtomically(url, finalPath) {
-  const tmpPath = finalPath + '.tmp.' + process.pid;
-  return new Promise((resolve, reject) => {
-    const file = fs.createWriteStream(tmpPath);
-    const proto = url.startsWith('https') ? https : http;
-
-    const cleanup = () => {
-      try { fs.unlinkSync(tmpPath); } catch (_) {}
-    };
-
-    const doRequest = (targetUrl) => {
-      proto.get(targetUrl, (res) => {
-        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          file.close();
-          cleanup();
-          return doRequest(res.headers.location).then(resolve).catch(reject);
-        }
-        if (res.statusCode !== 200) {
-          file.close();
-          cleanup();
-          return reject(new Error(`HTTP ${res.statusCode}`));
-        }
-        res.pipe(file);
-        file.on('finish', () => {
-          file.close();
-          // Atomic rename
-          try {
-            fs.renameSync(tmpPath, finalPath);
-          } catch (e) {
-            cleanup();
-            return reject(new Error(`rename: ${e.message}`));
-          }
-          resolve();
-        });
-        res.on('error', (err) => {
-          file.close();
-          cleanup();
-          reject(err);
-        });
-      }).on('error', (err) => {
-        file.close();
-        cleanup();
-        reject(err);
-      });
-    };
-
-    doRequest(url);
+function downloadAtomically(url,dest){
+  return new Promise((res,rej)=>{
+    const tmp=dest+'.tmp.'+process.pid;
+    const f=fs.createWriteStream(tmp);
+    const proto=url.startsWith('https')?https:http;
+    const cl=()=>{try{fs.unlinkSync(tmp)}catch(e){}};
+    const go=u=>{
+      proto.get(u,r=>{
+        if(r.statusCode>=300&&r.statusCode<400&&r.headers.location){f.close();cl();return go(r.headers.location).then(res).catch(rej);}
+        if(r.statusCode!==200){f.close();cl();return rej(Error('HTTP '+r.statusCode));}
+        r.pipe(f);f.on('finish',()=>{f.close();try{fs.renameSync(tmp,dest)}catch(e){cl();return rej(e)};res();});
+        r.on('error',e=>{f.close();cl();rej(e);});
+      }).on('error',e=>{f.close();cl();rej(e);});
+    };go(url);
   });
 }
 
-async function ensureBinary() {
-  const binPath = getBinaryPath();
-
-  // If binary exists and is valid executable, use it
-  if (fs.existsSync(binPath)) {
-    try {
-      fs.accessSync(binPath, fs.constants.X_OK);
-      // Sanity check: must be at least 1MB (not a partial/corrupt file)
-      const st = fs.statSync(binPath);
-      if (st.size >= 1024 * 1024) {
-        return binPath;
-      }
-      console.error(`[fabric-cell] Existing binary too small (${st.size} bytes), re-downloading...`);
-      fs.unlinkSync(binPath);
-    } catch (_) {
-      // Not executable, fix permissions
-      try { fs.chmodSync(binPath, 0o755); } catch (__) {}
-      const st = fs.statSync(binPath);
-      if (st.size >= 1024 * 1024) {
-        return binPath;
-      }
-      fs.unlinkSync(binPath);
-    }
-  }
-
-  const name = getBinaryName();
-  const url = `${BINARY_BASE}/${name}`;
-
-  console.error(`[fabric-cell] Downloading ${name}...`);
-  fs.mkdirSync(BIN_DIR, { recursive: true });
-
-  try {
-    await downloadAtomically(url, binPath);
-  } catch (err) {
-    console.error(`[fabric-cell] Download failed: ${err.message}`);
-    console.error(`[fabric-cell]   URL: ${url}`);
-    console.error(`[fabric-cell]   If behind a proxy, set FABRIC_CELL_MIRROR to a custom binary mirror`);
-    process.exit(1);
-  }
-
-  fs.chmodSync(binPath, 0o755);
-  const size = (fs.statSync(binPath).size / 1024 / 1024).toFixed(1);
-  console.error(`[fabric-cell] Downloaded ${name} (${size} MB)`);
-  return binPath;
+async function ensureBinary(prefix,minMB){
+  const name=binName(prefix),p=path.join(BIN_DIR,name);
+  if(fs.existsSync(p)){const st=fs.statSync(p);if(st.size>=minMB*1024*1024)return p;try{fs.unlinkSync(p)}catch(e){}}
+  console.error('[fabric-cell] Downloading '+name+'...');
+  fs.mkdirSync(BIN_DIR,{recursive:true});
+  await downloadAtomically(BINARY_BASE+'/'+name,p);
+  try{fs.chmodSync(p,0o755)}catch(e){}
+  console.error('[fabric-cell] Downloaded '+name+' ('+(fs.statSync(p).size/1024/1024).toFixed(1)+' MB)');
+  return p;
 }
 
-function printHelp() {
+function splitHostPort(a){const i=a.lastIndexOf(':');return i<=0?{host:a,port:443}:{host:a.slice(0,i),port:parseInt(a.slice(i+1),10)||443};}
+
+function wsFrame(d){
+  const p=Buffer.isBuffer(d)?d:Buffer.from(d),l=p.length;let h;
+  if(l<126){h=Buffer.alloc(6);h[0]=0x82;h[1]=0x80|l;crypto.randomBytes(4).copy(h,2);for(let i=0;i<l;i++)p[i]^=h[2+i%4];}
+  else if(l<65536){h=Buffer.alloc(8);h[0]=0x82;h[1]=0x80|126;h.writeUInt16BE(l,2);crypto.randomBytes(4).copy(h,4);for(let i=0;i<l;i++)p[i]^=h[4+i%4];}
+  else{h=Buffer.alloc(14);h[0]=0x82;h[1]=0x80|127;h.writeBigUInt64BE(BigInt(l),2);crypto.randomBytes(4).copy(h,10);for(let i=0;i<l;i++)p[i]^=h[10+i%4];}
+  return Buffer.concat([h,p]);
+}
+function parseFrames(s,onData,onClose){
+  while(s.buf.length>=2){
+    let l=s.buf[1]&0x7f,o=2,op=s.buf[0]&0x0f;
+    if(l===126){if(s.buf.length<4)return;l=s.buf.readUInt16BE(2);o=4;}
+    else if(l===127){if(s.buf.length<10)return;l=Number(s.buf.readBigUInt64BE(2));o=10;}
+    const m=(s.buf[1]&0x80)!==0;let mask;
+    if(m){if(s.buf.length<o+4)return;mask=s.buf.slice(o,o+4);o+=4;}
+    if(s.buf.length<o+l)return;let pay=Buffer.from(s.buf.slice(o,o+l));s.buf=s.buf.slice(o+l);
+    if(m)for(let i=0;i<pay.length;i++)pay[i]^=mask[i%4];
+    if(op===0x8){onClose&&onClose();return;}if(op===0x9)continue;
+    if(op===0x1||op===0x2)onData(pay);
+  }
+}
+function connectWS(core,token,target){
+  return new Promise((res,rej)=>{
+    const{host,port}=splitHostPort(core);
+    const sec=port===443||process.env.FABRIC_TLS==='true';
+    const sock=sec?tls.connect({host,port,servername:host,rejectUnauthorized:process.env.FABRIC_TLS_INSECURE!=='1'}):net.connect({host,port});
+    const key=crypto.randomBytes(16).toString('base64');
+    const wsPath='/api/proxy/ws?target='+encodeURIComponent(target);
+    let hand=Buffer.alloc(0),ready=false,st={buf:Buffer.alloc(0)};
+    const api={socket:sock,send:b=>{if(!sock.destroyed)sock.write(wsFrame(Buffer.from(b)))},close:()=>{try{sock.end()}catch(e){}},onData:null,onClose:null};
+    sock.setTimeout(30000);
+    sock.on('connect',()=>{sock.write('GET '+wsPath+' HTTP/1.1\r\nHost: '+core+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+key+'\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: omegavps-binary\r\nAuthorization: Bearer '+token+'\r\n\r\n')});
+    sock.on('data',c=>{
+      if(!ready){hand=Buffer.concat([hand,c]);let i=hand.indexOf('\r\n\r\n');if(i<0)return;let h=hand.slice(0,i).toString('latin1');if(!h.startsWith('HTTP/1.1 101')&&!h.startsWith('HTTP/1.0 101')){sock.destroy();return rej(Error(h.split('\r\n')[0]||'handshake'))}ready=true;let r=hand.slice(i+4);if(r.length){st.buf=Buffer.concat([st.buf,r]);parseFrames(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose())}return res(api)}
+      st.buf=Buffer.concat([st.buf,c]);parseFrames(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose());
+    });
+    sock.on('timeout',()=>{sock.destroy();rej(Error('ws timeout'))});
+    sock.on('error',rej);sock.on('close',()=>{if(api.onClose)api.onClose()});
+  });
+}
+function localAddr(){for(const l of Object.values(os.networkInterfaces()))for(const n of l||[])if(n.family==='IPv4'&&!n.internal)return n.address;return'127.0.0.1'}
+function startInternet(core,token,opts){
+  const listen=opts.listen||'127.0.0.1:1080',pacLs=opts.pac||(opts.phone?'0.0.0.0:1081':'127.0.0.1:1081');
+  const pHost=listen.startsWith('0.0.0.0:')?localAddr():listen.split(':')[0],pPort=listen.split(':').pop();
+  const pac='function FindProxyForURL(url,host){return "PROXY '+pHost+':'+pPort+'; DIRECT"}';
+  http.createServer((q,r)=>{r.writeHead(501,{'content-type':'text/plain'});r.end('Fabric internet client supports HTTPS CONNECT.\n')})
+    .on('connect',async(q,c)=>{let ws;try{ws=await connectWS(core,token,q.url);c.write('HTTP/1.1 200 Connection Established\r\n\r\n');ws.onData=b=>c.write(b);ws.onClose=()=>c.destroy();c.on('data',b=>ws.send(b));c.on('close',()=>ws.close());c.on('error',()=>ws.close())}catch(e){console.error('[fabric-cell] CONNECT '+q.url+' failed:',e.message);c.write('HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain\r\nContent-Length: '+Buffer.byteLength(e.message)+'\r\n\r\n'+e.message);c.destroy()}})
+    .listen(parseInt(pPort,10),listen.split(':')[0],()=>console.error('[fabric-cell] Internet proxy on http://'+listen));
+  const pacP=parseInt(pacLs.split(':').pop(),10),pacH=pacLs.split(':')[0];
+  http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/x-ns-proxy-autoconfig'});r.end(pac)}).listen(pacP,pacH,()=>console.error('[fabric-cell] PAC: http://'+pHost+':'+pacP+'/proxy.pac'));
+}
+
+function help(){
   console.log(`
-Fabric Cell — connect any machine to your Fabric Compute OS
+Fabric Cell v3.0.0 — Universal Compute OS
 
-Usage:
+  fabric-cell server [--port 9090] [--token <token>]
+    Start Core master. Cells connect to this.
+
   fabric-cell connect <core-host:port> <token> [node-id]
-  fabric-cell internet <core-host:port> <share-token> [--listen 127.0.0.1:1080] [--phone]
-  fabric-cell --help
+    Join as compute cell.
 
-Examples:
-  fabric-cell connect ourproxy.sryze.cc:443 YOUR_AUTH_TOKEN my-cell
-  fabric-cell internet ourproxy.sryze.cc:443 fbw_SHARE_TOKEN --phone
+  fabric-cell internet <core-host:port> <share-token> [--phone] [--listen addr:port]
+    Share bandwidth via local proxy. --phone for mobile.
+
+  fabric-cell --help
+    This help.
 
 Env:
-  FABRIC_CELL_MIRROR   Binary download mirror (default: GitHub raw)
-  HTTP_PROXY           HTTP proxy for binary download
-  NEXUS_AUTH_TOKEN     Auth token (alternative to passing as second arg)
+  NEXUS_AUTH_TOKEN     Auth token for connect/server
+  FABRIC_SHARE_TOKEN   Share token for internet
+  FABRIC_CELL_MIRROR   Binary download mirror
 `);
-  process.exit(0);
 }
 
-function splitHostPort(addr) {
-  const idx = addr.lastIndexOf(':');
-  if (idx <= 0) return { host: addr, port: 443 };
-  return { host: addr.slice(0, idx), port: parseInt(addr.slice(idx + 1), 10) || 443 };
-}
+async function main(){
+  const args=process.argv.slice(2);
+  if(!args.length||args[0]==='--help'||args[0]==='-h'){help();return;}
+  const cmd=args[0];let binArgs=[],envVars={};
 
-function wsFrame(data) {
-  const payload = Buffer.isBuffer(data) ? data : Buffer.from(data);
-  const len = payload.length;
-  let header;
-  if (len < 126) {
-    header = Buffer.alloc(6);
-    header[0] = 0x82;
-    header[1] = 0x80 | len;
-    crypto.randomBytes(4).copy(header, 2);
-    for (let i = 0; i < len; i++) payload[i] ^= header[2 + (i % 4)];
-  } else if (len < 65536) {
-    header = Buffer.alloc(8);
-    header[0] = 0x82;
-    header[1] = 0x80 | 126;
-    header.writeUInt16BE(len, 2);
-    crypto.randomBytes(4).copy(header, 4);
-    for (let i = 0; i < len; i++) payload[i] ^= header[4 + (i % 4)];
-  } else {
-    header = Buffer.alloc(14);
-    header[0] = 0x82;
-    header[1] = 0x80 | 127;
-    header.writeBigUInt64BE(BigInt(len), 2);
-    crypto.randomBytes(4).copy(header, 10);
-    for (let i = 0; i < len; i++) payload[i] ^= header[10 + (i % 4)];
-  }
-  return Buffer.concat([header, payload]);
-}
-
-function parseFrames(state, onData, onClose) {
-  while (state.buf.length >= 2) {
-    const b0 = state.buf[0];
-    const opcode = b0 & 0x0f;
-    let len = state.buf[1] & 0x7f;
-    let off = 2;
-    if (len === 126) {
-      if (state.buf.length < 4) return;
-      len = state.buf.readUInt16BE(2);
-      off = 4;
-    } else if (len === 127) {
-      if (state.buf.length < 10) return;
-      len = Number(state.buf.readBigUInt64BE(2));
-      off = 10;
-    }
-    const masked = (state.buf[1] & 0x80) !== 0;
-    let mask;
-    if (masked) {
-      if (state.buf.length < off + 4) return;
-      mask = state.buf.slice(off, off + 4);
-      off += 4;
-    }
-    if (state.buf.length < off + len) return;
-    let payload = Buffer.from(state.buf.slice(off, off + len));
-    state.buf = state.buf.slice(off + len);
-    if (masked) for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i % 4];
-    if (opcode === 0x8) return onClose && onClose();
-    if (opcode === 0x9) continue; // ping ignored; server also has keepalive
-    if (opcode === 0x1 || opcode === 0x2) onData(payload);
-  }
-}
-
-function connectFabricWS(core, token, target) {
-  return new Promise((resolve, reject) => {
-    const { host, port } = splitHostPort(core);
-    const secure = port === 443 || process.env.FABRIC_TLS === 'true';
-    const sock = secure ? tls.connect({ host, port, servername: host, rejectUnauthorized: process.env.FABRIC_TLS_INSECURE !== '1' }) : net.connect({ host, port });
-    const key = crypto.randomBytes(16).toString('base64');
-    const path = '/api/proxy/ws?target=' + encodeURIComponent(target);
-    let handshake = Buffer.alloc(0);
-    let ready = false;
-    const state = { buf: Buffer.alloc(0) };
-    const api = {
-      socket: sock,
-      send: (b) => { if (!sock.destroyed) sock.write(wsFrame(Buffer.from(b))); },
-      close: () => { try { sock.end(); } catch (_) {} },
-      onData: null,
-      onClose: null,
-    };
-    sock.setTimeout(30000);
-    sock.on('connect', () => {
-      sock.write(
-        `GET ${path} HTTP/1.1\r\n` +
-        `Host: ${core}\r\n` +
-        `Upgrade: websocket\r\n` +
-        `Connection: Upgrade\r\n` +
-        `Sec-WebSocket-Key: ${key}\r\n` +
-        `Sec-WebSocket-Version: 13\r\n` +
-        `Sec-WebSocket-Protocol: omegavps-binary\r\n` +
-        `Authorization: Bearer ${token}\r\n\r\n`
-      );
-    });
-    sock.on('data', (chunk) => {
-      if (!ready) {
-        handshake = Buffer.concat([handshake, chunk]);
-        const idx = handshake.indexOf('\r\n\r\n');
-        if (idx < 0) return;
-        const head = handshake.slice(0, idx).toString('latin1');
-        if (!head.startsWith('HTTP/1.1 101') && !head.startsWith('HTTP/1.0 101')) {
-          sock.destroy();
-          return reject(new Error(head.split('\r\n')[0] || 'websocket handshake failed'));
-        }
-        ready = true;
-        const rest = handshake.slice(idx + 4);
-        if (rest.length) {
-          state.buf = Buffer.concat([state.buf, rest]);
-          parseFrames(state, (b) => api.onData && api.onData(b), () => api.onClose && api.onClose());
-        }
-        return resolve(api);
-      }
-      state.buf = Buffer.concat([state.buf, chunk]);
-      parseFrames(state, (b) => api.onData && api.onData(b), () => api.onClose && api.onClose());
-    });
-    sock.on('timeout', () => { sock.destroy(); reject(new Error('websocket timeout')); });
-    sock.on('error', reject);
-    sock.on('close', () => { if (api.onClose) api.onClose(); });
-  });
-}
-
-function startInternetClient(core, token, opts) {
-  const listen = opts.listen || '127.0.0.1:1080';
-  const pacListen = opts.pac || (opts.phone ? '0.0.0.0:1081' : '127.0.0.1:1081');
-  const proxyHost = listen.startsWith('0.0.0.0:') ? localAddress() : listen.split(':')[0];
-  const proxyPort = listen.split(':').pop();
-  const pac = `function FindProxyForURL(url, host) { return "PROXY ${proxyHost}:${proxyPort}; DIRECT"; }`;
-  http.createServer((req, res) => {
-    res.writeHead(501, {'content-type': 'text/plain'});
-    res.end('Fabric internet client supports HTTPS CONNECT. Use PAC/proxy settings for normal phone/browser traffic.\n');
-  }).on('connect', async (req, client) => {
-    let ws;
-    try {
-      ws = await connectFabricWS(core, token, req.url);
-      client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-      ws.onData = (b) => client.write(b);
-      ws.onClose = () => client.destroy();
-      client.on('data', (b) => ws.send(b));
-      client.on('close', () => ws.close());
-      client.on('error', () => ws.close());
-    } catch (e) {
-      console.error('[fabric-cell] CONNECT ' + req.url + ' failed: ' + e.message);
-      client.write('HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain\r\nContent-Length: ' + Buffer.byteLength(e.message) + '\r\n\r\n' + e.message);
-      client.destroy();
-    }
-  }).listen(parseInt(proxyPort,10), listen.split(':')[0], () => {
-    console.error(`[fabric-cell] Internet proxy listening on http://${listen}`);
-  });
-  const pacPort = parseInt(pacListen.split(':').pop(), 10);
-  const pacHostBind = pacListen.split(':')[0];
-  http.createServer((req, res) => {
-    res.writeHead(200, {'content-type': 'application/x-ns-proxy-autoconfig'});
-    res.end(pac);
-  }).listen(pacPort, pacHostBind, () => {
-    console.error(`[fabric-cell] PAC URL: http://${proxyHost}:${pacPort}/proxy.pac`);
-    console.error(`[fabric-cell] Phone proxy: ${proxyHost}:${proxyPort}`);
-  });
-}
-
-function localAddress() {
-  const os = require('os');
-  for (const list of Object.values(os.networkInterfaces())) {
-    for (const n of list || []) if (n.family === 'IPv4' && !n.internal) return n.address;
-  }
-  return '127.0.0.1';
-}
-
-async function main() {
-  const args = process.argv.slice(2);
-  if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
-    printHelp();
-    return;
+  if(cmd==='server'){
+    let port='9090',token=process.env.NEXUS_AUTH_TOKEN||'';
+    for(let i=1;i<args.length;i++){if((args[i]==='--port'||args[i]==='-p')&&args[i+1]){port=args[++i];continue;}if((args[i]==='--token'||args[i]==='-t')&&args[i+1]){token=args[++i];continue;}}
+    if(!token){token=crypto.randomBytes(24).toString('hex');console.error('[fabric-cell] Generated token: '+token);}
+    const bp=await ensureBinary('fabric-server',5);
+    console.error('[fabric-cell] Starting Core :'+port+'...');
+    const c=spawn(bp,['--port',port],{stdio:'inherit',env:{...process.env,NEXUS_AUTH_TOKEN:token,NEXUS_PORT:port,NEXUS_IS_PRIMARY:'true',NEXUS_DISABLE_TLS:'true'}});
+    c.on('exit',c=>process.exit(c||0));c.on('error',e=>{console.error('[fabric-cell] Server failed:',e.message);process.exit(1)});return;
   }
 
-  // Parse connect subcommand
-  const cmd = args[0];
-  let binaryArgs = [];
-  let envOverrides = {};
-
-  if (cmd === 'internet' || cmd === 'proxy' || cmd === 'bandwidth') {
-    const host = args[1] || '';
-    const token = args[2] || process.env.FABRIC_SHARE_TOKEN || '';
-    const opts = { listen: '127.0.0.1:1080', pac: '', phone: false };
-    for (let i = 3; i < args.length; i++) {
-      if ((args[i] === '--listen' || args[i] === '-l') && args[i+1]) { opts.listen = args[++i]; continue; }
-      if (args[i] === '--pac' && args[i+1]) { opts.pac = args[++i]; continue; }
-      if (args[i] === '--phone' || args[i] === '--share') { opts.phone = true; opts.listen = '0.0.0.0:1080'; continue; }
-      console.error('[fabric-cell] Unknown internet flag: ' + args[i]);
-      process.exit(1);
-    }
-    if (!host || !token) {
-      console.error('[fabric-cell] Usage: fabric-cell internet <core-host:port> <share-token> [--listen 127.0.0.1:1080] [--phone]');
-      process.exit(1);
-    }
-    console.error('[fabric-cell] Starting internet client → ' + host);
-    startInternetClient(host, token, opts);
-    return;
+  if(cmd==='internet'||cmd==='proxy'||cmd==='bandwidth'){
+    const host=args[1]||'',token=args[2]||process.env.FABRIC_SHARE_TOKEN||'';
+    const opts={listen:'127.0.0.1:1080',pac:'',phone:false};
+    for(let i=3;i<args.length;i++){if((args[i]==='--listen'||args[i]==='-l')&&args[i+1]){opts.listen=args[++i];continue;}if(args[i]==='--phone'||args[i]==='--share'){opts.phone=true;opts.listen='0.0.0.0:1080';continue;}}
+    if(!host||!token){console.error('Usage: fabric-cell internet <host:port> <share-token> [--phone]');process.exit(1);}
+    console.error('[fabric-cell] Internet proxy -> '+host);startInternet(host,token,opts);return;
   }
 
-  if (cmd === 'connect') {
-    // fabric-cell connect <host:port> <token> [node-id]
-    const host = args[1] || '';
-    const token = args[2] || '';
-    const nodeId = args[3] || ('cell-' + require('os').hostname().split('.')[0] + '-' + Math.random().toString(36).slice(2, 8));
-
-    if (!host) {
-      console.error('[fabric-cell] Missing core host. Usage: fabric-cell connect <host:port> <token> [node-id]');
-      process.exit(1);
-    }
-    if (!token && !process.env.NEXUS_AUTH_TOKEN) {
-      console.error('[fabric-cell] Missing auth token. Provide as arg 2 or set NEXUS_AUTH_TOKEN');
-      process.exit(1);
-    }
-
-    // The sentry binary reads config from env vars, NOT CLI args
-    envOverrides = {
-      NEXUS_ADDR: host,
-      NEXUS_AUTH_TOKEN: token || process.env.NEXUS_AUTH_TOKEN || '',
-      SENTRY_NODE_ID: nodeId,
-      SENTRY_GROUP: process.env.SENTRY_GROUP || 'default',
-    };
-    // Don't pass 'connect' and its args to the binary
-    binaryArgs = args.slice(4); // remaining args (if any)
-
-    console.error('[fabric-cell] Connecting as ' + nodeId + ' → ' + host);
-  } else {
-    // Pass through directly (install, remove, etc.)
-    binaryArgs = args;
+  if(cmd==='connect'||cmd==='one'){
+    const host=args[1]||'',token=args[2]||'',nodeId=args[3]||('cell-'+os.hostname().split('.')[0]+'-'+crypto.randomBytes(4).toString('hex'));
+    if(!host){console.error('Usage: fabric-cell connect <host:port> <token> [node-id]');process.exit(1);}
+    if(!token&&!process.env.NEXUS_AUTH_TOKEN){console.error('Missing token');process.exit(1);}
+    envVars={NEXUS_ADDR:host,NEXUS_AUTH_TOKEN:token||process.env.NEXUS_AUTH_TOKEN||'',SENTRY_NODE_ID:nodeId,SENTRY_GROUP:process.env.SENTRY_GROUP||'default'};
+    if(cmd==='one'){envVars.FABRIC_TRUSTED_EXEC='1';envVars.FABRIC_BW_GB=process.env.FABRIC_BW_GB||'1000';}
+    console.error('[fabric-cell] '+(cmd==='one'?'Trusted cell':'Cell')+' '+nodeId+' -> '+host);
+    const bp=await ensureBinary('fabric-sentry',1);
+    const c=spawn(bp,args.slice(4),{stdio:'inherit',env:{...process.env,...envVars,FABRIC_SENTRY_BINARY:'1'}});
+    c.on('exit',c=>process.exit(c||0));c.on('error',e=>{console.error('[fabric-cell] Failed:',e.message);process.exit(1)});return;
   }
 
-  const binPath = await ensureBinary();
-
-  const child = spawn(binPath, binaryArgs, {
-    stdio: 'inherit',
-    env: { ...process.env, ...envOverrides, FABRIC_SENTRY_BINARY: '1' },
-  });
-
-  child.on('exit', (code) => {
-    process.exit(code || 0);
-  });
-  child.on('error', (err) => {
-    console.error('[fabric-cell] Failed to spawn binary:', err.message);
-    console.error('[fabric-cell] The sentry binary may be corrupted. Delete it and re-run:');
-    console.error('[fabric-cell]   rm "' + binPath + '"');
-    console.error('[fabric-cell]   fabric-cell connect ...');
-    process.exit(1);
-  });
+  console.error('[fabric-cell] Unknown: '+cmd);process.exit(1);
 }
-
-if (require.main === module) {
-  main();
-}
+if(require.main===module)main();
