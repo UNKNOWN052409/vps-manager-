@@ -10,7 +10,8 @@ import (
 )
 
 type vultrImpl struct {
-	token string
+	token   string
+	baseURL string // override base URL (for tests)
 }
 
 func (v *vultrImpl) Name() string { return "vultr" }
@@ -34,7 +35,11 @@ type vultrListResp struct {
 }
 
 func (v *vultrImpl) doReq(ctx context.Context, method, path string) (*http.Response, error) {
-	req, _ := http.NewRequestWithContext(ctx, method, "https://api.vultr.com/v2"+path, nil)
+	base := v.baseURL
+	if base == "" {
+		base = "https://api.vultr.com/v2"
+	}
+	req, _ := http.NewRequestWithContext(ctx, method, base+path, nil)
 	req.Header.Set("Authorization", "Bearer "+v.token)
 	return http.DefaultClient.Do(req)
 }
@@ -84,8 +89,12 @@ func (v *vultrImpl) Create(ctx context.Context, name, group string) error {
 	}
 	bodyJSON, _ := json.Marshal(body)
 
+	base := v.baseURL
+	if base == "" {
+		base = "https://api.vultr.com/v2"
+	}
 	req, _ := http.NewRequestWithContext(ctx, "POST",
-		"https://api.vultr.com/v2/instances",
+		base+"/instances",
 		bytes.NewReader(bodyJSON))
 	req.Header.Set("Authorization", "Bearer "+v.token)
 	req.Header.Set("Content-Type", "application/json")

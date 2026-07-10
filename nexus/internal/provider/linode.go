@@ -10,7 +10,8 @@ import (
 )
 
 type linode struct {
-	token string
+	token   string
+	baseURL string // override for testing; empty = use production API
 }
 
 func (l *linode) Name() string { return "linode" }
@@ -34,7 +35,11 @@ type linodeListResp struct {
 }
 
 func (l *linode) doReq(ctx context.Context, method, path string, body []byte) (*http.Response, error) {
-	req, _ := http.NewRequestWithContext(ctx, method, "https://api.linode.com/v4"+path, bytes.NewReader(body))
+	base := l.baseURL
+	if base == "" {
+		base = "https://api.linode.com/v4"
+	}
+	req, _ := http.NewRequestWithContext(ctx, method, base+path, bytes.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+l.token)
 	req.Header.Set("Content-Type", "application/json")
 	return http.DefaultClient.Do(req)

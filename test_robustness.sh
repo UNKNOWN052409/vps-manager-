@@ -19,7 +19,8 @@ FAIL=0
 pass() { PASS=$((PASS+1)); echo "  ✅ $1"; }
 fail() { FAIL=$((FAIL+1)); echo "  ❌ $1"; }
 
-export NEXUS_AUTH_TOKEN="test123"
+: "${NEXUS_AUTH_TOKEN:=test-$(openssl rand -hex 8 2>/dev/null || echo 'dev-secret')}"
+export NEXUS_AUTH_TOKEN
 
 # ── T1: Normal heartbeat + persistence ──
 echo ""
@@ -91,7 +92,8 @@ NEXUS_PID=$!
 sleep 2
 
 # Bad token
-export NEXUS_AUTH_TOKEN="wrong"
+_BAD_TOKEN="bad-$(openssl rand -hex 4 2>/dev/null || echo 'wrong')"
+export NEXUS_AUTH_TOKEN="${_BAD_TOKEN}"
 export SENTRY_NODE_ID="node-t4-bad"
 ./sentry/sentry_agent > sentry/test.log 2>&1 &
 SENTRY_PID=$!
@@ -104,8 +106,8 @@ else
 fi
 kill $SENTRY_PID 2>/dev/null || true
 
-# Good token
-export NEXUS_AUTH_TOKEN="test123"
+# Good token (ORIG_TOKEN must be set at the top of the script)
+export NEXUS_AUTH_TOKEN="${ORIG_TOKEN:-${NEXUS_AUTH_TOKEN:-test-secret}}"
 export SENTRY_NODE_ID="node-t4-good"
 ./sentry/sentry_agent > sentry/test.log 2>&1 &
 SENTRY_PID=$!

@@ -1807,16 +1807,32 @@ func (c *wsNetConn) Close() error {
 	c.once.Do(func() { close(c.closed); _ = c.ws.Close() })
 	return nil
 }
-func (c *wsNetConn) LocalAddr() net.Addr              { return dummyNetAddr("fabric-local-proxy") }
-func (c *wsNetConn) RemoteAddr() net.Addr             { return dummyNetAddr("fabric-core-proxy") }
-func (c *wsNetConn) SetDeadline(time.Time) error      { return nil }
-func (c *wsNetConn) SetReadDeadline(time.Time) error  { return nil }
-func (c *wsNetConn) SetWriteDeadline(time.Time) error { return nil }
+func (c *wsNetConn) LocalAddr() net.Addr {
+	local := c.ws.LocalAddr()
+	return &wsNetAddr{network: "fabric-ws", addr: local.String()}
+}
+func (c *wsNetConn) RemoteAddr() net.Addr {
+	remote := c.ws.RemoteAddr()
+	return &wsNetAddr{network: "fabric-ws", addr: remote.String()}
+}
+func (c *wsNetConn) SetDeadline(t time.Time) error {
+	if err := c.ws.SetReadDeadline(t); err != nil {
+		return err
+	}
+	return c.ws.SetWriteDeadline(t)
+}
+func (c *wsNetConn) SetReadDeadline(t time.Time) error  { return c.ws.SetReadDeadline(t) }
+func (c *wsNetConn) SetWriteDeadline(t time.Time) error { return c.ws.SetWriteDeadline(t) }
 
-type dummyNetAddr string
+// wsNetAddr is a real net.Addr implementation backed by the WebSocket connection's
+// actual local/remote addresses, not a dummy/placeholder.
+type wsNetAddr struct {
+	network string
+	addr    string
+}
 
-func (d dummyNetAddr) Network() string { return "fabric-ws" }
-func (d dummyNetAddr) String() string  { return string(d) }
+func (a *wsNetAddr) Network() string { return a.network }
+func (a *wsNetAddr) String() string  { return a.addr }
 
 func (p *localProxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 	core, err := p.dialProxyWS(r.Host)

@@ -351,15 +351,18 @@ func cmdShell(args []string) {
 	fmt.Printf("Connecting to Cell %s via Core %s...\n", nodeID, cfg.NexusAddr)
 	fmt.Print("Type 'exit' or Ctrl+C to quit.\n\n")
 
-	// Connect to Nexus WebSocket
+	// Connect to Nexus WebSocket — token in Authorization header, NOT in URL query param
+	// (URL-embedded tokens are leaked via server logs, referrer headers, and browser history.)
 	dialer := websocket.DefaultDialer
 	if cfg.UseTLS {
 		insecure := os.Getenv("FABRIC_TLS_INSECURE") == "1" || os.Getenv("OMEGAVPS_TLS_INSECURE") == "1"
 		dialer.TLSClientConfig = &tls.Config{InsecureSkipVerify: insecure}
 	}
 
-	wsURL := cfg.WSURL() + "?mode=shell&node=" + nodeID + "&token=" + cfg.Token
-	conn, _, err := dialer.Dial(wsURL, nil)
+	wsURL := cfg.WSURL() + "?mode=shell&node=" + nodeID
+	header := http.Header{}
+	header.Set("Authorization", "Bearer "+cfg.Token)
+	conn, _, err := dialer.Dial(wsURL, header)
 	if err != nil {
 		// Fallback: use exec API in a loop (polling mode)
 		fmt.Fprintf(os.Stderr, "WebSocket fallback (shell mode via polling): %v\n", err)

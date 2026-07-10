@@ -11,7 +11,7 @@ func TestNewDecaHandler(t *testing.T) {
 	}
 }
 
-func TestNewHandler(t *testing.T) {
+func TestNewHandler_Basic(t *testing.T) {
 	h := NewHandler(nil, "test-nexus", true, nil, nil)
 	if h == nil {
 		t.Fatal("expected non-nil")

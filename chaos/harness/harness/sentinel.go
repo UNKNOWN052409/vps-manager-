@@ -28,6 +28,7 @@ type SentinelSim struct {
 	Arch       string
 	conn       *websocket.Conn
 	mu         sync.Mutex
+	writeMu    sync.Mutex // guards all websocket writes (concurrent writes are forbidden)
 	alive      atomic.Bool
 	hbInterval time.Duration
 	stopCh     chan struct{}
@@ -91,18 +92,25 @@ func (s *SentinelSim) Stop() {
 		close(s.stopCh)
 	})
 	s.mu.Lock()
-	if s.conn != nil {
+	conn := s.conn
+	s.mu.Unlock()
+
+	if conn != nil {
 		// Send graceful shutdown
 		shutdown := protocol.Envelope{
 			Type: protocol.TypeShutdown,
 			Data: []byte(fmt.Sprintf(`{"node_id":"%s"}`, s.NodeID)),
 		}
 		data, _ := json.Marshal(shutdown)
-		s.conn.WriteMessage(websocket.TextMessage, data)
-		s.conn.Close()
+		s.writeMu.Lock()
+		conn.WriteMessage(websocket.TextMessage, data)
+		conn.Close()
+		s.writeMu.Unlock()
+
+		s.mu.Lock()
 		s.conn = nil
+		s.mu.Unlock()
 	}
-	s.mu.Unlock()
 }
 
 // KillForcefully kills the connection without sending shutdown (simulates crash).
@@ -198,8 +206,10 @@ func (s *SentinelSim) sendHeartbeat() {
 		return
 	}
 
+	s.writeMu.Lock()
 	conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
 	err := conn.WriteMessage(websocket.TextMessage, data)
+	s.writeMu.Unlock()
 
 	latency := time.Since(start)
 	s.HBsSent.Add(1)
@@ -254,7 +264,9 @@ func (s *SentinelSim) readLoop() {
 			}
 			respEnv := protocol.MarshalResult(result)
 			respData, _ := json.Marshal(respEnv)
+			s.writeMu.Lock()
 			conn.WriteMessage(websocket.TextMessage, respData)
+			s.writeMu.Unlock()
 
 		case "error":
 			log.Printf("[%s] core error: %s", s.NodeID, string(env.Data))

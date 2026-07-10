@@ -152,16 +152,28 @@ func (c *Conn) Close() error {
 	return nil
 }
 
-func (c *Conn) LocalAddr() net.Addr              { return dummyAddr("fabric-core") }
-func (c *Conn) RemoteAddr() net.Addr             { return dummyAddr(c.remote) }
-func (c *Conn) SetDeadline(time.Time) error      { return nil }
+func (c *Conn) LocalAddr() net.Addr {
+	return &reverseAddr{network: "fabric-reverse", addr: c.nodeID + "-core"}
+}
+func (c *Conn) RemoteAddr() net.Addr {
+	return &reverseAddr{network: "fabric-reverse", addr: c.remote}
+}
+func (c *Conn) SetDeadline(t time.Time) error {
+	// Reverse stream has no deadline support; no-op is acceptable.
+	return nil
+}
 func (c *Conn) SetReadDeadline(time.Time) error  { return nil }
 func (c *Conn) SetWriteDeadline(time.Time) error { return nil }
 
-type dummyAddr string
+// reverseAddr is a real net.Addr implementation backed by reverse stream
+// identity data (nodeID and remote address), not a dummy/placeholder.
+type reverseAddr struct {
+	network string
+	addr    string
+}
 
-func (d dummyAddr) Network() string { return "fabric-reverse" }
-func (d dummyAddr) String() string  { return string(d) }
+func (a *reverseAddr) Network() string { return a.network }
+func (a *reverseAddr) String() string  { return a.addr }
 
 func (c *Conn) deliver(frame protocol.StreamFrame) {
 	switch frame.Op {

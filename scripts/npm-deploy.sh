@@ -154,7 +154,7 @@ deploy_master() {
   # Start Core via systemd (if available)
   if command -v systemctl &>/dev/null && [[ -d /run/systemd/system ]]; then
     step "Installing systemd service..."
-    cat > /etc/systemd/system/fabric-core.service << 'EOF'
+    cat > /etc/systemd/system/fabric-core.service << EOF
 [Unit]
 Description=Fabric Core Server (Master)
 After=network-online.target
@@ -162,8 +162,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=fabric-cell server --port PORT_PLACEHOLDER
-Environment=NEXUS_AUTH_TOKEN=TOKEN_PLACEHOLDER
+ExecStart=fabric-cell server --port ${PORT}
+Environment=NEXUS_AUTH_TOKEN=${TOKEN}
 Restart=always
 RestartSec=5
 LimitNOFILE=1048576
@@ -171,9 +171,6 @@ LimitNOFILE=1048576
 [Install]
 WantedBy=multi-user.target
 EOF
-    # Replace placeholders
-    sed -i "s/PORT_PLACEHOLDER/$PORT/g" /etc/systemd/system/fabric-core.service
-    sed -i "s/TOKEN_PLACEHOLDER/$TOKEN/g" /etc/systemd/system/fabric-core.service
 
     systemctl daemon-reload
     systemctl enable fabric-core.service
@@ -287,7 +284,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=fabric-cell connect CORE_PLACEHOLDER TOKEN_PLACEHOLDER NODE_PLACEHOLDER
+ExecStart=fabric-cell connect ${CORE_ADDR} ${TOKEN} ${NODE_ID}
 Restart=always
 RestartSec=10
 LimitNOFILE=1048576
@@ -295,9 +292,6 @@ LimitNOFILE=1048576
 [Install]
 WantedBy=multi-user.target
 EOF
-    sed -i "s|CORE_PLACEHOLDER|$CORE_ADDR|g" /etc/systemd/system/fabric-cell.service
-    sed -i "s|TOKEN_PLACEHOLDER|$TOKEN|g" /etc/systemd/system/fabric-cell.service
-    sed -i "s|NODE_PLACEHOLDER|$NODE_ID|g" /etc/systemd/system/fabric-cell.service
 
     systemctl daemon-reload
     systemctl enable fabric-cell.service

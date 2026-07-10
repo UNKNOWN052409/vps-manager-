@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path"
 	"strings"
@@ -324,7 +325,161 @@ func (b *DBProxyBackend) rowsToCSV(rows *sql.Rows) (io.ReadCloser, error) {
 
 func (b *DBProxyBackend) OpenWrite(vpath string) (io.WriteCloser, error) {
 	// Writing to DB tables via file operations — execute INSERT from CSV/JSON
-	return nil, fmt.Errorf("write via DB mount not yet supported")
+	parts := strings.SplitN(strings.TrimPrefix(vpath, "/"), "/", 2)
+	if len(parts) == 0 || parts[0] == "" {
+		return nil, fmt.Errorf("invalid path for db write")
+	}
+	tableName := parts[0]
+	format := "csv"
+	if len(parts) == 2 {
+		f := strings.ToLower(parts[1])
+		if strings.HasSuffix(f, ".json") {
+			format = "json"
+		} else if strings.HasSuffix(f, ".csv") {
+			format = "csv"
+		}
+	}
+
+	pr, pw := io.Pipe()
+	go b.dbWriteWorker(tableName, format, pr)
+	return pw, nil
+}
+
+func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		log.Printf("[DBProxy] Write read failed: %v", err)
+		return
+	}
+
+	if len(data) == 0 {
+		return
+	}
+
+	// Detect columns from table schema
+	discovered, err := b.discoverTables()
+	if err != nil {
+		log.Printf("[DBProxy] Write failed: %v", err)
+		return
+	}
+	tableFound := false
+	for _, t := range discovered {
+		if t == tableName {
+			tableFound = true
+			break
+		}
+	}
+	if !tableFound {
+		log.Printf("[DBProxy] Write failed: table %s not found", tableName)
+		return
+	}
+
+	// Get column names from table
+	var colQuery string
+	switch b.dbType {
+	case "sqlite3", "sqlite":
+		colQuery = fmt.Sprintf("PRAGMA table_info(%s)", tableName)
+	default:
+		colQuery = fmt.Sprintf("SELECT column_name FROM information_schema.columns WHERE table_name='%s' ORDER BY ordinal_position", tableName)
+	}
+	colRows, err := b.db.Query(colQuery)
+	if err != nil {
+		log.Printf("[DBProxy] Write column query failed: %v", err)
+		return
+	}
+	defer colRows.Close()
+
+	var columns []string
+	for colRows.Next() {
+		if b.dbType == "sqlite3" || b.dbType == "sqlite" {
+			var cid int
+			var name, colType string
+			var notnull, pk int
+			var defVal *string
+			if err := colRows.Scan(&cid, &name, &colType, &notnull, &defVal, &pk); err == nil {
+				columns = append(columns, name)
+			}
+		} else {
+			var name string
+			if err := colRows.Scan(&name); err == nil {
+				columns = append(columns, name)
+			}
+		}
+	}
+
+	if len(columns) == 0 {
+		log.Printf("[DBProxy] Write failed: no columns found for %s", tableName)
+		return
+	}
+
+	// Build and execute INSERT
+	placeholders := make([]string, len(columns))
+	vals := make([]string, len(columns))
+	valArgs := make([]interface{}, len(columns))
+	for i, c := range columns {
+		placeholders[i] = "?"
+		vals[i] = fmt.Sprintf("{{%s}}", c)
+	}
+
+	// Parse data based on format
+	var records []map[string]interface{}
+	if format == "json" {
+		err = json.Unmarshal(data, &records)
+		if err != nil {
+			// Try single object
+			var single map[string]interface{}
+			if e := json.Unmarshal(data, &single); e == nil {
+				records = []map[string]interface{}{single}
+			}
+		}
+	} else {
+		// CSV
+		reader := csv.NewReader(strings.NewReader(string(data)))
+		csvRows, err := reader.ReadAll()
+		if err == nil && len(csvRows) > 0 {
+			header := csvRows[0]
+			for _, row := range csvRows[1:] {
+				rec := make(map[string]interface{})
+				for i, val := range row {
+					if i < len(header) {
+						rec[header[i]] = val
+					}
+				}
+				records = append(records, rec)
+			}
+		}
+	}
+
+	if len(records) == 0 {
+		log.Printf("[DBProxy] Write: no records to insert")
+		return
+	}
+
+	// Execute inserts
+	colList := make([]string, len(columns))
+	for i, c := range columns {
+		colList[i] = c
+	}
+	ph := make([]string, len(columns))
+	for i := range ph {
+		ph[i] = "?"
+	}
+	query := fmt.Sprintf("INSERT INTO %s (%s) VALUES (%s)", tableName, strings.Join(colList, ","), strings.Join(ph, ","))
+
+	for _, rec := range records {
+		for i, c := range columns {
+			if v, ok := rec[c]; ok {
+				valArgs[i] = v
+			} else {
+				valArgs[i] = nil
+			}
+		}
+		if _, err := b.db.Exec(query, valArgs...); err != nil {
+			log.Printf("[DBProxy] Write insert failed: %v", err)
+		}
+	}
+
+	log.Printf("[DBProxy] Write: %d records inserted into %s", len(records), tableName)
 }
 
 func (b *DBProxyBackend) List(vpath string) ([]FileInfo, error) {

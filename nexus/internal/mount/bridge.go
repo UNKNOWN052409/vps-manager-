@@ -134,15 +134,46 @@ func (b *DriveBridgeBackend) Stat(vpath string) (FileInfo, error) {
 }
 
 func (b *DriveBridgeBackend) Mkdir(vpath string) error {
-	return fmt.Errorf("mkdir on %s not yet supported", b.Driver)
+	vpath = cleanPath(vpath)
+	switch b.Driver {
+	case "google_drive":
+		return b.gdriveMkdir(vpath)
+	case "s3":
+		return b.s3Mkdir(vpath)
+	case "dropbox":
+		return b.dropboxMkdir(vpath)
+	default:
+		return fmt.Errorf("mkdir: unsupported driver: %s", b.Driver)
+	}
 }
 
 func (b *DriveBridgeBackend) Remove(vpath string) error {
-	return fmt.Errorf("remove on %s not yet supported", b.Driver)
+	vpath = cleanPath(vpath)
+	switch b.Driver {
+	case "google_drive":
+		return b.gdriveRemove(vpath)
+	case "s3":
+		return b.s3Remove(vpath)
+	case "dropbox":
+		return b.dropboxRemove(vpath)
+	default:
+		return fmt.Errorf("remove: unsupported driver: %s", b.Driver)
+	}
 }
 
 func (b *DriveBridgeBackend) Rename(src, dst string) error {
-	return fmt.Errorf("rename on %s not yet supported", b.Driver)
+	src = cleanPath(src)
+	dst = cleanPath(dst)
+	switch b.Driver {
+	case "google_drive":
+		return b.gdriveRename(src, dst)
+	case "s3":
+		return b.s3Rename(src, dst)
+	case "dropbox":
+		return b.dropboxRename(src, dst)
+	default:
+		return fmt.Errorf("rename: unsupported driver: %s", b.Driver)
+	}
 }
 
 func (b *DriveBridgeBackend) Close() error {
@@ -152,6 +183,98 @@ func (b *DriveBridgeBackend) Close() error {
 
 // ── Google Drive Backend ──
 // Uses Google Drive API v3 via REST calls.
+
+// gdriveMkdir creates an empty folder in Google Drive.
+func (b *DriveBridgeBackend) gdriveMkdir(vpath string) error {
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return fmt.Errorf("google drive auth required for mkdir")
+	}
+	parentID := b.Auth["root_folder_id"]
+	if parentID == "" {
+		parentID = "root"
+	}
+	folderName := path.Base(vpath)
+	parentPath := path.Dir(vpath)
+	if parentPath != "/" && parentPath != "." {
+		parentResolved, err := b.gdriveResolvePath(parentPath)
+		if err == nil && parentResolved != "" {
+			parentID = parentResolved
+		}
+	}
+	metadata, _ := json.Marshal(map[string]interface{}{
+		"name":     folderName,
+		"parents":  []string{parentID},
+		"mimeType": "application/vnd.google-apps.folder",
+	})
+	u := "https://www.googleapis.com/drive/v3/files"
+	req, _ := http.NewRequest("POST", u, strings.NewReader(string(metadata)))
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("gdrive mkdir: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("gdrive mkdir: %s %s", resp.Status, string(body))
+	}
+	return nil
+}
+
+// gdriveRemove deletes a file or folder from Google Drive.
+func (b *DriveBridgeBackend) gdriveRemove(vpath string) error {
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return fmt.Errorf("google drive auth required for remove")
+	}
+	fileID, err := b.gdriveResolvePath(vpath)
+	if err != nil {
+		return fmt.Errorf("gdrive remove resolve: %w", err)
+	}
+	u := fmt.Sprintf("https://www.googleapis.com/drive/v3/files/%s", fileID)
+	req, _ := http.NewRequest("DELETE", u, nil)
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("gdrive remove: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("gdrive remove: %s %s", resp.Status, string(body))
+	}
+	return nil
+}
+
+// gdriveRename renames a file or folder in Google Drive.
+func (b *DriveBridgeBackend) gdriveRename(src, dst string) error {
+	accessID := b.Auth["access_token"]
+	if accessID == "" {
+		return fmt.Errorf("google drive auth required for rename")
+	}
+	fileID, err := b.gdriveResolvePath(src)
+	if err != nil {
+		return fmt.Errorf("gdrive rename resolve source: %w", err)
+	}
+	newName := path.Base(dst)
+	patch, _ := json.Marshal(map[string]string{"name": newName})
+	u := fmt.Sprintf("https://www.googleapis.com/drive/v3/files/%s", fileID)
+	req, _ := http.NewRequest("PATCH", u, strings.NewReader(string(patch)))
+	req.Header.Set("Authorization", "Bearer "+accessID)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("gdrive rename: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("gdrive rename: %s %s", resp.Status, string(body))
+	}
+	return nil
+}
 
 func (b *DriveBridgeBackend) gdriveRead(vpath string) (io.ReadCloser, error) {
 	fileID := b.Auth["file_id_"+vpath]
@@ -395,8 +518,106 @@ func (b *DriveBridgeBackend) s3Read(vpath string) (io.ReadCloser, error) {
 	return resp.Body, nil
 }
 
+func (b *DriveBridgeBackend) s3Mkdir(vpath string) error {
+	// S3 has no real directories — folders are zero-byte objects with a trailing slash
+	key := strings.TrimPrefix(strings.TrimRight(vpath, "/")+"/", "/")
+	return b.putS3Object(key, []byte{})
+}
+
+func (b *DriveBridgeBackend) s3Remove(vpath string) error {
+	bucket := b.Auth["bucket"]
+	region := b.Auth["region"]
+	if region == "" {
+		region = "us-east-1"
+	}
+	key := strings.TrimPrefix(vpath, "/")
+	u := fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", bucket, region, key)
+	req, _ := http.NewRequest("DELETE", u, nil)
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("s3 remove: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("s3 remove: %s", resp.Status)
+	}
+	return nil
+}
+
+func (b *DriveBridgeBackend) s3Rename(src, dst string) error {
+	bucket := b.Auth["bucket"]
+	region := b.Auth["region"]
+	if region == "" {
+		region = "us-east-1"
+	}
+	srcKey := strings.TrimPrefix(src, "/")
+	dstKey := strings.TrimPrefix(dst, "/")
+	// S3 copy + delete
+	srcURL := fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", bucket, region, srcKey)
+	dstURL := fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", bucket, region, dstKey)
+
+	// Copy
+	copyReq, _ := http.NewRequest("PUT", dstURL, nil)
+	copyReq.Header.Set("x-amz-copy-source", "/"+bucket+"/"+srcKey)
+	resp, err := b.client.Do(copyReq)
+	if err != nil {
+		return fmt.Errorf("s3 rename copy: %w", err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("s3 rename copy: %s", resp.Status)
+	}
+	// Delete original
+	delReq, _ := http.NewRequest("DELETE", srcURL, nil)
+	resp, err = b.client.Do(delReq)
+	if err != nil {
+		return fmt.Errorf("s3 rename delete: %w", err)
+	}
+	resp.Body.Close()
+	return nil
+}
+
+func (b *DriveBridgeBackend) putS3Object(key string, data []byte) error {
+	bucket := b.Auth["bucket"]
+	region := b.Auth["region"]
+	if region == "" {
+		region = "us-east-1"
+	}
+	u := fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", bucket, region, key)
+	req, _ := http.NewRequest("PUT", u, strings.NewReader(string(data)))
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("s3 put: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("s3 put: %s %s", resp.Status, string(body))
+	}
+	return nil
+}
+
 func (b *DriveBridgeBackend) s3Write(vpath string) (io.WriteCloser, error) {
-	return nil, fmt.Errorf("s3 write not yet supported")
+	// Simple S3 multipart upload via PUT
+	pr, pw := io.Pipe()
+	bucket := b.Auth["bucket"]
+	region := b.Auth["region"]
+	if region == "" {
+		region = "us-east-1"
+	}
+	key := strings.TrimPrefix(vpath, "/")
+	go func() {
+		u := fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", bucket, region, key)
+		content, _ := io.ReadAll(pr)
+		req, _ := http.NewRequest("PUT", u, strings.NewReader(string(content)))
+		resp, err := b.client.Do(req)
+		if err != nil {
+			log.Printf("[S3Bridge] Upload failed: %v", err)
+			return
+		}
+		resp.Body.Close()
+	}()
+	return pw, nil
 }
 
 func (b *DriveBridgeBackend) s3List(vpath string) ([]FileInfo, error) {
@@ -479,8 +700,93 @@ func (b *DriveBridgeBackend) dropboxRead(vpath string) (io.ReadCloser, error) {
 	return resp.Body, nil
 }
 
+func (b *DriveBridgeBackend) dropboxMkdir(vpath string) error {
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return fmt.Errorf("dropbox auth required for mkdir")
+	}
+	body := fmt.Sprintf(`{"path":"%s","autorename":false}`, vpath)
+	u := "https://api.dropboxapi.com/2/files/create_folder_v2"
+	req, _ := http.NewRequest("POST", u, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("dropbox mkdir: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("dropbox mkdir: %s %s", resp.Status, string(b))
+	}
+	return nil
+}
+
+func (b *DriveBridgeBackend) dropboxRemove(vpath string) error {
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return fmt.Errorf("dropbox auth required for remove")
+	}
+	body := fmt.Sprintf(`{"path":"%s"}`, vpath)
+	u := "https://api.dropboxapi.com/2/files/delete_v2"
+	req, _ := http.NewRequest("POST", u, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("dropbox remove: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("dropbox remove: %s %s", resp.Status, string(b))
+	}
+	return nil
+}
+
+func (b *DriveBridgeBackend) dropboxRename(src, dst string) error {
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return fmt.Errorf("dropbox auth required for rename")
+	}
+	body := fmt.Sprintf(`{"from_path":"%s","to_path":"%s","autorename":false}`, src, dst)
+	u := "https://api.dropboxapi.com/2/files/move_v2"
+	req, _ := http.NewRequest("POST", u, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("dropbox rename: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("dropbox rename: %s %s", resp.Status, string(b))
+	}
+	return nil
+}
+
 func (b *DriveBridgeBackend) dropboxWrite(vpath string) (io.WriteCloser, error) {
-	return nil, fmt.Errorf("dropbox write not yet supported")
+	accessToken := b.Auth["access_token"]
+	if accessToken == "" {
+		return nil, fmt.Errorf("dropbox auth required for write")
+	}
+	pr, pw := io.Pipe()
+	go func() {
+		u := "https://content.dropboxapi.com/2/files/upload"
+		content, _ := io.ReadAll(pr)
+		req, _ := http.NewRequest("POST", u, strings.NewReader(string(content)))
+		req.Header.Set("Authorization", "Bearer "+accessToken)
+		req.Header.Set("Content-Type", "application/octet-stream")
+		req.Header.Set("Dropbox-API-Arg", fmt.Sprintf(`{"path":"%s","mode":"overwrite"}`, vpath))
+		resp, err := b.client.Do(req)
+		if err != nil {
+			log.Printf("[DropboxBridge] Upload failed: %v", err)
+			return
+		}
+		resp.Body.Close()
+	}()
+	return pw, nil
 }
 
 func (b *DriveBridgeBackend) dropboxList(vpath string) ([]FileInfo, error) {

@@ -459,16 +459,27 @@ func matchesConstraints(cell *PooledCell, constraints map[string]string) bool {
 }
 
 func parseInt(s string, defaultVal int) int {
+	if len(s) == 0 {
+		return defaultVal
+	}
+	neg := false
+	start := 0
+	if s[0] == '-' {
+		neg = true
+		start = 1
+	} else if s[0] == '+' {
+		start = 1
+	}
 	n := 0
-	for _, c := range s {
+	for _, c := range s[start:] {
 		if c >= '0' && c <= '9' {
 			n = n*10 + int(c-'0')
 		} else {
 			return defaultVal
 		}
 	}
-	if n == 0 {
-		return defaultVal
+	if neg {
+		n = -n
 	}
 	return n
 }

@@ -10,6 +10,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -452,6 +454,20 @@ func (d *Downloader) fetchRangeFromNode(ctx context.Context, nodeID, target stri
 	if timeout <= 0 || timeout > 55*time.Second {
 		timeout = 55 * time.Second
 	}
+
+	// ── DIRECT PROXY PIPELINE (Fast Path) ──
+	// If the node has a known IP, fetch via direct HTTP Range request through
+	// its forward proxy (port 3128). This bypasses WS command/result round-trip
+	// and base64 encoding — 10-50x faster for bandwidth-intensive downloads.
+	node := d.Manager.GetNode(nodeID)
+	if node != nil && node.IP != "" {
+		proxyAddr := net.JoinHostPort(node.IP, "3128")
+		data, err := d.fetchViaDirectProxy(ctx, proxyAddr, target, br, timeout)
+		if err == nil {
+			return data, nil
+		}
+	}
+
 	native := protocol.Command{
 		CmdID:  fmt.Sprintf("turbo-native-%s-%d-%d", nodeID, br.Start, time.Now().UnixNano()),
 		Action: "turbo_fetch",
@@ -470,8 +486,6 @@ func (d *Downloader) fetchRangeFromNode(ctx context.Context, nodeID, target stri
 		return nil, err
 	}
 
-	// Rolling-upgrade fallback for older Cells that do not yet support the
-	// native turbo_fetch action. New agents avoid shell/curl stdout entirely.
 	cmdText := fmt.Sprintf("if ! command -v curl >/dev/null 2>&1; then echo missing curl >&2; exit 127; fi; if ! command -v base64 >/dev/null 2>&1; then echo missing base64 >&2; exit 127; fi; curl -LfsS --connect-timeout 10 --max-time %d --retry 1 --range %d-%d %s | base64 | tr -d '\\n'", int(timeout.Seconds()), br.Start, br.End, shellQuote(target))
 	fallback := protocol.Command{
 		CmdID:  fmt.Sprintf("turbo-shell-%s-%d-%d", nodeID, br.Start, time.Now().UnixNano()),
@@ -479,6 +493,49 @@ func (d *Downloader) fetchRangeFromNode(ctx context.Context, nodeID, target stri
 		Params: map[string]string{"cmd": cmdText},
 	}
 	return d.runRangeCommand(ctx, nodeID, fallback, timeout)
+}
+
+// fetchViaDirectProxy fetches a byte range through a node's direct HTTP proxy.
+// No WebSocket, no base64 — pure HTTP Range through the cell's proxy.
+func (d *Downloader) fetchViaDirectProxy(ctx context.Context, proxyAddr, target string, br byteRange, timeout time.Duration) ([]byte, error) {
+	proxyURL, err := url.Parse("http://" + proxyAddr)
+	if err != nil {
+		return nil, fmt.Errorf("invalid proxy addr: %w", err)
+	}
+	transport := &http.Transport{
+		Proxy:               http.ProxyURL(proxyURL),
+		MaxIdleConnsPerHost: 2,
+		IdleConnTimeout:     30 * time.Second,
+	}
+	client := &http.Client{Timeout: timeout + 10*time.Second, Transport: transport}
+	defer transport.CloseIdleConnections()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create request: %w", err)
+	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", br.Start, br.End))
+	req.Header.Set("X-Fabric-Direct", "1")
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("proxy request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("proxy returned %s", resp.Status)
+	}
+
+	expected := br.End - br.Start + 1
+	data, err := io.ReadAll(io.LimitReader(resp.Body, expected+1))
+	if err != nil {
+		return nil, fmt.Errorf("read response: %w", err)
+	}
+	if int64(len(data)) != expected {
+		return nil, fmt.Errorf("size mismatch: got %d bytes, want %d", len(data), expected)
+	}
+	return data, nil
 }
 
 func (d *Downloader) runRangeCommand(ctx context.Context, nodeID string, cmd protocol.Command, timeout time.Duration) ([]byte, error) {

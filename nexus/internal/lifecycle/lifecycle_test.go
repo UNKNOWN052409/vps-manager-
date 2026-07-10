@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-func TestNewManager(t *testing.T) {
+func TestNewManager_NilArgs(t *testing.T) {
 	m := NewManager(nil, nil, nil)
 	if m == nil {
 		t.Fatal("expected non-nil")

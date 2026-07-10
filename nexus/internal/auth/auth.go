@@ -191,7 +191,8 @@ type Authenticator struct {
 	sessions map[string]*Session // in-memory session cache (validated against DB on write)
 	mu       sync.RWMutex
 
-	issuer string // shown in authenticator app (e.g., "OmegaVPS")
+	issuer     string // shown in authenticator app (e.g., "OmegaVPS")
+	jwtManager *JWTManager
 
 	loginLimiter *loginRateLimiter // rate limiter for login attempts
 }
@@ -247,6 +248,13 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 			used       INTEGER DEFAULT 0,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		);
+		CREATE TABLE IF NOT EXISTS backup_codes (
+			id         INTEGER PRIMARY KEY AUTOINCREMENT,
+			code_hash  TEXT NOT NULL,
+			used       INTEGER DEFAULT 0,
+			used_at    TIMESTAMP,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		);
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("auth db init: %w", err)
@@ -256,10 +264,17 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 	db.Exec("ALTER TABLE invites ADD COLUMN max_uses INTEGER DEFAULT 0")
 	db.Exec("ALTER TABLE invites ADD COLUMN use_count INTEGER DEFAULT 0")
 
+		// Initialize JWT manager
+	hmacSecret, err := getOrGenerateHMACSecret()
+	if err != nil {
+		return nil, fmt.Errorf("init JWT: %w", err)
+	}
+
 	a := &Authenticator{
 		db:           db,
 		sessions:     make(map[string]*Session),
 		issuer:       issuer,
+		jwtManager:   NewJWTManager(hmacSecret, issuer, "fabric-core"),
 		loginLimiter: newLoginRateLimiter(),
 	}
 

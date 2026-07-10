@@ -104,10 +104,11 @@ setup_config() {
   if [ "$MODE" = "nexus" ]; then
     # Generate config for Nexus
     if [ ! -f "$INSTALL_DIR/nexus.env" ]; then
-      cat > "$INSTALL_DIR/nexus.env" << 'ENVEOF'
+      _nexus_token="$(openssl rand -hex 32 2>/dev/null || echo 'REPLACE_ME_NOW')"
+      cat > "$INSTALL_DIR/nexus.env" << NEXUSEOF
 # OmegaVPS Nexus Configuration
 # ── Required ──
-NEXUS_AUTH_TOKEN=changeme
+NEXUS_AUTH_TOKEN=${_nexus_token}
 
 # ── Telegram (optional) ──
 # Get token from @BotFather on Telegram
@@ -130,23 +131,24 @@ NEXUS_AUTH_TOKEN=changeme
 
 # ── Port (optional, default 9090) ──
 # NEXUS_PORT=9090
-ENVEOF
-      warn "Edit $INSTALL_DIR/nexus.env and set NEXUS_AUTH_TOKEN"
+NEXUSEOF
+      ok "Nexus config created with random token"
     fi
   else
     # Generate config for Sentry agent
     if [ ! -f "$INSTALL_DIR/sentry.env" ]; then
-      cat > "$INSTALL_DIR/sentry.env" << 'ENVEOF'
+      _sentry_token="$(openssl rand -hex 32 2>/dev/null || echo 'REPLACE_ME_NOW')"
+      cat > "$INSTALL_DIR/sentry.env" << SENTRYEOF
 # OmegaVPS Sentry Agent Configuration
 # ── Required ──
 SENTRY_NODE_ID=                          # Unique name for this VPS
 NEXUS_ADDR=localhost:9090                # Nexus server address
-NEXUS_AUTH_TOKEN=changeme                # Must match Nexus token
+NEXUS_AUTH_TOKEN=${_sentry_token}                # Must match Nexus token
 
 # ── Group (optional, for multi-VPS management) ──
 # SENTRY_GROUP=default
-ENVEOF
-      warn "Edit $INSTALL_DIR/sentry.env and set SENTRY_NODE_ID and NEXUS_ADDR"
+SENTRYEOF
+      ok "Sentry config created with random token"
     fi
   fi
 

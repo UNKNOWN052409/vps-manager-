@@ -427,6 +427,42 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 		nodeID, nl.RestartCount+1, nl.ShutdownAt.Format(time.RFC3339))
 }
 
+// MigrateWorkload moves a specific workload from one node to another.
+// Returns an error if the source and destination are the same, or if the
+// source lifecycle is not found.
+func (m *Manager) MigrateWorkload(workloadID, fromNode, toNode string) error {
+	if fromNode == toNode {
+		return fmt.Errorf("source and destination are the same node")
+	}
+	nl := m.getNodeLifecycle(fromNode)
+	if nl == nil {
+		return fmt.Errorf("source node %s not found", fromNode)
+	}
+
+	workloads := m.wlMgr.ListWorkloadsOnNode(fromNode)
+	for _, wl := range workloads {
+		if wl.ID == workloadID {
+			// Deploy to destination
+			_, err := m.wlMgr.DeployWorkload(toNode, wl.Type, wl.Account,
+				wl.Creds, wl.GPUIndex, wl.Resources)
+			if err != nil {
+				return fmt.Errorf("deploy to %s: %w", toNode, err)
+			}
+			// Mark old as removed
+			m.wlMgr.UpdateStatus(workloadID, protocol.WorkloadRemoved)
+			log.Printf("[Lifecycle] Migrated %s from %s to %s", workloadID, fromNode, toNode)
+			return nil
+		}
+	}
+	return fmt.Errorf("workload %s not found on node %s", workloadID, fromNode)
+}
+
+// RestartNode triggers the pre-emptive restart flow for a single node.
+// This is an exported wrapper around executePreemptiveRestart.
+func (m *Manager) RestartNode(nodeID string) {
+	m.executePreemptiveRestart(nodeID)
+}
+
 // pickAlternativeNode finds the best node for a workload, excluding the source.
 func (m *Manager) pickAlternativeNode(excludeNodeID string, wl protocol.WorkloadSpec) string {
 	gpuRequired := wl.GPUIndex >= 0 || wl.Resources["gpu"] == "true"

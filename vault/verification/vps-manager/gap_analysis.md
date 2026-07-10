@@ -28,7 +28,8 @@ Basis: Zero-trust audit against executing code and docs, with measured test cove
 9. ✅ **Documentation**: Downgraded all overstated claims in README/PLAN/STATUS/CHANGELOG
 
 ### Integration Gaps (Not Complete)
-1. ❌ **Live Cell E2E tests**: `fabric stage`, `fabric run`, `fabric backup`, UCF dispatch need tests with real connected Cell (not mocks)
+1. ❌ **Evolution Engine consumption** — Engine publishes policy/architecture proposals via kernel events but downstream subsystems (adaptive transport, bandwidth scheduler, optimizer) do not yet consume these proposals
+2. ❌ **Live Cell E2E tests**: `fabric stage`, `fabric run`, `fabric backup`, UCF dispatch need tests with real connected Cell (not mocks)
 2. ❌ **Binary WebSocket upload**: Current chunked staging uses base64 in command payloads; need native binary WebSocket frames for efficiency
 3. ❌ **Running-Core non-admin API E2E**: Need tests that start real Core, auth as non-admin, verify command policy enforcement
 4. ❌ **Provider HTTP contract tests**: Providers hardcode API URLs; need DI (configurable `http.Client` or base URL) for fake HTTP server tests
