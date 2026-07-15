@@ -21,8 +21,10 @@
 //   - RTT: measured via UDP echo probes (RFC 862), not ICMP (no root).
 //   - Loss: tracked via sequence-number gaps in the probe stream.
 //   - Jitter: variance of RTT samples (MAD around EWMA mean).
-//   - Bandwidth: packet-pair dispersion — send 2 back-to-back probes,
-//     measure inter-arrival gap at receiver.
+//   - Bandwidth: packet-pair dispersion — the remote sentry agent's
+//     packetpair responder records the inter-arrival gap between two
+//     back-to-back UDP probes and returns the dispersion in the echo
+//     response. Bottleneck bandwidth = probe_size / dispersion.
 //
 // All measurements are EWMA-smoothed (α=0.125 by default, per standard
 // TCP congestion control practice). The composite score is a weighted
@@ -82,7 +84,83 @@ const (
 	LossWeight   = 3.0
 	RTTWeight    = 2.0
 	BwWeight     = 1.5
+
+	// ── Congestion Control Constants (AIMD) ──
+	// Based on TCP Reno (RFC 5681) adapted for path-weight context:
+	//   - Slow start: exponential growth when a recovering path comes back
+	//   - Congestion avoidance: additive increase, multiplicative decrease
+	//   - Recovery: weight drops to min on sustained loss
+
+	// AIMDIncrease is the additive increase per good cycle (CA mode).
+	AIMDIncrease = 1
+
+	// AIMDDecreaseFactor is the multiplicative decrease on loss (CA mode).
+	AIMDDecreaseFactor = 0.7
+
+	// LossThreshold is the loss rate above which we treat as congestion.
+	// 2% = RFC 5681 recommended threshold for entering fast recovery.
+	LossThreshold = 0.02
+
+	// SlowStartGrowth is the multiplier per cycle in slow-start mode.
+	SlowStartGrowth = 2.0
+
+	// SlowStartExitComposite is the composite score below which we stay
+	// in slow start even if loss is low (path not fully stable yet).
+	SlowStartExitComposite = 0.3
+
+	// RecoveryExitComposite is the composite at which a path transitions
+	// from Recovery back to SlowStart.
+	RecoveryExitComposite = MinScore * 1.5
+
+	// MaxConsecutiveLoss is how many consecutive high-loss cycles before
+	// we enter Recovery mode (back to min weight).
+	MaxConsecutiveLoss = 3
+
+	// HysteresisMinChange is the minimum absolute weight change to report.
+	HysteresisMinChange = 5
+
+	// HysteresisPctChange is the minimum relative weight change to report.
+	HysteresisPctChange = 0.10
 )
+
+// ── Congestion Control Types ──
+
+// CongestionMode represents the AIMD state of a path.
+type CongestionMode int
+
+const (
+	// ModeSlowStart is exponential growth after recovery.
+	ModeSlowStart CongestionMode = iota
+	// ModeCongestionAvoidance is additive increase / multiplicative decrease.
+	ModeCongestionAvoidance
+	// ModeRecovery is sustained loss — weight stays at minimum.
+	ModeRecovery
+)
+
+// String returns a human-readable name for the congestion mode.
+func (cm CongestionMode) String() string {
+	switch cm {
+	case ModeSlowStart:
+		return "slow-start"
+	case ModeCongestionAvoidance:
+		return "ca"
+	case ModeRecovery:
+		return "recovery"
+	default:
+		return "unknown"
+	}
+}
+
+// congestionState tracks AIMD state per path.
+type congestionState struct {
+	mode               CongestionMode
+	currentWeight      int
+	slowStartThreshold int
+	consecutiveLoss    int
+	consecutiveGood    int
+	cyclesSinceRecovery int
+	lastReportedWeight int
+}
 
 // ── Path Endpoint ──
 
@@ -197,6 +275,10 @@ type pathState struct {
 	weight    int
 	samples   int
 
+	// Congestion control (AIMD)
+	ccState *congestionState
+	ccWeight int // congestion-controlled weight (may differ from weight)
+
 	// Last probe time
 	lastProbe time.Time
 }
@@ -294,6 +376,11 @@ func (ps *PathScorer) AddPath(ep PathEndpoint) {
 		bwEWMA:   100.0, // initial guess: 100Mbps
 		composite: 0.8,
 		weight:    ep.InitialWeight,
+		ccWeight:  ep.InitialWeight,
+		ccState: &congestionState{
+			currentWeight:      ep.InitialWeight,
+			lastReportedWeight: ep.InitialWeight,
+		},
 	}
 }
 
@@ -489,9 +576,22 @@ func (ps *PathScorer) probeCycle() {
 		// Compute composite
 		p.composite = computeComposite(p.rttEWMA, p.jitterEWMA, p.lossRateEWMA, p.bwEWMA)
 
-		// Derive weight from composite
-		p.weight = ps.scoreToWeight(p.composite)
-		weightUpdates[nodeID] = p.weight
+		// Derive raw weight from composite (for congestion control input)
+		rawWeight := ps.scoreToWeight(p.composite)
+
+		// Apply congestion control (AIMD + slow-start)
+		// Uses loss rate and composite to govern weight changes
+		p.ccWeight = updateCongestion(p.ccState, p.composite, p.lossRateEWMA, ps.minWeight, ps.maxWeight)
+
+		// Use congestion-controlled weight as the effective weight
+		p.weight = p.ccWeight
+
+		// Apply hysteresis: only report if change is significant
+		if shouldReportWeight(p.ccState.lastReportedWeight, p.ccWeight) {
+			weightUpdates[nodeID] = p.ccWeight
+			p.ccState.lastReportedWeight = p.ccWeight
+		}
+		_ = rawWeight // raw weight available for analysis/logging
 	}
 
 	callback := ps.onWeightsUpdate
@@ -514,12 +614,15 @@ type probeResult struct {
 }
 
 // probeOnePath sends N probes to one path and sends results to the channel.
+// For packet-pair bandwidth estimation, all probes in a burst are sent
+// back-to-back (without waiting for responses), then responses are read.
+// The remote sentry agent's packetpair responder records inter-arrival
+// gaps and returns dispersion values in the echo response.
 func (ps *PathScorer) probeOnePath(p *pathState, results chan<- probeResult) {
 	// Resolve UDP address
 	addr, err := net.ResolveUDPAddr("udp", p.endpoint.Address)
 	if err != nil {
 		ps.logger.Printf("Probe %s: resolve error: %v", p.endpoint.NodeID, err)
-		// Treat unresolvable as lost probes
 		for i := 0; i < ps.probesPer; i++ {
 			results <- probeResult{nodeID: p.endpoint.NodeID, lost: true}
 		}
@@ -528,7 +631,6 @@ func (ps *PathScorer) probeOnePath(p *pathState, results chan<- probeResult) {
 
 	conn, err := net.DialUDP("udp", nil, addr)
 	if err != nil {
-		// Connection refused or unreachable — treat as lost
 		for i := 0; i < ps.probesPer; i++ {
 			results <- probeResult{nodeID: p.endpoint.NodeID, lost: true}
 		}
@@ -536,120 +638,79 @@ func (ps *PathScorer) probeOnePath(p *pathState, results chan<- probeResult) {
 	}
 	defer conn.Close()
 
-	// Send probes in burst (back-to-back for packet-pair dispersion)
 	nodeID := p.endpoint.NodeID
-	for i := 0; i < ps.probesPer; i++ {
-		result := ps.sendProbe(conn, nodeID, uint16(i), uint16(ps.probesPer))
-		results <- result
-	}
-}
+	nProbes := ps.probesPer
 
-// sendProbe sends one UDP probe, waits for the echo, and measures timing.
-// Uses RFC 862-style echo: sends probePayload, expects identical response.
-//
-// Probe packet format (64 bytes):
-//   - bytes 0-1:  sequence number (big-endian uint16)
-//   - bytes 2-3:  total probes in this burst (uint16, for packet-pair)
-//   - bytes 4-7:  send timestamp (UnixNano / 1e6, int64 milliseconds)
-//   - bytes 8-63: padding (zeros)
-//
-// Response is the same packet echoed back. This lets us measure:
-//   - RTT: receive_time − send_timestamp
-//   - Loss: missing sequence numbers
-//   - Jitter: RTT variance across probes
-//   - Packet-pair dispersion: inter-arrival gap between burst probes
-func (ps *PathScorer) sendProbe(conn *net.UDPConn, nodeID string, seqNum, totalProbes uint16) probeResult {
+	// Phase 1: Send all probes back-to-back without waiting
+	// (needed for packet-pair dispersion measurement)
+	probeBufs := make([][]byte, nProbes)
+	for i := 0; i < nProbes; i++ {
+		buf := make([]byte, ProbePayloadSize)
+		binary.BigEndian.PutUint16(buf[0:2], uint16(i))
+		binary.BigEndian.PutUint16(buf[2:4], uint16(nProbes))
+		sendTime := time.Now()
+		binary.BigEndian.PutUint64(buf[4:12], uint64(sendTime.UnixNano()/1e6))
+		probeBufs[i] = buf
 
-	// Build probe packet
-	pkt := make([]byte, ProbePayloadSize)
-	binary.BigEndian.PutUint16(pkt[0:2], seqNum)
-	binary.BigEndian.PutUint16(pkt[2:4], totalProbes)
-	sendTime := time.Now()
-	binary.BigEndian.PutUint64(pkt[4:12], uint64(sendTime.UnixNano()/1e6)) // ms
-
-	// Set deadline for read
-	conn.SetReadDeadline(time.Now().Add(ps.probeTO))
-
-	// Send probe
-	if _, err := conn.Write(pkt); err != nil {
-		return probeResult{nodeID: nodeID, lost: true}
-	}
-
-	// For packet-pair: if this is the first probe of a burst, send the second
-	// immediately (back-to-back) and measure dispersion.
-	// The bandwidth is estimated as: (probe_size * 8) / inter_arrival_gap_seconds
-	var firstProbeSentAt time.Time
-	if seqNum == 0 && totalProbes > 1 {
-		// Send second probe back-to-back
-		pkt2 := make([]byte, ProbePayloadSize)
-		binary.BigEndian.PutUint16(pkt2[0:2], 1)
-		binary.BigEndian.PutUint16(pkt2[2:4], totalProbes)
-		sendTime2 := time.Now()
-		binary.BigEndian.PutUint64(pkt2[4:12], uint64(sendTime2.UnixNano()/1e6))
-		if _, err := conn.Write(pkt2); err != nil {
-			// Best-effort; continue without bandwidth estimate
+		if _, err := conn.Write(buf); err != nil {
+			// Send failed — treat this and remaining as lost
+			for j := i; j < nProbes; j++ {
+				results <- probeResult{nodeID: nodeID, lost: true}
+			}
+			return
 		}
-		firstProbeSentAt = sendTime2
-		_ = firstProbeSentAt
 	}
 
-	// Read response
-	buf := make([]byte, ProbePayloadSize)
-	n, err := conn.Read(buf)
-	if err != nil {
-		return probeResult{nodeID: nodeID, lost: true}
-	}
+	// Phase 2: Read all responses with a deadline per read
+	for i := 0; i < nProbes; i++ {
+		conn.SetReadDeadline(time.Now().Add(ps.probeTO))
+		resp := make([]byte, ProbePayloadSize)
+		n, err := conn.Read(resp)
+		if err != nil {
+			results <- probeResult{nodeID: nodeID, lost: true}
+			continue
+		}
+		if n < 12 {
+			results <- probeResult{nodeID: nodeID, lost: true}
+			continue
+		}
 
-	recvTime := time.Now()
+		recvTime := time.Now()
 
-	if n < 12 {
-		return probeResult{nodeID: nodeID, lost: true}
-	}
+		// Parse send timestamp from echo
+		sentMs := int64(binary.BigEndian.Uint64(resp[4:12]))
+		if sentMs == 0 {
+			results <- probeResult{nodeID: nodeID, lost: true}
+			continue
+		}
 
-	// Parse sent timestamp from echo
-	sentMs := int64(binary.BigEndian.Uint64(buf[4:12]))
-	if sentMs == 0 {
-		return probeResult{nodeID: nodeID, lost: true}
-	}
+		// Calculate RTT
+		rttMs := float64(recvTime.UnixNano()/1e6 - sentMs)
+		if rttMs <= 0 {
+			rttMs = 0.1
+		}
 
-	// Calculate RTT
-	rttMs := float64(recvTime.UnixNano()/1e6 - sentMs)
-	if rttMs <= 0 {
-		rttMs = 0.1 // minimum floor
-	}
-
-	// Packet-pair bandwidth estimation
-	bwMbps := 0.0
-	if seqNum == 1 && totalProbes > 1 {
-		// This is the second probe of a packet pair.
-		// The dispersion gap was between the two sends at the remote side.
-		// We can estimate: bw = (probe_size * 8) / dispersion_seconds
-		// But we don't know the remote's send gap — we measure the receive gap.
-		// For a proper packet-pair, we'd need the receiver to echo both timestamps.
-		// Simplified: track the inter-arrival time and estimate from that.
-		// bw_mbps = (packet_size_bits * 2) / (inter_arrival_seconds * 1e6)
-		// This is a rough estimate, not scientifically precise, but gives
-		// useful relative ordering between paths.
-		_ = firstProbeSentAt
-		_ = recvTime
-		// We can't accurately do packet-pair with echo probes since both
-		// probes go the same round trip. Instead, estimate bandwidth from
-		// RTT vs. a baseline: lower RTT → likely higher available bandwidth.
-		// This is a heuristic used by many real-world systems.
-		// Map RTT to a bandwidth estimate: 1ms RTT ≅ 1000Mbps, 100ms ≅ 10Mbps
-		if rttMs > 0 {
-			bwMbps = 1000.0 / rttMs // inverse relationship
-			if bwMbps > 10000 {
-				bwMbps = 10000 // cap at 10Gbps
+		// Parse dispersion from responder (bytes 20-21)
+		// Dispersion = inter-arrival gap between burst probes at receiver
+		bwMbps := 0.0
+		if n >= 22 {
+			dispersion := uint16(binary.BigEndian.Uint16(resp[20:22]))
+			if dispersion > 0 {
+				// bandwidth = (probe_size_bytes * 8) / (dispersion_ms / 1000)
+				//          = (probe_size_bytes * 8 * 1000) / dispersion_ms
+				//          in Mbps: * 8 / 1e6
+				// Simplified: bwMbps = (ProbePayloadSize * 8 * 1000) / (dispersion_ms * 1e6)
+				//           = (ProbePayloadSize * 8) / (dispersion_ms * 1000)
+				bwMbps = float64(ProbePayloadSize*8) / (float64(dispersion) * 1000)
 			}
 		}
-	}
 
-	return probeResult{
-		nodeID:        nodeID,
-		rttMs:         rttMs,
-		bandwidthMbps: bwMbps,
-		lost:          false,
+		results <- probeResult{
+			nodeID:        nodeID,
+			rttMs:         rttMs,
+			bandwidthMbps: bwMbps,
+			lost:          false,
+		}
 	}
 }
 
@@ -947,6 +1008,142 @@ func SortedNodeIDs(st ScoreTable) []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+// ── Congestion Control (AIMD) ──
+
+// updateCongestion applies AIMD congestion control based on the path's
+// composite score and loss rate. Returns the congestion-controlled weight.
+//
+// State machine:
+//
+//	Recovery ──(composite >= RecoveryExitComposite)──→ SlowStart
+//	SlowStart ──(loss > LossThreshold || composite < SlowStartExitComposite)──→ CA
+//	CA ──(3 consecutive loss cycles)──→ Recovery
+//	CA ──(loss <= LossThreshold)──→ additive increase
+//	CA ──(loss > LossThreshold)──→ multiplicative decrease
+//
+// Based on TCP Reno (RFC 5681) with adaptations for path-weight routing.
+func updateCongestion(cs *congestionState, composite, lossRate float64, minW, maxW int) int {
+	if cs == nil {
+		return minW
+	}
+
+	// ── Recovery Mode ──
+	// Path is dead or severely degraded. Hold at minimum weight.
+	// Exits to SlowStart when composite improves above RecoveryExitComposite.
+	if cs.mode == ModeRecovery {
+		if composite >= RecoveryExitComposite {
+			// Recovery → SlowStart transition
+			cs.mode = ModeSlowStart
+			cs.slowStartThreshold = cs.currentWeight
+			cs.cyclesSinceRecovery = 0
+			// Weight stays at minW for the first slow-start cycle
+			return cs.currentWeight
+		}
+		cs.currentWeight = minW
+		cs.consecutiveLoss = 0
+		cs.consecutiveGood = 0
+		cs.cyclesSinceRecovery = 0
+		return cs.currentWeight
+	}
+
+	// ── Dead path (not yet in Recovery) ──
+	// Composite is very low but mode is not Recovery — transition to Recovery.
+	if composite < RecoveryExitComposite {
+		cs.mode = ModeRecovery
+		cs.currentWeight = minW
+		cs.consecutiveLoss = 0
+		cs.consecutiveGood = 0
+		cs.cyclesSinceRecovery = 0
+		return cs.currentWeight
+	}
+
+	// ── SlowStart Mode ──
+	// Exponential growth: double weight each cycle until loss is detected
+	// or composite drops below threshold.
+	if cs.mode == ModeSlowStart {
+		cs.cyclesSinceRecovery++
+
+		if lossRate > LossThreshold || composite < SlowStartExitComposite {
+			// Loss or degradation detected — exit slow start
+			cs.mode = ModeCongestionAvoidance
+			cs.slowStartThreshold = cs.currentWeight / 2
+			if cs.slowStartThreshold < minW {
+				cs.slowStartThreshold = minW
+			}
+			cs.consecutiveLoss++
+			cs.consecutiveGood = 0
+
+			// Apply multiplicative decrease on exit
+			cs.currentWeight = int(float64(cs.currentWeight) * AIMDDecreaseFactor)
+			if cs.currentWeight < minW {
+				cs.currentWeight = minW
+			}
+		} else {
+			// Exponential growth
+			newW := int(float64(cs.currentWeight) * SlowStartGrowth)
+			if newW > maxW {
+				newW = maxW
+			}
+			cs.currentWeight = newW
+			cs.consecutiveLoss = 0
+			cs.consecutiveGood++
+		}
+
+		return cs.currentWeight
+	}
+
+	// ── Congestion Avoidance Mode ──
+	// AIMD: additive increase on good cycles, multiplicative decrease on loss.
+	if lossRate > LossThreshold {
+		// Multiplicative Decrease
+		cs.currentWeight = int(float64(cs.currentWeight) * AIMDDecreaseFactor)
+		if cs.currentWeight < minW {
+			cs.currentWeight = minW
+		}
+		cs.consecutiveLoss++
+		cs.consecutiveGood = 0
+
+		if cs.consecutiveLoss >= MaxConsecutiveLoss {
+			cs.mode = ModeRecovery
+			cs.currentWeight = minW
+		}
+	} else {
+		// Additive Increase
+		cs.consecutiveLoss = 0
+		cs.consecutiveGood++
+		if cs.currentWeight < maxW {
+			cs.currentWeight += AIMDIncrease
+			if cs.currentWeight > maxW {
+				cs.currentWeight = maxW
+			}
+		}
+	}
+
+	return cs.currentWeight
+}
+
+// ── Hysteresis ──
+
+// shouldReportWeight determines whether a weight change is significant
+// enough to trigger the callback. Prevents micro-fluctuations from
+// causing unnecessary rebalancing.
+func shouldReportWeight(oldW, newW int) bool {
+	if oldW <= 0 {
+		return true // initial report
+	}
+	diff := oldW - newW
+	if diff < 0 {
+		diff = -diff
+	}
+	// Report if change exceeds either absolute or relative threshold
+	absThreshold := HysteresisMinChange
+	relThreshold := int(float64(oldW) * HysteresisPctChange)
+	if relThreshold > absThreshold {
+		absThreshold = relThreshold
+	}
+	return diff >= absThreshold
 }
 
 // ── Init ──

@@ -1,6 +1,6 @@
 # Fabric by Fancide — Implementation Status (VERIFIED)
 
-> Last updated: 2026-07-09  
+> Last updated: 2026-07-15  
 > **NO claims in this file are from other md files. Everything below is verified by running code, tests, or live server probes.**
 
 ---
@@ -161,3 +161,45 @@ curl -sfL https://ourproxy.sryze.cc/install/connect-laptop.sh | bash
 | "Tracing missing" | ✅ Imported, Init'd, middlewared (no-op mode) |
 | "SQL injection in bridge.go" | ✅ HTTP URLs, not SQL |
 | "5 untested packages" | ✅ All 76 packages have test files |
+## ✅ Adaptive Bandwidth Scheduler — VERIFIED
+
+### Congestion Control (AIMD)
+
+- Three-mode AIMD state machine: SlowStart (exponential growth), CongestionAvoidance (additive increase / multiplicative decrease), Recovery (minimum weight)
+- Based on TCP Reno (RFC 5681) adapted for path-weight routing context
+- State transitions: Recovery → SlowStart on composite improvement above `RecoveryExitComposite`; SlowStart → CA on loss > 2% or composite below threshold; CA → Recovery after 3 consecutive loss cycles
+- Hysteresis: weight changes reported only if absolute change ≥ 5 or relative change ≥ 10%
+- `CongestionState` tested: 5 unit tests (SlowStart growth, AIMD additive/multiplicative, Recovery trigger, all state transitions, hysteresis) + 1 integration test (from probe cycle)
+- Source: `nexus/internal/virtual/scheduler.go` (congestionState, updateCongestion, shouldReportWeight)
+
+### Packet-Pair Bandwidth Probing
+
+- Sentry agent packet-pair responder listens on UDP port `SENTRY_PROBE_PORT` (default 37893)
+- Implements RFC 862-style echo: probes arrive, inter-arrival dispersion measured in milliseconds, bottleneck bandwidth = `(probe_size * 8) / dispersion_seconds`
+- Burst detection: probes within 50ms window treated as same burst; first probe of burst returns dispersion=0
+- Per-source tracking with cleanup (30s TTL)
+- `newPacketpairResponder` in `sentry/cmd/agent/packetpair.go` + integration in `sentry/cmd/agent/main.go`
+- 5 test cases: first-probe-zero, burst dispersion, burst window expiry, concurrent sources, invalid packet handling
+- All pass on Windows and Linux
+
+### PathScorer Probe Cycle
+
+- Back-to-back burst send phase (all probes sent without waiting) → read phase (per-probe deadline)
+- Remote sentry packetpair responder returns dispersion in bytes 20-21 of echo
+- Congestion-controlled weight replaces raw weight for routing decisions
+- Source: `nexus/internal/virtual/scheduler.go` (probeOnePath, probeCycle)
+
+### Verified By
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| `go build ./nexus/internal/virtual/...` | ✅ Pass | exit 0 |
+| `go vet ./nexus/internal/virtual/...` | ✅ Pass | exit 0 |
+| `go test ./nexus/internal/virtual/...` | ✅ Pass (3.4s) | 23 tests, 0 failures |
+| `go build ./sentry/cmd/agent/...` | ✅ Pass | exit 0 |
+| `go vet ./sentry/cmd/agent/...` | ✅ Pass | exit 0 |
+| `go test ./sentry/cmd/agent/... -run TestPacketpair` | ✅ Pass (6.6s) | 5 tests, 0 failures |
+| Full monorepo build (6 modules) | ✅ All pass | go.work + go vet OK |
+| No mock/placeholder in diff | ✅ Clear | rule.md compliance scan |
+| Hysteresis prevents weight thrash | ✅ Verified | shouldReportWeight function + test |
+

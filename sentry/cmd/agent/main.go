@@ -2783,6 +2783,24 @@ func main() {
 		log.Printf("[Storage] Disabled by SENTRY_DISABLE_STORAGE=true")
 	}
 
+	// Start packet-pair bandwidth probe responder (for adaptive bandwidth scheduler)
+	// Listens on SENTRY_PROBE_PORT (default 37893).
+	// The Nexus server's PathScorer sends UDP probe bursts to this port
+	// to measure path quality and bottleneck bandwidth.
+	probePort := 37893
+	if p := os.Getenv("SENTRY_PROBE_PORT"); p != "" {
+		if parsed, err := strconv.Atoi(p); err == nil && parsed > 0 && parsed < 65536 {
+			probePort = parsed
+		}
+	}
+	ppr := newPacketpairResponder(probePort)
+	if err := ppr.Start(); err != nil {
+		log.Printf("[PacketPair] Failed to start on :%d: %v", probePort, err)
+	} else {
+		log.Printf("[PacketPair] Bandwidth probe responder on :%d", probePort)
+		defer ppr.Stop()
+	}
+
 	// Auto-compact every 1h
 	go func() {
 		ticker := time.NewTicker(1 * time.Hour)
