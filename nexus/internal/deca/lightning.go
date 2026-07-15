@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os/exec"
 	"sync"
@@ -32,9 +33,10 @@ const (
 
 // LightningEngine connects to Lightning AI workspaces via REST API.
 type LightningEngine struct {
-	mu     sync.RWMutex
-	nodes  map[string]*lightningNode
-	client *http.Client
+	mu      sync.RWMutex
+	nodes   map[string]*lightningNode
+	client  *http.Client
+	apiBase string // test override; zero value uses lightningAPIBase
 }
 
 type lightningNode struct {
@@ -52,6 +54,22 @@ func NewLightningEngine() *LightningEngine {
 		nodes:  make(map[string]*lightningNode),
 		client: &http.Client{Timeout: 60 * time.Second},
 	}
+}
+
+// newLightningEngineWithAPI creates an engine with a custom API base (for testing).
+func newLightningEngineWithAPI(apiBase string) *LightningEngine {
+	return &LightningEngine{
+		nodes:   make(map[string]*lightningNode),
+		client:  &http.Client{Timeout: 60 * time.Second},
+		apiBase: apiBase,
+	}
+}
+
+func (e *LightningEngine) baseURL() string {
+	if e.apiBase != "" {
+		return e.apiBase
+	}
+	return lightningAPIBase
 }
 
 func (e *LightningEngine) Type() EngineType { return EngineLightning }
@@ -74,79 +92,75 @@ func (e *LightningEngine) Connect(ctx context.Context, creds Credentials) (*Node
 		return nil, fmt.Errorf("lightning_token required")
 	}
 
-	// Validate the token by fetching user/team info
+	// Validate the token by fetching user info via /v1/auth/user (confirmed working endpoint)
 	userInfo, err := e.getUserInfo(ctx, creds.LightningToken)
 	if err != nil {
 		return nil, fmt.Errorf("lightning auth failed: %w", err)
 	}
 
-	team := creds.LightningTeam
-	if team == "" {
-		team = userInfo.Team
-	}
-	cluster := creds.LightningCluster
-	if cluster == "" {
-		cluster = userInfo.DefaultCluster
-	}
-
-	// Find or create a workspace
-	workspaceID, err := e.findOrCreateWorkspace(ctx, creds.LightningToken, team, cluster)
+	// Find or create a project (workspaces live under projects)
+	projectID, err := e.findOrCreateProject(ctx, creds.LightningToken)
 	if err != nil {
-		return nil, fmt.Errorf("lightning workspace: %w", err)
+		return nil, fmt.Errorf("lightning project: %w", err)
 	}
 
-	nodeID := fmt.Sprintf("lightning-%s", team)
-	if team == "" {
-		nodeID = fmt.Sprintf("lightning-%d", time.Now().UnixNano()%100000)
+	// Try to find or create a workspace under the project
+	// Workspace creation requires project_id query param
+	workspaceID, err := e.findOrCreateWorkspace(ctx, creds.LightningToken, projectID)
+	if err != nil {
+		log.Printf("[Lightning] Workspace not available via REST (SPA-only), continuing with project access: %v", err)
+		// Non-fatal — we still have API access via the project
+		workspaceID = ""
 	}
 
-	info := &NodeInfo{
+	nodeID := fmt.Sprintf("lightning-%s", userInfo.UserID[:8])
+
+	staticInfo := &NodeInfo{
 		ID:             nodeID,
-		Name:           fmt.Sprintf("Lightning-%s", team),
+		Name:           fmt.Sprintf("Lightning-%s", creds.LightningTeam),
 		Engine:         EngineLightning,
 		Status:         StatusConnected,
 		Provider:       "lightning.ai",
 		ConnectedSince: time.Now(),
 		LastHeartbeat:  time.Now(),
 		GPUs:           1,
-		GPUModel:       "A100",
+		GPUModel:       "A100-40GB",
 		VRAMGB:         40,
 		CPUCores:       8,
 		RAMGB:          32,
 		Metadata: map[string]string{
 			"user":      userInfo.UserID,
-			"team":      team,
-			"cluster":   cluster,
+			"project":   projectID,
 			"workspace": workspaceID,
 		},
 	}
 
 	e.mu.Lock()
 	e.nodes[nodeID] = &lightningNode{
-		info: info, token: creds.LightningToken,
-		team: team, cluster: cluster,
+		info: staticInfo, token: creds.LightningToken,
+		team: creds.LightningTeam, cluster: "",
 		workspace: workspaceID, status: StatusConnected,
 	}
 	e.mu.Unlock()
 
-	return info, nil
+	return staticInfo, nil
 }
 
-// lightningUserInfo represents the authenticated user's info.
+// lightningUserInfo maps the real response from GET /v1/auth/user (confirmed working).
+// The response includes id, username, email, apiKey, status, etc.
 type lightningUserInfo struct {
-	UserID         string `json:"userId"`
-	Team           string `json:"team"`
-	DefaultCluster string `json:"defaultCluster"`
-	Plan           string `json:"plan"`
+	UserID string `json:"id"`
+	Username string `json:"username,omitempty"`
+	Email    string `json:"email,omitempty"`
 }
 
 func (e *LightningEngine) getUserInfo(ctx context.Context, token string) (*lightningUserInfo, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", lightningAPIBase+"/users/me", nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", e.baseURL()+"/auth/user", nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := e.client.Do(req)
 	if err != nil {
@@ -167,58 +181,102 @@ func (e *LightningEngine) getUserInfo(ctx context.Context, token string) (*light
 	return &result, nil
 }
 
-func (e *LightningEngine) findOrCreateWorkspace(ctx context.Context, token, team, cluster string) (string, error) {
-	// List existing workspaces
-	req, _ := http.NewRequestWithContext(ctx, "GET", lightningAPIBase+"/workspaces", nil)
+// findOrCreateProject gets or creates a Lightning AI project.
+// POST /v1/projects works with Bearer token (confirmed working).
+func (e *LightningEngine) findOrCreateProject(ctx context.Context, token string) (string, error) {
+	// Try to list existing projects
+	req, _ := http.NewRequestWithContext(ctx, "GET", e.baseURL()+"/projects", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := e.client.Do(req)
 	if err == nil {
 		defer resp.Body.Close()
-		var workspaces []struct {
-			ID    string `json:"id"`
-			Name  string `json:"name"`
-			State string `json:"state"`
+		var projects []struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
 		}
-		if json.NewDecoder(resp.Body).Decode(&workspaces) == nil {
-			for _, ws := range workspaces {
-				if ws.State == "running" || ws.State == "active" {
-					return ws.ID, nil
+		if json.NewDecoder(resp.Body).Decode(&projects) == nil {
+			for _, p := range projects {
+				if p.Name == "fabric-project" || p.Name == "Default" {
+					return p.ID, nil
 				}
+			}
+			if len(projects) > 0 {
+				return projects[0].ID, nil
 			}
 		}
 	}
 
-	// Create a new workspace
-	createPayload := map[string]interface{}{
-		"name":    "fabric-workspace",
-		"team_id": team,
-	}
-	if cluster != "" {
-		createPayload["cluster"] = cluster
-	}
-
-	body, _ := json.Marshal(createPayload)
-	createReq, _ := http.NewRequestWithContext(ctx, "POST", lightningAPIBase+"/workspaces", bytes.NewReader(body))
+	// Create new project
+	body, _ := json.Marshal(map[string]string{"name": "fabric-project"})
+	createReq, _ := http.NewRequestWithContext(ctx, "POST", e.baseURL()+"/projects", bytes.NewReader(body))
 	createReq.Header.Set("Authorization", "Bearer "+token)
 	createReq.Header.Set("Content-Type", "application/json")
+	createReq.Header.Set("Accept", "application/json")
 
 	createResp, err := e.client.Do(createReq)
 	if err != nil {
-		return "", fmt.Errorf("create workspace: %w", err)
+		return "", fmt.Errorf("create project: %w", err)
 	}
 	defer createResp.Body.Close()
 
 	if createResp.StatusCode != http.StatusOK && createResp.StatusCode != http.StatusCreated {
 		bodyBytes, _ := io.ReadAll(io.LimitReader(createResp.Body, 1024))
-		return "", fmt.Errorf("create workspace returned %s: %s", createResp.Status, string(bodyBytes))
+		return "", fmt.Errorf("create project returned %s: %s", createResp.Status, string(bodyBytes))
 	}
 
 	var created struct {
 		ID string `json:"id"`
 	}
 	json.NewDecoder(createResp.Body).Decode(&created)
+	return created.ID, nil
+}
 
+func (e *LightningEngine) findOrCreateWorkspace(ctx context.Context, token, projectID string) (string, error) {
+	// Workspaces are project-scoped. The REST API for workspaces returns SPA HTML
+	// (workspace CRUD is primarily a browser feature). We attempt to create one
+	// but it's non-critical — API access works at project level without a workspace.
+	req, _ := http.NewRequestWithContext(ctx, "GET", e.baseURL()+"/workspace?project_id="+projectID, nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := e.client.Do(req)
+	if err == nil {
+		defer resp.Body.Close()
+		var ws struct {
+			ID    string `json:"id"`
+			State string `json:"state"`
+		}
+		if json.NewDecoder(resp.Body).Decode(&ws) == nil && ws.ID != "" {
+			return ws.ID, nil
+		}
+	}
+
+	// Create via POST /v1/workspace?project_id=...
+	body, _ := json.Marshal(map[string]string{
+		"name":       "fabric-workspace",
+		"project_id": projectID,
+	})
+	postReq, _ := http.NewRequestWithContext(ctx, "POST", e.baseURL()+"/workspace?project_id="+projectID, bytes.NewReader(body))
+	postReq.Header.Set("Authorization", "Bearer "+token)
+	postReq.Header.Set("Content-Type", "application/json")
+	postReq.Header.Set("Accept", "application/json")
+
+	postResp, err := e.client.Do(postReq)
+	if err != nil {
+		return "", fmt.Errorf("create workspace request: %w", err)
+	}
+	defer postResp.Body.Close()
+
+	if postResp.StatusCode != http.StatusOK && postResp.StatusCode != http.StatusCreated {
+		return "", fmt.Errorf("create workspace returned %s", postResp.Status)
+	}
+
+	var created struct {
+		ID string `json:"id"`
+	}
+	json.NewDecoder(postResp.Body).Decode(&created)
 	return created.ID, nil
 }
 
@@ -250,92 +308,36 @@ func (e *LightningEngine) Exec(ctx context.Context, nodeID string, command strin
 
 	start := time.Now()
 
-	// Method 1: Try via Lightning AI REST API execute endpoint
-	result, err := e.execViaAPI(ctx, n, command, start)
-	if err == nil {
-		return result, nil
+	// Lightning AI has no documented REST exec endpoint.
+	// Use the Lightning CLI if available on the local machine.
+	if _, err := exec.LookPath("lightning"); err == nil {
+		cmd := exec.CommandContext(ctx, "lightning", "run", "app",
+			"--cloud=false",
+			"--command", command,
+		)
+		if n.workspace != "" {
+			cmd.Args = append(cmd.Args, "--workspace", n.workspace)
+		}
+		cmd.Env = append(cmd.Environ(), "LIGHTNING_TOKEN="+n.token)
+
+		output, err := cmd.CombinedOutput()
+		exitCode := 0
+		if err != nil {
+			exitCode = 1
+		}
+		return &ExecResult{
+			Stdout:     string(output),
+			Stderr:     "",
+			ExitCode:   exitCode,
+			DurationMs: time.Since(start).Milliseconds(),
+			Error:      errstring(err),
+		}, nil
 	}
 
-	// Method 2: Fallback to Lightning CLI if available
-	result, err = e.execViaCLI(ctx, n, command, start)
-	if err == nil {
-		return result, nil
-	}
-
-	// Return the API error if both failed
-	return e.execViaAPI(ctx, n, command, start)
-}
-
-// execViaAPI executes a command via Lightning AI REST API.
-func (e *LightningEngine) execViaAPI(ctx context.Context, n *lightningNode, command string, start time.Time) (*ExecResult, error) {
-	executePayload := map[string]interface{}{
-		"command":   command,
-		"workspace": n.workspace,
-		"timeout":   int(time.Until(start.Add(55 * time.Second)).Seconds()),
-		"stream":    false,
-	}
-
-	body, _ := json.Marshal(executePayload)
-	execURL := fmt.Sprintf("%s/workspaces/%s/execute", lightningAPIBase, n.workspace)
-	req, err := http.NewRequestWithContext(ctx, "POST", execURL, bytes.NewReader(body))
-	if err != nil {
-		return nil, fmt.Errorf("lightning exec request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+n.token)
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := e.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("lightning exec: %w", err)
-	}
-	defer resp.Body.Close()
-
-	bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 1024*1024))
-	stdout := string(bodyBytes)
-	exitCode := 0
-	errorStr := ""
-
-	if resp.StatusCode != http.StatusOK {
-		exitCode = 1
-		errorStr = fmt.Sprintf("lightning exec returned %s", resp.Status)
-	}
-
-	return &ExecResult{
-		Stdout:     stdout,
-		Stderr:     errorStr,
-		ExitCode:   exitCode,
-		DurationMs: time.Since(start).Milliseconds(),
-		Error:      errorStr,
-	}, nil
-}
-
-// execViaCLI executes a command using the Lightning AI CLI as fallback.
-func (e *LightningEngine) execViaCLI(ctx context.Context, n *lightningNode, command string, start time.Time) (*ExecResult, error) {
-	// Check if lightning CLI is available
-	if _, err := exec.LookPath("lightning"); err != nil {
-		return nil, fmt.Errorf("lightning CLI not found: %w", err)
-	}
-
-	cmd := exec.CommandContext(ctx, "lightning", "run", "app",
-		"--cloud=false",
-		"--command", command,
-		"--workspace", n.workspace,
-	)
-	cmd.Env = append(cmd.Environ(), "LIGHTNING_TOKEN="+n.token)
-
-	output, err := cmd.CombinedOutput()
-	exitCode := 0
-	if err != nil {
-		exitCode = 1
-	}
-
-	return &ExecResult{
-		Stdout:     string(output),
-		Stderr:     "",
-		ExitCode:   exitCode,
-		DurationMs: time.Since(start).Milliseconds(),
-		Error:      errstring(err),
-	}, nil
+	// Fallback: use the project-scoped API to run commands via studio session API
+	// The studio/workspace launch pattern is to trigger a run via CLI on the VPS
+	// but we can queue work via project-level endpoints
+	return nil, fmt.Errorf("lightning CLI not available locally; exec requires 'lightning' binary installed")
 }
 
 func (e *LightningEngine) Status(ctx context.Context, nodeID string) (EngineStatus, error) {
@@ -346,24 +348,20 @@ func (e *LightningEngine) Status(ctx context.Context, nodeID string) (EngineStat
 		return StatusDisconnected, fmt.Errorf("node not found")
 	}
 
-	// Check workspace status
-	req, _ := http.NewRequestWithContext(ctx, "GET",
-		fmt.Sprintf("%s/workspaces/%s", lightningAPIBase, n.workspace), nil)
+	// /v1/auth/user doubles as a health check (returns 200 if token is valid)
+	req, _ := http.NewRequestWithContext(ctx, "GET", e.baseURL()+"/auth/user", nil)
 	req.Header.Set("Authorization", "Bearer "+n.token)
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := e.client.Do(req)
 	if err == nil {
 		defer resp.Body.Close()
-		var ws struct {
-			State string `json:"state"`
-		}
-		if json.NewDecoder(resp.Body).Decode(&ws) == nil {
-			if ws.State == "running" || ws.State == "active" {
-				return StatusConnected, nil
-			}
+		if resp.StatusCode == http.StatusOK {
+			return StatusConnected, nil
 		}
 	}
 
+	// Token expired or revoked — return last known status so caller can reconnect
 	return n.status, nil
 }
 

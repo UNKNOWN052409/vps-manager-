@@ -158,8 +158,14 @@ func main() {
 		cmdTurbo(cfg, os.Args[2:])
 	case "connect", "link":
 		cmdConnect(cfg, os.Args[2:])
-	case "laptop", "max", "bandwidth":
+	case "laptop", "max":
 		cmdLaptop(cfg, os.Args[2:])
+	case "bandwidth":
+		if len(os.Args) > 2 && (os.Args[2] == "status" || os.Args[2] == "routes" || os.Args[2] == "proxy") {
+			cmdBandwidthMgr(cfg, os.Args[2:])
+		} else {
+			cmdLaptop(cfg, os.Args[2:])
+		}
 	case "share":
 		cmdShare(cfg, os.Args[2:])
 	case "edge":
@@ -1217,6 +1223,8 @@ func cmdShare(cfg Config, args []string) {
 	fmt.Println("")
 	fmt.Println("Phone note: Termux can start the local proxy. Whole-phone mobile-data routing needs Android VPN/WireGuard mode; Wi-Fi proxy/PAC works for apps that respect proxy settings.")
 }
+
+// cmdBandwidthMgr is defined in cmd_bandwidth.go
 
 func cmdLaptop(cfg Config, args []string) {
 	listen := "127.0.0.1:1080"
