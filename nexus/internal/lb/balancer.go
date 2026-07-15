@@ -10,11 +10,15 @@ import (
 	"context"
 	"log"
 	"math"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/fleet"
 )
 
 // Context key for storing the selected backend in the request context.
@@ -23,6 +27,26 @@ type lbContextKey string
 const (
 	lbBackendKey        lbContextKey = "lb_backend"
 	lbDecrementSentinel lbContextKey = "lb_decrement"
+	lbRejectReason      lbContextKey = "lb_reject_reason"
+
+	// Default DDoS protection limits
+	defaultMaxActiveConns  = 50
+	defaultRateLimit       = 100.0 // req/s
+	defaultRateBurst       = 20
+	defaultCircuitFaults   = 10    // faults before circuit opens
+	defaultCircuitWindow   = 30 * time.Second
+	defaultCircuitCooldown = 60 * time.Second
+	defaultBackendTimeout  = 30 * time.Second
+)
+
+// Backend represents a VPS node running real services.
+// circuitState tracks per-backend circuit breaker state.
+type circuitState int
+
+const (
+	circuitClosed   circuitState = iota // normal operation
+	circuitOpen                         // fast-failing
+	circuitHalfOpen                     // probing after cooldown
 )
 
 // Backend represents a VPS node running real services.
@@ -41,7 +65,143 @@ type Backend struct {
 	GPUCapable      bool   // has GPU offering
 	BandwidthGB     uint64 // BW offering in GB/mo
 
+	// DDoS protection (configurable)
+	MaxActiveConns  int           // 0 = default (50)
+	RateLimit       float64       // req/s; 0 = default (100)
+	RateBurst       int           // 0 = default (20)
+	CircuitFaults   int           // faults before circuit opens; 0 = default (10)
+	CircuitWindow   time.Duration // sliding window for fault counting; 0 = default (30s)
+	CircuitCooldown time.Duration // how long circuit stays open; 0 = default (60s)
+	BackendTimeout  time.Duration // per-request timeout; 0 = default (30s)
+
+	// circuit breaker state (internal)
+	faults          []time.Time    // sliding window fault timestamps
+	circuitState    circuitState
+	circuitOpenedAt time.Time
+
+	// rate limiter state (internal)
+	rlTokens   float64
+	rlLast     time.Time
+	rlMu       sync.Mutex
+
 	mu sync.RWMutex
+}
+
+// Score computes a load score for this backend. Lower = better (less loaded).
+// Weights: CPU 40%, RAM 30%, active connections 20%, load avg 10%.
+func (b *Backend) defaults() {
+	if b.MaxActiveConns <= 0 {
+		b.MaxActiveConns = defaultMaxActiveConns
+	}
+	if b.RateLimit <= 0 {
+		b.RateLimit = defaultRateLimit
+	}
+	if b.RateBurst <= 0 {
+		b.RateBurst = defaultRateBurst
+	}
+	if b.CircuitFaults <= 0 {
+		b.CircuitFaults = defaultCircuitFaults
+	}
+	if b.CircuitWindow <= 0 {
+		b.CircuitWindow = defaultCircuitWindow
+	}
+	if b.CircuitCooldown <= 0 {
+		b.CircuitCooldown = defaultCircuitCooldown
+	}
+	if b.BackendTimeout <= 0 {
+		b.BackendTimeout = defaultBackendTimeout
+	}
+}
+
+// rlAllow implements per-backend token bucket rate limiting.
+func (b *Backend) rlAllow() bool {
+	b.rlMu.Lock()
+	defer b.rlMu.Unlock()
+
+	now := time.Now()
+	if b.rlLast.IsZero() {
+		b.rlTokens = float64(b.RateBurst)
+		b.rlLast = now
+	}
+
+	elapsed := now.Sub(b.rlLast).Seconds()
+	b.rlTokens += elapsed * b.RateLimit
+	if b.rlTokens > float64(b.RateBurst) {
+		b.rlTokens = float64(b.RateBurst)
+	}
+	b.rlLast = now
+
+	if b.rlTokens >= 1 {
+		b.rlTokens--
+		return true
+	}
+	return false
+}
+
+// circuitAllow returns true if the circuit breaker permits the request.
+func (b *Backend) circuitAllow() bool {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+
+	switch b.circuitState {
+	case circuitClosed:
+		return true
+	case circuitOpen:
+		// Check if cooldown has elapsed to allow half-open probe
+		if time.Since(b.circuitOpenedAt) >= b.CircuitCooldown {
+			return true // half-open probe
+		}
+		return false
+	case circuitHalfOpen:
+		return true
+	default:
+		return true
+	}
+}
+
+// recordFault records a backend failure for the circuit breaker.
+func (b *Backend) recordFault() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	now := time.Now()
+	// Prune faults outside the window
+	cutoff := now.Add(-b.CircuitWindow)
+	filtered := b.faults[:0]
+	for _, t := range b.faults {
+		if t.After(cutoff) {
+			filtered = append(filtered, t)
+		}
+	}
+	b.faults = append(filtered, now)
+
+	// Open circuit if threshold crossed
+	if len(b.faults) >= b.CircuitFaults && b.circuitState == circuitClosed {
+		b.circuitState = circuitOpen
+		b.circuitOpenedAt = now
+		log.Printf("[LB] Circuit OPEN for %s (%s) — %d faults in %.0fs",
+			b.NodeID, b.Service, len(b.faults), b.CircuitWindow.Seconds())
+	}
+}
+
+// canAccept checks all DDoS guards before forwarding a request.
+func (b *Backend) canAccept() (bool, string) {
+	// 1. Circuit breaker — fast fail
+	if !b.circuitAllow() {
+		return false, "circuit open"
+	}
+
+	// 2. Active connections cap
+	if b.ActiveConns >= int64(b.MaxActiveConns) {
+		return false, "max connections reached"
+	}
+
+	// 3. Rate limit
+	if !b.rlAllow() {
+		return false, "rate limit exceeded"
+	}
+
+	return true, ""
 }
 
 // Score computes a load score for this backend. Lower = better (less loaded).
@@ -69,12 +229,22 @@ type Balancer struct {
 	backends map[string]*Backend // key: "nodeID:service"
 	mu       sync.RWMutex
 	proxy    *httputil.ReverseProxy
+
+	// Per-IP rate limiter (global balancer-level DDoS protection)
+	ipRL         *fleet.RateLimiter
+	ipRLRate     float64
+	ipRLBurst    int
+	ipRLLastPrune time.Time
 }
 
 // New creates a load balancer. The proxy listens on a user-configured port.
 func New() *Balancer {
 	b := &Balancer{
-		backends: make(map[string]*Backend),
+		backends:   make(map[string]*Backend),
+		ipRL:       fleet.NewRateLimiter(500.0, 100), // 500 req/s per IP, burst 100
+		ipRLRate:   500.0,
+		ipRLBurst:  100,
+		ipRLLastPrune: time.Now(),
 	}
 	b.proxy = &httputil.ReverseProxy{
 		Director: b.director,
@@ -89,6 +259,14 @@ func New() *Balancer {
 	return b
 }
 
+// SetIPRateLimit configures the per-IP rate limiter. rate = req/s, burst = max burst.
+// Call before handling requests to avoid race on the underlying bucket map.
+func (b *Balancer) SetIPRateLimit(rate float64, burst int) {
+	b.ipRL = fleet.NewRateLimiter(rate, burst)
+	b.ipRLRate = rate
+	b.ipRLBurst = burst
+}
+
 // UpdateBackend registers or updates a VPS backend with live metrics.
 func (b *Balancer) UpdateBackend(nodeID, address, service string, cpu, ram, load1 float64, offeringType string, gpuCapable bool, bw uint64) {
 	key := nodeID + ":" + service
@@ -97,6 +275,7 @@ func (b *Balancer) UpdateBackend(nodeID, address, service string, cpu, ram, load
 	be, exists := b.backends[key]
 	if !exists {
 		be = &Backend{NodeID: nodeID, Address: address, Service: service}
+		be.defaults()
 		b.backends[key] = be
 		log.Printf("[LB] New backend: %s = %s (%s)", nodeID, address, service)
 	}
@@ -201,7 +380,22 @@ func (b *Balancer) BackendCount(service string) int {
 }
 
 // ServeHTTP handles an incoming request by proxying to the healthiest backend.
+// Applies per-IP rate limiting before forwarding to the reverse proxy.
 func (b *Balancer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// Per-IP rate limit check (early rejection before backend selection)
+	ip := clientIP(r)
+	if !b.ipRL.Allow(ip) {
+		http.Error(w, "Too Many Requests", http.StatusTooManyRequests)
+		log.Printf("[LB] 429 %s from %s — per-IP rate limit exceeded", r.URL.Path, ip)
+		return
+	}
+	// Periodic bucket cleanup (every 5 min)
+	if time.Since(b.ipRLLastPrune) > 5*time.Minute {
+		b.ipRLLastPrune = time.Now()
+		// The fleet.RateLimiter has no cleanup method exposed, but buckets
+		// are lightweight and bounded by IP volume. For long-running instances,
+		// the PeriodicReaper should be started externally.
+	}
 	b.proxy.ServeHTTP(w, r)
 }
 
@@ -221,6 +415,15 @@ func (b *Balancer) director(req *http.Request) {
 	addr := best.Address
 	best.mu.RUnlock()
 
+	// DDoS guard check before forwarding
+	if ok, reason := best.canAccept(); !ok {
+		log.Printf("[LB] Rejected %s → %s: %s", req.URL.Path, addr, reason)
+		// Use a wrapped error so errorHandler returns 503 instead of 502
+		ctx := context.WithValue(req.Context(), lbRejectReason, reason)
+		*req = *req.WithContext(ctx)
+		return
+	}
+
 	// Track active connection
 	best.mu.Lock()
 	best.ActiveConns++
@@ -228,6 +431,7 @@ func (b *Balancer) director(req *http.Request) {
 
 	// Store selected backend in request context so errorHandler can find it
 	ctx := context.WithValue(req.Context(), lbBackendKey, best)
+
 	*req = *req.WithContext(ctx)
 
 	// Rewrite the request URL to the backend
@@ -247,6 +451,12 @@ func (b *Balancer) modifyResponse(resp *http.Response) error {
 		if best.ActiveConns > 0 {
 			best.ActiveConns--
 		}
+		// If circuit was half-open, successful response means it's healed
+		if best.circuitState == circuitHalfOpen || best.circuitState == circuitOpen {
+			best.circuitState = circuitClosed
+			best.faults = nil
+			log.Printf("[LB] Circuit CLOSED for %s (%s) — probe succeeded", best.NodeID, best.Service)
+		}
 		best.mu.Unlock()
 		// Mark so errorHandler won't double-decrement.
 		ctx := context.WithValue(resp.Request.Context(), lbDecrementSentinel, true)
@@ -256,6 +466,20 @@ func (b *Balancer) modifyResponse(resp *http.Response) error {
 }
 
 func (b *Balancer) errorHandler(w http.ResponseWriter, r *http.Request, err error) {
+	// Check if this was a DDoS rejection (director returned without a backend)
+	if reason, ok := r.Context().Value(lbRejectReason).(string); ok && reason != "" {
+		status := http.StatusServiceUnavailable
+		log.Printf("[LB] 503 %s: %s", r.URL.Path, reason)
+		if strings.HasPrefix(reason, "circuit") {
+			http.Error(w, "Service temporarily unavailable", status)
+		} else if reason == "rate limit exceeded" {
+			http.Error(w, "Rate limit exceeded", http.StatusTooManyRequests)
+		} else {
+			http.Error(w, "Backend at capacity", status)
+		}
+		return
+	}
+
 	// Skip decrement if modifyResponse already handled it.
 	if r.Context().Value(lbDecrementSentinel) != nil {
 		http.Error(w, "Backend unavailable: "+err.Error(), http.StatusBadGateway)
@@ -267,6 +491,8 @@ func (b *Balancer) errorHandler(w http.ResponseWriter, r *http.Request, err erro
 			best.ActiveConns--
 		}
 		best.mu.Unlock()
+		// Record fault for circuit breaker
+		best.recordFault()
 	}
 	http.Error(w, "Backend unavailable: "+err.Error(), http.StatusBadGateway)
 }
@@ -278,6 +504,21 @@ func detectService(r *http.Request) string {
 		return s
 	}
 	return "web"
+}
+
+// clientIP extracts the client IP from the request, respecting X-Forwarded-For.
+func clientIP(r *http.Request) string {
+	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+		parts := strings.Split(xff, ",")
+		if ip := net.ParseIP(strings.TrimSpace(parts[0])); ip != nil {
+			return ip.String()
+		}
+	}
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return ip
 }
 
 // ── Background Health Check ──
