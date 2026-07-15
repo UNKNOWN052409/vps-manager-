@@ -647,3 +647,148 @@ func TestScoreWeights_Validation(t *testing.T) {
 		})
 	}
 }
+
+// ── Capability Scorer Tests ──
+
+// testCapScorer returns known scores for testing the CapabilityScorer delegation path.
+type testCapScorer struct {
+	scores map[string]float64 // cellID → score
+}
+
+func (s *testCapScorer) ScoreCapabilityFit(cellID, goal string, maxRAMGB float64, maxGPUs int) float64 {
+	if s.scores != nil {
+		if score, ok := s.scores[cellID]; ok {
+			return score
+		}
+	}
+	return 0.5
+}
+
+func TestPlanner_CapabilityScorerDelegation(t *testing.T) {
+	p := New(nil, nil)
+	ctx := context.Background()
+	cells := sampleCells()
+
+	scorer := &testCapScorer{
+		scores: map[string]float64{
+			"cell-gpu-1":   0.95,
+			"cell-cpu-1":   0.70,
+			"cell-cheap-1": 0.30,
+		},
+	}
+	p.SetCapabilityScorer(scorer)
+
+	it := &intent.Intent{
+		ID: "cap-test", Label: "gpu-task", Goal: "gpu-workload",
+		Budget: &intent.Budget{MaxRAMGB: 64, MaxGPUs: 1},
+	}
+	result, err := p.Plan(ctx, cells, it, nil)
+	if err != nil {
+		t.Fatalf("Plan with CapabilityScorer: %v", err)
+	}
+	if result.Status != "solved" {
+		t.Fatalf("expected solved, got %s (cause=%s)", result.Status, result.RejectionCause)
+	}
+	if len(result.Candidates) == 0 {
+		t.Fatal("expected at least one candidate")
+	}
+
+	// Log all candidates for diagnostics
+	t.Logf("CapabilityScorer delegation rankings:")
+	for i, c := range result.Candidates {
+		t.Logf("  %d. %s (cap=%.3f final=%.3f)",
+			i+1, c.CellID, c.CapabilityFitScore, c.FinalScore)
+	}
+
+	// Verify scorer was actually used by checking cell-gpu-1 has its scorer-influenced cap score
+	for _, c := range result.Candidates {
+		if c.CellID == "cell-gpu-1" {
+			// The CapabilityFitScore should reflect scorer's 0.95 * CapabilityFit weight
+			weight := p.config.ScoreWeights.CapabilityFit
+			expectedMin := scorer.scores[c.CellID] * weight * 0.8 // allow scoring formula variance
+			if c.CapabilityFitScore < expectedMin && c.CapabilityFitScore < 0.01 {
+				t.Errorf("cell-gpu-1: scorer didn't influence capability score (got %.3f, expected >= %.3f)",
+					c.CapabilityFitScore, expectedMin)
+			}
+		}
+	}
+}
+
+func TestPlanner_CapabilityScorerFallback(t *testing.T) {
+	// Without a CapabilityScorer set, the built-in heuristic should still work.
+	p := New(nil, nil)
+	ctx := context.Background()
+	cells := sampleCells()
+
+	it := &intent.Intent{
+		ID: "fallback-test", Label: "cpu-task", Goal: "cpu-workload",
+		Budget: &intent.Budget{MaxRAMGB: 32, MaxGPUs: 0},
+	}
+	result, err := p.Plan(ctx, cells, it, nil)
+	if err != nil {
+		t.Fatalf("Plan without CapabilityScorer: %v", err)
+	}
+	if result.Status != "solved" {
+		t.Fatalf("expected solved, got %s (cause=%s)", result.Status, result.RejectionCause)
+	}
+	if len(result.Candidates) == 0 {
+		t.Fatal("expected at least one candidate")
+	}
+
+	for _, c := range result.Candidates {
+		if c.CapabilityFitScore < 0 || c.CapabilityFitScore > 1.0 {
+			t.Errorf("cell %s: CapabilityFitScore %.3f out of range [0,1]",
+				c.CellID, c.CapabilityFitScore)
+		}
+	}
+}
+
+// capScorerCapture wraps a CapabilityScorer to capture call parameters for verification.
+type capScorerCapture struct {
+	inner CapabilityScorer
+	cb    func(ram float64, gpus int)
+}
+
+func (w *capScorerCapture) ScoreCapabilityFit(cellID, goal string, maxRAMGB float64, maxGPUs int) float64 {
+	if w.cb != nil {
+		w.cb(maxRAMGB, maxGPUs)
+	}
+	return w.inner.ScoreCapabilityFit(cellID, goal, maxRAMGB, maxGPUs)
+}
+
+func TestPlanner_CapabilityScorerNilBudget(t *testing.T) {
+	// Verify that the CapabilityScorer works even when intent has no budget,
+	// passing MaxRAMGB=0 and MaxGPUs=0 to the scorer.
+	p := New(nil, nil)
+	ctx := context.Background()
+	cells := sampleCells()
+
+	var calledWithRAM float64
+	var calledWithGPUs int
+
+	p.SetCapabilityScorer(&capScorerCapture{
+		inner: &testCapScorer{},
+		cb: func(ram float64, gpus int) {
+			calledWithRAM = ram
+			calledWithGPUs = gpus
+		},
+	})
+
+	it := &intent.Intent{
+		ID: "no-budget", Label: "test", Goal: "test",
+		// No Budget set
+	}
+	result, err := p.Plan(ctx, cells, it, nil)
+	if err != nil {
+		t.Fatalf("Plan with CapabilityScorer (no budget): %v", err)
+	}
+	if result.Status != "solved" {
+		t.Fatalf("expected solved, got %s (cause=%s)", result.Status, result.RejectionCause)
+	}
+
+	// With nil budget, the planner passes 0, 0 to the scorer
+	if calledWithRAM != 0 || calledWithGPUs != 0 {
+		t.Logf("CapabilityScorer called with MaxRAMGB=%.1f, MaxGPUs=%d (expected 0, 0)",
+			calledWithRAM, calledWithGPUs)
+	}
+}

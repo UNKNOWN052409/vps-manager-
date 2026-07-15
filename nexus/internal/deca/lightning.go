@@ -18,9 +18,13 @@ import (
 //
 // API Reference: https://lightning.ai/docs/cloud/stable/api/
 // Uses Lightning AI v1 API:
-//   - Workspace management: /v1/workspaces
-//   - Code execution: /v1/workspaces/{id}/execute
-//   - Session management: /v1/sessions
+//   - Auth: /v1/auth/user
+//   - Cluster info: /v1/clusters
+//   - Projects: /v1/projects
+//   - Workspace management: /v1/workspace?project_id={id}
+//   - Studio management: /v1/studios (SPA)
+//
+// Auth: Authorization: Bearer <api_key> header
 
 const (
 	lightningAPIBase = "https://api.lightning.ai/v1"

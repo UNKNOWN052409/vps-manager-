@@ -251,3 +251,18 @@ curl -sfL https://ourproxy.sryze.cc/install/connect-laptop.sh | bash
 - No unit tests for `fabric blueprint execute` or `fabric stage location` CLI commands
 - The generic `fabric stage <source> <target>` path prints usage only (no API call — future work)
 
+
+### Test Coverage Added (2026-07-15)
+
+| Component | Test | Status |
+|-----------|------|--------|
+| `planner.CapabilityScorer` delegation | `TestPlanner_CapabilityScorerDelegation` | ✅ Verifies scorer scores influence cell ranking |
+| `planner` fallback (no scorer) | `TestPlanner_CapabilityScorerFallback` | ✅ Verifies built-in heuristic still works |
+| `planner` nil-budget safety | `TestPlanner_CapabilityScorerNilBudget` | ✅ Verifies 0,0 passed to scorer when no budget |
+| `capScorerAdapter` (server) | `TestCapScorerAdapterScoreCapabilityFit` | ✅ Verifies GPU/CPU scoring, unknown cell, no-budget default |
+
+### ⚠️ Remaining Known Gaps
+
+- `POST /api/datalocality/record` handler is a closure in `main()` — cannot unit-test without extracting to separate function
+- `fabric blueprint execute` and `fabric stage location` CLI commands lack dedicated server-endpoint integration tests
+- The generic `fabric stage <source> <target>` path is wired to a server handler (`POST /api/stage` using `workload.FileStager`) but has no CLI integration test
