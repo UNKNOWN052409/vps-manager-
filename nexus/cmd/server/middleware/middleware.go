@@ -1,0 +1,205 @@
+// Package middleware provides HTTP middleware for the Nexus Fabric Core server.
+package middleware
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+)
+
+// Key is a context key type for request-scoped values set by middleware.
+type Key string
+
+const (
+	// ContextKeyUser is set by apiAuthMiddleware after successful auth.
+	ContextKeyUser Key = "user"
+)
+
+// AuthTokenStore is the interface the auth middleware needs.
+type AuthTokenStore interface {
+	UserFor(bearer string) (string, bool)
+	Verify(bearer string) bool
+}
+
+// RateLimiter is the interface the rate-limit middleware needs.
+type RateLimiter interface {
+	Allow(key string) bool
+}
+
+// BandwidthShareStore is the interface for bandwidth share token verification.
+type BandwidthShareStore interface {
+	Verify(bearer string) bool
+}
+
+// Middleware holds the dependencies for all HTTP middleware.
+type Middleware struct {
+	allowedOrigins   []string
+	rateLimiter      RateLimiter
+	authTokens       AuthTokenStore
+	bandwidthShares  BandwidthShareStore
+}
+
+// New creates a Middleware with the given dependencies.
+func New() *Middleware { return &Middleware{} }
+
+// SetAllowedOrigins sets the list of allowed CORS origins.
+func (m *Middleware) SetAllowedOrigins(origins []string) { m.allowedOrigins = origins }
+
+// SetRateLimiter sets the rate limiter.
+func (m *Middleware) SetRateLimiter(rl RateLimiter) { m.rateLimiter = rl }
+
+// SetAuthTokens sets the auth token store.
+func (m *Middleware) SetAuthTokens(ats AuthTokenStore) { m.authTokens = ats }
+
+// SetBandwidthShares sets the bandwidth share token store.
+func (m *Middleware) SetBandwidthShares(bss BandwidthShareStore) { m.bandwidthShares = bss }
+
+// CORS returns a middleware that adds CORS headers.
+func (m *Middleware) CORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origin != "" {
+			if m.allowedOrigins == nil {
+				w.Header().Set("Access-Control-Allow-Origin", origin)
+			} else {
+				for _, allowed := range m.allowedOrigins {
+					if origin == allowed {
+						w.Header().Set("Access-Control-Allow-Origin", origin)
+						break
+					}
+				}
+			}
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
+			w.Header().Set("Access-Control-Max-Age", "86400")
+		}
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// RateLimit returns a middleware that rate-limits per client IP.
+func (m *Middleware) RateLimit(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ip := r.RemoteAddr
+		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
+			ip = strings.Split(fwd, ",")[0]
+		}
+		if !m.rateLimiter.Allow(ip) {
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// Auth returns a middleware requiring a valid Bearer token for /api/* endpoints.
+func (m *Middleware) Auth(next http.Handler) http.Handler {
+	publicAPIPaths := map[string]bool{
+		"/api/invites/redeem":      true,
+		"/api/invites/redeem-slot": true,
+		"/api/micro/heartbeat":     true,
+		"/api/micro/poll":          true,
+		"/api/micro/result":        true,
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "OPTIONS" || !strings.HasPrefix(r.URL.Path, "/api/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if publicAPIPaths[r.URL.Path] {
+			next.ServeHTTP(w, r)
+			return
+		}
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if r.URL.Path == "/api/proxy/ws" && m.bandwidthShares != nil && m.bandwidthShares.Verify(bearer) {
+			ctx := context.WithValue(r.Context(), ContextKeyUser, "bandwidth-share")
+			next.ServeHTTP(w, r.WithContext(ctx))
+			return
+		}
+		userLabel, ok := m.authTokens.UserFor(bearer)
+		if !ok {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		ctx := context.WithValue(r.Context(), ContextKeyUser, userLabel)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+// loggingResponseWriter captures the HTTP status code for structured logging.
+type loggingResponseWriter struct {
+	http.ResponseWriter
+	statusCode int
+}
+
+func (lrw *loggingResponseWriter) WriteHeader(code int) {
+	lrw.statusCode = code
+	lrw.ResponseWriter.WriteHeader(code)
+}
+
+func (lrw *loggingResponseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	hijacker, ok := lrw.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, fmt.Errorf("wrapped response writer does not support hijacking")
+	}
+	return hijacker.Hijack()
+}
+
+func (lrw *loggingResponseWriter) Flush() {
+	if flusher, ok := lrw.ResponseWriter.(http.Flusher); ok {
+		flusher.Flush()
+	}
+}
+
+// Log returns a middleware that logs every request in structured JSON format.
+func (m *Middleware) Log(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		lrw := &loggingResponseWriter{ResponseWriter: w, statusCode: http.StatusOK}
+		next.ServeHTTP(lrw, r)
+		log.Printf(
+			`{"ts":%q,"severity":"info","component":"http","method":%q,"path":%q,"status":%d,"duration_ms":%d}`,
+			time.Now().UTC().Format(time.RFC3339Nano),
+			r.Method, r.URL.Path, lrw.statusCode, time.Since(start).Milliseconds(),
+		)
+	})
+}
+
+// CheckWebSocketOrigin validates the Origin header for WebSocket connections.
+func (m *Middleware) CheckWebSocketOrigin(r *http.Request) bool {
+	if m.allowedOrigins == nil {
+		origin := r.Header.Get("Origin")
+		if origin == "" {
+			return true
+		}
+		scheme := "http"
+		if r.TLS != nil {
+			scheme = "https"
+		}
+		expected := fmt.Sprintf("%s://%s", scheme, r.Host)
+		return origin == expected
+	}
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return len(m.allowedOrigins) == 0
+	}
+	for _, allowed := range m.allowedOrigins {
+		if origin == allowed {
+			return true
+		}
+	}
+	return false
+}
