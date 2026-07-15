@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"os/user"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -230,19 +229,6 @@ func detectShell() string {
 	return "/bin/sh"
 }
 
-var _ = getHomeDir
-var _ = expandEnv
-
-// getHomeDir returns the current user's home directory.
-func getHomeDir() string {
-	usr, err := user.Current()
-	if err == nil && usr.HomeDir != "" {
-		return usr.HomeDir
-	}
-	return os.Getenv("HOME")
-}
-
-// expandEnv expands ${var} and $var in s using the provided env map.
 func expandEnv(s string, env map[string]string) string {
 	for k, v := range env {
 		s = strings.ReplaceAll(s, "${"+k+"}", v)

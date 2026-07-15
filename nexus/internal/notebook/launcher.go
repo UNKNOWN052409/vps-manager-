@@ -260,9 +260,6 @@ func findFreePort() (int, error) {
 	return port, nil
 }
 
-var _ = findJupyterPython
-var _ = validatePort
-var _ = installJupyterIfMissing
 
 // findJupyterPython returns the path to jupyter's python or the system python.
 func findJupyterPython() string {
@@ -286,15 +283,6 @@ func (n *Notebook) IsRunning() bool {
 	return n.PID > 0 && n.Status == "running"
 }
 
-// validatePort checks if a port is actually available.
-func validatePort(host string, port int) bool {
-	ln, err := net.Listen("tcp", fmt.Sprintf("%s:%d", host, port))
-	if err != nil {
-		return false
-	}
-	ln.Close()
-	return true
-}
 
 // GetLogPath returns the log file path for a notebook.
 func (l *Launcher) GetLogPath(id string) string {
@@ -322,22 +310,3 @@ func (l *Launcher) Cleanup(olderThan time.Duration) {
 	}
 }
 
-// installJupyterIfMissing attempts to install jupyter via pip if not found.
-// This is a best-effort convenience — production setups should pre-install.
-func installJupyterIfMissing() error {
-	path, err := exec.LookPath("jupyter-lab")
-	if err == nil {
-		_ = path // already installed
-		return nil
-	}
-
-	python := findJupyterPython()
-	log.Printf("[Notebook] Jupyter not found — attempting install via %s ...", python)
-	cmd := exec.Command(python, "-m", "pip", "install", "jupyterlab", "notebook")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("install jupyter: %w", err)
-	}
-	return nil
-}

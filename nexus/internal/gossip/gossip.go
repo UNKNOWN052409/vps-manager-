@@ -631,25 +631,7 @@ func (n *Node) suspectNode(id string) {
 	n.gossipSuspect(id)
 }
 
-var _ = (*Node).markDead
-var _ = (*Node).gossipDead
 
-func (n *Node) markDead(id string) {
-	n.mu.Lock()
-	m, ok := n.members[id]
-	if !ok {
-		n.mu.Unlock()
-		return
-	}
-
-	m.Status = StatusDead
-	m.Incarnation++
-	m.LastSeen = time.Now()
-	n.mu.Unlock()
-
-	n.fireChange(id, StatusDead)
-	n.gossipDead(id)
-}
 
 // ── Gossip Propagation ──
 
@@ -677,29 +659,6 @@ func (n *Node) gossipSuspect(id string) {
 	}
 }
 
-func (n *Node) gossipDead(id string) {
-	n.mu.RLock()
-	m, ok := n.members[id]
-	if !ok {
-		n.mu.RUnlock()
-		return
-	}
-	member := m.Clone()
-	n.mu.RUnlock()
-
-	msg := &Message{
-		Type:    msgDead,
-		From:    n.self.ID,
-		Members: []Member{*member},
-	}
-	data := msg.encode()
-
-	alive := n.AliveMembers()
-	for _, a := range alive {
-		n.MessagesSent.Add(1)
-		n.transport.SendTo(a.Addr, data)
-	}
-}
 
 // ── Message Handlers ──
 

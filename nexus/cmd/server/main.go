@@ -1627,7 +1627,7 @@ func main() {
 				log.Printf("[WireGuardBond] Bonding active on %s with %d tunnels",
 					bondCfg.Interface, len(bondCfg.Tunnels))
 				<-ctx.Done()
-				bondingManager.Stop(context.Background())
+				bondingManager.Stop(shutdownCtx)
 			})
 		}
 	} else {
@@ -1846,7 +1846,7 @@ func main() {
 					go storageCtrl.Start()
 					go quarantineCtrl.Start()
 					go migrator.Start()
-					go lifecycleMgr.Start(context.Background())
+					go lifecycleMgr.Start(shutdownCtx)
 					shouldRunControllers = true
 				} else if !isLeader && shouldRunControllers {
 					log.Println("[Consensus] Lost leadership — controllers will stop on next cycle")
@@ -1871,7 +1871,7 @@ func main() {
 		log.Println("[Security] Quarantine controller started")
 		go func() { defer wg.Done(); migrator.Start() }()
 		log.Println("[Migrator] Data migrator started")
-		go func() { defer wg.Done(); lifecycleMgr.Start(context.Background()) }()
+		go func() { defer wg.Done(); lifecycleMgr.Start(shutdownCtx) }()
 		log.Println("[Lifecycle] Manager started")
 	} else {
 		log.Println("[Controller] This instance is secondary/follower — controllers not started")
@@ -1930,7 +1930,7 @@ func main() {
 				go func(nid string) {
 					defer wg.Done()
 					log.Printf("[Revive] Auto-reviving %s...", nid)
-					if err := reviver.Revive(context.Background(), nid); err != nil {
+					if err := reviver.Revive(shutdownCtx, nid); err != nil {
 						log.Printf("[Revive] Failed: %v", err)
 						// Circuit breaker already recorded crash in MarkCrashed
 						lifecycleMgr.ReassignWorkloadsFromNode(nid)
@@ -2489,7 +2489,7 @@ func main() {
 				}
 				signals = append(signals, autonomy.NodeSignal{NodeID: n.ID, Status: string(n.Status), Platform: n.Platform, Distro: n.Distro, CPUPercent: n.CPUUsage, RAMPercent: ramPct, DiskPercent: diskPct, LastSeen: n.LastSeen})
 			}
-			decisions := autonomyEngine.Observe(context.Background(), signals)
+			decisions := autonomyEngine.Observe(shutdownCtx, signals)
 			for _, d := range decisions {
 				if d.Severity == "critical" || d.Severity == "warning" {
 					fabricKernel.Publish(fabrickernel.Event{Type: "autonomy.decision", Source: "autonomy-loop", Pillar: fabrickernel.PillarKernel, Message: d.Reason, Data: map[string]interface{}{"node_id": d.NodeID, "stage": d.Stage, "action": d.Action, "severity": d.Severity, "risk": d.Risk, "auto_safe": d.AutoSafe}})
@@ -2542,7 +2542,7 @@ func main() {
 				AvgDiskPercent:  safeDiv(diskSum, aliveF),
 				Timestamp:       time.Now(),
 			}
-			onlineOptimizer.Tick(context.Background(), ms)
+			onlineOptimizer.Tick(shutdownCtx, ms)
 			if onlineOptimizer.Gen()%6 == 0 {
 				if err := onlineOptimizer.SaveState(); err != nil {
 					log.Printf("[Optimizer] save state: %v", err)
@@ -2565,7 +2565,7 @@ func main() {
 	ztpController.OnRestart(func(nodeID string) error {
 		log.Printf("[ZTP] Auto-restart triggered for %s", nodeID)
 		if reviver.HasProvider() {
-			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			ctx, cancel := context.WithTimeout(shutdownCtx, 60*time.Second)
 			defer cancel()
 			if err := reviver.Revive(ctx, nodeID); err != nil {
 				eventRecorder.NodeFailed(nodeID, "auto-remediation", fmt.Sprintf("restart failed: %v", err))
@@ -2859,7 +2859,7 @@ func main() {
 				plannerIntent.Deadline = &deadline
 			}
 
-			planResult, err := plannerEngine.Plan(context.Background(), plannerCells, plannerIntent, nil)
+			planResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)
 			if err != nil {
 				log.Printf("[Planner] Plan error for %s: %v — falling back to cognitive scheduler only", workloadID, err)
 			} else if planResult.Status != "solved" {
@@ -6923,10 +6923,6 @@ func main() {
 }
 
 // ── Controller Stats Provider (bridges controller → metrics) ──
-
-var _ = turboDownload
-
-
 
 
 
