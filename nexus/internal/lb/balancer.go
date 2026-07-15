@@ -389,13 +389,9 @@ func (b *Balancer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[LB] 429 %s from %s — per-IP rate limit exceeded", r.URL.Path, ip)
 		return
 	}
-	// Periodic bucket cleanup (every 5 min)
-	if time.Since(b.ipRLLastPrune) > 5*time.Minute {
-		b.ipRLLastPrune = time.Now()
-		// The fleet.RateLimiter has no cleanup method exposed, but buckets
-		// are lightweight and bounded by IP volume. For long-running instances,
-		// the PeriodicReaper should be started externally.
-	}
+	// Periodic bucket cleanup delegated to StartRateLimiterReaper goroutine.
+	// Inline pruning is intentionally not done here — call StartRateLimiterReaper
+	// with a stop channel to run the 5-minute cleanup cycle.
 	b.proxy.ServeHTTP(w, r)
 }
 
@@ -519,6 +515,18 @@ func clientIP(r *http.Request) string {
 		return r.RemoteAddr
 	}
 	return ip
+}
+
+// stopChanAdapter wraps a <-chan struct{} to implement the Done() interface
+// expected by fleet.RateLimiter.PeriodicReaper.
+type stopChanAdapter <-chan struct{}
+
+func (s stopChanAdapter) Done() <-chan struct{} { return s }
+
+// StartRateLimiterReaper runs a background goroutine that prunes stale
+// rate limiter buckets every 5 minutes. Must be called before handling requests.
+func (b *Balancer) StartRateLimiterReaper(stopCh <-chan struct{}) {
+	b.ipRL.PeriodicReaper(stopChanAdapter(stopCh))
 }
 
 // ── Background Health Check ──
