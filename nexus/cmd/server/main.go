@@ -192,6 +192,56 @@ func (s *kfReliabilitySource) ProviderReliability(provider string) float64 {
 	return -1 // unknown per interface contract
 }
 
+// capScorerAdapter wraps a capability.Graph into planner.CapabilityScorer.
+// It translates planner requests into capability.WorkloadRequirements and
+// returns the top candidate's score.
+type capScorerAdapter struct {
+	graph *capability.Graph
+}
+
+func (a *capScorerAdapter) ScoreCapabilityFit(cellID string, goal string, budgetMaxRAMGB float64, budgetMaxGPUs int) float64 {
+	req := capability.WorkloadRequirements{
+		Label: goal,
+	}
+	if budgetMaxRAMGB > 0 {
+		req.Requirements = append(req.Requirements, capability.Requirement{
+			Capability: capability.CapRAMGB,
+			MinValue:   budgetMaxRAMGB,
+			IdealValue: budgetMaxRAMGB * 2,
+			Weight:     0.6,
+		})
+	}
+	if budgetMaxGPUs > 0 {
+		req.Requirements = append(req.Requirements, capability.Requirement{
+			Capability: capability.CapGPUCount,
+			MinValue:   float64(budgetMaxGPUs),
+			IdealValue: float64(budgetMaxGPUs),
+			Weight:     0.4,
+		})
+	}
+	if len(req.Requirements) == 0 {
+		req.Requirements = append(req.Requirements, capability.Requirement{
+			Capability: capability.CapRAMGB,
+			MinValue:   0.5,
+			IdealValue: 4,
+			Weight:     0.5,
+		}, capability.Requirement{
+			Capability: capability.CapCPUCores,
+			MinValue:   0.5,
+			IdealValue: 4,
+			Weight:     0.5,
+		})
+	}
+
+	candidates := a.graph.FindCandidates(req)
+	for _, c := range candidates {
+		if c.NodeID == cellID {
+			return c.Score
+		}
+	}
+	return 0.0
+}
+
 // traceRecorderAdapter records planner traces into the trace UI store.
 type traceRecorderAdapter struct {
 	store *traceui.Store
@@ -2174,6 +2224,15 @@ func main() {
 	// Wired to Knowledge Fabric (reliability) + Data Locality Planner (locality).
 	relSrc := &kfReliabilitySource{store: kfabEngine.Store()}
 	plannerEngine := planner.New(relSrc, dataLocPlanner)
+	// Wire capability graph as semantic capability scorer (replaces built-in RAM/GPU heuristic).
+	plannerEngine.SetCapabilityScorer(&capScorerAdapter{graph: capGraph})
+	// Wire data locality tracking into cell join events (after dataLocPlanner is initialized).
+	manager.RegisterOnNodeJoin(func(nodeID string) {
+		node := manager.GetNode(nodeID)
+		if node != nil {
+			dataLocPlanner.SetBandwidth(nodeID, float64(node.NetSent+node.NetRecv)/1024.0/1024.0)
+		}
+	})	
 	// SetTraceRecorder deferred until traceStore is initialized below.
 	log.Printf("[Arch] Intent Planner initialized (5-dim scoring)")
 
@@ -6216,6 +6275,33 @@ func main() {
 	mux.HandleFunc("/api/datalocality/stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(dataLocPlanner.Stats())
+	})
+	mux.HandleFunc("/api/datalocality/record", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			DatasetID string  `json:"dataset_id"`
+			CellID    string  `json:"cell_id"`
+			SizeGB    float64 `json:"size_gb"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		if req.DatasetID == "" || req.CellID == "" {
+			json.NewEncoder(w).Encode(map[string]string{"error": "dataset_id and cell_id are required"})
+			return
+		}
+		dataLocPlanner.RecordLocation(req.DatasetID, req.CellID, req.SizeGB)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"status":     "recorded",
+			"dataset_id": req.DatasetID,
+			"cell_id":    req.CellID,
+			"size_gb":    req.SizeGB,
+		})
 	})
 	mux.HandleFunc("/api/datalocality/locate", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

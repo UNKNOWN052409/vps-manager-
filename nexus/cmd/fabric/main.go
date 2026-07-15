@@ -32,6 +32,7 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -2461,7 +2462,7 @@ func cmdRun(cfg Config, args []string) {
 
 func cmdBlueprint(cfg Config, args []string) {
 	if len(args) < 1 {
-		fmt.Println("Usage: fabric blueprint [create|list|get|delete]")
+		fmt.Println("Usage: fabric blueprint [create|list|get|execute|delete]")
 		os.Exit(1)
 	}
 
@@ -2538,6 +2539,25 @@ func cmdBlueprint(cfg Config, args []string) {
 			os.Exit(1)
 		}
 		printJSON(result)
+
+	case "execute":
+		if len(args) < 2 {
+			fmt.Println("Usage: fabric blueprint execute <id>")
+			os.Exit(1)
+		}
+		resp, err := doRequest(cfg, "POST", "/api/blueprints/"+args[1]+"/execute", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		if errMsg, ok := result["error"]; ok {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+			os.Exit(1)
+		}
+		fmt.Printf("✅ Blueprint %s submitted for execution. Intent: %s\n", args[1], result["intent_id"])
 
 	case "delete":
 		if len(args) < 2 {
@@ -3338,6 +3358,55 @@ func cmdBackup(cfg Config, args []string) {
 // ── STAGE ──
 
 func cmdStage(cfg Config, args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric stage <source> <target> --cell <cell-id>")
+		fmt.Println("       fabric stage location <dataset-id> --cell <cell-id> [--size-gb <GB>]")
+		os.Exit(1)
+	}
+
+	if args[0] == "location" {
+		if len(args) < 3 {
+			fmt.Println("Usage: fabric stage location <dataset-id> --cell <cell-id> [--size-gb <GB>]")
+			os.Exit(1)
+		}
+		datasetID := args[1]
+		cellID := ""
+		sizeGB := 0.0
+		for i := 2; i < len(args); i++ {
+			if args[i] == "--cell" && i+1 < len(args) {
+				cellID = args[i+1]
+				i++
+			} else if args[i] == "--size-gb" && i+1 < len(args) {
+				if s, err := strconv.ParseFloat(args[i+1], 64); err == nil {
+					sizeGB = s
+				}
+				i++
+			}
+		}
+		if cellID == "" {
+			fmt.Fprintf(os.Stderr, "Error: --cell <cell-id> is required\n")
+			os.Exit(1)
+		}
+		resp, err := doRequest(cfg, "POST", "/api/datalocality/record", map[string]interface{}{
+			"dataset_id": datasetID,
+			"cell_id":    cellID,
+			"size_gb":    sizeGB,
+		})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+		if errMsg, ok := result["error"]; ok {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", errMsg)
+			os.Exit(1)
+		}
+		fmt.Printf("✅ Data location recorded: %s on %s (%v GB)\n", datasetID, cellID, result["size_gb"])
+		return
+	}
+
 	if len(args) < 2 {
 		fmt.Println("Usage: fabric stage <source> <target> --cell <cell-id>")
 		os.Exit(1)

@@ -64,6 +64,15 @@ type DataLocalityQuerier interface {
 	ScoreLocality(datasetID, cellID string) float64
 }
 
+// CapabilityScorer scores how well a Cell's capabilities match intent requirements.
+// When set, the planner delegates capability fit scoring to this interface instead
+// of using the built-in RAM/GPU heuristic.
+type CapabilityScorer interface {
+	// ScoreCapabilityFit returns a 0.0–1.0 score for how well cellID matches
+	// the given intent's requirements. Higher is better.
+	ScoreCapabilityFit(cellID string, goal string, budgetMaxRAMGB float64, budgetMaxGPUs int) float64
+}
+
 // ── Score Weights ──
 
 // DefaultScoreWeights are the default weights for scoring dimensions.
@@ -104,6 +113,7 @@ type Planner struct {
 	rel      ReliabilitySource
 	dlq      DataLocalityQuerier
 	traceRec TraceRecorder
+	capScr  CapabilityScorer
 
 	// Statistics
 	totalPlans       int
@@ -168,6 +178,15 @@ func (p *Planner) SetTraceRecorder(rec TraceRecorder) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.traceRec = rec
+}
+
+// SetCapabilityScorer attaches a CapabilityScorer for semantic capability matching.
+// When set, the planner delegates capability fit scoring to this interface instead
+// of using the built-in RAM/GPU heuristic.
+func (p *Planner) SetCapabilityScorer(scorer CapabilityScorer) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.capScr = scorer
 }
 
 // SetConfig replaces the planner config at runtime.
@@ -441,7 +460,22 @@ func (p *Planner) evaluateCell(cell CellInfo, it *intent.Intent, dataIDs []strin
 }
 
 // scoreCapabilityFit scores how well this Cell's resources match the intent's requirements.
+// If a CapabilityScorer is set, delegates to it. Otherwise uses the built-in heuristic.
 func (p *Planner) scoreCapabilityFit(cell CellInfo, it *intent.Intent) float64 {
+	p.mu.RLock()
+	scorer := p.capScr
+	p.mu.RUnlock()
+
+	if scorer != nil {
+		maxRAM := 0.0
+		maxGPUs := 0
+		if it != nil && it.Budget != nil {
+			maxRAM = it.Budget.MaxRAMGB
+			maxGPUs = it.Budget.MaxGPUs
+		}
+		return scorer.ScoreCapabilityFit(cell.ID, it.Goal, maxRAM, maxGPUs)
+	}
+
 	if it == nil || it.Budget == nil {
 		// No constraints: any Cell is fine, but prefer healthier ones
 		return 1.0 - math.Max(cell.CPUUsage, cell.RAMUsage)*0.3
@@ -468,7 +502,7 @@ func (p *Planner) scoreCapabilityFit(cell CellInfo, it *intent.Intent) float64 {
 		} else if cell.GPUCount > 0 {
 			score *= float64(cell.GPUCount) / float64(b.MaxGPUs)
 		} else {
-			score *= 0.3 // significant penalty for missing GPU
+			score *= 0.3
 		}
 		reasons++
 	}

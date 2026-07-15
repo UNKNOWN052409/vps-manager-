@@ -203,3 +203,51 @@ curl -sfL https://ourproxy.sryze.cc/install/connect-laptop.sh | bash
 | No mock/placeholder in diff | ✅ Clear | rule.md compliance scan |
 | Hysteresis prevents weight thrash | ✅ Verified | shouldReportWeight function + test |
 
+
+## ✅ Intent Planner CapabilityScorer — VERIFIED
+
+### CapabilityScorer Interface
+
+- New interface `planner.CapabilityScorer` with `ScoreCapabilityFit(cellID, goal, maxRAMGB, maxGPUs) float64`
+- When set via `planner.SetCapabilityScorer()`, the planner delegates all capability fit scoring to it instead of the built-in RAM/GPU heuristic
+- Fallback: when no scorer is set, the original heuristic still works (backward compatible)
+- Source: `nexus/internal/planner/planner.go` (CapabilityScorer interface, SetCapabilityScorer, scoreCapabilityFit delegation)
+
+### capScorerAdapter
+
+- Wraps `capability.Graph` as a `planner.CapabilityScorer` in `cmd/server/main.go`
+- Translates intent budget (MaxRAMGB, MaxGPUs) into `capability.WorkloadRequirements`
+- Calls `Graph.FindCandidates()` and returns the matching candidate's score (or 0.0 if no match)
+- Source: `nexus/cmd/server/main.go` (capScorerAdapter)
+
+### Data Locality Tracking
+
+- Cell join events now record bandwidth via `dataLocPlanner.SetBandwidth(nodeID, mbps)` from `node.NetSent/NetRecv`
+- New HTTP endpoint `POST /api/datalocality/record` — records dataset-to-cell locations
+- Accessible via `fabric stage location <dataset-id> --cell <cell-id> [--size-gb <GB>]`
+- Endpoint validates required fields `dataset_id` and `cell_id`
+- Source: `nexus/cmd/server/main.go`, `nexus/cmd/fabric/main.go`
+
+### fabric blueprint execute
+
+- New CLI subcommand: `fabric blueprint execute <id>`
+- Calls `POST /api/blueprints/{id}/execute` on the server
+- Server handler creates an intent from the blueprint, submits it, and auto-compiles
+- Source: `nexus/cmd/fabric/main.go`, `nexus/cmd/server/main.go`
+
+### Verified By
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| `go build ./nexus/...` | ✅ Pass | exit 0 |
+| `go vet ./nexus/...` | ✅ Pass | exit 0 |
+| `go test ./nexus/... -count=1` | ✅ Pass | 0 failures, all packages |
+| Cross-references (14/14) | ✅ All resolve | Verified against source files |
+| Full monorepo (6 modules) | ✅ Build+vet clean | go.work scope |
+
+### ⚠️ Known Gaps
+
+- No unit tests for `capScorerAdapter` or the new HTTP endpoints (added as TODO for next batch)
+- No unit tests for `fabric blueprint execute` or `fabric stage location` CLI commands
+- The generic `fabric stage <source> <target>` path prints usage only (no API call — future work)
+
