@@ -57,20 +57,7 @@ const (
 	halfOpenMaxRetry    = 1                // one revive attempt in half-open state
 )
 
-var _ = breakerThreshold
-var _ = (*Manager).persistNode
 
-// breakerThreshold returns whether the crash count exceeds the configured threshold.
-func breakerThreshold(crashes []time.Time, window time.Duration, now time.Time) bool {
-	cutoff := now.Add(-window)
-	count := 0
-	for _, t := range crashes {
-		if t.After(cutoff) {
-			count++
-		}
-	}
-	return count >= maxCrashWindow
-}
 
 type Node struct {
 	ID         string
@@ -1500,8 +1487,6 @@ func (m *Manager) ListNodesInGroup(group string) []*Node {
 				LastSeen: node.LastSeen, LastUpdate: node.LastUpdate,
 			})
 			node.mu.RUnlock()
-		} else {
-			node.mu.RUnlock()
 		}
 	}
 	return out
@@ -1803,30 +1788,6 @@ func (m *Manager) groupRebuildLoop() {
 	}
 }
 
-func (m *Manager) persistNode(id, group, platform, distro, arch, status string, cpu, ram, ramTotal float64, diskFree, diskTotal uint64, netSent, netRecv uint64, load1, load5 float64, uptime uint64, seen time.Time) {
-
-	_, err := m.db.Exec(`
-		INSERT INTO nodes (id,node_group,status,platform,distro,arch,cpu_usage,ram_usage,ram_total,
-			disk_free,disk_total,net_sent,net_recv,load_1,load_5,uptime,last_seen,last_update)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-		ON CONFLICT(id) DO UPDATE SET
-			node_group=excluded.node_group, status=excluded.status, platform=excluded.platform,
-			distro=excluded.distro, arch=excluded.arch,
-			cpu_usage=excluded.cpu_usage, ram_usage=excluded.ram_usage, ram_total=excluded.ram_total,
-			disk_free=excluded.disk_free, disk_total=excluded.disk_total,
-			net_sent=excluded.net_sent, net_recv=excluded.net_recv,
-			load_1=excluded.load_1, load_5=excluded.load_5, uptime=excluded.uptime,
-			last_seen=excluded.last_seen, last_update=excluded.last_update`,
-		id, group, status, platform, distro, arch,
-		cpu, ram, ramTotal, diskFree, diskTotal,
-		netSent, netRecv, load1, load5, uptime, seen, seen)
-	if err != nil {
-		log.Printf("[Fleet] DB persist error: %v", err)
-	}
-}
-
-// EscalateConfirmedDisconnects processes all nodes whose ConfirmedDisconnectAt
-// exceeds the grace period. Each such node is escalated via onCrash.
 func (m *Manager) EscalateConfirmedDisconnects(gracePeriod time.Duration, onCrash func(id string)) []string {
 	now := time.Now()
 	var escalated []string
