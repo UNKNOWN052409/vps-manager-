@@ -1240,19 +1240,21 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 	log.Printf("[DataChannel] Opening %s channel %s to %s:%d (file=%s, size=%d)",
 		direction, channelID, peerIP, peerPort, filePath, size)
 
-	// Create context with timeout (prevents goroutine leaks)
+	// Create context with timeout to prevent goroutine leaks.
+	// cancel() is captured by the goroutines and called on their exit.
 	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
-	defer cancel()
 
 	switch direction {
 	case "receive":
 		listener, err := net.Listen("tcp", ":0")
 		if err != nil {
+			cancel()
 			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("listen: %v", err)}
 		}
 		actualPort := listener.Addr().(*net.TCPAddr).Port
 
 		go func() {
+			defer cancel()
 			defer listener.Close()
 
 			// Accept with context — closes on timeout OR context cancel
@@ -1312,6 +1314,7 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 
 	case "send":
 		go func() {
+			defer cancel()
 			var addr string
 			if strings.Contains(peerIP, ":") && !strings.HasPrefix(peerIP, "[") {
 				addr = fmt.Sprintf("[%s]:%d", peerIP, peerPort)
@@ -1359,6 +1362,7 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 		}
 
 	default:
+		cancel()
 		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("unknown direction: %s", direction)}
 	}
 }
