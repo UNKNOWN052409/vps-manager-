@@ -21,7 +21,8 @@ import (
 type lbContextKey string
 
 const (
-	lbBackendKey lbContextKey = "lb_backend"
+	lbBackendKey        lbContextKey = "lb_backend"
+	lbDecrementSentinel lbContextKey = "lb_decrement"
 )
 
 // Backend represents a VPS node running real services.
@@ -82,7 +83,8 @@ func New() *Balancer {
 			MaxIdleConnsPerHost: 10,
 			IdleConnTimeout:     90 * time.Second,
 		},
-		ErrorHandler: b.errorHandler,
+		ModifyResponse: b.modifyResponse,
+		ErrorHandler:   b.errorHandler,
 	}
 	return b
 }
@@ -238,8 +240,27 @@ func (b *Balancer) director(req *http.Request) {
 		req.URL.Path, addr, best.Score(), best.CPUUsage, best.RAMUsagePercent)
 }
 
+func (b *Balancer) modifyResponse(resp *http.Response) error {
+	// Decrement active conn after a successful backend response.
+	if best, ok := resp.Request.Context().Value(lbBackendKey).(*Backend); ok && best != nil {
+		best.mu.Lock()
+		if best.ActiveConns > 0 {
+			best.ActiveConns--
+		}
+		best.mu.Unlock()
+		// Mark so errorHandler won't double-decrement.
+		ctx := context.WithValue(resp.Request.Context(), lbDecrementSentinel, true)
+		*resp.Request = *resp.Request.WithContext(ctx)
+	}
+	return nil
+}
+
 func (b *Balancer) errorHandler(w http.ResponseWriter, r *http.Request, err error) {
-	// Decrement active connection on error — use the SAME backend the director picked
+	// Skip decrement if modifyResponse already handled it.
+	if r.Context().Value(lbDecrementSentinel) != nil {
+		http.Error(w, "Backend unavailable: "+err.Error(), http.StatusBadGateway)
+		return
+	}
 	if best, ok := r.Context().Value(lbBackendKey).(*Backend); ok && best != nil {
 		best.mu.Lock()
 		if best.ActiveConns > 0 {
