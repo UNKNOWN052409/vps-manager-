@@ -6007,54 +6007,7 @@ func main() {
 			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
 		}
 	})
-	mux.HandleFunc("/api/blueprints/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		id := strings.TrimPrefix(r.URL.Path, "/api/blueprints/")
-		// Support /api/blueprints/{id}/execute
-		if strings.HasSuffix(id, "/execute") {
-			bpID := strings.TrimSuffix(id, "/execute")
-			bp := bpRegistry.Get(bpID)
-			if bp == nil {
-				http.Error(w, `{"error":"blueprint not found"}`, http.StatusNotFound)
-				return
-			}
-			// Create intent from blueprint
-			newIntent := &intent.Intent{
-				ID:      fmt.Sprintf("intent-%s-%d", bpID, time.Now().Unix()),
-				Label:   bp.Name,
-				Goal:    "run",
-				Payload: bp.Entry,
-				Status:  intent.StatusPending,
-			}
-			if bp.Constraints != nil {
-				newIntent.Budget = &intent.Budget{MaxCostUSD: bp.Constraints.BudgetUSD}
-			}
-			intentEngine.SubmitIntent(newIntent)
-			go func(id string) {
-				if _, err := intentEngine.Compile(id); err != nil {
-					log.Printf("[Intent] Compile failed for %s: %v", id, err)
-				}
-			}(newIntent.ID)
-			json.NewEncoder(w).Encode(map[string]interface{}{
-				"intent_id": newIntent.ID,
-				"status":    "submitted",
-				"blueprint": bpID,
-			})
-			bpRegistry.IncrementExecutions(bpID)
-			return
-		}
-		bp := bpRegistry.Get(id)
-		if bp == nil {
-			http.Error(w, `{"error":"blueprint not found"}`, http.StatusNotFound)
-			return
-		}
-		if r.Method == "DELETE" {
-			bpRegistry.Delete(id)
-			json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
-			return
-		}
-		json.NewEncoder(w).Encode(bp)
-	})
+	mux.HandleFunc("/api/blueprints/", handleBlueprints(bpRegistry, intentEngine))
 
 	// ── Federated Runtime Intelligence API ──
 	mux.HandleFunc("/api/federated/exchange", fedEngine.HandleExchange)
@@ -6293,89 +6246,12 @@ func main() {
 		})
 	})
 	// ── Data Locality API ──
-	mux.HandleFunc("/api/datalocality/stats", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(dataLocPlanner.Stats())
-	})
-	mux.HandleFunc("/api/datalocality/record", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method != "POST" {
-			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
-			return
-		}
-		var req struct {
-			DatasetID string  `json:"dataset_id"`
-			CellID    string  `json:"cell_id"`
-			SizeGB    float64 `json:"size_gb"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
-			return
-		}
-		if req.DatasetID == "" || req.CellID == "" {
-			json.NewEncoder(w).Encode(map[string]string{"error": "dataset_id and cell_id are required"})
-			return
-		}
-		dataLocPlanner.RecordLocation(req.DatasetID, req.CellID, req.SizeGB)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"status":     "recorded",
-			"dataset_id": req.DatasetID,
-			"cell_id":    req.CellID,
-			"size_gb":    req.SizeGB,
-		})
-	})
-	mux.HandleFunc("/api/datalocality/locate", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method != "POST" {
-			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
-			return
-		}
-		dsID := r.URL.Query().Get("dataset")
-		if dsID == "" {
-			json.NewEncoder(w).Encode(map[string]string{"error": "dataset query param required"})
-			return
-		}
-		locs := dataLocPlanner.GetLocations(dsID)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"dataset":   dsID,
-			"locations": locs,
-			"count":     len(locs),
-		})
-	})
+	mux.HandleFunc("/api/datalocality/stats", handleDataLocalityStats(dataLocPlanner))
+	mux.HandleFunc("/api/datalocality/record", handleDataLocalityRecord(dataLocPlanner))
+	mux.HandleFunc("/api/datalocality/locate", handleDataLocalityLocate(dataLocPlanner))
 	// ── File Staging API ──
-	mux.HandleFunc("/api/stage", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		switch r.Method {
-		case "POST":
-			var req struct {
-				Source string `json:"source"`
-				Target string `json:"target"`
-				CellID string `json:"cell_id"`
-			}
-			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-				http.Error(w, `{"error":"invalid request"}`, http.StatusBadRequest)
-				return
-			}
-			t := fileStager.StageFile(req.Source, req.Target, req.CellID)
-			json.NewEncoder(w).Encode(t)
-		case "GET":
-			id := r.URL.Query().Get("id")
-			if id != "" {
-				t := fileStager.GetTransfer(id)
-				if t == nil {
-					http.Error(w, `{"error":"transfer not found"}`, http.StatusNotFound)
-					return
-				}
-				json.NewEncoder(w).Encode(t)
-			} else {
-				json.NewEncoder(w).Encode(fileStager.ListTransfers())
-			}
-		default:
-			http.Error(w, `{"error":"use POST or GET"}`, http.StatusMethodNotAllowed)
-		}
-	})
-
-	// ── Execution Cognition Engine API ──
+	mux.HandleFunc("/api/stage", handleStage(fileStager))
+	// ── Execution Cognition Engine API ──// ── Execution Cognition Engine API ──
 	// Compile intent, reason capabilities, plan execution
 	mux.HandleFunc("/api/execution/cognition/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
