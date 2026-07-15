@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-func TestNewGPUAllocator(t *testing.T) {
+func TestNewGPUAllocatorBasic(t *testing.T) {
 	a := NewGPUAllocator(nil)
 	if a == nil {
 		t.Fatal("expected non-nil")

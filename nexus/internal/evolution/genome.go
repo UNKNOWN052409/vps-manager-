@@ -131,6 +131,9 @@ type trendData struct {
 const (
 	defaultValuesPerMetric = 1000 // ring buffer size per metric
 	minTrendPoints         = 5    // minimum points for trend calculation
+
+	// ParamReliabilityWeight is the allowlisted parameter name for runtime policy evolution.
+	ParamReliabilityWeight = "reliability_weight"
 )
 
 // NewGenome creates a generic genome for any subsystem.

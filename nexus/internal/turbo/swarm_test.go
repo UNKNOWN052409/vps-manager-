@@ -12,7 +12,7 @@ import (
 	"github.com/omega-vps/nexus/internal/fleet"
 )
 
-// ── Fake node helpers ──
+// ── Test node helpers ──
 
 func makeTestNode(id string, bwGB uint64) *fleet.Node {
 	return &fleet.Node{
@@ -318,7 +318,7 @@ func TestSwarmWorkQueueConcurrency(t *testing.T) {
 		{Node: makeTestNode("n1", 100), Score: 100},
 	})
 
-	// executeSwarm with a fake target should still handle the queue correctly
+	// executeSwarm with a timed-out target should still handle the queue correctly
 	// Use context timeout to ensure clean exit
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
 	defer cancel()

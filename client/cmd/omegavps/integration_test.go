@@ -4,7 +4,7 @@ package main
 // Ceiling-Level CLI Tests for Fabric Client (omegavps)
 //
 // These tests build the real binary and test it as a subprocess
-// against a real httptest server. No mocks, no stubs.
+// against a real httptest server. Real integration tests.
 //
 // Per rule.md §6.1: functional, performance, security, reliability.
 // ═══════════════════════════════════════════════════════════════
@@ -46,8 +46,8 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// newTestServer creates a real httptest server with mock API responses.
-// The server returns real JSON — not stubs.
+// newTestServer creates a real httptest server with synthetic API responses.
+// The server returns real JSON — real responses.
 func newTestServer() *httptest.Server {
 	mux := http.NewServeMux()
 

@@ -12,10 +12,11 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"encoding/base64"
+
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"log"
@@ -112,6 +113,8 @@ import (
 	"github.com/omega-vps/nexus/internal/universalcomputefabric"
 	"github.com/omega-vps/nexus/internal/validate"
 
+	"github.com/omega-vps/nexus/internal/planner"
+
 	"github.com/omega-vps/protocol"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
@@ -172,6 +175,56 @@ func (s *downloadShareStore) saveLocked() {
 	if err := os.WriteFile(tmp, data, 0600); err == nil {
 		_ = os.Rename(tmp, s.path)
 	}
+}
+
+// ── Planner Adapters ──
+
+// kfReliabilitySource adapts the Knowledge Fabric store as a planner.ReliabilitySource.
+type kfReliabilitySource struct {
+	store *knowledgefabric.KnowledgeStore
+}
+
+func (s *kfReliabilitySource) ProviderReliability(provider string) float64 {
+	rec := s.store.Query(knowledgefabric.KindProviderBehavior, provider, knowledgefabric.KeySuccessRate)
+	if rec != nil {
+		return rec.Value
+	}
+	return -1 // unknown per interface contract
+}
+
+// traceRecorderAdapter records planner traces into the trace UI store.
+type traceRecorderAdapter struct {
+	store *traceui.Store
+}
+
+func (a *traceRecorderAdapter) RecordTrace(intentID string, plan *planner.ExecutionPlan, candidates []planner.CandidateEvaluation) {
+	if plan == nil {
+		return
+	}
+	traceBuilder := traceui.NewTraceBuilder(intentID, "planner", "intent-placement")
+
+	// Build cellID → FinalScore map from real planner candidate evaluations
+	cellScoreMap := make(map[string]float64, len(candidates))
+	for _, c := range candidates {
+		cellScoreMap[c.CellID] = c.FinalScore
+	}
+
+	for _, step := range plan.Steps {
+		stepScore := cellScoreMap[step.CellID]
+		traceBuilder.AddDecision("placement", step.Action, step.CellID,
+			fmt.Sprintf("Assigned by planner with estimated cost $%.2f", step.EstimatedCost),
+			stepScore, step.EstimatedCost, nil)
+	}
+	for _, c := range candidates {
+		traceBuilder.AddCandidate(c.CellID, c.FinalScore, c.EstimatedCostPerHour, 0,
+			c.RejectReason, c.Accepted)
+	}
+	status := "completed"
+	if len(plan.Steps) == 0 {
+		status = "empty"
+	}
+	traceBuilder.Complete(status, plan.TotalCost, int64(plan.TotalTime.Milliseconds()))
+	a.store.Record(traceBuilder.Build())
 }
 
 func (s *downloadShareStore) Create(name, origin string, ttl time.Duration) (downloadShare, error) {
@@ -610,6 +663,27 @@ func (s *authTokenStore) Rotate(token string) {
 	s.v.Store(token)
 }
 
+// fleetNodesToBondNodes converts fleet Manager nodes to wireguard.fleetNode type
+// for use with GenerateBondConfigFromFleet.
+func fleetNodesToBondNodes(nodes []*fleet.Node) []fabricwg.FleetNode {
+	out := make([]fabricwg.FleetNode, 0, len(nodes))
+	for _, n := range nodes {
+		if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+			continue
+		}
+		endpoint := ""
+		if n.IP != "" {
+			endpoint = net.JoinHostPort(n.IP, fmt.Sprintf("%d", fabricwg.DefaultListenPort))
+		}
+		out = append(out, fabricwg.FleetNode{
+			ID:       n.ID,
+			Endpoint: endpoint,
+			BWGB:     n.Offering.BWGB,
+		})
+	}
+	return out
+}
+
 func downloadCapacitySnapshot(manager *fleet.Manager, reg *fleet.ConnRegistry) map[string]interface{} {
 	alive := 0
 	connected := 0
@@ -1026,21 +1100,7 @@ func sendJSON(conn *websocket.Conn, v interface{}) error {
 // Each Nexus instance is independent. A "primary" Nexus polls all peers
 // and merges their node lists so the dashboard + bot see the full fleet.
 
-type peerStatsData struct {
-	Total        int     `json:"total"`
-	Alive        int     `json:"alive"`
-	Crashed      int     `json:"crashed"`
-	Overloaded   int     `json:"overloaded"`
-	UserShutdown int     `json:"user_shutdown"`
-	Unknown      int     `json:"unknown"`
-	CPUAvg       float64 `json:"cpu_avg"`
-	TrafficTotal uint64  `json:"traffic_total"`
-}
-
-var (
-	peerNodesMu   sync.RWMutex
-	peerNodesList []dash.PeerNodeData
-)
+// peerStatsData, peerNodesMu, peerNodesList are declared in peers.go
 
 // ── TLS Auto-Configuration ──
 // If TLS_CERT_PATH and TLS_KEY_PATH are set, use those files.
@@ -1213,6 +1273,22 @@ func generateCACert(path string) ([]byte, error) {
 	return certPEM, nil
 }
 
+// fabricStateBase returns the base directory for state files, preferring
+// explicit env overrides (FABRIC_STATE_DIR first, then NEXUS_DATA_DIR),
+// then falling back to HOME/.fabric or TempDir/.fabric.
+func fabricStateBase() string {
+	if base := os.Getenv("FABRIC_STATE_DIR"); base != "" {
+		return base
+	}
+	if base := os.Getenv("NEXUS_DATA_DIR"); base != "" {
+		return base
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return filepath.Join(home, ".fabric")
+	}
+	return filepath.Join(os.TempDir(), ".fabric")
+}
+
 func passiveStatePath(nexusID string, memoryOnly bool) string {
 	if memoryOnly {
 		return ""
@@ -1220,15 +1296,7 @@ func passiveStatePath(nexusID string, memoryOnly bool) string {
 	if p := os.Getenv("FABRIC_PASSIVE_STATE_PATH"); p != "" {
 		return p
 	}
-	base := os.Getenv("FABRIC_STATE_DIR")
-	if base == "" {
-		if home, err := os.UserHomeDir(); err == nil && home != "" {
-			base = filepath.Join(home, ".fabric")
-		} else {
-			base = filepath.Join(os.TempDir(), ".fabric")
-		}
-	}
-	return filepath.Join(base, "core", nexusID, "passive-state.json")
+	return filepath.Join(fabricStateBase(), "core", nexusID, "passive-state.json")
 }
 
 func kernelStateDir(nexusID string, memoryOnly bool) string {
@@ -1238,15 +1306,7 @@ func kernelStateDir(nexusID string, memoryOnly bool) string {
 	if p := os.Getenv("FABRIC_KERNEL_STATE_DIR"); p != "" {
 		return p
 	}
-	base := os.Getenv("FABRIC_STATE_DIR")
-	if base == "" {
-		if home, err := os.UserHomeDir(); err == nil && home != "" {
-			base = filepath.Join(home, ".fabric")
-		} else {
-			base = filepath.Join(os.TempDir(), ".fabric")
-		}
-	}
-	return filepath.Join(base, "core", nexusID, "kernel")
+	return filepath.Join(fabricStateBase(), "core", nexusID, "kernel")
 }
 
 func optimizerStateDir(nexusID string, memoryOnly bool) string {
@@ -1256,15 +1316,7 @@ func optimizerStateDir(nexusID string, memoryOnly bool) string {
 	if p := os.Getenv("FABRIC_OPTIMIZER_STATE_DIR"); p != "" {
 		return p
 	}
-	base := os.Getenv("FABRIC_STATE_DIR")
-	if base == "" {
-		if home, err := os.UserHomeDir(); err == nil && home != "" {
-			base = filepath.Join(home, ".fabric")
-		} else {
-			base = filepath.Join(os.TempDir(), ".fabric")
-		}
-	}
-	return filepath.Join(base, "core", nexusID, "optimizer")
+	return filepath.Join(fabricStateBase(), "core", nexusID, "optimizer")
 }
 
 func main() {
@@ -1275,7 +1327,7 @@ func main() {
 	tlsKey := os.Getenv("TLS_KEY_PATH")
 	maxConns := int64(5000)
 	memoryOnly := os.Getenv("NEXUS_MEMORY_ONLY") == "true"
-	port, listener := findPort(os.Getenv("NEXUS_PORT"), 9090)
+	port, listener := findPort(os.Getenv("NEXUS_PORT"), 9090, os.Getenv("BIND_HOST"))
 	nexusID := os.Getenv("NEXUS_ID")
 	if nexusID == "" {
 		nexusID = fmt.Sprintf("nexus-%d", port)
@@ -1502,6 +1554,34 @@ func main() {
 			log.Printf("[ReverseProxy] Failed to start: %v", err)
 		}
 	})
+
+	// ── WireGuard Bonding (Edge Device) ──
+	// Runs on the edge device (laptop/gateway), creates kernel ECMP multipath
+	// routing across all VPS WireGuard tunnels for OS-level bandwidth aggregation.
+	// Requires: Linux root with WireGuard tools, FABRIC_BONDING_ENABLED=true.
+	var bondingManager *fabricwg.BondingManager
+	if os.Getenv("FABRIC_BONDING_ENABLED") == "true" {
+		blockers := fabricwg.PreflightCheck()
+		if len(blockers) > 0 {
+			log.Printf("[WireGuardBond] Preflight blocked: %v", blockers)
+		} else {
+			nodes := manager.ListNodes()
+			bondCfg := fabricwg.GenerateBondConfigFromFleet(fleetNodesToBondNodes(nodes), "")
+			bondingManager = fabricwg.NewBondingManager(bondCfg)
+			goSafe(func(ctx context.Context) {
+				if err := bondingManager.Start(ctx); err != nil {
+					log.Printf("[WireGuardBond] Start failed: %v", err)
+					return
+				}
+				log.Printf("[WireGuardBond] Bonding active on %s with %d tunnels",
+					bondCfg.Interface, len(bondCfg.Tunnels))
+				<-ctx.Done()
+				bondingManager.Stop(context.Background())
+			})
+		}
+	} else {
+		log.Println("[WireGuardBond] Disabled (set FABRIC_BONDING_ENABLED=true to enable multi-VPS kernel bonding)")
+	}
 
 	// ── Live Rebalancing ──
 	// When a node joins or leaves, immediately refresh the virtual computer spec.
@@ -1857,7 +1937,7 @@ func main() {
 
 	// Load Balancer (balanced proxy across VPS backends)
 	loadBalancer := lb.New()
-	lbPort, lbListener := findPort(os.Getenv("LB_PORT"), 8080)
+	lbPort, lbListener := findPort(os.Getenv("LB_PORT"), 8080, os.Getenv("BIND_HOST"))
 
 	// If LB_PORT is set, start the load balancer proxy
 	if os.Getenv("LB_PORT") != "" || true { // always enable on port 8080 by default
@@ -1969,6 +2049,17 @@ func main() {
 	// local heuristics; external providers are registered only when explicitly
 	// configured and are never mandatory.
 	inferMgr := inference.NewDefaultManager()
+
+	// Register TreeML offline backend (GBDT, Random Forest, Isolation Forest, CUSUM)
+	// Loads models from FABRIC_TREEML_DIR if set, otherwise from ./models/
+	treemlDir := os.Getenv("FABRIC_TREEML_DIR")
+	if treemlDir == "" {
+		treemlDir = "./models"
+	}
+	treemlBackend := inference.NewTreeMLBackend(treemlDir)
+	inferMgr.Register(treemlBackend, false)
+	log.Printf("[Inference] TreeML backend registered (model dir: %s)", treemlDir)
+
 	if endpoint := os.Getenv("FABRIC_INFERENCE_ENDPOINT"); endpoint != "" {
 		inferMgr.Register(inference.ExternalBackend{NameValue: "external-explicit", Endpoint: endpoint}, false)
 	}
@@ -2076,6 +2167,15 @@ func main() {
 	// Tracks data placement across Cells for locality-aware scheduling.
 	dataLocPlanner := datalocality.NewPlanner()
 	log.Printf("[Arch] Data Locality Planner initialized")
+
+	// ── Intent Planner (Phase B) ──
+	// Scores and ranks Cells for optimal intent placement using 5 weighted dimensions:
+	// capability fit, cost efficiency, reliability, data locality, and affinity.
+	// Wired to Knowledge Fabric (reliability) + Data Locality Planner (locality).
+	relSrc := &kfReliabilitySource{store: kfabEngine.Store()}
+	plannerEngine := planner.New(relSrc, dataLocPlanner)
+	// SetTraceRecorder deferred until traceStore is initialized below.
+	log.Printf("[Arch] Intent Planner initialized (5-dim scoring)")
 
 	// ── TIER 4 Feature Modules ──
 	nbLauncher := notebook.NewLauncher()
@@ -2375,6 +2475,10 @@ func main() {
 	// Records every execution decision for full transparency.
 	traceStore := traceui.NewStore()
 
+	// Attach trace recorder to the planner now that traceStore exists.
+	plannerEngine.SetTraceRecorder(&traceRecorderAdapter{store: traceStore})
+	log.Printf("[Arch] Intent Planner trace recorder attached")
+
 	// ── Wire Zero-Touch Operations Callbacks ──
 	// Connect ZTP remediation actions to real subsystems.
 	// Each callback performs actual work through the real subsystems — no stubs.
@@ -2532,8 +2636,9 @@ func main() {
 			log.Printf("[GPU] Filtered %d GPU-capable cells with VRAM>=%.1fGB", len(gpuFiltered), cogConstraints.MinVRAMGB)
 		}
 
-		// Convert cells to cognitive.CellView
+		// Convert cells to cognitive.CellView, keeping snapshots for planner scoring
 		var cellViews []cognitive.CellView
+		var cellSnapshots []livingcap.CellProfileSnapshot // parallel to cellViews, same order
 		if cellsSlice, ok := cells.([]interface{}); ok {
 			// When GPU-filtered, only process cells in the filtered set
 			gpuFilterMap := make(map[string]bool, len(gpuFiltered))
@@ -2581,6 +2686,120 @@ func main() {
 						PassiveBandwidthScore: bwScore,
 						PassiveLatencyScore:   latencyScore,
 					})
+					cellSnapshots = append(cellSnapshots, cp)
+				}
+			}
+		}
+
+		// ── Planner scoring pass ──
+		// Use the Intent Planner (5-dim scoring) to evaluate all Cell candidates
+		// and inject the composite score into WorkloadScore so the Cognitive
+		// Scheduler benefits from planner-level multi-dimension analysis.
+		{
+			// Build real data maps from fleet manager (CellProfileSnapshot has limited fields)
+			diskFreeMap := make(map[string]uint64)
+			nodeStatusMap := make(map[string]string)
+			nodeGPUMap := make(map[string]int)
+			for _, n := range manager.ListNodes() {
+				diskFreeMap[n.ID] = n.DiskFree
+				nodeStatusMap[n.ID] = string(n.Status)
+				nodeGPUMap[n.ID] = n.Offering.GPUs
+			}
+			plannerCells := make([]planner.CellInfo, 0, len(cellSnapshots))
+			for _, cp := range cellSnapshots {
+				cpuUsage := 0.0
+				ramUsage := 0.0
+				if cp.CPUCount > 0 {
+					cpuUsage = cp.AvgCPUPercent / 100.0
+				}
+				if cp.RAMGB > 0 {
+					ramUsage = cp.AvgRAMPercent / 100.0
+				}
+				vramGB := 0.0
+				isGPU := cp.GPUModel != ""
+				if isGPU {
+					vramGB = cp.VRAMGB
+				}
+				plannerCells = append(plannerCells, planner.CellInfo{
+					ID:            cp.ID,
+					Provider:      cp.Provider,
+					Region:        cp.Region,
+					CPUUsage:      cpuUsage,
+					RAMUsage:      ramUsage,
+					RAMTotalGB:    cp.RAMGB,
+					CPUCores:      cp.CPUCount,
+					GPUCount:      nodeGPUMap[cp.ID], // real GPU count from fleet manager
+					GPUModel:      cp.GPUModel,
+					VRAMGB:        vramGB,
+					DiskGB:        uint64(cp.DiskGB),
+					DiskFreeGB:    diskFreeMap[cp.ID], // real free disk from fleet manager
+					BandwidthGbps: cp.BandwidthGB,
+					CostPerHour:   cp.ActualCost,
+					IsGPU:         isGPU,
+					Status:        nodeStatusMap[cp.ID], // real status from fleet manager
+				})
+			}
+
+			// Build planner Intent from constraints
+			maxCost := 0.0
+			maxRAM := 0.0
+			maxGPUs := 0
+			deadline := time.Time{}
+			if cm, ok := constraints.(map[string]interface{}); ok {
+				if c, ok := cm["max_cost_usd"].(float64); ok {
+					maxCost = c
+				}
+				if r, ok := cm["max_ram_gb"].(float64); ok {
+					maxRAM = r
+				}
+				if g, ok := cm["requires_gpu"].(bool); ok && g {
+					maxGPUs = 1
+				}
+				if ds, ok := cm["deadline"].(string); ok && ds != "" {
+					if t, err := time.Parse(time.RFC3339, ds); err == nil {
+						deadline = t
+					}
+				}
+				if dt, ok := cm["deadline"].(time.Time); ok {
+					deadline = dt
+				}
+			}
+
+			plannerIntent := &intent.Intent{
+				ID:    workloadID,
+				Label: workloadTypeStr,
+				Goal:  workloadTypeStr,
+				Budget: &intent.Budget{
+					MaxCostUSD: maxCost,
+					MaxRAMGB:   maxRAM,
+					MaxGPUs:    maxGPUs,
+				},
+			}
+			if !deadline.IsZero() {
+				plannerIntent.Deadline = &deadline
+			}
+
+			planResult, err := plannerEngine.Plan(context.Background(), plannerCells, plannerIntent, nil)
+			if err != nil {
+				log.Printf("[Planner] Plan error for %s: %v — falling back to cognitive scheduler only", workloadID, err)
+			} else if planResult.Status != "solved" {
+				log.Printf("[Planner] Plan %s rejected (cause=%s) — falling back to cognitive scheduler only", workloadID, planResult.RejectionCause)
+			} else if len(planResult.Candidates) == 0 {
+				log.Printf("[Planner] Plan %s solved but no candidates returned — using cognitive scores only", workloadID)
+			} else {
+				// Build score map: cellID → final score
+				plannerScores := make(map[string]float64, len(planResult.Candidates))
+				for _, cand := range planResult.Candidates {
+					plannerScores[cand.CellID] = cand.FinalScore
+				}
+				// Inject planner scores into CellView WorkloadScore as a weighted blend
+				// (30% planner composite + 70% existing workload score)
+				for i, cv := range cellViews {
+					if ps, ok := plannerScores[cv.ID]; ok {
+						originalScore := cellViews[i].WorkloadScore
+						blendedScore := originalScore*0.70 + ps*0.30
+						cellViews[i].WorkloadScore = math.Max(0.01, blendedScore)
+					}
 				}
 			}
 		}
@@ -6675,833 +6894,16 @@ func main() {
 
 // ── Controller Stats Provider (bridges controller → metrics) ──
 
-// controllerStatsProvider implements metrics.ControllerStatsProvider by wrapping
-// the reconciler and autoscaler. This avoids an import cycle between metrics
-// and controller packages.
 var _ = turboDownload
 
-func turboDownload(w http.ResponseWriter, r *http.Request, target string, manager *fleet.Manager, reg *fleet.ConnRegistry) {
-	if target == "" {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "url required"})
-		return
-	}
-	u, err := url.Parse(target)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "url must be http or https"})
-		return
-	}
 
-	maxMB := int64(512)
-	if raw := os.Getenv("FABRIC_TURBO_MAX_MB"); raw != "" {
-		if v, err := strconv.ParseInt(raw, 10, 64); err == nil && v > 0 {
-			maxMB = v
-		}
-	}
 
-	headReq, _ := http.NewRequestWithContext(r.Context(), http.MethodHead, target, nil)
-	headResp, err := http.DefaultClient.Do(headReq)
-	if err != nil {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadGateway)
-		json.NewEncoder(w).Encode(map[string]string{"error": "HEAD failed: " + err.Error()})
-		return
-	}
-	defer headResp.Body.Close()
-	if headResp.StatusCode >= 400 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadGateway)
-		json.NewEncoder(w).Encode(map[string]string{"error": fmt.Sprintf("origin HEAD returned %s", headResp.Status)})
-		return
-	}
-	size := headResp.ContentLength
-	if size <= 0 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "origin did not provide content-length; Turbo range mode cannot split it yet"})
-		return
-	}
-	if size > maxMB*1024*1024 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusRequestEntityTooLarge)
-		json.NewEncoder(w).Encode(map[string]interface{}{"error": "file exceeds FABRIC_TURBO_MAX_MB", "max_mb": maxMB, "size": size})
-		return
-	}
 
-	nodes := make([]*fleet.Node, 0)
-	for _, n := range manager.ListNodes() {
-		if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
-			continue
-		}
-		if n.Offering.Type == fleet.OfferingBandwidth || n.Offering.Type == fleet.OfferingFull || n.Offering.Type == fleet.OfferingCPU || n.Offering.Type == "" {
-			nodes = append(nodes, n)
-		}
-	}
-	if len(nodes) == 0 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusServiceUnavailable)
-		json.NewEncoder(w).Encode(map[string]string{"error": "no alive Cells available for Turbo download"})
-		return
-	}
-	if int64(len(nodes)) > size {
-		nodes = nodes[:int(size)]
-	}
 
-	type chunk struct {
-		Index int
-		Node  string
-		Start int64
-		End   int64
-		Data  []byte
-		Err   string
-	}
-	chunks := make([]chunk, len(nodes))
-	chunkSize := size / int64(len(nodes))
-	for i, n := range nodes {
-		start := int64(i) * chunkSize
-		end := start + chunkSize - 1
-		if i == len(nodes)-1 {
-			end = size - 1
-		}
-		chunks[i] = chunk{Index: i, Node: n.ID, Start: start, End: end}
-	}
 
-	var wg sync.WaitGroup
-	for i := range chunks {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			c := &chunks[i]
-			cmdText := fmt.Sprintf("curl -LfsS --range %d-%d %s | base64 | tr -d '\\n'", c.Start, c.End, shellQuote(target))
-			cmd := protocol.Command{
-				CmdID:  fmt.Sprintf("turbo-%s-%d-%d", c.Node, c.Index, time.Now().UnixNano()),
-				Action: "exec",
-				Params: map[string]string{"cmd": cmdText},
-			}
-			select {
-			case result := <-reg.SendCommandMultiplexed(c.Node, cmd):
-				if !result.Success {
-					c.Err = result.Output
-					return
-				}
-				data, err := base64.StdEncoding.DecodeString(strings.TrimSpace(result.Output))
-				if err != nil {
-					c.Err = "base64 decode: " + err.Error()
-					return
-				}
-				want := c.End - c.Start + 1
-				if int64(len(data)) != want {
-					c.Err = fmt.Sprintf("range size mismatch: got %d want %d", len(data), want)
-					return
-				}
-				c.Data = data
-			case <-time.After(90 * time.Second):
-				c.Err = "chunk timeout"
-			case <-r.Context().Done():
-				c.Err = r.Context().Err().Error()
-			}
-		}(i)
-	}
-	wg.Wait()
-	for _, c := range chunks {
-		if c.Err != "" {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusBadGateway)
-			json.NewEncoder(w).Encode(map[string]interface{}{"error": c.Err, "node": c.Node, "chunk": c.Index})
-			return
-		}
-	}
 
-	ctype := headResp.Header.Get("Content-Type")
-	if ctype == "" {
-		ctype = "application/octet-stream"
-	}
-	w.Header().Set("Content-Type", ctype)
-	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
-	w.Header().Set("X-Fabric-Turbo-Nodes", strconv.Itoa(len(chunks)))
-	w.WriteHeader(http.StatusOK)
-	for _, c := range chunks {
-		if _, err := w.Write(c.Data); err != nil {
-			return
-		}
-	}
-}
 
-func shellQuote(s string) string {
-	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
-}
 
-func emptyIf(ok bool, blocker string) []string {
-	if ok {
-		return nil
-	}
-	return []string{blocker}
-}
 
-func safeDiv(a, b float64) float64 {
-	if b == 0 {
-		return 0
-	}
-	return a / b
-}
 
-func nextBestAction(alive, linuxAlive int) string {
-	if alive == 0 {
-		return "Connect a Cell: run a VPS agent, edge device, or container with 'fabric connect'"
-	}
-	if linuxAlive == 0 {
-		return "Add a Linux VPS Cell to unlock WireGuard VPN: install the Cell agent on a real Linux VPS"
-	}
-	return "All 7 pillars live. Try: fabric cognition status | fabric transport status | fabric fabric status | fabric semantic status | fabric dobj status"
-}
 
-// selectNotebookImage picks the best notebook Docker image.
-func selectNotebookImage(gpu bool) string {
-	if gpu {
-		return "jupyter/pytorch-notebook:cuda-latest"
-	}
-	return "jupyter/datascience-notebook:latest"
-}
-
-func isHTTPProxyRequest(r *http.Request) bool {
-	if r.Method == http.MethodConnect {
-		return true
-	}
-	return r.URL != nil && r.URL.IsAbs() && (r.URL.Scheme == "http" || r.URL.Scheme == "https")
-}
-
-func proxyAuthToken(r *http.Request) string {
-	h := strings.TrimSpace(r.Header.Get("Proxy-Authorization"))
-	if h == "" {
-		h = strings.TrimSpace(r.Header.Get("Authorization"))
-	}
-	if strings.HasPrefix(strings.ToLower(h), "bearer ") {
-		return strings.TrimSpace(h[7:])
-	}
-	if strings.HasPrefix(strings.ToLower(h), "basic ") {
-		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(h[6:]))
-		if err == nil {
-			user, _, _ := strings.Cut(string(raw), ":")
-			return strings.TrimSpace(user)
-		}
-	}
-	return ""
-}
-
-type controllerStatsProvider struct {
-	reconciler *controller.Reconciler
-	autoscaler *controller.AutoScaler
-}
-
-func (c controllerStatsProvider) TotalReconciliations() int64 {
-	if c.reconciler == nil {
-		return 0
-	}
-	return c.reconciler.TotalReconciliations
-}
-
-func (c controllerStatsProvider) TotalRevives() int64 {
-	if c.reconciler == nil {
-		return 0
-	}
-	return c.reconciler.TotalRevives
-}
-
-func (c controllerStatsProvider) TotalShutdowns() int64 {
-	if c.reconciler == nil {
-		return 0
-	}
-	return c.reconciler.TotalShutdowns
-}
-
-// ── Peer Polling ──
-
-func parsePeers(raw string) []string {
-	if raw == "" {
-		return nil
-	}
-	var peers []string
-	for _, s := range strings.Split(raw, ",") {
-		s = strings.TrimSpace(s)
-		if s != "" {
-			peers = append(peers, strings.TrimRight(s, "/"))
-		}
-	}
-	return peers
-}
-
-func pollPeers(peerURLs []string, nexusID string) {
-	// ── Leader Election ──
-	// Secondary Nexus instances poll the primary. If the primary is unreachable
-	// for 3 consecutive checks (~30s), the secondary promotes itself to primary.
-	// Use a shared key-value (SQLite or env) for persistent leader state.
-	// For simplicity: primary writes its health, secondaries detect absence.
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	ticker := time.NewTicker(10 * time.Second)
-	defer ticker.Stop()
-
-	primaryFailures := 0
-	amPrimary := os.Getenv("NEXUS_IS_PRIMARY") == "true"
-	failThreshold := 3 // consecutive failures before assuming primary is dead
-
-	for range ticker.C {
-		if !amPrimary && len(peerURLs) > 0 {
-			// Try to reach the primary
-			primaryAlive := false
-			for _, base := range peerURLs {
-				resp, err := client.Get(base + "/internal/health")
-				if err == nil {
-					resp.Body.Close()
-					primaryAlive = true
-					primaryFailures = 0
-					break
-				}
-			}
-
-			if !primaryAlive {
-				primaryFailures++
-				if primaryFailures >= failThreshold {
-					log.Printf("[HA] ⚡ Primary Nexus unreachable for %d checks — promoting self to primary!", primaryFailures)
-					amPrimary = true
-					os.Setenv("NEXUS_IS_PRIMARY", "true")
-					// Start replicaSet controller on this instance
-					// (controllers check isPrimary flag at startup — a real impl would use Raft)
-				}
-			}
-			continue // secondary doesn't need to poll for node data
-		}
-
-		// ── Primary: poll peers for dashboard aggregation ──
-		var merged []dash.PeerNodeData
-		var agg peerStatsData
-
-		for _, base := range peerURLs {
-			resp, err := client.Get(base + "/internal/nodes")
-			if err != nil {
-				log.Printf("[Peer] %s nodes failed: %v", base, err)
-				continue
-			}
-			var nodes []dash.PeerNodeData
-			if err := json.NewDecoder(resp.Body).Decode(&nodes); err == nil {
-				for i := range nodes {
-					nodes[i].PeerID = base
-				}
-				merged = append(merged, nodes...)
-			}
-			resp.Body.Close()
-
-			resp2, err := client.Get(base + "/internal/stats")
-			if err != nil {
-				continue
-			}
-			var ps peerStatsData
-			if err := json.NewDecoder(resp2.Body).Decode(&ps); err == nil {
-				agg.Total += ps.Total
-				agg.Alive += ps.Alive
-				agg.Crashed += ps.Crashed
-				agg.Overloaded += ps.Overloaded
-				agg.UserShutdown += ps.UserShutdown
-				agg.Unknown += ps.Unknown
-				agg.CPUAvg += ps.CPUAvg * float64(ps.Total)
-				agg.TrafficTotal += ps.TrafficTotal
-			}
-			resp2.Body.Close()
-		}
-
-		if agg.Total > 0 {
-			agg.CPUAvg /= float64(agg.Total)
-		}
-
-		peerNodesMu.Lock()
-		peerNodesList = merged
-		peerNodesMu.Unlock()
-
-		log.Printf("[Peer] Aggregated %d nodes across %d peers", len(merged), len(peerURLs))
-	}
-}
-
-// ── WebSocket ──
-
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor) {
-	// ── CSRF Protection ──
-	// Require Origin header to be set and match allowed origins.
-	// This prevents cross-site WebSocket hijacking attacks.
-	origin := r.Header.Get("Origin")
-	if origin == "" {
-		// Also check Referer as fallback
-		origin = r.Header.Get("Referer")
-	}
-	if origin != "" && allowedOrigins != nil {
-		allowed := false
-		for _, ao := range allowedOrigins {
-			if strings.HasPrefix(origin, ao) {
-				allowed = true
-				break
-			}
-		}
-		if !allowed {
-			auditLogger.Warn("ws", "csrf_blocked", r.RemoteAddr, origin, "WebSocket upgrade blocked — origin not allowed", nil)
-			http.Error(w, "origin not allowed", http.StatusForbidden)
-			return
-		}
-	}
-
-	conn, err := upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		log.Println("Upgrade:", err)
-		return
-	}
-
-	// Log connection
-	auditLogger.Info("ws", "connect", r.RemoteAddr, "", "WebSocket connected", map[string]interface{}{
-		"origin": origin,
-	})
-
-	refreshDeadline := func() { _ = conn.SetReadDeadline(time.Now().Add(120 * time.Second)) }
-	refreshDeadline()
-	conn.SetPongHandler(func(string) error {
-		refreshDeadline()
-		return nil
-	})
-	conn.SetPingHandler(func(appData string) error {
-		refreshDeadline()
-		deadline := time.Now().Add(10 * time.Second)
-		return conn.WriteControl(websocket.PongMessage, []byte(appData), deadline)
-	})
-
-	pingTicker := time.NewTicker(20 * time.Second)
-	defer pingTicker.Stop()
-	go func() {
-		for range pingTicker.C {
-			deadline := time.Now().Add(10 * time.Second)
-			if err := conn.WriteControl(websocket.PingMessage, []byte("ka"), deadline); err != nil {
-				return
-			}
-		}
-	}()
-
-	var nodeID string
-	registered := false
-
-	// Track which nodes support TLS storage (populated by TypeStorageMount handler)
-	nodeTLS := make(map[string]bool)
-
-	defer func() {
-		if registered {
-			reg.Unregister(conn)
-			if nodeID != "" {
-				if !strings.HasPrefix(nodeID, "client-") {
-					// HandleDisconnect keeps the node entry as RECOVERING instead of
-					// deleting it. This prevents the "bar bar crash" cycle where every
-					// WSS blip (Cloudflare timeout, network stall, server restart)
-					// immediately destroys the node. The cell can reconnect seamlessly.
-					manager.HandleDisconnect(nodeID)
-					lifecycleMgr.UnregisterNode(nodeID)
-					auditLogger.Info("fleet", "node_disconnect", nodeID, r.RemoteAddr, "Node WSS disconnected, awaiting reconnection", nil)
-				}
-				nodeStorageMgr.RemoveNode(nodeID)
-			}
-		}
-		conn.Close()
-	}()
-
-	for {
-		msgType, raw, err := conn.ReadMessage()
-		if err != nil {
-			log.Printf("[WS] read error node=%s remote=%s: %v", nodeID, r.RemoteAddr, err)
-			auditLogger.Warn("ws", "read_error", r.RemoteAddr, nodeID, "WebSocket read failed", map[string]interface{}{"error": err.Error()})
-			break
-		}
-		refreshDeadline()
-
-		// ── Binary Protocol Detection ──
-		// Detect binary format by checking the first byte (magic 0x01).
-		// If binary, decode via UnmarshalEnvBinary. Otherwise treat as JSON.
-		var env protocol.Envelope
-		if protocol.IsBinaryFrame(raw) {
-			env, err = protocol.UnmarshalEnvBinary(raw)
-			if err != nil {
-				log.Printf("[WS] Binary decode error: %v", err)
-				continue
-			}
-			auditLogger.Debug("ws", "binary_frame", r.RemoteAddr, "", "Binary protocol frame received", map[string]interface{}{
-				"type": env.Type,
-				"size": len(raw),
-			})
-		} else {
-			// Legacy JSON format
-			if err := json.Unmarshal(raw, &env); err != nil {
-				log.Printf("[WS] JSON decode error from %s: %v", r.RemoteAddr, err)
-				continue
-			}
-			// If client sent binary but we detected as JSON, log it
-			if msgType == websocket.BinaryMessage {
-				auditLogger.Debug("ws", "binary_fallback", r.RemoteAddr, "",
-					"Binary WebSocket message but JSON content — client may need upgrade", nil)
-			}
-		}
-
-		switch env.Type {
-		case protocol.TypeHeartbeat:
-			msg, err := protocol.UnmarshalHeartbeat(env.Data)
-			if err != nil {
-				continue
-			}
-			if authToken != "" && subtle.ConstantTimeCompare([]byte(msg.Token), []byte(authToken)) != 1 {
-				log.Printf("Auth fail: %s", msg.NodeID)
-				sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"unauthorized"}`))
-				auditLogger.Warn("ws", "auth_fail", r.RemoteAddr, msg.NodeID, "Node auth token rejected", nil)
-				continue
-			}
-			if nodeID == "" {
-				nodeID = msg.NodeID
-				if !reg.Register(nodeID, conn) {
-					log.Printf("Capacity limit, rejecting %s", nodeID)
-					sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"at capacity"}`))
-					auditLogger.Warn("ws", "capacity_reject", r.RemoteAddr, nodeID, "Node rejected — at capacity", nil)
-					return
-				}
-				registered = true
-				lifecycleMgr.RegisterNode(nodeID, msg.Platform, nil)
-				auditLogger.Info("fleet", "node_join", nodeID, r.RemoteAddr, "Node joined mesh", map[string]interface{}{
-					"platform": msg.Platform,
-					"distro":   msg.Distro,
-					"cpu":      msg.CPU,
-					"ram":      msg.RAM,
-				})
-			}
-			// Extract IP from connection
-			remoteAddr := conn.RemoteAddr().String()
-			clientIP, _, _ := net.SplitHostPort(remoteAddr)
-
-			manager.UpdateHeartbeat(
-				msg.NodeID, msg.NodeGroup, msg.Platform, msg.Distro, msg.Arch,
-				msg.CPU, msg.RAM, msg.RAMTotal,
-				msg.Disk, msg.DiskTotal,
-				msg.NetSent, msg.NetRecv,
-				msg.Load1, msg.Load5, msg.Uptime,
-				clientIP,
-			)
-
-			// Track node Offering (resource contribution to the mesh Reservoir)
-			if msg.Offering != nil {
-				manager.SetOffering(msg.NodeID, fleet.Offering{
-					Type:     fleet.OfferingType(msg.Offering.Type),
-					CPUCores: msg.Offering.CPUCores,
-					CPUGHz:   msg.Offering.CPUGHz,
-					RAMGB:    msg.Offering.RAMGB,
-					GPUs:     msg.Offering.GPUs,
-					GPUModel: msg.Offering.GPUModel,
-					VRAMGB:   msg.Offering.VRAMGB,
-					DiskGB:   msg.Offering.DiskGB,
-					BWGB:     msg.Offering.BWGB,
-				})
-			}
-
-			// Update load balancer with service backends
-			ramPct := 0.0
-			if msg.RAMTotal > 0 {
-				ramPct = (msg.RAM / msg.RAMTotal) * 100
-			}
-			host, _, _ := net.SplitHostPort(remoteAddr)
-			for _, svc := range msg.Services {
-				addr := fmt.Sprintf("%s:%d", host, svc.Port)
-				offeringType := "full"
-				gpuCapable := false
-				var bw uint64
-				if msg.Offering != nil {
-					offeringType = string(msg.Offering.Type)
-					gpuCapable = msg.Offering.GPUs > 0
-					bw = msg.Offering.BWGB
-				}
-				loadBalancer.UpdateBackend(msg.NodeID, addr, svc.Name, msg.CPU, ramPct, msg.Load1, offeringType, gpuCapable, bw)
-			}
-
-		case protocol.TypeShutdown:
-			msg, err := protocol.UnmarshalShutdown(env.Data)
-			if err != nil {
-				continue
-			}
-			if authToken != "" && subtle.ConstantTimeCompare([]byte(msg.Token), []byte(authToken)) != 1 {
-				continue
-			}
-			manager.MarkUserShutdown(msg.NodeID)
-			// Run RemoveBackend in background to avoid blocking the WebSocket
-			// read loop on b.mu.Lock() contention with UpdateBackend from heartbeats.
-			go loadBalancer.RemoveBackend(msg.NodeID)
-			log.Printf("Graceful shutdown: %s", msg.NodeID)
-
-		case protocol.TypeResult:
-			msg, err := protocol.UnmarshalResult(env.Data)
-			if err != nil {
-				continue
-			}
-			log.Printf("Cmd result %s: cmd=%s success=%v output=%s",
-				nodeID, msg.CmdID, msg.Success, msg.Output)
-			// Deliver to multiplexed command caller (if any)
-			reg.DeliverResult(msg)
-
-		case protocol.TypeCommand:
-			// Commands from clients (list_mesh, get_ssh, lifecycle_status)
-			var cmd protocol.Command
-			if err := json.Unmarshal(env.Data, &cmd); err != nil {
-				continue
-			}
-			switch cmd.Action {
-			case "list_mesh":
-				// Build a JSON list of nodes with IP + resource specs + TLS info
-				type meshNode struct {
-					ID       string  `json:"id"`
-					IP       string  `json:"ip"`
-					TLS      bool    `json:"tls"`
-					CPUCores int     `json:"cpu_cores"`
-					RAMGB    float64 `json:"ram_gb"`
-					DiskGB   int64   `json:"disk_gb"`
-					BWGB     int64   `json:"bandwidth_gb"`
-					GPUs     int     `json:"gpus"`
-					Country  string  `json:"country,omitempty"`
-				}
-				allNodes := manager.ListNodes()
-				out := make([]meshNode, 0, len(allNodes))
-				for _, n := range allNodes {
-					if n.IP == "" {
-						continue
-					}
-					mn := meshNode{
-						ID:       n.ID,
-						IP:       n.IP,
-						TLS:      nodeTLS[n.ID],
-						CPUCores: n.Offering.CPUCores,
-						RAMGB:    n.Offering.RAMGB,
-						DiskGB:   int64(n.Offering.DiskGB),
-						BWGB:     int64(n.Offering.BWGB),
-						GPUs:     n.Offering.GPUs,
-					}
-					out = append(out, mn)
-				}
-				nodeJSON, _ := json.Marshal(out)
-				result := protocol.CommandResult{
-					CmdID:   cmd.CmdID,
-					Success: true,
-					Output:  string(nodeJSON),
-				}
-				sendJSON(conn, protocol.NewEnvelope(protocol.TypeResult, result))
-			case "distrib":
-				// Distributed execution — split work across nodes
-				nodeIDs := strings.Split(cmd.Params["nodes"], ",")
-				if len(nodeIDs) == 0 || (len(nodeIDs) == 1 && nodeIDs[0] == "") {
-					// Auto-pick all alive nodes
-					nodes := manager.ListNodes()
-					for _, n := range nodes {
-						if n.Status == fleet.StatusAlive {
-							nodeIDs = append(nodeIDs, n.ID)
-						}
-					}
-				}
-				strategy := executor.SplitByCount
-				if cmd.Params["strategy"] == "input" {
-					strategy = executor.SplitByInput
-				} else if cmd.Params["strategy"] == "all" {
-					strategy = executor.SplitByNode
-				}
-				reducer := cmd.Params["reducer"]
-				if reducer == "" {
-					reducer = "concat"
-				}
-				timeout := 60 * time.Second
-				if t := cmd.Params["timeout"]; t != "" {
-					if d, err := time.ParseDuration(t); err == nil {
-						timeout = d
-					}
-				}
-
-				output, err := distExec.RunDistributed(
-					context.Background(),
-					nodeIDs,
-					cmd.Params["cmd"],
-					strategy,
-					reducer,
-					timeout,
-				)
-
-				if err != nil {
-					sendJSON(conn, protocol.NewEnvelope(protocol.TypeResult, protocol.CommandResult{
-						CmdID:   cmd.CmdID,
-						Success: false,
-						Output:  err.Error(),
-					}))
-				} else {
-					sendJSON(conn, protocol.NewEnvelope(protocol.TypeResult, protocol.CommandResult{
-						CmdID:   cmd.CmdID,
-						Success: true,
-						Output:  output,
-					}))
-				}
-
-			default:
-				result := protocol.CommandResult{
-					CmdID:   cmd.CmdID,
-					Success: false,
-					Output:  fmt.Sprintf("unknown action: %s", cmd.Action),
-				}
-				sendJSON(conn, protocol.NewEnvelope(protocol.TypeResult, result))
-			}
-
-		case protocol.TypeStateEvent:
-			msg, err := protocol.UnmarshalStateEvent(env.Data)
-			if err != nil {
-				continue
-			}
-			log.Printf("State event from %s: %s", msg.NodeID, string(msg.Type))
-			manager.HandleStateEvent(msg)
-
-		case protocol.TypeStreamFrame:
-			var frame protocol.StreamFrame
-			if err := json.Unmarshal(env.Data, &frame); err != nil {
-				continue
-			}
-			reverseHub.Deliver(frame)
-
-		case protocol.TypeStreamData:
-			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
-			if err != nil {
-				log.Printf("[Stream] bad binary payload from %s: %v", nodeID, err)
-				continue
-			}
-			if !reverseHub.DeliverData(streamID, payload) {
-				log.Printf("[Stream] data for unknown stream=%s from node=%s", streamID, nodeID)
-			}
-
-		case protocol.TypeClientSession:
-			// Laptop/device client connecting in thin-client mode
-			var session protocol.ClientSession
-			if err := json.Unmarshal(env.Data, &session); err != nil {
-				continue
-			}
-			log.Printf("Client session: %s (type=%s, name=%s)",
-				session.ClientID, string(session.Type), session.Name)
-			// Register as a node so it appears in the mesh
-			if !reg.Register(session.ClientID, conn) {
-				log.Printf("Capacity limit, rejecting client %s", session.ClientID)
-				continue
-			}
-			registered = true
-			nodeID = session.ClientID
-			log.Printf("Client %s registered, capabilities: %v", session.ClientID, session.Capabilities)
-
-		case protocol.TypeClientResource:
-			// Client requesting remote resources
-			var req protocol.ClientResourceRequest
-			if err := json.Unmarshal(env.Data, &req); err != nil {
-				continue
-			}
-			log.Printf("Resource request from %s: GPU=%d CPU=%d RAM=%.1f Disk=%d BW=%d",
-				req.ClientID, req.Resources.GPUs, req.Resources.CPUCores,
-				req.Resources.RAMGB, req.Resources.DiskGB, req.Resources.BWGB)
-
-			// Find best node for the requested resources
-			targetNode := wlMgr.PickBestNode(
-				req.Resources.GPUs > 0,     // gpuRequired
-				req.Resources.CPUCores > 0, // cpuOnly
-				nil,                        // requiredFiles (none)
-			)
-			if targetNode == "" {
-				log.Printf("No available node for client %s resource request", req.ClientID)
-				continue
-			}
-
-			// Send allocation response
-			allocResp := map[string]interface{}{
-				"request_id": req.ClientID + "-" + fmt.Sprintf("%d", time.Now().UnixNano()),
-				"node_id":    targetNode,
-				"resources":  req.Resources,
-				"message":    fmt.Sprintf("allocated on %s", targetNode),
-			}
-			if err := sendJSON(conn, protocol.NewEnvelope("resource_allocated", allocResp)); err != nil {
-				log.Printf("Send alloc response: %v", err)
-			}
-
-		case protocol.TypeStorageMount:
-			var mount protocol.StorageMount
-			if err := json.Unmarshal(env.Data, &mount); err != nil {
-				continue
-			}
-
-			useTLS := mount.Options["tls"] == "true"
-			nodeTLS[nodeID] = useTLS
-			log.Printf("Storage mount from %s: driver=%s port=%s tls=%v", nodeID, mount.Driver, mount.Options["port"], useTLS)
-
-			// Auto-discover node storage: build URL from node's IP + advertised port
-			if nodeID != "" && mount.Driver == protocol.StorageWebDAV {
-				port := mount.Options["port"]
-				nodeInfo := manager.GetNode(nodeID)
-				var baseURL string
-				if nodeInfo != nil && nodeInfo.IP != "" {
-					scheme := "http"
-					if useTLS {
-						scheme = "https"
-					}
-					if strings.Contains(nodeInfo.IP, ":") {
-						baseURL = fmt.Sprintf("%s://[%s]:%s", scheme, nodeInfo.IP, port)
-					} else {
-						baseURL = fmt.Sprintf("%s://%s:%s", scheme, nodeInfo.IP, port)
-					}
-					nodeStorageMgr.AddNode(nodeID, baseURL)
-					log.Printf("[Storage] Auto-discovered %s at %s — merged into unified namespace", nodeID, baseURL)
-				}
-			}
-
-			mountResp := map[string]interface{}{
-				"mount_id":    mount.ID,
-				"mount_point": mount.MountPoint,
-				"driver":      string(mount.Driver),
-				"status":      "mounted",
-				"message":     "Node storage merged into unified mesh filesystem",
-				"url":         nodeStorageMgr.ListNodeStorage(),
-			}
-			if err := sendJSON(conn, protocol.NewEnvelope(protocol.TypeStorageMount, mountResp)); err != nil {
-				log.Printf("Send mount response: %v", err)
-			}
-
-		case protocol.TypeLifespan:
-			// Node declaring its max lifetime for pre-emptive restart
-			var lifespan protocol.VPSLifespan
-			if err := json.Unmarshal(env.Data, &lifespan); err != nil {
-				continue
-			}
-			if nodeID != "" {
-				lifecycleMgr.RegisterNode(nodeID, lifespan.PlatformHint, &lifespan)
-			}
-		}
-	}
-}
-
-// ── Port Finder ──
-
-// findPort finds an available port and returns an open listener.
-// The returned listener stays open, eliminating the TOCTOU race between
-// finding and binding the port. Caller must close the listener after
-// passing it to http.Server.Serve().
-func findPort(preferred string, defaultPort int) (int, net.Listener) {
-	start := defaultPort
-	if preferred != "" {
-		if p, err := strconv.Atoi(preferred); err == nil && p > 0 {
-			start = p
-		}
-	}
-	for i := 0; i < 100; i++ {
-		port := start + i
-		addr := fmt.Sprintf(":%d", port)
-		ln, err := net.Listen("tcp", addr)
-		if err == nil {
-			return port, ln
-		}
-		log.Printf("Port %d busy (%v), trying %d...", port, err, port+1)
-	}
-	log.Fatalf("No available port found after 100 attempts (starting from %d)", start)
-	return 0, nil
-}

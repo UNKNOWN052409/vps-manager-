@@ -5,7 +5,7 @@ package main
 //
 // Tests the 3 exported functions: applyChaos, aliveNodes,
 // estimateConvergence — using real SentinelSim instances
-// connected to a real WebSocket server (no mocks).
+// connected to a real WebSocket server (real integration).
 // ═══════════════════════════════════════════════════════════════
 
 import (

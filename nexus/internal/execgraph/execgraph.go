@@ -160,9 +160,15 @@ func (r *Runtime) RegisterHandler(action string, handler TaskHandler) {
 }
 
 // SubmitGraph adds an execution graph for scheduling.
+// All tasks are initialized to Pending status by default.
 func (r *Runtime) SubmitGraph(graph *ExecutionGraph) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	for _, t := range graph.Tasks {
+		if t.Status == "" {
+			t.Status = TaskPending
+		}
+	}
 	r.graphs[graph.ID] = graph
 }
 

@@ -1,3 +1,4 @@
+<!-- /autoplan restore point: ~/.gstack/projects/vps-manager/master-autoplan-restore-20260715-153932.md -->
 # Fabric by Fancide — Execution Plan
 
 ## 1. Product Direction

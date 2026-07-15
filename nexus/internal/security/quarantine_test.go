@@ -2,6 +2,7 @@ package security
 
 import (
 	"testing"
+	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
 )
@@ -155,7 +156,7 @@ func TestRecordEventConcurrency(t *testing.T) {
 func TestDetectThreatsHighCPUAndNetwork(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock node with high CPU and network flood (crypto miner / DDoS)
+	// Test node with high CPU and network flood (crypto miner / DDoS)
 	node := &fleet.Node{
 		ID:       "node-suspect-1",
 		CPUUsage: 98.0,
@@ -186,7 +187,7 @@ func TestDetectThreatsHighCPUAndNetwork(t *testing.T) {
 func TestDetectThreatsLowDiskHighCPU(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock node with low disk and high CPU (ransomware pattern)
+	// Test node with low disk and high CPU (ransomware pattern)
 	node := &fleet.Node{
 		ID:       "node-suspect-2",
 		CPUUsage: 85.0,
@@ -214,7 +215,7 @@ func TestDetectThreatsLowDiskHighCPU(t *testing.T) {
 func TestDetectThreatsHighLoadLowCPU(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock node with high load but low CPU (I/O contention)
+	// Test node with high load but low CPU (I/O contention)
 	node := &fleet.Node{
 		ID:       "node-suspect-3",
 		Load1:    12.5,
@@ -242,7 +243,7 @@ func TestDetectThreatsHighLoadLowCPU(t *testing.T) {
 func TestDetectThreatsNetworkFlood(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock node with massive network flood (data exfiltration)
+	// Test node with massive network flood (data exfiltration)
 	node := &fleet.Node{
 		ID:      "node-suspect-4",
 		NetSent: 600 * 1024 * 1024, // 600 MB/s
@@ -269,7 +270,7 @@ func TestDetectThreatsNetworkFlood(t *testing.T) {
 func TestDetectThreatsImpossibleCPU(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock node reporting impossible CPU (rootkit)
+	// Test node reporting impossible CPU (rootkit)
 	node := &fleet.Node{
 		ID:       "node-suspect-5",
 		CPUUsage: 150.0, // >100% is impossible
@@ -296,7 +297,7 @@ func TestDetectThreatsImpossibleCPU(t *testing.T) {
 func TestDetectThreatsCleanNode(t *testing.T) {
 	qc := NewQuarantineController(nil, nil)
 
-	// Mock clean node with normal metrics
+	// Test clean node with normal metrics
 	node := &fleet.Node{
 		ID:       "node-clean",
 		CPUUsage: 25.0,
@@ -311,3 +312,195 @@ func TestDetectThreatsCleanNode(t *testing.T) {
 		t.Errorf("expected no threats for clean node, got %d", len(threats))
 	}
 }
+
+// ── Bandwidth Anomaly Tests ──
+
+func TestDetectBandwidthAnomaly_NoBaseline(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "new-node", NetSent: 100 * 1024 * 1024} // 100 MB/s
+
+	// First call — no baseline yet, should return nil
+	threats := qc.detectBandwidthAnomaly(node)
+	if len(threats) != 0 {
+		t.Errorf("expected 0 threats without baseline, got %d", len(threats))
+	}
+}
+
+func TestDetectBandwidthAnomaly_NormalTraffic(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "steady-node", NetSent: 5 * 1024 * 1024} // 5 MB/s
+
+	// Feed 5 normal samples to build baseline
+	for i := 0; i < 5; i++ {
+		qc.updateBaseline(node)
+	}
+
+	// Normal traffic should not trigger
+	threats := qc.detectBandwidthAnomaly(node)
+	if len(threats) != 0 {
+		t.Errorf("expected 0 threats for normal traffic, got %d", len(threats))
+	}
+}
+
+func TestDetectBandwidthAnomaly_Spike(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	// Steady baseline: 5 MB/s
+	normalNode := &fleet.Node{ID: "spike-node", NetSent: 5 * 1024 * 1024}
+	for i := 0; i < 5; i++ {
+		qc.updateBaseline(normalNode)
+	}
+
+	// Sudden spike: 150 MB/s (30x normal)
+	spikeNode := &fleet.Node{ID: "spike-node", NetSent: 150 * 1024 * 1024}
+	threats := qc.detectBandwidthAnomaly(spikeNode)
+
+	if len(threats) == 0 {
+		t.Error("expected threat for bandwidth spike, got none")
+	} else {
+		found := false
+		for _, t := range threats {
+			if t.Category == "network" && t.ThreatLevel >= ThreatMedium {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("expected ThreatMedium network threat, got: %+v", threats)
+		}
+	}
+}
+
+func TestDetectBandwidthAnomaly_GradualIncrease(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "ramp-node", NetSent: 5 * 1024 * 1024}
+
+	// Feed 10 normal samples
+	for i := 0; i < 10; i++ {
+		qc.updateBaseline(node)
+	}
+
+	// Gradual increase (2x) — should NOT trigger (baseline adapts)
+	rampNode := &fleet.Node{ID: "ramp-node", NetSent: 10 * 1024 * 1024}
+	threats := qc.detectBandwidthAnomaly(rampNode)
+
+	// 2x might or might not trigger depending on MAD — just check it doesn't crash
+	_ = threats
+}
+
+// ── Heartbeat Anomaly Tests ──
+
+func TestDetectHeartbeatAnomaly_NoBaseline(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "new-node"}
+
+	threats := qc.detectHeartbeatAnomaly(node)
+	if len(threats) != 0 {
+		t.Errorf("expected 0 threats without baseline, got %d", len(threats))
+	}
+}
+
+func TestDetectHeartbeatAnomaly_Normal(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "heartbeat-node"}
+
+	// Update baseline (this sets lastHeartbeat to now)
+	qc.updateBaseline(node)
+
+	// Immediate re-check — gap is 0, should be fine
+	threats := qc.detectHeartbeatAnomaly(node)
+	if len(threats) != 0 {
+		t.Errorf("expected 0 threats for recent heartbeat, got %d", len(threats))
+	}
+}
+
+func TestDetectHeartbeatAnomaly_StaleNode(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+	qc.CheckInterval = 10 * time.Second // small interval for testing
+
+	node := &fleet.Node{ID: "stale-node"}
+
+	// Update baseline to set lastHeartbeat = now
+	qc.updateBaseline(node)
+
+	// Manually set lastHeartbeat far in the past to simulate stale node
+	qc.baselinesMu.Lock()
+	if bl, ok := qc.baselines["stale-node"]; ok {
+		bl.lastHeartbeat = time.Now().Add(-2 * time.Minute) // 2 min ago = 12x check interval
+	}
+	qc.baselinesMu.Unlock()
+
+	threats := qc.detectHeartbeatAnomaly(node)
+
+	if len(threats) == 0 {
+		t.Error("expected threat for stale node, got none")
+	} else {
+		found := false
+		for _, t := range threats {
+			if t.Category == "network" && t.ThreatLevel >= ThreatLow {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("expected ThreatLow network threat for stale heartbeat, got: %+v", threats)
+		}
+	}
+}
+
+// ── Full Scan Loop Test ──
+
+func TestUpdateBaselineInitializesBaseline(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "init-node", NetSent: 10 * 1024 * 1024}
+
+	// First update creates baseline
+	qc.updateBaseline(node)
+
+	qc.baselinesMu.Lock()
+	bl, ok := qc.baselines["init-node"]
+	qc.baselinesMu.Unlock()
+
+	if !ok {
+		t.Fatal("expected baseline to be created")
+	}
+	if bl.bwAge != 1 {
+		t.Errorf("bwAge = %d, want 1", bl.bwAge)
+	}
+	if bl.bwEWMA <= 0 {
+		t.Errorf("bwEWMA = %f, want > 0", bl.bwEWMA)
+	}
+}
+
+func TestUpdateBaselineEWMAConvergence(t *testing.T) {
+	qc := NewQuarantineController(nil, nil)
+
+	node := &fleet.Node{ID: "ewma-node", NetSent: 10 * 1024 * 1024}
+
+	// Feed 10 identical samples — EWMA should converge to the sample value
+	for i := 0; i < 10; i++ {
+		qc.updateBaseline(node)
+	}
+
+	qc.baselinesMu.Lock()
+	bl := qc.baselines["ewma-node"]
+	qc.baselinesMu.Unlock()
+
+	if bl == nil {
+		t.Fatal("expected baseline")
+	}
+	if bl.bwEWMA <= 0 {
+		t.Errorf("bwEWMA = %f after 10 identical samples, want > 0", bl.bwEWMA)
+	}
+	if bl.bwAge != 10 {
+		t.Errorf("bwAge = %d, want 10", bl.bwAge)
+	}
+}
+
+

@@ -26,7 +26,8 @@ const maxFrameBytes = 64 * 1024
 type Hub struct {
 	reg  *fleet.ConnRegistry
 	mu   sync.Mutex
-	byID map[string]*Conn
+	byID   map[string]*Conn
+	coreID string // core identity set by SetTransport
 }
 
 // BandwidthScorer is implemented by the passive observation engine.
@@ -38,6 +39,12 @@ type BandwidthScorer interface {
 
 func NewHub(reg *fleet.ConnRegistry) *Hub {
 	return &Hub{reg: reg, byID: make(map[string]*Conn)}
+}
+
+// SetTransport attaches a transport observer for passive path quality monitoring.
+func (h *Hub) SetTransport(obs fleet.TransportObserver, coreID string) {
+	h.reg.SetTransport(obs, coreID)
+	h.coreID = coreID
 }
 
 func (h *Hub) Dial(ctx context.Context, nodeID, address string) (net.Conn, error) {
@@ -58,6 +65,8 @@ func (h *Hub) Dial(ctx context.Context, nodeID, address string) (net.Conn, error
 	frame := protocol.StreamFrame{StreamID: streamID, Op: "open", Network: "tcp", Address: address}
 	if err := h.send(nodeID, frame); err != nil {
 		h.unregister(streamID)
+		// Record the failed dial attempt in the transport observer
+		h.reg.ObserveTransfer(h.coreID, nodeID, "websocket", 0, 0, false)
 		return nil, err
 	}
 	return c, nil
@@ -385,14 +394,21 @@ func (p *Proxy) copyAndObserve(nodeID string, dst io.WriteCloser, src io.ReadClo
 }
 
 func (p *Proxy) observe(nodeID string, n int64, dur time.Duration, err error) {
-	if p.Scorer == nil || n <= 0 {
+	if p.Scorer == nil && p.Hub == nil {
 		return
 	}
+	ok := err == nil || errors.Is(err, io.EOF)
 	errText := ""
-	if err != nil && !errors.Is(err, io.EOF) {
+	if !ok {
 		errText = err.Error()
 	}
-	p.Scorer.ObserveBandwidth(nodeID, n, dur, errText == "", errText)
+	if p.Scorer != nil && n > 0 {
+		p.Scorer.ObserveBandwidth(nodeID, n, dur, ok, errText)
+	}
+	// Also feed the adaptive transport observer
+	if p.Hub != nil {
+		p.Hub.reg.ObserveTransfer(p.Hub.coreID, nodeID, "websocket", dur, int(n), ok)
+	}
 }
 
 func StartHTTPProxy(addr string, hub *Hub, mgr *fleet.Manager, preferred string, scorer ...BandwidthScorer) error {

@@ -19,7 +19,7 @@ import (
 	"github.com/omega-vps/sentry/internal/platform"
 )
 
-// ── Real unit tests for Executor methods (Rule §2: no mocks) ──
+// ── Real unit tests for Executor methods (Rule §2: real tests) ──
 
 func TestNewExecutor(t *testing.T) {
 	resultCh := make(chan protocol.CommandResult, 1)

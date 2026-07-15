@@ -37,6 +37,12 @@ const (
 	KindSchedulingInsight  KnowledgeKind = "scheduling_insight"
 )
 
+// Standard observation keys.
+const (
+	KeySuccessRate = "success_rate"
+	KeyLatencyMs   = "latency_ms"
+)
+
 // Confidence represents how reliable a piece of knowledge is.
 type Confidence int
 
@@ -274,6 +280,17 @@ func (e *Engine) Store() *KnowledgeStore { return e.store }
 // Observe records knowledge from this Core.
 func (e *Engine) Observe(kind KnowledgeKind, target, key string, value float64) {
 	e.store.Observe(kind, e.localID, target, key, value, ConfidenceMedium)
+}
+
+// ObserveIntentOutcome records an intent execution outcome (success/failure, duration, cost).
+func (e *Engine) ObserveIntentOutcome(cellID, workloadType string, success bool, duration time.Duration, cost float64) {
+	// Success rate: 1.0 for success, 0.0 for failure
+	successVal := 0.0
+	if success {
+		successVal = 1.0
+	}
+	e.store.Observe(KindSchedulingInsight, e.localID, cellID, KeySuccessRate, successVal, ConfidenceMedium)
+	e.store.Observe(KindSchedulingInsight, e.localID, cellID, KeyLatencyMs, float64(duration.Milliseconds()), ConfidenceMedium)
 }
 
 // AddPeer registers a peer Core for knowledge exchange.

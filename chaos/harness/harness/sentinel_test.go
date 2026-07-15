@@ -3,7 +3,7 @@ package harness
 // ═══════════════════════════════════════════════════════════════
 // Ceiling-Level Tests for SentinelSim
 //
-// Tests use a real WebSocket echo server (httptest) so no mocks.
+// Tests use a real WebSocket echo server (httptest) real integration.
 // Every test builds real connections, sends real heartbeats.
 //
 // Per rule.md §6.1: functional tests for connection, heartbeat,

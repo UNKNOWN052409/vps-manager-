@@ -116,6 +116,8 @@ type Scheduler struct {
 	cacheWeight       float64 // weight for cache locality
 	reliabilityWeight float64
 
+	knowledge KnowledgeViewer // passive knowledge fabric data
+
 	planHistory []PlanOutcome
 	maxHistory  int
 }
@@ -335,6 +337,23 @@ func (s *Scheduler) scorePlan(cell CellView, constraints Constraints, wait, exec
 		score += math.Min(0.08, (relScore-0.5)*0.10)
 	}
 
+	// ── Knowledge fabric reliability/latency boost ──
+	// Uses observed success rate and latency from the Knowledge Fabric.
+	if s.knowledge != nil {
+		if rate, ok := s.knowledge.SuccessRate(cell.ID, "success_rate"); ok {
+			// Boost for high success rate, penalize for low
+			score += (rate - 0.5) * 0.10
+		}
+		if lat, ok := s.knowledge.LatencyMs(cell.ID, "latency_ms"); ok && lat > 0 {
+			// Lower latency = better; penalize if above 1000ms
+			if lat > 1000 {
+				score -= 0.05
+			} else if lat < 100 {
+				score += 0.05
+			}
+		}
+	}
+
 	return math.Max(0.01, score)
 }
 
@@ -458,4 +477,43 @@ func (s *Scheduler) Stats() map[string]interface{} {
 		"cache_weight":       s.cacheWeight,
 		"reliability_weight": s.reliabilityWeight,
 	}
+}
+
+// ReliabilityWeight returns the current reliability weight value.
+func (s *Scheduler) ReliabilityWeight() float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.reliabilityWeight
+}
+
+// SetReliabilityWeight sets the reliability weight.
+func (s *Scheduler) SetReliabilityWeight(w float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.reliabilityWeight = w
+}
+
+// SnapshotWeights returns a map of all weight values.
+func (s *Scheduler) SnapshotWeights() map[string]float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return map[string]float64{
+		"cost_weight":        s.costWeight,
+		"time_weight":        s.timeWeight,
+		"cache_weight":       s.cacheWeight,
+		"reliability_weight": s.reliabilityWeight,
+	}
+}
+
+// KnowledgeViewer is implemented by the Knowledge Fabric to provide reliability/latency data.
+type KnowledgeViewer interface {
+	SuccessRate(target, key string) (float64, bool)
+	LatencyMs(target, key string) (float64, bool)
+}
+
+// SetKnowledge attaches a Knowledge Fabric viewer for passive observation data.
+func (s *Scheduler) SetKnowledge(k KnowledgeViewer) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.knowledge = k
 }

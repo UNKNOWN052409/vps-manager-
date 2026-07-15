@@ -7,9 +7,9 @@ import (
 	"time"
 )
 
-// ── Mock implementations for callback-based architecture ──
+// ── Test fixtures ──
 
-type mockCell struct {
+type fixtureCell struct {
 	cellID   string
 	provider string
 	costUSD  float64
@@ -18,17 +18,17 @@ type mockCell struct {
 	reasons  []string
 }
 
-func (m mockCell) GetCellID() string           { return m.cellID }
-func (m mockCell) GetProvider() string         { return m.provider }
-func (m mockCell) GetCostUSD() float64         { return m.costUSD }
-func (m mockCell) GetTotalTime() time.Duration { return m.totalT }
-func (m mockCell) GetScore() float64           { return m.score }
-func (m mockCell) GetReasons() []string        { return m.reasons }
+func (c fixtureCell) GetCellID() string           { return c.cellID }
+func (c fixtureCell) GetProvider() string         { return c.provider }
+func (c fixtureCell) GetCostUSD() float64         { return c.costUSD }
+func (c fixtureCell) GetTotalTime() time.Duration { return c.totalT }
+func (c fixtureCell) GetScore() float64           { return c.score }
+func (c fixtureCell) GetReasons() []string        { return c.reasons }
 
-type mockGenome struct{}
+type fixtureGenome struct{}
 
-func (mockGenome) Profile() map[string]interface{} {
-	return map[string]interface{}{"type": "mock", "exec_count": float64(10)}
+func (fixtureGenome) Profile() map[string]interface{} {
+	return map[string]interface{}{"type": "genome_profile", "exec_count": float64(10)}
 }
 
 func TestNewEngine(t *testing.T) {
@@ -52,14 +52,14 @@ func TestEngine_Execute_Success(t *testing.T) {
 		return 0.99, true
 	})
 	e.OnCapability(func(workloadType string, max int) ([]interface{}, error) {
-		return []interface{}{mockCell{cellID: "cell-1", provider: "do"}}, nil
+		return []interface{}{fixtureCell{cellID: "cell-1", provider: "do"}}, nil
 	})
 	e.OnGenome(
-		func(workloadID string) (interface{}, bool) { return mockGenome{}, true },
+		func(workloadID string) (interface{}, bool) { return fixtureGenome{}, true },
 		func(workloadID string, sig interface{}) {},
 	)
 	e.OnPlanner(func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) {
-		return []interface{}{mockCell{
+		return []interface{}{fixtureCell{
 			cellID: "cell-1", provider: "do",
 			costUSD: 0.50, totalT: 5 * time.Minute,
 			score: 0.95, reasons: []string{"best fit"},
@@ -138,14 +138,14 @@ func TestEngine_Execute_RetriesOnTransient(t *testing.T) {
 	attempt := 0
 
 	e.OnCapability(func(workloadType string, max int) ([]interface{}, error) {
-		return []interface{}{mockCell{cellID: "c1"}}, nil
+		return []interface{}{fixtureCell{cellID: "c1"}}, nil
 	})
 	e.OnPlanner(func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) {
 		attempt++
 		if attempt < 3 {
 			return nil, errors.New("no viable execution plan")
 		}
-		return []interface{}{mockCell{
+		return []interface{}{fixtureCell{
 			cellID: "c1", provider: "do",
 			costUSD: 1.0, totalT: 1 * time.Minute,
 			score: 0.8, reasons: []string{"retry success"},
@@ -241,10 +241,10 @@ func TestEngine_GatherKnowledge(t *testing.T) {
 func TestEngine_PlanHistory(t *testing.T) {
 	e := NewEngine()
 	e.OnCapability(func(workloadType string, max int) ([]interface{}, error) {
-		return []interface{}{mockCell{cellID: "c1"}}, nil
+		return []interface{}{fixtureCell{cellID: "c1"}}, nil
 	})
 	e.OnPlanner(func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) {
-		return []interface{}{mockCell{
+		return []interface{}{fixtureCell{
 			cellID: "c1", costUSD: 0.5, totalT: time.Minute,
 			score: 0.9, reasons: []string{"good"},
 		}}, nil
@@ -286,7 +286,7 @@ func TestEngine_Execute_FallbackMapPlan(t *testing.T) {
 		}}, nil
 	})
 	e.OnCapability(func(workloadType string, max int) ([]interface{}, error) {
-		return []interface{}{mockCell{cellID: "map-cell"}}, nil
+		return []interface{}{fixtureCell{cellID: "map-cell"}}, nil
 	})
 
 	req := Request{Label: "map-plan"}
@@ -359,8 +359,8 @@ func TestEngine_Execute_FullPipelineIntegration(t *testing.T) {
 			t.Fatalf("expected max=10, got %d", max)
 		}
 		return []interface{}{
-			mockCell{cellID: "fast-node", provider: "do", costUSD: 1.0},
-			mockCell{cellID: "cheap-node", provider: "hetzner", costUSD: 0.5},
+			fixtureCell{cellID: "fast-node", provider: "do", costUSD: 1.0},
+			fixtureCell{cellID: "cheap-node", provider: "hetzner", costUSD: 0.5},
 		}, nil
 	})
 
@@ -369,7 +369,7 @@ func TestEngine_Execute_FullPipelineIntegration(t *testing.T) {
 		func(workloadID string) (interface{}, bool) {
 			if workloadID == "integ-test" {
 				genomeLoaded = true
-				return mockGenome{}, true
+				return fixtureGenome{}, true
 			}
 			return nil, false
 		},
@@ -387,12 +387,12 @@ func TestEngine_Execute_FullPipelineIntegration(t *testing.T) {
 		}
 		// Return plans sorted by score
 		return []interface{}{
-			mockCell{
+			fixtureCell{
 				cellID: "fast-node", provider: "do",
 				costUSD: 1.0, totalT: 2 * time.Minute,
 				score: 0.9, reasons: []string{"fast execution"},
 			},
-			mockCell{
+			fixtureCell{
 				cellID: "cheap-node", provider: "hetzner",
 				costUSD: 0.5, totalT: 10 * time.Minute,
 				score: 0.7, reasons: []string{"cheapest"},

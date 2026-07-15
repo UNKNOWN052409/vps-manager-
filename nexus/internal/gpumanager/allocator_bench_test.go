@@ -16,8 +16,8 @@ func (c *CPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendation
 
 func BenchmarkFindGPUCandidates(b *testing.B) {
 	// Build a capability lister with synthetic data
-	source := &mockCapSource{
-		cells: generateMockCells(100),
+	source := &capSourceFixture{
+		cells: generateBenchCells(100),
 	}
 	ga := NewGPUAllocator(source)
 
@@ -38,8 +38,8 @@ func BenchmarkFindGPUCandidates(b *testing.B) {
 }
 
 func BenchmarkFindBestByScore(b *testing.B) {
-	source := &mockCapSource{
-		cells: generateMockCells(100),
+	source := &capSourceFixture{
+		cells: generateBenchCells(100),
 	}
 	ga := NewGPUAllocator(source)
 
@@ -58,8 +58,8 @@ func BenchmarkFindBestByScore(b *testing.B) {
 }
 
 func BenchmarkCountGPUResources(b *testing.B) {
-	source := &mockCapSource{
-		cells: generateMockCells(100),
+	source := &capSourceFixture{
+		cells: generateBenchCells(100),
 	}
 	ga := NewGPUAllocator(source)
 
@@ -70,8 +70,8 @@ func BenchmarkCountGPUResources(b *testing.B) {
 }
 
 func BenchmarkBestFit(b *testing.B) {
-	source := &mockCapSource{
-		cells: generateMockCells(100),
+	source := &capSourceFixture{
+		cells: generateBenchCells(100),
 	}
 	ga := NewGPUAllocator(source)
 
@@ -92,8 +92,8 @@ func BenchmarkBestFit(b *testing.B) {
 
 // BenchmarkLargeCluster tests GPU allocation at 5000-node scale.
 func BenchmarkLargeCluster(b *testing.B) {
-	source := &mockCapSource{
-		cells: generateMockCells(5000),
+	source := &capSourceFixture{
+		cells: generateBenchCells(5000),
 	}
 	ga := NewGPUAllocator(source)
 
@@ -109,21 +109,21 @@ func BenchmarkLargeCluster(b *testing.B) {
 	}
 }
 
-// ── Mock Helpers ──
+// ── Benchmark helpers ──
 
-type mockCapSource struct {
+type capSourceFixture struct {
 	cells []*livingcap.CellProfile
 }
 
-func (m *mockCapSource) AllCells() []*livingcap.CellProfile {
+func (m *capSourceFixture) AllCells() []*livingcap.CellProfile {
 	return m.cells
 }
 
-func (m *mockCapSource) FindBest(workloadType string, maxResults int) []livingcap.CellProfileSnapshot {
+func (m *capSourceFixture) FindBest(workloadType string, maxResults int) []livingcap.CellProfileSnapshot {
 	return nil
 }
 
-func generateMockCells(count int) []*livingcap.CellProfile {
+func generateBenchCells(count int) []*livingcap.CellProfile {
 	models := []string{"A100", "H100", "RTX4090", "T4", "V100", "A10G", ""}
 	cells := make([]*livingcap.CellProfile, count)
 	for i := 0; i < count; i++ {

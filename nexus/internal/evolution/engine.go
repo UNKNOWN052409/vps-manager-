@@ -50,6 +50,22 @@ type Engine struct {
 	// Loop metrics
 	loopDurations  []float64 // recent loop durations in ms
 	maxLoopHistory int
+
+	// Runtime policy evolution (LOOP 9)
+	applier          PolicyApplier
+	pendingValidate  *pendingValidation
+	proposedCount    int64
+	skippedTwin      int64
+	skippedNoApplier int64
+	appliedRuntime   int64
+	applied          []AppliedPolicy
+	maxAppliedHistory int
+	obsSinceApply    int64
+	baselineScore    float64
+	haveBaseline     bool
+	validateWindow   int
+	scoreEpsilon     float64
+	rolledBackCount  int64
 }
 
 // ── External Interfaces ──
@@ -68,6 +84,33 @@ type TwinSimulator interface {
 type EventPublisher interface {
 	// PublishEvent sends an event to the kernel's event bus.
 	PublishEvent(eventType string, source string, data map[string]interface{})
+}
+
+// PolicyApplier is the interface for applying runtime policy changes.
+type PolicyApplier interface {
+	Apply(parameter string, value float64) (float64, error)
+	Get(parameter string) (float64, bool)
+}
+
+// AppliedPolicy records a policy change that was applied and tracked.
+type AppliedPolicy struct {
+	Parameter  string    `json:"parameter"`
+	OldValue   float64   `json:"old_value"`
+	NewValue   float64   `json:"new_value"`
+	AppliedAt  time.Time `json:"applied_at"`
+	TwinScore  float64   `json:"twin_score"`
+	Reason     string    `json:"reason"`
+	RolledBack bool      `json:"rolled_back"`
+}
+
+// pendingValidation tracks a policy change awaiting validation.
+type pendingValidation struct {
+	Parameter     string
+	OldValue      float64
+	NewValue      float64
+	BaselineScore float64
+	AppliedAt     time.Time
+	Reason        string
 }
 
 // ── Evolution Actions ──
@@ -255,6 +298,12 @@ func (e *Engine) Observe(obs Observation) error {
 	// Determine which genome this observation belongs to
 	kind := e.kindForSource(obs.Source)
 	g := e.genomes.GetOrCreate(kind, GenomeID(obs.Source))
+
+	// Increment observation counter for policy validation window
+	e.mu.Lock()
+	e.obsSinceApply++
+	e.mu.Unlock()
+
 	return g.Observe(obs)
 }
 
@@ -737,7 +786,46 @@ func (e *Engine) SetMinObservations(n int64) {
 	e.minObservations = n
 }
 
-// ── Status ──
+// ── Runtime Policy Evolution API (LOOP 9) ──
+
+// SetPolicyApplier registers a runtime policy applier for real-time policy evolution.
+func (e *Engine) SetPolicyApplier(a PolicyApplier) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.applier = a
+}
+
+// SetValidateWindow sets the number of observations to wait before validating a policy change.
+func (e *Engine) SetValidateWindow(n int) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.validateWindow = n
+}
+
+// SetScoreEpsilon sets the relative threshold for score regression detection.
+func (e *Engine) SetScoreEpsilon(eps float64) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.scoreEpsilon = eps
+}
+
+// TickPolicies runs one evolution policy cycle (observe + propose + apply + validate).
+func (e *Engine) TickPolicies(ctx context.Context) {
+	e.genomes.Stats() // ensure stats are fresh
+	e.evolvePoliciesRuntime(ctx)
+	e.validateAppliedPolicies()
+}
+
+// LastApplied returns the ledger of applied policy changes.
+func (e *Engine) LastApplied() []AppliedPolicy {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	out := make([]AppliedPolicy, len(e.applied))
+	copy(out, e.applied)
+	return out
+}
+
+// ── Status ──",
 
 // Status returns a complete snapshot of the Evolution Engine's state.
 func (e *Engine) Status() map[string]interface{} {
@@ -789,6 +877,14 @@ func (e *Engine) Status() map[string]interface{} {
 		"benchmarks":           map[string]int{"total": len(benchHistory), "latest": len(latestBenchmarks)},
 		"latest_benchmarks":    latestBenchmarks,
 		"last_loop":            e.lastLoop.Format(time.RFC3339),
+		// Runtime policy evolution state
+		"applied_runtime":     e.appliedRuntime,
+		"proposed_count":      e.proposedCount,
+		"skipped_twin":        e.skippedTwin,
+		"skipped_no_applier":  e.skippedNoApplier,
+		"rolled_back_count":   e.rolledBackCount,
+		"policy_applier":      e.applier != nil,
+		"pending_validate":    e.pendingValidate != nil,
 	}
 }
 

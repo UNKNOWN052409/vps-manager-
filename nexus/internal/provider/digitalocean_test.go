@@ -97,7 +97,7 @@ func TestDigitalOceanCreateBodyFormat(t *testing.T) {
 func TestProviderContractRequirements(t *testing.T) {
 	t.Log("Provider contract test requirements:")
 	t.Log("1. Providers should accept configurable base URL or http.Client")
-	t.Log("2. This enables fake HTTP server testing")
+	t.Log("2. This enables test HTTP server testing")
 	t.Log("3. Current providers hardcode 'https://api.provider.com'")
 	t.Log("4. Refactor needed: add baseURL field or httpClient field to each provider struct")
 	t.Log("5. After refactor, add full HTTP contract tests using httptest.Server")

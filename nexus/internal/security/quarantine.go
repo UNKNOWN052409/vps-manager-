@@ -57,6 +57,29 @@ type ThreatEvent struct {
 	AutoResolved bool        `json:"auto_resolved"`
 }
 
+// ── Per-Node Baseline ──
+
+// nodeBaseline tracks historical metrics for one node to detect
+// statistical anomalies. All values are computed from real observations.
+type nodeBaseline struct {
+	// Bandwidth EWMA (bytes/sec). Used to detect sudden traffic spikes.
+	bwEWMA    float64
+	bwMAD     float64
+	bwSamples []float64 // last N samples
+	bwAge     int       // number of samples collected
+
+	// Heartbeat tracking detects stale or compromised heartbeat injection.
+	lastHeartbeat time.Time
+
+	// WireGuard handshake tracking (seconds since last handshake).
+	// A sudden drop indicates rapid cycling (possible scanning).
+	lastHandshakeAge float64
+	handshakeHistory []float64
+
+	// Connection count tracks pulse-reported active connections.
+	lastConnCount int
+}
+
 // ── Quarantine Controller ──
 
 // QuarantineController monitors node behavior, detects threats, and
@@ -74,6 +97,10 @@ type QuarantineController struct {
 	suspicion   map[string]int // counts suspicious events before quarantine
 	suspicionMu sync.Mutex
 
+	// Per-node baselines for anomaly detection
+	baselines   map[string]*nodeBaseline
+	baselinesMu sync.Mutex
+
 	// Thresholds
 	SuspicionThreshold int // events before auto-quarantine (default: 5)
 	CheckInterval      time.Duration
@@ -88,6 +115,7 @@ func NewQuarantineController(manager *fleet.Manager, reg *fleet.ConnRegistry) *Q
 		reg:                reg,
 		events:             make([]ThreatEvent, 0, 500),
 		suspicion:          make(map[string]int),
+		baselines:          make(map[string]*nodeBaseline),
 		SuspicionThreshold: 5,
 		CheckInterval:      15 * time.Second,
 		stopCh:             make(chan struct{}),
@@ -126,6 +154,11 @@ func (qc *QuarantineController) scan() {
 		}
 
 		threats := qc.detectThreats(node)
+		threats = append(threats, qc.detectBandwidthAnomaly(node)...)
+		threats = append(threats, qc.detectHeartbeatAnomaly(node)...)
+
+		// Update baselines after detection (for next cycle)
+		qc.updateBaseline(node)
 
 		for _, t := range threats {
 			qc.recordEvent(t)
@@ -248,6 +281,187 @@ func (qc *QuarantineController) detectThreats(node *fleet.Node) []ThreatEvent {
 	}
 
 	return threats
+}
+
+// ── Baseline Anomaly Detection ──
+
+// detectBandwidthAnomaly checks if the node's current bandwidth deviates
+// significantly from its historical baseline. Uses a simple EWMA + MAD
+// model: flag if |current - EWMA| > 3 * MAD.
+//
+// Based on Google's approach to anomaly detection in Borg (see:
+// https://research.google/pubs/pub43438/). The 3-sigma threshold
+// balances detection rate with false positive rate.
+func (qc *QuarantineController) detectBandwidthAnomaly(node *fleet.Node) []ThreatEvent {
+	qc.baselinesMu.Lock()
+	bl, ok := qc.baselines[node.ID]
+	if !ok {
+		bl = &nodeBaseline{
+			bwSamples:         make([]float64, 0, 50),
+			lastHandshakeAge:  -1,
+			handshakeHistory:  make([]float64, 0, 20),
+		}
+		qc.baselines[node.ID] = bl
+		qc.baselinesMu.Unlock()
+		return nil // not enough data yet
+	}
+	qc.baselinesMu.Unlock()
+
+	// Need at least 5 samples before anomaly detection is meaningful
+	if bl.bwAge < 5 {
+		return nil
+	}
+
+	var threats []ThreatEvent
+
+	// Bandwidth spike detection: |current - EWMA| > 3 * MAD
+	// Uses MAD for variance (robust to outliers). Falls back to
+	// multiplicative threshold when MAD is zero (identical samples).
+	currentBW := float64(node.NetSent) // bytes per scan interval
+	deviation := currentBW - bl.bwEWMA
+	if deviation < 0 {
+		deviation = -deviation
+	}
+
+	isAnomaly := false
+	if bl.bwMAD > 0 {
+		// Standard: |current - EWMA| > 3 * MAD
+		// 3-sigma equivalent for normally distributed data
+		isAnomaly = deviation > 3*bl.bwMAD
+	} else {
+		// Zero-variance baseline: flag if current > 5x EWMA
+		// This handles the case where all baseline samples are identical
+		isAnomaly = currentBW > 5*bl.bwEWMA && bl.bwEWMA > 0
+	}
+
+	if isAnomaly && currentBW > 10*1024*1024 {
+		var pctAbove float64
+		if bl.bwMAD > 0 {
+			pctAbove = (deviation / bl.bwMAD) * 100
+		} else {
+			pctAbove = ((currentBW / bl.bwEWMA) - 1) * 100
+		}
+		threats = append(threats, ThreatEvent{
+			NodeID:      node.ID,
+			ThreatLevel: ThreatMedium,
+			Category:    "network",
+			Description: fmt.Sprintf(
+				"Bandwidth anomaly: %.1f MB/s (%.0f%% above baseline of %.1f MB/s) — possible data exfiltration",
+				float64(currentBW)/(1024*1024),
+				pctAbove,
+				bl.bwEWMA/(1024*1024)),
+			Timestamp: time.Now(),
+		})
+	}
+
+	return threats
+}
+
+// detectHeartbeatAnomaly checks if a node's heartbeat interval is
+// suspicious. If a node reports via pulse but its LastUpdate shows
+// a gap > 3x the expected check interval, the heartbeat may be
+// injected by a compromised controller.
+func (qc *QuarantineController) detectHeartbeatAnomaly(node *fleet.Node) []ThreatEvent {
+	qc.baselinesMu.Lock()
+	bl, ok := qc.baselines[node.ID]
+	if !ok {
+		qc.baselinesMu.Unlock()
+		return nil
+	}
+	qc.baselinesMu.Unlock()
+
+	var threats []ThreatEvent
+
+	// Heartbeat gap detection
+	now := time.Now()
+	if !bl.lastHeartbeat.IsZero() {
+		gap := now.Sub(bl.lastHeartbeat)
+		expectedGap := qc.CheckInterval
+		if gap > expectedGap*3 && gap > 30*time.Second {
+			threats = append(threats, ThreatEvent{
+				NodeID:      node.ID,
+				ThreatLevel: ThreatLow,
+				Category:    "network",
+				Description: fmt.Sprintf(
+					"Heartbeat gap: %.0fs since last update (%.0fx expected interval) — possible heartbeat injection",
+					gap.Seconds(), float64(gap)/float64(expectedGap)),
+				Timestamp: now,
+			})
+		}
+	}
+
+	// Node last seen vs last update — if node reports but wasn't seen recently
+	if !node.LastSeen.IsZero() && !node.LastUpdate.IsZero() {
+		seenGap := now.Sub(node.LastSeen)
+		if seenGap > qc.CheckInterval*5 && seenGap > time.Minute {
+			threats = append(threats, ThreatEvent{
+				NodeID:      node.ID,
+				ThreatLevel: ThreatLow,
+				Category:    "integrity",
+				Description: fmt.Sprintf(
+					"Node last seen %.0fs ago but still reporting — possible stale or compromised sentinel",
+					seenGap.Seconds()),
+				Timestamp: now,
+			})
+		}
+	}
+
+	return threats
+}
+
+// updateBaseline updates the per-node baseline statistics after each scan.
+// This is called after threat detection so the current data point is used
+// for future anomaly calculations.
+func (qc *QuarantineController) updateBaseline(node *fleet.Node) {
+	qc.baselinesMu.Lock()
+	bl, ok := qc.baselines[node.ID]
+	if !ok {
+		bl = &nodeBaseline{
+			bwSamples:        make([]float64, 0, 50),
+			lastHandshakeAge: -1,
+			handshakeHistory: make([]float64, 0, 20),
+		}
+		qc.baselines[node.ID] = bl
+	}
+	qc.baselinesMu.Unlock()
+
+	// Update bandwidth EWMA (bytes per scan interval)
+	bwSample := float64(node.NetSent)
+	if bwSample > 0 {
+		bl.bwSamples = append(bl.bwSamples, bwSample)
+		if len(bl.bwSamples) > 50 {
+			bl.bwSamples = bl.bwSamples[len(bl.bwSamples)-50:]
+		}
+
+		if bl.bwAge == 0 {
+			bl.bwEWMA = bwSample
+		} else {
+			alpha := 0.125 // EWMA alpha (standard TCP)
+			bl.bwEWMA = (1-alpha)*bl.bwEWMA + alpha*bwSample
+		}
+		bl.bwAge++
+
+		// Compute MAD after we have enough samples
+		if len(bl.bwSamples) >= 5 {
+			var sum float64
+			for _, s := range bl.bwSamples {
+				sum += s
+			}
+			mean := sum / float64(len(bl.bwSamples))
+			var devSum float64
+			for _, s := range bl.bwSamples {
+				diff := s - mean
+				if diff < 0 {
+					diff = -diff
+				}
+				devSum += diff
+			}
+			bl.bwMAD = devSum / float64(len(bl.bwSamples))
+		}
+	}
+
+	// Update heartbeat tracking
+	bl.lastHeartbeat = time.Now()
 }
 
 // broadcastQuarantine sends a quarantine command to all connected Sentinels,

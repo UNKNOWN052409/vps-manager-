@@ -102,6 +102,9 @@ type Node struct {
 	// IP address (extracted from WebSocket connection)
 	IP string `json:"ip,omitempty"`
 
+	// ConfirmedDisconnectAt records when a disconnect was confirmed.
+	ConfirmedDisconnectAt time.Time `json:"confirmed_disconnect_at,omitempty"`
+
 	mu sync.RWMutex
 }
 
@@ -452,6 +455,7 @@ func (m *Manager) HandleDisconnect(id string) {
 	node.mu.Lock()
 	if node.Status == StatusAlive || node.Status == StatusOverloaded {
 		node.Status = StatusRecovering
+		node.ConfirmedDisconnectAt = time.Now()
 		log.Printf("[Fleet] Node %s disconnected → RECOVERING (entry preserved for reconnection)", id)
 	}
 	node.mu.Unlock()
@@ -495,6 +499,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	// Detect overload
 	oldStatus := node.Status
 	node.LastSeen = now
+	node.ConfirmedDisconnectAt = time.Time{} // clear confirmed disconnect
 	node.Status = StatusAlive
 	node.Group = group
 	node.Platform = platform
@@ -978,6 +983,7 @@ func (m *Manager) ListNodes() []*Node {
 			LastSeen:   node.LastSeen,
 			LastUpdate: node.LastUpdate,
 			IP:         node.IP,
+			Offering:   node.Offering,
 		}
 		node.mu.RUnlock()
 		out = append(out, cp)
@@ -1565,12 +1571,17 @@ func (m *Manager) GetRecentMetrics(group string, count int) []MetricsSample {
 	}
 
 	metricsCap := cap(m.metricsLog)
+	// When the ring buffer hasn't wrapped yet, the newest entry is at total-1.
+	// After wrapping, the newest entry is at (metricsIdx-1+metricsCap)%metricsCap.
+	newest := m.metricsIdx - 1
+	if total < metricsCap {
+		newest = total - 1
+	}
 
-	// Build the logical view: newest events are at (metricsIdx-1), (metricsIdx-2), ...
-	// Walk backwards from the most recent entry.
+	// Build the logical view: walk backwards from the most recent entry.
 	var out []MetricsSample
 	for i := 0; i < total && len(out) < count; i++ {
-		idx := (m.metricsIdx - 1 - i + metricsCap) % metricsCap
+		idx := (newest - i + metricsCap) % metricsCap
 		if m.metricsLog[idx].Group == group {
 			out = append(out, m.metricsLog[idx])
 		}
@@ -1618,7 +1629,7 @@ func (m *Manager) UnquarantineNode(id string) {
 		log.Printf("[SECURITY] Node %s UNQUARANTINED", id)
 		go m.updateNodeStatus(id, string(StatusAlive))
 	}
-	m.writeMu.Unlock()
+	m.nodesMu.Unlock()
 }
 
 // GetQuarantinedNodes returns all currently quarantined nodes.
@@ -1682,8 +1693,9 @@ func (m *Manager) SetIntegrityScore(id string, score float64) {
 		node.mu.Lock()
 		node.IntegrityScore = score
 		if score < 30 {
-			log.Printf("[SECURITY] Node %s integrity critical (%.0f), auto-quarantine triggered", id, score)
+			node.mu.Unlock()
 			m.writeMu.Unlock()
+			log.Printf("[SECURITY] Node %s integrity critical (%.0f), auto-quarantine triggered", id, score)
 			m.QuarantineNode(id, fmt.Sprintf("integrity score %.0f — possible compromise", score))
 			return
 		}
@@ -1811,6 +1823,34 @@ func (m *Manager) persistNode(id, group, platform, distro, arch, status string, 
 	if err != nil {
 		log.Printf("[Fleet] DB persist error: %v", err)
 	}
+}
+
+// EscalateConfirmedDisconnects processes all nodes whose ConfirmedDisconnectAt
+// exceeds the grace period. Each such node is escalated via onCrash.
+func (m *Manager) EscalateConfirmedDisconnects(gracePeriod time.Duration, onCrash func(id string)) []string {
+	now := time.Now()
+	var escalated []string
+	m.nodesMu.RLock()
+	nodes := make([]*Node, 0, len(m.nodes))
+	for _, n := range m.nodes {
+		nodes = append(nodes, n)
+	}
+	m.nodesMu.RUnlock()
+
+	for _, n := range nodes {
+		n.mu.Lock()
+		if !n.ConfirmedDisconnectAt.IsZero() && now.Sub(n.ConfirmedDisconnectAt) > gracePeriod {
+			n.ConfirmedDisconnectAt = time.Time{} // clear to avoid double-escalation
+			n.mu.Unlock()
+			if onCrash != nil {
+				onCrash(n.ID)
+			}
+			escalated = append(escalated, n.ID)
+		} else {
+			n.mu.Unlock()
+		}
+	}
+	return escalated
 }
 
 func (m *Manager) updateNodeStatus(id, status string) {

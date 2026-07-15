@@ -22,10 +22,12 @@ type ConnEntry struct {
 
 // pendingResult tracks a command that's been sent and is awaiting a response.
 type pendingResult struct {
-	ch     chan protocol.CommandResult
-	timer  *time.Timer
-	cmdID  string
-	nodeID string
+	ch       chan protocol.CommandResult
+	timer    *time.Timer
+	cmdID    string
+	nodeID   string
+	action   string
+	observed bool
 }
 
 // ConnRegistry tracks all active node connections for command dispatch.
@@ -41,6 +43,10 @@ type ConnRegistry struct {
 	// Multiplexing: pending results keyed by CmdID
 	pendingMu sync.Mutex
 	pending   map[string]*pendingResult
+
+	// Transport observer for passive path quality monitoring
+	transportObs   TransportObserver
+	transportCore  string
 }
 
 func NewConnRegistry(limit int) *ConnRegistry {
@@ -51,6 +57,30 @@ func NewConnRegistry(limit int) *ConnRegistry {
 		pending: make(map[string]*pendingResult),
 	}
 }
+// TransportObserver is implemented by adaptive transport engines for passive path quality monitoring.
+type TransportObserver interface {
+	ObserveTransfer(from, to string, pathType string, rtt time.Duration, bytes int, ok bool)
+}
+
+// SetTransport attaches a transport observer for passive path quality monitoring.
+func (r *ConnRegistry) SetTransport(obs TransportObserver, coreID string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.transportObs = obs
+	r.transportCore = coreID
+	log.Printf("[Registry] Transport observer attached: core=%s", coreID)
+}
+
+// ObserveTransfer records an observed transfer through the attached transport observer.
+func (r *ConnRegistry) ObserveTransfer(from, to string, pathType string, rtt time.Duration, bytes int, ok bool) {
+	r.mu.RLock()
+	obs := r.transportObs
+	r.mu.RUnlock()
+	if obs != nil {
+		obs.ObserveTransfer(from, to, pathType, rtt, bytes, ok)
+	}
+}
+
 
 // Register adds a connection. Returns false if at capacity.
 // If the node already has a connection, the old one is replaced and closed.
@@ -215,6 +245,10 @@ func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Comman
 	r.mu.RUnlock()
 
 	if entry == nil {
+		// Feed offline failure to transport observer (skip turbo_fetch to avoid double-count)
+		if cmd.Action != "turbo_fetch" {
+			r.ObserveTransfer(r.transportCore, nodeID, "websocket", 0, 0, false)
+		}
 		ch <- protocol.CommandResult{
 			CmdID:   cmd.CmdID,
 			Success: false,
@@ -228,6 +262,7 @@ func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Comman
 		ch:     ch,
 		cmdID:  cmd.CmdID,
 		nodeID: nodeID,
+		action: cmd.Action,
 	}
 
 	r.pendingMu.Lock()
@@ -296,18 +331,26 @@ func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Comman
 func (r *ConnRegistry) DeliverResult(result protocol.CommandResult) bool {
 	r.pendingMu.Lock()
 	pr, ok := r.pending[result.CmdID]
-	if ok {
-		if pr.timer != nil {
-			pr.timer.Stop()
-		}
-		delete(r.pending, result.CmdID)
-	}
-	r.pendingMu.Unlock()
-
 	if !ok {
-		// No one waiting — result is stale or unregistered
+		r.pendingMu.Unlock()
 		return false
 	}
+	if pr.timer != nil {
+		pr.timer.Stop()
+	}
+	delete(r.pending, result.CmdID)
+	if !pr.observed && pr.action != "turbo_fetch" {
+		pr.observed = true
+		r.pendingMu.Unlock()
+		r.ObserveTransfer(r.transportCore, pr.nodeID, "websocket", 0, 0, result.Success)
+		select {
+		case pr.ch <- result:
+			return true
+		default:
+			return false
+		}
+	}
+	r.pendingMu.Unlock()
 
 	select {
 	case pr.ch <- result:

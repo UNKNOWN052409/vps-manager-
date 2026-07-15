@@ -313,7 +313,7 @@ func (e *Engine) compileGoal(intent *Intent) []ExecutionStep {
 
 	switch intent.Goal {
 	case "run", "execute", "train":
-		// Run-style intents execute the provided command. Do not add fake
+		// Run-style intents execute the provided command. Do not add synthetic
 		// provision/deploy/monitor/cleanup steps unless those handlers are real.
 		steps = append(steps,
 			ExecutionStep{

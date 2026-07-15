@@ -83,7 +83,7 @@ func (e *Engine) CreateBackup(scope, target string) (*Backup, error) {
 
 	log.Printf("[Backup] Started %s backup of %s (id=%s)", scope, target, id)
 
-	// Run async — but REAL async, not a fake sleep
+	// Run async — but REAL async, not a blocking wait
 	go e.runBackup(bp)
 
 	return bp, nil

@@ -31,7 +31,7 @@ func TestPlanChunksCapsAtFileSizeAnd64(t *testing.T) {
 }
 
 func TestPickCandidateSkipsTried(t *testing.T) {
-	candidates := []candidate{{Node: fakeNode("a")}, {Node: fakeNode("b")}, {Node: fakeNode("c")}}
+	candidates := []candidate{{Node: makeTestDownloadNode("a")}, {Node: makeTestDownloadNode("b")}, {Node: makeTestDownloadNode("c")}}
 	tried := map[string]bool{"a": true}
 	got := pickCandidate(0, 0, candidates, tried)
 	if got.Node == nil || got.Node.ID != "b" {
@@ -83,4 +83,4 @@ func TestPlanChunksForRangeOffsetsChunks(t *testing.T) {
 	}
 }
 
-func fakeNode(id string) *fleet.Node { return &fleet.Node{ID: id} }
+func makeTestDownloadNode(id string) *fleet.Node { return &fleet.Node{ID: id, Offering: fleet.Offering{BWGB: 1000}} }

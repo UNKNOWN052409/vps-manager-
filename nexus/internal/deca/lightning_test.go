@@ -79,7 +79,7 @@ func TestLightningEngineDisconnect(t *testing.T) {
 	creds := Credentials{LightningToken: "test-token"}
 	_, err := e.Connect(ctx, creds)
 	if err != nil {
-		t.Logf("Connect failed (expected with fake token): %v", err)
+		t.Logf("Connect failed (expected with invalid token): %v", err)
 		// Set up a node manually for disconnect test
 		e.mu.Lock()
 		e.nodes["lightning-test"] = &lightningNode{
@@ -215,7 +215,7 @@ func TestLightningEngineExecWithNode(t *testing.T) {
 
 	result, err := e.Exec(ctx, "ln-exec", "echo hello", 5*time.Second)
 	if err != nil {
-		t.Logf("Exec with fake API token: %v", err)
+		t.Logf("Exec with bad API token: %v", err)
 	}
 	if result != nil {
 		t.Logf("Exec returned result: exit=%d, stdout_len=%d", result.ExitCode, len(result.Stdout))

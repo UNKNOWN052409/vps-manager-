@@ -180,6 +180,14 @@ func (f *Fabric) RegisterBackend(name string, b StorageBackend) {
 	log.Printf("[ObjectFabric] Registered backend: %s", name)
 }
 
+// UnregisterBackend removes a storage backend.
+func (f *Fabric) UnregisterBackend(name string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	delete(f.backends, name)
+	log.Printf("[ObjectFabric] Unregistered backend: %s", name)
+}
+
 // Put stores an object with replication and optional erasure coding.
 func (f *Fabric) Put(key string, data []byte, replicas int, opts *PutOptions) (*StoredObject, error) {
 	if opts == nil {
@@ -203,18 +211,27 @@ func (f *Fabric) Put(key string, data []byte, replicas int, opts *PutOptions) (*
 	}
 
 	// Store in backends
+	var storeErrors int
 	if opts.ErasureCode && f.encoder != nil {
 		shards := f.encoder.Encode(data)
 		for i, shard := range shards {
 			shardKey := fmt.Sprintf("%s.shard.%d", key, i)
 			for _, backend := range f.backends {
-				_ = backend.Store(shardKey, shard)
+				if err := backend.Store(shardKey, shard); err != nil {
+					storeErrors++
+				}
 			}
 		}
 	} else {
 		for _, backend := range f.backends {
-			_ = backend.Store(key, data)
+			if err := backend.Store(key, data); err != nil {
+				storeErrors++
+			}
 		}
+	}
+
+	if storeErrors > 0 && storeErrors >= len(f.backends) {
+		return nil, fmt.Errorf("all backends failed to store %s", key)
 	}
 
 	obj := &StoredObject{
@@ -231,6 +248,11 @@ func (f *Fabric) Put(key string, data []byte, replicas int, opts *PutOptions) (*
 	}
 
 	f.mu.Lock()
+	// Track locations: all backend names where the object was stored.
+	obj.Locations = make([]string, 0, len(f.backends))
+	for name := range f.backends {
+		obj.Locations = append(obj.Locations, name)
+	}
 	f.objects[key] = obj
 	f.mu.Unlock()
 

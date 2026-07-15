@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func setupLinodeFakeServer(t *testing.T, handler http.HandlerFunc) (*linode, *httptest.Server) {
+func setupLinodeTestServer(t *testing.T, handler http.HandlerFunc) (*linode, *httptest.Server) {
 	t.Helper()
 	srv := httptest.NewServer(handler)
 	ln := &linode{token: "test-token", baseURL: srv.URL}
@@ -23,7 +23,7 @@ func TestLinodeName(t *testing.T) {
 }
 
 func TestLinodeReviveByName(t *testing.T) {
-	ln, srv := setupLinodeFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	ln, srv := setupLinodeTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/linode/instances":
 			json.NewEncoder(w).Encode(linodeListResp{
@@ -50,7 +50,7 @@ func TestLinodeReviveByName(t *testing.T) {
 }
 
 func TestLinodeReviveNotFound(t *testing.T) {
-	ln, srv := setupLinodeFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	ln, srv := setupLinodeTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(linodeListResp{Data: []linodeInstance{}})
 	}))
 	defer srv.Close()
@@ -62,7 +62,7 @@ func TestLinodeReviveNotFound(t *testing.T) {
 }
 
 func TestLinodeCreate(t *testing.T) {
-	ln, srv := setupLinodeFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	ln, srv := setupLinodeTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/linode/instances" || r.Method != "POST" {
 			t.Errorf("expected POST /linode/instances, got %s %s", r.Method, r.URL.Path)
 		}
@@ -85,7 +85,7 @@ func TestLinodeCreate(t *testing.T) {
 }
 
 func TestLinodeCreateAPIError(t *testing.T) {
-	ln, srv := setupLinodeFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	ln, srv := setupLinodeTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 	}))
 	defer srv.Close()
@@ -98,7 +98,7 @@ func TestLinodeCreateAPIError(t *testing.T) {
 
 func TestLinodeRequestAuth(t *testing.T) {
 	var authHeader string
-	ln, srv := setupLinodeFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	ln, srv := setupLinodeTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authHeader = r.Header.Get("Authorization")
 		json.NewEncoder(w).Encode(linodeListResp{Data: []linodeInstance{}})
 	}))

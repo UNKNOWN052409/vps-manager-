@@ -10,7 +10,7 @@ func TestSSHConfigFields(t *testing.T) {
 		Port:    2222,
 		User:    "testuser",
 		KeyPath: "/path/to/key",
-		KeyData: "fake-key-data",
+		KeyData: "test-key-data",
 	}
 	if cfg.Host != "test.example.com" {
 		t.Errorf("Host = %q, want %q", cfg.Host, "test.example.com")

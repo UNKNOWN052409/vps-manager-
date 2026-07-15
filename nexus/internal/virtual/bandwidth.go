@@ -44,6 +44,12 @@ type BandwidthProxy struct {
 	nodeClients map[string]*http.Client // per-node HTTP clients
 	server      *http.Server
 	routes      []proxyRoute
+
+	// Adaptive bandwidth scheduler for dynamic path quality scoring.
+	// When set, the scheduler's probe loop adjusts route weights in real time
+	// based on measured RTT, loss, jitter, and bandwidth.
+	scheduler        *AdaptiveBandwidthScheduler
+	schedulerWeights map[string]int // nodeID → latest weight from scheduler
 }
 
 type proxyRoute struct {
@@ -60,10 +66,11 @@ func NewBandwidthProxy(mgr *fleet.Manager, port, proxyPort int) *BandwidthProxy 
 		proxyPort = DefaultProxyPort
 	}
 	return &BandwidthProxy{
-		manager:     mgr,
-		port:        port,
-		proxyPort:   proxyPort,
-		nodeClients: make(map[string]*http.Client),
+		manager:          mgr,
+		port:             port,
+		proxyPort:        proxyPort,
+		nodeClients:      make(map[string]*http.Client),
+		schedulerWeights: make(map[string]int),
 	}
 }
 
@@ -121,6 +128,52 @@ func (bp *BandwidthProxy) Refresh() {
 	bp.refreshRoutes()
 }
 
+// SetScheduler attaches an adaptive bandwidth scheduler to the proxy.
+// The scheduler's probe loop will dynamically adjust route weights.
+// If scheduler is nil, clears the scheduler and reverts to static BWGB weights.
+func (bp *BandwidthProxy) SetScheduler(sched *AdaptiveBandwidthScheduler) {
+	bp.mu.Lock()
+	defer bp.mu.Unlock()
+
+	if sched == nil {
+		bp.scheduler = nil
+		bp.schedulerWeights = make(map[string]int)
+		return
+	}
+
+	bp.scheduler = sched
+
+	// Register callback to receive weight updates from scheduler
+	sched.SetWeightsCallback(func(weights map[string]int) {
+		bp.mu.Lock()
+		// Merge weights into existing map (only update keys that exist)
+		for nodeID, w := range weights {
+			bp.schedulerWeights[nodeID] = w
+		}
+		bp.mu.Unlock()
+
+		// Rebuild routes with updated weights
+		bp.refreshRoutes()
+	})
+
+	// Add all existing routes to the scheduler as probe targets
+	for _, r := range bp.routes {
+		if r.Address == "" {
+			continue
+		}
+		host, _, err := net.SplitHostPort(r.Address)
+		if err != nil {
+			continue
+		}
+		addr := net.JoinHostPort(host, fmt.Sprintf("%d", ProbePort))
+		sched.AddPath(PathEndpoint{
+			NodeID:        r.NodeID,
+			Address:       addr,
+			InitialWeight: r.Weight,
+		})
+	}
+}
+
 // refreshRoutes builds the route table from current node states.
 func (bp *BandwidthProxy) refreshRoutes() {
 	bp.mu.Lock()
@@ -146,10 +199,25 @@ func (bp *BandwidthProxy) refreshRoutes() {
 			continue
 		}
 
+		// Use scheduler weight if available, fall back to BWGB
+		weight := int(n.Offering.BWGB)
+		if sw, ok := bp.schedulerWeights[n.ID]; ok && sw > 0 {
+			weight = sw
+		}
+
+		// When scheduler is active, also add probe endpoint for this node
+		if bp.scheduler != nil && n.IP != "" {
+			bp.scheduler.AddPath(PathEndpoint{
+				NodeID:        n.ID,
+				Address:       fmt.Sprintf("%s:%d", n.IP, ProbePort),
+				InitialWeight: weight,
+			})
+		}
+
 		route := proxyRoute{
 			NodeID:  n.ID,
 			Address: addr,
-			Weight:  int(n.Offering.BWGB),
+			Weight:  weight,
 		}
 		bp.routes = append(bp.routes, route)
 

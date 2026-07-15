@@ -537,7 +537,10 @@ func parseBytes(raw string, fallback int64) int64 {
 		}
 	}
 	v, err := strconv.ParseFloat(raw, 64)
-	if err != nil || v <= 0 {
+	if err != nil {
+		return fallback
+	}
+	if v < 0 {
 		return fallback
 	}
 	return int64(v * float64(mult))

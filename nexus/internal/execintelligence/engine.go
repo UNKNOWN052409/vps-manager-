@@ -110,6 +110,7 @@ type Engine struct {
 	genomeObserveFn func(workloadID string, sig interface{})                                                   // record outcome to Genome
 	planFn          func(workloadID string, constraints interface{}, cells interface{}) ([]interface{}, error) // Cognitive Scheduler
 	outcomeFn       func(planID, cellID string, cost float64, duration time.Duration, success bool)            // Cognitive outcome
+	knowledgeObserveFn func(cellID, workloadType string, success bool, duration time.Duration, cost float64)   // Knowledge Fabric observe
 	planHistory     []Plan
 	maxHistory      int
 }
@@ -158,6 +159,13 @@ func (e *Engine) OnOutcome(fn func(planID, cellID string, cost float64, duration
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.outcomeFn = fn
+}
+
+// OnKnowledgeObserve registers the Knowledge Fabric observation callback.
+func (e *Engine) OnKnowledgeObserve(fn func(cellID, workloadType string, success bool, duration time.Duration, cost float64)) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.knowledgeObserveFn = fn
 }
 
 func isTransientPlanError(err error) bool {
@@ -355,6 +363,10 @@ func (e *Engine) RecordOutcome(outcome Outcome) {
 			"completed_at":   outcome.CompletedAt,
 		}
 		e.genomeObserveFn(outcome.WorkloadID, sig)
+	}
+	// Feed to Knowledge Fabric
+	if e.knowledgeObserveFn != nil {
+		e.knowledgeObserveFn(outcome.CellID, outcome.WorkloadID, outcome.Success, outcome.Duration, outcome.CostUSD)
 	}
 
 	log.Printf("[ExecIntel] Outcome recorded for %s: success=%v, cost=$%.4f", outcome.WorkloadID, outcome.Success, outcome.CostUSD)

@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func setupVultrFakeServer(t *testing.T, handler http.HandlerFunc) (*vultrImpl, *httptest.Server) {
+func setupVultrTestServer(t *testing.T, handler http.HandlerFunc) (*vultrImpl, *httptest.Server) {
 	t.Helper()
 	srv := httptest.NewServer(handler)
 	vu := &vultrImpl{token: "test-token", baseURL: srv.URL}
@@ -23,7 +23,7 @@ func TestVultrName(t *testing.T) {
 }
 
 func TestVultrReviveByName(t *testing.T) {
-	vu, srv := setupVultrFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vu, srv := setupVultrTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/instances":
 			json.NewEncoder(w).Encode(vultrListResp{
@@ -50,7 +50,7 @@ func TestVultrReviveByName(t *testing.T) {
 }
 
 func TestVultrReviveNotFound(t *testing.T) {
-	vu, srv := setupVultrFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vu, srv := setupVultrTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(vultrListResp{Instances: []vultrInstance{}})
 	}))
 	defer srv.Close()
@@ -62,7 +62,7 @@ func TestVultrReviveNotFound(t *testing.T) {
 }
 
 func TestVultrCreate(t *testing.T) {
-	vu, srv := setupVultrFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vu, srv := setupVultrTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/instances" || r.Method != "POST" {
 			t.Errorf("expected POST /instances, got %s %s", r.Method, r.URL.Path)
 		}
@@ -85,7 +85,7 @@ func TestVultrCreate(t *testing.T) {
 }
 
 func TestVultrCreateAPIError(t *testing.T) {
-	vu, srv := setupVultrFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vu, srv := setupVultrTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
 	}))
 	defer srv.Close()
@@ -98,7 +98,7 @@ func TestVultrCreateAPIError(t *testing.T) {
 
 func TestVultrRequestAuth(t *testing.T) {
 	var authHeader string
-	vu, srv := setupVultrFakeServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vu, srv := setupVultrTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authHeader = r.Header.Get("Authorization")
 		json.NewEncoder(w).Encode(vultrListResp{Instances: []vultrInstance{}})
 	}))

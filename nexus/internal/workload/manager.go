@@ -694,9 +694,26 @@ func (m *Manager) PrefetchToNode(nodeID string, deps []string) error {
 // ── CRUD ──
 
 // DeployWorkload sends a workload to a node and tracks it.
-// Now with locality-aware scheduling: if nodeID is empty, PickBestNode is used
-// with automatic prefetching of predicted dependencies.
 func (m *Manager) DeployWorkload(nodeID string, wType protocol.WorkloadType, account string, creds map[string]string, gpuIndex int, resources map[string]string) (*protocol.WorkloadSpec, error) {
+	return m.deployWorkloadImpl(nodeID, wType, account, creds, gpuIndex, resources, protocol.WorkloadDeploying)
+}
+
+// RegisterWorkload directly persists a workload spec (used by seedWorkload in tests).
+func (m *Manager) RegisterWorkload(spec *protocol.WorkloadSpec) error {
+	if spec.ID == "" {
+		return fmt.Errorf("workload ID is required")
+	}
+	m.mu.Lock()
+	m.workloads = append(m.workloads, *spec)
+	if err := m.saveToDB(*spec); err != nil {
+		m.mu.Unlock()
+		return fmt.Errorf("register workload: %w", err)
+	}
+	m.mu.Unlock()
+	return nil
+}
+
+func (m *Manager) deployWorkloadImpl(nodeID string, wType protocol.WorkloadType, account string, creds map[string]string, gpuIndex int, resources map[string]string, initialStatus protocol.WorkloadStatus) (*protocol.WorkloadSpec, error) {
 	if creds == nil {
 		creds = make(map[string]string)
 	}
@@ -725,7 +742,7 @@ func (m *Manager) DeployWorkload(nodeID string, wType protocol.WorkloadType, acc
 		Creds:     creds,
 		GPUIndex:  gpuIndex,
 		Resources: resources,
-		Status:    protocol.WorkloadDeploying,
+		Status:    initialStatus,
 	}
 
 	// Save to DB first

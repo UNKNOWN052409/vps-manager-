@@ -131,6 +131,7 @@ type Executor struct {
 	execWhitelist []string                  // allowed commands for exec; nil = allow all
 	stateEventFn  func(protocol.StateEvent) // called when a meaningful state change is detected
 	edgeStartFn   func(map[string]string) protocol.CommandResult
+	exitFn        func(code int) // called on shutdown with exit code; overridable for testing
 }
 
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
@@ -171,6 +172,10 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doWriteFile(cmd.Params)
 	case "write_file_chunk":
 		result = e.doWriteFileChunk(cmd.Params)
+	case "read_file":
+		result = e.doReadFile(cmd.Params)
+	case "delete_file":
+		result = e.doDeleteFile(cmd.Params)
 	case "mkdir":
 		result = e.doMkdir(cmd.Params)
 	case "turbo_fetch":
@@ -260,12 +265,14 @@ func (e *Executor) doOptimize() protocol.CommandResult {
 		}
 
 	case "windows":
-		exec.Command("cmd", "/c", "cleanmgr /sagerun:1 2>nul").Run()
-		exec.Command("cmd", "/c", "del /q /s %TEMP%\\* 2>nul").Run()
-		exec.Command("powershell", "-Command",
+		// Use context timeout to prevent interactive cleanmgr from hanging indefinitely
+		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cleanCancel()
+		exec.CommandContext(cleanCtx, "cmd", "/c", "cleanmgr /sagerun:1 2>nul").Run()
+		exec.CommandContext(cleanCtx, "cmd", "/c", "del /q /s %TEMP%\\* 2>nul").Run()
+		exec.CommandContext(cleanCtx, "powershell", "-Command",
 			"Get-ChildItem -Path $env:WINDIR\\Temp -Recurse | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue").Run()
 		out = append(out, "windows temp cleaned")
-
 	default:
 		out = append(out, "no optimize action for "+runtime.GOOS)
 	}
@@ -300,7 +307,11 @@ func (e *Executor) doShutdown() protocol.CommandResult {
 	log.Println("[Executor] Shutdown command received")
 	go func() {
 		time.Sleep(1 * time.Second)
-		os.Exit(0)
+		if e.exitFn != nil {
+			e.exitFn(0)
+		} else {
+			os.Exit(0)
+		}
 	}()
 	return protocol.CommandResult{Success: true, Output: "shutting down"}
 }
@@ -330,7 +341,11 @@ func (e *Executor) doRestartVPS(params map[string]string) protocol.CommandResult
 	// Windows / other: just exit and rely on supervisor/container to restart
 	go func() {
 		time.Sleep(2 * time.Second)
-		os.Exit(0)
+		if e.exitFn != nil {
+			e.exitFn(0)
+		} else {
+			os.Exit(0)
+		}
 	}()
 	return protocol.CommandResult{Success: true, Output: "restart initiated (exit + supervisor)"}
 }
@@ -805,6 +820,72 @@ func (e *Executor) doMkdir(params map[string]string) protocol.CommandResult {
 		return protocol.CommandResult{Success: false, Output: "chmod: " + err.Error()}
 	}
 	return protocol.CommandResult{Success: true, Output: "created directory " + cleanPath}
+}
+
+func (e *Executor) doReadFile(params map[string]string) protocol.CommandResult {
+	path := params["path"]
+	if path == "" {
+		return protocol.CommandResult{Success: false, Output: "missing path"}
+	}
+	if strings.Contains(path, "\x00") {
+		return protocol.CommandResult{Success: false, Output: "path contains NUL"}
+	}
+	clean := filepath.Clean(path)
+	if !filepath.IsAbs(clean) {
+		return protocol.CommandResult{Success: false, Output: "path must be absolute"}
+	}
+	data, err := os.ReadFile(clean)
+	if err != nil {
+		return protocol.CommandResult{Success: false, Output: "read: " + err.Error()}
+	}
+	// Optional max bytes limit
+	if maxBytesStr := params["max_bytes"]; maxBytesStr != "" {
+		if maxBytes, err := strconv.ParseInt(maxBytesStr, 10, 64); err == nil && maxBytes > 0 && int64(len(data)) > maxBytes {
+			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("read_file payload exceeds max_bytes %d", maxBytes)}
+		}
+	}
+	if len(data) > 8*1024*1024 {
+		return protocol.CommandResult{Success: false, Output: "read_file payload exceeds 8MiB"}
+	}
+	encoded := base64.StdEncoding.EncodeToString(data)
+	// Optional SHA256 verification
+	wantSHA := strings.ToLower(strings.TrimSpace(params["sha256"]))
+	if wantSHA != "" {
+		sum := sha256.Sum256(data)
+		gotSHA := hex.EncodeToString(sum[:])
+		if gotSHA != wantSHA {
+			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("sha256 mismatch: got %s want %s", gotSHA, wantSHA)}
+		}
+	}
+	return protocol.CommandResult{Success: true, Output: encoded}
+}
+
+func (e *Executor) doDeleteFile(params map[string]string) protocol.CommandResult {
+	path := params["path"]
+	if path == "" {
+		return protocol.CommandResult{Success: false, Output: "missing path"}
+	}
+	if strings.Contains(path, "\x00") {
+		return protocol.CommandResult{Success: false, Output: "path contains NUL"}
+	}
+	clean := filepath.Clean(path)
+	if !filepath.IsAbs(clean) {
+		return protocol.CommandResult{Success: false, Output: "path must be absolute"}
+	}
+	info, err := os.Stat(clean)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return protocol.CommandResult{Success: true, Output: "already absent"}
+		}
+		return protocol.CommandResult{Success: false, Output: "stat: " + err.Error()}
+	}
+	if info.IsDir() {
+		return protocol.CommandResult{Success: false, Output: "path is a directory"}
+	}
+	if err := os.Remove(clean); err != nil {
+		return protocol.CommandResult{Success: false, Output: "remove: " + err.Error()}
+	}
+	return protocol.CommandResult{Success: true, Output: "deleted"}
 }
 
 func (e *Executor) doTurboFetch(params map[string]string) protocol.CommandResult {

@@ -9,51 +9,51 @@ import (
 	"time"
 )
 
-// ── Mock Interfaces ──
+// ── Test Fixtures ──
 
-type mockTwin struct {
+type twinFixture struct {
 	mu          sync.Mutex
 	simulateFn  func(changeType string, params map[string]interface{}) (feasible bool, score float64, issues []string, err error)
 	snapshotStr string
 }
 
-func (m *mockTwin) SimulateChange(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.simulateFn != nil {
-		return m.simulateFn(changeType, params)
+func (t *twinFixture) SimulateChange(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.simulateFn != nil {
+		return t.simulateFn(changeType, params)
 	}
 	return true, 1.0, nil, nil
 }
 
-func (m *mockTwin) Snapshot() string { return m.snapshotStr }
+func (t *twinFixture) Snapshot() string { return t.snapshotStr }
 
-type mockKernel struct {
+type kernelFixture struct {
 	mu     sync.Mutex
-	events []mockEvent
+	events []eventRecord
 }
 
-type mockEvent struct {
+type eventRecord struct {
 	eventType string
 	source    string
 	data      map[string]interface{}
 }
 
-func (m *mockKernel) PublishEvent(eventType, source string, data map[string]interface{}) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.events = append(m.events, mockEvent{eventType: eventType, source: source, data: data})
+func (k *kernelFixture) PublishEvent(eventType, source string, data map[string]interface{}) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.events = append(k.events, eventRecord{eventType: eventType, source: source, data: data})
 }
 
-func (m *mockKernel) eventsPublished() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.events)
+func (k *kernelFixture) eventsPublished() int {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return len(k.events)
 }
 
 func TestNewEngine(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-engine", twin, kernel)
 
 	if e.id != "test-engine" {
@@ -71,8 +71,8 @@ func TestNewEngine(t *testing.T) {
 }
 
 func TestEngineDefaultGenomesRegistered(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-register", twin, kernel)
 
 	// Default genomes registered at engine creation
@@ -94,8 +94,8 @@ func TestEngineDefaultGenomesRegistered(t *testing.T) {
 }
 
 func TestEngineObservationAndGenomeUpdate(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-obs", twin, kernel)
 
 	// Observe execution metrics
@@ -129,7 +129,7 @@ func TestEngineObservationAndGenomeUpdate(t *testing.T) {
 }
 
 func TestEngineKindForSource(t *testing.T) {
-	e := New("test-source", &mockTwin{}, &mockKernel{})
+	e := New("test-source", &twinFixture{}, &kernelFixture{})
 
 	tests := []struct {
 		source string
@@ -160,8 +160,8 @@ func TestEngineKindForSource(t *testing.T) {
 }
 
 func TestEngineRunLoop(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-loop", twin, kernel)
 	e.registerDefaultGenomes()
 	e.SetMinObservations(1) // evolve after just 1 observation for testing
@@ -190,7 +190,7 @@ func TestEngineRunLoop(t *testing.T) {
 }
 
 func TestEngineEvolutionWithTwinFeedback(t *testing.T) {
-	twin := &mockTwin{
+	twin := &twinFixture{
 		simulateFn: func(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
 			if changeType == "evolution_pace" {
 				return false, 0.3, []string{"evolution too fast"}, nil // twin says NO
@@ -198,7 +198,7 @@ func TestEngineEvolutionWithTwinFeedback(t *testing.T) {
 			return true, 0.9, nil, nil
 		},
 	}
-	kernel := &mockKernel{}
+	kernel := &kernelFixture{}
 	e := New("test-twin-feedback", twin, kernel)
 	e.registerDefaultGenomes()
 
@@ -308,8 +308,8 @@ func TestBenchmarkRunnerThresholdFail(t *testing.T) {
 }
 
 func TestEngineStartStop(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-startstop", twin, kernel)
 	e.SetLoopInterval(20 * time.Millisecond) // fast loop for test
 	e.SetMinObservations(1000)               // don't actually evolve, just test start/stop
@@ -348,7 +348,7 @@ func TestEngineStartStop(t *testing.T) {
 }
 
 func TestValidateLoop(t *testing.T) {
-	e := New("test-validate", &mockTwin{}, &mockKernel{})
+	e := New("test-validate", &twinFixture{}, &kernelFixture{})
 
 	// Simulate loop getting slower over time
 	slowDurations := []float64{100, 200, 300, 400, 500}
@@ -369,7 +369,7 @@ func TestValidateLoop(t *testing.T) {
 }
 
 func TestValidateLoopSpeedingUp(t *testing.T) {
-	e := New("test-speeding", &mockTwin{}, &mockKernel{})
+	e := New("test-speeding", &twinFixture{}, &kernelFixture{})
 
 	// Simulate loop getting faster
 	fastDurations := []float64{500, 400, 300, 200, 100}
@@ -390,8 +390,8 @@ func TestValidateLoopSpeedingUp(t *testing.T) {
 }
 
 func TestEngineObserveAllSources(t *testing.T) {
-	twin := &mockTwin{}
-	kernel := &mockKernel{}
+	twin := &twinFixture{}
+	kernel := &kernelFixture{}
 	e := New("test-allsources", twin, kernel)
 
 	// Inject observations for known sources
@@ -433,12 +433,12 @@ func TestEngineObserveAllSources(t *testing.T) {
 }
 
 func TestEngineEvolutionPolicyChanges(t *testing.T) {
-	twin := &mockTwin{
+	twin := &twinFixture{
 		simulateFn: func(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
 			return true, 0.9, nil, nil // twin approves everything
 		},
 	}
-	kernel := &mockKernel{}
+	kernel := &kernelFixture{}
 	e := New("test-evolve-policy", twin, kernel)
 	e.registerDefaultGenomes()
 	e.SetMinObservations(1)
@@ -456,12 +456,12 @@ func TestEngineEvolutionPolicyChanges(t *testing.T) {
 }
 
 func TestEngineEvolutionArchitectureChanges(t *testing.T) {
-	twin := &mockTwin{
+	twin := &twinFixture{
 		simulateFn: func(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
 			return true, 0.9, nil, nil
 		},
 	}
-	kernel := &mockKernel{}
+	kernel := &kernelFixture{}
 	e := New("test-evolve-arch", twin, kernel)
 	e.registerDefaultGenomes()
 
@@ -486,7 +486,7 @@ func TestEngineEvolutionArchitectureChanges(t *testing.T) {
 }
 
 func TestConcurrentObservations(t *testing.T) {
-	e := New("test-concurrent", &mockTwin{}, &mockKernel{})
+	e := New("test-concurrent", &twinFixture{}, &kernelFixture{})
 
 	var wg sync.WaitGroup
 	for i := 0; i < 100; i++ {
@@ -505,7 +505,7 @@ func TestConcurrentObservations(t *testing.T) {
 }
 
 func TestSetLoopIntervalBounds(t *testing.T) {
-	e := New("test-bounds", &mockTwin{}, &mockKernel{})
+	e := New("test-bounds", &twinFixture{}, &kernelFixture{})
 
 	e.SetLoopInterval(-5 * time.Second)
 	if e.loopInterval < 1*time.Second {
@@ -519,7 +519,7 @@ func TestSetLoopIntervalBounds(t *testing.T) {
 }
 
 func TestSetEvolutionRateBounds(t *testing.T) {
-	e := New("test-rate", &mockTwin{}, &mockKernel{})
+	e := New("test-rate", &twinFixture{}, &kernelFixture{})
 
 	e.SetEvolutionRate(-1.0)
 	if e.evolutionRate < 0 {
@@ -538,7 +538,7 @@ func TestSetEvolutionRateBounds(t *testing.T) {
 }
 
 func TestObservationTimestamp(t *testing.T) {
-	e := New("test-ts", &mockTwin{}, &mockKernel{})
+	e := New("test-ts", &twinFixture{}, &kernelFixture{})
 
 	before := time.Now()
 	e.ObserveMetric("execution_cognition", "latency_ms", 42.0, nil)
@@ -575,7 +575,7 @@ func TestBenchmarkRunnerMaxHistory(t *testing.T) {
 }
 
 func TestEngineStatusShape(t *testing.T) {
-	e := New("test-status", &mockTwin{}, &mockKernel{})
+	e := New("test-status", &twinFixture{}, &kernelFixture{})
 
 	status := e.Status()
 	expectedKeys := []string{"id", "loop_count", "loop_interval_ms", "evolution_rate", "genomes"}

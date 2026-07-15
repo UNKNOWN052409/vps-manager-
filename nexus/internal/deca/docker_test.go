@@ -132,7 +132,7 @@ func TestDockerEngineStatus(t *testing.T) {
 	if status != StatusConnected && status != StatusDisconnected {
 		t.Errorf("Status = %v, want connected or disconnected", status)
 	}
-	t.Logf("Docker status for fake daemon: %v", status)
+	t.Logf("Docker status for test daemon: %v", status)
 }
 
 func TestDockerEngineStatusNotFound(t *testing.T) {

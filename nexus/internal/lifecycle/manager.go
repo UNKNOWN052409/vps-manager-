@@ -203,12 +203,17 @@ func (m *Manager) Start(ctx context.Context) {
 	}
 }
 
+// Tick triggers a single lifecycle check cycle. Exported for testing.
+func (m *Manager) Tick() {
+	m.checkLifecycles()
+}
+
 // Stop stops the lifecycle manager.
 func (m *Manager) Stop() {
 	close(m.stopCh)
 }
 
-// checkLifecycles scans all nodes for expiring lifecycles.
+// checkLifecycles scans all nodes for expiring or crashed lifecycles.
 func (m *Manager) checkLifecycles() {
 	m.mu.RLock()
 	nodes := make([]*NodeLifecycle, 0, len(m.nodes))
@@ -236,6 +241,27 @@ func (m *Manager) checkLifecycles() {
 				nl.NodeID, nl.ShutdownAt.Format(time.RFC3339))
 			go m.executePreemptiveRestart(nl.NodeID)
 		}
+	}
+
+	// Handle crashed/recovering nodes: migrate workloads off them
+	for _, n := range m.fleetMgr.ListNodes() {
+		if n.Status != fleet.StatusCrashed && n.Status != fleet.StatusRecovering {
+			continue
+		}
+		m.mu.RLock()
+		nl, tracked := m.nodes[n.ID]
+		m.mu.RUnlock()
+		if !tracked {
+			continue
+		}
+		nl.mu.Lock()
+		isRestarting := nl.IsRestarting
+		nl.mu.Unlock()
+		if isRestarting {
+			continue
+		}
+		log.Printf("[Lifecycle] 💀 Unhealthy node %s (status=%s), migrating workloads", n.ID, n.Status)
+		m.drainNode(n.ID)
 	}
 }
 
@@ -329,50 +355,11 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 		preWarmWg.Wait()
 	}
 
-	log.Printf("[Lifecycle] ⏳ Step 1: Draining %s", nodeID)
-
 	// Step 1: Drain workloads
-	if len(workloads) > 0 {
-		log.Printf("[Lifecycle] Draining %d workloads from %s", len(workloads), nodeID)
-
-		// Mark node as drained
-		nl.mu.Lock()
-		nl.Drained = true
-		nl.mu.Unlock()
-
-		// Redistribute each workload to another node
-		for _, wl := range workloads {
-			if wl.Status == protocol.WorkloadRemoved || wl.Status == protocol.WorkloadStopped {
-				continue
-			}
-
-			log.Printf("[Lifecycle] Redistributing %s (type=%s) from %s → best node",
-				wl.ID, string(wl.Type), nodeID)
-
-			// Pick best alternative node (excluding current node)
-			targetID := m.pickAlternativeNode(nodeID, wl)
-			if targetID == "" {
-				log.Printf("[Lifecycle] ⚠ No alternative node for %s, keeping on %s",
-					wl.ID, nodeID)
-				continue
-			}
-
-			// Deploy workload to alternative node
-			_, err := m.wlMgr.DeployWorkload(targetID, wl.Type, wl.Account,
-				wl.Creds, wl.GPUIndex, wl.Resources)
-			if err != nil {
-				log.Printf("[Lifecycle] ❌ Failed to redistribute %s to %s: %v",
-					wl.ID, targetID, err)
-				continue
-			}
-
-			// Mark old workload as removed
-			m.wlMgr.UpdateStatus(wl.ID, protocol.WorkloadRemoved)
-			log.Printf("[Lifecycle] ✅ %s redistributed to %s", wl.ID, targetID)
-		}
-	} else {
-		log.Printf("[Lifecycle] No workloads to drain from %s", nodeID)
-	}
+	m.drainNode(nodeID)
+	nl.mu.Lock()
+	nl.Drained = true
+	nl.mu.Unlock()
 
 	// Step 2: Send restart command
 	log.Printf("[Lifecycle] ⏳ Step 2: Restarting %s", nodeID)
@@ -425,6 +412,44 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 
 	log.Printf("[Lifecycle] ✅ %s successfully restarted (restart #%d), lifespan extended to %s",
 		nodeID, nl.RestartCount+1, nl.ShutdownAt.Format(time.RFC3339))
+}
+
+// drainNode redistributes all workloads from a node to other available nodes.
+func (m *Manager) drainNode(nodeID string) {
+	log.Printf("[Lifecycle] Draining %s", nodeID)
+
+	workloads := m.wlMgr.ListWorkloadsOnNode(nodeID)
+	if len(workloads) == 0 {
+		log.Printf("[Lifecycle] No workloads to drain from %s", nodeID)
+		return
+	}
+
+	for _, wl := range workloads {
+		if wl.Status == protocol.WorkloadRemoved || wl.Status == protocol.WorkloadStopped {
+			continue
+		}
+
+		log.Printf("[Lifecycle] Redistributing %s (type=%s) from %s → best node",
+			wl.ID, string(wl.Type), nodeID)
+
+		targetID := m.pickAlternativeNode(nodeID, wl)
+		if targetID == "" {
+			log.Printf("[Lifecycle] ⚠ No alternative node for %s, keeping on %s",
+				wl.ID, nodeID)
+			continue
+		}
+
+		_, err := m.wlMgr.DeployWorkload(targetID, wl.Type, wl.Account,
+			wl.Creds, wl.GPUIndex, wl.Resources)
+		if err != nil {
+			log.Printf("[Lifecycle] ❌ Failed to redistribute %s to %s: %v",
+				wl.ID, targetID, err)
+			continue
+		}
+
+		m.wlMgr.UpdateStatus(wl.ID, protocol.WorkloadRemoved)
+		log.Printf("[Lifecycle] ✅ %s redistributed to %s", wl.ID, targetID)
+	}
 }
 
 // MigrateWorkload moves a specific workload from one node to another.

@@ -318,8 +318,8 @@ func (a *Authenticator) loadSessions() {
 		if err := rows.Scan(&s.Token, &s.UserLabel, &created, &expires); err != nil {
 			continue
 		}
-		s.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", created)
-		s.ExpiresAt, _ = time.Parse("2006-01-02 15:04:05", expires)
+		s.CreatedAt, _ = time.ParseInLocation("2006-01-02 15:04:05", created, time.Local)
+		s.ExpiresAt, _ = time.ParseInLocation("2006-01-02 15:04:05", expires, time.Local)
 		a.sessions[s.Token] = &s
 	}
 }
@@ -495,8 +495,8 @@ func (a *Authenticator) ValidateSession(token string) (*Session, error) {
 		if err != nil {
 			return nil, ErrInvalidToken
 		}
-		session.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", created)
-		session.ExpiresAt, _ = time.Parse("2006-01-02 15:04:05", expires)
+		session.CreatedAt, _ = time.ParseInLocation("2006-01-02 15:04:05", created, time.Local)
+		session.ExpiresAt, _ = time.ParseInLocation("2006-01-02 15:04:05", expires, time.Local)
 
 		a.mu.Lock()
 		a.sessions[session.Token] = &session
@@ -559,16 +559,13 @@ func (a *Authenticator) CreateInvite(createdBy, label string, expiry time.Durati
 // ValidateInvite checks if an invite token is valid and not expired.
 func (a *Authenticator) ValidateInvite(token string) (*Invite, error) {
 	var invite Invite
-	var expires string
 	err := a.db.QueryRow(
 		"SELECT token, created_by, label, expires_at, used FROM invites WHERE token=?",
 		token,
-	).Scan(&invite.Token, &invite.CreatedBy, &invite.Label, &expires, &invite.Used)
+	).Scan(&invite.Token, &invite.CreatedBy, &invite.Label, &invite.ExpiresAt, &invite.Used)
 	if err != nil {
 		return nil, fmt.Errorf("invite not found")
 	}
-
-	invite.ExpiresAt, _ = time.Parse("2006-01-02 15:04:05", expires)
 
 	if invite.Used {
 		return nil, fmt.Errorf("invite already used")
@@ -603,7 +600,7 @@ func (a *Authenticator) ListInvites() []Invite {
 		if err := rows.Scan(&inv.Token, &inv.CreatedBy, &inv.Label, &expires, &inv.Used); err != nil {
 			continue
 		}
-		inv.ExpiresAt, _ = time.Parse("2006-01-02 15:04:05", expires)
+		inv.ExpiresAt, _ = time.ParseInLocation("2006-01-02 15:04:05", expires, time.Local)
 		invites = append(invites, inv)
 	}
 	return invites

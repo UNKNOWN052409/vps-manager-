@@ -16,6 +16,182 @@ import (
 	"sync"
 )
 
+// Twist: implement evolution.TwinSimulator interface methods
+// so the digital twin can be used directly as an evolution engine twin.
+
+// SimulateChange implements the TwinSimulator interface expected by evolution.Engine.
+// It routes to the appropriate simulation based on changeType.
+func (t *Twin) SimulateChange(changeType string, params map[string]interface{}) (bool, float64, []string, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	switch changeType {
+	case "placement":
+		wlID, _ := params["workload_id"].(string)
+		nodeID, _ := params["node_id"].(string)
+		result := t.simulatePlacementLocked(wlID, nodeID, params)
+		return result.Feasible, result.Score, result.Issues, nil
+	case "failure", "node_failure":
+		nodeID, _ := params["node_id"].(string)
+		result := t.simulateFailureLocked(nodeID)
+		return result.Feasible, result.Score, result.Issues, nil
+	case "policy_evolution", "architecture_evolution", "evolution_pace":
+		// If any placement simulation detected overload, block policy changes.
+		if t.overloadDetected {
+			return false, 0.0, []string{"cluster has overloaded placements, cannot evolve policies"}, nil
+		}
+		return true, 0.8, nil, nil
+	default:
+		return true, 0.5, []string{fmt.Sprintf("unknown change type: %s", changeType)}, nil
+	}
+}
+
+// simulatePlacementLocked performs the actual placement simulation with pre-acquired lock.
+func (t *Twin) simulatePlacementLocked(workloadID, nodeID string, params map[string]interface{}) *SimulationResult {
+	cpuReq := 1.0
+	ramReq := 512
+	diskReq := 1024
+	if v, ok := params["cpu_req"].(float64); ok {
+		cpuReq = v
+	}
+	if v, ok := params["ram_req"].(float64); ok {
+		ramReq = int(v)
+	} else if v, ok := params["ram_req"].(int); ok {
+		ramReq = v
+	}
+	if v, ok := params["disk_mb"].(float64); ok {
+		diskReq = int(v)
+	} else if v, ok := params["disk_mb"].(int); ok {
+		diskReq = v
+	}
+
+	if workloadID == "" {
+		workloadID = "wl-" + fmt.Sprintf("%d", len(t.workloads))
+	}
+	if nodeID == "" {
+		return &SimulationResult{Feasible: false, Score: 0, Issues: []string{"node_id required"}}
+	}
+
+	node, exists := t.nodes[nodeID]
+	if !exists {
+		// Auto-create node from params
+		cpuCores := 4
+		ramMB := 8192
+		diskMB := 102400
+		if v, ok := params["cpu_cores"].(float64); ok {
+			cpuCores = int(v)
+		} else if v, ok := params["cpu_cores"].(int); ok {
+			cpuCores = v
+		}
+		if v, ok := params["ram_mb"].(float64); ok {
+			ramMB = int(v)
+		} else if v, ok := params["ram_mb"].(int); ok {
+			ramMB = v
+		}
+		if v, ok := params["disk_mb"].(float64); ok {
+			diskMB = int(v)
+		} else if v, ok := params["disk_mb"].(int); ok {
+			diskMB = v
+		}
+
+		node = &TwinNode{
+			ID:       nodeID,
+			CPUCores: cpuCores,
+			RAMMB:    ramMB,
+			DiskMB:   diskMB,
+			Reliable: true,
+		}
+		t.nodes[nodeID] = node
+	}
+
+	issues := []string{}
+	warnings := []string{}
+
+	newCPULoad := node.CPULoad + cpuReq/float64(node.CPUCores)
+	newRAMUsed := node.RAMUsed + float64(ramReq)/float64(node.RAMMB)
+	newDiskUsed := node.DiskUsed + float64(diskReq)/float64(node.DiskMB)
+
+	if newCPULoad > 1.0 {
+		issues = append(issues, fmt.Sprintf("CPU would be overloaded: %.0f%%", newCPULoad*100))
+	}
+	if newRAMUsed > 1.0 {
+		issues = append(issues, fmt.Sprintf("RAM would be overloaded: %.0f%%", newRAMUsed*100))
+	}
+	if newDiskUsed > 1.0 {
+		issues = append(issues, fmt.Sprintf("Disk would be overloaded: %.0f%%", newDiskUsed*100))
+	}
+	if newCPULoad > 0.8 {
+		warnings = append(warnings, fmt.Sprintf("CPU would be high: %.0f%%", newCPULoad*100))
+	}
+
+	score := 1.0
+	if newCPULoad > 0.8 {
+		score -= 0.3
+	}
+	if newRAMUsed > 0.8 {
+		score -= 0.3
+	}
+	if newDiskUsed > 0.8 {
+		score -= 0.2
+	}
+	if !node.Reliable {
+		score -= 0.2
+	}
+	if score < 0 {
+		score = 0
+	}
+
+	if newCPULoad > 1.0 || newRAMUsed > 1.0 || newDiskUsed > 1.0 {
+		t.overloadDetected = true
+	}
+
+	return &SimulationResult{
+		Feasible:   len(issues) == 0,
+		Score:      score,
+		Issues:     issues,
+		Warnings:   warnings,
+		AfterState: fmt.Sprintf("CPU=%.0f%%, RAM=%.0f%%, Disk=%.0f%%", newCPULoad*100, newRAMUsed*100, newDiskUsed*100),
+	}
+}
+
+// OverloadDetected returns whether any placement simulation flagged overload.
+func (t *Twin) OverloadDetected() bool {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.overloadDetected
+}
+
+// simulateFailureLocked performs the actual failure simulation with pre-acquired lock.
+func (t *Twin) simulateFailureLocked(nodeID string) *SimulationResult {
+	node, ok := t.nodes[nodeID]
+	if !ok {
+		return &SimulationResult{Feasible: false, Score: 0, Issues: []string{"Node not found"}}
+	}
+
+	affectedWorkloads := len(node.Workloads)
+	totalCapacity := 0.0
+	for _, n := range t.nodes {
+		if n.ID != nodeID {
+			totalCapacity += float64(n.CPUCores) * (1 - n.CPULoad)
+		}
+	}
+
+	neededCapacity := float64(node.CPUCores) * node.CPULoad
+	survivable := totalCapacity >= neededCapacity
+
+	result := &SimulationResult{
+		Feasible:   survivable,
+		Score:      neededCapacity / math.Max(totalCapacity, 1),
+		AfterState: fmt.Sprintf("Node %s failed. %d workloads affected. %.0f%% of capacity can absorb.", nodeID, affectedWorkloads, math.Min(100, totalCapacity/neededCapacity*100)),
+	}
+
+	if !survivable {
+		result.Issues = []string{fmt.Sprintf("Insufficient capacity to absorb %s failure: need %.1f cores, have %.1f free", nodeID, neededCapacity, totalCapacity)}
+	}
+
+	return result
+}
+
 // ── Twin Node ──
 
 // TwinNode is a simulated compute node in the digital twin.
@@ -62,6 +238,7 @@ type Twin struct {
 	nodes     map[string]*TwinNode
 	workloads map[string]*TwinWorkload
 	snapshots []string // history of simulation summaries
+	overloadDetected bool // true if any placement simulation detected overload
 }
 
 // NewTwin creates the digital twin.
@@ -169,6 +346,12 @@ func (t *Twin) SimulatePlacement(workloadID, nodeID string) *SimulationResult {
 
 	// Log simulation
 	log.Printf("[DigitalTwin] Simulated placement %s→%s: feasible=%v, score=%.2f", workloadID, nodeID, feasible, score)
+
+
+	// Mark overload if any dimension exceeds capacity
+	if newCPULoad > 1.0 || newRAMUsed > 1.0 || newDiskUsed > 1.0 {
+		t.overloadDetected = true
+	}
 
 	return &SimulationResult{
 		Feasible:   feasible,

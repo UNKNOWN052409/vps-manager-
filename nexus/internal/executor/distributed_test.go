@@ -207,7 +207,7 @@ func TestRunDistributedWithInput_Basic(t *testing.T) {
 
 // ── WebSocket Integration (End-to-End) ──
 
-// startTestAgent starts a WebSocket server that acts as a fake cell agent.
+// startTestAgent starts a WebSocket server that acts as a test cell agent.
 // It reads commands and sends back results.
 func startTestAgent(t *testing.T) (*httptest.Server, *fleet.ConnRegistry, *websocket.Conn) {
 	t.Helper()
@@ -297,10 +297,10 @@ func TestDispatchOne_WithRealWS(t *testing.T) {
 	_ = result
 }
 
-// ── dispatchAll test with fake channels ──
+// ── dispatchAll test with simulated timeout ──
 
 func TestDispatchAll_Timeout(t *testing.T) {
-	// Create a minimal executor with a fake registry that returns
+	// Create a minimal executor with a registry that returns
 	// a channel that never sends (simulates timeout)
 	reg := fleet.NewConnRegistry(10)
 	de := New(nil, reg)
