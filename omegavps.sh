@@ -651,7 +651,7 @@ if [ "$MODE" = "serve" ]; then
   if [ ! -f "$NEXUS_BIN" ]; then
     # Download verified release artifact first
     info "Downloading verified Core binary..."
-    NEXUS_ASSET="fabric-core-${OS}-${ARCH}"
+    NEXUS_ASSET="nexus-server-${OS}-${ARCH}"
     download_verified_release "$NEXUS_ASSET" "$NEXUS_BIN" && {
       ok "Downloaded verified Core binary" && BUILT=true
     } || warn "Verified release artifact not available"
@@ -1032,7 +1032,7 @@ fi
 
 # Try verified release artifact
 if [ "$BUILT" = false ]; then
-  SENTRY_ASSET="fabric-cell-${OS}-${ARCH}"
+  SENTRY_ASSET="sentry-agent-${OS}-${ARCH}"
   [ "$OS" = "windows" ] && SENTRY_ASSET="${SENTRY_ASSET}.exe"
   info "Downloading verified Cell agent..."
   download_verified_release "$SENTRY_ASSET" "$SENTRY_BIN" && {

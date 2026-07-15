@@ -32,7 +32,7 @@ detect_binary() {
     *)            echo "Unsupported arch: $ARCH"; exit 1 ;;
   esac
   
-  echo "fabric-sentry-${BIN_OS}-${BIN_ARCH}${EXT:-}"
+  echo "sentry-agent-${BIN_OS}-${BIN_ARCH}${EXT:-}"
 }
 
 BINARY="$(detect_binary)"

@@ -71,8 +71,8 @@ info "Config saved to $INSTALL_DIR/.env"
 
 # ── 3. Download binaries ─────────────────────────────────────
 BINARIES=(
-    "fabric-server-linux-amd64:server"
-    "fabric-sentry-linux-amd64:sentry"
+    "nexus-server-linux-amd64:server"
+    "sentry-agent-linux-amd64:sentry"
 )
 
 for entry in "${BINARIES[@]}"; do
@@ -111,7 +111,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/opt/omegavps/bin/fabric-server
+ExecStart=/opt/omegavps/bin/nexus-server
 WorkingDirectory=/opt/omegavps
 EnvironmentFile=/opt/omegavps/.env
 Restart=always
@@ -143,7 +143,7 @@ PartOf=fabric-server.service
 
 [Service]
 Type=simple
-ExecStart=/opt/omegavps/bin/fabric-sentry
+ExecStart=/opt/omegavps/bin/sentry-agent
 WorkingDirectory=/opt/omegavps
 EnvironmentFile=/opt/omegavps/.env
 Restart=always
@@ -223,7 +223,7 @@ echo ""
 
 # ── 8. Test endpoints ────────────────────────────────────────
 echo "  Testing local endpoints:"
-for endpoint in health "install/packages/fabric-cell.tgz" "install/fabric-cell/fabric-sentry-linux-amd64"; do
+for endpoint in health "install/packages/fabric-cell.tgz" "install/fabric-cell/sentry-agent-linux-amd64"; do
     code=$(curl -so /dev/null -w "%{http_code}" "http://localhost:9090/$endpoint" 2>/dev/null)
     status=""
     [[ "$code" == "200" ]] && status="${GREEN}${code}${NC}" || status="${RED}${code}${NC}"

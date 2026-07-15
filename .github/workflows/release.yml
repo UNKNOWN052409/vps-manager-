@@ -37,7 +37,7 @@ jobs:
           bash scripts/build-sentry.sh "${GITHUB_REF_NAME#v}"
           # Copy sentry binaries to dist/ for release upload
           mkdir -p dist
-          cp packages/fabric-cell/bin/fabric-sentry-* dist/
+          cp packages/fabric-cell/bin/sentry-agent-* dist/
 
       - name: Run Release Script
         run: |

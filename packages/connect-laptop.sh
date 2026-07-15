@@ -37,7 +37,7 @@ case "$(uname -m)" in
     arm64|aarch64) ARCH="arm64" ;;
 esac
 
-SENTRY_BIN="fabric-sentry-${OS}-${ARCH}"
+SENTRY_BIN="sentry-agent-${OS}-${ARCH}"
 SENTRY_PATH="./bin/$SENTRY_BIN"
 
 # Check if npm package installed
@@ -59,7 +59,7 @@ if [[ -f "$SENTRY_PATH" ]]; then
 else
     echo "  Downloading sentry from CDN..."
     mkdir -p bin
-    curl -sfL "https://ourproxy.sryze.cc/install/fabric-cell/$SENTRY_BIN" \
+    curl -sfL "https://ourproxy.sryze.cc/install/sentry-bin/$SENTRY_BIN" \
         -o "$SENTRY_PATH" --progress-bar
     chmod +x "$SENTRY_PATH"
     echo "  Downloaded: $(stat -f%z "$SENTRY_PATH" 2>/dev/null || stat -c%s "$SENTRY_PATH" 2>/dev/null) bytes"

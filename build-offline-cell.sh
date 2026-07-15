@@ -52,12 +52,12 @@ build_binary() {
         -o "${BINDIR}/${output}" "${pkg}" 2>&1
 }
 
-build_binary "./cmd/server/" "fabric-core" "nexus"
+build_binary "./cmd/server/" "nexus-server" "nexus"
 build_binary "./cmd/fabric/" "fabric" "nexus"
 
 cd "${PROJECT_DIR}/sentry" && GOOS="${TARGET_OS}" GOARCH="${TARGET_ARCH}" CGO_ENABLED=0 \
     go build -ldflags="-s -w -X main.version=${VERSION}" \
-    -o "${BINDIR}/fabric-sentry" "./cmd/agent/" 2>&1
+    -o "${BINDIR}/sentry-agent" "./cmd/agent/" 2>&1
 
 # Also build a native (local-arch) fabric CLI for convenience
 echo ""
@@ -108,12 +108,12 @@ Step 1: Copy this directory to your Android device:
 
 Step 2: On Termux, make binaries executable:
    chmod +x ~/fabric/bin/*
-   cp ~/fabric/bin/fabric-sentry ~/fabric/bin/fabric-core ~/fabric/bin/fabric $PREFIX/bin/
+   cp ~/fabric/bin/sentry-agent ~/fabric/bin/nexus-server ~/fabric/bin/fabric $PREFIX/bin/
 
 Step 3: Connect to Core:
    export NEXUS_AUTH_TOKEN="<your-core-token>"
    export NEXUS_ADDR="<pc-lan-ip>:9090"
-   fabric-sentry
+   sentry-agent
 
 Step 4: Verify:
    fabric cell list

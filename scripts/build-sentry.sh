@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Fabric Cell sentry agent for all target platforms.
 # Usage: bash scripts/build-sentry.sh [version]
-# Output: packages/fabric-cell/bin/fabric-sentry-{os}-{arch}[.exe]
+# Output: packages/fabric-cell/bin/sentry-agent-{os}-{arch}[.exe]
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,7 +16,7 @@ build() {
   local os="$1" arch="$2"
   local ext=""
   [ "$os" = "windows" ] && ext=".exe"
-  local name="fabric-sentry-${os}-${arch}${ext}"
+  local name="sentry-agent-${os}-${arch}${ext}"
   echo "  -> ${name}"
 
   GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -C sentry \
