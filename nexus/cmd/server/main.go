@@ -135,6 +135,7 @@ var apiRateLimiter = fleet.NewRateLimiter(30.0, 60) // 30 req/s burst 60
 var authTokens *authTokenStore
 var bandwidthShares = newBandwidthShareStore()
 var downloadShares = newDownloadShareStore()
+var bwProxy *virtual.BandwidthProxy
 
 type downloadShare struct {
 	Token   string    `json:"token"`
@@ -1641,6 +1642,16 @@ func main() {
 	manager.RegisterOnNodeJoin(rebalance)
 	manager.RegisterOnNodeLeave(rebalance)
 
+	// Initialize bandwidth proxy (lazy — started via API or laptop mode).
+	bwProxy = virtual.NewBandwidthProxy(manager, 0, virtual.DefaultProxyPort)
+
+	manager.RegisterOnNodeJoin(func(_ string) {
+		bwProxy.Refresh()
+	})
+	manager.RegisterOnNodeLeave(func(_ string) {
+		bwProxy.Refresh()
+	})
+
 	log.Printf("[Virtual] Computer monitoring: %d nodes, bandwidth proxy on :%d, live rebalancing enabled",
 		len(manager.ListNodes()), bwProxyPort)
 
@@ -1910,6 +1921,8 @@ func main() {
 				if tgBot != nil {
 					tgBot.SendAlert(id, fmt.Sprintf("CIRCUIT_OPEN — %d crashes in window, %d consecutive", bs.Crashes, bs.Consecutive))
 				}
+				lifecycleMgr.ReassignWorkloadsFromNode(id)
+				virtualComputer.Refresh()
 				return
 			}
 			if reviver.HasProvider() {
@@ -1920,13 +1933,21 @@ func main() {
 					if err := reviver.Revive(context.Background(), nid); err != nil {
 						log.Printf("[Revive] Failed: %v", err)
 						// Circuit breaker already recorded crash in MarkCrashed
+						lifecycleMgr.ReassignWorkloadsFromNode(nid)
+						virtualComputer.Refresh()
 					} else {
 						log.Printf("[Revive] %s reboot initiated — resetting circuit breaker", nid)
 						manager.RecordRevive(nid)
 						reviver.ResetBackoff(nid)
 					}
 				}(id)
+			} else {
+				lifecycleMgr.ReassignWorkloadsFromNode(id)
+				virtualComputer.Refresh()
 			}
+
+
+
 		})
 	}()
 
@@ -6758,6 +6779,53 @@ func main() {
 			http.Error(w, `{"error":"use GET or POST"}`, 405)
 		}
 	})
+
+	// ── Bandwidth Pool API ──
+	mux.HandleFunc("/api/bandwidth/stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(bwProxy.Stats())
+	})
+	mux.HandleFunc("/api/bandwidth/routes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(bwProxy.Routes())
+	})
+	mux.HandleFunc("/api/bandwidth/proxy/start", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		port := 8080
+		var req struct {
+			Port int `json:"port"`
+		}
+		if json.NewDecoder(r.Body).Decode(&req) == nil && req.Port > 0 {
+			port = req.Port
+		}
+		if err := bwProxy.StartWithPort(port); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{"status": "started", "port": port, "url": bwProxy.URL()})
+	})
+	mux.HandleFunc("/api/bandwidth/proxy/stop", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != "POST" {
+			http.Error(w, `{"error":"use POST"}`, http.StatusMethodNotAllowed)
+			return
+		}
+		bwProxy.Stop()
+		json.NewEncoder(w).Encode(map[string]string{"status": "stopped"})
+	})
+	mux.HandleFunc("/api/bandwidth/proxy/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"running": bwProxy.Running(),
+			"port":    bwProxy.Port(),
+			"url":     bwProxy.URL(),
+		})
+	})
+
 	mux.HandleFunc("/api/compute-fabric/execute", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !authTokens.Verify(bearer) {

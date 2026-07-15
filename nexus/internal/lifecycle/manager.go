@@ -451,6 +451,13 @@ func (m *Manager) drainNode(nodeID string) {
 		log.Printf("[Lifecycle] ✅ %s redistributed to %s", wl.ID, targetID)
 	}
 }
+// ReassignWorkloadsFromNode redistributes all workloads from a crashed node to
+// the best available alternative nodes. Safe to call for any node — unregistered
+// nodes or nodes with no workloads are no-ops.
+func (m *Manager) ReassignWorkloadsFromNode(nodeID string) {
+	m.drainNode(nodeID)
+}
+
 
 // MigrateWorkload moves a specific workload from one node to another.
 // Returns an error if the source and destination are the same, or if the

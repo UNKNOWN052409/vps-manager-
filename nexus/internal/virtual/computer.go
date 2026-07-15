@@ -119,69 +119,75 @@ func (vc *VirtualComputer) Refresh() {
 			Status:   string(n.Status),
 		}
 
-		// Aggregate CPU
-		if n.Offering.CPUCores > 0 {
-			res.CPUCores = n.Offering.CPUCores
-			spec.CPUCores += n.Offering.CPUCores
-			spec.CPUGHz += n.Offering.CPUGHz
-		} else {
-			// Estimate: assume 2 cores if not declared
-			spec.CPUCores += 2
-			spec.CPUGHz += 2.0
-			res.CPUCores = 2
-		}
-
-		// Aggregate RAM
-		if n.RAMTotal > 0 {
-			ramGB := n.RAMTotal / 1024 // MB → GB
-			spec.RAMGB += math.Max(ramGB, 0.5)
-			res.RAMGB = ramGB
-		} else if n.Offering.RAMGB > 0 {
-			spec.RAMGB += n.Offering.RAMGB
-			res.RAMGB = n.Offering.RAMGB
-		} else {
-			spec.RAMGB += 1.0 // minimum 1GB
-			res.RAMGB = 1.0
-		}
-
-		// Aggregate GPU
-		if n.Offering.GPUs > 0 {
-			spec.GPUs += n.Offering.GPUs
-			res.GPUs = n.Offering.GPUs
-			res.GPUModel = n.Offering.GPUModel
-			res.VRAMGB = n.Offering.VRAMGB
-			spec.VRAMGB += n.Offering.VRAMGB * float64(n.Offering.GPUs)
-			gpuModels[n.Offering.GPUModel] += n.Offering.GPUs
-		}
-
-		// Aggregate Disk
-		if n.DiskTotal > 0 {
-			diskGB := n.DiskTotal / 1024
-			spec.DiskGB += diskGB
-			res.DiskGB = diskGB
-		} else if n.Offering.DiskGB > 0 {
-			spec.DiskGB += n.Offering.DiskGB
-			res.DiskGB = n.Offering.DiskGB
-		}
-
-		// Aggregate Bandwidth
-		if n.Offering.BWGB > 0 {
-			spec.BandwidthGB += n.Offering.BWGB
-			res.BWGB = n.Offering.BWGB
-		} else {
-			spec.BandwidthGB += 100 // assume 100GB if not declared
-			res.BWGB = 100
-		}
-
-		offering := string(n.Offering.Type)
-		if offering == "" {
-			offering = "full"
-		}
-		res.Offering = offering
-		offeringCounts[offering]++
-
+		// Only alive nodes contribute to available resource totals
 		if n.Status == fleet.StatusAlive {
+			// Aggregate CPU
+			if n.Offering.CPUCores > 0 {
+				res.CPUCores = n.Offering.CPUCores
+				spec.CPUCores += n.Offering.CPUCores
+				spec.CPUGHz += n.Offering.CPUGHz
+			} else {
+				// Estimate: assume 2 cores if not declared
+				spec.CPUCores += 2
+				spec.CPUGHz += 2.0
+				res.CPUCores = 2
+			}
+
+			// Aggregate RAM
+			if n.RAMTotal > 0 {
+				ramGB := n.RAMTotal / 1024 // MB → GB
+				spec.RAMGB += math.Max(ramGB, 0.5)
+				res.RAMGB = ramGB
+			} else if n.Offering.RAMGB > 0 {
+				spec.RAMGB += n.Offering.RAMGB
+				res.RAMGB = n.Offering.RAMGB
+			} else {
+				spec.RAMGB += 1.0 // minimum 1GB
+				res.RAMGB = 1.0
+			}
+
+			// Aggregate GPU
+			if n.Offering.GPUs > 0 {
+				spec.GPUs += n.Offering.GPUs
+				res.GPUs = n.Offering.GPUs
+				res.GPUModel = n.Offering.GPUModel
+				res.VRAMGB = n.Offering.VRAMGB
+				spec.VRAMGB += n.Offering.VRAMGB * float64(n.Offering.GPUs)
+				gpuModels[n.Offering.GPUModel] += n.Offering.GPUs
+			}
+
+			// Aggregate Disk
+			if n.DiskTotal > 0 {
+				diskGB := n.DiskTotal / 1024
+				spec.DiskGB += diskGB
+				res.DiskGB = diskGB
+			} else if n.Offering.DiskGB > 0 {
+				spec.DiskGB += n.Offering.DiskGB
+				res.DiskGB = n.Offering.DiskGB
+			}
+
+			// Aggregate Bandwidth
+			if n.Offering.BWGB > 0 {
+				spec.BandwidthGB += n.Offering.BWGB
+				res.BWGB = n.Offering.BWGB
+			} else {
+				spec.BandwidthGB += 100 // assume 100GB if not declared
+				res.BWGB = 100
+			}
+
+			offering := string(n.Offering.Type)
+			if offering == "" {
+				offering = "full"
+			}
+			res.Offering = offering
+			offeringCounts[offering]++
 			spec.OnlineNodes++
+		} else {
+			offering := string(n.Offering.Type)
+			if offering == "" {
+				offering = "full"
+			}
+			res.Offering = offering
 		}
 
 		vc.nodeResources[n.ID] = res
