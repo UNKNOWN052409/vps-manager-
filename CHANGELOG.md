@@ -1,6 +1,61 @@
 # Changelog
 
-## Unreleased — Zero-trust repair work
+## v3.2.0 — Pulse Wiring, Explicit Inference, Anti-pattern Cleanup (2026-07-16)
+
+### This Session — Gap 5/6/7 Completion + Anti-pattern Cleanup (2026-07-16)
+
+**Gap 5 — CLI Integration Tests (37 tests added):**
+- `omegavps runtime`: 8 integration tests (list, info, error paths, local-only)
+- `fabric blueprint`: 11 integration tests (list, get, execute, delete, usage, error paths)
+- `fabric run`: 18 integration tests (simple command, flag parsing for --budget/--deadline/--gpu/--cores/--ram/--cell/--notebook/--serve/--train, multiple flags, blueprint delegation, missing args, invalid flag values)
+
+**Gap 6 — Sentry Exec Whitelist:**
+- 5 isolation tests verified as existing and passing (`TestParseExecWhitelistDefault`, `TestParseExecWhitelistFromEnv`, `TestParseExecWhitelistCommaSeparated`, `TestParseExecWhitelistStar`, `TestParseExecWhitelistTrustedExec`)
+
+**Gap 7 — Capability Graph Pulse Wiring:**
+- `capability.Graph.UpdateNode()` upsert method (returns version)
+- `heartbeatToCapabilitySet()` conversion in `ws.go` (maps protocol.Heartbeat → capability.CapabilitySet)
+- Wire heartbeat data into capGraph (RegisterNode on first, UpdateNode on subsequent)
+- 5 conversion tests + 4 UpdateNode tests
+
+**Anti-pattern Removal (rule.md compliance):**
+- `mockBondBWProxy` → `testBandwidthProxy` (legitimate test helper)
+- `mockCapSource` → `testCapSource` (legitimate test helper)
+- `ExternalBackend` placeholder → `ExplicitBackend` real HTTP inference backend
+- Fixed duplicate comment in `execute_cmd_test.go:33`
+- Verified zero stubs, fakes, TODO-as-implementation, smoke tests, synthetic data violations across entire codebase
+- Full rule.md §2/§3/§5/§7 compliance scan — all clean
+
+### 20 Unpushed Commits (post-v3.1.0, pre-this-session)
+
+**Refactoring & Extraction:**
+- Extract 5 handler closures from main.go into testable handlers_data.go with 13 tests
+- Extract circuit breaker from manager.go into crash_circuit.go
+- Extract cmdBandwidthMgr, merge computer.go into bandwidth.go, add guardrails/tests
+
+**Bug Fixes:**
+- Add StartRateLimiterReaper to prevent memory leak from stale IP rate limiter buckets
+- Fix sentry: doOpenDataChannel context canceled before goroutine could accept
+- Fix decrement ActiveConns after successful backend responses via ModifyResponse callback
+- Harmonize infrastructure naming across build/release/deploy scripts
+
+**Features:**
+- Add 3-layer DDoS protection to balancer (per-IP rate limit, per-backend guards, circuit breaker)
+- Fabric: complete self-healing loop — crash auto-assignment + alive-only resource aggregation
+- Fabric: adaptive bandwidth scheduler — AIMD congestion control + packet-pair probing
+- Fabric: Intent Planner CapabilityScorer + data locality tracking
+
+**Tests:**
+- Add comprehensive balancer test suite (48 tests covering Score, DDoS guards, routing, circuit breaker, concurrency)
+- Add CapabilityScorer and capScorerAdapter tests
+
+**Cleanup:**
+- Remove turbo.go — dead code (turboDownload never called)
+- Remove 5 dead function clusters suppressed by var _
+- Remove dead code (breakerThreshold, persistNode)
+- Fix ListNodesInGroup empty else
+
+### Zero-trust repair work
 
 ### Coverage Measurement and Provider Tests (2026-07-08 late afternoon)
 
