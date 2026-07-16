@@ -186,7 +186,7 @@ func (b *TLVBuilder) Append(tag TagType, value []byte) error {
 	off := len(b.buf) - total
 	b.buf[off] = byte(tag)
 	off++
-	off += putVarint(b.buf[off:off+maxVarintLen64], vlen)
+	off += putVarint(b.buf[off:off+varintLen(vlen)], vlen)
 	copy(b.buf[off:off+int(vlen)], value)
 	return nil
 }
