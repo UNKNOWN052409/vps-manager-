@@ -6,10 +6,28 @@ import (
 	"time"
 )
 
-func TestDetectPlatform(t *testing.T) {
-	p := DetectPlatform()
-	if p == PlatformUnknown {
-		t.Errorf("unexpected platform for GOOS=%s", runtime.GOOS)
+// ── Pure function unit tests (all branches covered on any platform) ──
+
+func TestDetectPlatformForAllBranches(t *testing.T) {
+	tests := []struct {
+		goos string
+		want PlatformName
+	}{
+		{"linux", PlatformLinux},
+		{"windows", PlatformWindows},
+		{"darwin", PlatformDarwin},
+		// android and ios are not explicitly handled — fall through to unknown
+		{"android", PlatformUnknown},
+		{"ios", PlatformUnknown},
+		{"freebsd", PlatformUnknown},
+		{"openbsd", PlatformUnknown},
+		{"", PlatformUnknown},
+	}
+	for _, tc := range tests {
+		got := detectPlatformFor(tc.goos)
+		if got != tc.want {
+			t.Errorf("detectPlatformFor(%q) = %s, want %s", tc.goos, got, tc.want)
+		}
 	}
 }
 
@@ -17,6 +35,67 @@ func TestArch(t *testing.T) {
 	arch := Arch()
 	if arch == "" {
 		t.Error("arch should not be empty")
+	}
+}
+
+func TestDetectFeaturesForPlatformAllBranches(t *testing.T) {
+	tests := []struct {
+		name         PlatformName
+		checkECN     bool
+		checkGSO     bool
+		checkGRO     bool
+		checkIOCP    bool
+		checkIouring bool
+	}{
+		{PlatformLinux, true, true, true, false, false},
+		{PlatformWindows, false, false, false, true, false},
+		{PlatformDarwin, true, false, false, false, false},
+		{PlatformAndroid, false, false, false, false, false},
+		{PlatformIOS, false, false, false, false, false},
+		{PlatformUnknown, false, false, false, false, false},
+	}
+	for _, tc := range tests {
+		t.Run(string(tc.name), func(t *testing.T) {
+			f := detectFeaturesForPlatform(tc.name)
+			if f.SupportsECN != tc.checkECN {
+				t.Errorf("SupportsECN = %v, want %v", f.SupportsECN, tc.checkECN)
+			}
+			if f.SupportsGSO != tc.checkGSO {
+				t.Errorf("SupportsGSO = %v, want %v", f.SupportsGSO, tc.checkGSO)
+			}
+			if f.SupportsGRO != tc.checkGRO {
+				t.Errorf("SupportsGRO = %v, want %v", f.SupportsGRO, tc.checkGRO)
+			}
+			if f.SupportsIOCP != tc.checkIOCP {
+				t.Errorf("SupportsIOCP = %v, want %v", f.SupportsIOCP, tc.checkIOCP)
+			}
+			if f.SupportsIouring != tc.checkIouring {
+				t.Errorf("SupportsIouring = %v, want %v", f.SupportsIouring, tc.checkIouring)
+			}
+			// SupportsResume is set for linux, windows, darwin but not unknown platforms
+		})
+	}
+}
+
+func TestHasAESHardwareForArchAllBranches(t *testing.T) {
+	tests := []struct {
+		arch string
+		want bool
+	}{
+		{"amd64", true},
+		{"arm64", true},
+		{"386", false},
+		{"arm", false},
+		{"riscv64", false},
+		{"", false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.arch, func(t *testing.T) {
+			got := hasAESHardwareForArch(tc.arch)
+			if got != tc.want {
+				t.Errorf("hasAESHardwareForArch(%q) = %v, want %v", tc.arch, got, tc.want)
+			}
+		})
 	}
 }
 

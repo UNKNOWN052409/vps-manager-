@@ -32,9 +32,9 @@ const (
 	PlatformUnknown PlatformName = "unknown"
 )
 
-// DetectPlatform returns the current platform name from runtime.GOOS.
-func DetectPlatform() PlatformName {
-	switch runtime.GOOS {
+// detectPlatformFor returns the platform name for a GOOS string (pure, no runtime dependency).
+func detectPlatformFor(goos string) PlatformName {
+	switch goos {
 	case "linux":
 		return PlatformLinux
 	case "windows":
@@ -44,6 +44,11 @@ func DetectPlatform() PlatformName {
 	default:
 		return PlatformUnknown
 	}
+}
+
+// DetectPlatform returns the current platform name from runtime.GOOS.
+func DetectPlatform() PlatformName {
+	return detectPlatformFor(runtime.GOOS)
 }
 
 // Arch returns the CPU architecture.
@@ -66,21 +71,20 @@ type Features struct {
 	SupportsIOCP    bool `json:"supports_iocp"`    // Windows-specific
 }
 
-// DetectFeatures performs runtime feature detection.
-// Falls back to safe defaults when detection is unavailable.
-func DetectFeatures() Features {
+// detectFeaturesForPlatform returns features for a given platform (pure, testable).
+func detectFeaturesForPlatform(p PlatformName) Features {
 	f := Features{}
 
-	switch DetectPlatform() {
+	switch p {
 	case PlatformLinux:
 		f.SupportsECN = true
 		f.SupportsGSO = true
 		f.SupportsGRO = true
-		f.SupportsZeroCopy = false // requires additional platform checks
+		f.SupportsZeroCopy = false
 		f.SupportsResume = true
-		f.SupportsIouring = false // would check /sys/kernel/io_uring
+		f.SupportsIouring = false
 	case PlatformWindows:
-		f.SupportsECN = false // Windows has limited ECN support
+		f.SupportsECN = false
 		f.SupportsGSO = false
 		f.SupportsGRO = false
 		f.SupportsZeroCopy = false
@@ -96,22 +100,31 @@ func DetectFeatures() Features {
 		// Unknown platform — safe defaults (everything off).
 	}
 
-	// Detect AES hardware support via CPUID-like check.
-	// On most platforms this would use runtime.GOARCH.
-	f.HasAESHardware = hasAESHardware()
-
 	return f
+}
+
+// DetectFeatures performs runtime feature detection.
+// Falls back to safe defaults when detection is unavailable.
+func DetectFeatures() Features {
+	f := detectFeaturesForPlatform(DetectPlatform())
+	f.HasAESHardware = hasAESHardware()
+	return f
+}
+
+// hasAESHardwareForArch returns true if the CPU architecture supports AES-NI or equivalent.
+func hasAESHardwareForArch(arch string) bool {
+	switch arch {
+	case "amd64", "arm64":
+		return true
+	default:
+		return false
+	}
 }
 
 // hasAESHardware returns true if the CPU supports AES-NI or equivalent.
 // Cross-platform heuristic based on architecture.
 func hasAESHardware() bool {
-	switch runtime.GOARCH {
-	case "amd64", "arm64":
-		return true // Most modern x86_64 and ARMv8 have AES instructions
-	default:
-		return false
-	}
+	return hasAESHardwareForArch(runtime.GOARCH)
 }
 
 // ── PAL Interface ──
