@@ -95,6 +95,13 @@ const (
 	WorkloadLightningAI WorkloadType = "lightning_ai" // Lightning AI CLI
 	WorkloadColab       WorkloadType = "colab"        // Colab CLI
 	WorkloadCustom      WorkloadType = "custom"       // Custom command
+	WorkloadSSH         WorkloadType = "ssh"          // SSH direct connection
+	WorkloadWSAgent     WorkloadType = "wsagent"      // WebSocket sentry agent
+	WorkloadRender      WorkloadType = "render"       // Render farm (Blender etc.)
+	WorkloadAPI         WorkloadType = "api"          // Generic GPU cloud API
+	WorkloadDocker      WorkloadType = "docker"       // Remote Docker daemon
+	WorkloadSandbox     WorkloadType = "sandbox"      // gVisor sandboxed container
+	WorkloadTunnel      WorkloadType = "tunnel"       // Proxy/tunnel (WireGuard, FRP, ngrok)
 )
 
 // WorkloadStatus tracks workload state.
@@ -553,4 +560,58 @@ func UnmarshalMultiplexedFrame(data json.RawMessage) (MultiplexedFrame, error) {
 	var f MultiplexedFrame
 	err := json.Unmarshal(data, &f)
 	return f, err
+}
+
+// ── Runtime Spec ──
+// RuntimeSpec describes a compute runtime that can be deployed on a node.
+// Each maps to one of the deca engine types.
+
+// RuntimeCaps describes runtime capabilities.
+type RuntimeCaps struct {
+	SupportsExec       bool `json:"supports_exec"`
+	SupportsTunnel     bool `json:"supports_tunnel"`
+	SupportsFiles      bool `json:"supports_files"`
+	SupportsGPU        bool `json:"supports_gpu"`
+	SupportsPersistent bool `json:"supports_persistent"`
+	MaxConcurrent      int  `json:"max_concurrent"`
+	NeedsBinaryDeploy  bool `json:"needs_binary_deploy"`
+}
+
+// RuntimeSpec defines a compute runtime and its requirements.
+type RuntimeSpec struct {
+	Type        WorkloadType `json:"type"`
+	Name        string       `json:"name"`
+	Version     string       `json:"version,omitempty"`
+	Caps        RuntimeCaps  `json:"caps"`
+	MinCPUCores int          `json:"min_cpu_cores,omitempty"`
+	MinRAMGB    float64      `json:"min_ram_gb,omitempty"`
+	MinDiskGB   uint64       `json:"min_disk_gb,omitempty"`
+	RequiresGPU bool         `json:"requires_gpu,omitempty"`
+	Description string       `json:"description,omitempty"`
+}
+
+// AllRuntimes returns all known runtime specs with their capabilities.
+func AllRuntimes() []RuntimeSpec {
+	return []RuntimeSpec{
+		{Type: WorkloadSSH, Name: "SSH Direct", Version: "1.0", Description: "Connect to any SSH-accessible VPS or server", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsPersistent: true, MaxConcurrent: 10}},
+		{Type: WorkloadWSAgent, Name: "WS Agent (Sentry)", Version: "1.0", Description: "WebSocket sentry agent for full mesh participation", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsGPU: true, SupportsPersistent: true, MaxConcurrent: 10, NeedsBinaryDeploy: true}},
+		{Type: WorkloadLightningAI, Name: "Lightning AI", Version: "1.0", Description: "Lightning AI cloud GPU instances", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsGPU: true, MaxConcurrent: 2}},
+		{Type: WorkloadColab, Name: "Google Colab", Version: "1.0", Description: "Google Colab notebook runtimes", Caps: RuntimeCaps{SupportsExec: true, SupportsFiles: true, SupportsGPU: true, MaxConcurrent: 2}},
+		{Type: WorkloadRender, Name: "Render Farm", Version: "1.0", Description: "Render farm (Blender, Cycles, etc.)", Caps: RuntimeCaps{SupportsExec: true, SupportsFiles: true, SupportsGPU: true, SupportsPersistent: true, MaxConcurrent: 10}},
+		{Type: WorkloadCustom, Name: "Custom Script", Version: "1.0", Description: "User-provided script or binary", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsPersistent: true, MaxConcurrent: 5}},
+		{Type: WorkloadAPI, Name: "Cloud GPU API", Version: "1.0", Description: "Generic GPU cloud provider API (Vast, RunPod, TensorDock, etc.)", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsGPU: true, SupportsPersistent: true, MaxConcurrent: 0}},
+		{Type: WorkloadDocker, Name: "Docker Remote", Version: "1.0", Description: "Remote Docker daemon — deploy and exec containers", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsGPU: true, SupportsPersistent: true, MaxConcurrent: 5}},
+		{Type: WorkloadSandbox, Name: "gVisor Sandbox", Version: "1.0", Description: "gVisor sandboxed container for secure execution", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, MaxConcurrent: 5}},
+		{Type: WorkloadTunnel, Name: "Proxy/Tunnel", Version: "1.0", Description: "WireGuard, FRP, ngrok, or Tailscale tunnel endpoint", Caps: RuntimeCaps{SupportsTunnel: true, SupportsPersistent: true, MaxConcurrent: 10}},
+	}
+}
+
+// GetRuntime returns the spec for a workload type.
+func GetRuntime(t WorkloadType) *RuntimeSpec {
+	for _, r := range AllRuntimes() {
+		if r.Type == t {
+			return &r
+		}
+	}
+	return nil
 }

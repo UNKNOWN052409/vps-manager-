@@ -29,6 +29,7 @@ import (
 	neturl "net/url"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path"
 	"path/filepath"
 	"sort"
@@ -38,6 +39,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
 	"github.com/omega-vps/protocol"
 )
 
@@ -157,7 +159,13 @@ func main() {
 	case "turbo", "download":
 		cmdTurbo(cfg, os.Args[2:])
 	case "connect", "link":
-		cmdConnect(cfg, os.Args[2:])
+		if len(os.Args) > 2 && !strings.HasPrefix(os.Args[2], "--") {
+			// Positional args: fabric connect <url> <token> [route] [iface] [auto]
+			cmdBondConnect(cfg, os.Args[2:])
+		} else {
+			// Flag mode: fabric connect --mode auto --cell ...
+			cmdConnect(cfg, os.Args[2:])
+		}
 	case "laptop", "max":
 		cmdLaptop(cfg, os.Args[2:])
 	case "bandwidth":
@@ -2040,6 +2048,179 @@ func cmdConnect(cfg Config, args []string) {
 	fmt.Println("   Windows rollback: powershell -ExecutionPolicy Bypass -File " + filepath.Join(outDir, "disable-proxy.ps1"))
 }
 
+// ── BOND CONNECT (Phase 1) ──
+// fabric connect <url> <token> [route] [iface] [auto]
+//
+// Positional args:
+//   url     — server address (host:port or ws[s]://...)
+//   token   — 32-byte hex authentication token
+//   route   — (optional) route hint for this connection
+//   iface   — (optional) network interface to bind
+//   auto    — (optional) "auto" enables device auto-detection
+//
+// No flags. Pure positional for minimum typing.
+//
+// Creates a userspace tunnel bond (no kernel modules, no root).
+func cmdBondConnect(cfg Config, args []string) {
+	if len(args) < 2 {
+		fmt.Println("Usage: fabric connect <url> <token> [route] [iface] [auto]")
+		fmt.Println("")
+		fmt.Println("  url     — VPS server address (host:port or ws[s]://host)")
+		fmt.Println("  token   — 32-byte hex authentication token")
+		fmt.Println("  route   — (optional) route hint for connection")
+		fmt.Println("  iface   — (optional) network interface to bind")
+		fmt.Println("  auto    — (optional) if 'auto', auto-detect device mode")
+		fmt.Println("")
+		fmt.Println("  Examples:")
+		fmt.Println("    fabric connect vps.example.com:37893 abc123...")
+		fmt.Println("    fabric connect wss://hub.fabric.dev/connect abc123...")
+		fmt.Println("    fabric connect 10.0.0.1:37893 abc123... auto")
+		os.Exit(1)
+	}
+
+	url := args[0]
+	token := args[1]
+	_ = "" // route hint (reserved for future use)
+	if len(args) > 2 && !strings.EqualFold(args[2], "auto") {
+		_ = args[2] // route hint
+	}
+	autoMode := false
+	for i := 2; i < len(args); i++ {
+		if strings.EqualFold(args[i], "auto") {
+			autoMode = true
+		}
+	}
+
+	// Validate token format (32 bytes = 64 hex chars).
+	if len(token) != 64 {
+		fmt.Fprintf(os.Stderr, "Error: token must be 32 bytes (64 hex characters)\n")
+		os.Exit(1)
+	}
+	if _, err := hexDecodeString(token); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: invalid token (not valid hex): %v\n", err)
+		os.Exit(1)
+	}
+
+	// Determine mode.
+	mode := "tunnel"
+	if strings.HasPrefix(url, "ws") || strings.HasPrefix(url, "http") {
+		mode = "proxy"
+	} else if autoMode {
+		// On Windows without admin, default to proxy mode.
+		if os.PathSeparator == '\\' {
+			mode = "proxy"
+		}
+		fmt.Printf("🔍 Auto-detecting mode for %s...\n", url)
+	}
+
+	fmt.Printf("🔗 Fabric connect: %s mode\n", mode)
+	fmt.Println(strings.Repeat("─", 40))
+
+	if mode == "tunnel" {
+		fmt.Printf("   Starting userspace tunnel bond to %s...\n", url)
+		fmt.Println("   (No kernel modules, no root required)")
+
+		b, err := bond.Connect(url, token)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: bond connect: %v\n", err)
+			fmt.Println("   Falling back to SOCKS5 proxy mode...")
+			mode = "proxy"
+		} else {
+			fmt.Printf("✅ Tunnel bond active on UDP port %d\n", b.Port())
+			fmt.Printf("   Peers: %d\n", b.PeerCount())
+			fmt.Println("")
+			fmt.Println("   Configure your browser/system proxy to:")
+			fmt.Printf("   SOCKS5 127.0.0.1:1080 (or use fabric proxy --bandwidth)\n")
+			fmt.Println("")
+			fmt.Println("   Press Ctrl+C to stop.")
+
+			// Save config for reconnection.
+			if err := saveBondConfig(url, token); err != nil {
+				fmt.Fprintf(os.Stderr, "   Warning: could not save config: %v\n", err)
+			}
+
+			// Block until interrupted.
+			sig := make(chan os.Signal, 1)
+			signal.Notify(sig, os.Interrupt)
+			<-sig
+			fmt.Println("\nShutting down...")
+			b.Stop()
+			return
+		}
+	}
+
+	// Proxy mode fallback.
+	if mode == "proxy" {
+		fmt.Println("   Starting SOCKS5 proxy (bandwidth aggregation mode)...")
+		fmt.Println("   (No routes, DNS, or system proxy changed)")
+
+		listen := "127.0.0.1:1080"
+		p := &bandwidthProxy{cfg: cfg}
+		p.init()
+		fmt.Printf("🌐 Bandwidth proxy listening on http://%s\n", listen)
+		fmt.Printf("   Aggregating %d cell(s)\n", len(p.backends))
+		if err := http.ListenAndServe(listen, p); err != nil {
+			fmt.Fprintf(os.Stderr, "Proxy failed: %v\n", err)
+			os.Exit(1)
+		}
+	}
+}
+
+// hexDecodeString validates and decodes a hex string.
+func hexDecodeString(s string) ([]byte, error) {
+	if len(s)%2 != 0 {
+		return nil, fmt.Errorf("odd length")
+	}
+	b := make([]byte, len(s)/2)
+	for i := 0; i < len(s); i += 2 {
+		high := fromHexChar(s[i])
+		low := fromHexChar(s[i+1])
+		if high < 0 || low < 0 {
+			return nil, fmt.Errorf("invalid hex at position %d", i)
+		}
+		b[i/2] = byte(high<<4 | low)
+	}
+	return b, nil
+}
+
+func fromHexChar(c byte) int {
+	switch {
+	case '0' <= c && c <= '9':
+		return int(c - '0')
+	case 'a' <= c && c <= 'f':
+		return int(c - 'a' + 10)
+	case 'A' <= c && c <= 'F':
+		return int(c - 'A' + 10)
+	default:
+		return -1
+	}
+}
+
+// saveBondConfig saves the bond URL and token for reconnection.
+func saveBondConfig(url, token string) error {
+	configDir := filepath.Join(userHomeDir(), ".fabric")
+	if err := os.MkdirAll(configDir, 0700); err != nil {
+		return err
+	}
+
+	cfg := map[string]string{
+		"url":   url,
+		"token": token,
+	}
+	b, _ := json.MarshalIndent(cfg, "", "  ")
+	return os.WriteFile(filepath.Join(configDir, "connect.json"), b, 0600)
+}
+
+func userHomeDir() string {
+	if h := os.Getenv("HOME"); h != "" {
+		return h
+	}
+	if h := os.Getenv("USERPROFILE"); h != "" {
+		return h
+	}
+	return "."
+}
+
 func fetchNodes(cfg Config) ([]map[string]interface{}, error) {
 	resp, err := doRequest(cfg, "GET", "/api/nodes", nil)
 	if err != nil {
@@ -3080,7 +3261,113 @@ func cmdInspect(cfg Config, args []string) {
 	}
 
 	switch target {
-	case "reservoir", "knowledge":
+	case "reservoir":
+		// Live resource pool visualization — Reservoir View
+		resp, err := doRequest(cfg, "GET", "/api/reservoir", nil)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		var result map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&result)
+
+		reservoir, _ := result["reservoir"].(map[string]interface{})
+		nodesRaw, _ := result["nodes"].([]interface{})
+
+		fmt.Println("\U0001f4e1 Resource Reservoir")
+		fmt.Println(strings.Repeat("\u2500", 50))
+		if reservoir != nil {
+			if alive, ok := reservoir["alive_nodes"].(float64); ok {
+				fmt.Printf("Alive Cells:   %.0f\n", alive)
+			}
+			if total, ok := reservoir["total_nodes"].(float64); ok {
+				fmt.Printf("Total Cells:   %.0f\n", total)
+			}
+			if crashed, ok := reservoir["crashed_nodes"].(float64); ok {
+				fmt.Printf("Crashed Cells: %.0f\n", crashed)
+			}
+			fmt.Println()
+			fmt.Println("  Aggregate Capacity")
+			fmt.Println(strings.Repeat("\u2500", 50))
+			if cpu, ok := reservoir["total_cpu_cores"].(float64); ok {
+				fmt.Printf("    CPU Cores:   %.1f\n", cpu)
+			}
+			if ram, ok := reservoir["total_ram_gb"].(float64); ok {
+				fmt.Printf("    RAM:         %.1f GB\n", ram)
+			}
+			if disk, ok := reservoir["total_disk_gb"].(float64); ok {
+				fmt.Printf("    Disk:        %.0f GB\n", disk)
+			}
+			if gpus, ok := reservoir["total_gpus"].(float64); ok {
+				fmt.Printf("    GPUs:        %.0f\n", gpus)
+			}
+			if bw, ok := reservoir["total_bw_gb"].(float64); ok {
+				fmt.Printf("    Bandwidth:   %.0f GB\n", bw)
+			}
+			if models, ok := reservoir["gpu_models"].([]interface{}); ok && len(models) > 0 {
+				fmt.Printf("    GPU Models:  %v\n", strings.Join(func() []string {
+					out := make([]string, len(models))
+					for i, m := range models {
+						out[i] = fmt.Sprintf("%v", m)
+					}
+					return out
+				}(), ", "))
+			}
+			if fn, ok := reservoir["full_nodes"].(float64); ok {
+				fmt.Printf("    Full nodes:  %.0f\n", fn)
+			}
+			if cn, ok := reservoir["cpu_nodes"].(float64); ok && cn > 0 {
+				fmt.Printf("    CPU nodes:   %.0f\n", cn)
+			}
+			if gn, ok := reservoir["gpu_nodes"].(float64); ok && gn > 0 {
+				fmt.Printf("    GPU nodes:   %.0f\n", gn)
+			}
+		}
+
+		if len(nodesRaw) > 0 {
+			fmt.Println()
+			fmt.Println("  Cell Details")
+			fmt.Println(strings.Repeat("\u2500", 90))
+			fmt.Printf("%-22s %-14s %-12s %-10s %-8s %-8s %-8s %s\n",
+				"NODE ID", "GROUP", "STATUS", "OFFERING", "CPU", "RAM", "DISK", "GPU")
+			fmt.Println(strings.Repeat("\u2500", 90))
+			for _, raw := range nodesRaw {
+				n, _ := raw.(map[string]interface{})
+				id, _ := n["id"].(string)
+				group, _ := n["group"].(string)
+				status, _ := n["status"].(string)
+				offering, _ := n["offering_type"].(string)
+				cpu, _ := n["cpu_usage"].(float64)
+				ramTotal, _ := n["ram_total"].(float64)
+				diskTotal, _ := n["disk_total"].(float64)
+				gpus, _ := n["gpus"].(float64)
+
+				if len(id) > 20 {
+					id = id[:20]
+				}
+				if len(group) > 12 {
+					group = group[:12]
+				}
+				if len(offering) > 8 {
+					offering = offering[:8]
+				}
+				cpuStr := fmt.Sprintf("%.0f%%", cpu)
+				ramStr := fmt.Sprintf("%.0fGB", ramTotal)
+				diskStr := fmt.Sprintf("%.0fGB", diskTotal)
+				gpuStr := fmt.Sprintf("%.0f", gpus)
+				if gpus == 0 {
+					gpuStr = "-"
+				}
+				fmt.Printf("%-22s %-14s %-12s %-10s %-8s %-8s %-8s %s\n",
+					id, group, status, offering, cpuStr, ramStr, diskStr, gpuStr)
+			}
+		} else {
+			fmt.Println()
+			fmt.Println("No Cells connected.")
+		}
+
+	case "knowledge":
 		// Query Knowledge Fabric stats
 		resp, err := doRequest(cfg, "GET", "/api/knowledgefabric/stats", nil)
 		if err != nil {
@@ -3090,8 +3377,8 @@ func cmdInspect(cfg Config, args []string) {
 		defer resp.Body.Close()
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
-		fmt.Println("📚 Knowledge Fabric Reservoir")
-		fmt.Println(strings.Repeat("─", 40))
+		fmt.Println("\U0001f4da Knowledge Fabric Reservoir")
+		fmt.Println(strings.Repeat("\u2500", 40))
 		if peers, ok := result["peers"].(float64); ok {
 			fmt.Printf("Peers:          %.0f\n", peers)
 		}
@@ -3365,6 +3652,8 @@ func cmdBackup(cfg Config, args []string) {
 
 // ── STAGE ──
 
+// cmdStage handles "fabric stage" CLI subcommand.
+// Extracted for testability; os.Exit paths are covered by integration tests against a live server.
 func cmdStage(cfg Config, args []string) {
 	if len(args) < 1 {
 		fmt.Println("Usage: fabric stage <source> <target> --cell <cell-id>")

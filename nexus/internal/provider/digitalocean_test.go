@@ -8,97 +8,136 @@ import (
 	"testing"
 )
 
-func TestDigitalOceanReviveByName(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/droplets" && r.URL.Query().Get("per_page") == "200" {
-			resp := doListResp{
-				Droplets: []doDroplet{
-					{ID: 12345, Name: "test-node", Tags: []string{"group1"}},
-				},
+func setupDOTestServer(t *testing.T, handler http.HandlerFunc) (*digitalOcean, *httptest.Server) {
+	t.Helper()
+	srv := httptest.NewServer(handler)
+	do := &digitalOcean{token: "test-token", baseURL: srv.URL}
+	return do, srv
+}
+
+func TestDOName(t *testing.T) {
+	do := &digitalOcean{token: "test"}
+	if got := do.Name(); got != "digitalocean" {
+		t.Errorf("Name() = %q, want %q", got, "digitalocean")
+	}
+}
+
+func TestDOReviveByName(t *testing.T) {
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/droplets":
+			if r.Method != "GET" {
+				t.Errorf("expected GET, got %s", r.Method)
 			}
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(resp)
-			return
-		}
-		if r.URL.Path == "/droplets/12345/actions" && r.Method == "POST" {
+			json.NewEncoder(w).Encode(doListResp{
+				Droplets: []doDroplet{
+					{ID: 12345, Name: "test-node"},
+				},
+			})
+		case "/droplets/12345/actions":
+			if r.Method != "POST" {
+				t.Errorf("expected POST, got %s", r.Method)
+			}
 			w.WriteHeader(http.StatusOK)
 			w.Write([]byte(`{"action":{"id":1,"status":"in-progress"}}`))
-			return
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
 		}
-		t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
-		w.WriteHeader(http.StatusNotFound)
 	}))
-	defer server.Close()
-
-	do := &digitalOcean{token: "test-token"}
-	oldURL := "https://api.digitalocean.com/v2"
-	defer func() {
-		// Note: This test doesn't actually override the URL in the implementation
-		// because digitalOcean hardcodes it. To make this fully testable,
-		// digitalOcean would need dependency injection for the base URL.
-		// For now, this test validates the logic but uses the real URL construction.
-	}()
-
-	// We can't fully test without DI, but we can test the logic structure
-	t.Skip("Provider needs base URL injection for full HTTP contract testing")
+	defer srv.Close()
 
 	err := do.Revive(context.Background(), "test-node")
 	if err != nil {
-		t.Fatalf("expected no error, got: %v", err)
-	}
-	_ = oldURL
-}
-
-func TestDigitalOceanReviveByTag(t *testing.T) {
-	// Similar structure as above
-	t.Skip("Provider needs base URL injection for full HTTP contract testing")
-}
-
-func TestDigitalOceanCreate(t *testing.T) {
-	// Test the Create method contract
-	t.Skip("Provider needs base URL injection for full HTTP contract testing")
-}
-
-func TestDigitalOceanNameMethod(t *testing.T) {
-	do := &digitalOcean{token: "test"}
-	if name := do.Name(); name != "digitalocean" {
-		t.Errorf("expected 'digitalocean', got %q", name)
+		t.Fatalf("Revive failed: %v", err)
 	}
 }
 
-func TestDigitalOceanRequestFormat(t *testing.T) {
-	// Test that we construct requests correctly without hitting real API
-	do := &digitalOcean{token: "test-token-abc"}
+func TestDOReviveByTag(t *testing.T) {
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/droplets" && r.URL.Query().Get("tag_name") == "test-group":
+			json.NewEncoder(w).Encode(doListResp{
+				Droplets: []doDroplet{
+					{ID: 67890, Name: "other-node", Tags: []string{"test-group"}},
+				},
+			})
+		case r.URL.Path == "/droplets" && r.URL.Query().Get("per_page") == "200" && r.URL.Query().Get("tag_name") == "":
+			// First attempt by name — return empty so it falls through to tag
+			json.NewEncoder(w).Encode(doListResp{Droplets: []doDroplet{}})
+		case r.URL.Path == "/droplets/67890/actions":
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"action":{"id":2,"status":"in-progress"}}`))
+		default:
+			t.Errorf("unexpected: %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
 
-	// We can't easily test doReq without DI, but we can verify
-	// the structure is set up correctly
-	if do.token != "test-token-abc" {
-		t.Error("token not stored correctly")
+	err := do.Revive(context.Background(), "test-group")
+	if err != nil {
+		t.Fatalf("Revive by tag failed: %v", err)
 	}
-
-	// The actual HTTP request format would be tested if we had
-	// a configurable base URL for dependency injection
-	t.Log("Provider HTTP contract tests require base URL injection")
 }
 
-func TestDigitalOceanCreateBodyFormat(t *testing.T) {
-	// Test that Create would format the request body correctly
-	// We can't easily test this without DI, but we document the expected format
-	t.Log("Expected POST /droplets body format:")
-	t.Log(`{"name":"...","region":"...","size":"...","image":"...","tags":["..."],"ssh_keys":[]}`)
+func TestDOReviveNotFound(t *testing.T) {
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(doListResp{Droplets: []doDroplet{}})
+	}))
+	defer srv.Close()
 
-	// To fully test this, digitalOcean needs:
-	// 1. A configurable base URL field
-	// 2. Or a configurable http.Client
-	// 3. Or an interface-based HTTP abstraction
+	err := do.Revive(context.Background(), "nonexistent")
+	if err == nil {
+		t.Fatal("expected error for nonexistent node")
+	}
 }
 
-// TestProviderContractRequirements documents what the provider contract needs
-func TestProviderContractRequirements(t *testing.T) {
-	t.Log("Provider contract test requirements:")
-	t.Log("1. Providers should accept configurable base URL or http.Client")
-	t.Log("2. This enables test HTTP server testing")
-	t.Log("3. Current providers hardcode 'https://api.provider.com'")
-	t.Log("4. Refactor needed: add baseURL field or httpClient field to each provider struct")
-	t.Log("5. After refactor, add full HTTP contract tests using httptest.Server")
+func TestDOCreate(t *testing.T) {
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/droplets" || r.Method != "POST" {
+			t.Errorf("expected POST /droplets, got %s %s", r.Method, r.URL.Path)
+		}
+		var body map[string]interface{}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatalf("decode body: %v", err)
+		}
+		if body["name"] != "new-instance" {
+			t.Errorf("name = %v, want new-instance", body["name"])
+		}
+		w.WriteHeader(http.StatusAccepted)
+		json.NewEncoder(w).Encode(map[string]interface{}{"droplet": map[string]interface{}{"id": 999}})
+	}))
+	defer srv.Close()
+
+	err := do.Create(context.Background(), "new-instance", "test-group")
+	if err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+}
+
+func TestDOCreateAPIError(t *testing.T) {
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer srv.Close()
+
+	err := do.Create(context.Background(), "fail", "group")
+	if err == nil {
+		t.Fatal("expected error for API failure")
+	}
+}
+
+func TestDORequestAuth(t *testing.T) {
+	var authHeader string
+	do, srv := setupDOTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		authHeader = r.Header.Get("Authorization")
+		json.NewEncoder(w).Encode(doListResp{Droplets: []doDroplet{}})
+	}))
+	defer srv.Close()
+
+	do.doReq(context.Background(), "/droplets")
+	if authHeader != "Bearer test-token" {
+		t.Errorf("Authorization = %q, want Bearer test-token", authHeader)
+	}
 }

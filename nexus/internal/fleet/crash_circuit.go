@@ -30,10 +30,9 @@ type breakerEntry struct {
 }
 
 const (
-	maxCrashWindow      = 3                // crashes within window → open
+	maxCrashWindow      = 3 // crashes within window → open
 	crashWindowDuration = 30 * time.Minute // sliding window
 	circuitCooldown     = 60 * time.Minute // how long circuit stays open before half-open
-	halfOpenMaxRetry    = 1                // one revive attempt in half-open state
 )
 
 // RecordCrash records a crash for the circuit breaker. Returns true if the circuit

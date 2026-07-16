@@ -60,6 +60,10 @@ func ValidateCommand(cmd Command) error {
 		if cmd.Params["workload_type"] == "" {
 			return fmt.Errorf("missing workload_type")
 		}
+		wt := WorkloadType(cmd.Params["workload_type"])
+		if GetRuntime(wt) == nil {
+			return fmt.Errorf("unknown workload_type: %s (valid: ssh, wsagent, lightning_ai, colab, render, custom, api, docker, sandbox, tunnel)", cmd.Params["workload_type"])
+		}
 		if !validWorkloadID.MatchString(cmd.Params["workload_id"]) {
 			return fmt.Errorf("invalid workload_id: must be alphanumeric with hyphens and underscores")
 		}

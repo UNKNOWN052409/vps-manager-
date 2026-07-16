@@ -151,6 +151,16 @@ func (g *Graph) RegisterNode(cs *CapabilitySet) {
 	g.versions[cs.NodeID]++
 }
 
+// UpdateNode replaces an existing node's capabilities (upsert).
+// If the node is not yet registered, it is added. Returns the new version.
+func (g *Graph) UpdateNode(cs *CapabilitySet) uint64 {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.nodes[cs.NodeID] = cs
+	g.versions[cs.NodeID]++
+	return g.versions[cs.NodeID]
+}
+
 // UnregisterNode removes a node from the graph.
 func (g *Graph) UnregisterNode(nodeID string) {
 	g.mu.Lock()

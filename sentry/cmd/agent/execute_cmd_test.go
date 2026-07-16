@@ -30,7 +30,7 @@ func TestExecuteRestartService(t *testing.T) {
 func TestExecuteShutdown(t *testing.T) {
 	exitCalled := false
 	e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, nil)
-	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2; DI per rule.md §2
+	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2
 	e.Execute(protocol.Command{Action: "shutdown", CmdID: "sd-1"})
 	time.Sleep(1200 * time.Millisecond)
 	if !exitCalled {
@@ -107,7 +107,7 @@ func TestExecuteOpenDataChannel(t *testing.T) {
 func TestExecuteRestartVPS(t *testing.T) {
 	exitCalled := false
 	e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, nil)
-	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2
+	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2 — overridable func pointer, not a mock
 	e.Execute(protocol.Command{Action: "restart_vps", CmdID: "rv-1"})
 	time.Sleep(2500 * time.Millisecond)
 	if !exitCalled {

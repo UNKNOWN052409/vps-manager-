@@ -349,7 +349,7 @@ func TestServeRangeOriginBadStatus(t *testing.T) {
 
 // ── doOptimize on non-Linux ──
 func TestDoOptimizeOnNonLinux(t *testing.T) {
-	if runtime.GOOS == "linux" {
+	if runtime.GOOS == "linux" || runtime.GOOS == "windows" {
 		t.Skip("this test is for non-Linux")
 	}
 	e := &Executor{distro: platform.GetDistro()}

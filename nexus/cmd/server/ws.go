@@ -15,6 +15,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/audit"
+	"github.com/omega-vps/nexus/internal/capability"
 	"github.com/omega-vps/nexus/internal/executor"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/lb"
@@ -25,7 +26,7 @@ import (
 	"github.com/omega-vps/protocol"
 )
 
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor) {
+func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph) {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
 		origin = r.Header.Get("Referer")
@@ -204,6 +205,18 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 					DiskGB:   msg.Offering.DiskGB,
 					BWGB:     msg.Offering.BWGB,
 				})
+			}
+
+			// ── Wire Pulse data into Capability Graph ──
+			// Convert the heartbeat's resource data into a CapabilitySet
+			// and register/update it in the semantic capability graph.
+			cs := heartbeatToCapabilitySet(msg, clientIP)
+			if nodeID == msg.NodeID {
+				// First heartbeat after registration: use RegisterNode
+				capGraph.RegisterNode(cs)
+			} else {
+				// Subsequent heartbeats: update existing caps
+				capGraph.UpdateNode(cs)
 			}
 
 			ramPct := 0.0
@@ -462,4 +475,69 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			}
 		}
 	}
+}
+
+// heartbeatToCapabilitySet converts a protocol Heartbeat into a capability CapabilitySet.
+// This is the bridge between raw Pulse data and the semantic Capability Graph.
+func heartbeatToCapabilitySet(msg protocol.Heartbeat, clientIP string) *capability.CapabilitySet {
+	cs := capability.NewCapabilitySet(msg.NodeID)
+
+	// ── Compute Capabilities from Offering (declared resources) ──
+	if msg.Offering != nil {
+		if msg.Offering.CPUCores > 0 {
+			cs.Set(capability.CapCPUCores, capability.TypeCompute, float64(msg.Offering.CPUCores), "cores", "declared")
+		}
+		if msg.Offering.CPUGHz > 0 {
+			cs.Set(capability.CapCPUGHz, capability.TypeCompute, msg.Offering.CPUGHz, "GHz", "declared")
+		}
+		if msg.Offering.RAMGB > 0 {
+			cs.Set(capability.CapRAMGB, capability.TypeMemory, msg.Offering.RAMGB, "GB", "declared")
+		}
+		if msg.Offering.GPUs > 0 {
+			cs.Set(capability.CapGPUCount, capability.TypeCompute, float64(msg.Offering.GPUs), "count", "declared")
+		}
+		if msg.Offering.GPUModel != "" {
+			cs.Set(capability.CapGPUModel, capability.TypeHardware, 1.0, "", "declared")
+		}
+		if msg.Offering.VRAMGB > 0 {
+			cs.Set(capability.CapVRAMGB, capability.TypeMemory, msg.Offering.VRAMGB, "GB", "declared")
+		}
+		if msg.Offering.DiskGB > 0 {
+			cs.Set(capability.CapDiskGB, capability.TypeStorage, float64(msg.Offering.DiskGB), "GB", "declared")
+		}
+		if msg.Offering.BWGB > 0 {
+			cs.Set(capability.CapNetBandwidth, capability.TypeNetwork, float64(msg.Offering.BWGB), "GB/month", "declared")
+		}
+	} else {
+		// No Offering: derive capabilities from heartbeat usage fields
+		if msg.RAMTotal > 0 {
+			cs.Set(capability.CapRAMGB, capability.TypeMemory, msg.RAMTotal/1024.0, "GB", "inferred")
+		}
+		if msg.DiskTotal > 0 {
+			cs.Set(capability.CapDiskGB, capability.TypeStorage, float64(msg.DiskTotal/1024), "GB", "inferred")
+		}
+	}
+
+	// ── Platform / Architecture ──
+	if msg.Platform != "" {
+		cs.Set("platform", capability.TypeSoftware, 1.0, "", msg.Platform)
+	}
+	if msg.Arch != "" {
+		cs.Set("arch", capability.TypeArch, 1.0, "", msg.Arch)
+	}
+	if msg.Distro != "" {
+		cs.Set("distro", capability.TypeSoftware, 1.0, "", msg.Distro)
+	}
+
+	// ── Locality / Group ──
+	if msg.NodeGroup != "" {
+		cs.Set(capability.CapRegion, capability.TypeLocation, 1.0, "", msg.NodeGroup)
+	}
+
+	// ── IP / Connectivity ──
+	if clientIP != "" {
+		cs.Set("ip_address", capability.TypeNetwork, 1.0, "", clientIP)
+	}
+
+	return cs
 }

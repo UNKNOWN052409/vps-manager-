@@ -13,6 +13,7 @@ import (
 	"log"
 	"math"
 	"sort"
+	"strings"
 	"sync"
 
 	"github.com/omega-vps/nexus/internal/livingcap"
@@ -78,47 +79,54 @@ type GPUModelSpec struct {
 
 // gpuModelDB is a local database of known GPU specs for scoring.
 // Values from official NVIDIA/AMD specifications.
-var gpuModelDB = map[string]GPUModelSpec{
-	// NVIDIA Ada Lovelace
-	"RTX4090":    {VRAMGB: 24, CUDAVersion: "8.9", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 450, ComputeCap: "8.9"},
-	"RTX4080S":   {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
-	"RTX4080":    {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
-	"RTX4070TiS": {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 285, ComputeCap: "8.9"},
-	"RTX4070":    {VRAMGB: 12, CUDAVersion: "8.9", MemoryBusBits: 192, HasECC: false, SupportsMIG: false, TDPW: 200, ComputeCap: "8.9"},
+var (
+	gpuModelMu sync.RWMutex
+	gpuModelDB = map[string]GPUModelSpec{
+		// NVIDIA Ada Lovelace
+		"RTX4090":    {VRAMGB: 24, CUDAVersion: "8.9", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 450, ComputeCap: "8.9"},
+		"RTX4080S":   {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
+		"RTX4080":    {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
+		"RTX4070TiS": {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 285, ComputeCap: "8.9"},
+		"RTX4070":    {VRAMGB: 12, CUDAVersion: "8.9", MemoryBusBits: 192, HasECC: false, SupportsMIG: false, TDPW: 200, ComputeCap: "8.9"},
 
-	// NVIDIA Hopper
-	"H100":    {VRAMGB: 80, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
-	"H100NVL": {VRAMGB: 94, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
+		// NVIDIA Hopper
+		"H100":    {VRAMGB: 80, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
+		"H100NVL": {VRAMGB: 94, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
 
-	// NVIDIA Ampere
-	"A100":     {VRAMGB: 80, CUDAVersion: "8.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 400, ComputeCap: "8.0"},
-	"A100_40":  {VRAMGB: 40, CUDAVersion: "8.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 400, ComputeCap: "8.0"},
-	"A10G":     {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
-	"A10":      {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
-	"A2":       {VRAMGB: 16, CUDAVersion: "8.0", MemoryBusBits: 128, HasECC: true, SupportsMIG: true, TDPW: 60, ComputeCap: "8.0"},
+		// NVIDIA Ampere
+		"A100":     {VRAMGB: 80, CUDAVersion: "8.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 400, ComputeCap: "8.0"},
+		"A100_40":  {VRAMGB: 40, CUDAVersion: "8.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 400, ComputeCap: "8.0"},
+		"A10G":     {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
+		"A10":      {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
+		"A2":       {VRAMGB: 16, CUDAVersion: "8.0", MemoryBusBits: 128, HasECC: true, SupportsMIG: true, TDPW: 60, ComputeCap: "8.0"},
 
-	// NVIDIA Turing
-	"T4":      {VRAMGB: 16, CUDAVersion: "7.5", MemoryBusBits: 256, HasECC: true, SupportsMIG: false, TDPW: 70, ComputeCap: "7.5"},
-	"RTX6000": {VRAMGB: 24, CUDAVersion: "7.5", MemoryBusBits: 384, HasECC: true, SupportsMIG: false, TDPW: 260, ComputeCap: "7.5"},
+		// NVIDIA Turing
+		"T4":      {VRAMGB: 16, CUDAVersion: "7.5", MemoryBusBits: 256, HasECC: true, SupportsMIG: false, TDPW: 70, ComputeCap: "7.5"},
+		"RTX6000": {VRAMGB: 24, CUDAVersion: "7.5", MemoryBusBits: 384, HasECC: true, SupportsMIG: false, TDPW: 260, ComputeCap: "7.5"},
 
-	// NVIDIA Volta
-	"V100":  {VRAMGB: 32, CUDAVersion: "7.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "7.0"},
-	"V100S": {VRAMGB: 32, CUDAVersion: "7.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "7.0"},
+		// NVIDIA Volta
+		"V100":  {VRAMGB: 32, CUDAVersion: "7.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "7.0"},
+		"V100S": {VRAMGB: 32, CUDAVersion: "7.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "7.0"},
 
-	// AMD
-	"MI250":  {VRAMGB: 128, CUDAVersion: "rocm5", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 560, ComputeCap: "rocm"},
-	"MI100":  {VRAMGB: 32, CUDAVersion: "rocm5", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "rocm"},
-	"RX7900": {VRAMGB: 24, CUDAVersion: "rocm5", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 355, ComputeCap: "rocm"},
-}
+		// AMD
+		"MI250":  {VRAMGB: 128, CUDAVersion: "rocm5", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 560, ComputeCap: "rocm"},
+		"MI100":  {VRAMGB: 32, CUDAVersion: "rocm5", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "rocm"},
+		"RX7900": {VRAMGB: 24, CUDAVersion: "rocm5", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 355, ComputeCap: "rocm"},
+	}
+)
 
 // GetSpec returns the spec for a known GPU model.
 func GetSpec(model string) (GPUModelSpec, bool) {
+	gpuModelMu.RLock()
+	defer gpuModelMu.RUnlock()
 	s, ok := gpuModelDB[model]
 	return s, ok
 }
 
 // RegisterModel adds a custom GPU model to the database (for user-defined specs).
 func RegisterModel(name string, spec GPUModelSpec) {
+	gpuModelMu.Lock()
+	defer gpuModelMu.Unlock()
 	gpuModelDB[name] = spec
 }
 
@@ -168,7 +176,9 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 
 	if cell.GPUModel != "" {
 		var ok bool
+		gpuModelMu.RLock()
 		spec, ok = gpuModelDB[cell.GPUModel]
+		gpuModelMu.RUnlock()
 		if ok {
 			known = true
 		}
@@ -288,19 +298,13 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 // E.g., available "8.9" satisfies required "8.0".
 func cudaVersionCompatible(available, required string) bool {
 	// Handle ROCm vs CUDA
-	if stringsHasPrefix(available, "rocm") || stringsHasPrefix(required, "rocm") {
+	if strings.HasPrefix(available, "rocm") || strings.HasPrefix(required, "rocm") {
 		return available == required
 	}
 	return available >= required
 }
 
-// stringsHasPrefix is a simple prefix check helper.
-func stringsHasPrefix(s, prefix string) bool {
-	if len(s) < len(prefix) {
-		return false
-	}
-	return s[:len(prefix)] == prefix
-}
+
 
 // FindBestByScore returns the top N GPU recommendations sorted by score.
 func (ga *GPUAllocator) FindBestByScore(req GPURequirement, n int) []GPURecommendation {

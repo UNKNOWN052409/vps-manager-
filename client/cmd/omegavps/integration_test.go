@@ -335,3 +335,134 @@ func TestCLI_Exec_TimeoutFlag(t *testing.T) {
 		t.Errorf("output missing test-cell-1\nGot: %s", out)
 	}
 }
+
+// ═══════════════════════════════════════════════════════════════
+// RUNTIME CLI TESTS (Gap 5: omegavps runtime)
+// ═══════════════════════════════════════════════════════════════
+// These commands work locally — no server needed since AllRuntimes()
+// is embedded in the protocol package.
+
+func TestCLI_RuntimeList(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	// Verify table headers
+	if !strings.Contains(output, "TYPE") || !strings.Contains(output, "NAME") {
+		t.Errorf("output missing table headers\nGot: %s", output)
+	}
+	// Verify known runtimes are listed
+	if !strings.Contains(output, "ssh") {
+		t.Errorf("output missing 'ssh' runtime\nGot: %s", output)
+	}
+	if !strings.Contains(output, "lightning_ai") {
+		t.Errorf("output missing 'lightning_ai' runtime\nGot: %s", output)
+	}
+	if !strings.Contains(output, "docker") {
+		t.Errorf("output missing 'docker' runtime\nGot: %s", output)
+	}
+	// Verify capability symbols
+	if !strings.Contains(output, "✓") {
+		t.Errorf("output missing checkmark symbols\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeList_Explicit(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime", "list")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime list exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "sandbox") {
+		t.Errorf("output missing 'sandbox' runtime\nGot: %s", output)
+	}
+	if !strings.Contains(output, "tunnel") {
+		t.Errorf("output missing 'tunnel' runtime\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeInfo_Success(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime", "info", "ssh")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime info ssh exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "SSH Direct") {
+		t.Errorf("output missing 'SSH Direct' name\nGot: %s", output)
+	}
+	if !strings.Contains(output, "Type:         ssh") {
+		t.Errorf("output missing type line\nGot: %s", output)
+	}
+	if !strings.Contains(output, "Exec:") {
+		t.Errorf("output missing capabilities\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeInfo_Unknown(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime", "info", "nonexistent")
+	out, _ := cmd.CombinedOutput()
+	output := string(out)
+	if !strings.Contains(output, "Unknown runtime") {
+		t.Errorf("should report unknown runtime\nGot: %s", output)
+	}
+	if !strings.Contains(output, "Valid types:") {
+		t.Errorf("should list valid types\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeInfo_Positional(t *testing.T) {
+	// Also works as: omegavps runtime docker (positional)
+	cmd := exec.Command(binaryPath, "runtime", "docker")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime docker exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "Docker Remote") {
+		t.Errorf("output missing 'Docker Remote'\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeInfo_GPU(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime", "info", "lightning_ai")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime info lightning_ai exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "Lightning AI") {
+		t.Errorf("output missing 'Lightning AI'\nGot: %s", output)
+	}
+	if !strings.Contains(output, "GPU:") {
+		t.Errorf("output missing GPU section\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeInfo_Persistent(t *testing.T) {
+	cmd := exec.Command(binaryPath, "runtime", "info", "colab")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime info colab exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "Google Colab") {
+		t.Errorf("output missing 'Google Colab'\nGot: %s", output)
+	}
+}
+
+func TestCLI_RuntimeList_LocalOnly(t *testing.T) {
+	// Verify no server connection is attempted (no FABRIC_CORE needed)
+	cmd := exec.Command(binaryPath, "runtime", "ls")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("runtime ls exited with error: %v\nOutput: %s", err, out)
+	}
+	output := string(out)
+	if !strings.Contains(output, "render") {
+		t.Errorf("output missing 'render' runtime\nGot: %s", output)
+	}
+}

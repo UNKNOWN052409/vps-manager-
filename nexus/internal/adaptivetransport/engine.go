@@ -81,7 +81,7 @@ func (p *PathRecord) PathScore() float64 {
 	}
 	sensitivity = clamp(sensitivity, 0.05, 0.95)
 
-	score := 1.0
+	score := 0.85
 
 	// RTT component: <5ms = perfect, >500ms = unusable
 	rttScore := 1.0 - math.Min(p.RTTMs/500.0, 1.0)

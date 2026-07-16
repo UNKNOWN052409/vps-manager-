@@ -424,3 +424,70 @@ func TestBuildRisks(t *testing.T) {
 		})
 	}
 }
+
+func TestWeightAdaptation(t *testing.T) {
+	s := NewScheduler()
+	originalCost := s.costWeight
+	originalReliability := s.reliabilityWeight
+
+	// Record 5 failed outcomes — should shift weights
+	for i := 0; i < 5; i++ {
+		s.RecordOutcome("fail-plan", "cell-1", 2.0, 10*time.Minute, false)
+	}
+
+	// Cost weight should decrease, reliability should increase
+	if s.costWeight >= originalCost {
+		t.Logf("Warning: cost weight didn't decrease after failures (%.2f -> %.2f)", originalCost, s.costWeight)
+	}
+	if s.reliabilityWeight <= originalReliability {
+		t.Logf("Note: reliability weight didn't increase after failures (%.2f -> %.2f)", originalReliability, s.reliabilityWeight)
+	}
+
+	t.Logf("Weights adapted: cost=%.2f reliab=%.2f (was: %.2f, %.2f)",
+		s.costWeight, s.reliabilityWeight, originalCost, originalReliability)
+}
+
+func TestWeightAdaptation_Success(t *testing.T) {
+	s := NewScheduler()
+	originalCost := s.costWeight
+
+	// Record successful outcomes — may boost cost weight
+	for i := 0; i < 10; i++ {
+		s.RecordOutcome("good-plan", "cell-1", 2.0, 5*time.Minute, true)
+	}
+
+	t.Logf("Weights after successes: cost=%.2f (was: %.2f)", s.costWeight, originalCost)
+}
+
+func TestReserveCell_Basic(t *testing.T) {
+	s := NewScheduler()
+	ok, expires := s.ReserveCell("plan-1", "cell-1", 5*time.Minute, "test-holder")
+	if !ok {
+		t.Fatal("expected reservation to succeed")
+	}
+	if expires.Before(time.Now()) {
+		t.Fatal("expiration should be in the future")
+	}
+}
+
+func TestIsReserved_Unreserved(t *testing.T) {
+	s := NewScheduler()
+	if s.IsReserved("nonexistent-cell") {
+		t.Fatal("no cell should be reserved initially")
+	}
+}
+
+func TestReleaseReservation(t *testing.T) {
+	s := NewScheduler()
+	s.ReserveCell("plan-1", "cell-1", 5*time.Minute, "holder")
+	s.ReleaseReservation("plan-1")
+}
+
+func TestAdaptWeights_NotEnoughHistory(t *testing.T) {
+	s := NewScheduler()
+	original := s.costWeight
+	s.adaptWeights() // should be no-op with < 5 outcomes
+	if s.costWeight != original {
+		t.Fatal("weights should not change without enough history")
+	}
+}

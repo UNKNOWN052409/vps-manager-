@@ -10,7 +10,8 @@ import (
 )
 
 type digitalOcean struct {
-	token string
+	token   string
+	baseURL string // override for testing; empty = use production API
 }
 
 func (d *digitalOcean) Name() string { return "digitalocean" }
@@ -41,7 +42,11 @@ type doListResp struct {
 }
 
 func (d *digitalOcean) doReq(ctx context.Context, path string) (*http.Response, error) {
-	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.digitalocean.com/v2"+path, nil)
+	base := d.baseURL
+	if base == "" {
+		base = "https://api.digitalocean.com/v2"
+	}
+	req, _ := http.NewRequestWithContext(ctx, "GET", base+path, nil)
 	req.Header.Set("Authorization", "Bearer "+d.token)
 	return http.DefaultClient.Do(req)
 }
@@ -84,9 +89,13 @@ func (d *digitalOcean) findByTag(ctx context.Context, tag string) ([]int, error)
 }
 
 func (d *digitalOcean) reboot(ctx context.Context, dropletID int) error {
+	base := d.baseURL
+	if base == "" {
+		base = "https://api.digitalocean.com/v2"
+	}
 	body := `{"type":"reboot"}`
 	req, _ := http.NewRequestWithContext(ctx, "POST",
-		fmt.Sprintf("https://api.digitalocean.com/v2/droplets/%d/actions", dropletID),
+		fmt.Sprintf("%s/droplets/%d/actions", base, dropletID),
 		strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+d.token)
 	req.Header.Set("Content-Type", "application/json")
@@ -104,6 +113,10 @@ func (d *digitalOcean) reboot(ctx context.Context, dropletID int) error {
 }
 
 func (d *digitalOcean) Create(ctx context.Context, name, group string) error {
+	base := d.baseURL
+	if base == "" {
+		base = "https://api.digitalocean.com/v2"
+	}
 	region := envOrDefault("DO_REGION", "nyc1")
 	size := envOrDefault("DO_SIZE", "s-1vcpu-1gb")
 	image := envOrDefault("DO_IMAGE", "ubuntu-22-04-x64")
@@ -118,7 +131,7 @@ func (d *digitalOcean) Create(ctx context.Context, name, group string) error {
 	}`, name, region, size, image, group)
 
 	req, _ := http.NewRequestWithContext(ctx, "POST",
-		"https://api.digitalocean.com/v2/droplets",
+		base+"/droplets",
 		strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+d.token)
 	req.Header.Set("Content-Type", "application/json")

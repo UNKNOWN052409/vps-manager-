@@ -146,13 +146,12 @@ func (f *Fabric) BestPath(fromNode, toNode string) *PathMetrics {
 	var best *PathMetrics
 	bestQuality := -1.0
 
-	for nodeID, paths := range f.paths {
+	for _, paths := range f.paths {
 		if pm, ok := paths[toNode]; ok {
 			q := pm.PathQuality()
 			if q > bestQuality {
 				bestQuality = q
 				best = pm
-				_ = nodeID
 			}
 		}
 	}

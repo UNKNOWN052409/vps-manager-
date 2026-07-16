@@ -40,6 +40,7 @@ import (
 	"github.com/omega-vps/nexus/internal/apipublish"
 	"github.com/omega-vps/nexus/internal/audit"
 	"github.com/omega-vps/nexus/internal/auth"
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
 	"github.com/omega-vps/nexus/internal/autonomy"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
 	"github.com/omega-vps/nexus/internal/backup"
@@ -1634,6 +1635,27 @@ func main() {
 		log.Println("[WireGuardBond] Disabled (set FABRIC_BONDING_ENABLED=true to enable multi-VPS kernel bonding)")
 	}
 
+	// ── Bond Server (userspace tunnel acceptor on UDP :37893) ──
+	// Listens for bond protocol connections from fabric connect clients.
+	// Handles probe/response, token auth, and bridges to bandwidth proxy.
+	bondPort := bond.DefaultPort
+	if bp := os.Getenv("BOND_PORT"); bp != "" {
+		if p, err := strconv.Atoi(bp); err == nil && p > 0 && p < 65536 {
+			bondPort = p
+		}
+	}
+	bondServer, err := bond.NewBondServer(bondPort, authTokens, bwProxy)
+	if err == nil {
+		goSafe(func(ctx context.Context) {
+			log.Printf("[Bond] Server listening on UDP :%d", bondPort)
+			if err := bondServer.Start(ctx); err != nil && err != context.Canceled {
+				log.Printf("[Bond] Server stopped: %v", err)
+			}
+		})
+	} else {
+		log.Printf("[Bond] Failed to create bond server on :%d: %v — skipping", bondPort, err)
+	}
+
 	// ── Live Rebalancing ──
 	// When a node joins or leaves, immediately refresh the virtual computer spec.
 	rebalance := func(_ string) {
@@ -2132,7 +2154,7 @@ func main() {
 	log.Printf("[Inference] TreeML backend registered (model dir: %s)", treemlDir)
 
 	if endpoint := os.Getenv("FABRIC_INFERENCE_ENDPOINT"); endpoint != "" {
-		inferMgr.Register(inference.ExternalBackend{NameValue: "external-explicit", Endpoint: endpoint}, false)
+		inferMgr.Register(&inference.ExplicitBackend{NameValue: "explicit", Endpoint: endpoint}, false)
 	}
 	log.Printf("[Inference] Embedded inference initialized with %d backend(s)", len(inferMgr.Status(context.Background())))
 
@@ -3355,10 +3377,8 @@ func main() {
 			// Run optimizer learning loop periodically
 			if time.Now().Unix()%30 < 5 {
 				// Feed back outcomes to optimizer for weight adaptation
-				optCtx := context.Background()
 				optEngine := optimizer.NewOptimizer()
 				optEngine.Learn()
-				_ = optCtx
 			}
 
 			// Update federated snapshot every 30s
@@ -4503,7 +4523,7 @@ func main() {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec)
+		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph)
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)
@@ -6245,13 +6265,15 @@ func main() {
 			"status":     bp.Status,
 		})
 	})
+	// ── Reservoir API ──
+	mux.HandleFunc("/api/reservoir", handleReservoir(manager, authTokens))
 	// ── Data Locality API ──
 	mux.HandleFunc("/api/datalocality/stats", handleDataLocalityStats(dataLocPlanner))
 	mux.HandleFunc("/api/datalocality/record", handleDataLocalityRecord(dataLocPlanner))
 	mux.HandleFunc("/api/datalocality/locate", handleDataLocalityLocate(dataLocPlanner))
 	// ── File Staging API ──
 	mux.HandleFunc("/api/stage", handleStage(fileStager))
-	// ── Execution Cognition Engine API ──// ── Execution Cognition Engine API ──
+	// ── Execution Cognition Engine API ──
 	// Compile intent, reason capabilities, plan execution
 	mux.HandleFunc("/api/execution/cognition/status", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")

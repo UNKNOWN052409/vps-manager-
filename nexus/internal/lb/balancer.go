@@ -231,20 +231,18 @@ type Balancer struct {
 	proxy    *httputil.ReverseProxy
 
 	// Per-IP rate limiter (global balancer-level DDoS protection)
-	ipRL         *fleet.RateLimiter
-	ipRLRate     float64
-	ipRLBurst    int
-	ipRLLastPrune time.Time
+	ipRL      *fleet.RateLimiter
+	ipRLRate  float64
+	ipRLBurst int
 }
 
 // New creates a load balancer. The proxy listens on a user-configured port.
 func New() *Balancer {
 	b := &Balancer{
-		backends:   make(map[string]*Backend),
-		ipRL:       fleet.NewRateLimiter(500.0, 100), // 500 req/s per IP, burst 100
-		ipRLRate:   500.0,
-		ipRLBurst:  100,
-		ipRLLastPrune: time.Now(),
+		backends:  make(map[string]*Backend),
+		ipRL:      fleet.NewRateLimiter(500.0, 100), // 500 req/s per IP, burst 100
+		ipRLRate:  500.0,
+		ipRLBurst: 100,
 	}
 	b.proxy = &httputil.ReverseProxy{
 		Director: b.director,

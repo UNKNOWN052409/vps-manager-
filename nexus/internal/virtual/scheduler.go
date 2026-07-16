@@ -34,12 +34,15 @@ package virtual
 import (
 	"context"
 	"encoding/binary"
+	"io"
 	"log"
 	"math"
 	"net"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
 )
 
 // ── Constants ──
@@ -912,6 +915,67 @@ func max(a, b float64) float64 {
 
 // ── AdaptiveBandwidthScheduler ──
 
+// ── MetricSource (passive observation) ──
+
+// MetricSource is an abstraction over path metric inputs.
+// The scheduler can read from this instead of running its own UDP probes.
+// This enables passive observation mode where TunnelBond or other components
+// provide RTT/loss/bandwidth data without active probing.
+type MetricSource interface {
+	// ReadMetrics returns the latest per-path metrics.
+	// The map key is the path/node identifier.
+	// Return nil if no metrics available.
+	ReadMetrics() map[string]MetricSample
+	io.Closer
+}
+
+// MetricSample is a single path quality measurement from a passive source.
+type MetricSample struct {
+	RTTMs    float64 `json:"rtt_ms"`
+	LossRate float64 `json:"loss_rate"`
+	BWbps    float64 `json:"bandwidth_bps"`
+	JitterMs float64 `json:"jitter_ms"`
+}
+
+// BondMetricSource reads metrics from a TunnelBond-compatible source.
+// It implements MetricSource for the passive observation loop.
+type BondMetricSource struct {
+	reader interface {
+		PathMetricsMap() map[string]bond.PathMetrics
+	}
+}
+
+// NewBondMetricSource creates a MetricSource backed by a bond reader.
+func NewBondMetricSource(reader interface {
+	PathMetricsMap() map[string]bond.PathMetrics
+}) *BondMetricSource {
+	return &BondMetricSource{reader: reader}
+}
+
+// ReadMetrics implements MetricSource.
+func (bms *BondMetricSource) ReadMetrics() map[string]MetricSample {
+	if bms.reader == nil {
+		return nil
+	}
+	raw := bms.reader.PathMetricsMap()
+	if len(raw) == 0 {
+		return nil
+	}
+	samples := make(map[string]MetricSample, len(raw))
+	for id, pm := range raw {
+		samples[id] = MetricSample{
+			RTTMs:    pm.RTTMs,
+			LossRate: pm.LossRate,
+			BWbps:    pm.BWbps,
+			JitterMs: pm.JitterMs,
+		}
+	}
+	return samples
+}
+
+// Close implements MetricSource.
+func (bms *BondMetricSource) Close() error { return nil }
+
 // AdaptiveBandwidthScheduler is the top-level scheduler that ties together
 // path scoring, dynamic weight calculation, and callbacks to both the
 // BandwidthProxy and BondingManager.
@@ -928,13 +992,35 @@ func max(a, b float64) float64 {
 //	defer sched.Stop()
 type AdaptiveBandwidthScheduler struct {
 	scorer *PathScorer
+	mu     sync.Mutex
+	logger *log.Logger
+
+	// Passive observation source. When set, the scheduler reads metrics
+	// from this source instead of running UDP probes.
+	passiveSource MetricSource
 }
 
 // NewAdaptiveBandwidthScheduler creates an adaptive bandwidth scheduler.
 // interval is the probe interval for path scoring.
 func NewAdaptiveBandwidthScheduler(interval time.Duration) *AdaptiveBandwidthScheduler {
 	return &AdaptiveBandwidthScheduler{
-		scorer: NewPathScorer(interval, nil),
+		scorer:         NewPathScorer(interval, nil),
+		logger:         log.New(log.Writer(), "[BW-Sched] ", log.LstdFlags|log.Lmicroseconds),
+		passiveSource:  nil,
+	}
+}
+
+// SetPassiveSource configures the scheduler to read metrics from source
+// instead of running its own UDP probes. When source is nil, reverts to
+// active probing.
+func (abs *AdaptiveBandwidthScheduler) SetPassiveSource(source MetricSource) {
+	abs.mu.Lock()
+	defer abs.mu.Unlock()
+	abs.passiveSource = source
+	if source != nil {
+		abs.logger.Print("Switched to passive observation mode")
+	} else {
+		abs.logger.Print("Switched to active probe mode")
 	}
 }
 
@@ -960,8 +1046,109 @@ func (abs *AdaptiveBandwidthScheduler) SetWeightsCallback(cb func(weights map[st
 }
 
 // Start begins the probe loop.
+// If a passive source is configured, runs the passive observation loop
+// instead of active UDP probing.
 func (abs *AdaptiveBandwidthScheduler) Start() {
-	abs.scorer.Start()
+	abs.mu.Lock()
+	hasPassive := abs.passiveSource != nil
+	abs.mu.Unlock()
+
+	if hasPassive {
+		abs.logger.Print("Starting passive observation loop...")
+		go abs.passiveLoop()
+	} else {
+		abs.scorer.Start()
+	}
+}
+
+// passiveLoop reads metrics from the passive source and updates path scores.
+func (abs *AdaptiveBandwidthScheduler) passiveLoop() {
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+
+	// Immediate first read.
+	abs.tickPassive()
+
+	for range ticker.C {
+		abs.tickPassive()
+	}
+}
+
+// tickPassive reads metrics from the passive source and feeds them into
+// the PathScorer's state as if they came from UDP probes.
+func (abs *AdaptiveBandwidthScheduler) tickPassive() {
+	abs.mu.Lock()
+	source := abs.passiveSource
+	abs.mu.Unlock()
+
+	if source == nil {
+		return
+	}
+
+	metrics := source.ReadMetrics()
+	if len(metrics) == 0 {
+		return
+	}
+
+	ps := abs.scorer
+	ps.mu.Lock()
+
+	weightUpdates := make(map[string]int)
+	for nodeID, sample := range metrics {
+		p, ok := ps.paths[nodeID]
+		if !ok {
+			// Path not registered yet — skip; caller must AddPath first.
+			continue
+		}
+
+		// Update RTT EWMA.
+		if sample.RTTMs > 0 {
+			p.rttSamples = append(p.rttSamples, sample.RTTMs)
+			if len(p.rttSamples) > 50 {
+				p.rttSamples = p.rttSamples[len(p.rttSamples)-50:]
+			}
+			p.jitterMAD = computeMAD(p.rttSamples)
+			p.updateRTT(sample.RTTMs, EWMAAlpha)
+			p.updateJitter(p.jitterMAD, EWMAAlpha)
+		}
+
+		// Update loss rate EWMA.
+		if sample.LossRate >= 0 {
+			p.updateLossRate(sample.LossRate, EWMAAlpha)
+		}
+
+		// Update bandwidth EWMA.
+		if sample.BWbps > 0 {
+			bwMbps := sample.BWbps / 1_000_000
+			p.bwProbes = append(p.bwProbes, bwMbps)
+			if len(p.bwProbes) > 20 {
+				p.bwProbes = p.bwProbes[len(p.bwProbes)-20:]
+			}
+			p.updateBandwidth(bwMbps, EWMAAlpha)
+		}
+
+		p.samples++
+		p.lastProbe = time.Now()
+
+		// Compute composite score.
+		p.composite = computeComposite(p.rttEWMA, p.jitterEWMA, p.lossRateEWMA, p.bwEWMA)
+
+		// Derive weight and apply congestion control.
+		p.ccWeight = updateCongestion(p.ccState, p.composite, p.lossRateEWMA, ps.minWeight, ps.maxWeight)
+		p.weight = p.ccWeight
+
+		if shouldReportWeight(p.ccState.lastReportedWeight, p.ccWeight) {
+			weightUpdates[nodeID] = p.ccWeight
+			p.ccState.lastReportedWeight = p.ccWeight
+		}
+	}
+
+	callback := ps.onWeightsUpdate
+	ps.mu.Unlock()
+
+	if callback != nil && len(weightUpdates) > 0 {
+		callback(weightUpdates)
+	}
 }
 
 // Stop terminates the probe loop.

@@ -2,6 +2,7 @@ package lifecycle
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -474,20 +475,21 @@ func TestContains(t *testing.T) {
 		want      bool
 	}{
 		{"lightning_ai", "lightning", true},
-		{"lightning", "lightning_ai", false}, // shorter string can't contain longer
+		{"lightning", "lightning_ai", false},
 		{"hello", "world", false},
 		{"test", "test", true},
-		{"abc", "", false}, // empty substr doesn't match (requires len>=1 for partial)
+		{"abc", "", true}, // strings.Contains returns true for empty substr
 	}
 	for _, tt := range tests {
-		got := contains(tt.s, tt.substr)
+		got := strings.Contains(tt.s, tt.substr)
 		if got != tt.want {
-			t.Errorf("contains(%q, %q) = %v, want %v", tt.s, tt.substr, got, tt.want)
+			t.Errorf("strings.Contains(%q, %q) = %v, want %v", tt.s, tt.substr, got, tt.want)
 		}
 	}
 }
 
 func TestMin(t *testing.T) {
+	// builtin.min was introduced in Go 1.21
 	if min(5, 3) != 3 {
 		t.Fatalf("min(5,3) = %d, want 3", min(5, 3))
 	}

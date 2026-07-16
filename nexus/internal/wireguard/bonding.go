@@ -277,7 +277,7 @@ func (bm *BondingManager) Start(ctx context.Context) error {
 	// Step 1: Create each tunnel interface
 	var lastErr error
 	for _, mt := range bm.tunnels {
-		if err := bm.createTunnel(mt); err != nil {
+		if err := bm.createTunnel(ctx, mt); err != nil {
 			log.Printf("[WireGuardBond] Failed to create tunnel %s (%s): %v",
 				mt.config.Interface, mt.config.NodeID, err)
 			lastErr = err
@@ -396,11 +396,11 @@ func (bm *BondingManager) HealthyTunnels() []TunnelConfig {
 //	ip address add 10.78.x.2/32 dev wg-fabric-xxx
 //	wg setconf wg-fabric-xxx <(wg-quick strip /dev/stdin)
 //	ip link set up dev wg-fabric-xxx
-func (bm *BondingManager) createTunnel(mt *managedTunnel) error {
+func (bm *BondingManager) createTunnel(ctx context.Context, mt *managedTunnel) error {
 	tc := mt.config
 
 	// Remove interface if it already exists (cleanup from previous run)
-	exec.CommandContext(context.Background(), "ip", "link", "del", tc.Interface).Run()
+	exec.CommandContext(ctx, "ip", "link", "del", tc.Interface).Run()
 
 	// Create WireGuard interface
 	if out, err := exec.Command("ip", "link", "add", "dev", tc.Interface, "type", "wireguard").CombinedOutput(); err != nil {
@@ -501,15 +501,7 @@ func (bm *BondingManager) applyECMPRoutes() error {
 	}
 
 	// Set multipath hash policy for per-connection balance
-	// The kernel uses this to decide how to hash flows across nexthops.
-	hashPolicy := "l3"
-	if bm.config.PerConnectionBalance {
-		hashPolicy = "l4"
-	}
 	// This requires CONFIG_NET_SCHED or we set sysctl
-	sysctlArgs := []string{
-		"net.ipv4.fib_multipath_hash_policy",
-	}
 	// Check current value
 	currentOut, _ := exec.Command("sysctl", "-n", "net.ipv4.fib_multipath_hash_policy").CombinedOutput()
 	currentPolicy := strings.TrimSpace(string(currentOut))
@@ -517,8 +509,6 @@ func (bm *BondingManager) applyECMPRoutes() error {
 		exec.Command("sysctl", "-w", "net.ipv4.fib_multipath_hash_policy=1").Run()
 		log.Printf("[WireGuardBond] Set fib_multipath_hash_policy=1 (L4 hashing)")
 	}
-	_ = hashPolicy
-	_ = sysctlArgs
 
 	// If default route via bond, add routing rule
 	if bm.config.DefaultRouteViaBond {
@@ -781,16 +771,14 @@ func GenerateBondConfigFromFleet(nodes []FleetNode, edgeKey string) BondConfig {
 		tc.PeerAllowedIPs = fmt.Sprintf("10.78.%d.1/32", i+1)
 
 		// Generate key pair
-		priv, pub, err := GenerateKeyPair()
+		priv, _, err := GenerateKeyPair()
 		if err == nil {
 			if edgeKey != "" && i == 0 {
-				// Use provided edge key for the first tunnel
-				_ = priv
-				_ = pub
+				// Use provided edge key for the first tunnel — discard generated pair
+			} else {
+				tc.PrivateKey = priv
+				tc.PublicKey = node.WireGuardPublicKey
 			}
-			tc.PrivateKey = priv
-			// Public key comes from the node registration
-			tc.PublicKey = node.WireGuardPublicKey
 		}
 
 		cfg.Tunnels = append(cfg.Tunnels, tc)
@@ -863,31 +851,23 @@ func PreflightCheck() []string {
 	}
 
 	// Check ip command
-	if out, err := exec.Command("ip", "link", "help").CombinedOutput(); err != nil {
+	if _, err := exec.Command("ip", "link", "help").CombinedOutput(); err != nil {
 		blockers = append(blockers, "ip command not available")
-	} else {
-		_ = out
 	}
 
 	// Check wg command
-	if out, err := exec.Command("wg", "help").CombinedOutput(); err != nil {
+	if _, err := exec.Command("wg", "help").CombinedOutput(); err != nil {
 		blockers = append(blockers, "wg command not available (install wireguard-tools)")
-	} else {
-		_ = out
 	}
 
 	// Check WireGuard kernel module
-	if out, err := exec.Command("modinfo", "wireguard").CombinedOutput(); err != nil {
+	if _, err := exec.Command("modinfo", "wireguard").CombinedOutput(); err != nil {
 		blockers = append(blockers, "WireGuard kernel module not loaded (modinfo wireguard failed)")
-	} else {
-		_ = out
 	}
 
 	// Check ip route multipath support
-	if out, err := exec.Command("ip", "route", "help", "nexthop").CombinedOutput(); err != nil {
+	if _, err := exec.Command("ip", "route", "help", "nexthop").CombinedOutput(); err != nil {
 		blockers = append(blockers, "ip route nexthop not supported (old iproute2?)")
-	} else {
-		_ = out
 	}
 
 	return blockers
@@ -926,7 +906,6 @@ BOND_IF=` + "`" + `echo "` + cfg.Interface + `"` + "`" + `
 		if tc.PrivateKey == "" || tc.PublicKey == "" {
 			continue
 		}
-		_ = i
 		buf.WriteString(fmt.Sprintf(`TUN_IF_%d=%s
 TUN_PORT_%d=%d
 TUN_PRIV_%d=%s

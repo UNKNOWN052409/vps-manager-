@@ -223,8 +223,7 @@ func (e *Engine) PredictFailures(nodeID string) []FailurePrediction {
 	}
 
 	// 3. Latency anomaly detection
-	for key, forecast := range e.latencyForecasts {
-		_ = key
+	for _, forecast := range e.latencyForecasts {
 		recent := e.metrics.Recent("latency_"+nodeID, 10)
 		if len(recent) >= 5 {
 			var recentValues []float64

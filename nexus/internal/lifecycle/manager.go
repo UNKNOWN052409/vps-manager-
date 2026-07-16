@@ -14,6 +14,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -80,25 +81,11 @@ func DefaultDurationForPlatform(platform string) (time.Duration, string) {
 	}
 	// Check for partial matches
 	for key, p := range knownPlatforms {
-		if contains(platform, key) || contains(key, platform) {
+		if strings.Contains(platform, key) || strings.Contains(key, platform) {
 			return p.DefaultDuration, p.Hint
 		}
 	}
 	return 4 * time.Hour, "custom" // safe default — assume 4h
-}
-
-func contains(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr ||
-		(len(s) > 0 && len(substr) > 0 &&
-			(s[0:min(len(s), len(substr))] == substr ||
-				s[len(s)-min(len(s), len(substr)):] == substr)))
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 // ── Lifecycle Manager ──

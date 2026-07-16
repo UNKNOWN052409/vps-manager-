@@ -331,7 +331,7 @@ func (t *Tunnel) startNginx(ctx context.Context) error {
 	// Create symlink if sites-enabled is different
 	if enabledDir != sitesDir {
 		os.MkdirAll(enabledDir, 0755)
-		_ = os.Remove(enabledPath) // remove old symlink
+		os.Remove(enabledPath) // remove old symlink
 		if err := os.Symlink(configPath, enabledPath); err != nil {
 			// If symlink fails (e.g. Windows), try copy
 			if err2 := os.WriteFile(enabledPath, []byte(siteConfig), 0644); err2 != nil {

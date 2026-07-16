@@ -594,6 +594,88 @@ func cosineSimilarity(a, b map[string]float64) float64 {
 	return dot / (math.Sqrt(magA) * math.Sqrt(magB))
 }
 
+// GetAll returns all stored entries. Use sparingly — O(n).
+func (e *Engine) GetAll() []*SemanticEntry {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	out := make([]*SemanticEntry, 0, len(e.entries))
+	for _, entry := range e.entries {
+		out = append(out, entry)
+	}
+	return out
+}
+
+// Delete removes a single entry by ID, including its tag indices, associations,
+// and term-frequency vector. Returns false if not found.
+func (e *Engine) Delete(id string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	entry, ok := e.entries[id]
+	if !ok {
+		return false
+	}
+
+	// Remove from tag inverted index
+	for _, tag := range entry.Tags {
+		norm := normalizeTag(tag)
+		if set, ok := e.tagInverted[norm]; ok {
+			delete(set, id)
+			if len(set) == 0 {
+				delete(e.tagInverted, norm)
+			}
+		}
+	}
+
+	// Remove term-frequency vector
+	delete(e.termFreq, id)
+
+	// Remove entry
+	delete(e.entries, id)
+
+	// Remove outgoing associations
+	delete(e.associations, id)
+
+	// Remove incoming associations from other entries
+	for fromID, assocs := range e.associations {
+		var kept []*Association
+		for _, a := range assocs {
+			if a.ToID != id {
+				kept = append(kept, a)
+			}
+		}
+		e.associations[fromID] = kept
+	}
+
+	return true
+}
+
+// Stats returns summary statistics about the memory engine.
+func (e *Engine) Stats() map[string]interface{} {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+
+	entryCount := len(e.entries)
+	assocCount := 0
+	for _, assocs := range e.associations {
+		assocCount += len(assocs)
+	}
+
+	return map[string]interface{}{
+		"total_stores":       entryCount,
+		"total_associations": assocCount,
+		"total_episodic":     len(e.episodic),
+		"memory_pressure":    float64(entryCount) / float64(e.maxEntries),
+		"max_entries":        e.maxEntries,
+	}
+}
+
+// GC is a convenience wrapper for Prune(0.8). It removes ~20%% of least-accessed
+// entries when memory pressure is above 80%%.
+func (e *Engine) GC() int {
+	return e.Prune(0.8)
+}
+
 func normalizeTag(tag string) string {
 	return strings.ToLower(strings.TrimSpace(tag))
 }

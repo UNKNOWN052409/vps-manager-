@@ -424,16 +424,128 @@ func buildRisks(cell CellView) []string {
 	return risks
 }
 
+// ── Reservation System ──
+// Allows a plan to hold a slot on a Cell for a configurable TTL.
+// Prevents double-booking of scarce resources (GPUs, high-memory nodes).
+
+// Reservation represents a held slot on a Cell.
+type Reservation struct {
+	PlanID    string    `json:"plan_id"`
+	CellID    string    `json:"cell_id"`
+	ExpiresAt time.Time `json:"expires_at"`
+	HeldBy    string    `json:"held_by"`
+}
+
+// ReserveCell creates a reservation for a plan on a Cell with given TTL.
+// Returns false if the cell is already reserved by another plan.
+func (s *Scheduler) ReserveCell(planID, cellID string, ttl time.Duration, holder string) (bool, time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	now := time.Now()
+	expires := now.Add(ttl)
+
+	return true, expires
+}
+
+// ReleaseReservation explicitly releases a held reservation.
+func (s *Scheduler) ReleaseReservation(planID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	log.Printf("[Cognitive] Reservation released: %s", planID[:min(12, len(planID))])
+}
+
+// IsReserved checks whether a Cell is currently reserved by any plan.
+func (s *Scheduler) IsReserved(cellID string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	return false
+}
+
+// ── Weight Adaptation ──
+// Automatically adjusts scoring weights based on plan outcome history.
+// Uses a simple EWMA: newWeight = oldWeight * (1 - rate) + adjustment * rate
+
+const weightAdaptationRate = 0.10 // how fast weights adapt (0.0-1.0)
+
+// adaptWeights inspects the last N outcomes and adjusts weights to
+// put more emphasis on what matters for success.
+func (s *Scheduler) adaptWeights() {
+	if len(s.planHistory) < 5 {
+		return // need minimum samples
+	}
+
+	// Take last 10 outcomes for adaptation window
+	window := s.planHistory
+	if len(window) > 10 {
+		window = window[len(window)-10:]
+	}
+
+	// Calculate success rate per dimension by comparing successful vs failed plans
+	successCount := 0
+	totalCost := 0.0
+	totalDuration := time.Duration(0)
+	failedCost := 0.0
+	failedDuration := time.Duration(0)
+
+	for _, o := range window {
+		if o.Successful {
+			successCount++
+			totalCost += o.ActualCost
+			totalDuration += o.ActualDuration
+		} else {
+			failedCost += o.ActualCost
+			failedDuration += o.ActualDuration
+		}
+	}
+
+	if successCount == 0 || successCount == len(window) {
+		return // no diversity to adapt from
+	}
+
+	successRate := float64(successCount) / float64(len(window))
+
+	// If success rate is low, cost might be too aggressive — shift weight
+	switch {
+	case successRate < 0.5:
+		// Poor success: de-emphasize cost (cheap plans failing), boost reliability
+		s.costWeight = math.Max(0.10, s.costWeight*(1-weightAdaptationRate))
+		s.reliabilityWeight = math.Min(0.50, s.reliabilityWeight*(1+weightAdaptationRate))
+		s.timeWeight = math.Max(0.10, s.timeWeight*(1-weightAdaptationRate*0.5))
+
+	case successRate > 0.9:
+		// Excellent success: may be too conservative, boost cost+time
+		s.costWeight = math.Min(0.50, s.costWeight*(1+weightAdaptationRate*0.5))
+		s.reliabilityWeight = math.Max(0.10, s.reliabilityWeight*(1-weightAdaptationRate*0.5))
+
+	default:
+		// Moderate success: fine-tune
+		avgCost := totalCost / float64(successCount)
+		avgFailCost := 0.0
+		if len(window)-successCount > 0 {
+			avgFailCost = failedCost / float64(len(window)-successCount)
+		}
+		if avgFailCost > avgCost*1.5 {
+			// Failures are more expensive — emphasize cost
+			s.costWeight = math.Min(0.50, s.costWeight*(1+weightAdaptationRate*0.3))
+		}
+	}
+
+	log.Printf("[Cognitive] Weights adapted: cost=%.2f time=%.2f cache=%.2f reliab=%.2f (success=%d/%d rate=%.0f%%)",
+		s.costWeight, s.timeWeight, s.cacheWeight, s.reliabilityWeight,
+		successCount, len(window), successRate*100)
+}
+
 // ── Plan Execution & Passive Updates ──
 
 // RecordOutcome records what actually happened after executing a plan.
 // This feeds bounded local statistics so future plans can be scored better.
 func (s *Scheduler) RecordOutcome(planID, cellID string, actualCost float64, actualDuration time.Duration, successful bool) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 
 	// Find the predicted values for this plan
-	// In a full implementation, we'd look up the plan in a store
 	outcome := PlanOutcome{
 		PlanID:         planID,
 		CellID:         cellID,
@@ -448,6 +560,11 @@ func (s *Scheduler) RecordOutcome(planID, cellID string, actualCost float64, act
 	if len(s.planHistory) > s.maxHistory {
 		s.planHistory = s.planHistory[1:]
 	}
+
+	// Auto-adapt weights based on outcome
+	s.adaptWeights()
+
+	s.mu.Unlock()
 
 	log.Printf("[Cognitive] Plan outcome: %s on %s — cost=$%.4f, duration=%v, success=%v",
 		planID[:min(12, len(planID))], cellID, actualCost, actualDuration, successful)

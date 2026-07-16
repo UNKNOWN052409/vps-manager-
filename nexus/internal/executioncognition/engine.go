@@ -234,7 +234,7 @@ func classifyIntent(goal, payload string) IntentCategory {
 	switch {
 	case strings.Contains(g, "train") || strings.Contains(g, "model") && strings.Contains(g, "fit"):
 		return CategoryTrain
-	case strings.Contains(g, "deploy") || strings.Contains(g, "serve") || strings.Contains(g, "publish"):
+	case strings.Contains(g, "deploy") || strings.Contains(g, "publish"):
 		return CategoryDeploy
 	case strings.Contains(g, "build") || strings.Contains(g, "compile"):
 		return CategoryBuild

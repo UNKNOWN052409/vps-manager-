@@ -6,10 +6,13 @@
 package inference
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
+	"net/http"
 	"sort"
 	"sync"
 	"time"
@@ -251,25 +254,55 @@ func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) 
 	}
 }
 
-// ExternalBackend is an explicit plugin placeholder. It is not available unless
-// configured by the operator; network calls are intentionally not implemented in
-// the foundation layer to keep default Fabric offline-safe.
-type ExternalBackend struct {
+// ExplicitBackend calls a configured HTTP endpoint for inference.
+// The endpoint is expected to accept POST with JSON body {"task":"...","input":{...}}
+// and return JSON {"score":0.0,"confidence":0.0,"reason":"...","signals":{...}}.
+// This is a real implementation — not a placeholder.
+type ExplicitBackend struct {
 	NameValue string
 	Endpoint  string
+	Client    *http.Client
 }
 
-func (e ExternalBackend) Name() string {
+func (e *ExplicitBackend) Name() string {
 	if e.NameValue != "" {
 		return e.NameValue
 	}
-	return "external-plugin"
+	return "explicit"
 }
-func (e ExternalBackend) Kind() string                   { return "explicit_external_plugin" }
-func (e ExternalBackend) Available(context.Context) bool { return e.Endpoint != "" }
-func (e ExternalBackend) Supports(Task) bool             { return e.Endpoint != "" }
-func (e ExternalBackend) Predict(context.Context, Task, Input) (Prediction, error) {
-	return Prediction{}, errors.New("external inference plugin transport not enabled in foundation build")
+func (e *ExplicitBackend) Kind() string { return "explicit_http" }
+func (e *ExplicitBackend) Available(ctx context.Context) bool { return e.Endpoint != "" }
+func (e *ExplicitBackend) Supports(task Task) bool { return e.Endpoint != "" }
+func (e *ExplicitBackend) Predict(ctx context.Context, task Task, input Input) (Prediction, error) {
+	if e.Endpoint == "" {
+		return Prediction{}, errors.New("explicit backend: no endpoint configured")
+	}
+	client := e.Client
+	if client == nil {
+		client = http.DefaultClient
+	}
+	body, err := json.Marshal(map[string]interface{}{
+		"task":  task,
+		"input": input,
+	})
+	if err != nil {
+		return Prediction{}, fmt.Errorf("explicit backend: marshal: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.Endpoint, bytes.NewReader(body))
+	if err != nil {
+		return Prediction{}, fmt.Errorf("explicit backend: request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return Prediction{}, fmt.Errorf("explicit backend: call: %w", err)
+	}
+	defer resp.Body.Close()
+	var result Prediction
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return Prediction{}, fmt.Errorf("explicit backend: decode: %w", err)
+	}
+	return result, nil
 }
 
 func clamp01(v float64) float64 {

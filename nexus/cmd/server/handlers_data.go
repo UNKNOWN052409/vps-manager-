@@ -10,6 +10,7 @@ import (
 
 	"github.com/omega-vps/nexus/internal/blueprint"
 	"github.com/omega-vps/nexus/internal/datalocality"
+	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/intent"
 	"github.com/omega-vps/nexus/internal/workload"
 )
@@ -125,6 +126,74 @@ func handleBlueprints(bpReg *blueprint.Registry, ie *intent.Engine) http.Handler
 			return
 		}
 		json.NewEncoder(w).Encode(bp)
+	}
+}
+
+// ── Reservoir Handler ──
+
+func handleReservoir(mgr *fleet.Manager, auth *authTokenStore) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !auth.Verify(bearer) {
+			w.WriteHeader(http.StatusUnauthorized)
+			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
+			return
+		}
+		reservoir := mgr.GetReservoir()
+		type nodeBrief struct {
+			ID           string  `json:"id"`
+			Group        string  `json:"group"`
+			Status       string  `json:"status"`
+			OfferingType string  `json:"offering_type"`
+			Platform     string  `json:"platform"`
+			Alive        bool    `json:"alive"`
+			Arch         string  `json:"arch"`
+			CPUUsage     float64 `json:"cpu_usage"`
+			RAMUsage     float64 `json:"ram_usage"`
+			RAMTotal     float64 `json:"ram_total"`
+			DiskFree     uint64  `json:"disk_free"`
+			DiskTotal    uint64  `json:"disk_total"`
+			GPUModel     string  `json:"gpu_model,omitempty"`
+			GPUs         int     `json:"gpus,omitempty"`
+			CPUCores     int     `json:"cpu_cores,omitempty"`
+			RAMGB        float64 `json:"ram_gb,omitempty"`
+			DiskGB       uint64  `json:"disk_gb,omitempty"`
+			BWGB         uint64  `json:"bw_gb,omitempty"`
+		}
+		nodes := mgr.ListNodes()
+		nodeOut := make([]nodeBrief, 0, len(nodes))
+		for _, n := range nodes {
+			alive := n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded
+			offeringType := string(n.Offering.Type)
+			if offeringType == "" {
+				offeringType = "full"
+			}
+			nodeOut = append(nodeOut, nodeBrief{
+				ID:           n.ID,
+				Group:        n.Group,
+				Status:       string(n.Status),
+				OfferingType: offeringType,
+				Platform:     n.Platform,
+				Alive:        alive,
+				Arch:         n.Arch,
+				CPUUsage:     n.CPUUsage,
+				RAMUsage:     n.RAMUsage,
+				RAMTotal:     n.RAMTotal,
+				DiskFree:     n.DiskFree,
+				DiskTotal:    n.DiskTotal,
+				GPUModel:     n.Offering.GPUModel,
+				GPUs:         n.Offering.GPUs,
+				CPUCores:     n.Offering.CPUCores,
+				RAMGB:        n.Offering.RAMGB,
+				DiskGB:       n.Offering.DiskGB,
+				BWGB:         n.Offering.BWGB,
+			})
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"reservoir": reservoir,
+			"nodes":     nodeOut,
+		})
 	}
 }
 

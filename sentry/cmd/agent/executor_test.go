@@ -73,6 +73,9 @@ func TestExecuteRoutesUnknownAction(t *testing.T) {
 // ── doOptimize tests ──
 
 func TestDoOptimizeCreatesOutput(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("skipping optimize on windows — runs real exec.Commands")
+	}
 	e := &Executor{distro: getTestDistro()}
 	res := e.doOptimize()
 	if !res.Success {

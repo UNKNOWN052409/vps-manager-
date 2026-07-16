@@ -88,6 +88,8 @@ func main() {
 		cmdShell(os.Args[2:])
 	case "connect":
 		cmdConnect(os.Args[2:])
+	case "runtime":
+		cmdRuntime(os.Args[2:])
 	case "install":
 		cmdInstall(os.Args[2:])
 	case "help", "--help", "-h":
