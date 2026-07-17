@@ -4,7 +4,7 @@ package platform
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"runtime"
@@ -65,7 +65,7 @@ func refreshGPU() {
 		gpuCacheMu.Lock()
 		gpuCached, gpuCacheValid = gpu, true
 		gpuCacheMu.Unlock()
-		log.Println("[GPU] Detected via NVML:", gpu.Model)
+		slog.Info("GPU detected", "source", "NVML", "model", gpu.Model)
 		return
 	}
 
@@ -74,7 +74,7 @@ func refreshGPU() {
 		gpuCacheMu.Lock()
 		gpuCached, gpuCacheValid = gpu, true
 		gpuCacheMu.Unlock()
-		log.Println("[GPU] Detected via nvidia-smi:", gpu.Model)
+		slog.Info("GPU detected", "source", "nvidia-smi", "model", gpu.Model)
 		return
 	}
 
@@ -84,7 +84,7 @@ func refreshGPU() {
 			gpuCacheMu.Lock()
 			gpuCached, gpuCacheValid = gpu, true
 			gpuCacheMu.Unlock()
-			log.Println("[GPU] Detected via procfs:", gpu.Model)
+		slog.Info("GPU detected", "source", "procfs", "model", gpu.Model)
 			return
 		}
 	}
@@ -94,7 +94,7 @@ func refreshGPU() {
 		gpuCacheMu.Lock()
 		gpuCached, gpuCacheValid = gpu, true
 		gpuCacheMu.Unlock()
-		log.Println("[GPU] Detected via lspci/wmic:", gpu.Model)
+		slog.Info("GPU detected", "source", "lspci/wmic", "model", gpu.Model)
 		return
 	}
 
@@ -102,7 +102,7 @@ func refreshGPU() {
 	gpuCacheMu.Lock()
 	gpuCached, gpuCacheValid = nil, true
 	gpuCacheMu.Unlock()
-	log.Println("[GPU] No NVIDIA GPU detected")
+		slog.Info("No NVIDIA GPU detected")
 }
 
 // enableGPUPersistentMode runs nvidia-smi -pm 1 to keep the driver context

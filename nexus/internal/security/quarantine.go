@@ -8,7 +8,7 @@ package security
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -124,8 +124,7 @@ func NewQuarantineController(manager *fleet.Manager, reg *fleet.ConnRegistry) *Q
 
 // Start begins monitoring.
 func (qc *QuarantineController) Start() {
-	log.Printf("[Security] Quarantine controller started (every %v, threshold=%d)",
-		qc.CheckInterval, qc.SuspicionThreshold)
+	slog.Info("Quarantine controller started", "interval", qc.CheckInterval, "threshold", qc.SuspicionThreshold)
 	ticker := time.NewTicker(qc.CheckInterval)
 	defer ticker.Stop()
 
@@ -164,7 +163,7 @@ func (qc *QuarantineController) scan() {
 			qc.recordEvent(t)
 
 			if t.ThreatLevel >= ThreatHigh {
-				log.Printf("[SECURITY] ⚠️ High threat on %s: %s", node.ID, t.Description)
+				slog.Warn("High threat detected", "node", node.ID, "description", t.Description)
 				qc.manager.QuarantineNode(node.ID, t.Description)
 
 				// Broadcast quarantine command to all other nodes
@@ -492,7 +491,7 @@ func (qc *QuarantineController) broadcastQuarantine(nodeID string) {
 	}
 	if qc.reg != nil {
 		qc.reg.BroadcastCommand(cmd)
-		log.Printf("[SECURITY] Quarantine broadcast to all nodes: block %s (IP: %s)", nodeID, peerIP)
+		slog.Warn("Quarantine broadcast", "node", nodeID, "ip", peerIP)
 	}
 }
 

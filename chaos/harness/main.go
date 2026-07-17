@@ -16,7 +16,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"log"
+	"log/slog"
 	"math/rand"
 	"os"
 	"os/signal"
@@ -45,26 +45,28 @@ func main() {
 
 	hbInterval, err := time.ParseDuration(*flagRate)
 	if err != nil {
-		log.Fatalf("Invalid rate: %v", err)
+		slog.Error("Invalid rate", "error", err)
+		os.Exit(1)
 	}
 	duration, err := time.ParseDuration(*flagDuration)
 	if err != nil {
-		log.Fatalf("Invalid duration: %v", err)
+		slog.Error("Invalid duration", "error", err)
+		os.Exit(1)
 	}
 
-	log.Printf("═══ ΩVPS Chaos Harness ═══")
-	log.Printf("Core:        %s", *flagCore)
-	log.Printf("Nodes:       %d", *flagNodes)
-	log.Printf("Rate:        %s", hbInterval)
-	log.Printf("Chaos:       %.0f%%", *flagChaos*100)
-	log.Printf("Duration:    %s", duration)
+	slog.Info("═══ ΩVPS Chaos Harness ═══")
+	slog.Info("Core", "url", *flagCore)
+	slog.Info("Nodes", "count", *flagNodes)
+	slog.Info("Rate", "interval", hbInterval)
+	slog.Info("Chaos", "probability", *flagChaos)
+	slog.Info("Duration", "duration", duration)
 	if *flagDegrade > 0 {
-		log.Printf("Degrade:     %s (graceful degradation test)", *flagDegrade)
+		slog.Info("Degrade (graceful degradation test)", "duration", *flagDegrade)
 	}
-	log.Println()
+	
 
 	// ── Phase 1: Spin up sentinels ──
-	log.Println("─── Phase 1: Spawning sentinels ───")
+	slog.Info("─── Phase 1: Spawning sentinels ───")
 	sentinels := make([]*harness.SentinelSim, *flagNodes)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
@@ -80,7 +82,7 @@ func main() {
 		go func(sim *harness.SentinelSim) {
 			defer wg.Done()
 			if err := sim.Connect(10 * time.Second); err != nil {
-				log.Printf("  ✗ %s: %v", sim.NodeID, err)
+				slog.Warn("Sentinel failed to connect", "node", sim.NodeID, "error", err)
 				return
 			}
 			sim.Start()
@@ -92,8 +94,8 @@ func main() {
 	}
 	wg.Wait()
 
-	log.Printf("  Connected: %d / %d sentinels", connected, *flagNodes)
-	log.Println()
+	slog.Info("Connected sentinels", "connected", connected, "total", *flagNodes)
+	
 
 	stopCh := make(chan struct{})
 	var chaosEvents []ChaosEvent
@@ -101,8 +103,8 @@ func main() {
 	// ── Phase 2: Graceful Degradation Test (optional) ──
 	// Tests Core crash recovery: kill all connections, wait, measure reconnection.
 	if *flagDegrade > 0 {
-		log.Println("─── Phase 2: Graceful degradation test ───")
-		log.Printf("  Killing all %d connections (simulating Core crash)...", connected)
+		slog.Info("─── Phase 2: Graceful degradation test ───")
+		slog.Warn("Killing all connections (simulating Core crash)", "count", connected)
 
 		for _, s := range sentinels {
 			if s.IsAlive() {
@@ -110,7 +112,7 @@ func main() {
 			}
 		}
 
-		log.Printf("  Waiting %v for Core to come back...", *flagDegrade)
+		slog.Info("Waiting for Core to come back", "timeout", *flagDegrade)
 		reconnectStart := time.Now()
 		reconnected := 0
 		reconnectMu := sync.Mutex{}
@@ -147,7 +149,7 @@ func main() {
 		}
 
 		ttr := time.Since(reconnectStart)
-		log.Printf("  Degradation: %d/%d reconnected in %v (TTR)", reconnected, connected, ttr)
+		slog.Info("Degradation results", "reconnected", reconnected, "total", connected, "ttr", ttr)
 
 		chaosEvents = append(chaosEvents, ChaosEvent{
 			Round:  0,
@@ -157,13 +159,13 @@ func main() {
 		})
 
 		if reconnected < connected {
-			log.Printf("  ⚠ %d nodes failed to reconnect before timeout", connected-reconnected)
+			slog.Warn("Nodes failed to reconnect before timeout", "count", connected-reconnected)
 		}
-		log.Println()
+		
 	}
 
 	// ── Phase 3: Chaos + Metrics ──
-	log.Println("─── Phase 3: Chaos testing ───")
+	slog.Info("─── Phase 3: Chaos testing ───")
 	var metricsMu sync.Mutex
 
 	// Metrics ticker (every 30s)
@@ -174,16 +176,16 @@ func main() {
 			select {
 			case <-ticker.C:
 				metricsMu.Lock()
-				log.Println("─── Mesh Health Snapshot ───")
+				slog.Info("─── Mesh Health Snapshot ───")
 				alive := 0
 				for _, s := range sentinels {
 					if s.IsAlive() {
 						alive++
 					}
 				}
-				log.Printf("  Alive: %d / %d (%.0f%%)", alive, *flagNodes, float64(alive)/float64(*flagNodes)*100)
-				log.Printf("  Chaos events: %d", len(chaosEvents))
-				log.Println("─────────────────────────────")
+				slog.Info("Alive nodes", "alive", alive, "total", *flagNodes)
+				slog.Info("Chaos event count", "events", len(chaosEvents))
+				slog.Info("─────────────────────────────")
 				metricsMu.Unlock()
 			case <-stopCh:
 				return
@@ -216,25 +218,25 @@ func main() {
 	select {
 	case <-time.After(duration):
 	case <-sigCh:
-		log.Println("Interrupted, shutting down...")
+		slog.Info("Interrupted, shutting down...")
 	}
 
 	close(stopCh)
 
 	// ── Phase 4: Cleanup ──
-	log.Println()
-	log.Println("─── Phase 4: Cleanup ───")
+	
+	slog.Info("─── Phase 4: Cleanup ───")
 
 	for _, s := range sentinels {
 		if s.IsAlive() {
 			s.Stop()
 		}
 	}
-	log.Println("All sentinels stopped.")
+	slog.Info("All sentinels stopped")
 
 	// ── Phase 5: Report ──
-	log.Println()
-	log.Println("─── Phase 5: Chaos Report ───")
+	
+	slog.Info("─── Phase 5: Chaos Report ───")
 
 	totalHBs := int64(0)
 	totalCmds := int64(0)
@@ -259,26 +261,26 @@ func main() {
 	}
 
 	// Print summary
-	log.Println()
-	log.Println("## Summary")
-	log.Printf("  Total nodes:     %d", report.TotalNodes)
-	log.Printf("  Alive at end:    %d", report.AliveAtEnd)
-	log.Printf("  Heartbeats sent: %d", report.TotalHeartbeats)
-	log.Printf("  Commands recv:   %d", report.TotalCommands)
-	log.Printf("  Chaos events:    %d", len(report.ChaosEvents))
-	log.Printf("  Est. convergence: %s", report.Convergence)
-	log.Printf("  Full report:     %s", *flagOut)
-	log.Println()
-	log.Println("## Chaos Event Log")
-	log.Println("  Round | Event         | Node              | Detail")
-	log.Println("  ------|---------------|-------------------|-------")
+	
+	slog.Info("## Summary")
+	slog.Info("Total nodes", "count", report.TotalNodes)
+	slog.Info("Alive at end", "count", report.AliveAtEnd)
+	slog.Info("Heartbeats sent", "count", report.TotalHeartbeats)
+	slog.Info("Commands received", "count", report.TotalCommands)
+	slog.Info("Chaos events", "count", len(report.ChaosEvents))
+	slog.Info("Estimated convergence", "value", report.Convergence)
+	slog.Info("Full report", "path", *flagOut)
+	
+	slog.Info("## Chaos Event Log")
+	slog.Info("  Round | Event         | Node              | Detail")
+	slog.Info("  ------|---------------|-------------------|-------")
 	sort.Slice(report.ChaosEvents, func(i, j int) bool {
 		return report.ChaosEvents[i].Round < report.ChaosEvents[j].Round
 	})
 	for _, e := range report.ChaosEvents {
-		log.Printf("  %5d | %-13s | %-17s | %s", e.Round, e.Type, e.NodeID, e.Detail)
+		slog.Info("Chaos event", "round", e.Round, "type", e.Type, "node", e.NodeID, "detail", e.Detail)
 	}
-	log.Println()
+	
 
 	// Write report file
 	// Write report to file as JSON
@@ -286,19 +288,19 @@ func main() {
 		enc := json.NewEncoder(reportFile)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(report); err != nil {
-			log.Printf("Failed to write report: %v", err)
+			slog.Error("Failed to write report", "error", err)
 		} else {
-			log.Printf("Report written to %s", *flagOut)
+			slog.Info("Report written", "path", *flagOut)
 		}
 		reportFile.Close()
 	} else {
-		log.Printf("Failed to create report file %s: %v", *flagOut, err)
+		slog.Error("Failed to create report file", "path", *flagOut, "error", err)
 	}
 
 	// Exit with code 1 if too many nodes died
 	if report.AliveAtEnd < report.TotalNodes/2 {
-		log.Fatalf("❌ FATAL: Only %d/%d nodes alive at end — system failed chaos test",
-			report.AliveAtEnd, report.TotalNodes)
+		slog.Error("FATAL: System failed chaos test", "alive", report.AliveAtEnd, "total", report.TotalNodes)
+		os.Exit(1)
 	}
 }
 

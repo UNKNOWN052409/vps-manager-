@@ -12,7 +12,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -81,7 +81,7 @@ func (e *Engine) CreateBackup(scope, target string) (*Backup, error) {
 	e.backups[id] = bp
 	e.mu.Unlock()
 
-	log.Printf("[Backup] Started %s backup of %s (id=%s)", scope, target, id)
+	slog.Info("Backup started", "scope", scope, "target", target, "id", id)
 
 	// Run async — but REAL async, not a blocking wait
 	go e.runBackup(bp)
@@ -128,8 +128,7 @@ func (e *Engine) runBackup(bp *Backup) {
 	bp.OutputPath = outputPath
 	e.mu.Unlock()
 
-	log.Printf("[Backup] Completed %s backup of %s (id=%s, %d bytes → %s)",
-		bp.Scope, bp.Target, bp.ID, actualSize, outputPath)
+	slog.Info("Backup completed", "scope", bp.Scope, "target", bp.Target, "id", bp.ID, "bytes", actualSize, "dest", outputPath)
 }
 
 // failBackup marks the backup as failed with the given error.
@@ -139,8 +138,7 @@ func (e *Engine) failBackup(bp *Backup, errMsg string) {
 	bp.Status = "failed"
 	bp.CompletedAt = time.Now()
 	bp.Error = errMsg
-	log.Printf("[Backup] FAILED %s backup of %s (id=%s): %s",
-		bp.Scope, bp.Target, bp.ID, errMsg)
+	slog.Error("Backup failed", "scope", bp.Scope, "target", bp.Target, "id", bp.ID, "error", errMsg)
 }
 
 // archiveDirectory creates a tar.gz archive of a directory.

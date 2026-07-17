@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/url"
 	"os"
 	"os/signal"
@@ -21,14 +21,14 @@ func simulateAgent(id string, token string, coreURL string, wg *sync.WaitGroup, 
 	defer wg.Done()
 	u, err := url.Parse(coreURL)
 	if err != nil {
-		log.Printf("Agent %s invalid core URL %q: %v", id, coreURL, err)
+		slog.Error("Agent invalid core URL", "agent", id, "url", coreURL, "error", err)
 		atomic.AddInt64(failCount, 1)
 		return
 	}
 
 	conn, _, err := websocket.DefaultDialer.Dial(u.String(), nil)
 	if err != nil {
-		log.Printf("Agent %s failed to connect: %v", id, err)
+		slog.Error("Agent failed to connect", "agent", id, "error", err)
 		atomic.AddInt64(failCount, 1)
 		return
 	}
@@ -55,7 +55,7 @@ func simulateAgent(id string, token string, coreURL string, wg *sync.WaitGroup, 
 
 		conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
 		if err := conn.WriteMessage(websocket.TextMessage, data); err != nil {
-			log.Printf("Agent %s write failed: %v", id, err)
+			slog.Error("Agent write failed", "agent", id, "error", err)
 			return
 		}
 
@@ -66,7 +66,7 @@ func simulateAgent(id string, token string, coreURL string, wg *sync.WaitGroup, 
 			var env protocol.Envelope
 			if json.Unmarshal(raw, &env) == nil && env.Type == protocol.TypeCommand {
 				cmd, _ := protocol.UnmarshalCommand(env.Data)
-				log.Printf("Agent %s got command: %s", id, cmd.Action)
+				slog.Info("Agent got command", "agent", id, "action", cmd.Action)
 				// Send result back
 				result := protocol.CommandResult{CmdID: cmd.CmdID, Success: true, Output: "ok"}
 				resp := protocol.NewEnvelope(protocol.TypeResult, result)
@@ -77,7 +77,7 @@ func simulateAgent(id string, token string, coreURL string, wg *sync.WaitGroup, 
 		time.Sleep(10 * time.Second)
 	}
 
-	log.Printf("Agent %s done", id)
+	slog.Info("Agent done", "agent", id)
 }
 
 func main() {
@@ -101,7 +101,8 @@ func main() {
 
 	// Validate
 	if *nodes < 1 {
-		log.Fatalf("--nodes must be >= 1, got %d", *nodes)
+		slog.Error("--nodes must be >= 1", "got", *nodes)
+		os.Exit(1)
 	}
 
 	fmt.Printf("=== Mega-Scale Test: %d Agents ===\n", *nodes)

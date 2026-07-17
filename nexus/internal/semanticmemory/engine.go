@@ -18,7 +18,7 @@ package semanticmemory
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"strings"
@@ -176,7 +176,7 @@ func (e *Engine) Store(id, kind string, data interface{}, dataSize int64, opts *
 		go e.onEntryStored(entry)
 	}
 
-	log.Printf("[SemanticMemory] Stored %s kind=%s tags=%d", id, kind, len(opts.Tags))
+	slog.Info("Stored semantic memory", "id", id, "kind", kind, "tags", len(opts.Tags))
 	return entry
 }
 
@@ -493,7 +493,7 @@ func (e *Engine) Prune(keepRatio float64) int {
 		}
 	}
 
-	log.Printf("[SemanticMemory] Pruned %d entries, %d remaining", pruneCount, len(e.entries))
+	slog.Info("Pruned semantic memory", "pruned", pruneCount, "remaining", len(e.entries))
 	return pruneCount
 }
 

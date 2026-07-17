@@ -14,7 +14,7 @@
 package learnsched
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -137,8 +137,7 @@ func (s *Scheduler) learnFromOutcome(outcome ExecutionOutcome) {
 		s.localityWeight /= total
 	}
 
-	log.Printf("[LearnSched] Updated weights: CPU=%.3f RAM=%.3f Lat=%.3f Rel=%.3f Cost=%.3f Loc=%.3f (error=%.4f)",
-		s.cpuWeight, s.ramWeight, s.latencyWeight, s.reliabilityWeight, s.costWeight, s.localityWeight, error)
+	slog.Info("Updated scheduling weights", "cpu", s.cpuWeight, "ram", s.ramWeight, "latency", s.latencyWeight, "reliability", s.reliabilityWeight, "cost", s.costWeight, "locality", s.localityWeight, "error", error)
 }
 
 // computeActualScore calculates a post-hoc score for an execution outcome.
@@ -176,7 +175,7 @@ func (s *Scheduler) CreateShadow(primaryNodeID, shadowNodeID, workloadID string)
 	}
 	s.shadows[workloadID] = shadow
 
-	log.Printf("[LearnSched] Shadow created for %s: primary=%s, shadow=%s", workloadID, primaryNodeID, shadowNodeID)
+	slog.Info("Shadow created for workload", "workload", workloadID, "primary", primaryNodeID, "shadow", shadowNodeID)
 	return shadow
 }
 

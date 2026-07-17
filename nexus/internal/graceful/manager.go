@@ -5,7 +5,7 @@
 package graceful
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -191,7 +191,7 @@ func (m *Manager) Evaluate(cpu, ram float64, activeConns int) Action {
 			m.onRecover(old, level, action)
 		}
 
-		log.Printf("[graceful] degradation: %s → %s (%s)", old, level, reason)
+		slog.Warn("Graceful degradation", "old", old, "level", level, "reason", reason)
 		return action
 	}
 
@@ -236,7 +236,7 @@ func (m *Manager) EvaluatePredictive(cpu, ram float64, activeConns int) Action {
 			m.onRecover(old, level, action)
 		}
 
-		log.Printf("[graceful] predictive degradation: %s → %s (%s)", old, level, reason)
+		slog.Warn("Predictive degradation", "old", old, "level", level, "reason", reason)
 		return action
 	}
 

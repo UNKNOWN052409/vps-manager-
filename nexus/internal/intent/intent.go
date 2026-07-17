@@ -14,7 +14,7 @@ package intent
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -168,11 +168,11 @@ func (e *Engine) Compile(intentID string) (*ExecutionPlan, error) {
 	// Validate that the compiled plan fits within constraints.
 	// If a constraint would be violated, mark it and let the caller decide.
 	if err := ValidateBudget(intent.Budget, steps); err != nil {
-		log.Printf("[Intent] %s budget validation: %v", intentID, err)
+		slog.Warn("Intent budget validation failed", "intent", intentID, "error", err)
 		plan.Status = "budget_exceeded"
 	}
 	if err := ValidateDeadline(intent.Deadline); err != nil {
-		log.Printf("[Intent] %s deadline validation: %v", intentID, err)
+		slog.Warn("Intent deadline validation failed", "intent", intentID, "error", err)
 		plan.Status = "deadline_missed"
 	}
 

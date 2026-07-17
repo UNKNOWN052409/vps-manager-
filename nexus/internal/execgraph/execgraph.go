@@ -15,7 +15,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"sort"
 	"sync"
 	"time"
@@ -184,7 +184,7 @@ func (r *Runtime) Execute(ctx context.Context, graphID string, speculative bool)
 		return fmt.Errorf("graph %s not found", graphID)
 	}
 
-	log.Printf("[ExecGraph] Starting graph %s (%d tasks, speculative=%v)", graphID, len(graph.Tasks), speculative)
+	slog.Info("Starting execution graph", "graph", graphID, "tasks", len(graph.Tasks), "speculative", speculative)
 
 	completed := make(map[string]bool)
 	var mu sync.Mutex
@@ -269,7 +269,7 @@ func (r *Runtime) Execute(ctx context.Context, graphID string, speculative bool)
 		// Check for errors
 		select {
 		case err := <-errCh:
-			log.Printf("[ExecGraph] Graph %s failed: %v", graphID, err)
+			slog.Error("Execution graph failed", "graph", graphID, "error", err)
 			return err
 		default:
 		}
@@ -277,7 +277,7 @@ func (r *Runtime) Execute(ctx context.Context, graphID string, speculative bool)
 
 	// Checkpoint the entire graph
 	graph.Version++
-	log.Printf("[ExecGraph] Graph %s completed (version %d)", graphID, graph.Version)
+	slog.Info("Execution graph completed", "graph", graphID, "version", graph.Version)
 
 	r.mu.Lock()
 	// Save to history for replay

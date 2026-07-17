@@ -13,7 +13,7 @@ package main
 import (
 	"bufio"
 	"context"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -89,7 +89,7 @@ func (s *Supervisor) supervise(svc Service) {
 		s.mu.Unlock()
 
 		if svc.MaxRestart > 0 && count > svc.MaxRestart {
-			log.Printf("[Watchdog] ⛔ %s: hit max restart limit (%d/min)", svc.Name, svc.MaxRestart)
+			slog.Warn("Hit max restart limit", "service", svc.Name, "max_per_min", svc.MaxRestart)
 			time.Sleep(60 * time.Second)
 			s.mu.Lock()
 			s.restarts[svc.Name] = 0
@@ -97,7 +97,7 @@ func (s *Supervisor) supervise(svc Service) {
 			continue
 		}
 
-		log.Printf("[Watchdog] ⚠️  %s is DOWN — restarting (attempt #%d)...", svc.Name, count)
+		slog.Warn("Service down — restarting", "service", svc.Name, "attempt", count)
 		s.startProcess(svc)
 		time.Sleep(5 * time.Second) // Give it time to start before checking again
 	}
@@ -134,14 +134,14 @@ func (s *Supervisor) startProcess(svc Service) {
 			restart := exec.Command(systemctlPath, "restart", svc.Name)
 			restart.Stderr = os.Stderr
 			if restart.Run() == nil {
-				log.Printf("[Watchdog] ✅ %s restarted via systemd", svc.Name)
+				slog.Info("Service restarted via systemd", "service", svc.Name)
 				return
 			}
 			// Try start if restart fails
 			start := exec.Command(systemctlPath, "start", svc.Name)
 			start.Stderr = os.Stderr
 			if start.Run() == nil {
-				log.Printf("[Watchdog] ✅ %s started via systemd", svc.Name)
+				slog.Info("Service started via systemd", "service", svc.Name)
 				return
 			}
 		}
@@ -158,15 +158,15 @@ func (s *Supervisor) startProcess(svc Service) {
 		cmd.Stderr = os.Stderr
 
 		if err := cmd.Start(); err != nil {
-			log.Printf("[Watchdog] ❌ %s start failed: %v", svc.Name, err)
+			slog.Error("Service start failed", "service", svc.Name, "error", err)
 			return
 		}
-		log.Printf("[Watchdog] ✅ %s started directly (PID: %d)", svc.Name, cmd.Process.Pid)
+		slog.Info("Service started directly", "service", svc.Name, "pid", cmd.Process.Pid)
 
 		// Wait in background
 		go func() {
 			cmd.Wait()
-			log.Printf("[Watchdog] ⚠️  %s exited (PID: %d)", svc.Name, cmd.Process.Pid)
+			slog.Warn("Service exited", "service", svc.Name, "pid", cmd.Process.Pid)
 		}()
 	}
 }
@@ -176,8 +176,6 @@ func (s *Supervisor) Stop() {
 }
 
 func main() {
-	log.SetFlags(log.Ltime | log.Lmsgprefix)
-	log.SetPrefix("[Watchdog] ")
 
 	// ── Parse config from env ──
 	servicesStr := os.Getenv("WATCHDOG_SERVICES")
@@ -230,13 +228,13 @@ func main() {
 	}
 
 	if len(services) == 0 {
-		log.Println("No services to monitor. Set WATCHDOG_SERVICES env.")
+		slog.Warn("No services to monitor. Set WATCHDOG_SERVICES env.")
 		os.Exit(1)
 	}
 
-	log.Printf("Starting Watchdog — monitoring %d service(s):", len(services))
+	slog.Info("Starting Watchdog", "service_count", len(services))
 	for _, s := range services {
-		log.Printf("  • %s", s.Name)
+		slog.Info("Service configured", "service", s.Name)
 	}
 
 	supervisor := NewSupervisor(services)
@@ -246,7 +244,7 @@ func main() {
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 	sig := <-sigCh
-	log.Printf("Signal %v received. Stopping...", sig)
+	slog.Info("Signal received, stopping", "signal", sig)
 	supervisor.Stop()
-	log.Println("Watchdog stopped.")
+	slog.Info("Watchdog stopped")
 }

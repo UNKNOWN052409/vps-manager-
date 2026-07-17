@@ -16,7 +16,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
-	"log"
+	"log/slog"
 	"strings"
 	"sync"
 	"time"
@@ -211,7 +211,7 @@ func (sm *SlotManager) CreateInviteWithSlots(createdBy, label string, expiry tim
 		Slots:     slots,
 	}
 
-	log.Printf("[SlotManager] Invite created: %s (max_uses=%d, slots=%v)", token[:8], maxUses, len(slots))
+	slog.Info("Invite created", "token_prefix", token[:8], "max_uses", maxUses, "slot_count", len(slots))
 	return invite, nil
 }
 
@@ -377,8 +377,7 @@ func (sm *SlotManager) RedeemSlot(token, cellID, company string, resourceType Re
 	}
 	committed = true
 
-	log.Printf("[SlotManager] Slot redeemed: token=%s cell=%s type=%s company=%s (use %d/%d)",
-		token[:8], cellID, resourceType, company, newCount, maxUses)
+	slog.Info("Slot redeemed", "token_prefix", token[:8], "cell", cellID, "type", resourceType, "company", company, "use_count", newCount, "use_limit", maxUses)
 	return nil
 }
 

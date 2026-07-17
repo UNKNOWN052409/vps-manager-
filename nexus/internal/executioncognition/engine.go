@@ -21,7 +21,7 @@ package executioncognition
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"sort"
 	"strings"
 	"sync"
@@ -222,7 +222,7 @@ func (e *Engine) CompileIntent(intentID, label, goal, payload string, requiremen
 	e.lastCompileTime = time.Now()
 	e.mu.Unlock()
 
-	log.Printf("[ExecCog] Compiled intent %s (%s): %d nodes in %v", intentID, cat, len(nodes), time.Since(start))
+	slog.Info("Compiled intent", "intent", intentID, "category", cat, "nodes", len(nodes), "duration", time.Since(start))
 	return graph, nil
 }
 
@@ -621,8 +621,7 @@ func (e *Engine) PlanExecution(graph *ExecutionGraph, matches map[string][]CellM
 	e.totalPlans++
 	e.mu.Unlock()
 
-	log.Printf("[ExecCog] Planned %s: %d steps, %.2f checkpoints, ~$%.4f, %d-parallel in %v",
-		plan.IntentID, len(plan.Steps), float64(plan.Checkpoints), plan.TotalCost, plan.Parallelism, time.Since(start))
+	slog.Info("Planned execution", "intent", plan.IntentID, "steps", len(plan.Steps), "checkpoints", float64(plan.Checkpoints), "cost", plan.TotalCost, "parallelism", plan.Parallelism, "elapsed", time.Since(start))
 
 	return plan, nil
 }

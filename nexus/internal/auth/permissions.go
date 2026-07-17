@@ -29,7 +29,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -317,10 +317,10 @@ func (pm *PermissionManager) seedTemplates() {
 			boolToInt(t.Perms[PermissionAppInstall]),
 		)
 		if err != nil {
-			log.Printf("[Permissions] Seed template %s: %v", t.Name, err)
+			slog.Warn("Failed to seed template", "template", t.Name, "error", err)
 		}
 	}
-	log.Printf("[Permissions] Seeded %d default templates", len(templates))
+	slog.Info("Seeded default templates", "count", len(templates))
 }
 
 // loadUsers loads users from DB into the in-memory cache.
@@ -392,7 +392,7 @@ func (pm *PermissionManager) CreateUser(label, role string) (*User, error) {
 	pm.users[id] = user
 	pm.mu.Unlock()
 
-	log.Printf("[Permissions] Created user %s (%s, role=%s)", id, label, role)
+	slog.Info("Created user", "id", id, "label", label, "role", role)
 	return user, nil
 }
 
@@ -449,7 +449,7 @@ func (pm *PermissionManager) DeleteUser(id string) error {
 	_, _ = pm.db.Exec("DELETE FROM device_permissions WHERE user_id=?", id)
 	delete(pm.perms, id)
 
-	log.Printf("[Permissions] Deleted user %s (%s)", id, user.Label)
+	slog.Info("Deleted user", "id", id, "label", user.Label)
 	return nil
 }
 

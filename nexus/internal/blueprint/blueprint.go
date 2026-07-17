@@ -44,7 +44,7 @@ package blueprint
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -155,7 +155,7 @@ func (r *Registry) CreateFromStruct(owner string, bp *Blueprint) (*Blueprint, er
 	}
 
 	r.blueprints[bp.ID] = bp
-	log.Printf("[Blueprint] Created %s (%s) by %s", bp.ID, bp.Name, owner)
+	slog.Info("Blueprint created", "id", bp.ID, "name", bp.Name, "owner", owner)
 	return bp, nil
 }
 
@@ -204,7 +204,7 @@ func (r *Registry) Update(id string, data []byte) (*Blueprint, error) {
 	}
 
 	r.blueprints[id] = &bp
-	log.Printf("[Blueprint] Updated %s (%s)", id, bp.Name)
+	slog.Info("Blueprint updated", "id", id, "name", bp.Name)
 	return &bp, nil
 }
 
@@ -216,7 +216,7 @@ func (r *Registry) Delete(id string) error {
 		return fmt.Errorf("blueprint %s not found", id)
 	}
 	delete(r.blueprints, id)
-	log.Printf("[Blueprint] Deleted %s", id)
+	slog.Info("Blueprint deleted", "id", id)
 	return nil
 }
 

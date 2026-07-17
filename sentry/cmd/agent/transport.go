@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -197,7 +197,7 @@ func (t *QUICTransport) Dial(ctx context.Context, addr string) error {
 	}
 	t.stream = stream
 
-	log.Printf("[QUIC] Connected to %s (cipher 0x%04X)", addr, conn.ConnectionState().TLS.CipherSuite)
+	slog.Info("QUIC connected", "addr", addr, "cipher", conn.ConnectionState().TLS.CipherSuite)
 	return nil
 }
 
@@ -313,7 +313,7 @@ func (m *TransportManager) Dial(ctx context.Context, addr string) error {
 	// Try primary first
 	if m.primary != nil {
 		if err := m.primary.Dial(ctx, addr); err != nil {
-			log.Printf("[Transport] Primary transport failed: %v, trying fallback", err)
+			slog.Warn("Primary transport failed, trying fallback", "error", err)
 			if m.fallback != nil {
 				if err2 := m.fallback.Dial(ctx, addr); err2 != nil {
 					return fmt.Errorf("all transports failed: primary=%v fallback=%v", err, err2)

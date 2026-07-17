@@ -18,7 +18,7 @@
 package livingcap
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -306,7 +306,7 @@ func (g *Graph) RegisterCell(id, provider, region string) *CellProfile {
 	profile := NewCellProfile(id, provider, region)
 	g.cells[id] = profile
 
-	log.Printf("[LivingCap] Cell registered: %s (%s/%s)", id, provider, region)
+	slog.Info("Cell registered", "id", id, "provider", provider, "region", region)
 	return profile
 }
 
@@ -344,7 +344,7 @@ func (g *Graph) RemoveCell(id string) {
 		}
 		g.workloadIndex[wt] = filtered
 	}
-	log.Printf("[LivingCap] Cell removed: %s", id)
+	slog.Info("Cell removed", "id", id)
 }
 
 // OnUpdate registers a callback when any Cell profile is updated.

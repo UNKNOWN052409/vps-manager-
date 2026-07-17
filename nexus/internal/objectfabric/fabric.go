@@ -14,7 +14,7 @@ package objectfabric
 import (
 	"crypto/sha256"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -177,7 +177,7 @@ func (f *Fabric) RegisterBackend(name string, b StorageBackend) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.backends[name] = b
-	log.Printf("[ObjectFabric] Registered backend: %s", name)
+	slog.Info("Registered backend", "name", name)
 }
 
 // UnregisterBackend removes a storage backend.
@@ -185,7 +185,7 @@ func (f *Fabric) UnregisterBackend(name string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	delete(f.backends, name)
-	log.Printf("[ObjectFabric] Unregistered backend: %s", name)
+	slog.Info("Unregistered backend", "name", name)
 }
 
 // Put stores an object with replication and optional erasure coding.
@@ -256,7 +256,7 @@ func (f *Fabric) Put(key string, data []byte, replicas int, opts *PutOptions) (*
 	f.objects[key] = obj
 	f.mu.Unlock()
 
-	log.Printf("[ObjectFabric] Stored %s (version=%d, size=%d, replicas=%d)", key, version, len(data), replicas)
+	slog.Info("Stored object", "key", key, "version", version, "size", len(data), "replicas", replicas)
 	return obj, nil
 }
 

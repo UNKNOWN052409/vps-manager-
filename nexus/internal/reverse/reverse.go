@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"math"
 	"net"
 	"net/http"
@@ -334,7 +334,7 @@ func (p *Proxy) handleConnect(nodeID string, w http.ResponseWriter, r *http.Requ
 	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
 	go p.copyAndObserve(nodeID, dst, client)
 	go p.copyAndObserve(nodeID, client, dst)
-	log.Printf("[ReverseProxy] CONNECT %s via %s", r.Host, nodeID)
+	slog.Info("CONNECT via proxy", "host", r.Host, "node", nodeID)
 }
 
 func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request) {
@@ -382,7 +382,7 @@ func (p *Proxy) handleHTTP(nodeID string, w http.ResponseWriter, r *http.Request
 	start := time.Now()
 	n, copyErr := io.Copy(w, resp.Body)
 	p.observe(nodeID, n, time.Since(start), copyErr)
-	log.Printf("[ReverseProxy] %s %s via %s", r.Method, out.URL.Host, nodeID)
+	slog.Info("Proxied request", "method", r.Method, "host", out.URL.Host, "node", nodeID)
 }
 
 func (p *Proxy) copyAndObserve(nodeID string, dst io.WriteCloser, src io.ReadCloser) {
@@ -417,6 +417,6 @@ func StartHTTPProxy(addr string, hub *Hub, mgr *fleet.Manager, preferred string,
 		s = scorer[0]
 	}
 	p := &Proxy{Hub: hub, Manager: mgr, PreferredNode: preferred, Scorer: s}
-	log.Printf("[ReverseProxy] HTTP/CONNECT proxy listening on %s (outbound-only Cell streams)", addr)
+	slog.Info("Proxy listening", "addr", addr)
 	return http.ListenAndServe(addr, p)
 }

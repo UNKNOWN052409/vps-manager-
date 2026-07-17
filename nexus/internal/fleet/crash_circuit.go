@@ -1,7 +1,7 @@
 package fleet
 
 import (
-	"log"
+	"log/slog"
 	"time"
 )
 
@@ -67,8 +67,7 @@ func (m *Manager) RecordCrash(nodeID string) bool {
 		if entry.state == CircuitClosed || entry.state == CircuitHalfOpen {
 			entry.state = CircuitOpen
 			entry.openedAt = now
-			log.Printf("[CircuitBreaker] ⛔ Node %s circuit OPEN: %d crashes in %v (consecutive=%d)",
-				nodeID, len(filtered), crashWindowDuration, entry.consecutive)
+			slog.Warn("Circuit breaker OPEN", "node", nodeID, "crashes", len(filtered), "window", crashWindowDuration, "consecutive", entry.consecutive)
 			return true
 		}
 	}
@@ -92,7 +91,7 @@ func (m *Manager) RecordRevive(nodeID string) {
 
 	if entry.state == CircuitHalfOpen {
 		entry.state = CircuitClosed
-		log.Printf("[CircuitBreaker] ✅ Node %s circuit CLOSED (half-open probe succeeded)", nodeID)
+		slog.Info("Circuit breaker CLOSED", "node", nodeID)
 	}
 }
 
@@ -114,7 +113,7 @@ func (m *Manager) IsCircuitTripped(nodeID string) bool {
 		// Check if cooldown has expired → move to half-open
 		if time.Since(entry.openedAt) > circuitCooldown {
 			entry.state = CircuitHalfOpen
-			log.Printf("[CircuitBreaker] 🔓 Node %s circuit HALF-OPEN (cooldown expired), allowing probe revive", nodeID)
+			slog.Info("Circuit breaker HALF-OPEN", "node", nodeID)
 			return false // permit one revive attempt
 		}
 		return true

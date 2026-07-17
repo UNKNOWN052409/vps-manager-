@@ -13,7 +13,7 @@
 package multiagent
 
 import (
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -88,7 +88,7 @@ func (c *Coordinator) RegisterAgent(a Agent) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.agents[a.Type()] = a
-	log.Printf("[MultiAgent] Registered agent: %s (%s)", a.Name(), a.Type())
+	slog.Info("Registered agent", "name", a.Name(), "type", a.Type())
 }
 
 // Tick runs one cycle of the multi-agent system:
@@ -122,7 +122,7 @@ func (c *Coordinator) Tick() {
 		if c.onDecision != nil {
 			executed := c.onDecision(prop)
 			if executed {
-				log.Printf("[MultiAgent] Executed %s proposal: %s on %s", prop.AgentType, prop.Action, prop.Target)
+				slog.Info("Executed agent proposal", "agent_type", prop.AgentType, "action", prop.Action, "target", prop.Target)
 			}
 		}
 	}
@@ -289,7 +289,7 @@ func (c *Coordinator) SetAgentTickFn(t AgentType, fn func() []Proposal) {
 	if a, ok := c.agents[t]; ok {
 		if ba, ok := a.(*BaseAgent); ok {
 			ba.tickFn = fn
-			log.Printf("[MultiAgent] Tick function set for agent: %s", t)
+			slog.Info("Tick function set for agent", "name", t)
 		}
 	}
 }

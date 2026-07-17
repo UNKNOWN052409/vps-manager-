@@ -3,7 +3,7 @@ package evolution
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -59,7 +59,7 @@ func NewBenchmarkRunner(maxHistory int) *BenchmarkRunner {
 // updates the baseline for the subsystem, and appends to history.
 func (br *BenchmarkRunner) RunBenchmark(ctx context.Context, kind GenomeKind, name string, fn BenchmarkFunc, thresholds map[string]float64) (*BenchmarkResult, error) {
 	start := time.Now()
-	log.Printf("[Evolution::Benchmark] Running %s benchmark: %s", kind, name)
+	slog.Info("Running benchmark", "kind", kind, "name", name)
 
 	result, err := fn(ctx)
 	if err != nil {
@@ -111,8 +111,7 @@ func (br *BenchmarkRunner) RunBenchmark(ctx context.Context, kind GenomeKind, na
 	}
 	br.mu.Unlock()
 
-	log.Printf("[Evolution::Benchmark] %s completed: passed=%v, metrics=%v, improvement=%v",
-		name, result.Passed, result.Metrics, result.Improvement)
+	slog.Info("Benchmark completed", "name", name, "passed", result.Passed, "metrics", result.Metrics, "improvement", result.Improvement)
 
 	return result, nil
 }

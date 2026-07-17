@@ -18,7 +18,7 @@ package tracing
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -70,7 +70,7 @@ func Init(ctx context.Context, serviceName, serviceVersion string) (func(), erro
 			sdktrace.WithResource(res),
 			sdktrace.WithSampler(sdktrace.NeverSample()),
 		)
-		log.Println("[Tracing] OTEL endpoint not set — running in no-op mode (safe to instrument)")
+		slog.Info("OTEL endpoint not set, running in no-op mode")
 	} else {
 		// OTLP HTTP exporter
 		opts := []otlptracehttp.Option{
@@ -95,7 +95,7 @@ func Init(ctx context.Context, serviceName, serviceVersion string) (func(), erro
 			sdktrace.WithResource(res),
 			sdktrace.WithSampler(sampler),
 		)
-		log.Printf("[Tracing] OTLP exporter initialized → %s (sample rate: %.2f)", endpoint, sampleRate())
+		slog.Info("OTLP exporter initialized", "endpoint", endpoint, "sample_rate", sampleRate())
 	}
 
 	// Set global tracer provider and propagator
@@ -110,9 +110,9 @@ func Init(ctx context.Context, serviceName, serviceVersion string) (func(), erro
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := tracerProvider.Shutdown(ctx); err != nil {
-			log.Printf("[Tracing] shutdown error: %v", err)
+			slog.Error("Tracing shutdown error", "error", err)
 		}
-		log.Println("[Tracing] flushed and shutdown")
+		slog.Info("Tracing flushed and shutdown")
 	}, nil
 }
 

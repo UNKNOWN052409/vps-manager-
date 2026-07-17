@@ -15,7 +15,7 @@ package knowledgefabric
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -298,7 +298,7 @@ func (e *Engine) AddPeer(peerID string, trustScore float64) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.peers[peerID] = trustScore
-	log.Printf("[KnowledgeFabric] Peer added: %s (trust=%.2f)", peerID, trustScore)
+	slog.Info("Peer added", "peer", peerID, "trust_score", trustScore)
 }
 
 // RemovePeer removes a peer.
@@ -354,8 +354,7 @@ func (e *Engine) ExchangeWithPeer(peerID string) (int, error) {
 
 	// Merge peer knowledge
 	merged := e.store.MergeFromFederation(peerRecords, trust)
-	log.Printf("[KnowledgeFabric] Exchange with %s: sent %d, received %d, merged %d",
-		peerID, len(snapshot), len(peerRecords), merged)
+	slog.Info("Knowledge exchange completed", "peer", peerID, "sent", len(snapshot), "received", len(peerRecords), "merged", merged)
 	return merged, nil
 }
 

@@ -10,7 +10,7 @@ package secegn
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -99,7 +99,7 @@ func (ts *TrustStore) RecordEvent(entityID string, event SecurityEvent) {
 	newScore := math.Max(0, math.Min(1, currentScore+delta))
 	ts.scores[entityID] = newScore
 
-	log.Printf("[Security] Trust %s: %.3f → %.3f (%s)", entityID, currentScore, newScore, event.Type)
+	slog.Info("Trust score updated", "entity", entityID, "score_old", currentScore, "score_new", newScore, "event_type", event.Type)
 }
 
 // GetHistory returns recent security events for an entity.
@@ -266,7 +266,7 @@ func (e *Engine) ReportEvent(event SecurityEvent) {
 
 	// Check quarantine
 	if e.trust.IsQuarantined(entityID, e.quarantineThreshold) {
-		log.Printf("[Security] QUARANTINE %s (trust=%.2f)", entityID, e.trust.GetScore(entityID))
+		slog.Warn("Entity quarantined", "entity", entityID, "trust_score", e.trust.GetScore(entityID))
 
 		if e.onQuarantine != nil {
 			e.onQuarantine(entityID)

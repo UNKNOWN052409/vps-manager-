@@ -13,7 +13,7 @@ package platform
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os/exec"
 	"runtime"
 	"strings"
@@ -174,8 +174,9 @@ func DetectDistro() *DistroInfo {
 	}
 
 	cachedDistro = info
-	log.Printf("[Distro] Detected: %s %s (%s) | init=%s pkg=%s shell=%s",
-		info.Name, info.Version, info.Family, info.Init, info.PkgCmd, info.Shell)
+	slog.Info("Distro detected",
+		"name", info.Name, "version", info.Version, "family", info.Family,
+		"init", info.Init, "pkg", info.PkgCmd, "shell", info.Shell)
 	return info
 }
 

@@ -17,7 +17,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -261,7 +261,8 @@ func main() {
 
 	u, err := url.Parse(*server)
 	if err != nil {
-		log.Fatalf("Invalid server URL: %v", err)
+		slog.Error("Invalid server URL", "error", err)
+		os.Exit(1)
 	}
 
 	// Build connection URL with auth
@@ -308,7 +309,7 @@ func main() {
 	for ctx.Err() == nil {
 		err := runClient(ctx, u.String(), *clientID, *name, nodes)
 		if err != nil {
-			log.Printf("Connection error: %v — reconnecting in 5s...", err)
+			slog.Warn("Connection error, reconnecting in 5s", "error", err)
 			select {
 			case <-ctx.Done():
 				return
@@ -351,7 +352,7 @@ func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nod
 	if err := conn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(env)); err != nil {
 		return fmt.Errorf("register: %w", err)
 	}
-	log.Printf("Registered client session: %s", clientID)
+	slog.Info("Registered client session", "client_id", clientID)
 
 	// Start read loop
 	errCh := make(chan error, 2)

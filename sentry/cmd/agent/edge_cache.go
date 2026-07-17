@@ -9,7 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -126,9 +126,9 @@ func (a *agent) startEdgeCacheFromCommand(params map[string]string) protocol.Com
 	globalEdgeCache.started = time.Now()
 	a.addServiceAdvert("fabric-edge-cache", port)
 	go func() {
-		log.Printf("[EdgeCache] public edge cache listening on %s cache=%s core=%s", listen, cacheDir, coreBase)
+		slog.Info("Edge cache listening", "listen", listen, "cache_dir", cacheDir, "core", coreBase)
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Printf("[EdgeCache] server stopped: %v", err)
+			slog.Error("Edge cache server stopped", "error", err)
 		}
 	}()
 	return protocol.CommandResult{Success: true, Output: fmt.Sprintf("edge cache started listen=%s cache_dir=%s core=%s max_cache_bytes=%d max_object_bytes=%d", listen, cacheDir, coreBase, maxCacheBytes, maxObjectBytes)}

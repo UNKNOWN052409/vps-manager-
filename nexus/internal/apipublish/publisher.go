@@ -9,7 +9,7 @@ package apipublish
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -100,7 +100,7 @@ func (p *Publisher) Publish(name, target string, port int) (*Endpoint, error) {
 	proxy := httputil.NewSingleHostReverseProxy(proxyURL)
 	proxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
 		p.MarkHealth(name, false)
-		log.Printf("[APIPublish] Proxy error for %s: %v", name, err)
+		slog.Error("Proxy error", "name", name, "error", err)
 		http.Error(w, fmt.Sprintf("backend error: %v", err), http.StatusBadGateway)
 	}
 
@@ -117,7 +117,7 @@ func (p *Publisher) Publish(name, target string, port int) (*Endpoint, error) {
 	}
 
 	p.endpoints[name] = ep
-	log.Printf("[APIPublish] Published '%s' → %s:%d (URL: %s)", name, target, port, ep.URL)
+	slog.Info("Published endpoint", "name", name, "target", target, "port", port, "url", ep.URL)
 
 	// Start background health checker
 	go p.healthLoop(name, target, port)
@@ -171,7 +171,7 @@ func (p *Publisher) Unpublish(name string) error {
 		return fmt.Errorf("endpoint %s not found", name)
 	}
 	delete(p.endpoints, name)
-	log.Printf("[APIPublish] Unpublished '%s'", name)
+	slog.Info("Unpublished endpoint", "name", name)
 	return nil
 }
 

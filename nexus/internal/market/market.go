@@ -15,7 +15,7 @@ package market
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -108,7 +108,7 @@ func (m *Marketplace) CreateListing(l *Listing) {
 		l.ExpiresAt = time.Now().Add(24 * time.Hour)
 	}
 	m.listings[l.ID] = l
-	log.Printf("[Market] New listing %s: %d cores, $%.3f/hr", l.ID, l.CPUCores, l.PriceHour)
+	slog.Info("New market listing", "id", l.ID, "cores", l.CPUCores, "price_hour", l.PriceHour)
 
 	// Update spot price (running average)
 	m.spotPrice = m.spotPrice*0.9 + l.PriceHour*0.1
@@ -135,7 +135,7 @@ func (m *Marketplace) PlaceBid(b *Bid) {
 			listing.Available = false
 		}
 
-		log.Printf("[Market] Deal made: %s ↔ %s @ $%.3f/hr", b.ID, deal.ListingID, deal.Price)
+		slog.Info("Market deal made", "buyer", b.ID, "listing", deal.ListingID, "price", deal.Price)
 	}
 }
 

@@ -9,7 +9,7 @@ package harness
 import (
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"math/rand"
 	"sync"
 	"sync/atomic"
@@ -220,7 +220,7 @@ func (s *SentinelSim) sendHeartbeat() {
 	}
 
 	if err != nil {
-		log.Printf("[%s] heartbeat error: %v", s.NodeID, err)
+		slog.Error("Heartbeat error", "node", s.NodeID, "error", err)
 		s.alive.Store(false)
 	}
 }
@@ -237,7 +237,7 @@ func (s *SentinelSim) readLoop() {
 		_, msg, err := conn.ReadMessage()
 		if err != nil {
 			if s.IsAlive() {
-				log.Printf("[%s] read error: %v", s.NodeID, err)
+				slog.Error("Read error", "node", s.NodeID, "error", err)
 				s.alive.Store(false)
 			}
 			return
@@ -269,7 +269,7 @@ func (s *SentinelSim) readLoop() {
 			s.writeMu.Unlock()
 
 		case "error":
-			log.Printf("[%s] core error: %s", s.NodeID, string(env.Data))
+			slog.Error("Core error", "node", s.NodeID, "data", string(env.Data))
 		}
 	}
 }

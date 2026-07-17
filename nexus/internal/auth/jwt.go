@@ -14,7 +14,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"strings"
 	"time"
@@ -592,7 +592,7 @@ func getOrGenerateHMACSecret() ([]byte, error) {
 		if len(secret) != 32 {
 			return nil, fmt.Errorf("invalid JWT_HMAC_SECRET length: got %d bytes, need 32", len(secret))
 		}
-		log.Printf("[JWT] Using HMAC secret from %s environment variable", EnvHMACSecret)
+		slog.Info("Using HMAC secret from environment variable", "env_var", EnvHMACSecret)
 		return secret, nil
 	}
 
@@ -601,8 +601,8 @@ func getOrGenerateHMACSecret() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	log.Printf("[JWT] WARNING: No %s set. Generated ephemeral secret (tokens invalid on restart)", EnvHMACSecret)
-	log.Printf("[JWT] To persist: export %s=%x", EnvHMACSecret, secret)
+	slog.Warn("No HMAC secret set, generated ephemeral secret", "env_var", EnvHMACSecret)
+	slog.Info("To persist HMAC secret", "env_var", EnvHMACSecret, "secret_hex", secret)
 	return secret, nil
 }
 
@@ -618,6 +618,6 @@ func getRS256KeyPair() (*rsa.PrivateKey, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load RSA private key from %s: %w", EnvRSAPrivateKey, err)
 	}
-	log.Printf("[JWT] Loaded RSA private key from %s", EnvRSAPrivateKey)
+	slog.Info("Loaded RSA private key", "env_var", EnvRSAPrivateKey)
 	return privKey, nil
 }

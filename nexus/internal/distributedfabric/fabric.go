@@ -7,7 +7,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"hash/crc32"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -86,7 +86,7 @@ func (r *ConsistentHashRing) AddNode(id, address string, weight int) {
 	r.rebuildRing()
 	r.totalRebalances++
 	r.lastRebalance = time.Now()
-	log.Printf("[DistFabric] Ring node added: %s (weight=%d)", id, weight)
+	slog.Info("Ring node added", "id", id, "weight", weight)
 }
 
 // RemoveNode removes a node from the ring and rebalances.
@@ -97,7 +97,7 @@ func (r *ConsistentHashRing) RemoveNode(id string) {
 	delete(r.nodes, id)
 	r.rebuildRing()
 	r.totalRebalances++
-	log.Printf("[DistFabric] Ring node removed: %s", id)
+	slog.Info("Ring node removed", "id", id)
 }
 
 // MarkOffline marks a node offline without removing it (for temporary failures).
@@ -358,7 +358,7 @@ func (g *GC) Collect() int {
 	g.mu.Unlock()
 
 	if len(keys) > 0 {
-		log.Printf("[DistFabric] GC collected %d objects", len(keys))
+		slog.Info("GC collected objects", "count", len(keys))
 	}
 
 	return len(keys)

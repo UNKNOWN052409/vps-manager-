@@ -1,0 +1,358 @@
+"""
+serve.py — FastAPI inference service for all ML models.
+
+Loads ONNX models at startup and provides REST endpoints for each model.
+Runs on a single CPU core with <200MB RAM total.
+
+Endpoints:
+  POST /predict/traffic    — TFT traffic forecast
+  POST /predict/anomaly    — Autoencoder anomaly score
+  POST /predict/waf        — WAF attack classifier
+  POST /predict/resource   — CatBoost resource predictor
+
+Run: uvicorn serve:app --host 127.0.0.1 --port 9010 --workers 1
+"""
+
+import json
+import logging
+import os
+import sys
+from typing import List, Optional
+
+import numpy as np
+import onnxruntime as ort
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+# Contextual Bandit for load balancing
+from bandit import ContextualBandit
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("ml-engine")
+
+# ── Paths ────────────────────────────────────────────────────────────────────
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.path.join(os.path.dirname(BASE_DIR), "models")
+
+app = FastAPI(title="ML Engine", version="1.0.0")
+
+# ── Request Models ───────────────────────────────────────────────────────────
+
+
+class TrafficRequest(BaseModel):
+    lookback: List[float] = Field(..., description="48 hourly observations of [hour_sin, hour_cos, requests_norm, cpu_norm, latency_norm]")
+    horizon: int = Field(default=24, ge=1, le=48)
+
+
+class TrafficResponse(BaseModel):
+    predictions: List[float]
+    p10: List[float]
+    p90: List[float]
+    model: str = "tft"
+
+
+class AnomalyRequest(BaseModel):
+    window: List[float] = Field(..., description="24 hourly request counts (normalized)")
+
+
+class AnomalyResponse(BaseModel):
+    anomaly_score: float
+    reconstruction: List[float]
+    is_anomaly: bool
+    threshold: float
+
+
+class WAFRequest(BaseModel):
+    request: str = Field(..., description="Raw HTTP request line/body")
+
+
+class WAFResponse(BaseModel):
+    is_attack: bool
+    probability: float
+    confidence: float
+
+
+class ResourceRequest(BaseModel):
+    features: List[float] = Field(..., description="Feature vector matching training order")
+
+
+class ResourceResponse(BaseModel):
+    cpu_predicted: float
+    ram_predicted: float
+
+
+class BanditRequest(BaseModel):
+    context: List[float] = Field(..., description="Context vector [cpu, ram, conns, latency, p95] all 0-1 scaled")
+    reward: Optional[float] = Field(default=None, description="If provided, trains the model with this reward")
+    action_taken: Optional[int] = Field(default=None, description="Action that was taken (required if reward is given)")
+
+
+class BanditResponse(BaseModel):
+    action: int
+    action_name: str
+    stats: dict
+
+
+# ── Model Loading ────────────────────────────────────────────────────────────
+
+class MLModel:
+    """Wrapper for ONNX model inference."""
+
+    def __init__(self, name: str, onnx_path: str):
+        self.name = name
+        self.onnx_path = onnx_path
+        self.session = None
+        self.input_name = None
+        self.output_names = None
+
+    def load(self):
+        if not os.path.exists(self.onnx_path):
+            logger.warning(f"Model not found: {self.onnx_path}")
+            return False
+        try:
+            self.session = ort.InferenceSession(
+                self.onnx_path,
+                providers=["CPUExecutionProvider"],
+            )
+            self.input_name = self.session.get_inputs()[0].name
+            self.output_names = [o.name for o in self.session.get_outputs()]
+            logger.info(f"✅ Loaded {self.name} ({os.path.getsize(self.onnx_path) / 1024:.0f}KB)")
+            return True
+        except Exception as e:
+            logger.error(f"Failed to load {self.name}: {e}")
+            return False
+
+    def predict(self, input_array: np.ndarray):
+        if self.session is None:
+            raise RuntimeError(f"Model {self.name} not loaded")
+        return self.session.run(self.output_names, {self.input_name: input_array.astype(np.float32)})
+
+
+# Lazy-loaded model instances
+models = {
+    "tft": MLModel("TFT Traffic", os.path.join(MODELS_DIR, "tft_traffic.onnx")),
+    "autoencoder": MLModel("Autoencoder", os.path.join(MODELS_DIR, "traffic_autoencoder.onnx")),
+}
+
+# WAF uses joblib (scikit-learn pipeline) not ONNX
+waf_pipeline = None
+waf_threshold = 0.5
+
+# Resource predictor uses CatBoost native format
+resource_cpu_model = None
+resource_ram_model = None
+resource_features = None
+
+# Contextual Bandit for load balancing
+bandit = None
+BANDIT_PATH = os.path.join(MODELS_DIR, "bandit_weights.json")
+
+
+# ── Startup ──────────────────────────────────────────────────────────────────
+
+@app.on_event("startup")
+def startup():
+    """Load all available models on startup."""
+    for name, model in models.items():
+        model.load()
+
+    global waf_pipeline, waf_threshold
+    waf_joblib = os.path.join(MODELS_DIR, "waf_classifier.joblib")
+    if os.path.exists(waf_joblib):
+        try:
+            import joblib
+            waf_pipeline = joblib.load(waf_joblib)
+            logger.info(f"✅ Loaded WAF classifier ({os.path.getsize(waf_joblib) / 1024:.0f}KB)")
+        except Exception as e:
+            logger.error(f"Failed to load WAF model: {e}")
+
+    # Try to load CatBoost models
+    global resource_cpu_model, resource_ram_model, resource_features
+    cpu_cbm = os.path.join(MODELS_DIR, "resource_cpu.cbm")
+    ram_cbm = os.path.join(MODELS_DIR, "resource_ram.cbm")
+    feat_json = os.path.join(MODELS_DIR, "resource_features.json")
+
+    if os.path.exists(cpu_cbm) and os.path.exists(ram_cbm):
+        try:
+            from catboost import CatBoostRegressor
+            resource_cpu_model = CatBoostRegressor()
+            resource_cpu_model.load_model(cpu_cbm)
+            resource_ram_model = CatBoostRegressor()
+            resource_ram_model.load_model(ram_cbm)
+
+            if os.path.exists(feat_json):
+                with open(feat_json) as f:
+                    resource_features = json.load(f)
+            logger.info(f"✅ Loaded CatBoost models")
+        except Exception as e:
+            logger.error(f"Failed to load CatBoost: {e}")
+
+    logger.info("ML Engine ready on 127.0.0.1:9010")
+
+    # Load Contextual Bandit
+    global bandit
+    if os.path.exists(BANDIT_PATH):
+        try:
+            bandit = ContextualBandit.load(BANDIT_PATH)
+            logger.info(f"Loaded Contextual Bandit ({bandit.n_predictions} predictions)")
+        except Exception as e:
+            logger.error(f"Failed to load bandit: {e}")
+            bandit = ContextualBandit()
+    else:
+        bandit = ContextualBandit()
+        logger.info("Initialized new Contextual Bandit")
+
+
+# ── Endpoints ────────────────────────────────────────────────────────────────
+
+
+@app.get("/health")
+def health():
+    """Health check endpoint."""
+    status = {}
+    for name, model in models.items():
+        status[name] = "loaded" if model.session is not None else "not_found"
+    status["waf"] = "loaded" if waf_pipeline is not None else "not_found"
+    status["resource"] = "loaded" if resource_cpu_model is not None else "not_found"
+    return {"status": "ok", "models": status}
+
+
+@app.post("/predict/traffic", response_model=TrafficResponse)
+def predict_traffic(req: TrafficRequest):
+    """Predict future traffic using TFT model."""
+    tft = models.get("tft")
+    if tft is None or tft.session is None:
+        raise HTTPException(503, "TFT model not loaded. Run training first.")
+
+    lookback = np.array(req.lookback, dtype=np.float32)
+
+    # Reshape to [1, lookback, features]
+    # Expected: [48, 5] where features are [hour_sin, hour_cos, requests_norm, cpu_norm, latency_norm]
+    if len(lookback.shape) == 1:
+        # Assume flat array, try to reshape
+        n_features = 5
+        lookback_len = len(lookback) // n_features
+        if lookback_len * n_features != len(lookback):
+            raise HTTPException(400, f"Expected multiple of {n_features} values, got {len(lookback)}")
+        lookback = lookback.reshape(1, lookback_len, n_features)
+    elif len(lookback.shape) == 2:
+        lookback = lookback.reshape(1, *lookback.shape)
+
+    pred, p10, p90 = tft.predict(lookback)
+    horizon = min(req.horizon, len(pred[0]))
+
+    return TrafficResponse(
+        predictions=pred[0][:horizon].tolist(),
+        p10=p10[0][:horizon].tolist(),
+        p90=p90[0][:horizon].tolist(),
+    )
+
+
+@app.post("/predict/anomaly", response_model=AnomalyResponse)
+def predict_anomaly(req: AnomalyRequest):
+    """Detect anomalies in recent traffic window using autoencoder."""
+    ae = models.get("autoencoder")
+    if ae is None or ae.session is None:
+        raise HTTPException(503, "Autoencoder model not loaded. Run training first.")
+
+    window = np.array(req.window, dtype=np.float32).reshape(1, -1)
+
+    recon, scores = ae.predict(window)
+    mse = float(np.mean((window - recon) ** 2))
+
+    # Adaptive threshold (can be updated from training stats)
+    threshold = 0.1  # Will be calibrated from training
+
+    return AnomalyResponse(
+        anomaly_score=mse,
+        reconstruction=recon[0].tolist(),
+        is_anomaly=mse > threshold,
+        threshold=threshold,
+    )
+
+
+@app.post("/predict/waf", response_model=WAFResponse)
+def predict_waf(req: WAFRequest):
+    """Classify HTTP request as attack or benign."""
+    global waf_pipeline
+    if waf_pipeline is None:
+        raise HTTPException(503, "WAF model not loaded. Run training first.")
+
+    proba = waf_pipeline.predict_proba([req.request])[0]
+    attack_prob = float(proba[1]) if len(proba) > 1 else 0.0
+    is_attack = attack_prob > waf_threshold
+
+    return WAFResponse(
+        is_attack=is_attack,
+        probability=attack_prob,
+        confidence=abs(attack_prob - 0.5) * 2,  # 0.0 to 1.0
+    )
+
+
+@app.post("/predict/resource", response_model=ResourceResponse)
+def predict_resource(req: ResourceRequest):
+    """Predict future CPU and RAM usage."""
+    global resource_cpu_model, resource_ram_model
+    if resource_cpu_model is None or resource_ram_model is None:
+        raise HTTPException(503, "Resource model not loaded. Run training first.")
+
+    features = np.array(req.features, dtype=np.float32).reshape(1, -1)
+
+    cpu_pred = float(resource_cpu_model.predict(features)[0])
+    ram_pred = float(resource_ram_model.predict(features)[0])
+
+    return ResourceResponse(
+        cpu_predicted=min(cpu_pred, 100.0),
+        ram_predicted=min(ram_pred, 100.0),
+    )
+
+
+@app.post("/predict/bandit", response_model=BanditResponse)
+def predict_bandit(req: BanditRequest):
+    """Contextual Bandit for load balancing decisions.
+
+    If reward is provided, also trains the bandit online.
+    """
+    if bandit is None:
+        raise HTTPException(503, "Contextual Bandit not initialized")
+
+    if len(req.context) != 5:
+        raise HTTPException(400, "Context must have exactly 5 values: [cpu, ram, conns, latency, p95]")
+
+    # If training signal provided, learn first
+    if req.reward is not None and req.action_taken is not None:
+        bandit.learn(req.context, req.action_taken, req.reward)
+        # Persist periodically
+        if bandit.n_predictions % 10 == 0:
+            try:
+                bandit.save(BANDIT_PATH)
+            except Exception:
+                pass
+
+    # Predict action
+    action = bandit.predict(req.context, explore=(req.reward is None))
+    action_name = bandit.get_action_name(action)
+    stats = bandit.get_stats()
+
+    return BanditResponse(
+        action=action,
+        action_name=action_name,
+        stats=stats,
+    )
+
+
+@app.get("/bandit/stats")
+def bandit_stats():
+    """Get contextual bandit training statistics."""
+    if bandit is None:
+        raise HTTPException(503, "Contextual Bandit not initialized")
+    return bandit.get_stats()
+
+
+# ── Main ─────────────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=9010, log_level="info")

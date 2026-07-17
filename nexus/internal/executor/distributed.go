@@ -21,7 +21,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -110,8 +110,7 @@ func (de *DistributedExecutor) RunDistributed(
 
 	// Generate tasks based on strategy
 	tasks := de.generateTasks(nodeIDs, command, strategy)
-	log.Printf("[DistExec] Running %d chunks across %d nodes (strategy=%s, reducer=%s)",
-		len(tasks), len(nodeIDs), strategy, reducer)
+	slog.Info("Running distributed execution", "chunks", len(tasks), "nodes", len(nodeIDs), "strategy", strategy, "reducer", reducer)
 
 	// Dispatch all tasks in parallel
 	results := de.dispatchAll(ctx, tasks, timeout)
@@ -131,8 +130,7 @@ func (de *DistributedExecutor) RunDistributed(
 			successCount++
 		}
 	}
-	log.Printf("[DistExec] Completed: %d/%d chunks succeeded, merged output: %d bytes",
-		successCount, len(results), len(merged))
+	slog.Info("Distributed execution completed", "success", successCount, "total", len(results), "bytes", len(merged))
 
 	return merged, nil
 }
@@ -164,7 +162,7 @@ func (de *DistributedExecutor) RunDistributedWithInput(
 		idx++
 	}
 
-	log.Printf("[DistExec] Running %d custom-input tasks across %d nodes", len(tasks), len(inputs))
+	slog.Info("Running custom-input tasks", "tasks", len(tasks), "nodes", len(inputs))
 	results := de.dispatchAll(ctx, tasks, timeout)
 
 	mergeFn, ok := de.mergeFns[reducer]

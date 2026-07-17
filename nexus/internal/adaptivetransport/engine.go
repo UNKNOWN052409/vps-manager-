@@ -24,7 +24,7 @@ package adaptivetransport
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -216,7 +216,7 @@ func (e *Engine) RecordFailure(from, to string, pathType PathType) {
 		if p.Reliability < 0.3 && p.Samples > 3 {
 			e.totalFailovers++
 			e.lastFailover = time.Now()
-			log.Printf("[AdaptiveTransport] Failover triggered: %s→%s (%s) reliability=%.2f", from, to, pathType, p.Reliability)
+			slog.Warn("Adaptive transport failover", "from", from, "to", to, "path_type", pathType, "reliability", p.Reliability)
 		}
 	}
 }
@@ -537,8 +537,7 @@ func (h *Healer) ReportFailure(connID string) bool {
 	h.mu.Unlock()
 
 	if needsHeal {
-		log.Printf("[AdaptiveTransport] Healing connection %s (%s→%s): reliability=%.2f failures=%d heals=%d",
-			connID, ch.FromNode, ch.ToNode, ch.Reliability, ch.FailureCount, ch.HealCount)
+		slog.Info("Healing transport connection", "conn", connID, "from", ch.FromNode, "to", ch.ToNode, "reliability", ch.Reliability, "failures", ch.FailureCount, "heals", ch.HealCount)
 		h.totalRecoveries++
 		return true
 	}

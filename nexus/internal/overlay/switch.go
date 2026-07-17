@@ -20,7 +20,7 @@ package overlay
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"sync"
 	"time"
@@ -89,7 +89,7 @@ func (vs *VirtualSwitch) AssignIP(nodeID, realIP, gpuModel string, vramGB float6
 		LastSeen:  time.Now(),
 	}
 
-	log.Printf("[Overlay] Assigned %s → %s (GPU: %s, VRAM: %.1fGB)", nodeID, vip, gpuModel, vramGB)
+	slog.Info("Assigned node to mesh", "node", nodeID, "vip", vip, "gpu", gpuModel, "vram_gb", vramGB)
 	return vip
 }
 
@@ -98,7 +98,7 @@ func (vs *VirtualSwitch) RemoveNode(nodeID string) {
 	vs.mu.Lock()
 	defer vs.mu.Unlock()
 	delete(vs.nodes, nodeID)
-	log.Printf("[Overlay] Removed %s from mesh", nodeID)
+	slog.Info("Removed node from mesh", "node", nodeID)
 }
 
 // GetPeerIPs returns the virtual IPs of all other nodes (for NCCL setup).

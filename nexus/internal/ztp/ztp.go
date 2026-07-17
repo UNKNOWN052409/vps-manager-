@@ -15,7 +15,7 @@ package ztp
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -226,7 +226,7 @@ func (c *Controller) recordEvent(eventType, action, description, status, severit
 		c.events = c.events[len(c.events)-1000:]
 	}
 
-	log.Printf("[ZTP] %s: %s → %s (%s)", eventType, action, description, status)
+	slog.Info("ZTP event", "type", eventType, "action", action, "description", description, "status", status)
 
 	// Notify if callback registered
 	if c.onNotify != nil && severity == "critical" {
@@ -275,7 +275,7 @@ func (c *Controller) Start() {
 	c.mu.Unlock()
 
 	go func() {
-		log.Printf("[ZTP] Zero-Touch Operations loop started (interval=%v)", c.loopInterval)
+		slog.Info("ZTP loop started", "interval", c.loopInterval)
 		ticker := time.NewTicker(c.loopInterval)
 		defer ticker.Stop()
 		for range ticker.C {
@@ -395,7 +395,7 @@ func (c *Controller) executeAction(policy RemediationPolicy) {
 	if err != nil {
 		result = fmt.Sprintf("Action failed: %v", err)
 		c.completeEvent(policy.Action, policy.Name, result)
-		log.Printf("[ZTP] Action %s failed: %v", policy.Name, err)
+		slog.Error("ZTP action failed", "policy", policy.Name, "error", err)
 	} else {
 		c.completeEvent(policy.Action, policy.Name, result)
 	}

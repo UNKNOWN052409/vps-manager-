@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"os"
 	"path/filepath"
@@ -620,7 +620,7 @@ func (o *OnlineOptimizer) LoadState() error {
 	// Reset convergence so we continue
 	o.cmaes.Converged = false
 
-	log.Printf("[Optimizer] State restored from %s (%d params, %d generations, fitness=%.4f)", path, len(o.params), o.gen, o.bestFitness)
+	slog.Info("Optimizer state restored", "path", path, "params", len(o.params), "generations", o.gen, "fitness", o.bestFitness)
 	return nil
 }
 
@@ -739,7 +739,7 @@ func (o *OnlineOptimizer) autoRestartLocked() {
 	o.applyParamsLocked(bestCopy)
 	o.bestFitness = o.cmaes.BestFval
 
-	log.Printf("[Optimizer] Auto-restart #%d at refined bounds (sigma=%.4f)", o.RestartCount, o.cmaes.Sigma)
+	slog.Info("Optimizer auto-restart", "restart", o.RestartCount, "sigma", o.cmaes.Sigma)
 }
 
 // Gen returns the current generation count.

@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/binary"
-	"log"
+	"log/slog"
 	"net"
 	"sync"
 	"time"
@@ -89,7 +89,7 @@ func (ppr *packetpairResponder) Start() error {
 		defer ppr.wg.Done()
 		defer conn.Close()
 
-		log.Printf("[PacketPair] Responder listening on :%d", ppr.port)
+		slog.Info("PacketPair responder listening", "port", ppr.port)
 
 		// Periodic cleanup goroutine
 		go ppr.cleanupLoop()
@@ -172,7 +172,7 @@ func (ppr *packetpairResponder) Start() error {
 
 			// Echo back the enhanced probe packet
 			if _, err := conn.WriteTo(buf[:n], remoteAddr); err != nil {
-				log.Printf("[PacketPair] Write error: %v", err)
+				slog.Error("PacketPair write error", "error", err)
 			}
 		}
 	}()

@@ -17,7 +17,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"path"
 	"sync"
@@ -110,7 +110,7 @@ func MountLocal(backend Backend, mountPoint string, serverURL ...string) (*fuse.
 		return nil, fmt.Errorf("mount FUSE: %w", err)
 	}
 
-	log.Printf("[Mount] VPSFS mounted at %s (server=%s)", mountPoint, url)
+	slog.Info("VPSFS mounted", "mount_point", mountPoint, "server", url)
 	return server, nil
 }
 
@@ -605,7 +605,7 @@ func NewVPSSyncClient(backend Backend, localRoot, remoteRoot string) *VPSSyncCli
 
 // Start begins syncing in the background.
 func (sc *VPSSyncClient) Start() {
-	log.Printf("[Mount] Sync client: %s ↔ remote (interval=%v)", sc.LocalRoot, sc.Interval)
+	slog.Info("Sync client started", "local_root", sc.LocalRoot, "interval", sc.Interval)
 	ticker := time.NewTicker(sc.Interval)
 	defer ticker.Stop()
 
