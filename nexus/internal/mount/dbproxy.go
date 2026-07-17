@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"path"
 	"strings"
@@ -348,7 +348,7 @@ func (b *DBProxyBackend) OpenWrite(vpath string) (io.WriteCloser, error) {
 func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 	data, err := io.ReadAll(r)
 	if err != nil {
-		log.Printf("[DBProxy] Write read failed: %v", err)
+		slog.Error("DBProxy write read failed", "err", err)
 		return
 	}
 
@@ -359,7 +359,7 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 	// Detect columns from table schema
 	discovered, err := b.discoverTables()
 	if err != nil {
-		log.Printf("[DBProxy] Write failed: %v", err)
+		slog.Error("DBProxy write failed", "err", err)
 		return
 	}
 	tableFound := false
@@ -370,7 +370,7 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 		}
 	}
 	if !tableFound {
-		log.Printf("[DBProxy] Write failed: table %s not found", tableName)
+		slog.Error("DBProxy write failed: table not found", "table", tableName)
 		return
 	}
 
@@ -384,7 +384,7 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 	}
 	colRows, err := b.db.Query(colQuery)
 	if err != nil {
-		log.Printf("[DBProxy] Write column query failed: %v", err)
+		slog.Error("DBProxy write column query failed", "err", err)
 		return
 	}
 	defer colRows.Close()
@@ -408,7 +408,7 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 	}
 
 	if len(columns) == 0 {
-		log.Printf("[DBProxy] Write failed: no columns found for %s", tableName)
+		slog.Error("DBProxy write failed: no columns found", "table", tableName)
 		return
 	}
 
@@ -451,7 +451,7 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 	}
 
 	if len(records) == 0 {
-		log.Printf("[DBProxy] Write: no records to insert")
+		slog.Info("DBProxy write: no records to insert")
 		return
 	}
 
@@ -475,11 +475,11 @@ func (b *DBProxyBackend) dbWriteWorker(tableName, format string, r io.Reader) {
 			}
 		}
 		if _, err := b.db.Exec(query, valArgs...); err != nil {
-			log.Printf("[DBProxy] Write insert failed: %v", err)
+			slog.Error("DBProxy write insert failed", "err", err)
 		}
 	}
 
-	log.Printf("[DBProxy] Write: %d records inserted into %s", len(records), tableName)
+	slog.Info("DBProxy write complete", "records", len(records), "table", tableName)
 }
 
 func (b *DBProxyBackend) List(vpath string) ([]FileInfo, error) {
