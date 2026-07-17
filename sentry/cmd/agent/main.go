@@ -16,7 +16,7 @@ import (
 	"encoding/pem"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"math/big"
 	mrand "math/rand"
 	"net"
@@ -137,9 +137,9 @@ type Executor struct {
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
 	execWhitelist := parseSentryExecWhitelist()
 	if execWhitelist == nil {
-		log.Println("[Executor] Exec policy: unrestricted admin mode enabled by explicit configuration")
+		slog.Info("[Executor] Exec policy: unrestricted admin mode enabled by explicit configuration")
 	} else {
-		log.Printf("[Executor] Exec whitelist: %d commands", len(execWhitelist))
+		slog.Info("[Executor] Exec whitelist: commands", "count", len(execWhitelist))
 	}
 	return &Executor{
 		nodeID:        nodeID,
@@ -154,7 +154,7 @@ func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, sta
 }
 
 func (e *Executor) Execute(cmd protocol.Command) {
-	log.Printf("[Executor] Running: %s (id=%s)", cmd.Action, cmd.CmdID)
+	slog.Info("[Executor] Running", "action", cmd.Action, "id", cmd.CmdID)
 	var result protocol.CommandResult
 
 	switch cmd.Action {
@@ -213,7 +213,7 @@ func (e *Executor) Execute(cmd protocol.Command) {
 }
 
 func (e *Executor) doOptimize() protocol.CommandResult {
-	log.Println("[Optimize] Auto-compacting...")
+	slog.Info("[Optimize] Auto-compacting...")
 	d := e.distro
 	out := []string{"distro: " + d.Name + " " + d.Version}
 
@@ -304,7 +304,7 @@ func (e *Executor) doRestartService(params map[string]string) protocol.CommandRe
 }
 
 func (e *Executor) doShutdown() protocol.CommandResult {
-	log.Println("[Executor] Shutdown command received")
+	slog.Info("[Executor] Shutdown command received")
 	go func() {
 		time.Sleep(1 * time.Second)
 		if e.exitFn != nil {
@@ -318,14 +318,14 @@ func (e *Executor) doShutdown() protocol.CommandResult {
 
 func (e *Executor) doUpdateConfig(params map[string]string) protocol.CommandResult {
 	for k, v := range params {
-		log.Printf("[Executor] Config: %s = %s", k, v)
+		slog.Info("[Executor] Config", "key", k, "value", v)
 	}
 	return protocol.CommandResult{Success: true, Output: "config applied"}
 }
 
 func (e *Executor) doRestartVPS(params map[string]string) protocol.CommandResult {
 	reason := params["reason"]
-	log.Printf("[Executor] VPS restart requested (reason=%s)", reason)
+	slog.Info("[Executor] VPS restart requested", "reason", reason)
 
 	// Try graceful reboot first
 	if runtime.GOOS == "linux" {
@@ -373,7 +373,7 @@ func (e *Executor) doDeployWatchdog(params map[string]string) protocol.CommandRe
 	installDir := "/opt/omegavps/bin"
 	watchdogPath := filepath.Join(installDir, "watchdog")
 
-	log.Printf("[DeployWatchdog] Downloading from %s", downloadURL)
+	slog.Warn("[DeployWatchdog] Downloading from", "url", downloadURL)
 
 	// ── Create install directory ──
 	exec.Command("mkdir", "-p", installDir).Run()
@@ -416,7 +416,7 @@ func (e *Executor) doDeployWatchdog(params map[string]string) protocol.CommandRe
 		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("rename: %v", err)}
 	}
 
-	log.Printf("[DeployWatchdog] Installed at %s (%d bytes)", watchdogPath, len(data))
+	slog.Info("[DeployWatchdog] Installed", "path", watchdogPath, "bytes", len(data))
 
 	// ── Install as systemd service (if available) ──
 	svcName := "fabric-watchdog"
@@ -441,10 +441,10 @@ WantedBy=multi-user.target
 		exec.Command("systemctl", "daemon-reload").Run()
 		exec.Command("systemctl", "enable", svcName).Run()
 		exec.Command("systemctl", "start", svcName).Run()
-		log.Printf("[DeployWatchdog] Started as systemd service: %s", svcName)
+		slog.Info("[DeployWatchdog] Started as systemd service", "service", svcName)
 	} else {
 		// Fallback: run directly in background
-		log.Printf("[DeployWatchdog] systemd not available, running directly")
+		slog.Info("[DeployWatchdog] systemd not available, running directly")
 		cmd := exec.Command(watchdogPath)
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -499,7 +499,7 @@ func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult
 		downloadURL = fmt.Sprintf("%s/%s", mirror, sentryBinary)
 	}
 
-	log.Printf("[SelfUpdate] Downloading update from %s", downloadURL)
+	slog.Warn("[SelfUpdate] Downloading update from", "url", downloadURL)
 
 	// ── Download with HTTP ──
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -571,7 +571,7 @@ func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult
 		return protocol.CommandResult{Success: false, Output: fmt.Sprintf("rename: %v", err)}
 	}
 
-	log.Printf("[SelfUpdate] Updated binary at %s (%d bytes)", currentPath, len(data))
+	slog.Info("[SelfUpdate] Updated binary", "path", currentPath, "bytes", len(data))
 
 	// ── Re-execute ──
 	// Send result BEFORE re-executing (result goes through resultCh which is buffered)
@@ -593,7 +593,7 @@ func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult
 		cmd.Stdin = os.Stdin
 		cmd.Env = os.Environ()
 		if err := cmd.Start(); err != nil {
-			log.Printf("[SelfUpdate] restart failed: %v", err)
+			slog.Warn("[SelfUpdate] restart failed:", "err", err)
 			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("restart: %v", err)}
 		}
 		// Graceful exit of old process
@@ -623,7 +623,7 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 			}
 		}
 		if !allowed {
-			log.Printf("[Executor] BLOCKED exec from %s: %q (not in whitelist)", e.nodeID, script)
+			slog.Warn("[Executor] BLOCKED exec not in whitelist", "node", e.nodeID, "cmd", script)
 			return protocol.CommandResult{
 				Success: false,
 				Output:  fmt.Sprintf("command %q is not in the exec whitelist. Add it to SENTRY_EXEC_WHITELIST for this trusted Cell.", script),
@@ -956,7 +956,7 @@ func (e *Executor) doQuarantinePeer(params map[string]string) protocol.CommandRe
 
 	switch action {
 	case "block":
-		log.Printf("[SECURITY] Blocking peer %s — quarantine enforced", peerID)
+		slog.Warn("[SECURITY] Blocking peer", "peer", peerID)
 
 		// Distro-aware firewall blocking
 		switch e.distro.Family {
@@ -1013,7 +1013,7 @@ func (e *Executor) doQuarantinePeer(params map[string]string) protocol.CommandRe
 				peerID, e.distro.Family)}
 
 	case "unblock":
-		log.Printf("[SECURITY] Unblocking peer %s", peerID)
+		slog.Warn("[SECURITY] Unblocking peer", "peer", peerID)
 		unblockWithIptables(peerID)
 		return protocol.CommandResult{Success: true,
 			Output: fmt.Sprintf("peer %s unblocked", peerID)}
@@ -1097,7 +1097,7 @@ func (e *Executor) doDeployWorkload(params map[string]string) protocol.CommandRe
 		return protocol.CommandResult{Success: false, Output: "invalid workload_id: path traversal detected"}
 	}
 
-	log.Printf("[Workload] Deploying %s (%s) account=%s gpu=%s dir=%s", wlID, wlType, account, gpuIdx, workDir)
+	slog.Info("[Workload] Deploying", "id", wlID, "type", wlType, "account", account, "gpu", gpuIdx, "dir", workDir)
 
 	// Create work directory
 	exec.Command("mkdir", "-p", workDir).Run()
@@ -1132,7 +1132,7 @@ func (e *Executor) doDeployWorkload(params map[string]string) protocol.CommandRe
 	var out strings.Builder
 	out.WriteString(fmt.Sprintf("[%s] ", wlType))
 	for _, c := range cmds {
-		log.Printf("[Workload] Running: %s", c)
+		slog.Info("[Workload] Running", "cmd", c)
 		shell := e.distro.Shell
 		if shell == "" {
 			shell = "sh"
@@ -1147,7 +1147,7 @@ func (e *Executor) doDeployWorkload(params map[string]string) protocol.CommandRe
 
 	// Start the workload process in background
 	startCmd := e.buildWorkloadStartCmd(wlID, wlType, workDir, account, gpuIdx)
-	log.Printf("[Workload] Starting: %s", startCmd)
+	slog.Info("[Workload] Starting", "cmd", startCmd)
 	shell := e.distro.Shell
 	if shell == "" {
 		shell = "sh"
@@ -1157,12 +1157,12 @@ func (e *Executor) doDeployWorkload(params map[string]string) protocol.CommandRe
 		cmd := exec.Command(shell, "-c", startCmd)
 		cmd.Dir = workDir
 		if out, err := cmd.CombinedOutput(); err != nil {
-			log.Printf("[Workload] %s exited: %v — %s", wlID, err, string(out))
+			slog.Info("[Workload] exited", "id", wlID, "err", err, "output", string(out))
 		}
 	}()
 
 	out.WriteString(fmt.Sprintf("started %s in %s", wlID, workDir))
-	log.Printf("[Workload] ✅ %s deployed successfully", wlID)
+	slog.Info("[Workload] ✅ deployed successfully", "id", wlID)
 	return protocol.CommandResult{Success: true, Output: out.String()}
 }
 
@@ -1176,12 +1176,12 @@ func (e *Executor) doRemoveWorkload(params map[string]string) protocol.CommandRe
 	// SECURITY: Validate workload ID contains only safe characters
 	// to prevent shell injection via pkill/fuser/rm commands.
 	if !validWorkloadID.MatchString(wlID) {
-		log.Printf("[Workload] BLOCKED remove with invalid workload_id: %q", wlID)
+		slog.Warn("[Workload] BLOCKED remove with invalid workload_id:", "id", wlID)
 		return protocol.CommandResult{Success: false,
 			Output: fmt.Sprintf("invalid workload_id %q: only letters, digits, hyphens, underscores, and dots allowed", wlID)}
 	}
 
-	log.Printf("[Workload] Removing %s", wlID)
+	slog.Info("[Workload] Removing", "id", wlID)
 
 	// Kill the workload process using pgrep + kill (safe because wlID is validated)
 	killCmd := exec.Command("sh", "-c", fmt.Sprintf("pkill -f '%s' 2>/dev/null; kill $(pgrep -f '%s') 2>/dev/null", wlID, wlID))
@@ -1237,8 +1237,7 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 		size, _ = strconv.ParseInt(sizeStr, 10, 64)
 	}
 
-	log.Printf("[DataChannel] Opening %s channel %s to %s:%d (file=%s, size=%d)",
-		direction, channelID, peerIP, peerPort, filePath, size)
+	slog.Info("[DataChannel] Opening channel", "direction", direction, "id", channelID, "peer", peerIP, "port", peerPort, "file", filePath, "size", size)
 
 	// Create context with timeout to prevent goroutine leaks.
 	// cancel() is captured by the goroutines and called on their exit.
@@ -1270,11 +1269,11 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 
 			select {
 			case <-ctx.Done():
-				log.Printf("[DataChannel] %s receive timeout/cancelled", channelID)
+				slog.Warn("[DataChannel] receive timeout/cancelled", "id", channelID)
 				return
 			case ar := <-acceptCh:
 				if ar.err != nil {
-					log.Printf("[DataChannel] %s accept: %v", channelID, ar.err)
+					slog.Info("[DataChannel] accept:", "id", channelID, "err", ar.err)
 					return
 				}
 				conn := ar.conn
@@ -1285,7 +1284,7 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 				n, _ := conn.Read(buf[:])
 				receivedToken := strings.TrimSpace(string(buf[:n]))
 				if receivedToken != token {
-					log.Printf("[DataChannel] %s token mismatch", channelID)
+					slog.Info("[DataChannel] token mismatch", "id", channelID)
 					conn.Write([]byte("ERROR: auth failed"))
 					return
 				}
@@ -1293,16 +1292,16 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 
 				f, err := os.Create(filePath)
 				if err != nil {
-					log.Printf("[DataChannel] %s create file: %v", channelID, err)
+					slog.Info("[DataChannel] create file:", "id", channelID, "err", err)
 					return
 				}
 				defer f.Close()
 
 				written, err := io.Copy(f, conn)
 				if err != nil {
-					log.Printf("[DataChannel] %s receive error after %d bytes: %v", channelID, written, err)
+					slog.Warn("[DataChannel] receive error after bytes:", "id", channelID, "count", written, "err", err)
 				} else {
-					log.Printf("[DataChannel] %s received %d bytes", channelID, written)
+					slog.Info("[DataChannel] received bytes", "id", channelID, "count", written)
 				}
 			}
 		}()
@@ -1323,7 +1322,7 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 			}
 			conn, err := net.DialTimeout("tcp", addr, 10*time.Second)
 			if err != nil {
-				log.Printf("[DataChannel] %s dial: %v", channelID, err)
+				slog.Info("[DataChannel] dial:", "id", channelID, "err", err)
 				return
 			}
 			defer conn.Close()
@@ -1337,22 +1336,22 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 			var resp [16]byte
 			n, _ := conn.Read(resp[:])
 			if strings.TrimSpace(string(resp[:n])) != "AUTH_OK" {
-				log.Printf("[DataChannel] %s auth rejected", channelID)
+				slog.Warn("[DataChannel] auth rejected", "id", channelID)
 				return
 			}
 
 			f, err := os.Open(filePath)
 			if err != nil {
-				log.Printf("[DataChannel] %s open file: %v", channelID, err)
+				slog.Info("[DataChannel] open file:", "id", channelID, "err", err)
 				return
 			}
 			defer f.Close()
 
 			sent, err := io.Copy(conn, f)
 			if err != nil {
-				log.Printf("[DataChannel] %s send error after %d bytes: %v", channelID, sent, err)
+				slog.Warn("[DataChannel] send error after bytes:", "id", channelID, "count", sent, "err", err)
 			} else {
-				log.Printf("[DataChannel] %s sent %d bytes", channelID, sent)
+				slog.Info("[DataChannel] sent bytes", "id", channelID, "count", sent)
 			}
 		}()
 
@@ -1459,7 +1458,7 @@ func (e *Executor) buildCustomSetup(workDir string, params map[string]string) []
 	// Validate workDir is safe (no shell metacharacters)
 	safeDir := regexp.MustCompile(`^/[a-zA-Z0-9_\-/\.]+$`)
 	if !safeDir.MatchString(workDir) {
-		log.Printf("[Workload] Invalid workDir %q — using /tmp/workload", workDir)
+		slog.Warn("[Workload] Invalid workDir — using /tmp/workload", "dir", workDir)
 		workDir = "/tmp/workload"
 	}
 
@@ -1479,7 +1478,7 @@ func (e *Executor) buildCustomSetup(workDir string, params map[string]string) []
 				}
 			}
 			if !allowed {
-				log.Printf("[Workload] BLOCKED custom command %q (not in whitelist)", cmd)
+				slog.Warn("[Workload] BLOCKED custom command (not in whitelist)", "cmd", cmd)
 				return append(cmds, fmt.Sprintf("echo 'ERROR: command %q not allowed' && exit 1", cmd))
 			}
 		}
@@ -1682,7 +1681,7 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		select {
 		case a.stateEventCh <- evt:
 		default:
-			log.Printf("[Agent] State event channel full, dropping %s", evt.Type)
+			slog.Info("[Agent] State event channel full, dropping", "type", evt.Type)
 		}
 	}, a.startEdgeCacheFromCommand)
 	return a
@@ -1760,10 +1759,10 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			if scanIdx < 50 {
 				port = basePort + 1 + scanIdx
 				if scanIdx == 0 {
-					log.Printf("Scanning nearby ports starting at %d...", port)
+					slog.Info("Scanning nearby ports starting at...", "port", port)
 				}
 			} else {
-				log.Printf("Full scan cycle complete (%d ports) — resetting", scanIdx)
+				slog.Info("Full scan cycle complete", "ports", scanIdx)
 				retryCount = 0
 				backoff = minBackoff
 			}
@@ -1774,7 +1773,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 
 		a.nexusURL.Host = fmt.Sprintf("%s:%d", a.baseHost, port)
 
-		log.Printf("Connecting to Nexus at %s...", a.nexusURL.String())
+		slog.Info("Connecting to Nexus", "url", a.nexusURL.String())
 		dialer := *websocket.DefaultDialer
 		dialer.Subprotocols = []string{protocol.BinaryProtocolName}
 		dialer.ReadBufferSize = 65536
@@ -1810,7 +1809,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 				backoff = minBackoff
 			}
 			jittered := jitter(backoff)
-			log.Printf("Connection failed (port=%d): %v. Retrying in %v...", port, err, jittered)
+			slog.Warn("Connection failed, retrying", "port", port, "err", err, "backoff", jittered)
 			select {
 			case <-a.ctx.Done():
 				return
@@ -1819,7 +1818,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			continue
 		}
 
-		log.Printf("Connected to Nexus! protocol=%s", conn.Subprotocol())
+		slog.Info("Connected to Nexus", "protocol", conn.Subprotocol())
 		backoff = 1 * time.Second
 		retryCount = 0
 		port = basePort // reset to configured on successful connect
@@ -1849,7 +1848,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		conn.Close()
 
 		if err != nil {
-			log.Printf("Connection lost: %v", err)
+			slog.Warn("Connection lost:", "err", err)
 
 			// ── Post-Drop Backoff ──
 			// When the connection drops (readLoop returns error), we apply
@@ -1875,7 +1874,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			}
 
 			jittered := jitter(backoff)
-			log.Printf("Reconnecting in %v...", jittered)
+			slog.Info("Reconnecting", "delay", jittered)
 			select {
 			case <-a.ctx.Done():
 				return
@@ -1946,7 +1945,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 		var env protocol.Envelope
 		if protocol.IsBinaryFrame(raw) {
 			if env, err = protocol.UnmarshalEnvBinary(raw); err != nil {
-				log.Printf("Binary decode error: %v", err)
+				slog.Warn("Binary decode error:", "err", err)
 				continue
 			}
 		} else if err := json.Unmarshal(raw, &env); err != nil {
@@ -1980,7 +1979,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 		case protocol.TypeStreamData:
 			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
 			if err != nil {
-				log.Printf("[Stream] bad binary payload: %v", err)
+				slog.Info("[Stream] bad binary payload:", "err", err)
 				continue
 			}
 			a.handleStreamData(streamID, payload)
@@ -2004,7 +2003,7 @@ func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh cha
 
 		case <-keepalive.C:
 			if err := a.writeWS(conn, websocket.PingMessage, []byte("ka"), 5*time.Second); err != nil {
-				log.Printf("Keepalive ping failed: %v", err)
+				slog.Warn("Keepalive ping failed:", "err", err)
 				return
 			}
 
@@ -2012,14 +2011,14 @@ func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh cha
 			env := protocol.NewEnvelope(protocol.TypeResult, result)
 			data := protocol.MarshalEnv(env)
 			if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
-				log.Printf("Result send failed: %v", err)
+				slog.Warn("Result send failed:", "err", err)
 			}
 
 		case evt := <-a.stateEventCh:
 			env := protocol.NewEnvelope(protocol.TypeStateEvent, evt)
 			data := protocol.MarshalEnv(env)
 			if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
-				log.Printf("State event send failed: %v", err)
+				slog.Warn("State event send failed:", "err", err)
 			}
 
 		case frame := <-a.streamFrameCh:
@@ -2031,21 +2030,21 @@ func (a *agent) sendLoop(ctx context.Context, conn *websocket.Conn, resultCh cha
 				msgType = websocket.BinaryMessage
 			}
 			if err := a.writeWS(conn, msgType, data, 30*time.Second); err != nil {
-				log.Printf("Stream frame send failed: %v", err)
+				slog.Warn("Stream frame send failed:", "err", err)
 			}
 
 		case payload := <-a.streamDataCh:
 			if conn.Subprotocol() == protocol.BinaryProtocolName {
 				data := protocol.MarshalStreamDataBinary(payload.streamID, payload.data)
 				if err := a.writeWS(conn, websocket.BinaryMessage, data, 60*time.Second); err != nil {
-					log.Printf("Stream data send failed: %v", err)
+					slog.Warn("Stream data send failed:", "err", err)
 				}
 			} else {
 				frame := protocol.StreamFrame{StreamID: payload.streamID, Op: "data", DataB64: base64.StdEncoding.EncodeToString(payload.data)}
 				env := protocol.NewEnvelope(protocol.TypeStreamFrame, frame)
 				data := protocol.MarshalEnv(env)
 				if err := a.writeWS(conn, websocket.TextMessage, data, 30*time.Second); err != nil {
-					log.Printf("Stream data fallback send failed: %v", err)
+					slog.Warn("Stream data fallback send failed:", "err", err)
 				}
 			}
 		}
@@ -2064,7 +2063,7 @@ func (a *agent) sendStateEvent(evt protocol.StateEvent) {
 	env := protocol.NewEnvelope(protocol.TypeStateEvent, evt)
 	data := protocol.MarshalEnv(env)
 	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
-		log.Printf("State event send failed: %v", err)
+		slog.Warn("State event send failed:", "err", err)
 	}
 }
 
@@ -2077,8 +2076,7 @@ func unmarshalDataChannelOffer(data json.RawMessage) (protocol.DataChannelOffer,
 
 // handleDataChannel processes a peer-to-peer data channel offer from Nexus.
 func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
-	log.Printf("[DataChannel] Handling channel %s: %s %s:%d",
-		offer.ChannelID, offer.Direction, offer.PeerIP, offer.PeerPort)
+	slog.Info("[DataChannel] Handling channel", "id", offer.ChannelID, "direction", offer.Direction, "peer", offer.PeerIP, "port", offer.PeerPort)
 
 	params := map[string]string{
 		"channel_id": offer.ChannelID,
@@ -2102,7 +2100,7 @@ func (a *agent) handleDataChannel(offer protocol.DataChannelOffer) {
 		return
 	}
 	if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
-		log.Printf("[Agent] sendResult write error: %v", err)
+		slog.Warn("[Agent] sendResult write error:", "err", err)
 	}
 }
 
@@ -2236,9 +2234,9 @@ func (a *agent) sendLifespan() {
 	}
 
 	if err := a.writeWS(conn, websocket.TextMessage, data, 5*time.Second); err != nil {
-		log.Printf("[Agent] lifespan write error: %v", err)
+		slog.Warn("[Agent] lifespan write error:", "err", err)
 	}
-	log.Printf("[Agent] Declared lifespan platform=%s", platform)
+	slog.Info("[Agent] Declared lifespan", "platform", platform)
 }
 
 // sendHeartbeat sends one heartbeat with real system stats (1s interval).
@@ -2273,9 +2271,9 @@ func (a *agent) advertiseStorage() {
 	env := protocol.NewEnvelope(protocol.TypeStorageMount, mount)
 	data := protocol.MarshalEnv(env)
 	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
-		log.Printf("[Storage] Advertise failed: %v", err)
+		slog.Warn("[Storage] Advertise failed:", "err", err)
 	} else {
-		log.Printf("[Storage] Advertised WebDAV on :%d for unified filesystem", a.storagePort)
+		slog.Info("[Storage] Advertised WebDAV on : for unified filesystem", "port", a.storagePort)
 	}
 }
 
@@ -2349,7 +2347,7 @@ func (a *agent) sendHeartbeat() {
 	env := protocol.NewEnvelope(protocol.TypeHeartbeat, hb)
 	data := protocol.MarshalEnv(env)
 	if err := a.writeWS(conn, websocket.TextMessage, data, 10*time.Second); err != nil {
-		log.Printf("Heartbeat failed: %v", err)
+		slog.Warn("Heartbeat failed:", "err", err)
 	}
 }
 
@@ -2373,7 +2371,7 @@ func (a *agent) sendShutdown() {
 	env := protocol.NewEnvelope(protocol.TypeShutdown, sd)
 	data := protocol.MarshalEnv(env)
 	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
-		log.Printf("[Agent] sendShutdown write error: %v", err)
+		slog.Warn("[Agent] sendShutdown write error:", "err", err)
 	}
 }
 
@@ -2391,9 +2389,9 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 		// User-provided cert files
 		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 		if err != nil {
-			log.Printf("[TLS] Failed to load %s / %s: %v — falling back to self-signed", certFile, keyFile, err)
+			slog.Warn("[TLS] Failed to load certs — falling back to self-signed", "cert", certFile, "key", keyFile, "err", err)
 		} else {
-			log.Printf("[TLS] Using cert=%s key=%s", certFile, keyFile)
+			slog.Info("[TLS] Using cert", "cert", certFile, "key", keyFile)
 			return &tls.Config{Certificates: []tls.Certificate{cert}}
 		}
 	}
@@ -2406,15 +2404,15 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 	// Try loading cached cert first
 	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
 	if err == nil {
-		log.Printf("[TLS] Using cached self-signed cert from %s", certPath)
+		slog.Info("[TLS] Using cached self-signed cert", "path", certPath)
 		return &tls.Config{Certificates: []tls.Certificate{cert}}
 	}
 
 	// Generate a new self-signed cert
-	log.Printf("[TLS] Generating self-signed cert to %s ...", certPath)
+	slog.Info("[TLS] Generating self-signed cert", "path", certPath)
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
-		log.Printf("[TLS] Key gen failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Key gen failed: — storage server will use HTTP", "err", err)
 		return nil
 	}
 
@@ -2437,14 +2435,14 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 
 	certDER, err := x509.CreateCertificate(rand.Reader, &template, &template, &key.PublicKey, key)
 	if err != nil {
-		log.Printf("[TLS] Cert creation failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Cert creation failed: — storage server will use HTTP", "err", err)
 		return nil
 	}
 
 	// Write cert PEM
 	certOut, err := os.Create(certPath)
 	if err != nil {
-		log.Printf("[TLS] Write cert failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Write cert failed: — storage server will use HTTP", "err", err)
 		return nil
 	}
 	pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: certDER})
@@ -2453,7 +2451,7 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 	// Write key PEM
 	keyOut, err := os.Create(keyPath)
 	if err != nil {
-		log.Printf("[TLS] Write key failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Write key failed: — storage server will use HTTP", "err", err)
 		os.Remove(certPath)
 		return nil
 	}
@@ -2462,7 +2460,7 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 		keyOut.Close()
 		os.Remove(certPath)
 		os.Remove(keyPath)
-		log.Printf("[TLS] Marshal key failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Marshal key failed: — storage server will use HTTP", "err", err)
 		return nil
 	}
 	pem.Encode(keyOut, &pem.Block{Type: "EC PRIVATE KEY", Bytes: b})
@@ -2470,11 +2468,11 @@ func ensureTLSConfig(storageDir string) *tls.Config {
 
 	cert, err = tls.LoadX509KeyPair(certPath, keyPath)
 	if err != nil {
-		log.Printf("[TLS] Reload failed: %v — storage server will use HTTP", err)
+		slog.Warn("[TLS] Reload failed: — storage server will use HTTP", "err", err)
 		return nil
 	}
 
-	log.Printf("[TLS] Self-signed cert generated — storage server will use HTTPS")
+	slog.Info("[TLS] Self-signed cert generated — storage server will use HTTPS")
 	return &tls.Config{Certificates: []tls.Certificate{cert}}
 }
 
@@ -2487,14 +2485,14 @@ func (a *agent) startForwardProxy() {
 	addr := fmt.Sprintf(":%d", a.proxyPort)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		log.Printf("[Proxy] Failed to start forward proxy on %s: %v", addr, err)
+		slog.Warn("[Proxy] Failed to start forward proxy", "addr", addr, "err", err)
 		return
 	}
 
 	if a.tlsConf != nil {
 		// HTTPS proxy — clients connect with TLS
 		tlsLn := tls.NewListener(ln, a.tlsConf)
-		log.Printf("[Proxy] HTTPS forward proxy on :%d — encrypted bandwidth pooling 🔒", a.proxyPort)
+		slog.Info("[Proxy] HTTPS forward proxy on : — encrypted bandwidth pooling 🔒", "port", a.proxyPort)
 		for {
 			conn, err := tlsLn.Accept()
 			if err != nil {
@@ -2504,7 +2502,7 @@ func (a *agent) startForwardProxy() {
 		}
 	} else {
 		// HTTP proxy (fallback)
-		log.Printf("[Proxy] HTTP forward proxy on :%d — no TLS ⚠️", a.proxyPort)
+		slog.Info("[Proxy] HTTP forward proxy on : — no TLS ⚠️", "port", a.proxyPort)
 		for {
 			conn, err := ln.Accept()
 			if err != nil {
@@ -2607,7 +2605,7 @@ func (a *agent) startStorageServer() {
 	addr := fmt.Sprintf(":%d", a.storagePort)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		log.Printf("[Storage] Failed to start on %s: %v", addr, err)
+		slog.Warn("[Storage] Failed to start", "addr", addr, "err", err)
 		return
 	}
 
@@ -2615,12 +2613,12 @@ func (a *agent) startStorageServer() {
 		// HTTPS mode
 		tlsLn := tls.NewListener(ln, a.tlsConf)
 		server := &http.Server{Addr: addr, Handler: mux}
-		log.Printf("[Storage] HTTPS WebDAV server on :%d — serving %s 🔒", a.storagePort, a.storageDir)
+		slog.Info("[Storage] HTTPS WebDAV server", "port", a.storagePort, "dir", a.storageDir)
 		go server.Serve(tlsLn)
 	} else {
 		// HTTP mode (fallback)
 		server := &http.Server{Addr: addr, Handler: mux}
-		log.Printf("[Storage] HTTP WebDAV server on :%d — serving %s ⚠️ (no TLS)", a.storagePort, a.storageDir)
+		slog.Info("[Storage] HTTP WebDAV server (no TLS)", "port", a.storagePort, "dir", a.storageDir)
 		go server.Serve(ln)
 	}
 }
@@ -2751,8 +2749,7 @@ func main() {
 	// Start async GPU detection (sub-millisecond reads from here on)
 	platform.InitGPU()
 
-	log.Printf("Sentry starting... ID: %s | Group: %s | Platform: %s/%s | Nexus: %s",
-		nodeID, nodeGroup, runtime.GOOS, runtime.GOARCH, nexusAddr)
+	slog.Info("Sentry starting", "id", nodeID, "group", nodeGroup, "os", runtime.GOOS, "arch", runtime.GOARCH, "nexus", nexusAddr)
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
@@ -2777,14 +2774,14 @@ func main() {
 	if os.Getenv("SENTRY_DISABLE_PROXY") != "true" {
 		go a.startForwardProxy()
 	} else {
-		log.Printf("[Proxy] Disabled by SENTRY_DISABLE_PROXY=true")
+		slog.Info("[Proxy] Disabled by SENTRY_DISABLE_PROXY=true")
 	}
 
 	// Start storage server (for unified filesystem) unless disabled for tiny Cells.
 	if os.Getenv("SENTRY_DISABLE_STORAGE") != "true" {
 		go a.startStorageServer()
 	} else {
-		log.Printf("[Storage] Disabled by SENTRY_DISABLE_STORAGE=true")
+		slog.Info("[Storage] Disabled by SENTRY_DISABLE_STORAGE=true")
 	}
 
 	// Start packet-pair bandwidth probe responder (for adaptive bandwidth scheduler)
@@ -2799,9 +2796,9 @@ func main() {
 	}
 	ppr := newPacketpairResponder(probePort)
 	if err := ppr.Start(); err != nil {
-		log.Printf("[PacketPair] Failed to start on :%d: %v", probePort, err)
+		slog.Warn("[PacketPair] Failed to start on ::", "port", probePort, "err", err)
 	} else {
-		log.Printf("[PacketPair] Bandwidth probe responder on :%d", probePort)
+		slog.Info("[PacketPair] Bandwidth probe responder on :", "port", probePort)
 		defer ppr.Stop()
 	}
 
@@ -2820,10 +2817,10 @@ func main() {
 	}()
 
 	sig := <-sigCh
-	log.Printf("Signal %v. Sending shutdown notice...", sig)
+	slog.Warn("Signal received, sending shutdown notice", "signal", sig)
 	a.sendShutdown()
 	time.Sleep(500 * time.Millisecond)
 	a.cancel()
-	log.Println("Exited cleanly.")
+	slog.Info("Exited cleanly.")
 	os.Exit(0)
 }

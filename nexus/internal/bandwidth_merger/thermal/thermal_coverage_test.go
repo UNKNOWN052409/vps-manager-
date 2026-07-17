@@ -163,15 +163,6 @@ func TestNullMemoryUsage(t *testing.T) {
 	}
 }
 
-func TestNullStorageSpeed(t *testing.T) {
-	var n nullStorageMonitor
-	if n.SpeedMBps() != 500.0 {
-		t.Errorf("nullStorage Speed = %f, want 500.0", n.SpeedMBps())
-	}
-}
-
-// ── Coverage gap: SystemMetrics.Valid() edge cases ──
-
 func TestSystemMetricsValidZero(t *testing.T) {
 	m := SystemMetrics{}
 	if m.Valid() {

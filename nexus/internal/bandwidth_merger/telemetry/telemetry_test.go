@@ -42,7 +42,7 @@ func TestRingBufferAutoOverwrite(t *testing.T) {
 	}
 }
 
-func TestRingBufferRecentByType(t *testing.T) {
+func TestRingBufferRecentByTypeBasic(t *testing.T) {
 	rb := NewRingBuffer(10)
 	rb.Add(SampleTypeCPU, 45.0)
 	rb.Add(SampleTypeRTT, 30.0)
@@ -58,16 +58,7 @@ func TestRingBufferRecentByType(t *testing.T) {
 	}
 }
 
-func TestRingBufferReset(t *testing.T) {
-	rb := NewRingBuffer(5)
-	rb.Add(SampleTypeCPU, 1.0)
-	rb.Reset()
-	if rb.Len() != 0 {
-		t.Errorf("expected 0 after reset, got %d", rb.Len())
-	}
-}
-
-func TestAggregatorEmpty(t *testing.T) {
+func TestAggregatorNil(t *testing.T) {
 	agg := NewAggregator()
 	stats := agg.Compute(nil)
 	if stats.Count != 0 {

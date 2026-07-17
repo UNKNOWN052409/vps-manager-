@@ -6,6 +6,72 @@ Each section defines one must-fix item with: **location**, **root cause**, **imp
 
 ## 🔴 CRITICAL — Blocks Production
 
+### ✅ RESOLVED — Item 2/5 (P0): Bond lock-copy vet warnings
+
+**Fixed in:** `nexus/internal/bandwidth_merger/bond/bond_test.go:196` and `bond_extended_test.go:143,739`
+
+**Change:** Replaced `for _, p := range peers` with `for i := range peers` / `&peers[i]` pointer pattern to avoid copying `sync.Mutex` inside `bond.Peer`.
+
+**Verification:** `go vet ./nexus/internal/bandwidth_merger/bond/...` passes with zero warnings.
+
+---
+
+### ✅ RESOLVED — Item 6 (P1): Raw `panic()` in adapater.Register
+
+**Fixed in:** `nexus/internal/adapter/adapter.go:77`
+
+**Change:** Changed `Register()` signature from returning nothing to `error`. Replaced `panic(...)` with `return fmt.Errorf(...)`. Updated `MustRegisterAll()` to return `error`. Updated all test callers.
+
+**Verification:** `go test ./nexus/internal/adapter/...` passes.
+
+---
+
+### ✅ RESOLVED — Item 7 (P1): `defer resp.Body.Close()` Without Error Check
+
+**Fixed in:** `nexus/cmd/fabric/main.go` (64 sites) and `nexus/cmd/fabric/cmd_bandwidth.go` (5 sites)
+
+**Change:** Added `closeRespBody(resp)` helper that checks and logs close errors via `slog.Warn`. Replaced all `defer resp.Body.Close()` with `defer closeRespBody(resp)`. Added `log/slog` import.
+
+**Verification:** `go test ./nexus/cmd/fabric/...` passes.
+
+---
+
+### ✅ RESOLVED — Item 8 (P0): API Error Handling nil-resp Guard
+
+**Fixed in:** `nexus/cmd/fabric/main.go:97-131` (doRequest function)
+
+**Change:** 
+- Split into `doRequest()` (thin wrapper) + `doRequestWithRetry()` (actual impl)
+- Rate-limit (429) detection with Retry-After backoff, one retry
+- Server error (5xx) retry with 1s backoff, one retry
+- Client errors (4xx, excluding 429) returned immediately
+- Body properly closed before returning `(nil, error)` — no more nil-resp risk
+- Added `redactSensitive()` to strip Bearer tokens and creds from error snippets
+- Added `parseRetryAfter()` for Retry-After header parsing
+
+**Verification:** `go build ./nexus/cmd/fabric/...` and `go test` pass.
+
+---
+
+### ✅ RESOLVED — Item 1 (P2): `log.Printf` → `log/slog` — Top 2 priority files (235/798 calls)
+
+**Fixed in:**
+- `nexus/cmd/server/main.go` — 148 `log.*` calls converted to structured `slog.Info/Warn/Error` with key-value pairs
+- `sentry/cmd/agent/main.go` — 87 `log.*` calls converted to structured `slog.Info/Warn/Error` with key-value pairs
+
+**Change:**
+- `log.Printf("msg %s %d", a, b)` → `slog.Info("msg", "key1", a, "key2", b)`
+- `log.Fatal/Fatalf("msg %v", err)` → `slog.Error("msg"..., "err", err); os.Exit(1)`
+- `log.Println("msg")` → `slog.Info("msg")`
+- HTTP access log (JSON format) converted to structured `slog.Info("HTTP access", "method", ..., "path", ..., "status", ...)`
+- `log/slog` import added; unused `"log"` import removed
+
+**Verification:** `go build`, `go vet`, and `go test` pass for both packages.
+
+**Remaining:** ~563 `log.*` calls across 98 other production files. Next priority: `nexus/internal/*` packages (~80 calls in bandwidth_merger, gpumanager, etc.)
+
+---
+
 ### Item 1: 798 `log.Printf` Calls → Migrate to `log/slog`
 
 **Location:**

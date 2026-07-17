@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>reliability: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/omega-vps/nexus/internal/bandwidth_merger/reliability/reliability.go (99.4%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Package reliability implements the Reliability Engine (Roadmap Part 8).
+//
+// Architecture:
+//
+//        File → Chunk Manager → Manifest Manager → Resume Engine → Transport
+//                  │                  │                  │
+//                  ↓                  ↓                  ↓
+//            Chunk States       Transfer ID          Save/Load
+//            Offset/Length      Chunk Map            Find Missing
+//            Hash/Verify        Version              Resume
+//
+// Design rules:
+//   - Never restart if resume is possible.
+//   - Every chunk must be individually verifiable.
+//   - Manifest must remain tiny.
+//   - Restart is always the last option.
+package reliability
+
+import (
+        "crypto/sha256"
+        "encoding/hex"
+        "fmt"
+        "sort"
+        "sync"
+        "time"
+)
+
+// ── Chunk States ──
+// Per roadmap §5: NEW → QUEUED → SENDING → SENT → VERIFIED → COMPLETED or FAILED.
+
+type ChunkState int
+
+const (
+        ChunkNew       ChunkState = 0
+        ChunkQueued    ChunkState = 1
+        ChunkSending   ChunkState = 2
+        ChunkSent      ChunkState = 3
+        ChunkVerified  ChunkState = 4
+        ChunkCompleted ChunkState = 5
+        ChunkFailed    ChunkState = 6
+)
+
+func (s ChunkState) String() string <span class="cov8" title="1">{
+        switch s </span>{
+        case ChunkNew:<span class="cov8" title="1">
+                return "NEW"</span>
+        case ChunkQueued:<span class="cov8" title="1">
+                return "QUEUED"</span>
+        case ChunkSending:<span class="cov8" title="1">
+                return "SENDING"</span>
+        case ChunkSent:<span class="cov8" title="1">
+                return "SENT"</span>
+        case ChunkVerified:<span class="cov8" title="1">
+                return "VERIFIED"</span>
+        case ChunkCompleted:<span class="cov8" title="1">
+                return "COMPLETED"</span>
+        case ChunkFailed:<span class="cov8" title="1">
+                return "FAILED"</span>
+        default:<span class="cov8" title="1">
+                return "UNKNOWN"</span>
+        }
+}
+
+// ── Chunk ──
+// Per roadmap §4: Each chunk has ID, offset, length, hash, flags, state.
+
+// Chunk represents one independently-verifiable piece of a transfer.
+type Chunk struct {
+        ID       uint32     `json:"id"`
+        Offset   int64      `json:"offset"`
+        Length   int64      `json:"length"`
+        Hash     string     `json:"hash"`    // SHA-256 hex
+        State    ChunkState `json:"state"`
+        Retries  int        `json:"retries"`
+        SentAt   time.Time  `json:"sent_at,omitempty"`
+        Verified bool       `json:"verified"`
+}
+
+// NewChunk creates a chunk with auto-computed hash from data.
+func NewChunk(id uint32, offset, length int64, data []byte) *Chunk <span class="cov8" title="1">{
+        hash := sha256Hex(data)
+        return &amp;Chunk{
+                ID:     id,
+                Offset: offset,
+                Length: length,
+                Hash:   hash,
+                State:  ChunkNew,
+        }
+}</span>
+
+// Verify checks data integrity against stored hash.
+func (c *Chunk) Verify(data []byte) bool <span class="cov8" title="1">{
+        return c.Hash == sha256Hex(data)
+}</span>
+
+// ── Chunk Manager ──
+// Per roadmap §4: Manages independent chunks for partial recovery.
+
+// ChunkManager tracks all chunks for a single transfer.
+type ChunkManager struct {
+        mu     sync.Mutex
+        chunks map[uint32]*Chunk
+        order  []uint32 // insertion order for deterministic iteration
+}
+
+// NewChunkManager creates an empty chunk manager.
+func NewChunkManager() *ChunkManager <span class="cov8" title="1">{
+        return &amp;ChunkManager{
+                chunks: make(map[uint32]*Chunk),
+        }
+}</span>
+
+// Add registers a new chunk. Returns error if ID already exists.
+func (cm *ChunkManager) Add(chunk *Chunk) error <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        if _, exists := cm.chunks[chunk.ID]; exists </span><span class="cov8" title="1">{
+                return fmt.Errorf("chunk %d already exists", chunk.ID)
+        }</span>
+        <span class="cov8" title="1">cm.chunks[chunk.ID] = chunk
+        cm.order = append(cm.order, chunk.ID)
+        return nil</span>
+}
+
+// Get returns a chunk by ID.
+func (cm *ChunkManager) Get(id uint32) (*Chunk, bool) <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        c, ok := cm.chunks[id]
+        return c, ok
+}</span>
+
+// SetState transitions a chunk to a new state.
+func (cm *ChunkManager) SetState(id uint32, state ChunkState) error <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        c, ok := cm.chunks[id]
+        if !ok </span><span class="cov8" title="1">{
+                return fmt.Errorf("chunk %d not found", id)
+        }</span>
+        <span class="cov8" title="1">c.State = state
+        if state == ChunkSent </span><span class="cov8" title="1">{
+                c.SentAt = time.Now()
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// CountByState returns how many chunks are in each state.
+func (cm *ChunkManager) CountByState() map[ChunkState]int <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        counts := make(map[ChunkState]int)
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                counts[c.State]++
+        }</span>
+        <span class="cov8" title="1">return counts</span>
+}
+
+// Completed returns true if all chunks are COMPLETED.
+func (cm *ChunkManager) Completed() bool <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                if c.State != ChunkCompleted </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return len(cm.chunks) &gt; 0</span>
+}
+
+// Missing returns chunk IDs that are not yet COMPLETED or VERIFIED.
+func (cm *ChunkManager) Missing() []uint32 <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        var missing []uint32
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                if c.State &lt; ChunkVerified </span><span class="cov8" title="1">{
+                        missing = append(missing, c.ID)
+                }</span>
+        }
+        <span class="cov8" title="1">sort.Slice(missing, func(i, j int) bool </span><span class="cov8" title="1">{ return missing[i] &lt; missing[j] }</span>)
+        <span class="cov8" title="1">return missing</span>
+}
+
+// Failed returns chunk IDs that are FAILED.
+func (cm *ChunkManager) Failed() []uint32 <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        var failed []uint32
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                if c.State == ChunkFailed </span><span class="cov8" title="1">{
+                        failed = append(failed, c.ID)
+                }</span>
+        }
+        <span class="cov8" title="1">sort.Slice(failed, func(i, j int) bool </span><span class="cov8" title="1">{ return failed[i] &lt; failed[j] }</span>)
+        <span class="cov8" title="1">return failed</span>
+}
+
+// TotalSize returns the sum of all chunk lengths.
+func (cm *ChunkManager) TotalSize() int64 <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        var total int64
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                total += c.Length
+        }</span>
+        <span class="cov8" title="1">return total</span>
+}
+
+// CompletedSize returns the sum of lengths for completed chunks.
+func (cm *ChunkManager) CompletedSize() int64 <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+        var total int64
+        for _, c := range cm.chunks </span><span class="cov8" title="1">{
+                if c.State &gt;= ChunkCompleted </span><span class="cov8" title="1">{
+                        total += c.Length
+                }</span>
+        }
+        <span class="cov8" title="1">return total</span>
+}
+
+// ── Manifest ──
+// Per roadmap §6: Stores transfer ID, total size, chunk count, chunk hashes,
+// completed bitmap, version. Tiny compared to payload.
+
+// Manifest is a compact representation of transfer state for resume.
+type Manifest struct {
+        TransferID  string `json:"transfer_id"`
+        TotalSize   int64  `json:"total_size"`
+        ChunkCount  uint32 `json:"chunk_count"`
+        ChunkSize   int64  `json:"chunk_size"`
+        Version     int    `json:"version"`
+        Completed   []bool `json:"completed"`   // bitmap: true = chunk verified+completed
+        ChunkHashes []string `json:"chunk_hashes"` // one hash per chunk
+        CreatedAt   time.Time `json:"created_at"`
+        UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// NewManifest creates a manifest from a chunk manager snapshot.
+func NewManifest(transferID string, chunkSize int64, cm *ChunkManager) *Manifest <span class="cov8" title="1">{
+        cm.mu.Lock()
+        defer cm.mu.Unlock()
+
+        now := time.Now()
+        m := &amp;Manifest{
+                TransferID:  transferID,
+                TotalSize:   0,
+                ChunkCount:  uint32(len(cm.order)),
+                ChunkSize:   chunkSize,
+                Version:     1,
+                Completed:   make([]bool, len(cm.order)),
+                ChunkHashes: make([]string, len(cm.order)),
+                CreatedAt:   now,
+                UpdatedAt:   now,
+        }
+
+        for i, id := range cm.order </span><span class="cov8" title="1">{
+                c := cm.chunks[id]
+                m.TotalSize += c.Length
+                m.Completed[i] = c.State &gt;= ChunkCompleted
+                m.ChunkHashes[i] = c.Hash
+        }</span>
+
+        <span class="cov8" title="1">return m</span>
+}
+
+// Bytes returns a compact estimate of the serialized manifest size in bytes.
+// Per roadmap §6: Manifest must remain tiny.
+func (m *Manifest) Bytes() int <span class="cov8" title="1">{
+        // Rough estimate: 32B UUID + 8B size + 4B count + 8B chunkSize +
+        // 4B version + timestamps + bitmap + hashes
+        base := 128 + len(m.TransferID)
+        bitmapBytes := (len(m.Completed) + 7) / 8
+        hashBytes := len(m.ChunkHashes) * 64 // hex SHA-256
+        return base + bitmapBytes + hashBytes
+}</span>
+
+// Progress returns completed/total as a fraction 0–1.
+func (m *Manifest) Progress() float64 <span class="cov8" title="1">{
+        if m.ChunkCount == 0 </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">done := 0
+        for _, c := range m.Completed </span><span class="cov8" title="1">{
+                if c </span><span class="cov8" title="1">{
+                        done++
+                }</span>
+        }
+        <span class="cov8" title="1">return float64(done) / float64(m.ChunkCount)</span>
+}
+
+// ── Resume Engine ──
+// Per roadmap §7: Transfer interrupted → reconnect → exchange manifest →
+// find missing chunks → resume. Never restart completed chunks.
+
+// ResumeEngine manages save/load of manifest and computes resume delta.
+type ResumeEngine struct {
+        mu          sync.Mutex
+        manifests   map[string]*Manifest // transferID → manifest
+        maxAge      time.Duration
+        autoCleanup bool
+}
+
+// NewResumeEngine creates a resume engine with default cleanup (24h expiry).
+func NewResumeEngine() *ResumeEngine <span class="cov8" title="1">{
+        return &amp;ResumeEngine{
+                manifests:   make(map[string]*Manifest),
+                maxAge:      24 * time.Hour,
+                autoCleanup: true,
+        }
+}</span>
+
+// Save stores a manifest for future resume.
+func (re *ResumeEngine) Save(m *Manifest) <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        m.UpdatedAt = time.Now()
+        re.manifests[m.TransferID] = m
+}</span>
+
+// Load retrieves a saved manifest.
+func (re *ResumeEngine) Load(transferID string) (*Manifest, bool) <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        m, ok := re.manifests[transferID]
+        if !ok </span><span class="cov8" title="1">{
+                return nil, false
+        }</span>
+        // Check expiry.
+        <span class="cov8" title="1">if re.autoCleanup &amp;&amp; time.Since(m.UpdatedAt) &gt; re.maxAge </span><span class="cov8" title="1">{
+                delete(re.manifests, transferID)
+                return nil, false
+        }</span>
+        <span class="cov8" title="1">return m, true</span>
+}
+
+// Delete removes a manifest (called after completed transfer).
+func (re *ResumeEngine) Delete(transferID string) <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        delete(re.manifests, transferID)
+}</span>
+
+// FindMissing compares two manifests and returns chunk IDs to retransmit.
+// Per roadmap §7: Resume finds missing chunks only.
+// Per roadmap §25: Duplicate protection — never write same chunk twice.
+func (re *ResumeEngine) FindMissing(remote, local *Manifest) []uint32 <span class="cov8" title="1">{
+        // Take the union: any chunk not completed in local or hash mismatch is missing.
+        maxChunks := remote.ChunkCount
+        if local.ChunkCount &gt; maxChunks </span><span class="cov0" title="0">{
+                maxChunks = local.ChunkCount
+        }</span>
+
+        <span class="cov8" title="1">var missing []uint32
+        for i := uint32(0); i &lt; maxChunks; i++ </span><span class="cov8" title="1">{
+                if int(i) &gt;= len(local.Completed) || !local.Completed[i] </span><span class="cov8" title="1">{
+                        missing = append(missing, i)
+                }</span> else<span class="cov8" title="1"> if int(i) &lt; len(remote.ChunkHashes) &amp;&amp; int(i) &lt; len(local.ChunkHashes) &amp;&amp;
+                        remote.ChunkHashes[i] != local.ChunkHashes[i] </span><span class="cov8" title="1">{
+                        // Hash mismatch → retransmit (corruption detection, §19).
+                        missing = append(missing, i)
+                }</span>
+        }
+        <span class="cov8" title="1">return missing</span>
+}
+
+// Expired returns transfer IDs whose manifests are older than maxAge.
+func (re *ResumeEngine) Expired() []string <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        var expired []string
+        for id, m := range re.manifests </span><span class="cov8" title="1">{
+                if time.Since(m.UpdatedAt) &gt; re.maxAge </span><span class="cov8" title="1">{
+                        expired = append(expired, id)
+                }</span>
+        }
+        <span class="cov8" title="1">return expired</span>
+}
+
+// Cleanup removes expired manifests per roadmap §8 (automatic cleanup).
+func (re *ResumeEngine) Cleanup() int <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        count := 0
+        for id, m := range re.manifests </span><span class="cov8" title="1">{
+                if time.Since(m.UpdatedAt) &gt; re.maxAge </span><span class="cov8" title="1">{
+                        delete(re.manifests, id)
+                        count++
+                }</span>
+        }
+        <span class="cov8" title="1">return count</span>
+}
+
+// Count returns the number of stored manifests.
+func (re *ResumeEngine) Count() int <span class="cov8" title="1">{
+        re.mu.Lock()
+        defer re.mu.Unlock()
+        return len(re.manifests)
+}</span>
+
+// ── Recovery Levels ──
+// Per roadmap §11: Level 1=Retry Packet, 2=Retry Chunk, 3=Reconnect,
+// 4=Resume Transfer, 5=Restart.
+
+type RecoveryLevel int
+
+const (
+        RecoveryRetryPacket  RecoveryLevel = 1
+        RecoveryRetryChunk   RecoveryLevel = 2
+        RecoveryReconnect    RecoveryLevel = 3
+        RecoveryResume       RecoveryLevel = 4
+        RecoveryRestart      RecoveryLevel = 5
+)
+
+func (r RecoveryLevel) String() string <span class="cov8" title="1">{
+        switch r </span>{
+        case RecoveryRetryPacket:<span class="cov8" title="1">
+                return "retry_packet"</span>
+        case RecoveryRetryChunk:<span class="cov8" title="1">
+                return "retry_chunk"</span>
+        case RecoveryReconnect:<span class="cov8" title="1">
+                return "reconnect"</span>
+        case RecoveryResume:<span class="cov8" title="1">
+                return "resume"</span>
+        case RecoveryRestart:<span class="cov8" title="1">
+                return "restart"</span>
+        default:<span class="cov8" title="1">
+                return "unknown"</span>
+        }
+}
+
+// ── Exponential Backoff ──
+// Per roadmap §13: 1s → 2s → 4s → 8s → 16s
+
+// Backoff computes exponential backoff delay in milliseconds.
+func Backoff(attempt int) time.Duration <span class="cov8" title="1">{
+        if attempt &lt;= 0 </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">if attempt &gt; 5 </span><span class="cov8" title="1">{
+                attempt = 5 // cap at 16s
+        }</span>
+        <span class="cov8" title="1">ms := int64(1 &lt;&lt; uint(attempt-1)) * 1000
+        return time.Duration(ms) * time.Millisecond</span>
+}
+
+// ── Helpers ──
+
+func sha256Hex(data []byte) string <span class="cov8" title="1">{
+        h := sha256.Sum256(data)
+        return hex.EncodeToString(h[:])
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

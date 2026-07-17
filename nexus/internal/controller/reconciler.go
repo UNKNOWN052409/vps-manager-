@@ -9,7 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"sort"
 	"sync"
 	"time"
@@ -52,7 +52,7 @@ func NewReconciler(manager *fleet.Manager, registry *fleet.ConnRegistry, reviver
 
 // Start begins the reconciliation loop.
 func (r *Reconciler) Start() {
-	log.Printf("[Controller] Reconciler started (every %v)", r.interval)
+	slog.Info("[Controller] Reconciler started (every)", "interval", r.interval)
 	ticker := time.NewTicker(r.interval)
 	defer ticker.Stop()
 
@@ -98,8 +98,7 @@ func (r *Reconciler) reconcile() {
 			continue // perfect match
 		}
 
-		log.Printf("[Controller] Group %q: desired=%d alive=%d crashed=%d diff=%d",
-			group, state.DesiredReplicas, aliveCount, crashedCount, diff)
+		slog.Info("[Controller] Group: desired= alive= crashed= diff=", "group", group, "arg", state.DesiredReplicas, "count", aliveCount, "count", crashedCount, "arg", diff)
 
 		if diff > 0 {
 			// Need more nodes: try reviving crashed ones first
@@ -134,9 +133,9 @@ func (r *Reconciler) scaleUp(group string, needed, crashedCount int) {
 			if node.Status != fleet.StatusCrashed {
 				continue
 			}
-			log.Printf("[Controller] Reviving %s (group=%s)", node.ID, group)
+			slog.Info("[Controller] Reviving (group=)", "id", node.ID, "group", group)
 			if err := r.reviver.Revive(context.Background(), node.ID); err != nil {
-				log.Printf("[Controller] Revive %s failed: %v", node.ID, err)
+				slog.Warn("[Controller] Revive failed:", "id", node.ID, "err", err)
 			} else {
 				revived++
 				r.mu.Lock()
@@ -144,7 +143,7 @@ func (r *Reconciler) scaleUp(group string, needed, crashedCount int) {
 				r.mu.Unlock()
 			}
 		}
-		log.Printf("[Controller] Revived %d/%d crashed nodes in group %s", revived, reviveTargets, group)
+		slog.Info("[Controller] Revived/ crashed nodes in group", "arg", revived, "arg", reviveTargets, "group", group)
 		needed -= revived
 	}
 
@@ -157,7 +156,7 @@ func (r *Reconciler) scaleUp(group string, needed, crashedCount int) {
 	if needed > 0 {
 		msg := fmt.Sprintf("[Controller] Group %q needs %d more VPS but no provider configured or all providers failed. Create VPS manually and tag them with group=%s",
 			group, needed, group)
-		log.Println(msg)
+		slog.Info(msg)
 		r.mu.Lock()
 		r.LastError = msg
 		r.mu.Unlock()
@@ -199,10 +198,10 @@ func (r *Reconciler) scaleDown(group string, excess int) {
 		case err := <-errCh:
 			if err == nil {
 				shutdownCount++
-				log.Printf("[Controller] Scaling down: sent shutdown to %s (score=%.1f)", scoredNodes[i].id, scoredNodes[i].score)
+				slog.Warn("[Controller] Scaling down: sent shutdown to (score=%.1f)", "id", scoredNodes[i].id, "score", scoredNodes[i].score)
 			}
 		case <-time.After(3 * time.Second):
-			log.Printf("[Controller] Scale-down timeout for %s", scoredNodes[i].id)
+			slog.Warn("[Controller] Scale-down timeout for", "id", scoredNodes[i].id)
 		}
 	}
 
@@ -210,7 +209,7 @@ func (r *Reconciler) scaleDown(group string, excess int) {
 	r.TotalShutdowns += int64(shutdownCount)
 	r.mu.Unlock()
 
-	log.Printf("[Controller] Shutdown %d/%d excess nodes in group %s", shutdownCount, excess, group)
+	slog.Warn("[Controller] Shutdown/ excess nodes in group", "count", shutdownCount, "arg", excess, "group", group)
 }
 
 // createNewVPS attempts to create new VPS via provider API.
@@ -227,7 +226,7 @@ func (r *Reconciler) createNewVPS(group string, count int) int {
 		for i := 0; i < count; i++ {
 			name := fmt.Sprintf("%s-%s-%d", group, time.Now().Format("150405"), i)
 			if err := creator.Create(context.Background(), name, group); err != nil {
-				log.Printf("[Controller] Create VPS %s failed: %v", name, err)
+				slog.Warn("[Controller] Create VPS failed:", "name", name, "err", err)
 				continue
 			}
 			created++
@@ -235,7 +234,7 @@ func (r *Reconciler) createNewVPS(group string, count int) int {
 		return created
 	}
 
-	log.Printf("[Controller] WARNING: AutoReviver %T does not implement Create(ctx, name, group) — cannot provision new VPS nodes", r.reviver)
+	slog.Warn("[Controller] WARNING: AutoReviver does not implement Create(ctx, name, group) — cannot provision new VPS nodes", "arg", r.reviver)
 	return 0
 }
 
@@ -277,7 +276,7 @@ func NewAutoScaler(manager *fleet.Manager, reconciler *Reconciler) *AutoScaler {
 
 // Start begins the auto-scaler loop.
 func (a *AutoScaler) Start() {
-	log.Printf("[Controller] AutoScaler started (every %v)", a.interval)
+	slog.Info("[Controller] AutoScaler started (every)", "interval", a.interval)
 	ticker := time.NewTicker(a.interval)
 	defer ticker.Stop()
 
@@ -326,10 +325,9 @@ func (a *AutoScaler) evaluate() {
 				if last, ok := a.lastScaleUp[group]; !ok || now.Sub(last) > a.cooldown {
 					newReplicas := state.DesiredReplicas + 1
 					if newReplicas <= state.MaxReplicas {
-						log.Printf("[Controller] AutoScale UP %s: %d→%d (CPU:%.0f%% RAM:%.0f%%)",
-							group, state.DesiredReplicas, newReplicas, avgCPU, avgRAM)
+						slog.Info("[Controller] AutoScale UP:→ (CPU:%.0f RAM:%.0f)", "group", group, "arg", state.DesiredReplicas, "arg", newReplicas, "arg", avgCPU, "arg", avgRAM)
 						if err := a.manager.SetDesiredReplicas(group, newReplicas); err != nil {
-							log.Printf("[Controller] autoscale up failed for %s: %v", group, err)
+							slog.Warn("[Controller] autoscale up failed for:", "group", group, "err", err)
 						} else {
 							a.lastScaleUp[group] = now
 							a.breachCount[group] = 0
@@ -342,10 +340,9 @@ func (a *AutoScaler) evaluate() {
 				if last, ok := a.lastScaleDown[group]; !ok || now.Sub(last) > a.cooldown {
 					newReplicas := state.DesiredReplicas - 1
 					if newReplicas >= state.MinReplicas && newReplicas >= 1 {
-						log.Printf("[Controller] AutoScale DOWN %s: %d→%d (CPU:%.0f%% RAM:%.0f%%)",
-							group, state.DesiredReplicas, newReplicas, avgCPU, avgRAM)
+						slog.Warn("[Controller] AutoScale DOWN:→ (CPU:%.0f RAM:%.0f)", "group", group, "arg", state.DesiredReplicas, "arg", newReplicas, "arg", avgCPU, "arg", avgRAM)
 						if err := a.manager.SetDesiredReplicas(group, newReplicas); err != nil {
-							log.Printf("[Controller] autoscale down failed for %s: %v", group, err)
+							slog.Warn("[Controller] autoscale down failed for:", "group", group, "err", err)
 						} else {
 							a.lastScaleDown[group] = now
 							a.breachCount[group] = 0
@@ -416,8 +413,7 @@ func (rc *RolloutController) StartRollout(group, version string, batchSize int, 
 		batchSize = 2
 	}
 
-	log.Printf("[Rollout] Starting rollout for group %s: version=%s, nodes=%d, batch=%d",
-		group, version, len(aliveNodes), batchSize)
+	slog.Info("[Rollout] Starting rollout for group: version=, nodes=, batch=", "group", group, "version", version, "count", len(aliveNodes), "count", batchSize)
 
 	// Process in batches
 	for i := 0; i < len(aliveNodes); i += batchSize {
@@ -442,12 +438,12 @@ func (rc *RolloutController) StartRollout(group, version string, batchSize int, 
 				cmd.Params["env_"+k] = v
 			}
 			rc.registry.SendCommand(node.ID, cmd)
-			log.Printf("[Rollout] Updated %s (batch %d/%d)", node.ID, (i/batchSize)+1, (len(aliveNodes)+batchSize-1)/batchSize)
+			slog.Info("[Rollout] Updated (batch/)", "id", node.ID, "count", (i/batchSize)+1, "count", (len(aliveNodes)+batchSize-1)/batchSize)
 		}
 
 		// Wait between batches if more remain
 		if end < len(aliveNodes) {
-			log.Printf("[Rollout] Waiting 30s before next batch...")
+			slog.Info("[Rollout] Waiting 30s before next batch...")
 			time.Sleep(30 * time.Second)
 		}
 	}
@@ -455,7 +451,7 @@ func (rc *RolloutController) StartRollout(group, version string, batchSize int, 
 	if err := rc.manager.SetRolloutVersion(group, version, "completed"); err != nil {
 		return fmt.Errorf("set rollout completed: %w", err)
 	}
-	log.Printf("[Rollout] Rollout completed for group %s (version=%s)", group, version)
+	slog.Info("[Rollout] Rollout completed for group (version=)", "group", group, "version", version)
 	return nil
 }
 

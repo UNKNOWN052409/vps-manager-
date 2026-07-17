@@ -17,7 +17,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"html"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -293,7 +293,7 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 		if err != nil {
 			return nil, fmt.Errorf("save initial secret: %w", err)
 		}
-		log.Printf("[Auth] Generated initial TOTP secret for admin")
+		slog.Info("[Auth] Generated initial TOTP secret for admin")
 	}
 
 	return a, nil
@@ -421,7 +421,7 @@ func (a *Authenticator) SetupTOTP(label string) (secret, provisioningURI string,
 	}
 
 	provisioningURI = a.ProvisioningURI(secret, label)
-	log.Printf("[Auth] TOTP setup for %s", label)
+	slog.Info("[Auth] TOTP setup for", "user", label)
 	return secret, provisioningURI, nil
 }
 
@@ -474,7 +474,7 @@ func (a *Authenticator) Login(code string) (*Session, error) {
 	a.sessions[session.Token] = session
 	a.mu.Unlock()
 
-	log.Printf("[Auth] Session created for %s (expires %v)", session.UserLabel, session.ExpiresAt)
+	slog.Info("[Auth] Session created for (expires)", "user", session.UserLabel, "arg", session.ExpiresAt)
 	return session, nil
 }
 
@@ -552,7 +552,7 @@ func (a *Authenticator) CreateInvite(createdBy, label string, expiry time.Durati
 		return nil, fmt.Errorf("save invite: %w", err)
 	}
 
-	log.Printf("[Auth] Invite created: %s (expires %v)", token[:8]+"...", invite.ExpiresAt)
+	slog.Info("[Auth] Invite created: (expires)", "arg", token[:8]+"...", "arg", invite.ExpiresAt)
 	return invite, nil
 }
 
@@ -859,7 +859,7 @@ p{color:#8b949e}
 
 	// Mark invite as used
 	a.UseInvite(iv.Token)
-	log.Printf("[Auth] Invite used: %s (label: %s)", iv.Token[:8], iv.Label)
+	slog.Info("[Auth] Invite used: (label:)", "arg", iv.Token[:8], "user", iv.Label)
 
 	// Create a session for the invited user
 	tokenBytes := make([]byte, sessionTokenBytes)

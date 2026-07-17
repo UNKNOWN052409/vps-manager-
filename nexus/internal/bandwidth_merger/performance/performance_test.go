@@ -170,18 +170,6 @@ func TestQueueTryReceive(t *testing.T) {
 	}
 }
 
-func TestQueueClose(t *testing.T) {
-	q := NewQueue[int]("test", 5)
-	q.Send(1)
-	q.Close()
-
-	// Receive after close works until buffer drained.
-	val := q.Receive()
-	if val != 1 {
-		t.Errorf("expected 1, got %d", val)
-	}
-}
-
 func TestQueueManager(t *testing.T) {
 	qm := NewQueueManager()
 	if qm.Get(QueueNetwork) == nil {

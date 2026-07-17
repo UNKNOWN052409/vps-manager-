@@ -17,7 +17,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"math/rand"
 	"sync"
@@ -226,14 +226,14 @@ func NewRestartWatcher(reg *Registry, restarter func(capsuleID string) error) *R
 // Start begins polling the registry for failed capsules.
 // Runs until ctx is cancelled.
 func (w *RestartWatcher) Start(ctx context.Context) {
-	log.Println("[CapsuleWatcher] Restart policy watcher started (poll every 5s)")
+	slog.Info("[CapsuleWatcher] Restart policy watcher started (poll every 5s)")
 	ticker := time.NewTicker(watcherPollInterval)
 	defer ticker.Stop()
 
 	for {
 		select {
 		case <-ctx.Done():
-			log.Println("[CapsuleWatcher] Watcher stopped")
+			slog.Info("[CapsuleWatcher] Watcher stopped")
 			return
 		case <-ticker.C:
 			w.tick()
@@ -292,8 +292,7 @@ func (w *RestartWatcher) tick() {
 
 // restartWithBackoff attempts to restart a capsule with exponential backoff.
 func (w *RestartWatcher) restartWithBackoff(capsuleID string, attempt int) {
-	log.Printf("[CapsuleWatcher] Restarting %s (attempt %d, policy=%s)",
-		capsuleID, attempt, w.reg.Get(capsuleID).Manifest.RestartPolicy)
+	slog.Info("[CapsuleWatcher] Restarting (attempt, policy=)", "id", capsuleID, "arg", attempt, "arg", w.reg.Get(capsuleID).Manifest.RestartPolicy)
 
 	err := w.restarter(capsuleID)
 	if err != nil {
@@ -307,8 +306,7 @@ func (w *RestartWatcher) restartWithBackoff(capsuleID string, attempt int) {
 		w.nextTry[capsuleID] = time.Now().Add(wait)
 		w.mu.Unlock()
 
-		log.Printf("[CapsuleWatcher] Restart %s failed: %v — next attempt in %v",
-			capsuleID, err, wait.Round(time.Second))
+		slog.Warn("[CapsuleWatcher] Restart failed: — next attempt in", "id", capsuleID, "err", err, "arg", wait.Round(time.Second))
 		return
 	}
 
@@ -318,7 +316,7 @@ func (w *RestartWatcher) restartWithBackoff(capsuleID string, attempt int) {
 	delete(w.nextTry, capsuleID)
 	w.mu.Unlock()
 
-	log.Printf("[CapsuleWatcher] %s restarted successfully", capsuleID)
+	slog.Info("[CapsuleWatcher] restarted successfully", "id", capsuleID)
 }
 
 // ResetBackoff clears retry state for a capsule (call when manually restarted).

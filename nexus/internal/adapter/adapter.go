@@ -69,14 +69,15 @@ func NewRegistry() *Registry {
 	}
 }
 
-// Register adds an adapter. Panics on duplicate type.
-func (r *Registry) Register(a RuntimeAdapter) {
+// Register adds an adapter. Returns an error on duplicate type.
+func (r *Registry) Register(a RuntimeAdapter) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, ok := r.adapters[a.Type()]; ok {
-		panic(fmt.Sprintf("adapter %s already registered", a.Type()))
+		return fmt.Errorf("adapter %s already registered", a.Type())
 	}
 	r.adapters[a.Type()] = a
+	return nil
 }
 
 // Get returns an adapter by workload type.
@@ -102,8 +103,8 @@ func (r *Registry) List() []RuntimeAdapter {
 }
 
 // MustRegisterAll registers all 10 deca engine adapters into the registry.
-// Panics if any adapter fails to register (duplicate type).
-func MustRegisterAll(r *Registry, executor *deca.Executor) {
+// Returns an error if any adapter fails to register (duplicate type).
+func MustRegisterAll(r *Registry, executor *deca.Executor) error {
 	adapters := []RuntimeAdapter{
 		NewSSHAdapter(executor),
 		NewWSAgentAdapter(executor),
@@ -117,6 +118,9 @@ func MustRegisterAll(r *Registry, executor *deca.Executor) {
 		NewTunnelAdapter(executor),
 	}
 	for _, a := range adapters {
-		r.Register(a)
+		if err := r.Register(a); err != nil {
+			return err
+		}
 	}
+	return nil
 }

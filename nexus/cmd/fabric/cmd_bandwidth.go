@@ -22,7 +22,7 @@ func cmdBandwidthMgr(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -54,7 +54,7 @@ func cmdBandwidthMgr(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result []map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if len(result) == 0 {
@@ -91,7 +91,7 @@ func cmdBandwidthMgr(cfg Config, args []string) {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 				os.Exit(1)
 			}
-			defer resp.Body.Close()
+			defer closeRespBody(resp)
 			fmt.Printf("✅ Bandwidth proxy started on port %d\n", port)
 		case "stop":
 			resp, err := doRequest(cfg, "POST", "/api/bandwidth/proxy/stop", nil)
@@ -99,7 +99,7 @@ func cmdBandwidthMgr(cfg Config, args []string) {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 				os.Exit(1)
 			}
-			defer resp.Body.Close()
+			defer closeRespBody(resp)
 			fmt.Println("✅ Bandwidth proxy stopped")
 		case "status":
 			resp, err := doRequest(cfg, "GET", "/api/bandwidth/proxy/status", nil)
@@ -107,7 +107,7 @@ func cmdBandwidthMgr(cfg Config, args []string) {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 				os.Exit(1)
 			}
-			defer resp.Body.Close()
+			defer closeRespBody(resp)
 			var result map[string]interface{}
 			json.NewDecoder(resp.Body).Decode(&result)
 			printJSON(result)

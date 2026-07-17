@@ -3,7 +3,7 @@ package bot
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"strconv"
 	"strings"
@@ -101,7 +101,7 @@ func NewTelegramBot(token string, adminChatIDs string, manager *fleet.Manager, r
 		}
 		id, err := strconv.ParseInt(s, 10, 64)
 		if err != nil {
-			log.Printf("[Bot] Skipping invalid chat ID %q: %v", s, err)
+			slog.Warn("[Bot] Skipping invalid chat ID:", "arg", s, "err", err)
 			continue
 		}
 		chatIDs = append(chatIDs, id)
@@ -109,13 +109,13 @@ func NewTelegramBot(token string, adminChatIDs string, manager *fleet.Manager, r
 	if len(chatIDs) == 0 {
 		return nil, fmt.Errorf("no valid admin chat IDs from: %q", adminChatIDs)
 	}
-	log.Printf("[Bot] Authorized as %s, %d admin(s)", bot.Self.UserName, len(chatIDs))
+	slog.Info("[Bot] Authorized as admin(s)", "name", bot.Self.UserName, "count", len(chatIDs))
 
 	execWhitelist := parseExecWhitelist()
 	if execWhitelist == nil {
-		log.Println("[Bot] Exec whitelist: ALL commands allowed (EXEC_WHITELIST=*)")
+		slog.Info("[Bot] Exec whitelist: ALL commands allowed (EXEC_WHITELIST=*)")
 	} else {
-		log.Printf("[Bot] Exec whitelist: %d commands", len(execWhitelist))
+		slog.Info("[Bot] Exec whitelist: commands", "count", len(execWhitelist))
 	}
 
 	return &TelegramBot{Bot: bot, Manager: manager, Reg: reg, Reviver: reviver,
@@ -139,7 +139,7 @@ func (t *TelegramBot) Start() {
 		msg := tgbotapi.NewMessage(chatID, response)
 		msg.ParseMode = "Markdown"
 		if _, err := t.Bot.Send(msg); err != nil {
-			log.Printf("[Bot] Send error: %v", err)
+			slog.Warn("[Bot] Send error:", "err", err)
 		}
 	}
 }
@@ -382,7 +382,7 @@ func (t *TelegramBot) cmdRevive(args []string) string {
 		for _, id := range nodes {
 			if t.Reviver != nil {
 				if err := t.Reviver.Revive(context.Background(), id); err != nil {
-					log.Printf("[Revive] %s failed: %v", id, err)
+					slog.Warn("[Revive] failed:", "id", id, "err", err)
 				} else {
 					ok++
 				}
@@ -462,7 +462,7 @@ func (t *TelegramBot) cmdExec(args []string) string {
 			}
 		}
 		if !allowed {
-			log.Printf("[Bot] BLOCKED exec from %s: %q (not in whitelist)", nodeID, command)
+			slog.Warn("[Bot] BLOCKED exec from: (not in whitelist)", "id", nodeID, "arg", command)
 			return fmt.Sprintf("❌ Command not allowed. Only whitelisted commands are accepted.\nUse `EXEC_WHITELIST=*` env to allow all, or add your command to the list.\nRun /execwhitelist to see permitted commands.")
 		}
 	}
@@ -668,7 +668,7 @@ func (t *TelegramBot) cmdRollout(args []string) string {
 		}
 		go func() {
 			if err := t.RolloutCtrl.StartRollout(group, version, 2, nil, nil); err != nil {
-				log.Printf("[Bot] Rollout error: %v", err)
+				slog.Warn("[Bot] Rollout error:", "err", err)
 				t.SendMessage(fmt.Sprintf("❌ Rollout for `%s` failed: %v", group, err))
 			} else {
 				t.SendMessage(fmt.Sprintf("✅ Rollout for `%s` (version=%s) completed!", group, version))
@@ -1032,7 +1032,7 @@ func (t *TelegramBot) SendMessage(text string) {
 		msg := tgbotapi.NewMessage(chatID, text)
 		msg.ParseMode = "Markdown"
 		if _, err := t.Bot.Send(msg); err != nil {
-			log.Printf("[Bot] Send to %d failed: %v", chatID, err)
+			slog.Warn("[Bot] Send to failed:", "id", chatID, "err", err)
 		}
 	}
 }
@@ -1043,7 +1043,7 @@ func (t *TelegramBot) SendAlert(nodeID, status string) {
 		msg := tgbotapi.NewMessage(chatID, text)
 		msg.ParseMode = "Markdown"
 		if _, err := t.Bot.Send(msg); err != nil {
-			log.Printf("[Bot] Alert send to %d failed: %v", chatID, err)
+			slog.Warn("[Bot] Alert send to failed:", "id", chatID, "err", err)
 		}
 	}
 }

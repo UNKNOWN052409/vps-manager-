@@ -11,6 +11,9 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/ddos"
+	"github.com/omega-vps/nexus/internal/waf"
 )
 
 // Key is a context key type for request-scoped values set by middleware.
@@ -43,6 +46,8 @@ type Middleware struct {
 	rateLimiter      RateLimiter
 	authTokens       AuthTokenStore
 	bandwidthShares  BandwidthShareStore
+	ddosEngine       *ddos.MiddlewareState
+	wafEngine        *waf.Engine
 }
 
 // New creates a Middleware with the given dependencies.
@@ -59,6 +64,12 @@ func (m *Middleware) SetAuthTokens(ats AuthTokenStore) { m.authTokens = ats }
 
 // SetBandwidthShares sets the bandwidth share token store.
 func (m *Middleware) SetBandwidthShares(bss BandwidthShareStore) { m.bandwidthShares = bss }
+
+// SetDDoS sets the DDoS protection engine.
+func (m *Middleware) SetDDoS(d *ddos.MiddlewareState) { m.ddosEngine = d }
+
+// SetWAF sets the Web Application Firewall engine.
+func (m *Middleware) SetWAF(w *waf.Engine) { m.wafEngine = w }
 
 // CORS returns a middleware that adds CORS headers.
 func (m *Middleware) CORS(next http.Handler) http.Handler {
@@ -175,6 +186,72 @@ func (m *Middleware) Log(next http.Handler) http.Handler {
 			time.Now().UTC().Format(time.RFC3339Nano),
 			r.Method, r.URL.Path, lrw.statusCode, time.Since(start).Milliseconds(),
 		)
+	})
+}
+
+// DDoS returns a middleware that checks each request against the DDoS protection
+// engine. Suspicious IPs get blocked or challenged before reaching application logic.
+func (m *Middleware) DDoS(next http.Handler) http.Handler {
+	if m.ddosEngine == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ip := r.RemoteAddr
+		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
+			ip = strings.Split(fwd, ",")[0]
+		}
+		ip = ddos.ExtractIP(ip)
+
+		result := m.ddosEngine.EvaluateRequest(ip)
+		switch result.Action {
+		case ddos.ActionBlock:
+			w.Header().Set("X-DDoS-Status", "blocked")
+			w.Header().Set("Retry-After", "900")
+			http.Error(w, "request blocked by DDoS protection", http.StatusForbidden)
+			return
+		case ddos.ActionRateLimit:
+			w.Header().Set("X-DDoS-Status", "rate_limited")
+			w.Header().Set("Retry-After", "1")
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		case ddos.ActionChallenge:
+			challenge := m.ddosEngine.IssueChallenge(ip)
+			w.Header().Set("X-DDoS-Status", "challenge")
+			w.Header().Set("X-PoW-Prefix", challenge.Prefix)
+			w.Header().Set("X-PoW-Difficulty", fmt.Sprintf("%d", challenge.Difficulty))
+			w.WriteHeader(http.StatusPreconditionRequired)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error":      "proof-of-work required",
+				"prefix":     challenge.Prefix,
+				"difficulty": challenge.Difficulty,
+			})
+			return
+		default:
+			next.ServeHTTP(w, r)
+		}
+	})
+}
+
+// WAF returns a middleware that inspects each request against the Web
+// Application Firewall rule set. Blocks requests matching OWASP Top 10
+// attack patterns (SQL injection, XSS, path traversal, etc.).
+func (m *Middleware) WAF(next http.Handler) http.Handler {
+	if m.wafEngine == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		uri := r.URL.RequestURI()
+		results := m.wafEngine.InspectAll(uri, uri, "")
+		if m.wafEngine.IsBlocked(results) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error":   "request blocked by WAF",
+				"matches": results,
+			})
+			return
+		}
+		next.ServeHTTP(w, r)
 	})
 }
 

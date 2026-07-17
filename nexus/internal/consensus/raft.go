@@ -18,7 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"os"
 	"sync"
@@ -193,17 +193,16 @@ func New(cfg Config) (*Node, error) {
 		}
 		future := raftNode.BootstrapCluster(bootCfg)
 		if err := future.Error(); err != nil {
-			log.Printf("[Consensus] Bootstrap result: %v (OK if already bootstrapped)", err)
+			slog.Info("[Consensus] Bootstrap result: (OK if already bootstrapped)", "err", err)
 		}
-		log.Printf("[Consensus] Node %s bootstrapped as single node at %s",
-			cfg.NodeID, cfg.AdvertiseAddress)
+		slog.Info("[Consensus] Node bootstrapped as single node at", "id", cfg.NodeID, "arg", cfg.AdvertiseAddress)
 	} else if len(cfg.Peers) > 0 {
 		// Join existing cluster — every node adds itself as a voter
 		for _, peer := range cfg.Peers {
 			if peer == cfg.AdvertiseAddress {
 				continue
 			}
-			log.Printf("[Consensus] Attempting to add self (%s) via peer %s", cfg.AdvertiseAddress, peer)
+			slog.Info("[Consensus] Attempting to add self () via peer", "arg", cfg.AdvertiseAddress, "arg", peer)
 
 			// Try to add this node as a voter. This is a non-voter first,
 			// then promoted. The leader will respond.
@@ -216,10 +215,10 @@ func New(cfg Config) (*Node, error) {
 				5*time.Second,
 			)
 			if err := future.Error(); err != nil {
-				log.Printf("[Consensus] AddVoter via %s: %v (will retry)", peer, err)
+				slog.Info("[Consensus] AddVoter via: (will retry)", "arg", peer, "err", err)
 				continue
 			}
-			log.Printf("[Consensus] Successfully added self as voter via %s", peer)
+			slog.Info("[Consensus] Successfully added self as voter via", "arg", peer)
 			break
 		}
 	}
@@ -235,8 +234,7 @@ func New(cfg Config) (*Node, error) {
 	// Start leader change monitoring
 	go n.monitorLeader()
 
-	log.Printf("[Consensus] Node %s listening on %s (single=%v, peers=%d)",
-		cfg.NodeID, cfg.BindAddress, cfg.SingleNode, len(cfg.Peers))
+	slog.Info("[Consensus] Node listening on (single=, peers=)", "id", cfg.NodeID, "arg", cfg.BindAddress, "node", cfg.SingleNode, "count", len(cfg.Peers))
 	return n, nil
 }
 
@@ -282,11 +280,11 @@ func (n *Node) monitorLeader() {
 			n.fsm.mu.Lock()
 			if isLeader {
 				n.fsm.leader = n.config.NodeID
-				log.Printf("[Consensus] 🏆 Node %s is now LEADER", n.config.NodeID)
+				slog.Info("[Consensus] 🏆 Node is now LEADER", "id", n.config.NodeID)
 			} else {
 				leaderAddr := n.raft.Leader()
 				n.fsm.leader = string(leaderAddr)
-				log.Printf("[Consensus] Node %s is now FOLLOWER (leader=%s)", n.config.NodeID, string(leaderAddr))
+				slog.Info("[Consensus] Node is now FOLLOWER (leader=)", "id", n.config.NodeID, "arg", string(leaderAddr))
 			}
 			n.fsm.mu.Unlock()
 

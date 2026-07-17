@@ -140,7 +140,8 @@ func TestSetWeightsByStreamID_ZeroWeight(t *testing.T) {
 	b.SetWeightsByStreamID(map[uint32]int{id: 0})
 	// Zero weight should NOT be applied (check > 0)
 	peers := b.Peers()
-	for _, p := range peers {
+	for i := range peers {
+		p := &peers[i]
 		if p.StreamID == id && p.Weight == 0 {
 			t.Fatal("zero weight should not have been applied")
 		}
@@ -736,7 +737,8 @@ func TestSetWeights_StringKey(t *testing.T) {
 	id, _ := b.AddPeer("10.0.0.1:37893", "tok1", 10)
 	b.SetWeights(map[string]int{fmt.Sprintf("%d", id): 25})
 	peers := b.Peers()
-	for _, p := range peers {
+	for i := range peers {
+		p := &peers[i]
 		if p.StreamID == id && p.Weight != 25 {
 			t.Fatalf("expected weight 25, got %d", p.Weight)
 		}

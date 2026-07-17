@@ -23,6 +23,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"math"
 	"net"
 	"net/http"
@@ -32,6 +33,7 @@ import (
 	"os/signal"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -93,7 +95,20 @@ func apiURL(cfg Config, path string) string {
 	return cfg.BaseURL() + path
 }
 
+// closeRespBody closes resp.Body and logs any error.
+func closeRespBody(resp *http.Response) {
+	if resp != nil && resp.Body != nil {
+		if err := resp.Body.Close(); err != nil {
+			slog.Warn("response body close error", "err", err)
+		}
+	}
+}
+
 func doRequest(cfg Config, method, path string, body interface{}) (*http.Response, error) {
+	return doRequestWithRetry(cfg, method, path, body, 0)
+}
+
+func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {
 	client := httpClient()
 	var reqBody io.Reader
 	if body != nil {
@@ -116,17 +131,78 @@ func doRequest(cfg Config, method, path string, body interface{}) (*http.Respons
 	if err != nil {
 		return nil, err
 	}
-	// Non-2xx responses are errors — include body snippet for debugging.
-	if resp.StatusCode >= 400 {
-		defer resp.Body.Close()
-		errBody, _ := io.ReadAll(resp.Body)
-		snippet := string(errBody)
+
+	switch {
+	case resp.StatusCode >= 400 && resp.StatusCode < 500 && resp.StatusCode != 429:
+		// Client error (non-rate-limit) — read body, close, return error.
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		closeRespBody(resp)
+		snippet := redactSensitive(string(bodyBytes))
 		if len(snippet) > 512 {
 			snippet = snippet[:512]
 		}
 		return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, snippet)
+
+	case resp.StatusCode == 429:
+		// Rate-limited — read retry-after header, backoff, retry once.
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		closeRespBody(resp)
+		retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
+		if depth < 1 {
+			slog.Warn("rate limited, retrying", "path", path, "retry_after", retryAfter)
+			time.Sleep(retryAfter)
+			return doRequestWithRetry(cfg, method, path, body, depth+1)
+		}
+		snippet := redactSensitive(string(bodyBytes))
+		if len(snippet) > 512 {
+			snippet = snippet[:512]
+		}
+		return nil, fmt.Errorf("API error 429 (retry exhausted): %s", snippet)
+
+	case resp.StatusCode >= 500:
+		// Server error — retry once with backoff.
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		closeRespBody(resp)
+		if depth < 1 {
+			slog.Warn("server error, retrying", "path", path, "status", resp.StatusCode)
+			time.Sleep(1 * time.Second)
+			return doRequestWithRetry(cfg, method, path, body, depth+1)
+		}
+		snippet := redactSensitive(string(bodyBytes))
+		if len(snippet) > 512 {
+			snippet = snippet[:512]
+		}
+		return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, snippet)
+
+	default:
+		return resp, nil
 	}
-	return resp, nil
+}
+
+// redactSensitive removes potential credential patterns from error snippets.
+func redactSensitive(s string) string {
+	// Replace Bearer tokens
+	re := regexp.MustCompile(`Bearer\s+[A-Za-z0-9._~+/=-]{10,}`)
+	s = re.ReplaceAllString(s, "Bearer ***")
+	// Replace Authorization header values
+	re2 := regexp.MustCompile(`(?i)(authorization|api_key|apikey|token|password|secret)\s*[:=]\s*\S{6,}`)
+	s = re2.ReplaceAllString(s, "${1}: ***")
+	return s
+}
+
+// parseRetryAfter parses Retry-After header (seconds or HTTP-date).
+func parseRetryAfter(val string) time.Duration {
+	if val == "" {
+		return 500 * time.Millisecond
+	}
+	if secs, err := strconv.Atoi(val); err == nil {
+		if secs > 30 {
+			secs = 30
+		}
+		return time.Duration(secs) * time.Second
+	}
+	// HTTP-date fallback: use 500ms if we can't parse
+	return 500 * time.Millisecond
 }
 
 func main() {
@@ -415,7 +491,7 @@ func cmdTurbo(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	if resp.StatusCode >= 400 {
 		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		if readErr != nil {
@@ -454,7 +530,7 @@ func cmdStatus(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -641,7 +717,7 @@ func getAPIJSON(cfg Config, path string) (map[string]interface{}, error) {
 	if err != nil {
 		return map[string]interface{}{}, err
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return map[string]interface{}{}, err
@@ -685,7 +761,7 @@ func cmdKernel(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -750,7 +826,7 @@ func cmdIntelligence(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -799,7 +875,7 @@ func cmdAutonomy(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -851,7 +927,7 @@ func cmdPolicy(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -894,7 +970,7 @@ func cmdOptimize(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -948,7 +1024,7 @@ func cmdContext(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -1017,7 +1093,7 @@ func cmdEdge(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var out map[string]interface{}
 		_ = json.NewDecoder(resp.Body).Decode(&out)
 		printJSON(out)
@@ -1100,7 +1176,7 @@ func cmdEdgeDeploy(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "decode edge deploy response: %v\n", err)
@@ -1153,7 +1229,7 @@ func cmdShareDownload(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "decode download share response: %v\n", err)
@@ -1215,7 +1291,7 @@ func cmdShare(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		fmt.Fprintf(os.Stderr, "decode share response: %v\n", err)
@@ -1521,7 +1597,7 @@ func (p *bandwidthProxy) refreshBackends(verbose bool) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var nodes []map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&nodes); err != nil {
@@ -1733,7 +1809,7 @@ func (p *bandwidthProxy) handleHTTP(w http.ResponseWriter, r *http.Request, back
 		http.Error(w, "read proxy response: "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	for k, vals := range resp.Header {
 		for _, v := range vals {
 			w.Header().Add(k, v)
@@ -1904,7 +1980,7 @@ func (p *localProxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "read proxy response: "+err.Error(), http.StatusBadGateway)
 		return
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	for k, vals := range resp.Header {
 		for _, v := range vals {
 			w.Header().Add(k, v)
@@ -2226,7 +2302,7 @@ func fetchNodes(cfg Config) ([]map[string]interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var nodes []map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&nodes); err != nil {
 		return nil, err
@@ -2306,7 +2382,7 @@ func cmdVPN(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 			fmt.Fprintf(os.Stderr, "Error decoding VPN status: %v\n", err)
@@ -2413,7 +2489,7 @@ func cmdVPNWireGuard(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
 	if preflight {
@@ -2474,7 +2550,7 @@ func cmdRun(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 			fmt.Fprintf(os.Stderr, "Error decoding blueprint execution response: %v\n", err)
@@ -2611,7 +2687,7 @@ func cmdRun(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -2674,7 +2750,7 @@ func cmdBlueprint(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -2689,7 +2765,7 @@ func cmdBlueprint(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var blueprints []map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&blueprints)
 		if len(blueprints) == 0 {
@@ -2720,7 +2796,7 @@ func cmdBlueprint(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -2739,7 +2815,7 @@ func cmdBlueprint(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -2758,7 +2834,7 @@ func cmdBlueprint(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		fmt.Printf("✅ Blueprint %s deleted\n", args[1])
 
 	default:
@@ -2782,7 +2858,7 @@ func cmdIntent(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		intents, ok := result["intents"].([]interface{})
@@ -2824,7 +2900,7 @@ func cmdIntent(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		printJSON(result)
@@ -2850,7 +2926,7 @@ func cmdTrace(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var traces []map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&traces)
 		if len(traces) == 0 {
@@ -2888,7 +2964,7 @@ func cmdTrace(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -2982,7 +3058,7 @@ func cmdFleetUpgrade(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
@@ -3061,7 +3137,7 @@ func cmdFleetTunnel(cfg Config) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var nodes []map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&nodes)
@@ -3096,7 +3172,7 @@ func cmdFleetStatus(cfg Config) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var nodes []map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&nodes)
@@ -3159,7 +3235,7 @@ func cmdFleetWatchdog(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var nodes []map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&nodes)
@@ -3195,7 +3271,7 @@ func cmdFleetWatchdog(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -3216,7 +3292,7 @@ func cmdList(cfg Config) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var nodes []map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&nodes)
@@ -3268,7 +3344,7 @@ func cmdInspect(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 
@@ -3374,7 +3450,7 @@ func cmdInspect(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		fmt.Println("\U0001f4da Knowledge Fabric Reservoir")
@@ -3400,7 +3476,7 @@ func cmdInspect(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var cells []map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&cells)
 		fmt.Println("🔧 Living Capability Graph")
@@ -3422,7 +3498,7 @@ func cmdInspect(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		fmt.Println("🧬 Execution Genome Registry")
@@ -3452,7 +3528,7 @@ func cmdInspect(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		fmt.Println("💚 System Health")
@@ -3503,7 +3579,7 @@ func cmdOpen(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -3560,7 +3636,7 @@ func cmdPublish(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -3626,7 +3702,7 @@ func cmdBackup(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -3693,7 +3769,7 @@ func cmdStage(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if errMsg, ok := result["error"]; ok {
@@ -3734,7 +3810,7 @@ func cmdStage(cfg Config, args []string) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer closeRespBody(resp)
 
 	var result map[string]interface{}
 	json.NewDecoder(resp.Body).Decode(&result)
@@ -3774,7 +3850,7 @@ func cmdCognition(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if resp.StatusCode >= 400 || jsonOut {
@@ -3809,7 +3885,7 @@ func cmdCognition(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -3841,7 +3917,7 @@ func cmdCognition(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -3886,7 +3962,7 @@ func cmdTransport(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		return result
@@ -3927,7 +4003,7 @@ func cmdTransport(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		if jsonOut {
 			var result interface{}
 			json.NewDecoder(resp.Body).Decode(&result)
@@ -4019,7 +4095,7 @@ func cmdSemantic(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -4067,7 +4143,7 @@ func cmdSemantic(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	case "associate":
 		if len(args) < 4 {
@@ -4099,7 +4175,7 @@ func cmdSemantic(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	case "episodic":
 		limit := flagValue(args, "--limit", "50")
@@ -4113,7 +4189,7 @@ func cmdSemantic(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown: %s\n", args[0])
@@ -4136,7 +4212,7 @@ func cmdDistribute(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	case "ring":
 		resp, err := doRequest(cfg, "GET", "/api/distributed-fabric/ring", nil)
@@ -4144,7 +4220,7 @@ func cmdDistribute(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -4168,7 +4244,7 @@ func cmdDistribute(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	case "gc":
 		if len(args) > 1 && args[1] == "run" {
@@ -4177,7 +4253,7 @@ func cmdDistribute(cfg Config, args []string) {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 				os.Exit(1)
 			}
-			defer resp.Body.Close()
+			defer closeRespBody(resp)
 			jsonOutput(resp, jsonOut)
 			if !jsonOut {
 				fmt.Println("GC run complete")
@@ -4188,7 +4264,7 @@ func cmdDistribute(cfg Config, args []string) {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 				os.Exit(1)
 			}
-			defer resp.Body.Close()
+			defer closeRespBody(resp)
 			jsonOutput(resp, jsonOut)
 		}
 	default:
@@ -4212,7 +4288,7 @@ func cmdComputeFabric(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -4242,7 +4318,7 @@ func cmdComputeFabric(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		jsonOutput(resp, jsonOut)
 	case "execute":
 		if len(args) < 2 {
@@ -4265,7 +4341,7 @@ func cmdComputeFabric(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {
@@ -4286,7 +4362,7 @@ func cmdComputeFabric(cfg Config, args []string) {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		defer resp.Body.Close()
+		defer closeRespBody(resp)
 		var result map[string]interface{}
 		json.NewDecoder(resp.Body).Decode(&result)
 		if jsonOut {

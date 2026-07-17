@@ -272,7 +272,13 @@ func (cp *CellPool) pruneOldest() {
 		}
 	}
 	if oldestID != "" {
-		cp.Remove(oldestID)
+		// Direct deletion — lock is already held by AddOrUpdate.
+		if cell, ok := cp.cells[oldestID]; ok {
+			delete(cp.byProvider[cell.Provider], oldestID)
+			delete(cp.byRegion[cell.Region], oldestID)
+			delete(cp.byOffering[string(cell.Offering)], oldestID)
+		}
+		delete(cp.cells, oldestID)
 	}
 }
 

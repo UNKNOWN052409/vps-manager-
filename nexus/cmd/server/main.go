@@ -19,7 +19,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"math"
 	"math/big"
 	"net"
@@ -541,10 +541,11 @@ func apiLogMiddleware(next http.Handler) http.Handler {
 		start := time.Now()
 		lrw := &loggingResponseWriter{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(lrw, r)
-		log.Printf(
-			`{"ts":%q,"severity":"info","component":"http","method":%q,"path":%q,"status":%d,"duration_ms":%d}`,
-			time.Now().UTC().Format(time.RFC3339Nano),
-			r.Method, r.URL.Path, lrw.statusCode, time.Since(start).Milliseconds(),
+		slog.Info("HTTP access",
+			"method", r.Method,
+			"path", r.URL.Path,
+			"status", lrw.statusCode,
+			"duration_ms", time.Since(start).Milliseconds(),
 		)
 	})
 }
@@ -1076,7 +1077,7 @@ func loadUsedInvites(path string) {
 	}
 	var loaded map[string]int64
 	if err := json.Unmarshal(data, &loaded); err != nil {
-		log.Printf("[Invite] used-invite store ignored: %v", err)
+		slog.Info("[Invite] used-invite store ignored:", "err", err)
 		return
 	}
 	usedMu.Lock()
@@ -1084,7 +1085,7 @@ func loadUsedInvites(path string) {
 		usedInvites[uid] = ts
 	}
 	usedMu.Unlock()
-	log.Printf("[Invite] loaded %d redeemed invite(s)", len(loaded))
+	slog.Info("[Invite] loaded redeemed invite(s)", "count", len(loaded))
 }
 
 func markInviteUsed(path, uid string) error {
@@ -1174,9 +1175,9 @@ func ensureNexusTLS(dataDir string) *tls.Config {
 	if certFile != "" && keyFile != "" {
 		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 		if err != nil {
-			log.Printf("[TLS] Failed to load %s / %s: %v — generating self-signed", certFile, keyFile, err)
+			slog.Warn("[TLS] Failed to load /: — generating self-signed", "cert", certFile, "key", keyFile, "err", err)
 		} else {
-			log.Printf("[TLS] Using cert=%s key=%s 🔒", certFile, keyFile)
+			slog.Info("[TLS] Using cert= key= 🔒", "cert", certFile, "key", keyFile)
 			tlsConf.Certificates = []tls.Certificate{cert}
 			return finalizeTLS(tlsConf, mtlsCA)
 		}
@@ -1189,15 +1190,15 @@ func ensureNexusTLS(dataDir string) *tls.Config {
 
 	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
 	if err == nil {
-		log.Printf("[TLS] Using cached self-signed cert from %s 🔒", certPath)
+		slog.Info("[TLS] Using cached self-signed cert from 🔒", "cert", certPath)
 		tlsConf.Certificates = []tls.Certificate{cert}
 		return finalizeTLS(tlsConf, mtlsCA)
 	}
 
-	log.Printf("[TLS] Generating self-signed cert to %s ...", certPath)
+	slog.Info("[TLS] Generating self-signed cert to ...", "cert", certPath)
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
-		log.Printf("[TLS] Key gen failed: %v — Nexus will use HTTP ⚠️", err)
+		slog.Warn("[TLS] Key gen failed: — Nexus will use HTTP ⚠️", "err", err)
 		return nil
 	}
 
@@ -1218,7 +1219,7 @@ func ensureNexusTLS(dataDir string) *tls.Config {
 
 	certDER, err := x509.CreateCertificate(rand.Reader, &template, &template, &key.PublicKey, key)
 	if err != nil {
-		log.Printf("[TLS] Cert creation failed: %v — Nexus will use HTTP ⚠️", err)
+		slog.Warn("[TLS] Cert creation failed: — Nexus will use HTTP ⚠️", "err", err)
 		return nil
 	}
 
@@ -1238,11 +1239,11 @@ func ensureNexusTLS(dataDir string) *tls.Config {
 
 	cert, err = tls.LoadX509KeyPair(certPath, keyPath)
 	if err != nil {
-		log.Printf("[TLS] Reload failed: %v — Nexus will use HTTP ⚠️", err)
+		slog.Warn("[TLS] Reload failed: — Nexus will use HTTP ⚠️", "err", err)
 		return nil
 	}
 	tlsConf.Certificates = []tls.Certificate{cert}
-	log.Printf("[TLS] Self-signed cert generated — Nexus will use HTTPS 🔒")
+	slog.Info("[TLS] Self-signed cert generated — Nexus will use HTTPS 🔒")
 	return finalizeTLS(tlsConf, mtlsCA)
 }
 
@@ -1251,7 +1252,7 @@ func ensureNexusTLS(dataDir string) *tls.Config {
 func finalizeTLS(conf *tls.Config, mtlsCA string) *tls.Config {
 	if mtlsCA == "" {
 		// No mTLS — just server-side TLS
-		log.Println("[mTLS] NEXUS_MTLS_CA not set — using server-side TLS only. Set NEXUS_MTLS_CA to enable mutual TLS.")
+		slog.Info("[mTLS] NEXUS_MTLS_CA not set — using server-side TLS only. Set NEXUS_MTLS_CA to enable mutual TLS.")
 		return conf
 	}
 
@@ -1259,27 +1260,27 @@ func finalizeTLS(conf *tls.Config, mtlsCA string) *tls.Config {
 	if err != nil {
 		if os.IsNotExist(err) {
 			// Auto-generate a self-signed CA cert
-			log.Printf("[mTLS] %s not found — auto-generating self-signed CA", mtlsCA)
+			slog.Info("[mTLS] not found — auto-generating self-signed CA", "ca", mtlsCA)
 			caCert, err = generateCACert(mtlsCA)
 			if err != nil {
-				log.Printf("[mTLS] Auto-generation failed: %v — falling back to TLS-only", err)
+				slog.Warn("[mTLS] Auto-generation failed: — falling back to TLS-only", "err", err)
 				return conf
 			}
 		} else {
-			log.Printf("[mTLS] Failed to read CA %s: %v — falling back to TLS-only", mtlsCA, err)
+			slog.Warn("[mTLS] Failed to read CA: — falling back to TLS-only", "ca", mtlsCA, "err", err)
 			return conf
 		}
 	}
 
 	caPool := x509.NewCertPool()
 	if !caPool.AppendCertsFromPEM(caCert) {
-		log.Printf("[mTLS] No valid CA cert in %s — falling back to TLS-only", mtlsCA)
+		slog.Info("[mTLS] No valid CA cert in — falling back to TLS-only", "ca", mtlsCA)
 		return conf
 	}
 
 	conf.ClientAuth = tls.RequireAndVerifyClientCert
 	conf.ClientCAs = caPool
-	log.Printf("[mTLS] 🔒 Client certificate verification enabled — nodes must present certs signed by %s", mtlsCA)
+	slog.Info("[mTLS] 🔒 Client certificate verification enabled — nodes must present certs signed by", "ca", mtlsCA)
 	return conf
 }
 
@@ -1317,9 +1318,9 @@ func generateCACert(path string) ([]byte, error) {
 		return certPEM, nil // return the PEM even if save fails
 	}
 	if err := os.WriteFile(path, certPEM, 0644); err != nil {
-		log.Printf("[mTLS] Warning: couldn't save CA cert to %s: %v", path, err)
+		slog.Warn("[mTLS] Warning: couldn't save CA cert to:", "path", path, "err", err)
 	} else {
-		log.Printf("[mTLS] Auto-generated CA cert saved to %s", path)
+		slog.Info("[mTLS] Auto-generated CA cert saved to", "path", path)
 	}
 
 	return certPEM, nil
@@ -1389,7 +1390,7 @@ func main() {
 
 	// Stateless mode: all DBs in memory (no files written)
 	if memoryOnly {
-		log.Println("[Core] 🔄 NEXUS_MEMORY_ONLY=true — running entirely in memory (no persistence)")
+		slog.Info("[Core] 🔄 NEXUS_MEMORY_ONLY=true — running entirely in memory (no persistence)")
 	}
 
 	// ── Graceful Shutdown Infrastructure ──
@@ -1416,7 +1417,8 @@ func main() {
 
 	manager, err := fleet.NewManager(dbPath("fleet"))
 	if err != nil {
-		log.Fatalf("Fleet init: %v", err)
+		slog.Error("Fleet init:", "err", err)
+		os.Exit(1)
 	}
 	defer manager.Stop()
 
@@ -1427,9 +1429,9 @@ func main() {
 	passiveState := passiveStatePath(nexusID, memoryOnly)
 	if passiveState != "" {
 		if err := passiveEngine.Load(passiveState); err != nil {
-			log.Printf("[Passive] load failed from %s: %v", passiveState, err)
+			slog.Warn("[Passive] load failed", "state_path", passiveState, "err", err)
 		} else {
-			log.Printf("[Passive] state loaded from %s", passiveState)
+			slog.Info("[Passive] state loaded", "state_path", passiveState)
 		}
 		goSafe(func(ctx context.Context) {
 			ticker := time.NewTicker(30 * time.Second)
@@ -1439,7 +1441,7 @@ func main() {
 				case <-ticker.C:
 					if !passiveSaveShutdown.Load() {
 						if err := passiveEngine.Save(passiveState); err != nil {
-							log.Printf("[Passive] autosave failed: %v", err)
+							slog.Warn("[Passive] autosave failed:", "err", err)
 						}
 					}
 				case <-ctx.Done():
@@ -1474,15 +1476,14 @@ func main() {
 		var err error
 		consensusNode, err = consensus.New(raftCfg)
 		if err != nil {
-			log.Printf("[Consensus] ⚠ Failed to start: %v — falling back to isPrimary mode", err)
+			slog.Warn("[Consensus] ⚠ Failed to start: — falling back to isPrimary mode", "err", err)
 			raftEnabled = false
 		} else {
-			log.Printf("[Consensus] ✅ Raft consensus initialized (bind=%s, single=%v)",
-				raftCfg.BindAddress, raftCfg.SingleNode)
+			slog.Info("[Consensus] ✅ Raft consensus initialized", "bind", raftCfg.BindAddress, "single", raftCfg.SingleNode)
 			defer consensusNode.Close()
 		}
 	} else {
-		log.Println("[Consensus] Raft disabled — using legacy isPrimary mode (set RAFT_ENABLED=true)")
+		slog.Info("[Consensus] Raft disabled — using legacy isPrimary mode (set RAFT_ENABLED=true)")
 	}
 
 	// ── Phase 2: Controllers (K8s-style) ──
@@ -1539,12 +1540,12 @@ func main() {
 	go func() {
 		defer wg.Done()
 		if err := bwPool.StartSOCKS5(); err != nil {
-			log.Printf("[Deca] Bandwidth pool: %v", err)
+			slog.Info("[Deca] Bandwidth pool:", "err", err)
 		}
 	}()
 	defer bwPool.StopSOCKS5()
 
-	log.Printf("[Deca] 10 engines + master stealth, bandwidth pool on :1081")
+	slog.Info("[Deca] 10 engines + master stealth, bandwidth pool on :1081")
 
 	// ── Phase 3: Resource Mesh + Security Controllers ──
 	storageCtrl := storage.NewStorageController(manager)
@@ -1554,20 +1555,21 @@ func main() {
 	// ── Workload Manager (Multi-Instance CLI Runner) ──
 	wlMgr, err := workload.NewManager(dbPath("workloads"), connRegistry, manager)
 	if err != nil {
-		log.Fatalf("Workload init: %v", err)
+		slog.Error("Workload init:", "err", err)
+		os.Exit(1)
 	}
 	defer wlMgr.Close()
 
 	// ── File Stager (Pre-Execution File Staging) ──
 	fileStager := workload.NewFileStagerWithRegistry("/var/lib/fabric/staging", connRegistry)
-	log.Printf("[Stager] File staging initialized (dir=/var/lib/fabric/staging)")
+	slog.Info("[Stager] File staging initialized (dir=/var/lib/fabric/staging)")
 
 	// ── Lifecycle Manager (Pre-emptive VPS Restart) ──
 	lifecycleMgr := lifecycle.NewManager(manager, connRegistry, wlMgr)
 
 	// ── Distributed Executor (cross-node task splitting) ──
 	distExec := executor.New(manager, connRegistry)
-	log.Printf("[DistExec] Initialized — can split work across %d nodes", len(manager.ListNodes()))
+	slog.Info("[DistExec] Initialized — can split work across nodes", "count", len(manager.ListNodes()))
 
 	// ── Distributed Computer Daemons ──
 	// These make N separate VPS nodes act as ONE virtual machine.
@@ -1603,7 +1605,7 @@ func main() {
 	}
 	goSafe(func(ctx context.Context) {
 		if err := reverse.StartHTTPProxy(fmt.Sprintf(":%d", bwProxyPort), reverseHub, manager, os.Getenv("FABRIC_EGRESS_NODE"), passiveEngine); err != nil {
-			log.Printf("[ReverseProxy] Failed to start: %v", err)
+			slog.Warn("[ReverseProxy] Failed to start:", "err", err)
 		}
 	})
 
@@ -1615,24 +1617,23 @@ func main() {
 	if os.Getenv("FABRIC_BONDING_ENABLED") == "true" {
 		blockers := fabricwg.PreflightCheck()
 		if len(blockers) > 0 {
-			log.Printf("[WireGuardBond] Preflight blocked: %v", blockers)
+			slog.Warn("[WireGuardBond] Preflight blocked", "reason", blockers)
 		} else {
 			nodes := manager.ListNodes()
 			bondCfg := fabricwg.GenerateBondConfigFromFleet(fleetNodesToBondNodes(nodes), "")
 			bondingManager = fabricwg.NewBondingManager(bondCfg)
 			goSafe(func(ctx context.Context) {
 				if err := bondingManager.Start(ctx); err != nil {
-					log.Printf("[WireGuardBond] Start failed: %v", err)
+					slog.Warn("[WireGuardBond] Start failed:", "err", err)
 					return
 				}
-				log.Printf("[WireGuardBond] Bonding active on %s with %d tunnels",
-					bondCfg.Interface, len(bondCfg.Tunnels))
+				slog.Info("[WireGuardBond] Bonding active", "interface", bondCfg.Interface, "tunnel_count", len(bondCfg.Tunnels))
 				<-ctx.Done()
 				bondingManager.Stop(shutdownCtx)
 			})
 		}
 	} else {
-		log.Println("[WireGuardBond] Disabled (set FABRIC_BONDING_ENABLED=true to enable multi-VPS kernel bonding)")
+		slog.Info("[WireGuardBond] Disabled (set FABRIC_BONDING_ENABLED=true to enable multi-VPS kernel bonding)")
 	}
 
 	// ── Bond Server (userspace tunnel acceptor on UDP :37893) ──
@@ -1647,13 +1648,13 @@ func main() {
 	bondServer, err := bond.NewBondServer(bondPort, authTokens, bwProxy)
 	if err == nil {
 		goSafe(func(ctx context.Context) {
-			log.Printf("[Bond] Server listening on UDP :%d", bondPort)
+			slog.Info("[Bond] Server listening on UDP :", "port", bondPort)
 			if err := bondServer.Start(ctx); err != nil && err != context.Canceled {
-				log.Printf("[Bond] Server stopped: %v", err)
+				slog.Warn("[Bond] Server stopped:", "err", err)
 			}
 		})
 	} else {
-		log.Printf("[Bond] Failed to create bond server on :%d: %v — skipping", bondPort, err)
+		slog.Warn("[Bond] Failed to create bond server on :: — skipping", "port", bondPort, "err", err)
 	}
 
 	// ── Live Rebalancing ──
@@ -1674,13 +1675,13 @@ func main() {
 		bwProxy.Refresh()
 	})
 
-	log.Printf("[Virtual] Computer monitoring: %d nodes, bandwidth proxy on :%d, live rebalancing enabled",
-		len(manager.ListNodes()), bwProxyPort)
+	slog.Info("[Virtual] Computer monitoring: nodes, bandwidth proxy on :, live rebalancing enabled", "count", len(manager.ListNodes()), "port", bwProxyPort)
 
 	// ── Audit Logger (structured + persistent) ──
 	auditLogger, err := audit.NewLogger(dbPath("audit"))
 	if err != nil {
-		log.Fatalf("Audit init: %v", err)
+		slog.Error("Audit init:", "err", err)
+		os.Exit(1)
 	}
 	defer auditLogger.Close()
 	auditLogger.Info("server", "startup", "system", "", "Nexus starting", map[string]interface{}{
@@ -1774,16 +1775,17 @@ func main() {
 	downloadShares.SetPath(filepath.Join(dataDir, "download_shares.json"))
 	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
 		if os.Getenv("FABRIC_ALLOW_INSECURE_CORE") != "true" {
-			log.Fatal("TLS disable requested but FABRIC_ALLOW_INSECURE_CORE=true was not set — refusing plaintext Core")
+			slog.Error("TLS disable requested but FABRIC_ALLOW_INSECURE_CORE=true was not set — refusing plaintext Core")
+			os.Exit(1)
 		}
-		log.Println("[TLS] plaintext Core enabled by explicit debug override")
+		slog.Info("[TLS] plaintext Core enabled by explicit debug override")
 	} else {
 		tlsConfig := ensureNexusTLS(dataDir)
 		if tlsConfig != nil {
 			listener = tls.NewListener(listener, tlsConfig)
-			log.Printf("[TLS] Nexus WebSocket + HTTP encrypted with TLS 🔒")
+			slog.Info("[TLS] Nexus WebSocket + HTTP encrypted with TLS 🔒")
 		} else {
-			log.Println("[TLS] ⚠️  Nexus running without TLS — set TLS_CERT_PATH/TLS_KEY_PATH")
+			slog.Info("[TLS] ⚠️  Nexus running without TLS — set TLS_CERT_PATH/TLS_KEY_PATH")
 			auditLogger.Warn("server", "tls_disabled", "system", "", "Nexus running without TLS", nil)
 		}
 	}
@@ -1791,7 +1793,8 @@ func main() {
 	// ── Authentication ──
 	authenticator, err := auth.NewAuthenticator(dbPath("auth"), "OmegaVPS")
 	if err != nil {
-		log.Fatalf("Auth init: %v", err)
+		slog.Error("Auth init:", "err", err)
+		os.Exit(1)
 	}
 	defer authenticator.Close()
 	authTokens.BindLookup(func(token string) (string, bool) {
@@ -1805,7 +1808,8 @@ func main() {
 	// ── Permission System (Multi-User + Device Access Control) ──
 	permMgr, err := auth.NewPermissionManager(authenticator.DB())
 	if err != nil {
-		log.Fatalf("Permissions init: %v", err)
+		slog.Error("Permissions init:", "err", err)
+		os.Exit(1)
 	}
 
 	// Ensure admin user exists
@@ -1816,13 +1820,15 @@ func main() {
 	// ── Command Policy Enforcer (Role + Per-Cell allowlists) ──
 	cmdEnforcer, err := auth.NewPersistentCommandEnforcer(authenticator.DB())
 	if err != nil {
-		log.Fatalf("Command policy init: %v", err)
+		slog.Error("Command policy init:", "err", err)
+		os.Exit(1)
 	}
 
 	// ── Slot Manager (Resource-based invite limits) ──
 	inviteSlotMgr, err := auth.NewSlotManager(authenticator.DB())
 	if err != nil {
-		log.Fatalf("Slot init: %v", err)
+		slog.Error("Slot init:", "err", err)
+		os.Exit(1)
 	}
 
 	// Create VNC proxy with permission checker
@@ -1862,7 +1868,7 @@ func main() {
 			defer wg.Done()
 			for isLeader := range consensusNode.LeaderCh() {
 				if isLeader && !shouldRunControllers {
-					log.Println("[Consensus] 🏆 Became leader — starting controllers")
+					slog.Info("[Consensus] 🏆 Became leader — starting controllers")
 					go reconciler.Start()
 					go autoscaler.Start()
 					go storageCtrl.Start()
@@ -1871,7 +1877,7 @@ func main() {
 					go lifecycleMgr.Start(shutdownCtx)
 					shouldRunControllers = true
 				} else if !isLeader && shouldRunControllers {
-					log.Println("[Consensus] Lost leadership — controllers will stop on next cycle")
+					slog.Info("[Consensus] Lost leadership — controllers will stop on next cycle")
 					shouldRunControllers = false
 				}
 			}
@@ -1884,19 +1890,19 @@ func main() {
 	if shouldRunControllers {
 		wg.Add(6)
 		go func() { defer wg.Done(); reconciler.Start() }()
-		log.Println("[Controller] Reconciler started")
+		slog.Info("[Controller] Reconciler started")
 		go func() { defer wg.Done(); autoscaler.Start() }()
-		log.Println("[Controller] AutoScaler started")
+		slog.Info("[Controller] AutoScaler started")
 		go func() { defer wg.Done(); storageCtrl.Start() }()
-		log.Println("[Storage] Controller started")
+		slog.Info("[Storage] Controller started")
 		go func() { defer wg.Done(); quarantineCtrl.Start() }()
-		log.Println("[Security] Quarantine controller started")
+		slog.Info("[Security] Quarantine controller started")
 		go func() { defer wg.Done(); migrator.Start() }()
-		log.Println("[Migrator] Data migrator started")
+		slog.Info("[Migrator] Data migrator started")
 		go func() { defer wg.Done(); lifecycleMgr.Start(shutdownCtx) }()
-		log.Println("[Lifecycle] Manager started")
+		slog.Info("[Lifecycle] Manager started")
 	} else {
-		log.Println("[Controller] This instance is secondary/follower — controllers not started")
+		slog.Info("[Controller] This instance is secondary/follower — controllers not started")
 	}
 
 	// Telegram bot (only on primary)
@@ -1905,7 +1911,7 @@ func main() {
 		var err error
 		tgBot, err = bot.NewTelegramBot(botToken, adminChatIDs, manager, connRegistry, reviver, reconciler, autoscaler, rolloutCtrl)
 		if err != nil {
-			log.Printf("Telegram bot failed: %v", err)
+			slog.Warn("Telegram bot failed:", "err", err)
 		} else {
 			tgBot.WLMgr = wlMgr
 			wg.Add(1)
@@ -1913,13 +1919,14 @@ func main() {
 				defer wg.Done()
 				tgBot.Start()
 			}()
-			log.Println("Telegram bot started (primary)")
+			slog.Info("Telegram bot started (primary)")
 		}
 	} else if isPrimary {
-		log.Println("PRIMARY mode but TELEGRAM_BOT_TOKEN/ADMIN_CHAT_IDS not set — no alerts")
+		slog.Info("PRIMARY mode but TELEGRAM_BOT_TOKEN/ADMIN_CHAT_IDS not set — no alerts")
 	}
 	if authTokens.Current() == "" {
-		log.Fatal("NEXUS_AUTH_TOKEN is required — refusing to run an unauthenticated Core")
+		slog.Error("NEXUS_AUTH_TOKEN is required — refusing to run an unauthenticated Core")
+		os.Exit(1)
 	}
 
 	// Reaper — with circuit breaker integration
@@ -1931,15 +1938,14 @@ func main() {
 			timeoutSec = 30 * time.Second // safe default
 		}
 		manager.MonitorNodes(timeoutSec, func(id string) {
-			log.Printf("NOTIFICATION: Node %s is down!", id)
+			slog.Warn("NOTIFICATION: Node is down!", "id", id)
 			if tgBot != nil {
 				tgBot.SendAlert(id, "CRASHED")
 			}
 			// Circuit breaker check — skip auto-revive if circuit is tripped
 			if manager.IsCircuitTripped(id) {
 				bs := manager.CircuitStatus(id)
-				log.Printf("[CircuitBreaker] ⛔ Auto-revive BLOCKED for %s: circuit %s (%d crashes in window, %d consecutive)",
-					id, bs.State, bs.Crashes, bs.Consecutive)
+				slog.Warn("[CircuitBreaker] ⛔ Auto-revive BLOCKED", "node_id", id, "state", bs.State, "crashes", bs.Crashes, "consecutive", bs.Consecutive)
 				if tgBot != nil {
 					tgBot.SendAlert(id, fmt.Sprintf("CIRCUIT_OPEN — %d crashes in window, %d consecutive", bs.Crashes, bs.Consecutive))
 				}
@@ -1951,14 +1957,14 @@ func main() {
 				wg.Add(1)
 				go func(nid string) {
 					defer wg.Done()
-					log.Printf("[Revive] Auto-reviving %s...", nid)
+					slog.Info("[Revive] Auto-reviving...", "node", nid)
 					if err := reviver.Revive(shutdownCtx, nid); err != nil {
-						log.Printf("[Revive] Failed: %v", err)
+						slog.Warn("[Revive] Failed:", "err", err)
 						// Circuit breaker already recorded crash in MarkCrashed
 						lifecycleMgr.ReassignWorkloadsFromNode(nid)
 						virtualComputer.Refresh()
 					} else {
-						log.Printf("[Revive] %s reboot initiated — resetting circuit breaker", nid)
+						slog.Info("[Revive] reboot initiated — resetting circuit breaker", "node", nid)
 						manager.RecordRevive(nid)
 						reviver.ResetBackoff(nid)
 					}
@@ -2015,11 +2021,11 @@ func main() {
 	if tunType != tunnel.TunnelNone {
 		go func() {
 			if err := tun.Start(context.Background()); err != nil {
-				log.Printf("[Tunnel] Failed: %v", err)
+				slog.Warn("[Tunnel] Failed:", "err", err)
 				return
 			}
 			if url, err := tun.WaitForURL(context.Background(), 30*time.Second); err == nil {
-				log.Printf("[Tunnel] Public URL: %s", url)
+				slog.Info("[Tunnel] Public URL:", "url", url)
 				if tgBot != nil {
 					tgBot.SendMessage(fmt.Sprintf("Nexus primary public at %s", url))
 				}
@@ -2038,10 +2044,10 @@ func main() {
 			Handler: loadBalancer,
 		}
 		go func() {
-			log.Printf("[LB] Load balancer on :%d (proxies to healthiest VPS backend)", lbPort)
+			slog.Info("[LB] Load balancer on : (proxies to healthiest VPS backend)", "port", lbPort)
 			go loadBalancer.StartHealthCheck(35*time.Second, make(chan struct{}))
 			if err := lbSrv.Serve(lbListener); err != nil && err != http.ErrServerClosed {
-				log.Printf("[LB] Server error: %v", err)
+				slog.Warn("[LB] Server error:", "err", err)
 			}
 		}()
 		defer lbSrv.Close()
@@ -2049,14 +2055,14 @@ func main() {
 
 	// Peer polling (only primary aggregates peers)
 	if isPrimary && len(peerURLs) > 0 {
-		log.Printf("Primary Nexus %s — polling %d peer(s): %v", nexusID, len(peerURLs), peerURLs)
+		slog.Info("Primary Nexus started", "id", nexusID, "peers", len(peerURLs), "peer_urls", peerURLs)
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			pollPeers(peerURLs, nexusID)
 		}()
 	} else if len(peerURLs) > 0 {
-		log.Printf("Secondary Nexus %s — will be polled by primary", nexusID)
+		slog.Info("Secondary Nexus — will be polled by primary", "id", nexusID)
 	}
 
 	hdl := dash.NewHandler(manager, nexusID, isPrimary, &peerNodesMu, &peerNodesList)
@@ -2122,9 +2128,9 @@ func main() {
 	onlineOptimizer := optimizer.NewOnlineOptimizer(optStateDir)
 	if optStateDir != "" {
 		if err := onlineOptimizer.LoadState(); err != nil {
-			log.Printf("[Optimizer] state load: %v", err)
+			slog.Info("[Optimizer] state load:", "err", err)
 		} else {
-			log.Printf("[Optimizer] state restored from %s", optStateDir)
+			slog.Info("[Optimizer] state restored from", "dir", optStateDir)
 		}
 	}
 	onlineOptimizer.InitGlobal() // subsystems call optimizer.Get() to read tuned params
@@ -2151,18 +2157,18 @@ func main() {
 	}
 	treemlBackend := inference.NewTreeMLBackend(treemlDir)
 	inferMgr.Register(treemlBackend, false)
-	log.Printf("[Inference] TreeML backend registered (model dir: %s)", treemlDir)
+	slog.Info("[Inference] TreeML backend registered (model dir:)", "dir", treemlDir)
 
 	if endpoint := os.Getenv("FABRIC_INFERENCE_ENDPOINT"); endpoint != "" {
 		inferMgr.Register(&inference.ExplicitBackend{NameValue: "explicit", Endpoint: endpoint}, false)
 	}
-	log.Printf("[Inference] Embedded inference initialized with %d backend(s)", len(inferMgr.Status(context.Background())))
+	slog.Info("[Inference] Embedded inference initialized with backend(s)", "count", len(inferMgr.Status(context.Background())))
 
 	// ── Autonomy Engine ──
 	// Uses offline inference to turn live Cell signals into safe, explainable
 	// observe→predict→prevent→repair decisions.
 	autonomyEngine := autonomy.New(inferMgr)
-	log.Printf("[Autonomy] Self-management decision loop initialized")
+	slog.Info("[Autonomy] Self-management decision loop initialized")
 
 	// ── Policy Engine ──
 	// High-level business policies compiled into runtime decisions.
@@ -2234,32 +2240,32 @@ func main() {
 	// failures, congestion, and performance trends.
 	kfabEngine := knowledgefabric.NewEngine(nexusID)
 	kfabEngine.AddPeer("self", 1.0)
-	log.Printf("[Arch] Knowledge Fabric initialized — engine=%s", nexusID)
+	slog.Info("[Arch] Knowledge Fabric initialized", "id", nexusID)
 
 	// ── NEW: Living Capability Graph ──
 	// Each Cell accumulates a rich, evolving profile (latency, reliability, thermal, etc.)
 	liveCapGraph := livingcap.NewGraph()
-	log.Printf("[Arch] Living Capability Graph initialized")
+	slog.Info("[Arch] Living Capability Graph initialized")
 
 	// ── NEW: Execution Genome Registry ──
 	// Every application gets its own long-term profile that grows smarter with every execution.
 	genomeReg := genome.NewRegistry()
-	log.Printf("[Arch] Execution Genome Registry initialized")
+	slog.Info("[Arch] Execution Genome Registry initialized")
 
 	// ── NEW: Cognitive Scheduler ──
 	// Plans optimal execution sequences instead of just "find best node".
 	cogSched := cognitive.NewScheduler()
-	log.Printf("[Arch] Cognitive Scheduler initialized")
+	slog.Info("[Arch] Cognitive Scheduler initialized")
 
 	// ── NEW: GPU Allocation Manager ──
 	// Routes GPU workloads to GPU-capable Cells.
 	gpuMgr := gpumanager.NewGPUAllocator(liveCapGraph)
-	log.Printf("[Arch] GPU Allocation Manager initialized")
+	slog.Info("[Arch] GPU Allocation Manager initialized")
 
 	// ── NEW: Data Locality Planner ──
 	// Tracks data placement across Cells for locality-aware scheduling.
 	dataLocPlanner := datalocality.NewPlanner()
-	log.Printf("[Arch] Data Locality Planner initialized")
+	slog.Info("[Arch] Data Locality Planner initialized")
 
 	// ── Intent Planner (Phase B) ──
 	// Scores and ranks Cells for optimal intent placement using 5 weighted dimensions:
@@ -2277,7 +2283,7 @@ func main() {
 		}
 	})	
 	// SetTraceRecorder deferred until traceStore is initialized below.
-	log.Printf("[Arch] Intent Planner initialized (5-dim scoring)")
+	slog.Info("[Arch] Intent Planner initialized (5-dim scoring)")
 
 	// ── TIER 4 Feature Modules ──
 	nbLauncher := notebook.NewLauncher()
@@ -2291,33 +2297,33 @@ func main() {
 		bkpDir = d
 	}
 	bkpEngine := backup.NewEngine(bkpDir)
-	log.Printf("[Arch] Notebook launcher, API publisher, Backup engine initialized")
+	slog.Info("[Arch] Notebook launcher, API publisher, Backup engine initialized")
 
 	// ── Execution Planner ──
 	// The core innovation — ties together Knowledge Fabric, Living Capability Graph,
 	// Execution Genome, and Cognitive Scheduler into one Observe→Learn→Plan→Execute loop.
 	eiEngine := execintelligence.NewEngine()
-	log.Printf("[Arch] passive execution planner initialized")
+	slog.Info("[Arch] passive execution planner initialized")
 
 	// ── Execution Cognition Engine ──
 	execCog := executioncognition.New(manager, cogSched)
-	log.Printf("[Arch] Execution Cognition Engine initialized (v%d)", executioncognition.CompilerVersion)
+	slog.Info("[Arch] Execution Cognition Engine initialized v", "version", executioncognition.CompilerVersion)
 
 	// ── Adaptive Transport Engine ──
 	adaptiveTransport := adaptivetransport.New()
-	log.Printf("[Arch] Adaptive Transport Engine initialized (multipath + congestion + pool)")
+	slog.Info("[Arch] Adaptive Transport Engine initialized (multipath + congestion + pool)")
 
 	// ── Semantic Memory Engine ──
 	semMem := semanticmemory.New()
-	log.Printf("[Arch] Semantic Memory Engine initialized (tag-addressable + associative + episodic)")
+	slog.Info("[Arch] Semantic Memory Engine initialized (tag-addressable + associative + episodic)")
 
 	// ── Distributed Object Fabric ──
 	distFabric := distributedfabric.NewDistributionManager()
-	log.Printf("[Arch] Distributed Object Fabric initialized (consistent hashing ring + replication + GC)")
+	slog.Info("[Arch] Distributed Object Fabric initialized (consistent hashing ring + replication + GC)")
 
 	// ── Universal Compute Fabric ──
 	ucFabric := universalcomputefabric.NewFabric(hv)
-	log.Printf("[Arch] Universal Compute Fabric initialized (cell pool + placement + lifecycle + router)")
+	slog.Info("[Arch] Universal Compute Fabric initialized (cell pool + placement + lifecycle + router)")
 
 	// ── Cognitive Fabric Kernel ──
 	// The kernel coordinates engines and exposes pillar readiness. It does not run
@@ -2328,9 +2334,9 @@ func main() {
 	kernelContexts := fabrickernel.NewContextStore(1024)
 	if dir := kernelStateDir(nexusID, memoryOnly); dir != "" {
 		if err := fabricKernel.EnablePersistence(dir); err != nil {
-			log.Printf("[Kernel] persistence disabled: %v", err)
+			slog.Info("[Kernel] persistence disabled:", "err", err)
 		} else {
-			log.Printf("[Kernel] persistent state enabled at %s", dir)
+			slog.Info("[Kernel] persistent state enabled at", "dir", dir)
 		}
 	}
 	cellCounts := func() (alive, recovering, crashedRecent, crashedOld int) {
@@ -2474,7 +2480,7 @@ func main() {
 		st := onlineOptimizer.CMAESState()
 		return fabrickernel.ComponentHealth{Ready: ready, Degraded: st.Converged, State: fmt.Sprintf("CMA-ES gen=%d evals=%d best=%.4f sigma=%.3f", st.Gen, st.Evals, st.BestFval, st.Sigma), Signals: map[string]interface{}{"generation": st.Gen, "evaluations": st.Evals, "best_fitness": st.BestFval, "sigma": st.Sigma, "converged": st.Converged, "domains": len(onlineOptimizer.Domains()), "params_applied": onlineOptimizer.Status()["apply_count"]}}
 	})
-	log.Printf("[Kernel] Cognitive Fabric Kernel initialized with %d pillar engines", len(fabricKernel.Snapshot(context.Background()).Components))
+	slog.Info("[Kernel] Cognitive Fabric Kernel initialized with pillar engines", "count", len(fabricKernel.Snapshot(context.Background()).Components))
 
 	// Cross-engine event bridge: autonomy publishes repair intent to the Kernel;
 	// healing consumes it through a subscription instead of direct coupling.
@@ -2567,7 +2573,7 @@ func main() {
 			onlineOptimizer.Tick(shutdownCtx, ms)
 			if onlineOptimizer.Gen()%6 == 0 {
 				if err := onlineOptimizer.SaveState(); err != nil {
-					log.Printf("[Optimizer] save state: %v", err)
+					slog.Info("[Optimizer] save state:", "err", err)
 				}
 			}
 		}
@@ -2579,13 +2585,13 @@ func main() {
 
 	// Attach trace recorder to the planner now that traceStore exists.
 	plannerEngine.SetTraceRecorder(&traceRecorderAdapter{store: traceStore})
-	log.Printf("[Arch] Intent Planner trace recorder attached")
+	slog.Info("[Arch] Intent Planner trace recorder attached")
 
 	// ── Wire Zero-Touch Operations Callbacks ──
 	// Connect ZTP remediation actions to real subsystems.
 	// Each callback performs actual work through the real subsystems — no stubs.
 	ztpController.OnRestart(func(nodeID string) error {
-		log.Printf("[ZTP] Auto-restart triggered for %s", nodeID)
+		slog.Info("[ZTP] Auto-restart triggered for", "id", nodeID)
 		if reviver.HasProvider() {
 			ctx, cancel := context.WithTimeout(shutdownCtx, 60*time.Second)
 			defer cancel()
@@ -2596,17 +2602,17 @@ func main() {
 			manager.RecordRevive(nodeID)
 			reviver.ResetBackoff(nodeID)
 			eventRecorder.NodeRecovered(nodeID, "auto-remediation", 0)
-			log.Printf("[ZTP] %s restart initiated via provider", nodeID)
+			slog.Info("[ZTP] restart initiated via provider", "id", nodeID)
 			return nil
 		}
 		// No provider → mark as crashed so migration can proceed
 		manager.MarkCrashed(nodeID)
 		eventRecorder.NodeFailed(nodeID, "auto-remediation", "no provider for restart — migrated workloads")
-		log.Printf("[ZTP] %s: no cloud provider configured — workloads will be migrated to healthy Cells", nodeID)
+		slog.Info("[ZTP]: no cloud provider configured — workloads will be migrated to healthy Cells", "id", nodeID)
 		return nil
 	})
 	ztpController.OnMigrate(func(workloadID, fromNode, toNode string) error {
-		log.Printf("[ZTP] Auto-migrate %s from %s to %s", workloadID, fromNode, toNode)
+		slog.Info("[ZTP] Auto-migrate from to", "wl_id", workloadID, "node", fromNode, "node", toNode)
 		// Execute the workload on the target node via the reverse tunnel
 		node := manager.GetNode(toNode)
 		if node == nil || (node.Status != fleet.StatusAlive && node.Status != fleet.StatusOverloaded) {
@@ -2619,11 +2625,11 @@ func main() {
 			return fmt.Errorf("migrate %s: %w", workloadID, err)
 		}
 		eventRecorder.MigrationDecision(workloadID, fromNode, toNode, "completed")
-		log.Printf("[ZTP] %s migrated %s → %s successfully", workloadID[:8], fromNode[:8], toNode[:8])
+		slog.Info("[ZTP] migrated", "workload", workloadID[:8], "from", fromNode[:8], "to", toNode[:8])
 		return nil
 	})
 	ztpController.OnQuarantine(func(nodeID string) error {
-		log.Printf("[ZTP] Quarantine %s", nodeID)
+		slog.Warn("[ZTP] Quarantine", "id", nodeID)
 		secEngine.ReportEvent(secegn.SecurityEvent{
 			Type:       "quarantine",
 			NodeID:     nodeID,
@@ -2635,18 +2641,18 @@ func main() {
 		return nil
 	})
 	ztpController.OnCleanup(func(nodeID string) error {
-		log.Printf("[ZTP] Cleanup on %s", nodeID)
+		slog.Info("[ZTP] Cleanup on", "id", nodeID)
 		node := manager.GetNode(nodeID)
 		if node != nil && (node.Status == fleet.StatusCrashed || node.Status == fleet.StatusUserShutdown) {
 			// Remove node from graphs and registries so it stops being a candidate
 			capGraph.UnregisterNode(nodeID)
 			liveCapGraph.RemoveCell(nodeID)
-			log.Printf("[ZTP] Cleanup: %s removed from capability graph and living cap graph", nodeID[:8])
+			slog.Info("[ZTP] Cleanup removed from graph", "id", nodeID[:8])
 		}
 		return nil
 	})
 	ztpController.OnBackup(func() error {
-		log.Printf("[ZTP] Backup triggered — creating snapshot of Core state")
+		slog.Info("[ZTP] Backup triggered — creating snapshot of Core state")
 		// Backup critical state files
 		backupTargets := map[string]string{
 			"invites":   usedInvitesPath,
@@ -2654,14 +2660,14 @@ func main() {
 		for name, path := range backupTargets {
 			if _, err := os.Stat(path); err == nil {
 				if _, err := bkpEngine.CreateBackup("ztp-"+name, path); err != nil {
-					log.Printf("[ZTP] Backup %s failed: %v", name, err)
+					slog.Warn("[ZTP] Backup failed:", "name", name, "err", err)
 				}
 			}
 		}
 		return nil
 	})
 	ztpController.OnNotify(func(severity, message string) {
-		log.Printf("[ZTP] %s notification: %s", severity, message)
+		slog.Info("[ZTP] notification", "severity", severity, "message", message)
 		// Send Telegram alert if bot is configured
 		if tgBot != nil && (severity == "critical" || severity == "warning") {
 			tgBot.SendMessage(fmt.Sprintf("[ZTP/%s] %s", severity, message))
@@ -2735,7 +2741,7 @@ func main() {
 					gpuFiltered = append(gpuFiltered, cp.Snapshot())
 				}
 			}
-			log.Printf("[GPU] Filtered %d GPU-capable cells with VRAM>=%.1fGB", len(gpuFiltered), cogConstraints.MinVRAMGB)
+			slog.Info("[GPU] Filtered GPU-capable cells with VRAM threshold", "count", len(gpuFiltered), "min_vram_gb", cogConstraints.MinVRAMGB)
 		}
 
 		// Convert cells to cognitive.CellView, keeping snapshots for planner scoring
@@ -2767,7 +2773,7 @@ func main() {
 						"region":   cp.Region,
 						"cost":     cp.ActualCost,
 					}); !allowed {
-						log.Printf("[Policy] Skipping cell %s for %s: %s", cp.ID[:8], workloadID, reason)
+						slog.Warn("[Policy] Skipping cell", "cell", cp.ID[:8], "workload", workloadID, "reason", reason)
 						continue
 					}
 					cellViews = append(cellViews, cognitive.CellView{
@@ -2883,11 +2889,11 @@ func main() {
 
 			planResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)
 			if err != nil {
-				log.Printf("[Planner] Plan error for %s: %v — falling back to cognitive scheduler only", workloadID, err)
+				slog.Warn("[Planner] Plan error for: — falling back to cognitive scheduler only", "wl_id", workloadID, "err", err)
 			} else if planResult.Status != "solved" {
-				log.Printf("[Planner] Plan %s rejected (cause=%s) — falling back to cognitive scheduler only", workloadID, planResult.RejectionCause)
+				slog.Warn("[Planner] Plan rejected — falling back to cognitive scheduler", "workload", workloadID, "cause", planResult.RejectionCause)
 			} else if len(planResult.Candidates) == 0 {
-				log.Printf("[Planner] Plan %s solved but no candidates returned — using cognitive scores only", workloadID)
+				slog.Info("[Planner] Plan solved but no candidates returned — using cognitive scores only", "wl_id", workloadID)
 			} else {
 				// Build score map: cellID → final score
 				plannerScores := make(map[string]float64, len(planResult.Candidates))
@@ -2917,7 +2923,7 @@ func main() {
 		cogSched.RecordOutcome(planID, cellID, cost, duration, success)
 	})
 
-	log.Printf("[Arch] passive execution planner wired to Knowledge Fabric, Living Capability, Genome, and Cognitive Scheduler")
+	slog.Info("[Arch] passive execution planner wired to Knowledge Fabric, Living Capability, Genome, and Cognitive Scheduler")
 
 	// ── Wire Intent Engine → Execution Planner + Output Collector + Trace Store ──
 	// All four lifecycle actions now have real implementations.
@@ -2943,7 +2949,7 @@ func main() {
 			eventRecorder.NodeJoined(instance.ID, "default", instance.IP, "linux", "amd64")
 			step.Result = fmt.Sprintf("provisioned %s (id=%s, region=%s)", instance.Label, instance.ID[:8], instance.Region)
 			outCollector.RecordSystem(it.ID, step.ID, step.Result)
-			log.Printf("[Intent] Provisioned %s via hypervisor", instance.ID)
+			slog.Info("[Intent] Provisioned via hypervisor", "id", instance.ID)
 		}
 		return nil
 	})
@@ -3168,8 +3174,7 @@ func main() {
 		traceBuilder.Complete("completed", plan.EstimatedCost, durationMs/2)
 		traceStore.Record(traceBuilder.Build())
 
-		log.Printf("[Intent] %s executed via passive execution planner → cell=%s cost=$%.4f genome=%d prior execs",
-			it.ID[:8], plan.SelectedCellID, plan.EstimatedCost, g.ExecCount)
+		slog.Info("[Intent] executed via passive execution planner", "intent", it.ID[:8], "cell", plan.SelectedCellID, "cost", plan.EstimatedCost, "exec_count", g.ExecCount)
 		return nil
 	})
 
@@ -3263,18 +3268,18 @@ func main() {
 		}
 		return nil
 	})
-	log.Printf("[Arch] All 5 multi-agent tick functions wired to live subsystems")
+	slog.Info("[Arch] All 5 multi-agent tick functions wired to live subsystems")
 
 	// ── Wire Multi-Agent Decision Execution ──
 	// Without this callback, proposals are collected and resolved but never executed.
 	coordinator.OnDecision(func(p multiagent.Proposal) bool {
 		switch p.Action {
 		case "migrate":
-			log.Printf("[MultiAgent] Executing migrate from %s (reason: %s)", p.Target, p.Reason)
+			slog.Info("[MultiAgent] Executing migrate", "target", p.Target, "reason", p.Reason)
 			// In a real system, this would trigger workload migration
 			return true
 		case "repair":
-			log.Printf("[MultiAgent] Executing repair on %s (reason: %s)", p.Target, p.Reason)
+			slog.Info("[MultiAgent] Executing repair", "target", p.Target, "reason", p.Reason)
 			healEngine.ReportHealth(healing.NodeHealth{
 				NodeID:   p.Target,
 				Status:   healing.HealthHealthy,
@@ -3282,7 +3287,7 @@ func main() {
 			})
 			return true
 		case "quarantine":
-			log.Printf("[MultiAgent] Executing quarantine on %s (reason: %s)", p.Target, p.Reason)
+			slog.Warn("[MultiAgent] Executing quarantine", "target", p.Target, "reason", p.Reason)
 			secEngine.ReportEvent(secegn.SecurityEvent{
 				Type:       secegn.EventType("quarantine"),
 				NodeID:     p.Target,
@@ -3293,14 +3298,14 @@ func main() {
 			})
 			return true
 		case "scale_up", "scale_down":
-			log.Printf("[MultiAgent] Executing %s: %s (reason: %s)", p.Action, p.Target, p.Reason)
+			slog.Info("[MultiAgent] Executing action", "action", p.Action, "target", p.Target, "reason", p.Reason)
 			return true
 		default:
-			log.Printf("[MultiAgent] Unknown proposal action: %s — executing anyway", p.Action)
+			slog.Info("[MultiAgent] Unknown proposal action — executing anyway", "action", p.Action)
 			return true
 		}
 	})
-	log.Printf("[Arch] Multi-agent decision execution wired — proposals now actually execute")
+	slog.Info("[Arch] Multi-agent decision execution wired — proposals now actually execute")
 
 	// ── Wire Predictor with real metrics ──
 	// Each tick loop feeds real load data to the prediction engine.
@@ -3397,7 +3402,7 @@ func main() {
 		}
 	}()
 
-	log.Printf("[OmegaVPS] All %d advanced runtime packages initialized ✓", 26)
+	slog.Info("[OmegaVPS] All advanced runtime packages initialized", "count", 26)
 
 	mux := http.NewServeMux()
 
@@ -3416,7 +3421,7 @@ func main() {
 	mux.HandleFunc("/vnc", authenticator.AuthMiddleware(vncProxy.HandleNoVNC))
 	mux.HandleFunc("/vnc/ws", authenticator.AuthMiddleware(vncProxy.HandleWebSocket))
 
-	log.Printf("[AUTH] /login, /setup, /invite/, /auth/status | [VNC] /vnc")
+	slog.Info("[AUTH] /login, /setup, /invite/, /auth/status | [VNC] /vnc")
 
 	// ── Signed Fabric invite redemption ──
 	// Invite codes never carry the join token. They carry only a signed claim
@@ -3783,8 +3788,8 @@ func main() {
 		}
 	})
 
-	log.Printf("[PERM] /api/users, /api/users/<id>/... /api/devices/<id> /api/permissions/templates")
-	log.Printf("[SCORE] /api/scheduler/score | [EVENTS] /api/events | [GOSSIP] %s", gossipBind)
+	slog.Info("[PERM] /api/users, /api/users/<id>/... /api/devices/<id> /api/permissions/templates")
+	slog.Info("[SCORE] /api/scheduler/score | [EVENTS] /api/events | [GOSSIP]", "bind", gossipBind)
 
 	// Dashboard HTML catch-all (only matches paths not registered above)
 	mux.HandleFunc("/", hdl.ServeIndex)
@@ -3796,7 +3801,7 @@ func main() {
 	decaHandler.RegisterDecaAPI(mux)
 
 	// Also keep the dashboard working for its main route
-	log.Printf("[Dash] Dashboard at /")
+	slog.Info("[Dash] Dashboard at /")
 
 	// ═══════════════════════════════════════════════════════════════
 	// ── Command Policy API ──
@@ -4030,7 +4035,7 @@ func main() {
 					execCtx, execCancel := context.WithTimeout(shutdownCtx, 5*time.Minute)
 					defer execCancel()
 					if err := intentEngine.Execute(execCtx, intentID); err != nil {
-						log.Printf("[Intent] %s execution failed: %v", intentID, err)
+						slog.Warn("[Intent] execution failed:", "intent_id", intentID, "err", err)
 					}
 				}(it.ID)
 				created = append(created, it)
@@ -4091,7 +4096,7 @@ func main() {
 							execCtx, execCancel := context.WithTimeout(shutdownCtx, 5*time.Minute)
 							defer execCancel()
 							if err := intentEngine.Execute(execCtx, intentID); err != nil {
-								log.Printf("[IntentScheduler] %s execution failed: %v", intentID, err)
+								slog.Warn("[IntentScheduler] execution failed:", "intent_id", intentID, "err", err)
 							}
 						}(it.ID)
 					}
@@ -4457,7 +4462,7 @@ func main() {
 		json.NewEncoder(w).Encode(learnSched.Stats())
 	})
 
-	log.Printf("[OmegaVPS] Advanced runtime API routes registered ✓ (30+ endpoints)")
+	slog.Info("[OmegaVPS] Advanced runtime API routes registered ✓ (30+ endpoints)")
 
 	// Prometheus /metrics endpoint (always available)
 	mux.Handle("/metrics", promhttp.Handler())
@@ -4957,7 +4962,7 @@ func main() {
 			persisted = true
 		}
 		authTokens.Rotate(newToken)
-		log.Printf("[Security] Core auth token rotated; persisted=%v path=%s", persisted, envPath)
+		slog.Info("[Security] Core auth token rotated", "persisted", persisted, "path", envPath)
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"ok":             true,
 			"token":          newToken,
@@ -5239,7 +5244,7 @@ func main() {
 			}
 		}()
 		<-done
-		log.Printf("[ProxyWS] %s via %s", target, nodeID)
+		slog.Info("[ProxyWS]", "target", target, "node", nodeID)
 	})
 	mux.HandleFunc("/api/fleet/stale-crashes/prune", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -6103,7 +6108,8 @@ func main() {
 	// ── Trace UI API ──
 	traceUIHandler, err := traceui.UIHandler()
 	if err != nil {
-		log.Fatalf("TraceUI init: %v", err)
+		slog.Error("TraceUI init:", "err", err)
+		os.Exit(1)
 	}
 	mux.Handle("/trace/", http.StripPrefix("/trace/", traceUIHandler))
 	mux.HandleFunc("/api/trace/stats", traceui.StatsHandler(traceStore))
@@ -6813,7 +6819,7 @@ func main() {
 		}
 	}
 	if pkgDir == "" {
-		log.Printf("[Install] packages dir not found (skip — place at cwd/packages/)")
+		slog.Info("[Install] packages dir not found (skip — place at cwd/packages/)")
 	} else {
 		// Serve tarball for npm install
 		tgzPath := filepath.Join(pkgDir, "fabric-cell.tgz")
@@ -6823,7 +6829,7 @@ func main() {
 				w.Header().Set("Content-Disposition", "attachment; filename=fabric-cell.tgz")
 				http.ServeFile(w, r, tgzPath)
 			})
-			log.Printf("[Install] npm tarball → https://ourproxy.sryze.cc/install/packages/fabric-cell.tgz")
+			slog.Info("[Install] npm tarball → https://ourproxy.sryze.cc/install/packages/fabric-cell.tgz")
 		}
 
 		// Serve raw binary for direct download (smaller, no TLS issues with npm)
@@ -6840,7 +6846,7 @@ func main() {
 				w.Header().Set("Content-Type", "application/octet-stream")
 				http.ServeFile(w, r, binPath)
 			})
-			log.Printf("[Install] raw binaries → https://ourproxy.sryze.cc/install/fabric-cell/fabric-sentry-linux-amd64")
+			slog.Info("[Install] raw binaries → https://ourproxy.sryze.cc/install/fabric-cell/fabric-sentry-linux-amd64")
 		}
 	}
 
@@ -6881,7 +6887,7 @@ func main() {
 		sigCh := make(chan os.Signal, 1)
 		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 		<-sigCh
-		log.Println("Shutting down...")
+		slog.Info("Shutting down...")
 
 		// 1. Cancel the root context — signals all tracked goroutines to stop
 		shutdownCancel()
@@ -6894,18 +6900,18 @@ func main() {
 		}()
 		select {
 		case <-doneCh:
-			log.Println("All goroutines stopped")
+			slog.Info("All goroutines stopped")
 		case <-time.After(15 * time.Second):
-			log.Println("⚠️ Timed out waiting for goroutines — forcing shutdown")
+			slog.Info("⚠️ Timed out waiting for goroutines — forcing shutdown")
 		}
 
 		// 3. Save passive state
 		passiveSaveShutdown.Store(true) // Prevent ticker from saving during shutdown
 		if passiveState != "" {
 			if err := passiveEngine.Save(passiveState); err != nil {
-				log.Printf("[Passive] shutdown save failed: %v", err)
+				slog.Warn("[Passive] shutdown save failed:", "err", err)
 			} else {
-				log.Printf("[Passive] shutdown state saved to %s", passiveState)
+				slog.Warn("[Passive] shutdown state saved", "state_path", passiveState)
 			}
 		}
 
@@ -6927,21 +6933,23 @@ func main() {
 	if tlsCert != "" && tlsKey != "" {
 		proto = "WSS"
 	} else {
-		log.Println("⚠️ WARNING: TLS not configured — all traffic (including auth cookies) is sent in plaintext. Set TLS_CERT_PATH and TLS_KEY_PATH.")
+		slog.Info("⚠️ WARNING: TLS not configured — all traffic (including auth cookies) is sent in plaintext. Set TLS_CERT_PATH and TLS_KEY_PATH.")
 	}
-	log.Printf("Nexus %s on :%d (%s) primary=%v peers=%d", nexusID, port, proto, isPrimary, len(peerURLs))
+	slog.Info("Nexus started", "id", nexusID, "port", port, "proto", proto, "primary", isPrimary, "peers", len(peerURLs))
 
 	if tlsCert != "" && tlsKey != "" {
 		// Use http.ServeTLS with the pre-opened listener to avoid TOCTOU race
 		if err := http.ServeTLS(listener, srv.Handler, tlsCert, tlsKey); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Server: %v", err)
+			slog.Error("Server:", "err", err)
+			os.Exit(1)
 		}
 	} else {
 		if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Server: %v", err)
+			slog.Error("Server:", "err", err)
+			os.Exit(1)
 		}
 	}
-	log.Println("Stopped")
+	slog.Info("Stopped")
 }
 
 // ── Controller Stats Provider (bridges controller → metrics) ──

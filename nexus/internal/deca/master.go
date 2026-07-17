@@ -8,7 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
-	"log"
+	"log/slog"
 	"math/big"
 	"sync"
 	"time"
@@ -288,7 +288,7 @@ func (me *MasterEngine) GetMethod(et EngineType, nodeID string) *HybridMethod {
 				if fbStat == nil || !fbStat.Blocked {
 					stats.LastMethod = fallback
 					stats.CurrentTier = int(fbMethod.Tier)
-					log.Printf("[MasterEngine] %s → fallback to %s (tier %d)", currentMethod.Name, fallback, fbMethod.Tier)
+					slog.Info("[MasterEngine] → fallback to (tier)", "name", currentMethod.Name, "arg", fallback, "arg", fbMethod.Tier)
 					return fbMethod
 				}
 			}
@@ -330,7 +330,7 @@ func (me *MasterEngine) RecordFailure(et EngineType, nodeID, method string, banR
 	// If multiple failures, mark as blocked
 	if ms.Failures >= 3 {
 		ms.Blocked = true
-		log.Printf("[MasterEngine] ⛔ %s → marked BLOCKED after %d failures", method, ms.Failures)
+		slog.Warn("[MasterEngine] ⛔ → marked BLOCKED after failures", "arg", method, "arg", ms.Failures)
 	}
 
 	if banRisk != "" {

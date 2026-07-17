@@ -10,7 +10,7 @@
 package gpumanager
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"strings"
@@ -134,13 +134,13 @@ func RegisterModel(name string, spec GPUModelSpec) {
 // and returns them ranked by match quality.
 func (ga *GPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendation {
 	if ga.capSource == nil {
-		log.Println("[GPU] No capability source available — skipping GPU-aware scheduling")
+		slog.Info("[GPU] No capability source available — skipping GPU-aware scheduling")
 		return nil
 	}
 
 	cells := ga.capSource.AllCells()
 	if len(cells) == 0 {
-		log.Println("[GPU] No cells available for GPU allocation")
+		slog.Info("[GPU] No cells available for GPU allocation")
 		return nil
 	}
 
@@ -163,8 +163,7 @@ func (ga *GPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendatio
 		return results[i].Score > results[j].Score
 	})
 
-	log.Printf("[GPU] Found %d GPU-capable candidates for requirement (VRAM>=%.0fGB, GPUs>=%d)",
-		len(results), req.MinVRAMGB, req.MinGPUs)
+	slog.Info("[GPU] Found GPU-capable candidates for requirement (VRAM>=%.0fGB, GPUs>=)", "count", len(results), "arg", req.MinVRAMGB, "arg", req.MinGPUs)
 	return results
 }
 

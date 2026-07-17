@@ -22,7 +22,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"hash/fnv"
-	"log"
+	"log/slog"
 	"math"
 	"net"
 	"os"
@@ -327,7 +327,7 @@ type TunnelBond struct {
 	// Callbacks.
 	onMetrics func(metrics map[string]PathMetrics) // called periodically with path stats
 
-	log *log.Logger
+	slog *slog.Logger
 }
 
 // New creates a TunnelBond but does not start it.
@@ -342,7 +342,7 @@ func New(port int) *TunnelBond {
 		peerAddrs: make(map[uint32]*net.UDPAddr),
 		hasher:    newHasher(0),
 		done:      make(chan struct{}),
-		log:       log.New(log.Writer(), "[Bond] ", log.LstdFlags|log.Lmicroseconds),
+		slog:      slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),
 	}
 }
 
@@ -450,7 +450,7 @@ func (b *TunnelBond) Start() error {
 	go b.readLoop()
 	go b.probeLoop()
 
-	b.log.Printf("Started on UDP :%d", b.port)
+	b.slog.Info("Started on UDP", "port", b.port)
 	return nil
 }
 
@@ -467,7 +467,7 @@ func (b *TunnelBond) Stop() {
 		b.conn.Close()
 	}
 	close(b.done)
-	b.log.Print("Stopped")
+	b.slog.Info("Stopped")
 }
 
 // Running returns true if the bond is active.
@@ -877,7 +877,7 @@ type BondServer struct {
 	running  bool
 	done     chan struct{}
 	clients  map[string]*bondClient // remoteAddr -> client state
-	log      *log.Logger
+	slog     *slog.Logger
 }
 
 // bondClient tracks an authenticated bond client.
@@ -910,7 +910,7 @@ func NewBondServer(port int, auth AuthVerifier, bwProxy BondBandwidthProxy) (*Bo
 		bwProxy: bwProxy,
 		done:    make(chan struct{}),
 		clients: make(map[string]*bondClient),
-		log:     log.New(log.Writer(), "[BondSrv] ", log.LstdFlags|log.Lmicroseconds),
+		slog:    slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),
 	}, nil
 }
 
@@ -938,7 +938,7 @@ func (bs *BondServer) Start(ctx context.Context) error {
 		bs.mu.Unlock()
 	}()
 
-	bs.log.Printf("Listening on UDP :%d", bs.port)
+	bs.slog.Info("Listening on UDP", "port", bs.port)
 
 	buf := make([]byte, 1500)
 	for {
@@ -958,7 +958,7 @@ func (bs *BondServer) Start(ctx context.Context) error {
 			case <-ctx.Done():
 				return ctx.Err()
 			default:
-				bs.log.Printf("read error: %v", err)
+				bs.slog.Warn("read error", "err", err)
 				continue
 			}
 		}
@@ -1014,7 +1014,7 @@ func (bs *BondServer) handleProbe(hdr *header, payload []byte, remote *net.UDPAd
 
 	conn.SetWriteDeadline(time.Now().Add(2 * time.Second))
 	if _, err := conn.WriteToUDP(resp, remote); err != nil {
-		bs.log.Printf("probe response to %s: %v", remote.String(), err)
+		bs.slog.Warn("probe response failed", "remote", remote.String(), "err", err)
 	}
 
 	// Update or create client entry under lock.
@@ -1123,16 +1123,16 @@ func InitFromEnv() *TunnelBond {
 
 	bond := New(port)
 	if err := bond.Start(); err != nil {
-		log.Printf("[Bond] init from env: %v", err)
+		slog.Warn("[Bond] init from env", "err", err)
 		return nil
 	}
 
 	if _, err := bond.AddPeer(server, token, DefaultWeight); err != nil {
-		log.Printf("[Bond] add peer %s: %v", server, err)
+		slog.Warn("[Bond] add peer failed", "server", server, "err", err)
 		bond.Stop()
 		return nil
 	}
 
-	log.Printf("[Bond] Connected to %s on :%d", server, port)
+	slog.Info("[Bond] Connected", "server", server, "port", port)
 	return bond
 }

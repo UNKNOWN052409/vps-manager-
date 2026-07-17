@@ -40,7 +40,9 @@ func TestRegistry_NewRegistry(t *testing.T) {
 func TestRegistry_RegisterAndGet(t *testing.T) {
 	r := NewRegistry()
 	executor := newTestExecutor(t)
-	MustRegisterAll(r, executor)
+	if err := MustRegisterAll(r, executor); err != nil {
+		t.Fatalf("MustRegisterAll failed: %v", err)
+	}
 
 	if len(r.List()) != 10 {
 		t.Fatalf("expected 10 adapters, got %d", len(r.List()))
@@ -62,13 +64,12 @@ func TestRegistry_DuplicatePanic(t *testing.T) {
 	r := NewRegistry()
 	executor := newTestExecutor(t)
 	a := NewSSHAdapter(executor)
-	r.Register(a)
-	defer func() {
-		if recover() == nil {
-			t.Error("expected panic on duplicate register")
-		}
-	}()
-	r.Register(a)
+	if err := r.Register(a); err != nil {
+		t.Fatalf("first Register should succeed: %v", err)
+	}
+	if err := r.Register(a); err == nil {
+		t.Error("expected error on duplicate register")
+	}
 }
 
 func TestRegistry_GetUnknown(t *testing.T) {

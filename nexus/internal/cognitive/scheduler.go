@@ -257,12 +257,10 @@ func (s *Scheduler) Plan(workloadID string, constraints Constraints, cells []Cel
 	}
 
 	if len(candidates) == 0 {
-		log.Printf("[Cognitive] Planned %s: 0 candidates", workloadID[:min(8, len(workloadID))])
+		slog.Info("[Cognitive] Planned: 0 candidates", "workload", workloadID[:min(8, len(workloadID))])
 		return candidates
 	}
-	log.Printf("[Cognitive] Planned %s: %d candidates, best=%s ($%.4f, %v)",
-		workloadID[:min(8, len(workloadID))], len(candidates),
-		candidates[0].CellID, candidates[0].CostUSD, candidates[0].TotalTime)
+	slog.Info("[Cognitive] Planned", "workload", workloadID[:min(8, len(workloadID))], "candidates", len(candidates), "best_cell", candidates[0].CellID, "best_cost", candidates[0].CostUSD, "best_time", candidates[0].TotalTime)
 
 	return candidates
 }

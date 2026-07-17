@@ -15,7 +15,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -229,7 +229,7 @@ func (ts *tierStore) evict(neededSize int64) {
 		delete(ts.objects, obj.Key)
 		ts.usedSize -= obj.SizeBytes
 		ts.evictions.Add(1)
-		log.Printf("[DKM] Evicted %s from tier (freed %d bytes)", obj.Key, obj.SizeBytes)
+		slog.Info("[DKM] Evicted from tier (freed bytes)", "arg", obj.Key, "count", obj.SizeBytes)
 	}
 }
 
@@ -423,7 +423,7 @@ func (f *Fabric) replicate(obj *Object, tier Tier) {
 
 	// In production, this would send to peer nodes.
 	// For now, we log the intent.
-	log.Printf("[DKM] Would replicate %s to %d nodes at tier %s", obj.Key, replicas, tier)
+	slog.Info("[DKM] Would replicate to nodes at tier", "arg", obj.Key, "arg", replicas, "arg", tier)
 }
 
 func (f *Fabric) demotionLoop() {

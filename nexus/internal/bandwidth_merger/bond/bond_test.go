@@ -193,7 +193,8 @@ func TestSetWeights(t *testing.T) {
 		id2: 70,
 	})
 	peers := b.Peers()
-	for _, p := range peers {
+	for i := range peers {
+		p := &peers[i]
 		if p.StreamID == id1 && p.Weight != 30 {
 			t.Fatalf("expected weight 30 for peer1, got %d", p.Weight)
 		}
