@@ -121,7 +121,7 @@ func TestTrafficPredictSuccess(t *testing.T) {
 }
 
 func TestServiceManager(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "http://localhost:9010", "", "")
+	sm := NewServiceManager("http://localhost:9011", "http://localhost:9010", "", "", "")
 	if sm.Anomaly == nil {
 		t.Error("expected anomaly client")
 	}
@@ -131,7 +131,7 @@ func TestServiceManager(t *testing.T) {
 }
 
 func TestServiceManagerPartial(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "", "", "")
+	sm := NewServiceManager("http://localhost:9011", "", "", "", "")
 	if sm.Anomaly == nil {
 		t.Error("expected anomaly client")
 	}
@@ -147,7 +147,7 @@ func TestServiceManagerAllHealthy(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL)
+	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
 	if !sm.AllHealthy() {
 		t.Error("expected all healthy")
 	}
@@ -235,7 +235,7 @@ func TestServiceManagerFull(t *testing.T) {
 		w.Write([]byte(`{"status":"ok"}`))
 	}))
 	defer srv.Close()
-	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL)
+	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
 	if sm.Anomaly == nil { t.Error("expected anomaly client") }
 	if sm.Traffic == nil { t.Error("expected traffic client") }
 	if sm.WAF == nil { t.Error("expected waf client") }
@@ -243,8 +243,69 @@ func TestServiceManagerFull(t *testing.T) {
 	if !sm.AllHealthy() { t.Error("expected all healthy") }
 }
 
+
+
+func TestNewBanditClient(t *testing.T) {
+	c := NewBanditClient("http://localhost:9014")
+	if c == nil { t.Fatal("expected non-nil client") }
+}
+
+func TestBanditSelectActionValidation(t *testing.T) {
+	c := NewBanditClient("http://localhost:9014")
+	_, err := c.SelectAction([]float64{1, 2})
+	if err == nil { t.Error("expected error for wrong feature count") }
+}
+
+func TestBanditSelectActionSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(BanditAction{Action: 3, InferenceMS: 0.2})
+	}))
+	defer srv.Close()
+	c := NewBanditClient(srv.URL)
+	result, err := c.SelectAction(make([]float64, 16))
+	if err != nil { t.Fatalf("SelectAction: %v", err) }
+	if result.Action != 3 { t.Errorf("action = %d", result.Action) }
+}
+
+func TestBanditProvideFeedback(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]string{"status": "updated"})
+	}))
+	defer srv.Close()
+	c := NewBanditClient(srv.URL)
+	err := c.ProvideFeedback(make([]float64, 16), 3, -0.05)
+	if err != nil { t.Fatalf("ProvideFeedback: %v", err) }
+}
+
+func TestBanditProvideFeedbackValidation(t *testing.T) {
+	c := NewBanditClient("http://localhost:9014")
+	err := c.ProvideFeedback([]float64{1, 2}, 0, 0)
+	if err == nil { t.Error("expected error for wrong feature count") }
+}
+
+func TestBanditHealth(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok"}`))
+	}))
+	defer srv.Close()
+	c := NewBanditClient(srv.URL)
+	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
+}
+
+func TestServiceManagerWithBandit(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok"}`))
+	}))
+	defer srv.Close()
+	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
+	if sm.Bandit == nil { t.Error("expected bandit client") }
+	if !sm.AllHealthy() { t.Error("expected all healthy") }
+}
+
 func TestServiceManagerUnhealthy(t *testing.T) {
-	sm := NewServiceManager("http://127.0.0.1:1", "", "", "")
+	sm := NewServiceManager("http://127.0.0.1:1", "", "", "", "")
 	if sm.AllHealthy() {
 		t.Error("expected unhealthy")
 	}

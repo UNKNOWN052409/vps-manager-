@@ -321,19 +321,118 @@ func (c *ResourceClient) Health() error {
 	return nil
 }
 
+
+// ── Load Balancer Bandit Client ──
+
+// BanditClient communicates with the load balancer optimizer service.
+type BanditClient struct {
+	baseURL string
+	client  *http.Client
+}
+
+// NewBanditClient creates a client for the load balancer optimizer.
+func NewBanditClient(baseURL string) *BanditClient {
+	return &BanditClient{
+		baseURL: baseURL,
+		client:  &http.Client{Timeout: defaultTimeout},
+	}
+}
+
+// BanditAction is the response from select action endpoint.
+type BanditAction struct {
+	Action      int     `json:"action"`
+	InferenceMS float64 `json:"inference_ms"`
+}
+
+// SelectAction sends a 16-dim context vector and gets a routing decision.
+func (c *BanditClient) SelectAction(context []float64) (*BanditAction, error) {
+	if len(context) != 16 {
+		return nil, fmt.Errorf("mlbridge: expected 16 context features, got %d", len(context))
+	}
+	body := map[string]any{"context": context}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+	req, err := http.NewRequest("POST", c.baseURL+"/select", bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: bandit call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("mlbridge: bandit status %d: %s", resp.StatusCode, string(respBody))
+	}
+	var result BanditAction
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("mlbridge: decode: %w", err)
+	}
+	return &result, nil
+}
+
+// ProvideFeedback sends reward feedback to update the bandit model.
+func (c *BanditClient) ProvideFeedback(context []float64, action int, reward float64) error {
+	if len(context) != 16 {
+		return fmt.Errorf("mlbridge: expected 16 context features, got %d", len(context))
+	}
+	body := map[string]any{"context": context, "action": action, "reward": reward}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+	req, err := http.NewRequest("POST", c.baseURL+"/feedback", bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: feedback call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("mlbridge: feedback status %d: %s", resp.StatusCode, string(respBody))
+	}
+	return nil
+}
+
+// Health checks if the bandit service is reachable.
+func (c *BanditClient) Health() error {
+	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health req: %w", err)
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+	}
+	return nil
+}
+
 // ── Service Manager ──
 
 // ServiceManager tracks ML service health and provides unified access.
 type ServiceManager struct {
-	Anomaly *AnomalyClient
-	Traffic *TrafficClient
-	WAF     *WAFClient
+	Anomaly  *AnomalyClient
+	Traffic  *TrafficClient
+	WAF      *WAFClient
 	Resource *ResourceClient
+	Bandit   *BanditClient
 }
 
 // NewServiceManager creates a service manager with all ML clients.
 // Pass empty strings for services that are not deployed yet.
-func NewServiceManager(anomalyURL, trafficURL, wafURL, resourceURL string) *ServiceManager {
+func NewServiceManager(anomalyURL, trafficURL, wafURL, resourceURL, banditURL string) *ServiceManager {
 	sm := &ServiceManager{}
 	if anomalyURL != "" {
 		sm.Anomaly = NewAnomalyClient(anomalyURL)
@@ -346,6 +445,9 @@ func NewServiceManager(anomalyURL, trafficURL, wafURL, resourceURL string) *Serv
 	}
 	if resourceURL != "" {
 		sm.Resource = NewResourceClient(resourceURL)
+	}
+	if banditURL != "" {
+		sm.Bandit = NewBanditClient(banditURL)
 	}
 	return sm
 }
@@ -374,6 +476,12 @@ func (sm *ServiceManager) AllHealthy() bool {
 	if sm.Resource != nil {
 		if err := sm.Resource.Health(); err != nil {
 			slog.Warn("[MLBridge] Resource service unhealthy", "err", err)
+			ok = false
+		}
+	}
+	if sm.Bandit != nil {
+		if err := sm.Bandit.Health(); err != nil {
+			slog.Warn("[MLBridge] Bandit service unhealthy", "err", err)
 			ok = false
 		}
 	}
