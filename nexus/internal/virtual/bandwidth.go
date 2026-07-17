@@ -4,7 +4,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"math"
 	"math/rand"
 	"net"
@@ -93,11 +93,11 @@ func (bp *BandwidthProxy) Start() error {
 		return fmt.Errorf("bandwidth proxy listen: %w", err)
 	}
 
-	log.Printf("[Bandwidth] Proxy started on port %d", bp.port)
+	slog.Info("Bandwidth proxy started", "port", bp.port)
 	server := bp.server // capture locally to avoid race with Stop() nil-ing bp.server
 	go func() {
 		if err := server.Serve(ln); err != nil && err != http.ErrServerClosed {
-			log.Printf("[Bandwidth] proxy server error: %v", err)
+			slog.Error("Bandwidth proxy server error", "err", err)
 		}
 	}()
 	go bp.refreshLoop()
@@ -305,10 +305,9 @@ func (bp *BandwidthProxy) refreshRoutes() {
 
 	// Weighted round-robin routing
 	if len(bp.routes) > 0 {
-		log.Printf("[Bandwidth] Routes: %d nodes, total bandwidth %d GB (via :%d)",
-			len(bp.routes), bp.totalBandwidth(), bp.proxyPort)
+		slog.Info("Bandwidth routes", "nodes", len(bp.routes), "total_bandwidth_gb", bp.totalBandwidth(), "port", bp.proxyPort)
 	} else {
-		log.Println("[Bandwidth] WARNING: No routes available — ensure nodes have IPs and are running forward proxy on port", bp.proxyPort)
+		slog.Warn("No bandwith routes available - ensure nodes have IPs and forward proxy running", "port", bp.proxyPort)
 	}
 }
 
@@ -465,12 +464,11 @@ func (bp *BandwidthProxy) handleProxy(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(resp.StatusCode)
 	if _, err := io.Copy(w, resp.Body); err != nil {
-		log.Printf("[Bandwidth] response copy error: %v", err)
+		slog.Error("Bandwidth response copy error", "err", err)
 		return
 	}
 
-	log.Printf("[Bandwidth] Routed %s %s through %s (via %s)",
-		r.Method, targetURL.Host, route.NodeID, route.Address)
+	slog.Info("Bandwidth routed", "method", r.Method, "target", targetURL.Host, "node", route.NodeID, "address", route.Address)
 }
 
 // ── Direct TCP Proxy (for non-HTTP traffic) ──
@@ -504,7 +502,7 @@ func (tp *TCPProxy) Start() error {
 		return fmt.Errorf("tcp proxy listen: %w", err)
 	}
 
-	log.Printf("[Bandwidth] TCP proxy started on port %d", tp.port)
+	slog.Info("Bandwidth TCP proxy started", "port", tp.port)
 	go tp.refreshLoop()
 
 	for {
@@ -573,13 +571,13 @@ func (tp *TCPProxy) handleConn(clientConn net.Conn) {
 	go func() {
 		defer wg.Done()
 		if _, err := io.Copy(backendConn, clientConn); err != nil {
-			log.Printf("[Bandwidth] client-to-backend copy error: %v", err)
+			slog.Error("Bandwidth client-to-backend copy error", "err", err)
 		}
 	}()
 	go func() {
 		defer wg.Done()
 		if _, err := io.Copy(clientConn, backendConn); err != nil {
-			log.Printf("[Bandwidth] backend-to-client copy error: %v", err)
+			slog.Error("Bandwidth backend-to-client copy error", "err", err)
 		}
 	}()
 
@@ -610,7 +608,7 @@ func (ss *SOCKSServer) Start() error {
 	if err != nil {
 		return fmt.Errorf("socks listen: %w", err)
 	}
-	log.Printf("[Bandwidth] SOCKS5 proxy on port %d — configure apps to use this", ss.port)
+	slog.Info("SOCKS5 proxy started - configure apps to use this", "port", ss.port)
 
 	for {
 		conn, err := ln.Accept()
@@ -670,7 +668,7 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 
 	// Guard: proxy not set or no alive routes
 	if ss.proxy == nil {
-		log.Printf("[SOCKS] proxy not initialized, rejecting SOCKS connection")
+		slog.Warn("SOCKS proxy not initialized, rejecting connection")
 		ss.writeSOCKSError(conn, 0x01)
 		return
 	}
@@ -684,9 +682,9 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 
 	// SOCKS requires a real Cell-side TCP tunnel. Do not silently fall back to
 	// local Core egress; that would misrepresent bandwidth routing and leak policy.
-	log.Printf("[SOCKS] Cell tunnel unavailable for route %s to %s:%d", route.NodeID, host, port)
+	slog.Warn("Cell tunnel unavailable for route", "node", route.NodeID, "host", host, "port", port)
 	if _, err := conn.Write([]byte{0x05, 0x07, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}); err != nil {
-		log.Printf("[SOCKS] failed to send unsupported response: %v", err)
+		slog.Error("SOCKS failed to send unsupported response", "err", err)
 	}
 }
 
@@ -694,7 +692,7 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 func (ss *SOCKSServer) writeSOCKSError(conn net.Conn, replyCode byte) {
 	resp := []byte{0x05, replyCode, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
 	if _, err := conn.Write(resp); err != nil {
-		log.Printf("[SOCKS] failed to send error response (code 0x%02x): %v", replyCode, err)
+		slog.Error("SOCKS failed to send error response", "code", replyCode, "err", err)
 	}
 }
 
@@ -899,8 +897,7 @@ func (vc *VirtualComputer) Refresh() {
 		vc.nodes[i] = n.ID
 	}
 
-	log.Printf("[Virtual] Computer spec: %d cores, %.1f GB RAM, %d GPU(s), %d GB disk, %d GB bw, %d nodes online/%d total",
-		spec.CPUCores, spec.RAMGB, spec.GPUs, spec.DiskGB, spec.BandwidthGB, spec.OnlineNodes, spec.NodeCount)
+	slog.Info("Virtual computer spec", "cores", spec.CPUCores, "ram_gb", spec.RAMGB, "gpus", spec.GPUs, "disk_gb", spec.DiskGB, "bandwidth_gb", spec.BandwidthGB, "nodes_online", spec.OnlineNodes, "nodes_total", spec.NodeCount)
 }
 
 // GetSpec returns the current aggregated computer spec.
