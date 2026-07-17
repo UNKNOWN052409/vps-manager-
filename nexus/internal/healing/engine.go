@@ -12,7 +12,7 @@ package healing
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -154,7 +154,7 @@ func (e *Engine) SetReviver(r Reviver) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.reviver = r
-	log.Println("[Healing] Reviver integrated — restart diagnoses will trigger node revive")
+	slog.Info("Reviver integrated - restart diagnoses will trigger node revive")
 }
 
 // ReportHealth receives a health update from a node.
@@ -198,7 +198,7 @@ func (e *Engine) healNode(nodeID string) {
 		return
 	}
 
-	log.Printf("[Healing] Diagnosed %s: %s (confidence=%.2f)", nodeID, diagnosis.RootCause, diagnosis.Confidence)
+	slog.Info("Diagnosis complete", "node", nodeID, "root_cause", diagnosis.RootCause, "confidence", diagnosis.Confidence)
 
 	// Execute repair
 	action := RepairAction{
@@ -225,11 +225,11 @@ func (e *Engine) healNode(nodeID string) {
 	case "scale_up", "scale_up_or_migrate":
 		result = fmt.Sprintf("Requested scale-up for %s (CPU: %.1f%%, RAM: %.1f%%)",
 			nodeID, health.CPUPercent, health.RAMPercent)
-		log.Printf("[Healing] ACTION: Scale up %s", nodeID)
+		slog.Info("Healing action: scale up", "node", nodeID)
 
 	case "cleanup_or_attach_storage":
 		result = fmt.Sprintf("Requested disk cleanup for %s (Disk: %.1f%%)", nodeID, health.DiskPercent)
-		log.Printf("[Healing] ACTION: Cleanup disk on %s", nodeID)
+		slog.Info("Healing action: cleanup disk", "node", nodeID)
 
 	case "restart_or_reprovision":
 		// ── Reviver Integration ──
@@ -255,25 +255,25 @@ func (e *Engine) healNode(nodeID string) {
 				nodeID, time.Since(health.LastSeen).Seconds())
 		}
 
-		log.Printf("[Healing] ACTION: Restart %s → %s", nodeID, result)
+		slog.Info("Healing action: restart", "node", nodeID, "result", result)
 
 	case "investigate_logs":
 		result = fmt.Sprintf("Requested log investigation for %s (status: %s)", nodeID, health.Status)
-		log.Printf("[Healing] ACTION: Investigate %s", nodeID)
+		slog.Info("Healing action: investigate", "node", nodeID)
 
 	default:
 		result = fmt.Sprintf("Applied %s to %s (auto-remediation)", diagnosis.Suggested, nodeID)
-		log.Printf("[Healing] ACTION: %s on %s", diagnosis.Suggested, nodeID)
+		slog.Info("Healing action", "action", diagnosis.Suggested, "node", nodeID)
 	}
 
 	action.Status = "completed"
 	action.Result = result
 
 	if reviveErr != nil {
-		log.Printf("[Healing] Revive error for %s: %v", nodeID, reviveErr)
+		slog.Error("Revive error", "node", nodeID, "err", reviveErr)
 	}
 
-	log.Printf("[Healing] Repaired %s: %s → %s", nodeID, diagnosis.RootCause, result)
+	slog.Info("Repair completed", "node", nodeID, "root_cause", diagnosis.RootCause, "result", result)
 }
 
 // OnRepair registers a callback when a repair action is initiated.
