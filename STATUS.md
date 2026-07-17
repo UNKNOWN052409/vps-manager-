@@ -175,7 +175,7 @@ curl -sfL https://ourproxy.sryze.cc/install/connect-laptop.sh | bash
 |------------|--------|------------|
 | Tunnel runs from laptop | Goes down when laptop sleeps | Deploy server on VPS via `deploy-vps.sh` |
 | npm not published | `@fancide/fabric-cell` not on npmjs.com | `npm publish` with credentials |
-| 417 `log.Printf` remain across 79 files | Cosmetic — not a bug | Band 1 migrated (18 calls in 3 files); full migration deferred |
+| ~~417~~ **0** `log.Printf` remain across 79 files | ✅ Fully migrated to `log/slog` | Band 1 + Band 2 complete across all 40+ files |
 | CI pipeline active | `.github/workflows/ci.yml` with build, vet, test, race, golangci-lint, govulncheck, deadcode, shellcheck | Passing on master |
 | Self-signed TLS in sentry | Storage server on VPS uses self-signed cert | Set `SENTRY_TLS_CERT`/`SENTRY_TLS_KEY` |
 
