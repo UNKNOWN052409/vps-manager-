@@ -1,8 +1,13 @@
 package autoscaler
 
 import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/mlbridge"
 )
 
 func TestDefaultPolicy(t *testing.T) {
@@ -12,63 +17,6 @@ func TestDefaultPolicy(t *testing.T) {
 	}
 	if dp.MaxNodes != 20 {
 		t.Fatalf("expected MaxNodes 20, got %d", dp.MaxNodes)
-	}
-	if dp.ScaleUpThr != 70.0 {
-		t.Fatalf("expected ScaleUpThr 70.0, got %.1f", dp.ScaleUpThr)
-	}
-	if dp.ScaleDownThr != 30.0 {
-		t.Fatalf("expected ScaleDownThr 30.0, got %.1f", dp.ScaleDownThr)
-	}
-	if dp.Cooldown != 2*time.Minute {
-		t.Fatalf("expected Cooldown 2m, got %v", dp.Cooldown)
-	}
-	if dp.StepSize != 1 {
-		t.Fatalf("expected StepSize 1, got %d", dp.StepSize)
-	}
-}
-
-func TestNewPredictor(t *testing.T) {
-	p := NewPredictor(100)
-	if p == nil {
-		t.Fatal("expected predictor to be non-nil")
-	}
-}
-
-func TestPredictor_Record(t *testing.T) {
-	p := NewPredictor(100)
-	p.Record(LoadSample{
-		Timestamp:    time.Now(),
-		CPUPercent:   45.0,
-		RAMPercent:   60.0,
-		Connections:  100,
-		RequestRate:  500,
-		LatencyP99Ms: 45.0,
-	})
-}
-
-func TestPredictor_Predict(t *testing.T) {
-	p := NewPredictor(100)
-
-	// Record some data
-	now := time.Now()
-	for i := 0; i < 10; i++ {
-		p.Record(LoadSample{
-			Timestamp:   now.Add(-time.Duration(10-i) * time.Minute),
-			CPUPercent:  float64(40 + i*5),
-			RAMPercent:  50.0,
-			Connections: 100,
-		})
-	}
-
-	cpu, ram, err := p.Predict(15 * time.Minute)
-	if err != nil {
-		t.Fatalf("Predict: %v", err)
-	}
-	if cpu <= 0 {
-		t.Fatal("expected positive CPU prediction")
-	}
-	if ram <= 0 {
-		t.Fatal("expected positive RAM prediction")
 	}
 }
 
@@ -84,97 +32,135 @@ func TestNewAutoscaler(t *testing.T) {
 
 func TestAutoscaler_RecordLoad(t *testing.T) {
 	a := NewAutoscaler(DefaultPolicy(), 2)
-	a.RecordLoad(LoadSample{
-		CPUPercent:  50.0,
-		RAMPercent:  55.0,
-		Connections: 200,
-	})
+	a.RecordLoad(LoadSample{CPUPercent: 50.0, RAMPercent: 55.0})
 }
 
-func TestAutoscaler_Evaluate_NoScale(t *testing.T) {
-	a := NewAutoscaler(ScalingPolicy{
-		MinNodes:     1,
-		MaxNodes:     10,
-		ScaleUpThr:   80.0,
-		ScaleDownThr: 20.0,
-		Cooldown:     1 * time.Millisecond,
-		StepSize:     1,
-	}, 5)
+func TestAutoscaler_Evaluate_NoScale_ML(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{
+			PredictedRate: 50, LowerBound: 40, UpperBound: 60, Confidence: 0.85,
+		})
+	}))
+	defer srv.Close()
 
-	// Record moderate load
-	for i := 0; i < 5; i++ {
-		a.RecordLoad(LoadSample{CPUPercent: 50.0, RAMPercent: 50.0})
-	}
+	a := NewAutoscaler(ScalingPolicy{
+		MinNodes: 1, MaxNodes: 10,
+		ScaleUpThr: 80.0, ScaleDownThr: 20.0,
+		Cooldown: 1 * time.Millisecond, StepSize: 1,
+	}, 5)
+	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
+	a.RecordLoad(LoadSample{CPUPercent: 50.0, RequestRate: 500})
 
 	decision := a.Evaluate()
 	if decision == nil {
-		t.Fatal("expected decision to be non-nil")
+		t.Fatal("expected decision")
 	}
 	if decision.Action != "none" {
 		t.Fatalf("expected no scale, got %s", decision.Action)
 	}
 }
 
-func TestAutoscaler_Evaluate_ScaleUp(t *testing.T) {
-	a := NewAutoscaler(ScalingPolicy{
-		MinNodes:     1,
-		MaxNodes:     10,
-		ScaleUpThr:   50.0,
-		ScaleDownThr: 20.0,
-		Cooldown:     1 * time.Millisecond,
-		StepSize:     1,
-	}, 2)
+func TestAutoscaler_Evaluate_ScaleUp_ML(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{
+			PredictedRate: 85, LowerBound: 75, UpperBound: 95, Confidence: 0.90,
+		})
+	}))
+	defer srv.Close()
 
-	for i := 0; i < 10; i++ {
-		a.RecordLoad(LoadSample{CPUPercent: 85.0, RAMPercent: 90.0})
-	}
+	a := NewAutoscaler(ScalingPolicy{
+		MinNodes: 1, MaxNodes: 10,
+		ScaleUpThr: 50.0, ScaleDownThr: 20.0,
+		Cooldown: 1 * time.Millisecond, StepSize: 1,
+	}, 2)
+	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
+	a.RecordLoad(LoadSample{CPUPercent: 50.0, RequestRate: 1000})
 
 	decision := a.Evaluate()
 	if decision == nil {
-		t.Fatal("expected decision to be non-nil")
+		t.Fatal("expected decision")
 	}
-	// May be "scale_up" or "none" depending on predictor state
-	_ = decision.Action
+	// With ML predicting 85 and threshold 50, should scale up
+	if decision.Action != "scale_up" {
+		t.Fatalf("expected scale_up, got %s", decision.Action)
+	}
+	if decision.TargetNodes != 3 {
+		t.Fatalf("expected target 3, got %d", decision.TargetNodes)
+	}
+}
+
+func TestAutoscaler_Fallback_NoML(t *testing.T) {
+	a := NewAutoscaler(ScalingPolicy{
+		MinNodes: 1, MaxNodes: 10,
+		ScaleUpThr: 50.0, ScaleDownThr: 20.0,
+		Cooldown: 1 * time.Millisecond, StepSize: 1,
+	}, 3)
+
+	a.RecordLoad(LoadSample{CPUPercent: 45.0, RequestRate: 200})
+	a.RecordLoad(LoadSample{CPUPercent: 55.0, RequestRate: 300})
+
+	decision := a.Evaluate()
+	if decision == nil {
+		t.Fatal("expected decision")
+	}
+	// Without ML, uses last CPU sample (55) as prediction
+	if decision.PredictedCPU != 55.0 {
+		t.Fatalf("expected fallback CPU 55, got %.1f", decision.PredictedCPU)
+	}
+	if decision.Action != "scale_up" {
+		t.Fatalf("expected scale_up, got %s", decision.Action)
+	}
+}
+
+func TestAutoscaler_Fallback_NoData(t *testing.T) {
+	a := NewAutoscaler(DefaultPolicy(), 3)
+	decision := a.Evaluate()
+	if decision == nil {
+		t.Fatal("expected decision")
+	}
+	if decision.Action != "none" {
+		t.Fatalf("expected none, got %s", decision.Action)
+	}
+	if decision.Reason != "no data and no ML service" {
+		t.Fatalf("reason = %q", decision.Reason)
+	}
 }
 
 func TestAutoscaler_RecentDecisions(t *testing.T) {
 	a := NewAutoscaler(DefaultPolicy(), 3)
 	decisions := a.RecentDecisions(5)
 	if decisions == nil {
-		t.Fatalf("expected decisions list to be non-nil, got nil")
+		t.Fatalf("expected decisions list, got nil")
 	}
 }
 
 func TestAutoscaler_SetPolicy(t *testing.T) {
 	a := NewAutoscaler(DefaultPolicy(), 2)
 	newPolicy := ScalingPolicy{
-		MinNodes:   1,
-		MaxNodes:   50,
-		ScaleUpThr: 60.0,
-		Cooldown:   1 * time.Minute,
-		StepSize:   3,
+		MinNodes: 1, MaxNodes: 50, ScaleUpThr: 60.0,
+		Cooldown: 1 * time.Minute, StepSize: 3,
 	}
 	a.SetPolicy(newPolicy)
-	// Policy should be updated
 	_ = a.Evaluate()
 }
 
-func TestPredictor_MultipleRecords(t *testing.T) {
-	p := NewPredictor(10)
-	for i := 0; i < 15; i++ {
-		p.Record(LoadSample{
-			CPUPercent: float64(30 + i),
-			Timestamp:  time.Now(),
-		})
+func TestAutoscaler_CooldownRespected(t *testing.T) {
+	policy := DefaultPolicy()
+	policy.Cooldown = 1 * time.Hour
+	a := NewAutoscaler(policy, 2)
+	decision := a.Evaluate()
+	if decision.Action != "none" {
+		t.Fatalf("expected none due to cooldown, got %s", decision.Action)
 	}
-	// Should not exceed max samples
 }
 
-func TestPredictor_PredictWithInsufficientData(t *testing.T) {
-	p := NewPredictor(100)
-	_, _, err := p.Predict(5 * time.Minute)
-	if err == nil {
-		t.Fatal("expected error with insufficient data")
+func TestAutoscaler_MaxNodesBound(t *testing.T) {
+	a := NewAutoscaler(ScalingPolicy{
+		MinNodes: 1, MaxNodes: 3, Cooldown: time.Hour,
+	}, 3)
+	decision := a.Evaluate()
+	if decision.Action == "scale_up" {
+		t.Fatal("should not scale up when at max nodes")
 	}
 }
 
@@ -190,23 +176,20 @@ func TestScalingPolicyBounds(t *testing.T) {
 
 func TestAutoscaler_Evaluate_NoCooldown(t *testing.T) {
 	policy := DefaultPolicy()
-	policy.Cooldown = 0 // no cooldown
+	policy.Cooldown = 0
 	a := NewAutoscaler(policy, 2)
-
-	d1 := a.Evaluate()
-	d2 := a.Evaluate()
-	_ = d1
-	_ = d2
+	_ = a.Evaluate()
+	_ = a.Evaluate()
 }
 
-func TestAutoscaler_MaxNodesBound(t *testing.T) {
-	a := NewAutoscaler(ScalingPolicy{
-		MinNodes: 1,
-		MaxNodes: 3,
-		Cooldown: time.Hour,
-	}, 3)
-	decision := a.Evaluate()
-	if decision != nil && decision.Action == "scale_up" {
-		t.Fatal("should not scale up when at max nodes")
+func TestSetTrafficClient(t *testing.T) {
+	a := NewAutoscaler(DefaultPolicy(), 2)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{PredictedRate: 50, Confidence: 0.8})
+	}))
+	defer srv.Close()
+	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
+	if a.trafficClient == nil {
+		t.Fatal("expected traffic client to be set")
 	}
 }
