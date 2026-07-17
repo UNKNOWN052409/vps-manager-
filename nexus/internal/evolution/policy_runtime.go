@@ -3,7 +3,7 @@ package evolution
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"time"
 )
@@ -136,7 +136,7 @@ func (e *Engine) evolvePoliciesRuntime(ctx context.Context) {
 			e.mu.Lock()
 			e.skippedTwin++
 			e.mu.Unlock()
-			log.Printf("[Evolution] Skipping policy change %s: twin blocked (feasible=%v err=%v)", change.Parameter, feasible, err)
+			slog.Warn("Skipping policy change, twin blocked", "parameter", change.Parameter, "feasible", feasible, "err", err)
 			if e.kernel != nil {
 				e.kernel.PublishEvent("policy.proposed", e.id, map[string]interface{}{
 					"parameter": change.Parameter,
@@ -157,8 +157,7 @@ func (e *Engine) evolvePoliciesRuntime(ctx context.Context) {
 		e.policyVersion++
 		pv := e.policyVersion
 		e.mu.Unlock()
-		log.Printf("[Evolution] Policy proposed (advisory, no applier) #%d: %s -> %.3f (was %.3f) reason=%s",
-			pv, change.Parameter, change.NewValue, change.OldValue, change.Reason)
+		slog.Info("Policy proposed (advisory, no applier)", "id", pv, "parameter", change.Parameter, "new", change.NewValue, "old", change.OldValue, "reason", change.Reason)
 		if e.kernel != nil {
 			e.kernel.PublishEvent("policy.evolved", e.id, map[string]interface{}{
 				"policy_version": pv,
@@ -175,7 +174,7 @@ func (e *Engine) evolvePoliciesRuntime(ctx context.Context) {
 
 	prev, err := applier.Apply(change.Parameter, change.NewValue)
 	if err != nil {
-		log.Printf("[Evolution] Policy apply failed %s: %v", change.Parameter, err)
+		slog.Error("Policy apply failed", "parameter", change.Parameter, "err", err)
 		if e.kernel != nil {
 			e.kernel.PublishEvent("policy.apply_failed", e.id, map[string]interface{}{
 				"parameter": change.Parameter,
@@ -217,8 +216,7 @@ func (e *Engine) evolvePoliciesRuntime(ctx context.Context) {
 	pv := e.policyVersion
 	e.mu.Unlock()
 
-	log.Printf("[Evolution] Policy applied_runtime #%d: %s -> %.3f (was %.3f) reason=%s baseline=%.4f",
-		pv, change.Parameter, change.NewValue, prev, change.Reason, baseline)
+	slog.Info("Policy applied at runtime", "id", pv, "parameter", change.Parameter, "new", change.NewValue, "old", prev, "reason", change.Reason, "baseline", baseline)
 
 	if e.kernel != nil {
 		e.kernel.PublishEvent("policy.evolved", e.id, map[string]interface{}{
@@ -304,8 +302,7 @@ func (e *Engine) validateAppliedPolicies() {
 		e.mu.Lock()
 		e.pendingValidate = nil
 		e.mu.Unlock()
-		log.Printf("[Evolution] Policy validate OK: %s=%.3f score %.4f >= baseline %.4f",
-			pending.Parameter, pending.NewValue, current, baseline)
+		slog.Info("Policy validate OK", "parameter", pending.Parameter, "value", pending.NewValue, "score", current, "baseline", baseline)
 		if e.kernel != nil {
 			e.kernel.PublishEvent("policy.validated", e.id, map[string]interface{}{
 				"parameter":      pending.Parameter,
@@ -320,7 +317,7 @@ func (e *Engine) validateAppliedPolicies() {
 
 	_, err := applier.Apply(pending.Parameter, pending.OldValue)
 	if err != nil {
-		log.Printf("[Evolution] Policy rollback failed %s: %v", pending.Parameter, err)
+		slog.Error("Policy rollback failed", "parameter", pending.Parameter, "err", err)
 		return
 	}
 
@@ -338,8 +335,7 @@ func (e *Engine) validateAppliedPolicies() {
 	rb := e.rolledBackCount
 	e.mu.Unlock()
 
-	log.Printf("[Evolution] Policy rolled_back #%d: %s %.3f -> %.3f (score %.4f < baseline %.4f)",
-		rb, pending.Parameter, pending.NewValue, pending.OldValue, current, baseline)
+	slog.Info("Policy rolled back", "id", rb, "parameter", pending.Parameter, "new", pending.NewValue, "old", pending.OldValue, "score", current, "baseline", baseline)
 
 	if e.kernel != nil {
 		e.kernel.PublishEvent("policy.rolled_back", e.id, map[string]interface{}{

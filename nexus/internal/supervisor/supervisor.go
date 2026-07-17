@@ -7,7 +7,7 @@ package supervisor
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"sync"
@@ -154,7 +154,7 @@ func (s *Supervisor) Register(info *ProcessInfo) {
 	defer s.mu.Unlock()
 	info.Status = StatusStopped
 	s.procs[info.Name] = info
-	log.Printf("[supervisor] registered: %s (%s)", info.Name, info.Command)
+	slog.Info("Supervisor registered", "name", info.Name, "command", info.Command)
 }
 
 // Start begins a supervised process.
@@ -180,7 +180,7 @@ func (s *Supervisor) Start(name string) error {
 	s.restartHistory = append(s.restartHistory, time.Now())
 	s.mu.Unlock()
 
-	log.Printf("[supervisor] started %s (PID=%d)", name, pid)
+	slog.Info("Supervisor started", "name", name, "pid", pid)
 	return nil
 }
 
@@ -200,7 +200,7 @@ func (s *Supervisor) Stop(name string) error {
 
 	pid := info.PID
 	if err := s.StopProcessFn(pid); err != nil {
-		log.Printf("[supervisor] failed to stop %s (PID=%d): %v", name, pid, err)
+		slog.Error("Supervisor failed to stop", "name", name, "pid", pid, "err", err)
 		return err
 	}
 
@@ -209,7 +209,7 @@ func (s *Supervisor) Stop(name string) error {
 	info.Status = StatusStopped
 	s.mu.Unlock()
 
-	log.Printf("[supervisor] stopped %s", name)
+	slog.Info("Supervisor stopped", "name", name)
 	return nil
 }
 
@@ -255,7 +255,7 @@ func (s *Supervisor) CheckAlive() int {
 		}
 
 		if !alive {
-			log.Printf("[supervisor] DETECTED CRASH: %s (was PID=%d)", info.Name, info.PID)
+			slog.Error("Supervisor detected crash", "name", info.Name, "pid", info.PID)
 
 			if s.onCrash != nil {
 				s.onCrash(info.Name)
@@ -266,14 +266,14 @@ func (s *Supervisor) CheckAlive() int {
 				s.mu.Lock()
 				info.Status = StatusCrashing
 				s.mu.Unlock()
-				log.Printf("[supervisor] CRASH LOOP detected for %s — suspending supervision", info.Name)
+				slog.Error("Supervisor crash loop detected, suspending", "name", info.Name)
 				continue
 			}
 
 			// Auto-restart
 			time.Sleep(s.cfg.RestartDelay)
 			if err := s.Start(info.Name); err != nil {
-				log.Printf("[supervisor] restart FAILED for %s: %v", info.Name, err)
+				slog.Error("Supervisor restart failed", "name", info.Name, "err", err)
 				continue
 			}
 			restarts++

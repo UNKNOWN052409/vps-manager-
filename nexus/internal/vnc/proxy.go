@@ -20,7 +20,7 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -152,7 +152,7 @@ func (p *Proxy) RegisterVNCServer(nodeID, host string, port int) {
 	addr := net.JoinHostPort(host, fmt.Sprintf("%d", port))
 	p.nodeVNC[nodeID] = addr
 	p.nodeVNCMu.Unlock()
-	log.Printf("[VNC] Registered %s at %s", nodeID, addr)
+	slog.Info("VNC registered", "node", nodeID, "address", addr)
 }
 
 // UnregisterVNCServer removes a VNC server (node went down).
@@ -218,7 +218,7 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	// Upgrade to WebSocket
 	ws, err := p.upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		log.Printf("[VNC] Upgrade error: %v", err)
+		slog.Error("VNC upgrade error", "err", err)
 		return
 	}
 	defer ws.Close()
@@ -232,7 +232,7 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		conn, err = net.DialTimeout("tcp", vncAddr, 5*time.Second)
 	}
 	if err != nil {
-		log.Printf("[VNC] Connection to %s failed: %v", vncAddr, err)
+		slog.Error("VNC connection failed", "vnc_address", vncAddr, "err", err)
 		ws.WriteMessage(websocket.TextMessage,
 			[]byte(fmt.Sprintf("ERROR: cannot connect to VNC at %s: %v", vncAddr, err)))
 		return
@@ -253,7 +253,7 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		p.sessionsMu.Unlock()
 	}()
 
-	log.Printf("[VNC] Session %s: browser ↔ %s (via WebSocket)", sessID, vncAddr)
+	slog.Info("VNC session via WebSocket", "session", sessID, "vnc_address", vncAddr)
 
 	// Bridge WebSocket ↔ TCP (bidirectional)
 	var wg sync.WaitGroup
@@ -287,7 +287,7 @@ func (p *Proxy) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				// Silently drop input — view-only mode
 			}
 		}()
-		log.Printf("[VNC] Read-only session for %s → %s", userLabel, targetNode)
+		slog.Info("VNC read-only session", "user", userLabel, "target", targetNode)
 	}
 
 	// TCP → WebSocket (always allowed — screen display)

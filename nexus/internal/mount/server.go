@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -65,10 +65,10 @@ func (fs *FileServer) Start() (int, error) {
 
 	go func() {
 		if err := fs.server.Serve(ln); err != nil && err != http.ErrServerClosed {
-			log.Printf("[Mount] FileServer serve error: %v", err)
+			slog.Error("FileServer serve error", "err", err)
 		}
 	}()
-	log.Printf("[Mount] FileServer started on port %d (backend=%T)", actualPort, fs.Backend)
+	slog.Info("FileServer started", "port", actualPort, "backend", fs.Backend)
 	return actualPort, nil
 }
 
@@ -79,7 +79,7 @@ func (fs *FileServer) Stop() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		if err := fs.server.Shutdown(ctx); err != nil {
-			log.Printf("[Mount] FileServer shutdown error: %v", err)
+			slog.Error("FileServer shutdown error", "err", err)
 		}
 	}
 }
@@ -397,7 +397,7 @@ func (fs *FileServer) listDirHTML(w http.ResponseWriter, r *http.Request, p stri
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	write := func(s string) bool {
 		if _, err := io.WriteString(w, s); err != nil {
-			log.Printf("[Mount] directory listing write error: %v", err)
+			slog.Error("Directory listing write error", "err", err)
 			return false
 		}
 		return true
@@ -432,7 +432,7 @@ tr:nth-child(even){background:#f5f5f5}a{color:#0066cc;text-decoration:none}
 			parent = "/"
 		}
 		if _, err := fmt.Fprintf(w, `<tr><td class="dir"><a href="%s">📁 ..</a></td><td></td><td></td></tr>`, parent); err != nil {
-			log.Printf("[Mount] directory listing parent write error: %v", err)
+			slog.Error("Directory listing parent write error", "err", err)
 			return
 		}
 	}
@@ -445,7 +445,7 @@ tr:nth-child(even){background:#f5f5f5}a{color:#0066cc;text-decoration:none}
 		}
 		if _, err := fmt.Fprintf(w, `<tr><td><a href="%s">%s</a></td><td class="size">%s</td><td class="time">%s</td></tr>`,
 			href, name, formatSize(e.Size), e.ModTime.Format("2006-01-02 15:04")); err != nil {
-			log.Printf("[Mount] directory listing row write error: %v", err)
+			slog.Error("Directory listing row write error", "err", err)
 			return
 		}
 	}

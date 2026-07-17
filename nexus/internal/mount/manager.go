@@ -2,7 +2,7 @@ package mount
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"sync"
 	"time"
@@ -107,8 +107,7 @@ func (mm *MountManager) CreateMount(id string, driver protocol.StorageDriver, ba
 	mm.mu.Unlock()
 
 	target.Status = "mounted"
-	log.Printf("[Mount] ✅ %s mounted at %s (port=%d, driver=%s)",
-		id, mountPoint, port, driver)
+	slog.Info("Mount successful", "id", id, "mount_point", mountPoint, "port", port, "driver", driver)
 	return target, nil
 }
 
@@ -134,7 +133,7 @@ func (mm *MountManager) DestroyMount(id string) error {
 		target.FileServer.Stop()
 	}
 
-	log.Printf("[Mount] Destroyed mount %s", id)
+	slog.Info("Mount destroyed", "id", id)
 	return nil
 }
 
@@ -165,13 +164,13 @@ func (mm *MountManager) Cleanup() {
 
 	for _, c := range mm.closers {
 		if err := UnmountLocal(c); err != nil {
-			log.Printf("[Mount] cleanup unmount failed for %T: %v", c, err)
+			slog.Error("Mount cleanup unmount failed", "type", c, "err", err)
 		}
 	}
 
 	mm.targets = make(map[string]*MountTarget)
 	mm.closers = nil
-	log.Println("[Mount] All mounts cleaned up")
+	slog.Info("All mounts cleaned up")
 }
 
 // ── OS Mount Integration ──
@@ -241,7 +240,7 @@ func (nsm *NodeStorageManager) AddNode(nodeID, baseURL string) {
 	cached := NewCachedBackend(backend)
 	nsm.unified.AddBackend(cached, nodeID)
 
-	log.Printf("[Storage] Merged node %s into unified namespace (url=%s)", nodeID, baseURL)
+	slog.Info("Storage merged node into unified namespace", "node", nodeID, "url", baseURL)
 }
 
 // RemoveNode removes a node's storage from the unified namespace.
@@ -253,7 +252,7 @@ func (nsm *NodeStorageManager) RemoveNode(nodeID string) {
 		nsm.unified.RemoveBackend(nodeID)
 		old.Backend.Close()
 		delete(nsm.nodes, nodeID)
-		log.Printf("[Storage] Removed node %s from unified namespace", nodeID)
+		slog.Info("Storage removed node from unified namespace", "node", nodeID)
 	}
 }
 
