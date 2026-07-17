@@ -18,7 +18,7 @@ package cognitive
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -451,7 +451,7 @@ func (s *Scheduler) ReleaseReservation(planID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	log.Printf("[Cognitive] Reservation released: %s", planID[:min(12, len(planID))])
+	slog.Info("[Cognitive] Reservation released", "plan_id", planID[:min(12, len(planID))])
 }
 
 // IsReserved checks whether a Cell is currently reserved by any plan.
@@ -531,9 +531,9 @@ func (s *Scheduler) adaptWeights() {
 		}
 	}
 
-	log.Printf("[Cognitive] Weights adapted: cost=%.2f time=%.2f cache=%.2f reliab=%.2f (success=%d/%d rate=%.0f%%)",
-		s.costWeight, s.timeWeight, s.cacheWeight, s.reliabilityWeight,
-		successCount, len(window), successRate*100)
+	slog.Info("[Cognitive] Weights adapted",
+		"cost", s.costWeight, "time", s.timeWeight, "cache", s.cacheWeight, "reliability", s.reliabilityWeight,
+		"success", successCount, "total", len(window), "rate", successRate*100)
 }
 
 // ── Plan Execution & Passive Updates ──
@@ -564,8 +564,7 @@ func (s *Scheduler) RecordOutcome(planID, cellID string, actualCost float64, act
 
 	s.mu.Unlock()
 
-	log.Printf("[Cognitive] Plan outcome: %s on %s — cost=$%.4f, duration=%v, success=%v",
-		planID[:min(12, len(planID))], cellID, actualCost, actualDuration, successful)
+	slog.Info("[Cognitive] Plan outcome", "plan_id", planID[:min(12, len(planID))], "cell", cellID, "cost", actualCost, "duration", actualDuration, "success", successful)
 }
 
 // Stats returns scheduler statistics.
