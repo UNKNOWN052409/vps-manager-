@@ -15,7 +15,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"net/http"
 	"sync"
@@ -160,7 +160,7 @@ func (e *Engine) AddPeer(id, address, token, group string, weight float64) {
 		LastSeen: time.Now(),
 		Healthy:  true,
 	}
-	log.Printf("[Federated] Peer added: %s at %s (group=%s, weight=%.2f)", id, address, group, weight)
+	slog.Info("Federated peer added", "id", id, "address", address, "group", group, "weight", weight)
 }
 
 // RemovePeer removes a peer.
@@ -168,7 +168,7 @@ func (e *Engine) RemovePeer(id string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	delete(e.peers, id)
-	log.Printf("[Federated] Peer removed: %s", id)
+	slog.Info("Federated peer removed", "id", id)
 }
 
 // ListPeers returns all registered peers.
@@ -223,11 +223,11 @@ func (e *Engine) StartExchangeLoop() {
 		defer ticker.Stop()
 		for range ticker.C {
 			if err := e.runExchangeRound(); err != nil {
-				log.Printf("[Federated] Exchange round failed: %v", err)
+				slog.Error("Federated exchange round failed", "err", err)
 			}
 		}
 	}()
-	log.Printf("[Federated] Exchange loop started (interval=%v, min_peers=%d)", e.exchangeInterval, e.minPeersForAgg)
+	slog.Info("Federated exchange loop started", "interval", e.exchangeInterval, "min_peers", e.minPeersForAgg)
 }
 
 // runExchangeRound shares our snapshot and collects peers' snapshots.
@@ -254,7 +254,7 @@ func (e *Engine) runExchangeRound() error {
 	for _, peer := range peers {
 		remote, err := e.exchangeWithPeer(peer, snapshot)
 		if err != nil {
-			log.Printf("[Federated] Exchange with peer %s failed: %v", peer.ID, err)
+			slog.Error("Federated exchange with peer failed", "peer", peer.ID, "err", err)
 			e.markPeerUnhealthy(peer.ID)
 			continue
 		}
@@ -266,7 +266,7 @@ func (e *Engine) runExchangeRound() error {
 
 	// If no external peers available, use self-snapshot for aggregation
 	if len(collected) == 0 && hasSelf {
-		log.Printf("[Federated] No external peers — self-aggregating local snapshot")
+		slog.Info("No external peers, self-aggregating local snapshot")
 		collected = append(collected, snapshot)
 	}
 
@@ -416,8 +416,7 @@ func (e *Engine) aggregateModels(snapshots []*ModelSnapshot) {
 		ParticipantCount: n,
 	}
 
-	log.Printf("[Federated] Round %d aggregated: %d participants, %d weights, %d patterns",
-		round, n, len(globalWeights), len(globalPatterns))
+	slog.Info("Federated round aggregated", "round", round, "participants", n, "weights", len(globalWeights), "patterns", len(globalPatterns))
 }
 
 // ── Getters ──

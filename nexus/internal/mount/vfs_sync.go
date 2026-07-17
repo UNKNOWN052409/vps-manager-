@@ -5,7 +5,7 @@ package mount
 import (
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"path"
 	"path/filepath"
@@ -43,7 +43,7 @@ func (m *MultiBackend) AddBackend(b Backend, label string) {
 	defer m.mu.Unlock()
 	m.backends = append(m.backends, b)
 	m.labels = append(m.labels, label)
-	log.Printf("[Mount] Added backend %s to unified namespace (total: %d)", label, len(m.backends))
+	slog.Info("Added backend to unified namespace", "backend", label, "total", len(m.backends))
 }
 
 // RemoveBackend removes a backend by label.
@@ -247,7 +247,7 @@ func NewVPSSyncClient(backend Backend, localRoot, remoteRoot string) *VPSSyncCli
 // Start begins syncing in the background.
 func (sc *VPSSyncClient) Start() {
 	os.MkdirAll(sc.LocalRoot, 0755)
-	log.Printf("[Mount] Sync client started: %s ↔ mesh (interval=%v)", sc.LocalRoot, sc.Interval)
+	slog.Info("Sync client started", "local_root", sc.LocalRoot, "interval", sc.Interval)
 
 	ticker := time.NewTicker(sc.Interval)
 	defer ticker.Stop()
@@ -341,7 +341,7 @@ func (sc *VPSSyncClient) syncOnce() {
 			tmpPath := localPath + ".synctmp"
 			f, err := os.Create(tmpPath)
 			if err != nil {
-				log.Printf("[Mount] Sync create temp %s: %v", tmpPath, err)
+				slog.Error("Sync create temp failed", "path", tmpPath, "err", err)
 				return
 			}
 
@@ -349,14 +349,14 @@ func (sc *VPSSyncClient) syncOnce() {
 			f.Close()
 			if err != nil {
 				os.Remove(tmpPath)
-				log.Printf("[Mount] Sync download %s: %v (after %d bytes)", remotePath, err, written)
+				slog.Error("Sync download failed", "path", remotePath, "err", err, "bytes_before_fail", written)
 				return
 			}
 
 			// Atomic replace: rename temp to final path
 			if err := os.Rename(tmpPath, localPath); err != nil {
 				os.Remove(tmpPath)
-				log.Printf("[Mount] Sync rename %s: %v", localPath, err)
+				slog.Error("Sync rename failed", "path", localPath, "err", err)
 				return
 			}
 
@@ -369,7 +369,7 @@ func (sc *VPSSyncClient) syncOnce() {
 			sc.mu.Unlock()
 
 			if written > 1024*1024 {
-				log.Printf("[Mount] Synced %s (%.1f MB)", e.Name, float64(written)/1024/1024)
+				slog.Info("File synced", "file", e.Name, "size_mb", float64(written)/1024/1024)
 			}
 		}()
 	}
@@ -394,7 +394,7 @@ func (sc *VPSSyncClient) syncOnce() {
 				sc.mu.Lock()
 				delete(sc.knownFiles, remotePath)
 				sc.mu.Unlock()
-				log.Printf("[Mount] Removed stale local %s (deleted remotely)", relPath)
+				slog.Info("Removed stale local file (deleted remotely)", "path", relPath)
 			}
 		}
 	}
@@ -424,7 +424,7 @@ func MountLocal(backend Backend, mountPoint string, serverURL ...string) (interf
 	sc.Interval = 2 * time.Second
 	go sc.Start()
 
-	log.Printf("[Mount] Fallback mount: syncing to %s (no FUSE available)", absPath)
+	slog.Info("Fallback mount: syncing without FUSE", "path", absPath)
 	return sc, nil
 }
 

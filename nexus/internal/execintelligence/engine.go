@@ -19,7 +19,7 @@ package execintelligence
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"math/rand"
 	"strings"
@@ -191,7 +191,7 @@ func isTransientPlanError(err error) bool {
 }
 
 func (e *Engine) Execute(req Request) (*Plan, error) {
-	log.Printf("[ExecIntel] Processing request: %s (type=%s, budget=$%.2f)", req.Label, req.WorkloadType, req.BudgetUSD)
+	slog.Info("ExecIntel processing request", "label", req.Label, "type", req.WorkloadType, "budget", req.BudgetUSD)
 
 	start := time.Now()
 	var lastErr error
@@ -200,7 +200,7 @@ func (e *Engine) Execute(req Request) (*Plan, error) {
 	for attempt := 0; attempt <= maxPlanRetries; attempt++ {
 		if attempt > 0 {
 			delay := retryDelay(attempt - 1)
-			log.Printf("[ExecIntel] Retry %d/%d after %v (reason: %v)", attempt, maxPlanRetries, delay, lastErr)
+			slog.Warn("ExecIntel retry", "attempt", attempt, "max", maxPlanRetries, "delay", delay, "reason", lastErr)
 			time.Sleep(delay)
 			retryCount = attempt
 		}
@@ -234,7 +234,7 @@ func (e *Engine) executeOnce(req Request, start time.Time) (*Plan, error) {
 			if gp, ok := genome.(interface{ Profile() map[string]interface{} }); ok {
 				genomeProfile = gp.Profile()
 			}
-			log.Printf("[ExecIntel] Genome loaded for %s", req.WorkloadID)
+			slog.Info("ExecIntel genome loaded", "workload", req.WorkloadID)
 		}
 	}
 
@@ -244,7 +244,7 @@ func (e *Engine) executeOnce(req Request, start time.Time) (*Plan, error) {
 		var err error
 		cells, err = e.capabilityFn(req.WorkloadType, 10)
 		if err != nil {
-			log.Printf("[ExecIntel] Capability query error: %v", err)
+			slog.Error("ExecIntel capability query error", "err", err)
 		}
 	}
 
@@ -333,8 +333,7 @@ func (e *Engine) executeOnce(req Request, start time.Time) (*Plan, error) {
 	}
 	e.mu.Unlock()
 
-	log.Printf("[ExecIntel] Plan ready: %s → %s ($%.4f, %v, confidence=%.2f) — took %v",
-		req.Label, cellID, cost, totalTime, score, time.Since(start))
+	slog.Info("ExecIntel plan ready", "label", req.Label, "target", cellID, "cost", cost, "duration", totalTime, "confidence", score, "elapsed", time.Since(start))
 
 	return plan, nil
 }
@@ -342,8 +341,7 @@ func (e *Engine) executeOnce(req Request, start time.Time) (*Plan, error) {
 // RecordOutcome feeds execution results back into passive statistics.
 // This closes the Probe→Observe→Score→Execute→Validate→Update loop.
 func (e *Engine) RecordOutcome(outcome Outcome) {
-	log.Printf("[ExecIntel] Recording outcome: %s on %s — success=%v, cost=$%.4f, duration=%v",
-		outcome.WorkloadID, outcome.CellID, outcome.Success, outcome.CostUSD, outcome.Duration)
+	slog.Info("ExecIntel recording outcome", "workload", outcome.WorkloadID, "cell", outcome.CellID, "success", outcome.Success, "cost", outcome.CostUSD, "duration", outcome.Duration)
 
 	// Feed to passive scheduler
 	if e.outcomeFn != nil {
@@ -369,7 +367,7 @@ func (e *Engine) RecordOutcome(outcome Outcome) {
 		e.knowledgeObserveFn(outcome.CellID, outcome.WorkloadID, outcome.Success, outcome.Duration, outcome.CostUSD)
 	}
 
-	log.Printf("[ExecIntel] Outcome recorded for %s: success=%v, cost=$%.4f", outcome.WorkloadID, outcome.Success, outcome.CostUSD)
+	slog.Info("ExecIntel outcome recorded", "workload", outcome.WorkloadID, "success", outcome.Success, "cost", outcome.CostUSD)
 }
 
 // ── Knowledge Fabric Gathering ──
