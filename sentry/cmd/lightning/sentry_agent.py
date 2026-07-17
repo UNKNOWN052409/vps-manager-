@@ -253,7 +253,18 @@ class CommandRegistry:
             self._kernel_bridge,
         )
         self.register(
+            "revive",
+            "Full stack revive: WireGuard + TUN bridge + iptables + bandwidth server -- one-shot atomic restore",
+            self._revive_all,
+        )
+        self.register(
+            "bandwidth-server",
+            "Start bandwidth test server on port 37893 for throughput measurement",
+            self._bandwidth_server,
+        )
+        self.register(
             "help",
+
             "Show this help",
             self._show_help,
         )
@@ -414,6 +425,49 @@ class CommandRegistry:
             return f"{hours}h {minutes}m {secs}s"
         except ImportError:
             return "N/A (install psutil)"
+
+    def _revive_all(self, args: str) -> str:
+        """Atomic full-stack revive: WG + TUN + iptables + bw server."""
+        revive_cmd = "bash /teamspace/studios/this_studio/fabric-test/revive.sh"
+        result = self.connector.execute_command(revive_cmd, timeout_seconds=60)
+        output = result.get("output", "")
+        exit_code = result.get("exit_code", -1)
+        bw_cmd = "nohup python3 /tmp/bw_server_v2.py > /tmp/bw_server.log 2>&1 &"
+        self.connector.execute_command(bw_cmd, timeout_seconds=5)
+        return f"[Exit: {exit_code}]\n{output[:3000]}"
+
+    def _bandwidth_server(self, args: str) -> str:
+        """Start bandwidth test server on UDP port 37893."""
+        check = "ls /tmp/bw_server_v2.py 2>/dev/null && echo EXISTS || echo MISSING"
+        r = self.connector.execute_command(check, timeout_seconds=5)
+        if "MISSING" in r.get("output", ""):
+            setup = (
+                "cat > /tmp/bw_server_v2.py << 'PYEOF'\n"
+                "import socket, struct, time\n"
+                "PORT=37893; MAGIC=0x4641425249444745\n"
+                "sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)\n"
+                "sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)\n"
+                "sock.bind(('0.0.0.0',PORT)); sock.settimeout(30.0)\n"
+                "print(f'BW: Listening on 0.0.0.0:{PORT}',flush=True)\n"
+                "total=0\n"
+                "while True:\n"
+                "    data,addr=sock.recvfrom(2048)\n"
+                "    if len(data)<16: continue\n"
+                "    magic=struct.unpack('<Q',data[:8])[0]\n"
+                "    if magic!=MAGIC: continue\n"
+                "    seq=struct.unpack('<Q',data[8:16])[0]; total+=1\n"
+                "    resp=struct.pack('<QQQQ',MAGIC,seq,int(time.time()*1e9),total)\n"
+                "    sock.sendto(resp,addr)\n"
+                "PYEOF"
+            )
+            self.connector.execute_command(setup, timeout_seconds=10)
+        start = (
+            "pkill -f bw_server_v2 2>/dev/null; sleep 1; "
+            "nohup python3 /tmp/bw_server_v2.py > /tmp/bw_server.log 2>&1 & "
+            "sleep 2; cat /tmp/bw_server.log"
+        )
+        result = self.connector.execute_command(start, timeout_seconds=15)
+        return f"[Exit: {result.get('exit_code', -1)}]\n{result.get('output', '')[:1500]}"
 
 
 # ── TCP Listener ──

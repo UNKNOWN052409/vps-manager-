@@ -81,6 +81,12 @@ import (
 	"github.com/omega-vps/nexus/internal/objectfabric"
 	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/nexus/internal/output"
+	"github.com/omega-vps/nexus/internal/autossl"
+	"github.com/omega-vps/nexus/internal/ddos"
+	"github.com/omega-vps/nexus/internal/deploy"
+	"github.com/omega-vps/nexus/internal/graceful"
+	"github.com/omega-vps/nexus/internal/mlbridge"
+	"github.com/omega-vps/nexus/cmd/server/middleware"
 	"github.com/omega-vps/nexus/internal/passive"
 	"github.com/omega-vps/nexus/internal/policy"
 	"github.com/omega-vps/nexus/internal/predictor"
@@ -90,11 +96,13 @@ import (
 	"github.com/omega-vps/nexus/internal/secegn"
 	"github.com/omega-vps/nexus/internal/security"
 	"github.com/omega-vps/nexus/internal/storage"
+	"github.com/omega-vps/nexus/internal/supervisor"
 	"github.com/omega-vps/nexus/internal/traceui"
 	"github.com/omega-vps/nexus/internal/tunnel"
 	"github.com/omega-vps/nexus/internal/turbo"
 	"github.com/omega-vps/nexus/internal/virtual"
 	"github.com/omega-vps/nexus/internal/vnc"
+	"github.com/omega-vps/nexus/internal/waf"
 	fabricwg "github.com/omega-vps/nexus/internal/wireguard"
 	"github.com/omega-vps/nexus/internal/workload"
 	"github.com/omega-vps/nexus/internal/ztp"
@@ -3403,6 +3411,86 @@ func main() {
 	}()
 
 	slog.Info("[OmegaVPS] All advanced runtime packages initialized", "count", 26)
+
+	// ── Web Hosting Runtime: DDoS + WAF + ML Bridge ──
+	ddosCfg := ddos.DefaultConfig()
+	ddosCfg.BlacklistPath = dbPath("ddos_blacklist")
+	ddosState := ddos.NewMiddlewareState(ddosCfg)
+	go ddosState.Start()
+
+	wafEngine, wafErr := waf.NewEngine(nil)
+	if wafErr != nil {
+		slog.Error("[WAF] Failed to initialize", "err", wafErr)
+	}
+
+	// Middleware wrapper with DDoS + WAF protection
+	mid := middleware.New()
+	mid.SetAllowedOrigins(allowedOrigins)
+	mid.SetRateLimiter(apiRateLimiter)
+	mid.SetAuthTokens(authTokens)
+	mid.SetBandwidthShares(bandwidthShares)
+	mid.SetDDoS(ddosState)
+	mid.SetWAF(wafEngine)
+
+	// ML Bridge client for Python ML engine
+	mlCfg := &mlbridge.Config{
+		BaseURL:    os.Getenv("ML_ENGINE_URL"),
+		HTTPTimeout: 5 * time.Second,
+	}
+	if mlCfg.BaseURL == "" {
+		mlCfg.BaseURL = "http://127.0.0.1:9010"
+	}
+	mlClient := mlbridge.NewClient(mlCfg)
+	_ = mlClient // used when ML engine is available
+
+	// AutoSSL certificate manager
+	autoSSLCfg := autossl.DefaultConfig()
+	autoSSLCfg.Email = os.Getenv("ACME_EMAIL")
+	if domains := os.Getenv("SSL_DOMAINS"); domains != "" {
+		autoSSLCfg.Domains = strings.Split(domains, ",")
+	}
+	autoSSLManager := autossl.NewManager(autoSSLCfg, nil)
+	if len(autoSSLCfg.Domains) > 0 && autoSSLCfg.Email != "" {
+		slog.Info("[AutoSSL] Starting certificate manager", "email", autoSSLCfg.Email, "domains", autoSSLCfg.Domains)
+		go func() {
+			if err := autoSSLManager.Start(); err != nil {
+				slog.Warn("[AutoSSL] Start failed", "err", err)
+			}
+		}()
+	}
+
+	// Blue/Green Deploy engine
+	deployCfg := &deploy.Config{
+		HealthCheckEndpoint:  os.Getenv("DEPLOY_HEALTH_PATH"),
+		RequiredSuccessRate:  0.9,
+		MinHealthCheckSamples: 3,
+		RollbackOnFailure:    true,
+	}
+	if deployCfg.HealthCheckEndpoint == "" {
+		deployCfg.HealthCheckEndpoint = "/health"
+	}
+	deployEngine := deploy.NewEngine(deployCfg)
+
+	// Process Supervisor
+	superCfg := &supervisor.Config{
+		MaxRestarts:   5,
+		RestartWindow: 5 * time.Minute,
+		HealthCheckInterval: 15 * time.Second,
+	}
+	supervisorEngine := supervisor.NewSupervisor(superCfg)
+
+	// Graceful Degradation Manager
+	graceCfg := graceful.DefaultConfig()
+	graceManager := graceful.NewManager(graceCfg)
+
+	slog.Info("[WebHosting] Runtime initialized",
+		"ddos", ddosState != nil,
+		"waf", wafEngine != nil,
+		"autossl", autoSSLManager != nil,
+		"deploy", deployEngine != nil,
+		"supervisor", supervisorEngine != nil,
+		"graceful", graceManager != nil,
+	)
 
 	mux := http.NewServeMux()
 
@@ -6850,6 +6938,86 @@ func main() {
 		}
 	}
 
+	// ── Web Hosting Runtime API ──
+	// AutoSSL status
+	mux.HandleFunc("/api/v1/ssl/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"active":     len(autoSSLCfg.Domains) > 0 && autoSSLCfg.Email != "",
+			"configured": autoSSLCfg.Domains,
+		})
+	})
+
+	// Blue/Green Deploy
+	mux.HandleFunc("/api/v1/deploy/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		d := deployEngine.Status()
+		status := "inactive"
+		version := ""
+		if d != nil {
+			status = d.Status.String()
+			version = d.Version
+		}
+		json.NewEncoder(w).Encode(map[string]string{
+			"status":  status,
+			"version": version,
+		})
+	})
+
+	// Process Supervisor
+	mux.HandleFunc("/api/v1/supervisor/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		name := r.URL.Query().Get("name")
+		if name == "" {
+			json.NewEncoder(w).Encode(map[string]string{"status": "active"})
+			return
+		}
+		info := supervisorEngine.Status(name)
+		if info == nil {
+			json.NewEncoder(w).Encode(map[string]string{"status": "not_found"})
+			return
+		}
+		json.NewEncoder(w).Encode(info)
+	})
+
+	// Graceful Degradation
+	mux.HandleFunc("/api/v1/graceful/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"level": graceManager.Level().String(),
+			"cooldown_active": false,
+		})
+	})
+
+	// ML Bridge health (proxy to Python ML engine)
+	mux.HandleFunc("/api/v1/ml/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		health, err := mlClient.Health()
+		if err != nil {
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"status": "unavailable",
+				"error":  err.Error(),
+			})
+			return
+		}
+		json.NewEncoder(w).Encode(health)
+	})
+
+	// DDoS protection status
+	mux.HandleFunc("/api/v1/ddos/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(ddosState.Metrics())
+	})
+
+	// WAF rules status
+	mux.HandleFunc("/api/v1/waf/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"active": wafEngine != nil,
+			"rules":  len(wafEngine.Rules()),
+		})
+	})
+
 	// Public HTTPS listener can also act as an authenticated HTTP/CONNECT proxy.
 	// This fixes real deployments where the standalone :1080 proxy is not exposed
 	// through Cloudflare/tunnel/firewall. Proxy clients send Proxy-Authorization.
@@ -6868,11 +7036,10 @@ func main() {
 		mux.ServeHTTP(w, r)
 	})
 
-	// Wrap mux with CORS + auth + rate limiting + logging middleware
-	// CORS middleware must be outermost to handle preflight OPTIONS requests.
-	// Auth middleware is inner to CORS so preflight requests are not blocked.
-	// Logging is innermost to capture only processed requests.
-	handler := corsMiddleware(apiAuthMiddleware(apiRateLimitMiddleware(apiLogMiddleware(proxyAwareMux))))
+	// Wrap mux with full middleware chain
+	// Order: CORS (outermost) > DDoS > WAF > Auth > RateLimit > Log (innermost)
+	// DDoS and WAF are before Auth to reject malicious traffic early without auth overhead
+	handler := mid.CORS(mid.DDoS(mid.WAF(mid.Auth(mid.RateLimit(mid.Log(proxyAwareMux))))))
 
 	addr := fmt.Sprintf(":%d", port)
 	srv := &http.Server{

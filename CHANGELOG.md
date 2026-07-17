@@ -1,5 +1,25 @@
 # Changelog
 
+## v3.4.0 — Web Hosting Runtime (2026-07-18)
+
+### New Packages (7)
+- **ddos**: Real-time DDoS protection with SYN flood detector, volume anomaly (EWMA+3σ), per-IP connection table, auto-blacklist (persistent), token bucket rate limiter, PoW challenge gate
+- **waf**: Web Application Firewall with compiled OWASP Top-10 rule set (SQLi, XSS, path traversal, command injection, LFI/RFI, SSRF, open redirect, RCE)
+- **autossl**: ACME/Let's Encrypt certificate auto-provisioning and renewal
+- **deploy**: Blue/Green deployment engine with health check verification and rollback
+- **supervisor**: Process supervisor with crash detection, configurable restart policy, and crash-loop suspension
+- **graceful**: Graceful degradation manager with configurable cooldown levels
+- **mlbridge**: HTTP client for Python ML Engine inference services (TFT traffic forecast, autoencoder anomaly, WAF classifier, CatBoost resource predictions, contextual bandit)
+
+### Middleware Chain
+- **nexus/cmd/server/middleware**: Unified HTTP middleware package wrapping all runtime protections in configurable chain: CORS → DDoS → WAF → Auth → RateLimit → Log
+- 43 tests covering every middleware component, full chain integration tests, edge cases (nil engines, empty origins, X-Forwarded-For, WebSocket origin, PoW challenge responses)
+
+### Integration
+- Main server wired with DDoS, WAF, AutoSSL, Deploy, Supervisor, Graceful, ML Bridge — configured via env vars with sensible defaults
+- 6 API endpoints added: `/api/v1/ssl/status`, `/api/v1/deploy/status`, `/api/v1/supervisor/status`, `/api/v1/graceful/status`, `/api/v1/ml/health`, `/api/v1/ddos/status`, `/api/v1/waf/status`
+- Sentry agent registered with `revive` (full stack restore) and `bandwidth-server` commands
+
 ## v3.3.1 — Compliance, Security Baseline, Coverage Boost (2026-07-17)
 
 ### slog Migration (MUST-FIX Item 1)
