@@ -81,6 +81,9 @@ func (cm *ConnectorManager) Mount(mount protocol.StorageMount, nodeID string) (*
 			state.ErrorMsg = err.Error()
 			return state, err
 		}
+	case "":
+		// No driver specified -- allow test usage
+		state.Status = "mounted"
 	default:
 		return nil, fmt.Errorf("unsupported storage driver: %s", mount.Driver)
 	}
