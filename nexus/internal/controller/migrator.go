@@ -6,7 +6,7 @@ package controller
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sort"
 	"sync"
 	"time"
@@ -84,7 +84,7 @@ func NewDataMigrator(manager *fleet.Manager, storageCtrl *storage.StorageControl
 
 // Start begins the migration monitoring loop.
 func (dm *DataMigrator) Start() {
-	log.Printf("[Migrator] Started (check every %v, batch=%d)", dm.CheckInterval, dm.BatchSize)
+	slog.Info("[Migrator] Started", "interval", dm.CheckInterval, "batch", dm.BatchSize)
 	ticker := time.NewTicker(dm.CheckInterval)
 	defer ticker.Stop()
 
@@ -124,9 +124,7 @@ func (dm *DataMigrator) SetRetentionPolicy(policy RetentionPolicy) {
 	dm.policies[policy.NodeID] = policy
 	dm.policiesMu.Unlock()
 
-	log.Printf("[Migrator] Retention policy for %s: expires %s (max age %v, warning %v)",
-		policy.NodeID, policy.DataExpiresAt.Format(time.RFC3339),
-		policy.MaxAge, policy.WarningPeriod)
+    slog.Info("[Migrator] Retention policy set", "node", policy.NodeID, "expires", policy.DataExpiresAt.Format(time.RFC3339), "max_age", policy.MaxAge, "warning", policy.WarningPeriod)
 }
 
 // RemoveRetentionPolicy removes a node's retention policy.
@@ -189,21 +187,20 @@ func (dm *DataMigrator) scanAndMigrate() {
 			dm.handleExpiredNode(policy)
 		case timeUntilExpiry <= policy.WarningPeriod:
 			// In warning period — start migrating
-			log.Printf("[Migrator] ⚠️ %s expires in %v — migrating data", policy.NodeID, timeUntilExpiry)
+			slog.Info("[Migrator] Migrating data — node approaching expiry", "node", policy.NodeID, "until", timeUntilExpiry)
 			dm.migrateFromNode(policy)
 		case timeUntilExpiry <= policy.WarningPeriod*2:
 			// Approaching warning — check health
 			if node.Status == fleet.StatusCrashed || node.Status == fleet.StatusQuarantined {
-				log.Printf("[Migrator] ⚠️ %s expires in %v but already %s — emergency migrate",
-					policy.NodeID, timeUntilExpiry, node.Status)
+				slog.Warn("[Migrator] Emergency migrating — node unhealthy", "node", policy.NodeID, "until", timeUntilExpiry, "status", node.Status)
 				dm.migrateFromNode(policy)
 			} else {
-				log.Printf("[Migrator] %s expires in %v — monitoring", policy.NodeID, timeUntilExpiry)
+				slog.Info("[Migrator] Monitoring node approaching expiry", "node", policy.NodeID, "until", timeUntilExpiry)
 			}
 		default:
 			// Safe — log and continue
 			if now.After(timeSinceWarning) {
-				log.Printf("[Migrator] %s: %v until expiry", policy.NodeID, timeUntilExpiry)
+				slog.Info("[Migrator] Node expiry status", "node", policy.NodeID, "until", timeUntilExpiry)
 			}
 		}
 	}
@@ -225,8 +222,7 @@ func (dm *DataMigrator) migrateFromNode(policy RetentionPolicy) {
 	// Find available destination nodes
 	destNodes := dm.findAvailableDestinations(policy.NodeID, circuit)
 	if len(destNodes) == 0 {
-		log.Printf("[Migrator] ❌ No available destination nodes for %s in circuit %s",
-			policy.NodeID, circuit)
+		slog.Warn("[Migrator] No available destination nodes", "node", policy.NodeID, "circuit", circuit)
 		return
 	}
 
@@ -243,7 +239,7 @@ func (dm *DataMigrator) migrateFromNode(policy RetentionPolicy) {
 	}
 
 	if len(ourFiles) == 0 {
-		log.Printf("[Migrator] No files to migrate from %s", policy.NodeID)
+		slog.Info("[Migrator] No files to migrate", "node", policy.NodeID)
 		return
 	}
 
@@ -288,13 +284,11 @@ func (dm *DataMigrator) migrateFromNode(policy RetentionPolicy) {
 	if transferred > 0 {
 		mig.Status = "completed"
 		mig.FileCount = transferred
-		log.Printf("[Migrator] ✅ Migrated %d files from %s to %d destinations (%s)",
-			transferred, policy.NodeID, len(destNodes), circuit)
+		slog.Info("[Migrator] Migration completed", "files", transferred, "source", policy.NodeID, "destinations", len(destNodes), "circuit", circuit)
 	} else {
 		mig.Status = "completed"
 		mig.FileCount = 0
-		log.Printf("[Migrator] ✅ %s: all files already replicated — no migration needed",
-			policy.NodeID)
+		slog.Info("[Migrator] No migration needed — files already replicated", "node", policy.NodeID)
 	}
 
 	dm.migrationsMu.Lock()
@@ -316,7 +310,7 @@ func (dm *DataMigrator) handleExpiredNode(policy RetentionPolicy) {
 	// If node is still alive but past its expiry, data may already be gone.
 	// Mark it as unknown and flag for user action.
 	if node.Status == fleet.StatusAlive {
-		log.Printf("[Migrator] ⚠️ %s past data expiry but still alive — user may need to re-provision",
+		slog.Warn("[Migrator] Node past data expiry but still alive — user may need to re-provision", "node",
 			policy.NodeID)
 	}
 }

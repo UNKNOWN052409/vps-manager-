@@ -2,7 +2,7 @@ package deca
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"strconv"
 	"strings"
@@ -68,8 +68,7 @@ func (p *BandwidthPool) AddNode(id, ip string, proxyPort int, bwGB uint64) {
 		BWGB:      bwGB,
 		Alive:     true,
 	}
-	log.Printf("[BandwidthPool] Added %s (%s:%d) — pool now %d nodes, %d GB total",
-		id, ip, proxyPort, len(p.nodes), p.totalBW())
+	slog.Info("[BandwidthPool] Added node", "id", id, "ip", ip, "proxy_port", proxyPort, "pool_nodes", len(p.nodes), "total_bw_gb", p.totalBW())
 }
 
 // RemoveNode removes a node from the pool.
@@ -77,7 +76,7 @@ func (p *BandwidthPool) RemoveNode(id string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	delete(p.nodes, id)
-	log.Printf("[BandwidthPool] Removed %s — pool now %d nodes", id, len(p.nodes))
+	slog.Info("[BandwidthPool] Removed node", "id", id, "nodes", len(p.nodes))
 }
 
 // MarkAlive updates node health.
@@ -160,7 +159,7 @@ func (p *BandwidthPool) StartSOCKS5() error {
 	p.running = true
 	p.mu.Unlock()
 
-	log.Printf("[BandwidthPool] SOCKS5 proxy on :%d — route your phone/laptop here", p.port)
+	slog.Info("[BandwidthPool] SOCKS5 proxy listening", "port", p.port)
 
 	for {
 		conn, err := p.listener.Accept()
@@ -168,7 +167,7 @@ func (p *BandwidthPool) StartSOCKS5() error {
 			if strings.Contains(err.Error(), "use of closed network connection") {
 				break
 			}
-			log.Printf("[BandwidthPool] Accept error: %v", err)
+			slog.Warn("[BandwidthPool] Accept error", "err", err)
 			continue
 		}
 		go p.handleSOCKS5(conn)
@@ -228,7 +227,7 @@ func (p *BandwidthPool) handleSOCKS5(conn net.Conn) {
 	// Pick the best node and connect through it
 	best := p.BestNode()
 	if best == nil {
-		log.Printf("[BandwidthPool] No available node for %s", targetAddr)
+		slog.Warn("[BandwidthPool] No available node", "target", targetAddr)
 		conn.Write([]byte{0x05, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
 		return
 	}
@@ -237,7 +236,7 @@ func (p *BandwidthPool) handleSOCKS5(conn net.Conn) {
 	proxyAddr := net.JoinHostPort(best.IP, strconv.Itoa(best.ProxyPort))
 	targetConn, err := net.DialTimeout("tcp", proxyAddr, 10*time.Second)
 	if err != nil {
-		log.Printf("[BandwidthPool] Can't reach %s via %s: %v", targetAddr, best.ID, err)
+		slog.Warn("[BandwidthPool] Cannot reach target via node", "target", targetAddr, "node", best.ID, "err", err)
 		conn.Write([]byte{0x05, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
 		return
 	}

@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os/exec"
 	"sync"
@@ -108,7 +108,7 @@ func (e *LightningEngine) Connect(ctx context.Context, creds Credentials) (*Node
 	// Workspace creation requires project_id query param
 	workspaceID, err := e.findOrCreateWorkspace(ctx, creds.LightningToken, projectID)
 	if err != nil {
-		log.Printf("[Lightning] Workspace not available via REST (SPA-only), continuing with project access: %v", err)
+		slog.Info("[Lightning] Workspace not available via REST", "err", err)
 		// Non-fatal — we still have API access via the project
 		workspaceID = ""
 	}
