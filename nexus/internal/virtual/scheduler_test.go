@@ -571,6 +571,11 @@ func TestSetWeightsCallbackReplacement(t *testing.T) {
 
 	// The nil callback should not panic
 	ps.AddPath(PathEndpoint{NodeID: "test", Address: "127.0.0.1:1", InitialWeight: 5})
+	// Verify path was added
+	scores := ps.Scores()
+	if len(scores.Scores) == 0 {
+		t.Fatal("expected at least 1 path after AddPath, got 0")
+	}
 }
 
 // ── Concurrent Access Tests ──
@@ -642,7 +647,9 @@ func TestConcurrentReadWrite(t *testing.T) {
 func TestStartStop(t *testing.T) {
 	ps := NewPathScorer(50*time.Millisecond, nil)
 
-	// Start and stop should not panic
+	ps.Start()
+	ps.Stop()
+	// Verify scorer can be restarted after stop
 	ps.Start()
 	ps.Stop()
 }
@@ -651,7 +658,9 @@ func TestDoubleStop(t *testing.T) {
 	ps := NewPathScorer(50*time.Millisecond, nil)
 	ps.Start()
 	ps.Stop()
-	// Second stop should not panic
+	ps.Stop() // second stop should be safe
+	// Verify scorer is cleanly stopped
+	ps.Start()
 	ps.Stop()
 }
 

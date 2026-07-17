@@ -142,6 +142,12 @@ func TestUnregisterVNCServer(t *testing.T) {
 func TestUnregisterVNCServer_NoOp(t *testing.T) {
 	p := NewProxy(nil, nil)
 	p.UnregisterVNCServer("nonexistent") // should not panic
+	// Verify proxy still functional after no-op
+	p.RegisterVNCServer("vnc1", "127.0.0.1", 5900)
+	sessions := p.GetActiveSessions()
+	if sessions == nil {
+		t.Fatal("GetActiveSessions should return non-nil")
+	}
 }
 
 // ---------------------------------------------------------------------------

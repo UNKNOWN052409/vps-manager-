@@ -12,7 +12,10 @@ func TestThermalEngineStartStopMultiple(t *testing.T) {
 	e.Start()
 	time.Sleep(10 * time.Millisecond)
 	e.Stop()
-	e.Stop() // second stop — should not panic
+	e.Stop() // second stop should be safe
+	// Verify no panic and engine is stopped (can restart)
+	e.Start()
+	e.Stop()
 }
 
 func TestThermalEngineSample(t *testing.T) {

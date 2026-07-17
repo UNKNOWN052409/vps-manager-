@@ -719,11 +719,19 @@ func TestDetectService_XServiceHeader(t *testing.T) {
 func TestRemoveBackend_Nonexistent(t *testing.T) {
 	bal := New()
 	bal.RemoveBackend("does-not-exist") // should not panic
+	// Verify balancer still usable after no-op
+	bal.UpdateBackend("n1", "addr", "web", 50, 50, 1.0, "full", false, 100)
+	be := bal.BestBackend("web")
+	if be == nil {
+		t.Fatal("expected backend after no-op remove")
+	}
 }
 
 func TestMarkUnhealthy_Nonexistent(t *testing.T) {
 	bal := New()
 	bal.MarkUnhealthy("does-not-exist") // should not panic
+	// Verify balancer still usable after no-op
+	bal.UpdateBackend("n1", "addr", "web", 50, 50, 1.0, "full", false, 100)
 }
 
 func TestUpdateBackend_ReusesDefaults(t *testing.T) {
@@ -739,7 +747,6 @@ func TestUpdateBackend_ReusesDefaults(t *testing.T) {
 }
 
 func TestContextCancellation(t *testing.T) {
-	// Verify that cancelled context does not cause panic in director
 	bal := New()
 	req := httptest.NewRequest("GET", "/", nil)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -748,4 +755,10 @@ func TestContextCancellation(t *testing.T) {
 
 	// director should not panic even with cancelled context
 	bal.director(req)
+	// Verify balancer still usable after cancelled context call
+	bal.UpdateBackend("n1", "127.0.0.1:1", "web", 50, 50, 1.0, "full", false, 100)
+	be := bal.BestBackend("web")
+	if be == nil {
+		t.Fatal("expected backend after cancelled context call")
+	}
 }

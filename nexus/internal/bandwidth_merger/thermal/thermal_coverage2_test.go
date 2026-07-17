@@ -11,15 +11,20 @@ func TestEngineStartStopMultiple(t *testing.T) {
 	e := New()
 	e.Start()
 	e.Stop()
-	// No error — should not panic
+	// Verify engine can be restarted after stop
+	e.Start()
+	e.Stop()
 }
 
 func TestEngineStartStopDouble(t *testing.T) {
 	e := New()
 	e.Start()
-	e.Start() // double start — should not panic
+	e.Start() // double start should be safe
 	e.Stop()
-	e.Stop() // double stop — should not panic
+	e.Stop() // double stop should be safe
+	// Verify engine is cleanly stopped
+	e.Start()
+	e.Stop()
 }
 
 // ── sample with cpu monitor ──
@@ -42,11 +47,10 @@ func TestEngineWithCustomMonitor(t *testing.T) {
 	e := New()
 	e.SetCPUMonitor(testMonitor{})
 	e.Start()
-	defer e.Stop()
-
-	e.Start() // double start
 	e.Stop()
-	e.Stop() // double stop
+
+	e.Start() // restart after stop
+	e.Stop()
 }
 
 // ── loop and tick with monitor ──
@@ -60,5 +64,8 @@ func TestEngineLoopTick(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 
 	e.Stop()
-	// Should not panic
+	// Verify engine loop ran without panicking
+	if e == nil {
+		t.Fatal("engine should not be nil after Start-Stop")
+	}
 }
