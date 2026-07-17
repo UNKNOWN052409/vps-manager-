@@ -10,6 +10,7 @@
 package autossl
 
 import (
+	"context"
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -21,10 +22,14 @@ import (
 	"fmt"
 	"log/slog"
 	"math/big"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
+
+	"golang.org/x/crypto/acme"
 )
 
 // ── Configuration ───────────────────────────────────────────────────────────
@@ -365,23 +370,143 @@ func (m *Manager) obtainOrRenew(domain string) error {
 		slog.Info("[autossl] certificate expiring, renewing", "domain", domain, "expires", expiry.Format(time.RFC3339))
 	}
 
-	// In production, this would call the ACME library (e.g., go-acme/lego or golang/x/crypto/acme)
-	// to perform the full ACME dance:
-	//   1. Register account with ACME provider
-	//   2. Request certificate order
-	//   3. Complete HTTP-01 or DNS-01 challenge
-	//   4. Download certificate chain
-	//   5. Store in m.store
-	//
-	// For self-hosted/decentralized environments (our primary use case),
-	// users can also provide their own certificates via the cache directory.
-	// This AutoSSL layer handles caching, reloading, and renewal scheduling
-	// while deferring to the ACME integration for the actual issuance.
+	// Issue via ACME
+	if err := m.issueACME(domain); err != nil {
+		slog.Warn("[autossl] ACME issuance failed, falling back to self-signed", "domain", domain, "err", err)
+		return m.generateSelfSigned(domain)
+	}
+	return nil
+}
 
-	slog.Info("[autossl] would issue certificate (ACME placeholder)", "domain", domain, "acme_dir", m.cfg.ACMEDirectory)
+// issueACME obtains a certificate from the ACME provider using HTTP-01 challenge.
+func (m *Manager) issueACME(domain string) error {
+	slog.Info("[autossl] obtaining certificate via ACME", "domain", domain, "directory", m.cfg.ACMEDirectory)
 
-	// For testing, generate a self-signed cert as fallback
-	return m.generateSelfSigned(domain)
+	client := &acme.Client{
+		DirectoryURL: m.cfg.ACMEDirectory,
+		UserAgent:    "fabric-autossl/1.0",
+		Key:          m.account,
+	}
+
+	// Register or look up account
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	acct := &acme.Account{Contact: []string{"mailto:" + m.cfg.Email}}
+	acct, err := client.Register(ctx, acct, acme.AcceptTOS)
+	if err != nil {
+		// If already registered, this is fine — the ACME library returns the account
+		if acct == nil {
+			return fmt.Errorf("acme register: %w", err)
+		}
+	}
+	slog.Info("[autossl] ACME account ready", "domain", domain, "uri", acct.URI)
+
+	// Create order for the domain
+	order, err := client.AuthorizeOrder(ctx, acme.DomainIDs(domain))
+	if err != nil {
+		return fmt.Errorf("acme authorize order: %w", err)
+	}
+
+	// Complete authorizations (HTTP-01)
+	for _, authURL := range order.AuthzURLs {
+		authz, err := client.GetAuthorization(ctx, authURL)
+		if err != nil {
+			return fmt.Errorf("acme get authz: %w", err)
+		}
+
+		if authz.Status == acme.StatusValid {
+			continue
+		}
+
+		// Find HTTP-01 challenge
+		var chal *acme.Challenge
+		for _, c := range authz.Challenges {
+			if c.Type == "http-01" {
+				chal = c
+				break
+			}
+		}
+		if chal == nil {
+			return fmt.Errorf("no http-01 challenge for %s", domain)
+		}
+
+		// Start a temporary HTTP server for the challenge
+		listener, err := net.Listen("tcp", fmt.Sprintf(":%d", m.cfg.ChallengePort))
+		if err != nil {
+			return fmt.Errorf("challenge listen :%d: %w", m.cfg.ChallengePort, err)
+		}
+
+		// Compute key authorization for HTTP-01 challenge
+		token := chal.Token
+		thumbprint, err := acme.JWKThumbprint(m.account.Public())
+		if err != nil {
+			listener.Close()
+			return fmt.Errorf("jwk thumbprint: %w", err)
+		}
+		keyAuth := token + "." + thumbprint
+
+		errCh := make(chan error, 1)
+		mux := http.NewServeMux()
+		mux.HandleFunc("/.well-known/acme-challenge/"+token, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Write([]byte(keyAuth))
+		})
+		go func() {
+			errCh <- http.Serve(listener, mux)
+		}()
+
+		// Tell ACME provider we're ready
+		_, err = client.Accept(ctx, chal)
+		if err != nil {
+			listener.Close()
+			return fmt.Errorf("acme accept challenge: %w", err)
+		}
+
+		// Wait for authorization to complete
+		authz, err = client.WaitAuthorization(ctx, authURL)
+		listener.Close()
+		if err != nil {
+			return fmt.Errorf("acme wait authz: %w", err)
+		}
+		if authz.Status != acme.StatusValid {
+			return fmt.Errorf("acme authz status: %s", authz.Status)
+		}
+	}
+
+	// Generate CSR
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		return fmt.Errorf("generate cert key: %w", err)
+	}
+
+	template := &x509.CertificateRequest{
+		DNSNames: []string{domain},
+	}
+	csrDER, err := x509.CreateCertificateRequest(rand.Reader, template, key)
+	if err != nil {
+		return fmt.Errorf("create csr: %w", err)
+	}
+
+	// Finalize order
+	certDER, _, err := client.CreateOrderCert(ctx, order.FinalizeURL, csrDER, true)
+	if err != nil {
+		return fmt.Errorf("acme create cert: %w", err)
+	}
+
+	// Parse and store the certificate
+	leaf, err := x509.ParseCertificate(certDER[0])
+	if err != nil {
+		return fmt.Errorf("parse cert: %w", err)
+	}
+	cert := &tls.Certificate{
+		Certificate: certDER,
+		PrivateKey:  key,
+		Leaf:        leaf,
+	}
+	m.store.Store(domain, cert)
+	slog.Info("[autossl] ACME certificate obtained", "domain", domain, "expires", leaf.NotAfter.Format(time.RFC3339))
+	return nil
 }
 
 func (m *Manager) generateSelfSigned(domain string) error {
