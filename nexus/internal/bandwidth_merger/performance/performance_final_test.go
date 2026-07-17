@@ -25,11 +25,24 @@ func TestBufferPool_GetSizeExact(t *testing.T) {
 func TestBufferPool_PutNil(t *testing.T) {
 	bp := NewBufferPool()
 	bp.Put(nil) // should not panic
+	// Verify pool still functional after nil put
+	buf := bp.Get(64)
+	if buf == nil {
+		t.Fatal("Get returned nil after Put(nil)")
+	}
+	if cap(buf) < 64 {
+		t.Errorf("expected cap >= 64, got %d", cap(buf))
+	}
 }
 
 func TestBufferPool_PutSmallNil(t *testing.T) {
 	bp := NewBufferPool()
 	bp.PutSmall(nil) // should not panic
+	// Verify pool still functional after nil put
+	buf := bp.Get(64)
+	if buf == nil {
+		t.Fatal("Get returned nil after PutSmall(nil)")
+	}
 }
 
 func TestBufferPool_PutSmallSmallBuf(t *testing.T) {

@@ -33,8 +33,14 @@ func TestProbeLoopTick(t *testing.T) {
 func TestProbeAllNilConn(t *testing.T) {
 	b := New(37888)
 	// Don't start, so conn is nil.
-	// probeAll should not panic.
 	b.probeAll()
+	// Verify the bond is still in initial state (no panic, no side effects)
+	if b.Running() {
+		t.Error("bond should not be running without Start()")
+	}
+	if b.PeerCount() != 0 {
+		t.Errorf("expected 0 peers, got %d", b.PeerCount())
+	}
 }
 
 // ── handleProbeResponse — with bandwidth payload ──

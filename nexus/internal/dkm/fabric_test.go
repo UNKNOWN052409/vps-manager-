@@ -74,6 +74,15 @@ func TestFabricDelete(t *testing.T) {
 func TestFabricDelete_Nonexistent(t *testing.T) {
 	f := NewFabric()
 	f.Delete("unknown") // should not panic
+	// Verify fabric is still functional
+	f.Store("k", 42, 64, nil)
+	v, ok := f.Get("k")
+	if !ok {
+		t.Fatal("expected key to exist after Store")
+	}
+	if v != 42 {
+		t.Fatalf("expected 42, got %v", v)
+	}
 }
 
 func TestFabricStats(t *testing.T) {

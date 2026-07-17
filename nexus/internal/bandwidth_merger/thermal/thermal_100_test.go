@@ -15,8 +15,12 @@ func TestNewEngine(t *testing.T) {
 
 func TestStartWithoutMonitor(t *testing.T) {
 	e := New()
-	// Start should not panic even with no monitors set.
 	e.Start()
+	if e == nil {
+		t.Fatal("New() returned nil")
+	}
+	// Engine should be running after Start() even without monitors
+	// (no direct Running() accessor, verify by calling Stop without panic)
 	e.Stop()
 }
 

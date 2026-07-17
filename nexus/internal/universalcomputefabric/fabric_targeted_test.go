@@ -21,6 +21,12 @@ func TestCellPoolRemove(t *testing.T) {
 func TestCellPoolRemove_Nonexistent(t *testing.T) {
 	pool := NewCellPool()
 	pool.Remove("nonexistent") // should not panic
+	// Verify pool still usable after no-op remove
+	pool.AddOrUpdate("a", "vps", "us-east", fleet.OfferingCPU, 4, 8.0, 100, 1000, 0.10)
+	list := pool.List("", "", "", false)
+	if len(list) != 1 {
+		t.Fatalf("expected 1 cell after no-op remove + add, got %d", len(list))
+	}
 }
 
 // ── CellPool.List ──
@@ -76,6 +82,10 @@ func TestCellPoolUpdateMetrics(t *testing.T) {
 func TestCellPoolUpdateMetrics_Nonexistent(t *testing.T) {
 	pool := NewCellPool()
 	pool.UpdateMetrics("nonexistent", 50.0, 60.0, 1.5) // should not panic
+	// Verify pool still usable after no-op update
+	if len(pool.List("", "", "", false)) != 0 {
+		t.Fatal("expected empty list after no-op update")
+	}
 }
 
 // ── CellPool.pruneOldest ──

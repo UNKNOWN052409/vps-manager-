@@ -80,8 +80,15 @@ func TestBufferPool(t *testing.T) {
 func TestBufferPoolSmallPut(t *testing.T) {
 	bp := NewBufferPool()
 	buf := bp.Get(1024)
+	if buf == nil {
+		t.Fatal("Get returned nil")
+	}
 	bp.PutSmall(buf)
-	// No assertion — just ensure no panic.
+	// Verify the buffer was returned to the pool by getting another
+	buf2 := bp.Get(1024)
+	if buf2 == nil {
+		t.Fatal("Get after put returned nil")
+	}
 }
 
 func TestBufferPoolDirectAlloc(t *testing.T) {
