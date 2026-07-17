@@ -355,10 +355,10 @@ func TestLoggingResponseWriter_Hijack(t *testing.T) {
 	}
 	// hijackableRecorder returns (nil, nil, nil) — loggingResponseWriter passes it through
 	if conn != nil {
-		t.Error("expected nil connection from mock Hijack")
+		t.Error("expected nil connection from hijackableRecorder")
 	}
 	if buf != nil {
-		t.Error("expected nil bufio.ReadWriter from mock Hijack")
+		t.Error("expected nil bufio.ReadWriter from hijackableRecorder")
 	}
 }
 

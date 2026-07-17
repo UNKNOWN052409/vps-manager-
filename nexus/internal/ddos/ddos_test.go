@@ -1,6 +1,8 @@
 package ddos
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"net"
 	"sync"
 	"testing"
@@ -202,6 +204,34 @@ func TestAutoBlacklistUnblock(t *testing.T) {
 	}
 }
 
+func solveChallenge(prefix string, difficulty int) string {
+	// Brute-force a nonce that satisfies the PoW
+	for i := 0; i < 1000000; i++ {
+		nonce := hex.EncodeToString([]byte{byte(i), byte(i >> 8), byte(i >> 16)})
+		data := prefix + nonce
+		hash := sha256.Sum256([]byte(data))
+		zeroBits := 0
+		for _, b := range hash {
+			if b == 0 {
+				zeroBits += 8
+				continue
+			}
+			for j := 7; j >= 0; j-- {
+				if b&(1<<uint(j)) == 0 {
+					zeroBits++
+				} else {
+					break
+				}
+			}
+			break
+		}
+		if zeroBits >= difficulty {
+			return nonce
+		}
+	}
+	return ""
+}
+
 func TestChallengeGate(t *testing.T) {
 	g := NewChallengeGate(8, 10*time.Second)
 
@@ -213,13 +243,19 @@ func TestChallengeGate(t *testing.T) {
 		t.Error("challenge prefix should not be empty")
 	}
 
-	// Verify with any nonce
-	if !g.VerifyChallenge("10.0.0.1", "deadbeef") {
+	// Solve the PoW with a valid nonce
+	nonce := solveChallenge(ch.Prefix, 8)
+	if nonce == "" {
+		t.Fatal("failed to solve PoW challenge")
+	}
+
+	// Verify with valid nonce
+	if !g.VerifyChallenge("10.0.0.1", nonce) {
 		t.Error("valid challenge should verify")
 	}
 
 	// Replay should fail (challenge consumed)
-	if g.VerifyChallenge("10.0.0.1", "deadbeef") {
+	if g.VerifyChallenge("10.0.0.1", nonce) {
 		t.Error("reused challenge should fail verification")
 	}
 }

@@ -24,6 +24,7 @@ package ddos
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"math"
 	"net"
@@ -387,13 +388,30 @@ func (g *ChallengeGate) VerifyChallenge(ip, nonceHex string) bool {
 	delete(g.challenges, ip)
 	g.mu.Unlock()
 
-	// In a real implementation, this would verify SHA256(prefix+nonce)
-	// against the required zero-bit prefix. Here we accept any nonce
-	// for the challenge (the difficulty is enforced client-side during
-	// actual PoW computation, but can also be server-verified).
-	//
-	// For production: use crypto/sha256 and count leading zero bits.
-	return len(nonceHex) > 0
+	// Verify the PoW: SHA256(prefix + nonceHex) must have at least
+	// difficulty leading zero bits.
+	data := ch.Prefix + nonceHex
+	hash := sha256.Sum256([]byte(data))
+
+	// Count leading zero bits in the hash
+	zeroBits := 0
+	for _, b := range hash {
+		if b == 0 {
+			zeroBits += 8
+			continue
+		}
+		// Count leading zero bits in this byte
+		for i := 7; i >= 0; i-- {
+			if b&(1<<uint(i)) == 0 {
+				zeroBits++
+			} else {
+				break
+			}
+		}
+		break
+	}
+
+	return zeroBits >= ch.Difficulty
 }
 
 // ── Traffic Profile ─────────────────────────────────────────────────────────
