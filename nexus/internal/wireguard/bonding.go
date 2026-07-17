@@ -23,7 +23,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"os/exec"
 	"sort"
@@ -271,28 +271,25 @@ func (bm *BondingManager) Start(ctx context.Context) error {
 		return fmt.Errorf("bonding already started")
 	}
 
-	log.Printf("[WireGuardBond] Starting bonding manager with %d tunnels on interface %s",
-		len(bm.tunnels), bm.config.Interface)
+	slog.Info("Starting WireGuard bonding manager", "tunnel_count", len(bm.tunnels), "interface", bm.config.Interface)
 
 	// Step 1: Create each tunnel interface
 	var lastErr error
 	for _, mt := range bm.tunnels {
 		if err := bm.createTunnel(ctx, mt); err != nil {
-			log.Printf("[WireGuardBond] Failed to create tunnel %s (%s): %v",
-				mt.config.Interface, mt.config.NodeID, err)
+			slog.Error("Failed to create WireGuard tunnel", "name", mt.config.Interface, "node", mt.config.NodeID, "err", err)
 			lastErr = err
 			mt.status.Healthy = false
 			continue
 		}
 		mt.status.Healthy = true
 		mt.status.LastOK = time.Now()
-		log.Printf("[WireGuardBond] Tunnel %s (%s) -> %s is UP",
-			mt.config.Interface, mt.config.NodeID, mt.config.Endpoint)
+		slog.Info("WireGuard tunnel is UP", "name", mt.config.Interface, "node", mt.config.NodeID, "endpoint", mt.config.Endpoint)
 	}
 
 	// Step 2: Configure ECMP multipath routing
 	if err := bm.applyECMPRoutes(); err != nil {
-		log.Printf("[WireGuardBond] ECMP route setup error: %v", err)
+		slog.Error("ECMP route setup error", "err", err)
 		lastErr = err
 	}
 
@@ -304,8 +301,7 @@ func (bm *BondingManager) Start(ctx context.Context) error {
 	bm.healthWg.Add(1)
 	go bm.healthLoop()
 
-	log.Printf("[WireGuardBond] Bonding active — %d/%d tunnels healthy",
-		bm.countHealthyLocked(), len(bm.tunnels))
+	slog.Info("WireGuard bonding active", "healthy", bm.countHealthyLocked(), "total", len(bm.tunnels))
 
 	return lastErr
 }
@@ -336,14 +332,13 @@ func (bm *BondingManager) Stop(ctx context.Context) error {
 	// Remove each tunnel interface
 	for _, mt := range bm.tunnels {
 		if err := bm.removeTunnel(mt); err != nil {
-			log.Printf("[WireGuardBond] Failed to remove tunnel %s: %v",
-				mt.config.Interface, err)
+			slog.Error("Failed to remove WireGuard tunnel", "name", mt.config.Interface, "err", err)
 		}
 		mt.status.Healthy = false
 	}
 
 	bm.bondUp = false
-	log.Printf("[WireGuardBond] Bonding stopped on %s", bm.config.Interface)
+	slog.Info("WireGuard bonding stopped", "interface", bm.config.Interface)
 	return nil
 }
 
@@ -507,7 +502,7 @@ func (bm *BondingManager) applyECMPRoutes() error {
 	currentPolicy := strings.TrimSpace(string(currentOut))
 	if currentPolicy != "1" && bm.config.PerConnectionBalance {
 		exec.Command("sysctl", "-w", "net.ipv4.fib_multipath_hash_policy=1").Run()
-		log.Printf("[WireGuardBond] Set fib_multipath_hash_policy=1 (L4 hashing)")
+		slog.Info("Set fib_multipath_hash_policy=1 for L4 hashing")
 	}
 
 	// If default route via bond, add routing rule
@@ -518,15 +513,15 @@ func (bm *BondingManager) applyECMPRoutes() error {
 		// This is more specific than routing ALL traffic through the bond
 		out, err := exec.Command("ip", "rule", "add", "from", "10.78.0.0/16", "table", fmt.Sprintf("%d", BondingTableID)).CombinedOutput()
 		if err != nil {
-			log.Printf("[WireGuardBond] Warning: ip rule add: %v\n%s", err, string(out))
+			slog.Error("ip rule add failed", "err", err, "output", string(out))
 		}
 		out, err = exec.Command("ip", "rule", "add", "to", "10.78.0.0/16", "table", fmt.Sprintf("%d", BondingTableID)).CombinedOutput()
 		if err != nil {
-			log.Printf("[WireGuardBond] Warning: ip rule add (to): %v\n%s", err, string(out))
+			slog.Error("ip rule add (to) failed", "err", err, "output", string(out))
 		}
 	}
 
-	log.Printf("[WireGuardBond] ECMP routes applied with %d nexthops (table %d)", len(nhArgs), BondingTableID)
+	slog.Info("ECMP routes applied", "nexthops", len(nhArgs), "table", BondingTableID)
 	return nil
 }
 
@@ -534,7 +529,7 @@ func (bm *BondingManager) applyECMPRoutes() error {
 func (bm *BondingManager) removeECMPRoutes() {
 	exec.Command("ip", "rule", "del", "table", fmt.Sprintf("%d", BondingTableID)).Run()
 	exec.Command("ip", "route", "flush", "table", fmt.Sprintf("%d", BondingTableID)).Run()
-	log.Printf("[WireGuardBond] ECMP routes removed from table %d", BondingTableID)
+	slog.Info("ECMP routes removed", "table", BondingTableID)
 }
 
 // rebalanceRoutes reapplies ECMP routes with current healthy tunnel set.
@@ -548,7 +543,7 @@ func (bm *BondingManager) rebalanceRoutes() {
 
 	bm.removeECMPRoutes()
 	if err := bm.applyECMPRoutes(); err != nil {
-		log.Printf("[WireGuardBond] Rebalance failed: %v", err)
+		slog.Error("WireGuard rebalance failed", "err", err)
 	}
 }
 
@@ -581,7 +576,7 @@ func (bm *BondingManager) SetTunnelWeights(weights map[string]int) {
 	if changed {
 		bm.removeECMPRoutes()
 		if err := bm.applyECMPRoutes(); err != nil {
-			log.Printf("[WireGuardBond] Weight rebalance failed: %v", err)
+			slog.Error("WireGuard weight rebalance failed", "err", err)
 		}
 	}
 }
@@ -600,7 +595,7 @@ func (bm *BondingManager) healthLoop() {
 		case <-ticker.C:
 			changed := bm.checkHealth()
 			if changed {
-				log.Printf("[WireGuardBond] Health change detected — rebalancing routes")
+				slog.Info("Health change detected, rebalancing WireGuard routes")
 				bm.rebalanceRoutes()
 			}
 		case <-bm.healthStop:
@@ -637,14 +632,12 @@ func (bm *BondingManager) checkHealth() bool {
 			if healthy {
 				mt.status.LastOK = now
 				mt.status.FailCount = 0
-				log.Printf("[WireGuardBond] Tunnel %s (%s) recovered", 
-					mt.config.Interface, mt.config.NodeID)
+				slog.Info("WireGuard tunnel recovered", "name", mt.config.Interface, "node", mt.config.NodeID)
 			} else {
 				mt.status.LastFail = now
 				mt.status.FailCount++
 				mt.penaltyUntil = now.Add(bm.config.FailurePenalty)
-				log.Printf("[WireGuardBond] Tunnel %s (%s) FAILED (%d consecutive)",
-					mt.config.Interface, mt.config.NodeID, mt.status.FailCount)
+				slog.Error("WireGuard tunnel FAILED", "name", mt.config.Interface, "node", mt.config.NodeID, "consecutive_failures", mt.status.FailCount)
 			}
 		}
 	}
