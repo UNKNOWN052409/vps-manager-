@@ -3,9 +3,11 @@ package middleware
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -13,6 +15,7 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/ddos"
+	"github.com/omega-vps/nexus/internal/mlbridge"
 	"github.com/omega-vps/nexus/internal/waf"
 )
 
@@ -48,6 +51,7 @@ type Middleware struct {
 	bandwidthShares  BandwidthShareStore
 	ddosEngine       *ddos.MiddlewareState
 	wafEngine        *waf.Engine
+	wafMLClient      *mlbridge.Client
 }
 
 // New creates a Middleware with the given dependencies.
@@ -70,6 +74,10 @@ func (m *Middleware) SetDDoS(d *ddos.MiddlewareState) { m.ddosEngine = d }
 
 // SetWAF sets the Web Application Firewall engine.
 func (m *Middleware) SetWAF(w *waf.Engine) { m.wafEngine = w }
+
+// SetWAFMLClient sets the optional ML Engine client for ML-enhanced WAF scoring.
+// When set, requests that pass regex WAF are additionally scored by the ML model.
+func (m *Middleware) SetWAFMLClient(c *mlbridge.Client) { m.wafMLClient = c }
 
 // CORS returns a middleware that adds CORS headers.
 func (m *Middleware) CORS(next http.Handler) http.Handler {
@@ -244,6 +252,11 @@ func (m *Middleware) DDoS(next http.Handler) http.Handler {
 // WAF returns a middleware that inspects each request against the Web
 // Application Firewall rule set. Blocks requests matching OWASP Top 10
 // attack patterns (SQL injection, XSS, path traversal, etc.).
+//
+// When an ML client is configured via SetWAFMLClient, requests that pass
+// the regex WAF are additionally scored by the ML model. If the ML model
+// classifies the request as an attack with sufficient confidence, it is
+// also blocked.
 func (m *Middleware) WAF(next http.Handler) http.Handler {
 	if m.wafEngine == nil {
 		return next
@@ -260,6 +273,42 @@ func (m *Middleware) WAF(next http.Handler) http.Handler {
 			})
 			return
 		}
+
+		// ML-enhanced WAF scoring: if ML client is configured, score the
+		// request body (or full URI if no body). Block if ML detects attack
+		// with sufficient probability.
+		if m.wafMLClient != nil {
+			body, err := io.ReadAll(r.Body)
+			if err == nil {
+				r.Body = io.NopCloser(bytes.NewBuffer(body))
+
+				requestStr := uri
+				if len(body) > 0 {
+					requestStr = string(body)
+				}
+
+				resp, err := m.wafMLClient.PredictWAF(mlbridge.WAFRequest{
+					Request: requestStr,
+				})
+				if err != nil {
+					// ML unavailable — log and fall through to regex result
+					slog.Warn("WAF ML client unavailable, falling back to regex",
+						slog.String("error", err.Error()),
+						slog.String("uri", uri),
+					)
+				} else if resp.IsAttack && resp.Probability >= 0.7 {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusForbidden)
+					json.NewEncoder(w).Encode(map[string]interface{}{
+						"error":           "request blocked by WAF (ML)",
+						"ml_score":        resp.Probability,
+						"ml_confidence":   resp.Confidence,
+					})
+					return
+				}
+			}
+		}
+
 		next.ServeHTTP(w, r)
 	})
 }

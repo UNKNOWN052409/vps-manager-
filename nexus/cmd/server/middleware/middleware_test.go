@@ -2,14 +2,17 @@ package middleware
 
 import (
 	"bufio"
-	"encoding/json"
 	"crypto/tls"
+	"encoding/json"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/omega-vps/nexus/internal/ddos"
+	"github.com/omega-vps/nexus/internal/mlbridge"
 	"github.com/omega-vps/nexus/internal/waf"
 )
 
@@ -644,6 +647,75 @@ func TestWAF_NilEnginePassesThrough(t *testing.T) {
 
 	if rr.Code != http.StatusOK {
 		t.Errorf("expected 200 when WAF engine is nil, got %d", rr.Code)
+	}
+}
+
+func TestWAF_MLBlocksAttack(t *testing.T) {
+	// Start a fake ML Engine that classifies all requests as attack
+	mlServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"is_attack":true,"probability":0.95,"confidence":0.9}`))
+	}))
+	defer mlServer.Close()
+
+	m := newTestMiddleware()
+	wafEngine, err := waf.NewEngine(nil)
+	if err != nil {
+		t.Fatalf("failed to create WAF engine: %v", err)
+	}
+	m.SetWAF(wafEngine)
+	mlClient := mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     mlServer.URL,
+		HTTPTimeout: 2 * time.Second,
+	})
+	m.SetWAFMLClient(mlClient)
+
+	// Clean request that passes regex WAF but should be blocked by ML
+	body := strings.NewReader("{\"user\":\"john\",\"comment\":\"nice post\"}")
+	req := httptest.NewRequest("POST", "/api/comment", body)
+	rr := httptest.NewRecorder()
+	m.WAF(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})).ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusForbidden {
+		t.Errorf("expected 403 when ML classifies as attack, got %d", rr.Code)
+	}
+
+	var bodyResp map[string]interface{}
+	if err := json.NewDecoder(rr.Body).Decode(&bodyResp); err != nil {
+		t.Fatalf("failed to decode ML WAF response: %v", err)
+	}
+	if bodyResp["error"] != "request blocked by WAF (ML)" {
+		t.Errorf("expected ML block error, got %v", bodyResp["error"])
+	}
+	if mlScore, ok := bodyResp["ml_score"].(float64); !ok || mlScore != 0.95 {
+		t.Errorf("expected ml_score 0.95, got %v", mlScore)
+	}
+}
+
+func TestWAF_MLFallthroughWhenUnavailable(t *testing.T) {
+	m := newTestMiddleware()
+	wafEngine, err := waf.NewEngine(nil)
+	if err != nil {
+		t.Fatalf("failed to create WAF engine: %v", err)
+	}
+	m.SetWAF(wafEngine)
+	// ML client pointing to nowhere — should fall through silently
+	mlClient := mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     "http://127.0.0.1:18999",
+		HTTPTimeout: 100 * time.Millisecond,
+	})
+	m.SetWAFMLClient(mlClient)
+
+	req := httptest.NewRequest("GET", "/api/health", nil)
+	rr := httptest.NewRecorder()
+	m.WAF(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})).ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Errorf("expected 200 when ML is unavailable, got %d", rr.Code)
 	}
 }
 

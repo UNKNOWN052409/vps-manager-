@@ -3447,6 +3447,10 @@ func main() {
 	// If ML engine is not running, DDoS falls back to statistical methods
 	ddosState.SetMLClient(mlClient)
 
+	// Wire ML client into WAF middleware for ML-enhanced request scoring
+	// Runs alongside regex WAF — blocks if ML detects attack with >=70% probability
+	mid.SetWAFMLClient(mlClient)
+
 	// AutoSSL certificate manager
 	autoSSLCfg := autossl.DefaultConfig()
 	autoSSLCfg.Email = os.Getenv("ACME_EMAIL")
