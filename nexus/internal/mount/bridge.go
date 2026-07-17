@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"path"
@@ -342,7 +342,7 @@ func (b *DriveBridgeBackend) gdriveWrite(vpath string) (io.WriteCloser, error) {
 
 		resp, err := b.client.Do(req)
 		if err != nil {
-			log.Printf("[DriveBridge] Upload failed: %v", err)
+			slog.Error("DriveBridge upload failed", "driver", "google_drive", "err", err)
 			return
 		}
 		resp.Body.Close()
@@ -612,7 +612,7 @@ func (b *DriveBridgeBackend) s3Write(vpath string) (io.WriteCloser, error) {
 		req, _ := http.NewRequest("PUT", u, strings.NewReader(string(content)))
 		resp, err := b.client.Do(req)
 		if err != nil {
-			log.Printf("[S3Bridge] Upload failed: %v", err)
+			slog.Error("S3Bridge upload failed", "driver", "s3", "err", err)
 			return
 		}
 		resp.Body.Close()
@@ -781,7 +781,7 @@ func (b *DriveBridgeBackend) dropboxWrite(vpath string) (io.WriteCloser, error) 
 		req.Header.Set("Dropbox-API-Arg", fmt.Sprintf(`{"path":"%s","mode":"overwrite"}`, vpath))
 		resp, err := b.client.Do(req)
 		if err != nil {
-			log.Printf("[DropboxBridge] Upload failed: %v", err)
+			slog.Error("DropboxBridge upload failed", "driver", "dropbox", "err", err)
 			return
 		}
 		resp.Body.Close()

@@ -11,7 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -65,7 +65,7 @@ func (a *Authenticator) GenerateBackupCodes() ([]string, error) {
 		}
 	}
 
-	log.Printf("[Auth] Generated %d backup codes for account recovery", NumBackupCodes)
+	slog.Info("Generated backup codes for account recovery", "count", NumBackupCodes)
 	return codes, nil
 }
 
@@ -107,7 +107,7 @@ func (a *Authenticator) ValidateBackupCode(raw string) (bool, error) {
 		return false, fmt.Errorf("mark code used: %w", err)
 	}
 
-	log.Printf("[Auth] Backup code %d consumed", id)
+	slog.Info("Backup code consumed", "code_id", id)
 	return true, nil
 }
 
@@ -225,7 +225,7 @@ func (a *Authenticator) HandleBackupCodeLogin(w http.ResponseWriter, r *http.Req
 	a.sessions[session.Token] = session
 	a.mu.Unlock()
 
-	log.Printf("[Auth] Session created via backup code recovery for %s", userLabel)
+	slog.Info("Session created via backup code recovery", "user", userLabel)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{

@@ -47,7 +47,7 @@ package rfc
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 )
 
@@ -293,7 +293,7 @@ func (sm *StateMachine) logf(format string, args ...interface{}) {
 	if sm.logFn != nil {
 		sm.logFn(format, args...)
 	} else {
-		log.Printf(format, args...)
+		slog.Info(fmt.Sprintf(format, args...))
 	}
 }
 
