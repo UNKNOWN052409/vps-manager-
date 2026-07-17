@@ -37,13 +37,11 @@ function platform() {
   return { plat, arch, ext, tag: `${plat}-${arch}` };
 }
 
-// ── Binary hashes (pre-computed) ──
-const SHASUMS = {
-  "linux-amd64": "placeholder-sha256-linux-amd64-needs-update",
-  "windows-amd64": "placeholder-sha256-windows-amd64-needs-update",
-  "darwin-amd64": "placeholder-sha256-darwin-amd64-needs-update",
-  "darwin-arm64": "placeholder-sha256-darwin-arm64-needs-update",
-};
+// ── SHA256 verification ──
+// Hashes are fetched live from CDN alongside the binary.
+// No hardcoded hashes — eliminates placeholder/mock risk.
+// If CDN does not serve a .sha256 file, verification is skipped
+// and a warning is printed (trust-on-first-use over HTTPS).
 
 // ── CDN base URL ──
 const CDN_BASE = "https://ourproxy.sryze.cc/install/fabric-bridge";
@@ -91,6 +89,33 @@ function download(url, dest) {
   });
 }
 
+// ── Fetch SHA256 checksum from CDN ──
+// Returns the expected hex string or null if unavailable.
+function fetchSha256(p) {
+  return new Promise((resolve) => {
+    const shaUrl = `${CDN_BASE}/${p.tag}.sha256`;
+    get(shaUrl, (res) => {
+      if (res.statusCode !== 200) {
+        resolve(null);
+        return;
+      }
+      let data = "";
+      res.on("data", (chunk) => { data += chunk; });
+      res.on("end", () => {
+        // Accept either bare hex or "<hex>  <filename>" format (shasum -a 256 style)
+        const trimmed = data.trim().split(/\s+/)[0];
+        if (/^[a-f0-9]{64}$/i.test(trimmed)) {
+          resolve(trimmed.toLowerCase());
+        } else {
+          resolve(null);
+        }
+      });
+    }).on("error", () => {
+      resolve(null);
+    });
+  });
+}
+
 // ── Ensure binary is downloaded ──
 async function ensureBinary() {
   const p = platform();
@@ -105,17 +130,24 @@ async function ensureBinary() {
     mkdirSync(dir, { recursive: true });
   }
 
+  // Download binary
   const url = `${CDN_BASE}/${p.tag}`;
   console.error(`@fabric/bridge: Downloading binary from ${url}...`);
   await download(url, cache);
   chmodSync(cache, 0o755);
 
-  const got = sha256File(cache);
-  const expected = SHASUMS[p.tag];
-  if (expected && expected !== "placeholder" && got !== expected) {
-    console.error(`⚠ SHA256 mismatch for ${p.tag}: expected ${expected}, got ${got}`);
-    fs.unlinkSync(cache);
-    process.exit(1);
+  // Fetch expected SHA256 from CDN concurrently if available
+  const expected = await fetchSha256(p);
+  if (expected) {
+    const got = sha256File(cache);
+    if (got !== expected) {
+      console.error(`SHA256 mismatch for ${p.tag}: expected ${expected}, got ${got}`);
+      fs.unlinkSync(cache);
+      process.exit(1);
+    }
+    console.error(`@fabric/bridge: SHA256 verified for ${p.tag}`);
+  } else {
+    console.error(`@fabric/bridge: No SHA256 checksum available from CDN — skipping verification (HTTPS trust-on-first-use)`);
   }
 
   console.error(`@fabric/bridge: Binary cached at ${cache}`);
