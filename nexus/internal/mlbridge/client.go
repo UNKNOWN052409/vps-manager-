@@ -176,23 +176,176 @@ func (c *TrafficClient) PredictTraffic(history []float64, horizon int) (*Traffic
 	return &result, nil
 }
 
+
+// ── WAF ML Client ──
+
+// WAFClient communicates with the Python WAF ML classification service.
+type WAFClient struct {
+	baseURL string
+	client  *http.Client
+}
+
+// NewWAFClient creates a client for the WAF ML service.
+func NewWAFClient(baseURL string) *WAFClient {
+	return &WAFClient{
+		baseURL: baseURL,
+		client:  &http.Client{Timeout: defaultTimeout},
+	}
+}
+
+// WAFResult is the response from the WAF ML service.
+type WAFResult struct {
+	Prediction  int     `json:"prediction"`
+	Confidence  float64 `json:"confidence"`
+	Label       string  `json:"label"`
+	InferenceMS float64 `json:"inference_ms"`
+}
+
+// PredictWAF sends a 16-dim feature vector for attack classification.
+func (c *WAFClient) PredictWAF(features []float64) (*WAFResult, error) {
+	if len(features) != 16 {
+		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
+	}
+	body := map[string]any{"features": features}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: waf call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("mlbridge: waf status %d: %s", resp.StatusCode, string(respBody))
+	}
+	var result WAFResult
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("mlbridge: decode: %w", err)
+	}
+	return &result, nil
+}
+
+// Health checks if the WAF service is reachable.
+func (c *WAFClient) Health() error {
+	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health req: %w", err)
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+// ── Resource Prediction Client ──
+
+// ResourceClient communicates with the Python resource prediction service.
+type ResourceClient struct {
+	baseURL string
+	client  *http.Client
+}
+
+// NewResourceClient creates a client for the resource prediction service.
+func NewResourceClient(baseURL string) *ResourceClient {
+	return &ResourceClient{
+		baseURL: baseURL,
+		client:  &http.Client{Timeout: defaultTimeout},
+	}
+}
+
+// ResourceResult is the response from the resource prediction service.
+type ResourceResult struct {
+	PredictedCPU  float64 `json:"predicted_cpu"`
+	PredictedRAM  float64 `json:"predicted_ram"`
+	PredictedDisk float64 `json:"predicted_disk"`
+	InferenceMS   float64 `json:"inference_ms"`
+}
+
+// PredictResource sends a 16-dim feature vector for resource forecasting.
+func (c *ResourceClient) PredictResource(features []float64) (*ResourceResult, error) {
+	if len(features) != 16 {
+		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
+	}
+	body := map[string]any{"features": features}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: resource call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("mlbridge: resource status %d: %s", resp.StatusCode, string(respBody))
+	}
+	var result ResourceResult
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("mlbridge: decode: %w", err)
+	}
+	return &result, nil
+}
+
+// Health checks if the resource service is reachable.
+func (c *ResourceClient) Health() error {
+	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health req: %w", err)
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+	}
+	return nil
+}
+
 // ── Service Manager ──
 
 // ServiceManager tracks ML service health and provides unified access.
 type ServiceManager struct {
 	Anomaly *AnomalyClient
 	Traffic *TrafficClient
+	WAF     *WAFClient
+	Resource *ResourceClient
 }
 
 // NewServiceManager creates a service manager with all ML clients.
 // Pass empty strings for services that are not deployed yet.
-func NewServiceManager(anomalyURL, trafficURL string) *ServiceManager {
+func NewServiceManager(anomalyURL, trafficURL, wafURL, resourceURL string) *ServiceManager {
 	sm := &ServiceManager{}
 	if anomalyURL != "" {
 		sm.Anomaly = NewAnomalyClient(anomalyURL)
 	}
 	if trafficURL != "" {
 		sm.Traffic = NewTrafficClient(trafficURL)
+	}
+	if wafURL != "" {
+		sm.WAF = NewWAFClient(wafURL)
+	}
+	if resourceURL != "" {
+		sm.Resource = NewResourceClient(resourceURL)
 	}
 	return sm
 }
@@ -209,6 +362,18 @@ func (sm *ServiceManager) AllHealthy() bool {
 	if sm.Traffic != nil {
 		if err := sm.Traffic.Health(); err != nil {
 			slog.Warn("[MLBridge] Traffic service unhealthy", "err", err)
+			ok = false
+		}
+	}
+	if sm.WAF != nil {
+		if err := sm.WAF.Health(); err != nil {
+			slog.Warn("[MLBridge] WAF service unhealthy", "err", err)
+			ok = false
+		}
+	}
+	if sm.Resource != nil {
+		if err := sm.Resource.Health(); err != nil {
+			slog.Warn("[MLBridge] Resource service unhealthy", "err", err)
 			ok = false
 		}
 	}

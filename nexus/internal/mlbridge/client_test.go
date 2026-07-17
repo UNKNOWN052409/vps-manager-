@@ -121,7 +121,7 @@ func TestTrafficPredictSuccess(t *testing.T) {
 }
 
 func TestServiceManager(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "http://localhost:9010")
+	sm := NewServiceManager("http://localhost:9011", "http://localhost:9010", "", "")
 	if sm.Anomaly == nil {
 		t.Error("expected anomaly client")
 	}
@@ -131,7 +131,7 @@ func TestServiceManager(t *testing.T) {
 }
 
 func TestServiceManagerPartial(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "")
+	sm := NewServiceManager("http://localhost:9011", "", "", "")
 	if sm.Anomaly == nil {
 		t.Error("expected anomaly client")
 	}
@@ -147,14 +147,104 @@ func TestServiceManagerAllHealthy(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	sm := NewServiceManager(srv.URL, srv.URL)
+	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL)
 	if !sm.AllHealthy() {
 		t.Error("expected all healthy")
 	}
 }
 
+
+
+func TestNewWAFClient(t *testing.T) {
+	c := NewWAFClient("http://localhost:9012")
+	if c == nil { t.Fatal("expected non-nil client") }
+}
+
+func TestWAFPredictValidation(t *testing.T) {
+	c := NewWAFClient("http://localhost:9012")
+	_, err := c.PredictWAF([]float64{1, 2})
+	if err == nil { t.Error("expected error for wrong feature count") }
+}
+
+func TestWAFPredictSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(WAFResult{Prediction: 0, Confidence: 0.95, Label: "benign", InferenceMS: 0.5})
+	}))
+	defer srv.Close()
+	c := NewWAFClient(srv.URL)
+	result, err := c.PredictWAF(make([]float64, 16))
+	if err != nil { t.Fatalf("PredictWAF: %v", err) }
+	if result.Prediction != 0 { t.Errorf("pred = %d", result.Prediction) }
+}
+
+func TestWAFPredictServerError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	c := NewWAFClient(srv.URL)
+	_, err := c.PredictWAF(make([]float64, 16))
+	if err == nil { t.Error("expected error on 500") }
+}
+
+func TestWAFHealth(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok","model_loaded":true}`))
+	}))
+	defer srv.Close()
+	c := NewWAFClient(srv.URL)
+	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
+}
+
+func TestNewResourceClient(t *testing.T) {
+	c := NewResourceClient("http://localhost:9013")
+	if c == nil { t.Fatal("expected non-nil client") }
+}
+
+func TestResourcePredictValidation(t *testing.T) {
+	c := NewResourceClient("http://localhost:9013")
+	_, err := c.PredictResource([]float64{1, 2})
+	if err == nil { t.Error("expected error for wrong feature count") }
+}
+
+func TestResourcePredictSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(ResourceResult{PredictedCPU: 45.0, PredictedRAM: 60.0, PredictedDisk: 30.0, InferenceMS: 0.8})
+	}))
+	defer srv.Close()
+	c := NewResourceClient(srv.URL)
+	result, err := c.PredictResource(make([]float64, 16))
+	if err != nil { t.Fatalf("PredictResource: %v", err) }
+	if result.PredictedCPU != 45.0 { t.Errorf("cpu = %f", result.PredictedCPU) }
+}
+
+func TestResourceHealth(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok","model_loaded":true}`))
+	}))
+	defer srv.Close()
+	c := NewResourceClient(srv.URL)
+	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
+}
+
+func TestServiceManagerFull(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ok"}`))
+	}))
+	defer srv.Close()
+	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL)
+	if sm.Anomaly == nil { t.Error("expected anomaly client") }
+	if sm.Traffic == nil { t.Error("expected traffic client") }
+	if sm.WAF == nil { t.Error("expected waf client") }
+	if sm.Resource == nil { t.Error("expected resource client") }
+	if !sm.AllHealthy() { t.Error("expected all healthy") }
+}
+
 func TestServiceManagerUnhealthy(t *testing.T) {
-	sm := NewServiceManager("http://127.0.0.1:1", "")
+	sm := NewServiceManager("http://127.0.0.1:1", "", "", "")
 	if sm.AllHealthy() {
 		t.Error("expected unhealthy")
 	}
