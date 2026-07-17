@@ -3458,7 +3458,9 @@ func cmdInspect(cfg Config, args []string) {
 		if peers, ok := result["peers"].(float64); ok {
 			fmt.Printf("Peers:          %.0f\n", peers)
 		}
-		if size, ok := result["store_size"].(int); ok {
+		if sizeFloat, ok := result["store_size"].(float64); ok {
+			fmt.Printf("Store entries:  %.0f\n", sizeFloat)
+		} else if size, ok := result["store_size"].(int); ok {
 			fmt.Printf("Store entries:  %d\n", size)
 		}
 		if rec, ok := result["recent_knowledge"].([]interface{}); ok {
