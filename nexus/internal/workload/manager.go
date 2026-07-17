@@ -20,7 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -214,7 +214,7 @@ func (fs *FileStager) StageFile(source, target, cellID string) *FileTransfer {
 
 	t.Status = "staged"
 	t.CompletedAt = time.Now()
-	log.Printf("[FileStager] Staged %s → %s on %s (%d bytes)", source, target, cellID, t.SizeBytes)
+	slog.Info("File staged", "source", source, "target", target, "cell", cellID, "bytes", t.SizeBytes)
 	return t
 }
 
@@ -370,7 +370,7 @@ func (fs *FileStager) failTransfer(t *FileTransfer, errMsg string) {
 	t.Status = "failed"
 	t.Error = errMsg
 	t.CompletedAt = time.Now()
-	log.Printf("[FileStager] FAILED %s → %s on %s: %s", t.Source, t.Target, t.CellID, errMsg)
+	slog.Error("File stage FAILED", "source", t.Source, "target", t.Target, "cell", t.CellID, "error", errMsg)
 }
 
 // GetTransfer returns the status of a file transfer by ID.
@@ -493,7 +493,7 @@ func (m *Manager) loadFromDB() {
 	rows, err := m.db.Query(
 		"SELECT id, node_id, type, account, creds_json, gpu_index, resources_json, status FROM workloads")
 	if err != nil {
-		log.Printf("[Workload] DB load: %v", err)
+		slog.Warn("Workload DB load failed", "err", err)
 		return
 	}
 	defer rows.Close()
@@ -513,7 +513,7 @@ func (m *Manager) loadFromDB() {
 		m.workloads = append(m.workloads, w)
 	}
 
-	log.Printf("[Workload] Loaded %d workloads from DB", len(m.workloads))
+	slog.Info("Loaded workloads from DB", "count", len(m.workloads))
 }
 
 // loadCacheIndex reads the persisted cache index from the database.
@@ -524,7 +524,7 @@ func (m *Manager) loadCacheIndex() {
 	rows, err := m.db.Query(
 		"SELECT node_id, res_key, res_type, size_bytes, last_used, ttl_seconds FROM node_caches")
 	if err != nil {
-		log.Printf("[Workload] Cache load: %v", err)
+		slog.Warn("Workload cache load failed", "err", err)
 		return
 	}
 	defer rows.Close()
@@ -552,7 +552,7 @@ func (m *Manager) loadCacheIndex() {
 		})
 		count++
 	}
-	log.Printf("[Workload] Loaded %d cache entries from DB", count)
+	slog.Info("Loaded cache entries from DB", "count", count)
 }
 
 // saveCacheEntry persists a single cache entry to the database.
@@ -562,7 +562,7 @@ func (m *Manager) saveCacheEntry(nodeID, key string, cr CachedResource) {
 		VALUES (?, ?, ?, ?, ?, ?)`,
 		nodeID, key, string(cr.Type), cr.SizeBytes, float64(cr.LastUsed.Unix()), cr.TTL.Seconds())
 	if err != nil {
-		log.Printf("[Workload] Cache save: %v", err)
+		slog.Error("Workload cache save failed", "err", err)
 	}
 }
 
@@ -601,7 +601,7 @@ func (m *Manager) UpdateCache(nodeID string, res CachedResource) {
 	cache := m.GetNodeCache(nodeID)
 	cache.Set(res.Key, res)
 	m.saveCacheEntry(nodeID, res.Key, res)
-	log.Printf("[Workload] Cache: %s cached %s (%s)", nodeID, res.Key, string(res.Type))
+	slog.Info("Workload cached", "node", nodeID, "key", res.Key, "type", string(res.Type))
 }
 
 // InvalidateCache marks a cached resource as no longer available.
@@ -656,7 +656,7 @@ func (m *Manager) PrefetchToNode(nodeID string, deps []string) error {
 		return nil // everything already cached
 	}
 
-	log.Printf("[Workload] Prefetching %d deps to %s: %v", len(needed), nodeID, needed)
+	slog.Info("Prefetching dependencies", "count", len(needed), "node", nodeID, "deps", needed)
 
 	// Send prefetch command to node (non-blocking)
 	cmd := protocol.Command{
@@ -672,7 +672,7 @@ func (m *Manager) PrefetchToNode(nodeID string, deps []string) error {
 		select {
 		case err := <-ch:
 			if err != nil {
-				log.Printf("[Workload] Prefetch to %s failed: %v", nodeID, err)
+				slog.Error("Prefetch failed", "node", nodeID, "err", err)
 			} else {
 				// Mark deps as cached
 				for _, dep := range needed {
@@ -685,7 +685,7 @@ func (m *Manager) PrefetchToNode(nodeID string, deps []string) error {
 				}
 			}
 		case <-time.After(10 * time.Second):
-			log.Printf("[Workload] Prefetch to %s timed out", nodeID)
+			slog.Error("Prefetch timed out", "node", nodeID)
 		}
 	}()
 	return nil
