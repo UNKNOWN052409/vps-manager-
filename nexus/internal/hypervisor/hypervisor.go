@@ -15,7 +15,7 @@ package hypervisor
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"runtime"
@@ -93,7 +93,7 @@ func NewVPSProvider(name string) *VPSProvider {
 func (p *VPSProvider) Name() string { return p.name }
 
 func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Instance, error) {
-	log.Printf("[Hypervisor:%s] Provision: label=%s, %d cores, %d MB RAM", p.name, req.Label, req.CPUCores, req.RAMMB)
+	slog.Info("Hypervisor provision", "hypervisor", p.name, "label", req.Label, "cores", req.CPUCores, "ram_mb", req.RAMMB)
 
 	inst := &Instance{
 		ID:        fmt.Sprintf("vps-%x", time.Now().UnixNano()),
@@ -123,9 +123,9 @@ func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Ins
 		sshCmd := buildSSHCommand(host, sshKey, script)
 		out, err := sshCmd.CombinedOutput()
 		if err != nil {
-			log.Printf("[Hypervisor:%s] SSH provision failed (non-fatal): %v\n%s", p.name, err, string(out))
+			slog.Error("SSH provision failed (non-fatal)", "hypervisor", p.name, "err", err, "output", string(out))
 		} else {
-			log.Printf("[Hypervisor:%s] SSH provision output: %s", p.name, strings.TrimSpace(string(out)))
+			slog.Info("SSH provision output", "hypervisor", p.name, "output", strings.TrimSpace(string(out)))
 			inst.IP = host
 		}
 	} else {
@@ -137,7 +137,7 @@ func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Ins
 }
 
 func (p *VPSProvider) Destroy(ctx context.Context, instanceID string) error {
-	log.Printf("[Hypervisor:%s] Destroy: %s", p.name, instanceID)
+	slog.Info("Hypervisor destroy", "hypervisor", p.name, "instance", instanceID)
 
 	host := os.Getenv("VPS_SSH_HOST")
 	if host != "" {
@@ -145,7 +145,7 @@ func (p *VPSProvider) Destroy(ctx context.Context, instanceID string) error {
 		script := fmt.Sprintf(`sudo lxc delete -f fabric-vps-%s 2>/dev/null || true`, instanceID[:8])
 		cmd := buildSSHCommand(host, sshKey, script)
 		if out, err := cmd.CombinedOutput(); err != nil {
-			log.Printf("[Hypervisor:%s] SSH destroy: %v\n%s", p.name, err, string(out))
+			slog.Error("SSH destroy", "hypervisor", p.name, "err", err, "output", string(out))
 		}
 	}
 	return nil
@@ -166,7 +166,7 @@ func (p *VPSProvider) GetStatus(ctx context.Context, instanceID string) (string,
 }
 
 func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
-	log.Printf("[Hypervisor:%s] Exec on %s: %s", p.name, instanceID, command)
+	slog.Info("Hypervisor exec", "hypervisor", p.name, "instance", instanceID, "command", command)
 
 	// If SSH host is configured, exec remotely
 	host := os.Getenv("VPS_SSH_HOST")
@@ -360,7 +360,7 @@ func (h *Hypervisor) RegisterProvider(p Provider) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.providers[p.Name()] = p
-	log.Printf("[Hypervisor] Registered provider: %s", p.Name())
+	slog.Info("Hypervisor registered provider", "name", p.Name())
 }
 
 // Provision creates an instance on the specified (or best) provider.
@@ -390,7 +390,7 @@ func (h *Hypervisor) Provision(ctx context.Context, req ProvisionRequest) (*Inst
 	h.instances[inst.ID] = inst
 	h.mu.Unlock()
 
-	log.Printf("[Hypervisor] Provisioned %s on %s", inst.ID, provider.Name())
+	slog.Info("Hypervisor provisioned", "instance", inst.ID, "provider", provider.Name())
 	return inst, nil
 }
 
