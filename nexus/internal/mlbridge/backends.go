@@ -225,6 +225,7 @@ func inputToFeatures(in inference.Input) []float64 {
 
 // RegisterMLBackends adds all available ML backends to the inference manager.
 func RegisterMLBackends(m *inference.Manager, sm *ServiceManager) {
+	if sm == nil { return }
 	if sm.Anomaly != nil {
 		m.Register(NewAnomalyBackend(sm.Anomaly), false)
 	}
