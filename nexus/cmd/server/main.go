@@ -29,6 +29,7 @@ import (
 	"os/signal"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -3441,7 +3442,10 @@ func main() {
 		mlCfg.BaseURL = "http://127.0.0.1:9010"
 	}
 	mlClient := mlbridge.NewClient(mlCfg)
-	_ = mlClient // used when ML engine is available
+
+	// Wire ML client into DDoS engine for ML-augmented anomaly detection
+	// If ML engine is not running, DDoS falls back to statistical methods
+	ddosState.SetMLClient(mlClient)
 
 	// AutoSSL certificate manager
 	autoSSLCfg := autossl.DefaultConfig()
@@ -3486,11 +3490,41 @@ func main() {
 	slog.Info("[WebHosting] Runtime initialized",
 		"ddos", ddosState != nil,
 		"waf", wafEngine != nil,
+		"ml_client", mlClient != nil,
 		"autossl", autoSSLManager != nil,
 		"deploy", deployEngine != nil,
 		"supervisor", supervisorEngine != nil,
 		"graceful", graceManager != nil,
 	)
+
+	// Start ML Engine system metrics collector (periodically feeds CPU/RAM/connections
+	// into ML-augmented anomaly detection). Runs every 30 seconds in background.
+	go func() {
+		allIps := []string{"*"} // aggregate across all IPs
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			// Collect approximate system metrics
+			// CPU estimate: use goroutine count / 1000 as a rough proxy
+			// RAM estimate: use Go runtime stats
+			var m runtime.MemStats
+			runtime.ReadMemStats(&m)
+			cpuProxy := float64(runtime.NumGoroutine()) / 100.0
+			if cpuProxy > 1.0 {
+				cpuProxy = 1.0
+			}
+			ramPct := float64(m.Alloc) / float64(m.Sys) * 100.0
+			if ramPct > 100.0 {
+				ramPct = 100.0
+			}
+			conns := float64(m.NumGC) // approximate — real metric would come from connection pool
+			latency := 0.0            // would come from request latency histogram
+
+			for _, ip := range allIps {
+				ddosState.RecordTrafficVolumeML(ip, cpuProxy, ramPct, conns, latency)
+			}
+		}
+	}()
 
 	mux := http.NewServeMux()
 

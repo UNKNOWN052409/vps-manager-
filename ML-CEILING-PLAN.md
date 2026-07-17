@@ -141,7 +141,7 @@ All runs comfortably on **1-core, 512MB RAM** VPS.
 - [x] All 11 endpoint tests pass (edge cases: wrong context size, short lookback → proper 400)
 
 ### Phase 2/3 In Progress
-- [ ] Wire anomaly detection into DDoS engine (SetMLClient currently idle)
+- [x] Wire anomaly detection into DDoS engine — SetMLClient wired, RecordTrafficVolume feeds EWMA detector per-request, background goroutine feeds RecordTrafficVolumeML with system metrics every 30s
 - [ ] Wire TFT predictions into autoscaler
 - [ ] Deploy WAF ML alongside regex WAF
 

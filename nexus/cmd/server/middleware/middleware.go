@@ -204,6 +204,14 @@ func (m *Middleware) DDoS(next http.Handler) http.Handler {
 		ip = ddos.ExtractIP(ip)
 
 		result := m.ddosEngine.EvaluateRequest(ip)
+
+		// Feed request volume into anomaly detector for ML-augmented analysis
+		// Content-Length approximates request size; feeds EWMA volume detector
+		// When statistical anomaly exceeds 3-sigma, ML engine confirms (if wired)
+		if r.ContentLength > 0 {
+			m.ddosEngine.RecordTrafficVolume(ip, float64(r.ContentLength))
+		}
+
 		switch result.Action {
 		case ddos.ActionBlock:
 			w.Header().Set("X-DDoS-Status", "blocked")
