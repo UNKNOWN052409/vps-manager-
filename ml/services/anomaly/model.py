@@ -31,13 +31,12 @@ class AnomalyAutoencoder(nn.Module):
             nn.Linear(12, input_dim),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.decoder(self.encoder(x))
-
-    def compute_anomaly_score(self, x: torch.Tensor) -> torch.Tensor:
-        reconstructed = self.forward(x)
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return (reconstructed, anomaly_score). Both are required by ONNX export."""
+        reconstructed = self.decoder(self.encoder(x))
+        # Per-sample MSE = anomaly_score
         mse = torch.mean((x - reconstructed) ** 2, dim=1)
-        return mse
+        return reconstructed, mse
 
 
 def generate_synthetic_data(n_samples: int = 5000, seed: int = 42) -> np.ndarray:
@@ -113,7 +112,7 @@ def train_and_export(
         total_loss = 0.0
         for batch in loader:
             x = batch[0]
-            reconstructed = model(x)
+            reconstructed, _ = model(x)
             loss = criterion(reconstructed, x)
             optimizer.zero_grad()
             loss.backward()
