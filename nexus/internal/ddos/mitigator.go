@@ -2,7 +2,7 @@ package ddos
 
 import (
 	"encoding/json"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sort"
@@ -204,7 +204,7 @@ func (b *AutoBlacklist) persist() {
 
 	dir := filepath.Dir(b.dbPath)
 	if err := os.MkdirAll(dir, 0755); err != nil {
-		log.Printf("[ddos] blacklist mkdir: %v", err)
+		slog.Warn("[ddos] blacklist mkdir error", "err", err)
 		return
 	}
 
@@ -215,12 +215,12 @@ func (b *AutoBlacklist) persist() {
 
 	data, err := json.MarshalIndent(entries, "", "  ")
 	if err != nil {
-		log.Printf("[ddos] blacklist marshal: %v", err)
+		slog.Warn("[ddos] blacklist marshal error", "err", err)
 		return
 	}
 
 	if err := os.WriteFile(b.dbPath, data, 0644); err != nil {
-		log.Printf("[ddos] blacklist write: %v", err)
+		slog.Warn("[ddos] blacklist write error", "err", err)
 	}
 }
 
@@ -228,14 +228,14 @@ func (b *AutoBlacklist) load() {
 	data, err := os.ReadFile(b.dbPath)
 	if err != nil {
 		if !os.IsNotExist(err) {
-			log.Printf("[ddos] blacklist load: %v", err)
+			slog.Warn("[ddos] blacklist load error", "err", err)
 		}
 		return
 	}
 
 	var entries []BlacklistEntry
 	if err := json.Unmarshal(data, &entries); err != nil {
-		log.Printf("[ddos] blacklist parse: %v", err)
+		slog.Warn("[ddos] blacklist parse error", "err", err)
 		return
 	}
 

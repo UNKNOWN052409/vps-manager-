@@ -8,7 +8,7 @@ package lb
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"math"
 	"net"
 	"net/http"
@@ -179,8 +179,7 @@ func (b *Backend) recordFault() {
 	if len(b.faults) >= b.CircuitFaults && b.circuitState == circuitClosed {
 		b.circuitState = circuitOpen
 		b.circuitOpenedAt = now
-		log.Printf("[LB] Circuit OPEN for %s (%s) — %d faults in %.0fs",
-			b.NodeID, b.Service, len(b.faults), b.CircuitWindow.Seconds())
+		slog.Warn("[LB] Circuit OPEN", "backend", b.NodeID, "service", b.Service, "faults", len(b.faults), "window_seconds", b.CircuitWindow.Seconds())
 	}
 }
 
@@ -275,7 +274,7 @@ func (b *Balancer) UpdateBackend(nodeID, address, service string, cpu, ram, load
 		be = &Backend{NodeID: nodeID, Address: address, Service: service}
 		be.defaults()
 		b.backends[key] = be
-		log.Printf("[LB] New backend: %s = %s (%s)", nodeID, address, service)
+		slog.Info("[LB] New backend", "node", nodeID, "address", address, "service", service)
 	}
 	be.mu.Lock()
 	be.CPUUsage = cpu
@@ -296,7 +295,7 @@ func (b *Balancer) RemoveBackend(nodeID string) {
 	for key, be := range b.backends {
 		if be.NodeID == nodeID {
 			delete(b.backends, key)
-			log.Printf("[LB] Removed backend: %s (%s)", nodeID, be.Service)
+			slog.Info("[LB] Removed backend", "node", nodeID, "service", be.Service)
 		}
 	}
 	b.mu.Unlock()
@@ -384,7 +383,7 @@ func (b *Balancer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ip := clientIP(r)
 	if !b.ipRL.Allow(ip) {
 		http.Error(w, "Too Many Requests", http.StatusTooManyRequests)
-		log.Printf("[LB] 429 %s from %s — per-IP rate limit exceeded", r.URL.Path, ip)
+		slog.Warn("[LB] Rate limited", "path", r.URL.Path, "ip", ip)
 		return
 	}
 	// Periodic bucket cleanup delegated to StartRateLimiterReaper goroutine.
@@ -401,7 +400,7 @@ func (b *Balancer) director(req *http.Request) {
 
 	best := b.BestBackend(service)
 	if best == nil {
-		log.Printf("[LB] No healthy backend for service %q", service)
+		slog.Warn("[LB] No healthy backend", "service", service)
 		return // will 502 via errorHandler
 	}
 
@@ -411,7 +410,7 @@ func (b *Balancer) director(req *http.Request) {
 
 	// DDoS guard check before forwarding
 	if ok, reason := best.canAccept(); !ok {
-		log.Printf("[LB] Rejected %s → %s: %s", req.URL.Path, addr, reason)
+		slog.Warn("[LB] Rejected", "path", req.URL.Path, "backend", addr, "reason", reason)
 		// Use a wrapped error so errorHandler returns 503 instead of 502
 		ctx := context.WithValue(req.Context(), lbRejectReason, reason)
 		*req = *req.WithContext(ctx)
@@ -434,8 +433,7 @@ func (b *Balancer) director(req *http.Request) {
 	req.URL.Host = target.Host
 	req.Host = target.Host
 
-	log.Printf("[LB] %s → %s (score=%.1f, cpu=%.0f%%, ram=%.0f%%)",
-		req.URL.Path, addr, best.Score(), best.CPUUsage, best.RAMUsagePercent)
+	slog.Info("[LB] Route", "path", req.URL.Path, "backend", addr, "score", best.Score(), "cpu", best.CPUUsage, "ram", best.RAMUsagePercent)
 }
 
 func (b *Balancer) modifyResponse(resp *http.Response) error {
@@ -449,7 +447,7 @@ func (b *Balancer) modifyResponse(resp *http.Response) error {
 		if best.circuitState == circuitHalfOpen || best.circuitState == circuitOpen {
 			best.circuitState = circuitClosed
 			best.faults = nil
-			log.Printf("[LB] Circuit CLOSED for %s (%s) — probe succeeded", best.NodeID, best.Service)
+			slog.Info("[LB] Circuit CLOSED", "node", best.NodeID, "service", best.Service)
 		}
 		best.mu.Unlock()
 		// Mark so errorHandler won't double-decrement.
@@ -463,7 +461,7 @@ func (b *Balancer) errorHandler(w http.ResponseWriter, r *http.Request, err erro
 	// Check if this was a DDoS rejection (director returned without a backend)
 	if reason, ok := r.Context().Value(lbRejectReason).(string); ok && reason != "" {
 		status := http.StatusServiceUnavailable
-		log.Printf("[LB] 503 %s: %s", r.URL.Path, reason)
+		slog.Warn("[LB] 503", "path", r.URL.Path, "reason", reason)
 		if strings.HasPrefix(reason, "circuit") {
 			http.Error(w, "Service temporarily unavailable", status)
 		} else if reason == "rate limit exceeded" {
@@ -543,7 +541,7 @@ func (b *Balancer) StartHealthCheck(timeout time.Duration, stopCh <-chan struct{
 				be.mu.Lock()
 				if be.Healthy && now.Sub(be.LastSeen) > timeout {
 					be.Healthy = false
-					log.Printf("[LB] Backend unhealthy: %s (%s) — no heartbeat for %v",
+					slog.Warn("[LB] Backend unhealthy (no heartbeat)", "node",
 						be.NodeID, be.Service, timeout)
 				}
 				be.mu.Unlock()

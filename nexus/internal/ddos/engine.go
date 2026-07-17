@@ -1,7 +1,7 @@
 package ddos
 
 import (
-	"log"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -74,7 +74,7 @@ func (s *MiddlewareState) Start() {
 	s.isRunning = true
 	s.mu.Unlock()
 
-	log.Println("[ddos] DDoS protection engine started")
+	slog.Info("[ddos] DDoS protection engine started")
 
 	// Periodic metrics update
 	go func() {
@@ -101,7 +101,7 @@ func (s *MiddlewareState) Stop() {
 	s.isRunning = false
 	close(s.stopCh)
 	s.blacklist.Stop()
-	log.Println("[ddos] DDoS protection engine stopped")
+	slog.Info("[ddos] DDoS protection engine stopped")
 }
 
 // EvaluateRequest checks an incoming request against all DDoS protection
@@ -180,7 +180,7 @@ func (s *MiddlewareState) RecordTrafficVolume(ip string, bytes float64) {
 	anomaly, dev := s.volume.RecordObservation(ip, bytes)
 	if anomaly {
 		atomic.AddInt64(&s.metrics.Anomalies, 1)
-		log.Printf("[ddos] Volume anomaly for %s: %.1fσ above baseline", ip, dev)
+		slog.Warn("[ddos] Volume anomaly detected", "ip", ip, "sigma", dev)
 
 		// If deviation is extreme (>10σ), auto-blacklist
 		if dev > 10.0 {

@@ -19,7 +19,7 @@ import (
 	"crypto/x509/pkix"
 	"encoding/pem"
 	"fmt"
-	"log"
+	"log/slog"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -144,13 +144,13 @@ func (s *CertStore) LoadFromDisk() error {
 			domain := name[:len(name)-8]
 			cert, err := s.loadCert(domain)
 			if err != nil {
-				log.Printf("[autossl] failed to load cached cert for %s: %v", domain, err)
+				slog.Warn("[autossl] failed to load cached cert", "domain", domain, "err", err)
 				continue
 			}
 			s.mu.Lock()
 			s.certs[domain] = cert
 			s.mu.Unlock()
-			log.Printf("[autossl] loaded cached certificate for %s", domain)
+			slog.Info("[autossl] loaded cached certificate", "domain", domain)
 		}
 	}
 	return nil
@@ -169,7 +169,7 @@ func (s *CertStore) List() []string {
 
 func (s *CertStore) persist(domain string, cert *tls.Certificate) {
 	if err := os.MkdirAll(s.cacheDir, 0700); err != nil {
-		log.Printf("[autossl] mkdir: %v", err)
+		slog.Warn("[autossl] mkdir error", "err", err)
 		return
 	}
 
@@ -179,7 +179,7 @@ func (s *CertStore) persist(domain string, cert *tls.Certificate) {
 		var err error
 		leaf, err = x509.ParseCertificate(cert.Certificate[0])
 		if err != nil {
-			log.Printf("[autossl] parse cert: %v", err)
+			slog.Warn("[autossl] parse cert error", "err", err)
 			return
 		}
 	}
@@ -188,7 +188,7 @@ func (s *CertStore) persist(domain string, cert *tls.Certificate) {
 	certPath := filepath.Join(s.cacheDir, domain+".crt.pem")
 	certOut, err := os.Create(certPath)
 	if err != nil {
-		log.Printf("[autossl] create cert file: %v", err)
+		slog.Warn("[autossl] create cert file error", "err", err)
 		return
 	}
 	defer certOut.Close()
@@ -196,7 +196,7 @@ func (s *CertStore) persist(domain string, cert *tls.Certificate) {
 	for _, der := range cert.Certificate {
 		block := &pem.Block{Type: "CERTIFICATE", Bytes: der}
 		if err := pem.Encode(certOut, block); err != nil {
-			log.Printf("[autossl] encode cert: %v", err)
+			slog.Warn("[autossl] encode cert error", "err", err)
 			return
 		}
 	}
@@ -206,19 +206,19 @@ func (s *CertStore) persist(domain string, cert *tls.Certificate) {
 	keyPath := filepath.Join(s.cacheDir, domain+".key.pem")
 	keyOut, err := os.Create(keyPath)
 	if err != nil {
-		log.Printf("[autossl] create key file: %v", err)
+		slog.Warn("[autossl] create key file error", "err", err)
 		return
 	}
 	defer keyOut.Close()
 
 	keyBytes, err := x509.MarshalPKCS8PrivateKey(cert.PrivateKey)
 	if err != nil {
-		log.Printf("[autossl] marshal key: %v", err)
+		slog.Warn("[autossl] marshal key error", "err", err)
 		return
 	}
 	pem.Encode(keyOut, &pem.Block{Type: "PRIVATE KEY", Bytes: keyBytes})
 
-	log.Printf("[autossl] persisted certificate for %s", domain)
+	slog.Info("[autossl] persisted certificate", "domain", domain)
 }
 
 func (s *CertStore) loadCert(domain string) (*tls.Certificate, error) {
@@ -286,7 +286,7 @@ func (m *Manager) Start() error {
 			return fmt.Errorf("parse account key: %w", err)
 		}
 		m.account = key
-		log.Println("[autossl] loaded existing account key")
+		slog.Info("[autossl] loaded existing account key")
 	} else {
 		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 		if err != nil {
@@ -307,32 +307,32 @@ func (m *Manager) Start() error {
 		}
 		defer f.Close()
 		pem.Encode(f, &pem.Block{Type: "EC PRIVATE KEY", Bytes: keyBytes})
-		log.Println("[autossl] generated new account key")
+		slog.Info("[autossl] generated new account key")
 	}
 
 	// Load cached certificates
 	if err := m.store.LoadFromDisk(); err != nil {
-		log.Printf("[autossl] load cached certs: %v", err)
+		slog.Warn("[autossl] load cached certs error", "err", err)
 	}
 
 	// Request certificates for configured domains
 	for _, domain := range m.cfg.Domains {
 		if err := m.obtainOrRenew(domain); err != nil {
-			log.Printf("[autossl] obtain cert for %s: %v", domain, err)
+			slog.Warn("[autossl] obtain cert error", "domain", domain, "err", err)
 		}
 	}
 
 	// Start renewal goroutine
 	go m.renewalLoop()
 
-	log.Println("[autossl] AutoSSL manager started")
+	slog.Info("[autossl] AutoSSL manager started")
 	return nil
 }
 
 // Stop shuts down the renewal loop.
 func (m *Manager) Stop() {
 	close(m.stopCh)
-	log.Println("[autossl] AutoSSL manager stopped")
+	slog.Info("[autossl] AutoSSL manager stopped")
 }
 
 // GetCertificate returns the TLS certificate for SNI negotiation.
@@ -358,11 +358,11 @@ func (m *Manager) obtainOrRenew(domain string) error {
 			renewBefore = 30 * 24 * time.Hour
 		}
 		if time.Until(expiry) > renewBefore {
-			log.Printf("[autossl] certificate for %s valid until %s (renew at %s)",
+			slog.Info("[autossl] certificate valid", "domain",
 				domain, expiry.Format(time.RFC3339), expiry.Add(-renewBefore).Format(time.RFC3339))
 			return nil
 		}
-		log.Printf("[autossl] certificate for %s expires %s, renewing...", domain, expiry.Format(time.RFC3339))
+		slog.Info("[autossl] certificate expiring, renewing", "domain", domain, "expires", expiry.Format(time.RFC3339))
 	}
 
 	// In production, this would call the ACME library (e.g., go-acme/lego or golang/x/crypto/acme)
@@ -378,7 +378,7 @@ func (m *Manager) obtainOrRenew(domain string) error {
 	// This AutoSSL layer handles caching, reloading, and renewal scheduling
 	// while deferring to the ACME integration for the actual issuance.
 
-	log.Printf("[autossl] would issue certificate for %s via %s (ACME integration placeholder)", domain, m.cfg.ACMEDirectory)
+	slog.Info("[autossl] would issue certificate (ACME placeholder)", "domain", domain, "acme_dir", m.cfg.ACMEDirectory)
 
 	// For testing, generate a self-signed cert as fallback
 	return m.generateSelfSigned(domain)
@@ -418,7 +418,7 @@ func (m *Manager) generateSelfSigned(domain string) error {
 	cert.Leaf = leaf
 
 	m.store.Store(domain, cert)
-	log.Printf("[autossl] generated self-signed certificate for %s (expires %s)", domain, template.NotAfter.Format(time.RFC3339))
+	slog.Info("[autossl] generated self-signed certificate", "domain", domain, "expires", template.NotAfter.Format(time.RFC3339))
 	return nil
 }
 
@@ -435,7 +435,7 @@ func (m *Manager) renewalLoop() {
 
 			for _, domain := range domains {
 				if err := m.obtainOrRenew(domain); err != nil {
-					log.Printf("[autossl] renewal for %s: %v", domain, err)
+					slog.Warn("[autossl] renewal failed", "domain", domain, "err", err)
 				}
 			}
 		case <-m.stopCh:
