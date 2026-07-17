@@ -6,7 +6,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -65,7 +65,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		log.Println("Upgrade:", err)
+		slog.Warn("WebSocket upgrade failed", "err", err)
 		return
 	}
 
@@ -119,7 +119,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 	for {
 		msgType, raw, err := conn.ReadMessage()
 		if err != nil {
-			log.Printf("[WS] read error node=%s remote=%s: %v", nodeID, r.RemoteAddr, err)
+			slog.Warn("WebSocket read error", "node", nodeID, "remote", r.RemoteAddr, "err", err)
 			auditLogger.Warn("ws", "read_error", r.RemoteAddr, nodeID, "WebSocket read failed", map[string]interface{}{"error": err.Error()})
 			break
 		}
@@ -129,7 +129,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 		if protocol.IsBinaryFrame(raw) {
 			env, err = protocol.UnmarshalEnvBinary(raw)
 			if err != nil {
-				log.Printf("[WS] Binary decode error: %v", err)
+				slog.Warn("WebSocket binary decode error", "err", err)
 				continue
 			}
 			auditLogger.Debug("ws", "binary_frame", r.RemoteAddr, "", "Binary protocol frame received", map[string]interface{}{
@@ -138,7 +138,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			})
 		} else {
 			if err := json.Unmarshal(raw, &env); err != nil {
-				log.Printf("[WS] JSON decode error from %s: %v", r.RemoteAddr, err)
+				slog.Warn("WebSocket JSON decode error", "remote", r.RemoteAddr, "err", err)
 				continue
 			}
 			if msgType == websocket.BinaryMessage {
@@ -156,7 +156,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if authToken != "" {
 				tokenOK := subtle.ConstantTimeCompare([]byte(msg.Token), []byte(authToken)) == 1
 				if !tokenOK && !headerAuthed {
-					log.Printf("Auth fail: %s", msg.NodeID)
+					slog.Warn("WebSocket auth failure", "node", msg.NodeID)
 					sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"unauthorized"}`))
 					auditLogger.Warn("ws", "auth_fail", r.RemoteAddr, msg.NodeID, "Node auth token rejected", nil)
 					// Per audit P1-5: close WS on auth failure to prevent brute-force probing
@@ -167,7 +167,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if nodeID == "" {
 				nodeID = msg.NodeID
 				if !reg.Register(nodeID, conn) {
-					log.Printf("Capacity limit, rejecting %s", nodeID)
+					slog.Warn("Capacity limit reached, rejecting node", "node", nodeID)
 					sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"at capacity"}`))
 					auditLogger.Warn("ws", "capacity_reject", r.RemoteAddr, nodeID, "Node rejected — at capacity", nil)
 					return
@@ -247,15 +247,15 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			}
 			manager.MarkUserShutdown(msg.NodeID)
 			go loadBalancer.RemoveBackend(msg.NodeID)
-			log.Printf("Graceful shutdown: %s", msg.NodeID)
+			slog.Info("Graceful node shutdown", "node", msg.NodeID)
 
 		case protocol.TypeResult:
 			msg, err := protocol.UnmarshalResult(env.Data)
 			if err != nil {
 				continue
 			}
-			log.Printf("Cmd result %s: cmd=%s success=%v output=%s",
-				nodeID, msg.CmdID, msg.Success, msg.Output)
+			slog.Info("Command result",
+				"node", nodeID, "cmd", msg.CmdID, "success", msg.Success, "output", msg.Output)
 			reg.DeliverResult(msg)
 
 		case protocol.TypeCommand:
@@ -354,7 +354,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err != nil {
 				continue
 			}
-			log.Printf("State event from %s: %s", msg.NodeID, string(msg.Type))
+			slog.Info("State event", "node", msg.NodeID, "type", string(msg.Type))
 			manager.HandleStateEvent(msg)
 
 		case protocol.TypeStreamFrame:
@@ -367,11 +367,11 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 		case protocol.TypeStreamData:
 			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
 			if err != nil {
-				log.Printf("[Stream] bad binary payload from %s: %v", nodeID, err)
+				slog.Warn("Stream bad binary payload", "node", nodeID, "err", err)
 				continue
 			}
 			if !reverseHub.DeliverData(streamID, payload) {
-				log.Printf("[Stream] data for unknown stream=%s from node=%s", streamID, nodeID)
+				slog.Warn("Stream data for unknown stream", "stream", streamID, "node", nodeID)
 			}
 
 		case protocol.TypeClientSession:
@@ -385,30 +385,31 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				conn.Close()
 				return
 			}
-			log.Printf("Client session: %s (type=%s, name=%s)",
-				session.ClientID, string(session.Type), session.Name)
+			slog.Info("Client session",
+				"client", session.ClientID, "type", string(session.Type), "name", session.Name)
 			if !reg.Register(session.ClientID, conn) {
-				log.Printf("Capacity limit, rejecting client %s", session.ClientID)
+				slog.Warn("Capacity limit, rejecting client", "client", session.ClientID)
 				continue
 			}
 			registered = true
 			nodeID = session.ClientID
-			log.Printf("Client %s registered, capabilities: %v", session.ClientID, session.Capabilities)
+			slog.Info("Client registered", "client", session.ClientID, "capabilities", session.Capabilities)
 
 		case protocol.TypeClientResource:
 			var req protocol.ClientResourceRequest
 			if err := json.Unmarshal(env.Data, &req); err != nil {
 				continue
 			}
-			log.Printf("Resource request from %s: GPU=%d CPU=%d RAM=%.1f Disk=%d BW=%d",
-				req.ClientID, req.Resources.GPUs, req.Resources.CPUCores,
-				req.Resources.RAMGB, req.Resources.DiskGB, req.Resources.BWGB)
+			slog.Info("Resource request",
+				"client", req.ClientID,
+				"gpu", req.Resources.GPUs, "cpu", req.Resources.CPUCores,
+				"ram", req.Resources.RAMGB, "disk", req.Resources.DiskGB, "bw", req.Resources.BWGB)
 
 			targetNode := wlMgr.PickBestNode(
 				req.Resources.GPUs > 0, req.Resources.CPUCores > 0, nil,
 			)
 			if targetNode == "" {
-				log.Printf("No available node for client %s resource request", req.ClientID)
+				slog.Warn("No available node for resource request", "client", req.ClientID)
 				continue
 			}
 
@@ -419,7 +420,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				"message":    fmt.Sprintf("allocated on %s", targetNode),
 			}
 			if err := sendJSON(conn, protocol.NewEnvelope("resource_allocated", allocResp)); err != nil {
-				log.Printf("Send alloc response: %v", err)
+				slog.Warn("Failed to send allocation response", "err", err)
 			}
 
 		case protocol.TypeStorageMount:
@@ -432,7 +433,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			mu.Lock()
 			nodeTLS[nodeID] = useTLS
 			mu.Unlock()
-			log.Printf("Storage mount from %s: driver=%s port=%s tls=%v", nodeID, mountMsg.Driver, mountMsg.Options["port"], useTLS)
+			slog.Info("Storage mount", "node", nodeID, "driver", mountMsg.Driver, "port", mountMsg.Options["port"], "tls", useTLS)
 
 			if nodeID != "" && mountMsg.Driver == protocol.StorageWebDAV {
 				port := mountMsg.Options["port"]
@@ -449,7 +450,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 						baseURL = fmt.Sprintf("%s://%s:%s", scheme, nodeInfo.IP, port)
 					}
 					nodeStorageMgr.AddNode(nodeID, baseURL)
-					log.Printf("[Storage] Auto-discovered %s at %s — merged into unified namespace", nodeID, baseURL)
+					slog.Info("Storage auto-discovered and merged", "node", nodeID, "url", baseURL)
 				}
 			}
 
@@ -462,7 +463,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				"url":         nodeStorageMgr.ListNodeStorage(),
 			}
 			if err := sendJSON(conn, protocol.NewEnvelope(protocol.TypeStorageMount, mountResp)); err != nil {
-				log.Printf("Send mount response: %v", err)
+				slog.Warn("Failed to send mount response", "err", err)
 			}
 
 		case protocol.TypeLifespan:

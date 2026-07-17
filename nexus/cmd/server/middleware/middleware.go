@@ -6,7 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -181,10 +181,11 @@ func (m *Middleware) Log(next http.Handler) http.Handler {
 		start := time.Now()
 		lrw := &loggingResponseWriter{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(lrw, r)
-		log.Printf(
-			`{"ts":%q,"severity":"info","component":"http","method":%q,"path":%q,"status":%d,"duration_ms":%d}`,
-			time.Now().UTC().Format(time.RFC3339Nano),
-			r.Method, r.URL.Path, lrw.statusCode, time.Since(start).Milliseconds(),
+		slog.Info("HTTP request",
+			"method", r.Method,
+			"path", r.URL.Path,
+			"status", lrw.statusCode,
+			"duration_ms", time.Since(start).Milliseconds(),
 		)
 	})
 }

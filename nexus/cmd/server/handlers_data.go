@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -103,7 +103,7 @@ func handleBlueprints(bpReg *blueprint.Registry, ie *intent.Engine) http.Handler
 			ie.SubmitIntent(newIntent)
 			go func(id string) {
 				if _, err := ie.Compile(id); err != nil {
-					log.Printf("[Intent] Compile failed for %s: %v", id, err)
+					slog.Warn("Intent compile failed", "id", id, "err", err)
 				}
 			}(newIntent.ID)
 			json.NewEncoder(w).Encode(map[string]interface{}{

@@ -4,7 +4,7 @@ package main
 import (
 	"encoding/base64"
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -121,7 +121,7 @@ func pollPeers(peerURLs []string, nexusID string) {
 			if !primaryAlive {
 				primaryFailures++
 				if primaryFailures >= failThreshold {
-					log.Printf("[HA] Primary Nexus unreachable for %d checks — promoting self to primary!", primaryFailures)
+					slog.Warn("Primary Nexus unreachable, promoting self", "failures", primaryFailures)
 					amPrimary = true
 					os.Setenv("NEXUS_IS_PRIMARY", "true")
 				}
@@ -135,7 +135,7 @@ func pollPeers(peerURLs []string, nexusID string) {
 		for _, base := range peerURLs {
 			resp, err := client.Get(base + "/internal/nodes")
 			if err != nil {
-				log.Printf("[Peer] %s nodes failed: %v", base, err)
+				slog.Warn("Peer nodes fetch failed", "peer", base, "err", err)
 				continue
 			}
 			var nodes []dash.PeerNodeData
@@ -173,6 +173,6 @@ func pollPeers(peerURLs []string, nexusID string) {
 		peerNodesList = merged
 		peerNodesMu.Unlock()
 
-		log.Printf("[Peer] Aggregated %d nodes across %d peers", len(merged), len(peerURLs))
+		slog.Info("Aggregated peer nodes", "count", len(merged), "peers", len(peerURLs))
 	}
 }

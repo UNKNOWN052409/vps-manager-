@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"os"
 	"path/filepath"
@@ -151,7 +151,7 @@ func New(cfg *config.Config) (*Dependencies, error) {
 	}
 	d.AuthTokens = newAuthTokenStore(cfg.AuthToken)
 	if cfg.MemoryOnly {
-		log.Println("[Core] memory only")
+		slog.Info("Core memory only mode")
 	}
 
 	var err error
@@ -164,7 +164,7 @@ func New(cfg *config.Config) (*Dependencies, error) {
 	d.PassiveEngine = passive.NewEngine()
 	if ps := cfg.PassiveStatePath(); ps != "" {
 		if err := d.PassiveEngine.Load(ps); err != nil {
-			log.Printf("[Passive] load failed: %v", err)
+			slog.Warn("Passive engine load failed", "err", err)
 		}
 	}
 	d.RateLimiter = fleet.NewRateLimiter(10.0, 20)
@@ -180,7 +180,7 @@ func New(cfg *config.Config) (*Dependencies, error) {
 		raftCfg.Peers = cfg.RaftPeers
 		d.ConsensusNode, err = consensus.New(raftCfg)
 		if err != nil {
-			log.Printf("[Consensus] Failed: %v", err)
+			slog.Error("Consensus/Raft init failed", "err", err)
 			d.RaftEnabled = false
 		} else {
 			d.RaftEnabled = true
@@ -316,9 +316,10 @@ func findPort(preferred string, defaultPort int, bindHost string) (int, net.List
 		port := start + i
 		ln, err := net.Listen("tcp", fmt.Sprintf("%s:%d", bind, port))
 		if err == nil { return port, ln }
-		log.Printf("Port %d busy, trying %d...", port, port+1)
+		slog.Warn("Port busy, retrying", "port", port, "next", port+1)
 	}
-	log.Fatalf("No available port after 100 attempts (starting from %d)", start)
+	slog.Error("No available port", "start", start)
+	os.Exit(1)
 	return 0, nil
 }
 

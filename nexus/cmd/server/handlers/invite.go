@@ -7,7 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"strconv"
 	"strings"
@@ -124,7 +124,7 @@ func loadUsedInvites(path string) {
 	}
 	var loaded map[string]int64
 	if err := json.Unmarshal(data, &loaded); err != nil {
-		log.Printf("[Invite] used-invite store ignored: %v", err)
+		slog.Warn("Used-invite store ignored", "err", err)
 		return
 	}
 	usedMu.Lock()
@@ -132,7 +132,7 @@ func loadUsedInvites(path string) {
 		usedInvites[uid] = ts
 	}
 	usedMu.Unlock()
-	log.Printf("[Invite] loaded %d redeemed invite(s)", len(loaded))
+	slog.Info("Loaded redeemed invites", "count", len(loaded))
 }
 
 func markInviteUsed(path, uid string) error {

@@ -3,8 +3,9 @@ package main
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
+	"os"
 	"strconv"
 )
 
@@ -30,8 +31,9 @@ func findPort(preferred string, defaultPort int, bindHost string) (int, net.List
 		if err == nil {
 			return port, ln
 		}
-		log.Printf("Port %d busy (%v), trying %d...", port, err, port+1)
+		slog.Warn("Port busy, retrying", "port", port, "err", err, "next", port+1)
 	}
-	log.Fatalf("No available port found after 100 attempts (starting from %d)", start)
+	slog.Error("No available port found", "start", start)
+	os.Exit(1)
 	return 0, nil
 }

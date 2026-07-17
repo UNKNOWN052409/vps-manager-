@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"strconv"
@@ -54,7 +54,7 @@ func Register(d *server.Dependencies, mw *middleware.Middleware) *http.ServeMux 
 	mux.HandleFunc("/vnc", d.Authenticator.AuthMiddleware(vncProxy.HandleNoVNC))
 	mux.HandleFunc("/vnc/ws", d.Authenticator.AuthMiddleware(vncProxy.HandleWebSocket))
 
-	log.Printf("[Routes] /login /setup /invite/ /auth/status /vnc")
+	slog.Info("Routes registered", "routes", "/login /setup /invite/ /auth/status /vnc")
 
 	return mux
 }
