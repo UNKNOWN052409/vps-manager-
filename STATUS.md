@@ -273,33 +273,22 @@ curl -sfL https://ourproxy.sryze.cc/install/connect-laptop.sh | bash
 | Cross-references (14/14) | ✅ All resolve | Verified against source files |
 | Full monorepo (6 modules) | ✅ Build+vet clean | go.work scope |
 
-### ⚠️ Known Gaps
+### ✅ Test Coverage — All Gaps Filled (verified 2026-07-17)
 
-- No unit tests for `capScorerAdapter` or the new HTTP endpoints (added as TODO for next batch)
-- No unit tests for `fabric blueprint execute` or `fabric stage location` CLI commands
-- The generic `fabric stage <source> <target>` path prints usage only (no API call — future work)
-
-
-### Test Coverage Added (2026-07-15)
-
-| Component | Test | Status |
-|-----------|------|--------|
-| `planner.CapabilityScorer` delegation | `TestPlanner_CapabilityScorerDelegation` | ✅ Verifies scorer scores influence cell ranking |
-| `planner` fallback (no scorer) | `TestPlanner_CapabilityScorerFallback` | ✅ Verifies built-in heuristic still works |
-| `planner` nil-budget safety | `TestPlanner_CapabilityScorerNilBudget` | ✅ Verifies 0,0 passed to scorer when no budget |
-| `capScorerAdapter` (server) | `TestCapScorerAdapterScoreCapabilityFit` | ✅ Verifies GPU/CPU scoring, unknown cell, no-budget default |
-
-### ⚠️ Remaining Known Gaps
-
-- `POST /api/datalocality/record` handler is a closure in `main()` — cannot unit-test without extracting to separate function
-- `fabric blueprint execute` and `fabric stage location` CLI commands lack dedicated server-endpoint integration tests
-- The generic `fabric stage <source> <target>` path is wired to a server handler (`POST /api/stage` using `workload.FileStager`) but has no CLI integration test
+| Component | Tests | Status |
+|-----------|-------|--------|
+| `capScorerAdapter` (server) | `TestCapScorerAdapterScoreCapabilityFit` — 5 scenarios (GPU, CPU, unknown, no-budget, ranking) | ✅ PASS |
+| `planner.CapabilityScorer` delegation | `TestPlanner_CapabilityScorerDelegation/Fallback/NilBudget` | ✅ PASS |
+| Blueprint HTTP handlers | `TestHandleBlueprints_Execute/Get/NotFound/Delete` | ✅ PASS |
+| Stage HTTP handlers | `TestHandleStage_Post/Get/NotFound/InvalidJSON` | ✅ PASS |
+| Data locality HTTP | `TestHandleDataLocalityRecord/Validation/Locate/Stats` | ✅ PASS |
+| `fabric blueprint` CLI | `nexus/cmd/fabric/blueprint_test.go` — 11 integration tests | ✅ PASS |
+| `fabric stage` CLI | `nexus/cmd/fabric/stage_test.go` — 6 integration tests | ✅ PASS |
+| `fabric run` CLI | `nexus/cmd/fabric/run_test.go` — 18 tests (flags, errors, blueprint delegation) | ✅ PASS |
 
 ---
 
 ## ✅ Gap 1: Runtime Adapters — VERIFIED (2026-07-16)
-
-All 10 deca engines bridged to `protocol.WorkloadType` as user-selectable runtimes.
 
 ### Architecture (5 layers)
 
