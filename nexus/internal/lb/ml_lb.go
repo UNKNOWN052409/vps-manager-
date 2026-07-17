@@ -7,25 +7,24 @@ import (
 	"github.com/omega-vps/nexus/internal/mlbridge"
 )
 
-
-// SetBanditClient attaches a contextual bandit client to the load balancer.
-// When set, the bandit augments backend selection with ML-based routing.
-// The bandit is called per-request with a 500ms timeout; if it fails or
+// SetMLClient attaches a client to the load balancer.
+// When set, the client augments backend selection with ML-based routing.
+// It is called per-request with a 500ms timeout; if it fails or
 // times out, the heuristic Score() is used as fallback.
-func (b *Balancer) SetBanditClient(client *mlbridge.BanditClient) {
+func (b *Balancer) SetMLClient(client *mlbridge.Client) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.bandit = client
+	b.mlClient = client
 }
 
-// BestBackendWithBandit returns the healthiest backend, using the bandit
+// BestBackendWithBandit returns the healthiest backend, using the ML client
 // to refine the selection when multiple backends are close in score.
 func (b *Balancer) BestBackendWithBandit(service string) *Backend {
 	b.mu.RLock()
-	bandit := b.bandit
+	mlClient := b.mlClient
 	b.mu.RUnlock()
 
-	if bandit == nil {
+	if mlClient == nil {
 		return b.BestBackend(service)
 	}
 
@@ -38,11 +37,10 @@ func (b *Balancer) BestBackendWithBandit(service string) *Backend {
 		return candidates[0]
 	}
 
-	// Build context vector for the bandit
-	// Use the first candidate's metrics as the current context
+	// Build context vector for the ML client
 	ctx := candidates[0]
 	contextVec := []float64{
-		0,                                    // backend_id (will be selected by bandit)
+		0,                                    // backend_id (selected by ML)
 		ctx.CPUUsage,                         // cpu_percent
 		ctx.RAMUsagePercent,                  // ram_percent
 		float64(ctx.ActiveConns),             // active_connections
@@ -60,16 +58,17 @@ func (b *Balancer) BestBackendWithBandit(service string) *Backend {
 		1.0,                                  // cache_hit_rate
 	}
 
-	action, err := bandit.SelectAction(contextVec)
+	resp, err := mlClient.PredictBandit(mlbridge.BanditRequest{
+		Context: contextVec,
+	})
 	if err != nil {
 		slog.Warn("[LB] Bandit call failed, using heuristic", "err", err)
 		return b.BestBackend(service)
 	}
 
-	// action.Action is 0-9, use it to select from candidates
-	idx := action.Action % len(candidates)
+	idx := resp.Action % len(candidates)
 	selected := candidates[idx]
-	slog.Debug("[LB] Bandit selected", "backend", selected.Address, "action", action.Action, "from", len(candidates))
+	slog.Debug("[LB] Bandit selected", "backend", selected.Address, "action", resp.Action, "from", len(candidates))
 	return selected
 }
 

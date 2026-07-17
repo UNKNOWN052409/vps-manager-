@@ -1,312 +1,277 @@
 package mlbridge
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
-func TestNewAnomalyClient(t *testing.T) {
-	c := NewAnomalyClient("http://localhost:9011")
+func TestDefaultConfig(t *testing.T) {
+	cfg := DefaultConfig()
+	if cfg.BaseURL != "http://127.0.0.1:9010" {
+		t.Errorf("expected default base URL, got %s", cfg.BaseURL)
+	}
+	if cfg.HTTPTimeout <= 0 {
+		t.Errorf("expected positive timeout, got %v", cfg.HTTPTimeout)
+	}
+}
+
+func TestNewClient(t *testing.T) {
+	c := NewClient(nil)
 	if c == nil {
-		t.Fatal("expected non-nil client")
+		t.Fatal("NewClient returned nil")
 	}
-	if c.baseURL != "http://localhost:9011" {
-		t.Errorf("baseURL = %q", c.baseURL)
-	}
-}
-
-func TestNewTrafficClient(t *testing.T) {
-	c := NewTrafficClient("http://localhost:9010")
-	if c == nil {
-		t.Fatal("expected non-nil client")
+	if c.cfg.BaseURL != "http://127.0.0.1:9010" {
+		t.Errorf("expected default base URL, got %s", c.cfg.BaseURL)
 	}
 }
 
-func TestAnomalyPredictValidation(t *testing.T) {
-	c := NewAnomalyClient("http://localhost:9011")
-	_, err := c.Predict([]float64{1, 2, 3})
-	if err == nil {
-		t.Error("expected error for wrong feature count")
-	}
-}
-
-func TestAnomalyPredictSuccess(t *testing.T) {
+func TestHealthEndpoint(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "POST" || r.URL.Path != "/predict" {
-			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		if r.URL.Path == "/health" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"status":"ok","models":{"tft":"loaded","autoencoder":"loaded","waf":"not_found","resource":"not_found"}}`))
+			return
 		}
-		resp := AnomalyResult{AnomalyScore: 0.01, IsAnomaly: false, Threshold: 0.05, InferenceMS: 1.2}
-		json.NewEncoder(w).Encode(resp)
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
 
-	c := NewAnomalyClient(srv.URL)
-	result, err := c.Predict(make([]float64, 16))
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	health, err := c.Health()
 	if err != nil {
-		t.Fatalf("Predict: %v", err)
-	}
-	if result.AnomalyScore != 0.01 {
-		t.Errorf("score = %f", result.AnomalyScore)
-	}
-	if result.IsAnomaly {
-		t.Error("expected no anomaly")
-	}
-}
-
-func TestAnomalyPredictServerError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"detail":"model not loaded"}`))
-	}))
-	defer srv.Close()
-
-	c := NewAnomalyClient(srv.URL)
-	_, err := c.Predict(make([]float64, 16))
-	if err == nil {
-		t.Error("expected error on 500")
-	}
-}
-
-func TestAnomalyHealth(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok","model_loaded":true}`))
-	}))
-	defer srv.Close()
-
-	c := NewAnomalyClient(srv.URL)
-	if err := c.Health(); err != nil {
 		t.Fatalf("Health: %v", err)
 	}
-}
-
-func TestAnomalyHealthUnreachable(t *testing.T) {
-	c := NewAnomalyClient("http://127.0.0.1:1")
-	err := c.Health()
-	if err == nil {
-		t.Error("expected error on unreachable server")
+	if health.Status != "ok" {
+		t.Errorf("expected status ok, got %s", health.Status)
+	}
+	if health.Models["tft"] != "loaded" {
+		t.Errorf("expected tft loaded, got %s", health.Models["tft"])
 	}
 }
 
-func TestTrafficPredictValidation(t *testing.T) {
-	c := NewTrafficClient("http://localhost:9010")
-	_, err := c.PredictTraffic(nil, 10)
-	if err == nil {
-		t.Error("expected error for empty history")
-	}
-}
-
-func TestTrafficPredictSuccess(t *testing.T) {
+func TestTrafficPrediction(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		resp := TrafficPrediction{
-			PredictedRate: 150.0,
-			LowerBound:    120.0,
-			UpperBound:    180.0,
-			Confidence:    0.85,
+		if r.URL.Path == "/predict/traffic" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"predictions":[100,101,102],"p10":[90,91,92],"p90":[110,111,112],"model":"tft"}`))
+			return
 		}
-		json.NewEncoder(w).Encode(resp)
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
 
-	c := NewTrafficClient(srv.URL)
-	result, err := c.PredictTraffic([]float64{100, 110, 120, 130}, 1)
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictTraffic(TrafficRequest{
+		Lookback: make([]float64, 240), // 48*5
+		Horizon:  3,
+	})
 	if err != nil {
 		t.Fatalf("PredictTraffic: %v", err)
 	}
-	if result.PredictedRate != 150.0 {
-		t.Errorf("rate = %f", result.PredictedRate)
+	if len(resp.Predictions) != 3 {
+		t.Errorf("expected 3 predictions, got %d", len(resp.Predictions))
 	}
 }
 
-func TestServiceManager(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "http://localhost:9010", "", "", "")
-	if sm.Anomaly == nil {
-		t.Error("expected anomaly client")
-	}
-	if sm.Traffic == nil {
-		t.Error("expected traffic client")
-	}
-}
-
-func TestServiceManagerPartial(t *testing.T) {
-	sm := NewServiceManager("http://localhost:9011", "", "", "", "")
-	if sm.Anomaly == nil {
-		t.Error("expected anomaly client")
-	}
-	if sm.Traffic != nil {
-		t.Error("expected nil traffic client when URL empty")
-	}
-}
-
-func TestServiceManagerAllHealthy(t *testing.T) {
+func TestAnomalyDetection(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
+		if r.URL.Path == "/predict/anomaly" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"anomaly_score":0.05,"reconstruction":[1,2,3],"is_anomaly":false,"threshold":0.1}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
 
-	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
-	if !sm.AllHealthy() {
-		t.Error("expected all healthy")
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictAnomaly(AnomalyRequest{Window: []float64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}})
+	if err != nil {
+		t.Fatalf("PredictAnomaly: %v", err)
+	}
+	if resp.IsAnomaly {
+		t.Error("expected no anomaly for normal window")
 	}
 }
 
-
-
-func TestNewWAFClient(t *testing.T) {
-	c := NewWAFClient("http://localhost:9012")
-	if c == nil { t.Fatal("expected non-nil client") }
-}
-
-func TestWAFPredictValidation(t *testing.T) {
-	c := NewWAFClient("http://localhost:9012")
-	_, err := c.PredictWAF([]float64{1, 2})
-	if err == nil { t.Error("expected error for wrong feature count") }
-}
-
-func TestWAFPredictSuccess(t *testing.T) {
+func TestWAFPrediction(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(WAFResult{Prediction: 0, Confidence: 0.95, Label: "benign", InferenceMS: 0.5})
+		if r.URL.Path == "/predict/waf" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"is_attack":true,"probability":0.95,"confidence":0.90}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
-	c := NewWAFClient(srv.URL)
-	result, err := c.PredictWAF(make([]float64, 16))
-	if err != nil { t.Fatalf("PredictWAF: %v", err) }
-	if result.Prediction != 0 { t.Errorf("pred = %d", result.Prediction) }
+
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictWAF(WAFRequest{Request: "GET /../../../etc/passwd HTTP/1.1"})
+	if err != nil {
+		t.Fatalf("PredictWAF: %v", err)
+	}
+	if !resp.IsAttack {
+		t.Error("expected attack classification for path traversal")
+	}
 }
 
-func TestWAFPredictServerError(t *testing.T) {
+func TestResourcePrediction(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/predict/resource" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"cpu_predicted":65.5,"ram_predicted":72.3}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer srv.Close()
+
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictResource(ResourceRequest{Features: []float64{0.5, 0.3, 0.2, 0.1, 50.0, 60.0}})
+	if err != nil {
+		t.Fatalf("PredictResource: %v", err)
+	}
+	if resp.CPUPredicted <= 0 {
+		t.Errorf("expected positive CPU prediction, got %.1f", resp.CPUPredicted)
+	}
+}
+
+func TestServiceUnavailable(t *testing.T) {
+	c := NewClient(&Config{
+		BaseURL:     "http://127.0.0.1:19999",
+		HTTPTimeout: 1,
+	})
+	_, err := c.Health()
+	if err == nil {
+		t.Error("expected error for unreachable service")
+	}
+}
+
+func TestServerError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"detail":"model inference failed"}`))
 	}))
 	defer srv.Close()
-	c := NewWAFClient(srv.URL)
-	_, err := c.PredictWAF(make([]float64, 16))
-	if err == nil { t.Error("expected error on 500") }
+
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	_, err := c.PredictTraffic(TrafficRequest{Lookback: []float64{0}, Horizon: 1})
+	if err == nil {
+		t.Error("expected error for server error response")
+	}
 }
 
-func TestWAFHealth(t *testing.T) {
+func TestConcurrentRequests(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok","model_loaded":true}`))
+		w.Write([]byte(`{"status":"ok","models":{}}`))
 	}))
 	defer srv.Close()
-	c := NewWAFClient(srv.URL)
-	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
+
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+
+	done := make(chan bool, 10)
+	for i := 0; i < 10; i++ {
+		go func() {
+			c.Health()
+			done <- true
+		}()
+	}
+	for i := 0; i < 10; i++ {
+		<-done
+	}
 }
 
-func TestNewResourceClient(t *testing.T) {
-	c := NewResourceClient("http://localhost:9013")
-	if c == nil { t.Fatal("expected non-nil client") }
-}
-
-func TestResourcePredictValidation(t *testing.T) {
-	c := NewResourceClient("http://localhost:9013")
-	_, err := c.PredictResource([]float64{1, 2})
-	if err == nil { t.Error("expected error for wrong feature count") }
-}
-
-func TestResourcePredictSuccess(t *testing.T) {
+func TestBanditPrediction(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(ResourceResult{PredictedCPU: 45.0, PredictedRAM: 60.0, PredictedDisk: 30.0, InferenceMS: 0.8})
+		if r.URL.Path == "/predict/bandit" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"action":1,"action_name":"least_connections","stats":{"n_predictions":1,"n_explored":0,"exploration_rate":0,"avg_reward":0,"action_weights":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]}}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
-	c := NewResourceClient(srv.URL)
-	result, err := c.PredictResource(make([]float64, 16))
-	if err != nil { t.Fatalf("PredictResource: %v", err) }
-	if result.PredictedCPU != 45.0 { t.Errorf("cpu = %f", result.PredictedCPU) }
+
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictBandit(BanditRequest{
+		Context: []float64{0.5, 0.3, 0.8, 0.2, 0.4},
+	})
+	if err != nil {
+		t.Fatalf("PredictBandit: %v", err)
+	}
+	if resp.Action != 1 {
+		t.Errorf("expected action 1 (least_connections), got %d (%s)", resp.Action, resp.ActionName)
+	}
+	if resp.ActionName != "least_connections" {
+		t.Errorf("expected least_connections, got %s", resp.ActionName)
+	}
+	if resp.Stats == nil {
+		t.Fatal("expected stats in response")
+	}
+	if resp.Stats.NPredictions != 1 {
+		t.Errorf("expected 1 prediction, got %d", resp.Stats.NPredictions)
+	}
 }
 
-func TestResourceHealth(t *testing.T) {
+func TestBanditWithReward(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok","model_loaded":true}`))
+		if r.URL.Path == "/predict/bandit" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"action":0,"action_name":"round_robin","stats":{"n_predictions":2,"n_explored":1,"exploration_rate":0.5,"avg_reward":0.85,"action_weights":[[0.01,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]}}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
-	c := NewResourceClient(srv.URL)
-	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
+
+	reward := 0.85
+	action := 0
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	resp, err := c.PredictBandit(BanditRequest{
+		Context:     []float64{0.5, 0.3, 0.8, 0.2, 0.4},
+		Reward:      &reward,
+		ActionTaken: &action,
+	})
+	if err != nil {
+		t.Fatalf("PredictBandit: %v", err)
+	}
+	if resp.Action != 0 {
+		t.Errorf("expected action 0 (round_robin), got %d", resp.Action)
+	}
+	if resp.Stats.ExplorationRate != 0.5 {
+		t.Errorf("expected exploration_rate 0.5, got %.2f", resp.Stats.ExplorationRate)
+	}
 }
 
-func TestServiceManagerFull(t *testing.T) {
+func TestBanditStats(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
+		if r.URL.Path == "/bandit/stats" {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"n_predictions":10,"n_explored":2,"exploration_rate":0.2,"avg_reward":0.75,"action_weights":[[0.1,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]}`))
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer srv.Close()
-	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
-	if sm.Anomaly == nil { t.Error("expected anomaly client") }
-	if sm.Traffic == nil { t.Error("expected traffic client") }
-	if sm.WAF == nil { t.Error("expected waf client") }
-	if sm.Resource == nil { t.Error("expected resource client") }
-	if !sm.AllHealthy() { t.Error("expected all healthy") }
-}
 
-
-
-func TestNewBanditClient(t *testing.T) {
-	c := NewBanditClient("http://localhost:9014")
-	if c == nil { t.Fatal("expected non-nil client") }
-}
-
-func TestBanditSelectActionValidation(t *testing.T) {
-	c := NewBanditClient("http://localhost:9014")
-	_, err := c.SelectAction([]float64{1, 2})
-	if err == nil { t.Error("expected error for wrong feature count") }
-}
-
-func TestBanditSelectActionSuccess(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(BanditAction{Action: 3, InferenceMS: 0.2})
-	}))
-	defer srv.Close()
-	c := NewBanditClient(srv.URL)
-	result, err := c.SelectAction(make([]float64, 16))
-	if err != nil { t.Fatalf("SelectAction: %v", err) }
-	if result.Action != 3 { t.Errorf("action = %d", result.Action) }
-}
-
-func TestBanditProvideFeedback(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]string{"status": "updated"})
-	}))
-	defer srv.Close()
-	c := NewBanditClient(srv.URL)
-	err := c.ProvideFeedback(make([]float64, 16), 3, -0.05)
-	if err != nil { t.Fatalf("ProvideFeedback: %v", err) }
-}
-
-func TestBanditProvideFeedbackValidation(t *testing.T) {
-	c := NewBanditClient("http://localhost:9014")
-	err := c.ProvideFeedback([]float64{1, 2}, 0, 0)
-	if err == nil { t.Error("expected error for wrong feature count") }
-}
-
-func TestBanditHealth(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	}))
-	defer srv.Close()
-	c := NewBanditClient(srv.URL)
-	if err := c.Health(); err != nil { t.Fatalf("Health: %v", err) }
-}
-
-func TestServiceManagerWithBandit(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	}))
-	defer srv.Close()
-	sm := NewServiceManager(srv.URL, srv.URL, srv.URL, srv.URL, srv.URL)
-	if sm.Bandit == nil { t.Error("expected bandit client") }
-	if !sm.AllHealthy() { t.Error("expected all healthy") }
-}
-
-func TestServiceManagerUnhealthy(t *testing.T) {
-	sm := NewServiceManager("http://127.0.0.1:1", "", "", "", "")
-	if sm.AllHealthy() {
-		t.Error("expected unhealthy")
+	c := NewClient(&Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second})
+	stats, err := c.BanditStats()
+	if err != nil {
+		t.Fatalf("BanditStats: %v", err)
+	}
+	if stats.NPredictions != 10 {
+		t.Errorf("expected 10 predictions, got %d", stats.NPredictions)
+	}
+	if stats.NExplored != 2 {
+		t.Errorf("expected 2 explorations, got %d", stats.NExplored)
+	}
+	if stats.AvgReward != 0.75 {
+		t.Errorf("expected avg_reward 0.75, got %.2f", stats.AvgReward)
+	}
+	if len(stats.ActionWeights) != 3 {
+		t.Errorf("expected 3 action weight rows, got %d", len(stats.ActionWeights))
 	}
 }

@@ -1,7 +1,20 @@
-// Package mlbridge provides Go clients for Python ML microservices.
+// Package mlbridge provides a Go client for the Python ML Engine inference services.
 //
-// Each ML model runs as a standalone Python/FastAPI/ONNX process.
-// mlbridge handles HTTP communication, retry, and data marshalling.
+// It communicates with the FastAPI server running on localhost:9010 via HTTP.
+// All models run on CPU via ONNX Runtime — no GPU, no billing, <200MB RAM total.
+//
+// Architecture:
+//
+//	Go (this package)  ──HTTP──>  Python FastAPI  ──ONNX Runtime──>  CPU inference
+//	   │                                  │
+//	   │  POST /predict/traffic           │  tft_traffic.onnx (PyTorch → ONNX)
+//	   │  POST /predict/anomaly           │  traffic_autoencoder.onnx
+//	   │  POST /predict/waf               │  waf_classifier.joblib
+//	   │  POST /predict/resource          │  resource_cpu.cbm / resource_ram.cbm
+//	   │  GET  /health                    │
+//
+// Each model loads lazily on first use. All timeouts are 5 seconds.
+// If Python service is not running, calls return ErrServiceUnavailable.
 package mlbridge
 
 import (
@@ -9,481 +22,259 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
+	"strings"
+	"sync"
 	"time"
 )
 
-const defaultTimeout = 5 * time.Second
+// ── Configuration ───────────────────────────────────────────────────────────
 
-// ── Anomaly Detection Client ──
+// Config for the ML Engine client.
+type Config struct {
+	// BaseURL of the Python ML Engine service (e.g., "http://127.0.0.1:9010").
+	BaseURL string
 
-// AnomalyClient communicates with the Python anomaly detection service.
-type AnomalyClient struct {
-	baseURL string
-	client  *http.Client
-	timeout time.Duration
+	// HTTPTimeout for each prediction request.
+	HTTPTimeout time.Duration
 }
 
-// NewAnomalyClient creates a client for the anomaly detection service.
-func NewAnomalyClient(baseURL string) *AnomalyClient {
-	return &AnomalyClient{
-		baseURL: baseURL,
-		client:  &http.Client{Timeout: defaultTimeout},
-		timeout: defaultTimeout,
-	}
-}
-
-// AnomalyResult is the response from the anomaly detection service.
-type AnomalyResult struct {
-	AnomalyScore float64 `json:"anomaly_score"`
-	IsAnomaly    bool    `json:"is_anomaly"`
-	Threshold    float64 `json:"threshold"`
-	InferenceMS  float64 `json:"inference_ms"`
-}
-
-// Predict sends a 16-dim feature vector for anomaly scoring.
-func (c *AnomalyClient) Predict(features []float64) (*AnomalyResult, error) {
-	if len(features) != 16 {
-		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
-	}
-
-	body := map[string]any{"features": features}
-	data, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-
-	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: new request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: predict call: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("mlbridge: predict status %d: %s", resp.StatusCode, string(respBody))
-	}
-
-	var result AnomalyResult
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("mlbridge: decode response: %w", err)
-	}
-	return &result, nil
-}
-
-// Health checks if the anomaly service is reachable.
-func (c *AnomalyClient) Health() error {
-	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health req: %w", err)
-	}
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
-	}
-	return nil
-}
-
-// ── Traffic Predictor Client ──
-
-// TrafficClient communicates with the Python traffic prediction service.
-type TrafficClient struct {
-	baseURL string
-	client  *http.Client
-}
-
-// NewTrafficClient creates a client for the traffic prediction service.
-func NewTrafficClient(baseURL string) *TrafficClient {
-	return &TrafficClient{
-		baseURL: baseURL,
-		client:  &http.Client{Timeout: defaultTimeout},
+// DefaultConfig returns sensible defaults.
+func DefaultConfig() *Config {
+	return &Config{
+		BaseURL:     "http://127.0.0.1:9010",
+		HTTPTimeout: 5 * time.Second,
 	}
 }
 
-// TrafficPrediction is the response from the traffic predictor.
-type TrafficPrediction struct {
-	PredictedRate  float64 `json:"predicted_rate"`
-	LowerBound     float64 `json:"lower_bound"`
-	UpperBound     float64 `json:"upper_bound"`
-	Confidence     float64 `json:"confidence"`
-	PredictionTime string  `json:"prediction_time"`
+// ── Errors ──────────────────────────────────────────────────────────────────
+
+var (
+	// ErrServiceUnavailable is returned when the ML Engine is not reachable.
+	ErrServiceUnavailable = fmt.Errorf("ml-engine: service unavailable (is Python server running on port 9010?)")
+
+	// ErrModelNotLoaded is returned when a model has not been trained yet.
+	ErrModelNotLoaded = fmt.Errorf("ml-engine: model not loaded (run training first)")
+)
+
+// ── Client ──────────────────────────────────────────────────────────────────
+
+// Client communicates with the Python ML Engine inference service.
+type Client struct {
+	mu      sync.RWMutex
+	cfg     *Config
+	httpCli *http.Client
 }
 
-// Health checks if the traffic service is reachable.
-func (c *TrafficClient) Health() error {
-	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health req: %w", err)
+// NewClient creates a new ML Engine client.
+func NewClient(cfg *Config) *Client {
+	if cfg == nil {
+		cfg = DefaultConfig()
 	}
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health call: %w", err)
+	if cfg.HTTPTimeout <= 0 {
+		cfg.HTTPTimeout = 5 * time.Second
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
-	}
-	return nil
-}
-
-// PredictTraffic sends historical request rates and gets a forecast.
-func (c *TrafficClient) PredictTraffic(history []float64, horizon int) (*TrafficPrediction, error) {
-	if len(history) == 0 {
-		return nil, fmt.Errorf("mlbridge: history is empty")
-	}
-
-	body := map[string]any{
-		"history": history,
-		"horizon": horizon,
-	}
-	data, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-
-	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: new request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: traffic call: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("mlbridge: traffic status %d: %s", resp.StatusCode, string(respBody))
-	}
-
-	var result TrafficPrediction
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("mlbridge: decode: %w", err)
-	}
-	return &result, nil
-}
-
-
-// ── WAF ML Client ──
-
-// WAFClient communicates with the Python WAF ML classification service.
-type WAFClient struct {
-	baseURL string
-	client  *http.Client
-}
-
-// NewWAFClient creates a client for the WAF ML service.
-func NewWAFClient(baseURL string) *WAFClient {
-	return &WAFClient{
-		baseURL: baseURL,
-		client:  &http.Client{Timeout: defaultTimeout},
+	return &Client{
+		cfg: cfg,
+		httpCli: &http.Client{
+			Timeout: cfg.HTTPTimeout,
+		},
 	}
 }
 
-// WAFResult is the response from the WAF ML service.
-type WAFResult struct {
-	Prediction  int     `json:"prediction"`
+// ── Traffic Prediction ──────────────────────────────────────────────────────
+
+// TrafficRequest holds lookback data and horizon for TFT prediction.
+type TrafficRequest struct {
+	Lookback []float64 `json:"lookback"`
+	Horizon  int       `json:"horizon"`
+}
+
+// TrafficResponse holds TFT forecast results.
+type TrafficResponse struct {
+	Predictions []float64 `json:"predictions"`
+	P10         []float64 `json:"p10"`
+	P90         []float64 `json:"p90"`
+	Model       string    `json:"model"`
+}
+
+// PredictTraffic returns a TFT traffic forecast.
+func (c *Client) PredictTraffic(req TrafficRequest) (*TrafficResponse, error) {
+	resp := &TrafficResponse{}
+	err := c.do("POST", "/predict/traffic", req, resp)
+	return resp, err
+}
+
+// ── Anomaly Detection ───────────────────────────────────────────────────────
+
+// AnomalyRequest holds a window of recent traffic for autoencoder inference.
+type AnomalyRequest struct {
+	Window []float64 `json:"window"`
+}
+
+// AnomalyResponse holds the anomaly score and reconstruction.
+type AnomalyResponse struct {
+	AnomalyScore   float64   `json:"anomaly_score"`
+	Reconstruction []float64 `json:"reconstruction"`
+	IsAnomaly      bool      `json:"is_anomaly"`
+	Threshold      float64   `json:"threshold"`
+}
+
+// PredictAnomaly returns an anomaly score for the given traffic window.
+func (c *Client) PredictAnomaly(req AnomalyRequest) (*AnomalyResponse, error) {
+	resp := &AnomalyResponse{}
+	err := c.do("POST", "/predict/anomaly", req, resp)
+	return resp, err
+}
+
+// ── WAF Classification ──────────────────────────────────────────────────────
+
+// WAFRequest holds an HTTP request string for attack classification.
+type WAFRequest struct {
+	Request string `json:"request"`
+}
+
+// WAFResponse holds attack classification results.
+type WAFResponse struct {
+	IsAttack    bool    `json:"is_attack"`
+	Probability float64 `json:"probability"`
 	Confidence  float64 `json:"confidence"`
-	Label       string  `json:"label"`
-	InferenceMS float64 `json:"inference_ms"`
 }
 
-// PredictWAF sends a 16-dim feature vector for attack classification.
-func (c *WAFClient) PredictWAF(features []float64) (*WAFResult, error) {
-	if len(features) != 16 {
-		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
+// PredictWAF classifies an HTTP request as attack or benign.
+func (c *Client) PredictWAF(req WAFRequest) (*WAFResponse, error) {
+	resp := &WAFResponse{}
+	err := c.do("POST", "/predict/waf", req, resp)
+	return resp, err
+}
+
+// ── Resource Prediction ─────────────────────────────────────────────────────
+
+// ResourceRequest holds feature vector for CatBoost prediction.
+type ResourceRequest struct {
+	Features []float64 `json:"features"`
+}
+
+// ResourceResponse holds predicted CPU and RAM usage.
+type ResourceResponse struct {
+	CPUPredicted float64 `json:"cpu_predicted"`
+	RAMPredicted float64 `json:"ram_predicted"`
+}
+
+// PredictResource returns CPU and RAM usage predictions.
+func (c *Client) PredictResource(req ResourceRequest) (*ResourceResponse, error) {
+	resp := &ResourceResponse{}
+	err := c.do("POST", "/predict/resource", req, resp)
+	return resp, err
+}
+
+// ── Contextual Bandit ────────────────────────────────────────────────────────
+
+// BanditRequest holds context and optional reward for load balancing decisions.
+type BanditRequest struct {
+	Context     []float64 `json:"context"`
+	Reward      *float64  `json:"reward,omitempty"`
+	ActionTaken *int      `json:"action_taken,omitempty"`
+}
+
+// BanditResponse holds the chosen action and training stats.
+type BanditResponse struct {
+	Action     int              `json:"action"`
+	ActionName string           `json:"action_name"`
+	Stats      *BanditStats     `json:"stats"`
+}
+
+// BanditStats holds contextual bandit training statistics.
+type BanditStats struct {
+	NPredictions    int       `json:"n_predictions"`
+	NExplored       int       `json:"n_explored"`
+	ExplorationRate float64   `json:"exploration_rate"`
+	AvgReward       float64   `json:"avg_reward"`
+	ActionWeights   [][]float64 `json:"action_weights"`
+}
+
+// PredictBandit returns a load balancing action for the given context.
+// If reward and actionTaken are provided, also trains the bandit online.
+func (c *Client) PredictBandit(req BanditRequest) (*BanditResponse, error) {
+	resp := &BanditResponse{}
+	err := c.do("POST", "/predict/bandit", req, resp)
+	return resp, err
+}
+
+// BanditStats returns contextual bandit training statistics.
+func (c *Client) BanditStats() (*BanditStats, error) {
+	resp := &BanditStats{}
+	err := c.do("GET", "/bandit/stats", nil, resp)
+	return resp, err
+}
+
+// ── Health ──────────────────────────────────────────────────────────────────
+
+// HealthResponse holds ML engine status.
+type HealthResponse struct {
+	Status string                 `json:"status"`
+	Models map[string]string      `json:"models"`
+}
+
+// Health checks if the ML Engine is reachable.
+func (c *Client) Health() (*HealthResponse, error) {
+	resp := &HealthResponse{}
+	err := c.do("GET", "/health", nil, resp)
+	return resp, err
+}
+
+// ── Internal ────────────────────────────────────────────────────────────────
+
+func (c *Client) do(method, path string, reqBody, respBody interface{}) error {
+	c.mu.RLock()
+	baseURL := c.cfg.BaseURL
+	c.mu.RUnlock()
+
+	url := strings.TrimRight(baseURL, "/") + path
+
+	var bodyReader io.Reader
+	if reqBody != nil {
+		data, err := json.Marshal(reqBody)
+		if err != nil {
+			return fmt.Errorf("mlbridge: marshal request: %w", err)
+		}
+		bodyReader = bytes.NewReader(data)
 	}
-	body := map[string]any{"features": features}
-	data, err := json.Marshal(body)
+
+	req, err := http.NewRequest(method, url, bodyReader)
 	if err != nil {
-		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+		return fmt.Errorf("mlbridge: create request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: waf call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("mlbridge: waf status %d: %s", resp.StatusCode, string(respBody))
-	}
-	var result WAFResult
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("mlbridge: decode: %w", err)
-	}
-	return &result, nil
-}
 
-// Health checks if the WAF service is reachable.
-func (c *WAFClient) Health() error {
-	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	resp, err := c.httpCli.Do(req)
 	if err != nil {
-		return fmt.Errorf("mlbridge: health req: %w", err)
-	}
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health call: %w", err)
+		return fmt.Errorf("mlbridge: %w (check if ML Engine is running: %s)", ErrServiceUnavailable, url)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("mlbridge: read response: %w", err)
 	}
+
+	if resp.StatusCode >= 500 {
+		// Try to parse error detail
+		errDetail := string(body)
+		if len(errDetail) > 200 {
+			errDetail = errDetail[:200]
+		}
+		return fmt.Errorf("mlbridge: server error (%d): %s", resp.StatusCode, errDetail)
+	}
+	if resp.StatusCode == 503 {
+		return ErrModelNotLoaded
+	}
+
+	if respBody != nil {
+		if err := json.Unmarshal(body, respBody); err != nil {
+			return fmt.Errorf("mlbridge: unmarshal response: %w", err)
+		}
+	}
+
 	return nil
-}
-
-// ── Resource Prediction Client ──
-
-// ResourceClient communicates with the Python resource prediction service.
-type ResourceClient struct {
-	baseURL string
-	client  *http.Client
-}
-
-// NewResourceClient creates a client for the resource prediction service.
-func NewResourceClient(baseURL string) *ResourceClient {
-	return &ResourceClient{
-		baseURL: baseURL,
-		client:  &http.Client{Timeout: defaultTimeout},
-	}
-}
-
-// ResourceResult is the response from the resource prediction service.
-type ResourceResult struct {
-	PredictedCPU  float64 `json:"predicted_cpu"`
-	PredictedRAM  float64 `json:"predicted_ram"`
-	PredictedDisk float64 `json:"predicted_disk"`
-	InferenceMS   float64 `json:"inference_ms"`
-}
-
-// PredictResource sends a 16-dim feature vector for resource forecasting.
-func (c *ResourceClient) PredictResource(features []float64) (*ResourceResult, error) {
-	if len(features) != 16 {
-		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
-	}
-	body := map[string]any{"features": features}
-	data, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: new request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: resource call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("mlbridge: resource status %d: %s", resp.StatusCode, string(respBody))
-	}
-	var result ResourceResult
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("mlbridge: decode: %w", err)
-	}
-	return &result, nil
-}
-
-// Health checks if the resource service is reachable.
-func (c *ResourceClient) Health() error {
-	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health req: %w", err)
-	}
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
-	}
-	return nil
-}
-
-
-// ── Load Balancer Bandit Client ──
-
-// BanditClient communicates with the load balancer optimizer service.
-type BanditClient struct {
-	baseURL string
-	client  *http.Client
-}
-
-// NewBanditClient creates a client for the load balancer optimizer.
-func NewBanditClient(baseURL string) *BanditClient {
-	return &BanditClient{
-		baseURL: baseURL,
-		client:  &http.Client{Timeout: defaultTimeout},
-	}
-}
-
-// BanditAction is the response from select action endpoint.
-type BanditAction struct {
-	Action      int     `json:"action"`
-	InferenceMS float64 `json:"inference_ms"`
-}
-
-// SelectAction sends a 16-dim context vector and gets a routing decision.
-func (c *BanditClient) SelectAction(context []float64) (*BanditAction, error) {
-	if len(context) != 16 {
-		return nil, fmt.Errorf("mlbridge: expected 16 context features, got %d", len(context))
-	}
-	body := map[string]any{"context": context}
-	data, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-	req, err := http.NewRequest("POST", c.baseURL+"/select", bytes.NewReader(data))
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: new request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("mlbridge: bandit call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("mlbridge: bandit status %d: %s", resp.StatusCode, string(respBody))
-	}
-	var result BanditAction
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("mlbridge: decode: %w", err)
-	}
-	return &result, nil
-}
-
-// ProvideFeedback sends reward feedback to update the bandit model.
-func (c *BanditClient) ProvideFeedback(context []float64, action int, reward float64) error {
-	if len(context) != 16 {
-		return fmt.Errorf("mlbridge: expected 16 context features, got %d", len(context))
-	}
-	body := map[string]any{"context": context, "action": action, "reward": reward}
-	data, err := json.Marshal(body)
-	if err != nil {
-		return fmt.Errorf("mlbridge: marshal: %w", err)
-	}
-	req, err := http.NewRequest("POST", c.baseURL+"/feedback", bytes.NewReader(data))
-	if err != nil {
-		return fmt.Errorf("mlbridge: new request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: feedback call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("mlbridge: feedback status %d: %s", resp.StatusCode, string(respBody))
-	}
-	return nil
-}
-
-// Health checks if the bandit service is reachable.
-func (c *BanditClient) Health() error {
-	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health req: %w", err)
-	}
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("mlbridge: health call: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
-	}
-	return nil
-}
-
-// ── Service Manager ──
-
-// ServiceManager tracks ML service health and provides unified access.
-type ServiceManager struct {
-	Anomaly  *AnomalyClient
-	Traffic  *TrafficClient
-	WAF      *WAFClient
-	Resource *ResourceClient
-	Bandit   *BanditClient
-}
-
-// NewServiceManager creates a service manager with all ML clients.
-// Pass empty strings for services that are not deployed yet.
-func NewServiceManager(anomalyURL, trafficURL, wafURL, resourceURL, banditURL string) *ServiceManager {
-	sm := &ServiceManager{}
-	if anomalyURL != "" {
-		sm.Anomaly = NewAnomalyClient(anomalyURL)
-	}
-	if trafficURL != "" {
-		sm.Traffic = NewTrafficClient(trafficURL)
-	}
-	if wafURL != "" {
-		sm.WAF = NewWAFClient(wafURL)
-	}
-	if resourceURL != "" {
-		sm.Resource = NewResourceClient(resourceURL)
-	}
-	if banditURL != "" {
-		sm.Bandit = NewBanditClient(banditURL)
-	}
-	return sm
-}
-
-// AllHealthy checks all configured services are reachable.
-func (sm *ServiceManager) AllHealthy() bool {
-	ok := true
-	if sm.Anomaly != nil {
-		if err := sm.Anomaly.Health(); err != nil {
-			slog.Warn("[MLBridge] Anomaly service unhealthy", "err", err)
-			ok = false
-		}
-	}
-	if sm.Traffic != nil {
-		if err := sm.Traffic.Health(); err != nil {
-			slog.Warn("[MLBridge] Traffic service unhealthy", "err", err)
-			ok = false
-		}
-	}
-	if sm.WAF != nil {
-		if err := sm.WAF.Health(); err != nil {
-			slog.Warn("[MLBridge] WAF service unhealthy", "err", err)
-			ok = false
-		}
-	}
-	if sm.Resource != nil {
-		if err := sm.Resource.Health(); err != nil {
-			slog.Warn("[MLBridge] Resource service unhealthy", "err", err)
-			ok = false
-		}
-	}
-	if sm.Bandit != nil {
-		if err := sm.Bandit.Health(); err != nil {
-			slog.Warn("[MLBridge] Bandit service unhealthy", "err", err)
-			ok = false
-		}
-	}
-	return ok
 }

@@ -263,12 +263,14 @@ func (cp *CellPool) RecomputeScores() {
 
 // pruneOldest removes the least-recently-seen cell.
 func (cp *CellPool) pruneOldest() {
-	oldestID := ""
-	oldestTime := time.Now()
+	var oldestID string
+	var oldestTime time.Time
+	first := true
 	for id, cell := range cp.cells {
-		if cell.LastSeen.Before(oldestTime) {
+		if first || cell.LastSeen.Before(oldestTime) {
 			oldestTime = cell.LastSeen
 			oldestID = id
+			first = false
 		}
 	}
 	if oldestID != "" {

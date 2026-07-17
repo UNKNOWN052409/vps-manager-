@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
+	"github.com/omega-vps/nexus/internal/kernelbridge"
 )
 
 const version = "0.1.0"
@@ -40,6 +41,8 @@ func main() {
 		cmdList()
 	case "disconnect":
 		cmdDisconnect(os.Args[2:])
+	case "kernel-bridge":
+		cmdKernelBridge(os.Args[2:])
 	case "version", "--version", "-v":
 		fmt.Printf("fabric-bridge v%s\n", version)
 	case "help", "--help", "-h":
@@ -55,18 +58,21 @@ func usage() {
 	fmt.Print(`fabric-bridge - Kernel-level VPS connector (<500 KB, zero dependencies)
 
 Usage:
-  fabric-bridge connect <url> <token>   Connect to a Fabric VPS node
-  fabric-bridge status                  Show connection status
-  fabric-bridge ls                      List connected VPS nodes
-  fabric-bridge disconnect <vps-id>     Disconnect from a VPS node
-  fabric-bridge version                 Show version
+  fabric-bridge connect <url> <token>        Connect to a Fabric VPS node
+  fabric-bridge status                        Show connection status
+  fabric-bridge ls                            List connected VPS nodes
+  fabric-bridge disconnect <vps-id>           Disconnect from a VPS node
+  fabric-bridge kernel-bridge start <iface>   Create TUN interface and capture
+  fabric-bridge kernel-bridge stop            Stop kernel bridge and cleanup
+  fabric-bridge kernel-bridge status          Show kernel bridge state
+  fabric-bridge kernel-bridge capture <dev>   Capture raw packets on device
+  fabric-bridge kernel-bridge info            Show kernel system info
+  fabric-bridge version                       Show version
 
 Examples:
-  fabric-bridge connect vps.example.com:37893 abc123...
-  fabric-bridge connect wss://hub.fabric.dev/connect abc123...
-  fabric-bridge status
-  fabric-bridge ls
-  fabric-bridge disconnect 1
+  fabric-bridge kernel-bridge start fabric-bridge0
+  fabric-bridge kernel-bridge capture enp39s0
+  fabric-bridge kernel-bridge info
 `)
 }
 
@@ -239,3 +245,207 @@ func cmdDisconnect(args []string) {
 var _ = context.Background
 var _ = slog.Default
 var _ = time.Second
+
+// ------ Kernel Bridge Commands ------
+
+func cmdKernelBridge(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: fabric-bridge kernel-bridge <start|stop|status|capture|info>")
+		osExit(1)
+	}
+
+	sub := args[0]
+	switch sub {
+	case "start":
+		iface := "fabric-bridge0"
+		if len(args) > 1 {
+			iface = args[1]
+		}
+		cmdKernelBridgeStart(iface)
+	case "stop":
+		cmdKernelBridgeStop()
+	case "status":
+		cmdKernelBridgeStatus()
+	case "capture":
+		dev := ""
+		if len(args) > 1 {
+			dev = args[1]
+		}
+		cmdKernelBridgeCapture(dev)
+	case "info":
+		cmdKernelBridgeInfo()
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown kernel-bridge subcommand: %s\n", sub)
+		fmt.Println("Available: start, stop, status, capture, info")
+		osExit(1)
+	}
+}
+
+var activeTUN *kernelbridge.TUNDevice
+var activeCapture *kernelbridge.PacketCapture
+
+func cmdKernelBridgeStart(iface string) {
+	fmt.Printf("Creating TUN interface %s...\n", iface)
+	tun, err := kernelbridge.CreateTUN(kernelbridge.TUNConfig{
+		Name:    iface,
+		MTU:     1500,
+		Persist: true,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		fmt.Println("  Requires CAP_NET_ADMIN. Try: sudo setcap cap_net_admin+ep fabric-bridge")
+		osExit(1)
+	}
+	activeTUN = tun
+	fmt.Printf("TUN interface %s created (fd=%d)\n", tun.Name(), tun.Stats().Uptime)
+
+	// Read kernel info
+	info := kernelbridge.SystemKernelInfo()
+	if k, ok := info["kernel_version"]; ok {
+		fmt.Printf("Kernel: %s\n", k)
+	}
+	if f, ok := info["ip_forward"]; ok {
+		fmt.Printf("IP forward: %s\n", f)
+	}
+
+	fmt.Println()
+	fmt.Println("Bridge active. Use 'fabric-bridge kernel-bridge status' to check.")
+	fmt.Println("Use 'fabric-bridge kernel-bridge capture <dev>' to capture packets.")
+}
+
+func cmdKernelBridgeStop() {
+	if activeCapture != nil {
+		activeCapture.Close()
+		activeCapture = nil
+		fmt.Println("Packet capture stopped.")
+	}
+	if activeTUN != nil {
+		name := activeTUN.Name()
+		activeTUN.Close()
+		activeTUN = nil
+		fmt.Printf("TUN interface %s closed and removed.\n", name)
+	}
+	if activeTUN == nil && activeCapture == nil {
+		fmt.Println("No active kernel bridge.")
+	}
+}
+
+func cmdKernelBridgeStatus() {
+	fmt.Println("Kernel Bridge Status")
+	fmt.Println("====================")
+
+	if activeTUN != nil {
+		stats := activeTUN.Stats()
+		out, _ := json.MarshalIndent(stats, "  ", "  ")
+		fmt.Printf("TUN Device: %s\n", activeTUN.Name())
+		fmt.Printf("  Stats: %s\n", string(out))
+	} else {
+		fmt.Println("TUN Device: none")
+	}
+
+	if activeCapture != nil {
+		fmt.Printf("Capture: %v\n", activeCapture.Stats())
+	} else {
+		fmt.Println("Capture: none")
+	}
+
+	// Show kernel info
+	info := kernelbridge.SystemKernelInfo()
+	out, _ := json.MarshalIndent(info, "  ", "  ")
+	fmt.Printf("\nSystem:\n  %s\n", string(out))
+
+	// Check interfaces
+	if data, err := os.ReadFile("/proc/net/dev"); err == nil {
+		lines := strings.Split(string(data), "\n")
+		fmt.Println("\nInterfaces (from kernel):")
+		for i, line := range lines {
+			if i >= 2 && i-2 < 10 { // first 10 active interfaces
+				fields := strings.Fields(line)
+				if len(fields) >= 2 {
+					ifName := strings.TrimRight(fields[0], ":")
+					fmt.Printf("  %s (rx %s bytes)\n", ifName, fields[1])
+				}
+			}
+		}
+	}
+}
+
+func cmdKernelBridgeCapture(dev string) {
+	if dev == "" {
+		// Auto-detect: use active TUN or first non-loopback
+		if activeTUN != nil {
+			dev = activeTUN.Name()
+		} else {
+			data, err := os.ReadFile("/proc/net/dev")
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error reading interfaces: %v\n", err)
+				osExit(1)
+			}
+			lines := strings.Split(string(data), "\n")
+			for _, line := range lines[2:] { // skip header
+				fields := strings.Fields(line)
+				if len(fields) >= 2 {
+					ifName := strings.TrimRight(fields[0], ":")
+					if ifName != "lo" && ifName != "docker0" {
+						dev = ifName
+						break
+					}
+				}
+			}
+			if dev == "" {
+				fmt.Println("Error: no interface specified and none auto-detected")
+				osExit(1)
+			}
+		}
+	}
+
+	fmt.Printf("Opening raw capture on %s (requires CAP_NET_RAW)...\n", dev)
+	cap, err := kernelbridge.OpenCapture(kernelbridge.CaptureConfig{
+		Interface: dev,
+		Promisc:   true,
+		BufSize:   4 << 20,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		fmt.Println("  Requires CAP_NET_RAW. Try: sudo setcap cap_net_raw+ep fabric-bridge")
+		osExit(1)
+	}
+	activeCapture = cap
+	fmt.Printf("Capture started on %s. Reading packets (Ctrl+C to stop)...\n", dev)
+	fmt.Println()
+
+	// Read packets in a loop
+	buf := make([]byte, 65536)
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt)
+	packetCount := 0
+	done := make(chan struct{})
+
+	go func() {
+		for {
+			n, err := cap.ReadPacket(buf)
+			if err != nil {
+				break
+			}
+			packetCount++
+			if packetCount <= 5 {
+				fmt.Printf("  Packet %d: %d bytes\n", packetCount, n)
+			}
+			if packetCount == 6 {
+				fmt.Println("  ... (suppressing output)")
+			}
+		}
+		close(done)
+	}()
+
+	<-sig
+	fmt.Printf("\nCaptured %d packets total.\n", packetCount)
+	cap.Close()
+	activeCapture = nil
+}
+
+func cmdKernelBridgeInfo() {
+	info := kernelbridge.SystemKernelInfo()
+	out, _ := json.MarshalIndent(info, "", "  ")
+	fmt.Println(string(out))
+}

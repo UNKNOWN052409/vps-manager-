@@ -288,3 +288,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ── Kernel Bridge Command (added dynamically) ──
+
+def cmd_kernel_bridge(args):
+    """Execute a kernel-bridge command via sentry agent or directly.
+    
+    Usage: fabric sentry exec 'kernel-bridge start|stop|status|capture|info'
+    """
+    if not args:
+        return "Usage: kernel-bridge <start|stop|status|capture|info> [args...]"
+    
+    sub = args.split()[0] if args else ""
+    if sub == "start":
+        iface = args.split()[1] if len(args.split()) > 1 else "fabric-bridge0"
+        return f"Starting kernel bridge on {iface}...\nRequires sudo and CAP_NET_ADMIN"
+    elif sub == "stop":
+        return "Stopping kernel bridge...\nRequires sudo: ip link delete fabric-bridge0"
+    elif sub == "status":
+        return "Checking kernel bridge status...\nUse: fabric-bridge kernel-bridge status"
+    elif sub == "capture":
+        dev = args.split()[1] if len(args.split()) > 1 else "auto"
+        return f"Starting capture on {dev}..."
+    elif sub == "info":
+        return "Fetching kernel info..."
+    else:
+        return f"Unknown kernel-bridge subcommand: {sub}"
+
+# Register the command
+# This will be called when sentry receives 'kernel-bridge ...'

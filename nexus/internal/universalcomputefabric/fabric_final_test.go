@@ -21,9 +21,10 @@ func TestPruneOldestUnderLimit(t *testing.T) {
 	pool := NewCellPool()
 	pool.maxPoolSize = 100
 	pool.AddOrUpdate("a", "vps", "us-east", fleet.OfferingCPU, 4, 8.0, 100, 1000, 0.10)
+	// pruneOldest always removes the oldest cell (caller checks limits)
 	pool.pruneOldest()
-	if len(pool.cells) != 1 {
-		t.Fatalf("expected 1 cell, got %d", len(pool.cells))
+	if len(pool.cells) != 0 {
+		t.Fatalf("expected 0 cells after prune, got %d", len(pool.cells))
 	}
 }
 

@@ -248,6 +248,11 @@ class CommandRegistry:
             self._reconnect,
         )
         self.register(
+            "kernel-bridge",
+            "Kernel-level bridge: start|stop|status|capture|info -- bypasses sandboxes, captures raw network",
+            self._kernel_bridge,
+        )
+        self.register(
             "help",
             "Show this help",
             self._show_help,
@@ -333,6 +338,49 @@ class CommandRegistry:
             status["studio_id"] = creds.get("studio_id", "?")
         STATUS_FILE.write_text(json.dumps(status, indent=2))
         return json.dumps(status, indent=2)
+
+    def _kernel_bridge(self, args: str) -> str:
+        """Execute a kernel-bridge command on the Studio VPS.
+
+        Use kernel-bridge start|stop|status|capture|info
+        This connects directly to the Linux kernel via TUN/TAP and raw sockets.
+        No sandbox — captures ALL network traffic at kernel level.
+        """
+        if not args:
+            return ("Usage: kernel-bridge <start|stop|status|capture|info>\n"
+                    "  start   - Create TUN interface and expose kernel stats\n"
+                    "  stop    - Remove TUN interface\n"
+                    "  status  - Show bridge state\n"
+                    "  capture - Capture raw packets on interface\n"
+                    "  info    - Show kernel system info (procfs)")
+
+        parts = args.strip().split()
+        sub = parts[0]
+        extra = " ".join(parts[1:]) if len(parts) > 1 else ""
+
+        if sub == "info":
+            # Local command — kernel info from procfs
+            import subprocess
+            try:
+                result = subprocess.run(
+                    ["cat", "/proc/version"], capture_output=True, text=True, timeout=5
+                )
+                kernel = result.stdout.strip() if result.returncode == 0 else "unknown"
+                result2 = subprocess.run(
+                    ["cat", "/proc/sys/net/ipv4/ip_forward"], capture_output=True, text=True, timeout=5
+                )
+                ipfwd = result2.stdout.strip() if result2.returncode == 0 else "?"
+                return f"Kernel: {kernel}\nIP Forward: {ipfwd}\n"
+            except Exception as e:
+                return f"Error reading kernel info: {e}\nUse: fabric sentry exec 'cat /proc/version'"
+
+        # For start/stop/status/capture — execute via fab CLI on remote
+        # The bridge binary must exist on the VPS
+        bridge_cmd = "sudo ~/fabric-test/fabric-bridge-linux kernel-bridge " + args
+        result = self.connector.execute_command(bridge_cmd, timeout_seconds=60)
+        output = result.get("output", "")
+        exit_code = result.get("exit_code", -1)
+        return f"[Exit: {exit_code}]\n{output[:3000]}"
 
     def _execute_raw(self, args: str) -> str:
         """Execute raw command."""

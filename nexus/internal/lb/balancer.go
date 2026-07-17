@@ -235,7 +235,7 @@ type Balancer struct {
 	ipRL      *fleet.RateLimiter
 	ipRLRate  float64
 	ipRLBurst int
-	bandit *mlbridge.BanditClient
+	mlClient *mlbridge.Client
 }
 
 // New creates a load balancer. The proxy listens on a user-configured port.

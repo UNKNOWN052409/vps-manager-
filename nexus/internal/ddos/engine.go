@@ -43,7 +43,7 @@ type MiddlewareState struct {
 	metrics       Metrics
 	isRunning     bool
 	stopCh        chan struct{}
-	anomalyML *mlbridge.AnomalyClient
+	mlClient *mlbridge.Client
 }
 
 // NewMiddlewareState creates a fully wired DDoS protection state.

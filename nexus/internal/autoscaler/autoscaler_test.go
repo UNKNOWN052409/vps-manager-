@@ -37,8 +37,11 @@ func TestAutoscaler_RecordLoad(t *testing.T) {
 
 func TestAutoscaler_Evaluate_NoScale_ML(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{
-			PredictedRate: 50, LowerBound: 40, UpperBound: 60, Confidence: 0.85,
+		json.NewEncoder(w).Encode(mlbridge.TrafficResponse{
+			Predictions: []float64{50},
+			P10:         []float64{40},
+			P90:         []float64{60},
+			Model:       "tft",
 		})
 	}))
 	defer srv.Close()
@@ -48,7 +51,7 @@ func TestAutoscaler_Evaluate_NoScale_ML(t *testing.T) {
 		ScaleUpThr: 80.0, ScaleDownThr: 20.0,
 		Cooldown: 1 * time.Millisecond, StepSize: 1,
 	}, 5)
-	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
+	a.SetMLClient(mlbridge.NewClient(&mlbridge.Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second}))
 	a.RecordLoad(LoadSample{CPUPercent: 50.0, RequestRate: 500})
 
 	decision := a.Evaluate()
@@ -62,8 +65,11 @@ func TestAutoscaler_Evaluate_NoScale_ML(t *testing.T) {
 
 func TestAutoscaler_Evaluate_ScaleUp_ML(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{
-			PredictedRate: 85, LowerBound: 75, UpperBound: 95, Confidence: 0.90,
+		json.NewEncoder(w).Encode(mlbridge.TrafficResponse{
+			Predictions: []float64{85},
+			P10:         []float64{75},
+			P90:         []float64{95},
+			Model:       "tft",
 		})
 	}))
 	defer srv.Close()
@@ -73,14 +79,13 @@ func TestAutoscaler_Evaluate_ScaleUp_ML(t *testing.T) {
 		ScaleUpThr: 50.0, ScaleDownThr: 20.0,
 		Cooldown: 1 * time.Millisecond, StepSize: 1,
 	}, 2)
-	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
+	a.SetMLClient(mlbridge.NewClient(&mlbridge.Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second}))
 	a.RecordLoad(LoadSample{CPUPercent: 50.0, RequestRate: 1000})
 
 	decision := a.Evaluate()
 	if decision == nil {
 		t.Fatal("expected decision")
 	}
-	// With ML predicting 85 and threshold 50, should scale up
 	if decision.Action != "scale_up" {
 		t.Fatalf("expected scale_up, got %s", decision.Action)
 	}
@@ -103,7 +108,6 @@ func TestAutoscaler_Fallback_NoML(t *testing.T) {
 	if decision == nil {
 		t.Fatal("expected decision")
 	}
-	// Without ML, uses last CPU sample (55) as prediction
 	if decision.PredictedCPU != 55.0 {
 		t.Fatalf("expected fallback CPU 55, got %.1f", decision.PredictedCPU)
 	}
@@ -182,14 +186,14 @@ func TestAutoscaler_Evaluate_NoCooldown(t *testing.T) {
 	_ = a.Evaluate()
 }
 
-func TestSetTrafficClient(t *testing.T) {
+func TestSetMLClient(t *testing.T) {
 	a := NewAutoscaler(DefaultPolicy(), 2)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(mlbridge.TrafficPrediction{PredictedRate: 50, Confidence: 0.8})
+		json.NewEncoder(w).Encode(mlbridge.TrafficResponse{Predictions: []float64{50}})
 	}))
 	defer srv.Close()
-	a.SetTrafficClient(mlbridge.NewTrafficClient(srv.URL))
-	if a.trafficClient == nil {
-		t.Fatal("expected traffic client to be set")
+	a.SetMLClient(mlbridge.NewClient(&mlbridge.Config{BaseURL: srv.URL, HTTPTimeout: 2 * time.Second}))
+	if a.mlClient == nil {
+		t.Fatal("expected ml client to be set")
 	}
 }

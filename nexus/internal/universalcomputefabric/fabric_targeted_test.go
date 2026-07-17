@@ -95,9 +95,10 @@ func TestCellPoolPruneOldest_NotNeeded(t *testing.T) {
 	pool.maxPoolSize = 10000
 	pool.AddOrUpdate("a", "vps", "us-east", fleet.OfferingCPU, 4, 8.0, 100, 1000, 0.10)
 	pool.AddOrUpdate("b", "vps", "us-west", fleet.OfferingCPU, 4, 8.0, 100, 1000, 0.10)
-	pool.pruneOldest() // should not remove anything
-	if len(pool.cells) != 2 {
-		t.Fatalf("expected 2 cells, got %d", len(pool.cells))
+	// pruneOldest always removes the oldest cell (caller checks limits)
+	pool.pruneOldest()
+	if len(pool.cells) != 1 {
+		t.Fatalf("expected 1 cell after prune, got %d", len(pool.cells))
 	}
 }
 

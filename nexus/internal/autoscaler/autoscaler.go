@@ -1,9 +1,3 @@
-// Package autoscaler implements Predictive Autoscaling — scaling resources
-// before demand arrives using the TF Traffic Predictor ML service.
-//
-// All forecasts come from the ML service (Temporal Fusion Transformer).
-// No statistical/linear-regression fallback.
-// If the ML service is unreachable, the last known CPU sample is used.
 package autoscaler
 
 import (
@@ -59,19 +53,19 @@ type Decision struct {
 
 // Autoscaler drives ML-powered predictive scaling decisions.
 type Autoscaler struct {
-	mu            sync.Mutex
-	trafficClient *mlbridge.TrafficClient
-	samples       []LoadSample
-	policy        ScalingPolicy
-	currentNodes  int
-	lastAction    time.Time
-	decisions     []Decision
+	mu           sync.Mutex
+	mlClient     *mlbridge.Client
+	samples      []LoadSample
+	policy       ScalingPolicy
+	currentNodes int
+	lastAction   time.Time
+	decisions    []Decision
 }
 
-func (a *Autoscaler) SetTrafficClient(client *mlbridge.TrafficClient) {
+func (a *Autoscaler) SetMLClient(client *mlbridge.Client) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	a.trafficClient = client
+	a.mlClient = client
 }
 
 func NewAutoscaler(policy ScalingPolicy, initialNodes int) *Autoscaler {
@@ -83,9 +77,9 @@ func NewAutoscaler(policy ScalingPolicy, initialNodes int) *Autoscaler {
 	}
 }
 
-func (a *Autoscaler) mlPredict() (*mlbridge.TrafficPrediction, error) {
-	if a.trafficClient == nil {
-		return nil, fmt.Errorf("no traffic client")
+func (a *Autoscaler) mlPredict() (predictedRate, confidence float64, err error) {
+	if a.mlClient == nil {
+		return 0, 0, fmt.Errorf("no ml client")
 	}
 	history := make([]float64, 48)
 	for i := range history {
@@ -102,7 +96,29 @@ func (a *Autoscaler) mlPredict() (*mlbridge.TrafficPrediction, error) {
 			}
 		}
 	}
-	return a.trafficClient.PredictTraffic(history, 12)
+	resp, err := a.mlClient.PredictTraffic(mlbridge.TrafficRequest{
+		Lookback: history,
+		Horizon:  12,
+	})
+	if err != nil {
+		return 0, 0, fmt.Errorf("ml predict: %w", err)
+	}
+	if len(resp.Predictions) == 0 {
+		return 0, 0, fmt.Errorf("ml predict: empty predictions")
+	}
+	rate := resp.Predictions[0]
+	conf := 0.85
+	if len(resp.P90) > 0 && len(resp.P10) > 0 && rate != 0 {
+		interval := resp.P90[0] - resp.P10[0]
+		conf = 1 - interval/(2*rate)
+		if conf < 0 {
+			conf = 0
+		}
+		if conf > 1 {
+			conf = 1
+		}
+	}
+	return rate, conf, nil
 }
 
 func (a *Autoscaler) RecordLoad(s LoadSample) {
@@ -120,15 +136,17 @@ func (a *Autoscaler) Evaluate() *Decision {
 
 	var predictedCPU, confidence float64
 
-	if a.trafficClient != nil {
-		mlPred, err := a.mlPredict()
+	if a.mlClient != nil {
+		rate, conf, err := a.mlPredict()
 		if err == nil {
-			predictedCPU = mlPred.PredictedRate
-			confidence = mlPred.Confidence
+			predictedCPU = rate
+			confidence = conf
+		} else {
+			slog.Warn("[Autoscaler] ML prediction failed, using fallback", "err", err)
 		}
 	}
 
-	if a.trafficClient == nil || confidence == 0 {
+	if a.mlClient == nil || confidence == 0 {
 		if len(a.samples) > 0 {
 			last := a.samples[len(a.samples)-1]
 			predictedCPU = last.CPUPercent
