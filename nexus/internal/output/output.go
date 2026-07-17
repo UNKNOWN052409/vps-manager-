@@ -12,7 +12,7 @@ package output
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -346,7 +346,7 @@ func (c *Collector) cleanup() {
 	}
 
 	if removed > 0 {
-		log.Printf("[Output] Cleaned up %d expired/over-limit outputs", removed)
+		slog.Info("Cleaned up expired/over-limit outputs", "removed", removed)
 	}
 }
 

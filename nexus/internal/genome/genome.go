@@ -16,7 +16,7 @@
 package genome
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -229,8 +229,11 @@ func (g *Genome) ObserveExecution(sig ExecSignature) {
 	g.LastExecuted = sig.Timestamp
 	g.LastCellID = sig.CellID
 
-	log.Printf("[Genome] %s updated: %d executions, success=%.0f%%, avg_cost=$%.4f",
-		g.WorkloadID[:min(8, len(g.WorkloadID))], g.ExecCount, g.SuccessRate*100, g.AvgCostUSD)
+	slog.Info("Genome updated",
+		"workload", g.WorkloadID[:min(8, len(g.WorkloadID))],
+		"executions", g.ExecCount,
+		"success_pct", g.SuccessRate*100,
+		"avg_cost", g.AvgCostUSD)
 }
 
 // Recommend returns a recommendation for where to run this workload next.

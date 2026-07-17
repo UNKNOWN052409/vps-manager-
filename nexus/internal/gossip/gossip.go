@@ -22,7 +22,7 @@ package gossip
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math/rand"
 	"sync"
 	"sync/atomic"
@@ -374,8 +374,10 @@ func (n *Node) Start() {
 		n.sendPing(addr)
 		time.Sleep(50 * time.Millisecond) // stagger joins
 	}
-	log.Printf("[Gossip] Node %s started at %s with %d seed peers",
-		n.cfg.NodeID, n.transport.Addr(), len(n.cfg.SeedPeers))
+	slog.Info("Gossip node started",
+		"node", n.cfg.NodeID,
+		"addr", n.transport.Addr(),
+		"seed_peers", len(n.cfg.SeedPeers))
 
 	go n.receiveLoop()
 	go n.probeLoop()

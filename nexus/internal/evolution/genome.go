@@ -10,7 +10,7 @@ package evolution
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -432,4 +432,4 @@ func (r *Registry) Stats() map[string]interface{} {
 
 // ── Ensure genome package compiles standalone ──
 
-var _ = log.Printf
+var _ = slog.Info

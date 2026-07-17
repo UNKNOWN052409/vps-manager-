@@ -9,7 +9,7 @@ package optimizer
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -376,8 +376,11 @@ func (o *Optimizer) Learn() {
 	}
 
 	if currentLoss > 0.001 {
-		log.Printf("[Optimizer] SGD learn: step=%d, loss=%.6f, lr=%.4f, %d objectives",
-			optSGD.step, currentLoss, lr, len(weightGradients))
+		slog.Info("Optimizer SGD learn",
+			"step", optSGD.step,
+			"loss", currentLoss,
+			"lr", lr,
+			"objectives", len(weightGradients))
 	}
 }
 

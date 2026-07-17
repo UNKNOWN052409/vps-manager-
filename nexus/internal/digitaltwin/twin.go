@@ -11,7 +11,7 @@ package digitaltwin
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 )
@@ -345,7 +345,7 @@ func (t *Twin) SimulatePlacement(workloadID, nodeID string) *SimulationResult {
 	feasible := len(issues) == 0
 
 	// Log simulation
-	log.Printf("[DigitalTwin] Simulated placement %s→%s: feasible=%v, score=%.2f", workloadID, nodeID, feasible, score)
+	slog.Info("DigitalTwin simulated placement", "workload", workloadID, "node", nodeID, "feasible", feasible, "score", score)
 
 
 	// Mark overload if any dimension exceeds capacity

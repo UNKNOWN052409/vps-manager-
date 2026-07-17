@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 )
 
@@ -108,7 +108,7 @@ func (v *vultrImpl) Create(ctx context.Context, name, group string) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("Vultr create API: %s", resp.Status)
 	}
-	log.Printf("[Provider] Vultr created instance %s (%s/%s/%s, group=%s)",
-		name, region, plan, image, group)
+	slog.Info("Vultr created instance",
+		"name", name, "region", region, "plan", plan, "image", image, "group", group)
 	return nil
 }

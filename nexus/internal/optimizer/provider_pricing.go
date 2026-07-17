@@ -1,7 +1,7 @@
 package optimizer
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -240,7 +240,7 @@ func seedDefaultPrices(m *ProviderPriceModel) {
 	for _, entry := range defaults {
 		m.RecordPrice(entry)
 	}
-	log.Printf("[PriceModel] Seeded %d default provider prices", len(defaults))
+	slog.Info("Seeded default provider prices", "count", len(defaults))
 }
 
 // ── PriceProvider Interface ──

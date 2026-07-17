@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 )
 
@@ -99,7 +99,7 @@ func (l *linode) Create(ctx context.Context, name, group string) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("Linode create API: %s", resp.Status)
 	}
-	log.Printf("[Provider] Linode created instance %s (%s/%s/%s, group=%s)",
-		name, region, size, image, group)
+	slog.Info("Linode created instance",
+		"name", name, "region", region, "size", size, "image", image, "group", group)
 	return nil
 }

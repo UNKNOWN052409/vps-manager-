@@ -10,7 +10,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"strings"
 	"sync"
@@ -45,15 +45,15 @@ type Event struct {
 // Logger provides structured logging + persistent audit trail.
 type Logger struct {
 	mu      sync.Mutex
-	db      *sql.DB     // persistent audit trail
-	jsonLog *log.Logger // structured JSON output to stderr
+	db      *sql.DB          // persistent audit trail
+	jsonOut *os.File        // structured JSON output to stderr
 }
 
 // NewLogger creates an audit logger. dbPath is the SQLite file for the audit trail.
 // If empty, audit trail is disabled (structured logging still works).
 func NewLogger(dbPath string) (*Logger, error) {
 	l := &Logger{
-		jsonLog: log.New(os.Stderr, "", 0),
+		jsonOut: os.Stderr,
 	}
 
 	if dbPath != "" {
@@ -110,7 +110,7 @@ func (l *Logger) Log(severity Severity, component, action, source, target, messa
 
 	// Structured JSON to stderr
 	line, _ := json.Marshal(evt)
-	l.jsonLog.Println(string(line))
+	fmt.Fprintln(l.jsonOut, string(line))
 
 	// Persistent audit trail (async via goroutine)
 	if l.db != nil {
@@ -161,7 +161,7 @@ func (l *Logger) insertEvent(evt Event) {
 	)
 	if err != nil {
 		// Can't log to audit log if audit log is broken — log to stderr directly
-		log.Printf("[AUDIT] Write failed: %v", err)
+		slog.Warn("Audit write to DB failed", "err", err)
 	}
 }
 

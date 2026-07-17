@@ -11,7 +11,7 @@
 package datalocality
 
 import (
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"time"
@@ -75,7 +75,7 @@ func (p *Planner) RecordLocation(datasetID, cellID string, sizeGB float64) {
 	})
 	p.locations[datasetID] = filtered
 
-	log.Printf("[DataLocality] Recorded %s (%.1f GB) on %s", datasetID, sizeGB, cellID)
+	slog.Info("DataLocality recorded", "dataset", datasetID, "size_gb", sizeGB, "cell", cellID)
 }
 
 // RemoveLocation removes a dataset location (e.g., after deletion).
