@@ -1,7 +1,8 @@
 package ddos
 
 import (
-	"log/slog"
+		"github.com/omega-vps/nexus/internal/mlbridge"
+"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -42,6 +43,7 @@ type MiddlewareState struct {
 	metrics       Metrics
 	isRunning     bool
 	stopCh        chan struct{}
+	anomalyML *mlbridge.AnomalyClient
 }
 
 // NewMiddlewareState creates a fully wired DDoS protection state.

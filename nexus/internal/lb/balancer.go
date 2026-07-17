@@ -18,6 +18,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/omega-vps/nexus/internal/mlbridge"
+
 	"github.com/omega-vps/nexus/internal/fleet"
 )
 
@@ -233,6 +235,7 @@ type Balancer struct {
 	ipRL      *fleet.RateLimiter
 	ipRLRate  float64
 	ipRLBurst int
+	bandit *mlbridge.BanditClient
 }
 
 // New creates a load balancer. The proxy listens on a user-configured port.
