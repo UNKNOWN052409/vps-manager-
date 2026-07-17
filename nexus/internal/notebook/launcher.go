@@ -9,7 +9,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
-	"log"
+	"log/slog"
 	mrand "math/rand"
 	"net"
 	"os"
@@ -150,13 +150,12 @@ func (l *Launcher) Launch(ctx context.Context, opts LaunchOptions) (*Notebook, e
 	nb.PID = cmd.Process.Pid
 	nb.Status = "running"
 
-	log.Printf("[Notebook] Launched '%s' on %s (GPU=%v, image=%s, port=%d, PID=%d)",
-		opts.Name, opts.CellID, opts.GPUEnabled, image, port, cmd.Process.Pid)
+	slog.Info("Notebook launched", "name", opts.Name, "cell", opts.CellID, "gpu", opts.GPUEnabled, "image", image, "port", port, "pid", cmd.Process.Pid)
 
 	// Monitor process in background — if it exits unexpectedly, mark as failed
 	go func() {
 		if err := cmd.Wait(); err != nil {
-			log.Printf("[Notebook] Process %d exited: %v", cmd.Process.Pid, err)
+			slog.Warn("Notebook process exited", "pid", cmd.Process.Pid, "err", err)
 			l.mu.Lock()
 			if nb.Status == "running" {
 				nb.Status = "failed"
@@ -204,7 +203,7 @@ func (l *Launcher) Stop(id string) error {
 	}
 
 	nb.Status = "stopped"
-	log.Printf("[Notebook] Stopped '%s' on %s (PID=%d)", nb.Name, nb.CellID, nb.PID)
+	slog.Info("Notebook stopped", "name", nb.Name, "cell", nb.CellID, "pid", nb.PID)
 	return nil
 }
 
@@ -219,13 +218,13 @@ func findJupyter() string {
 	for _, name := range candidates {
 		path, err := exec.LookPath(name)
 		if err == nil {
-			log.Printf("[Notebook] Found jupyter binary: %s", path)
+			slog.Info("Found jupyter binary", "path", path)
 			return path
 		}
 	}
 	// If none found, assume `jupyter-lab` is on PATH and let the exec fail with
 	// a useful error message rather than silently degrading.
-	log.Printf("[Notebook] No jupyter binary found on PATH — will attempt 'jupyter-lab'")
+	slog.Info("[Notebook] No jupyter binary found on PATH — will attempt 'jupyter-lab'")
 	return "jupyter-lab"
 }
 
@@ -241,7 +240,7 @@ func selectImage(provider string, gpu bool) string {
 func generateToken(length int) string {
 	b := make([]byte, length)
 	if _, err := rand.Read(b); err != nil {
-		log.Printf("[Notebook] crypto/rand failed: %v — using math/rand fallback", err)
+		slog.Warn("crypto/rand failed, using math/rand fallback", "err", err)
 		for i := range b {
 			b[i] = byte(mrand.Intn(256))
 		}
@@ -305,7 +304,7 @@ func (l *Launcher) Cleanup(olderThan time.Duration) {
 			dir := filepath.Join(os.TempDir(), "fabric-notebooks", id)
 			os.RemoveAll(dir)
 			delete(l.notebooks, id)
-			log.Printf("[Notebook] Cleaned up %s", id)
+			slog.Info("Cleaned up notebook", "id", id)
 		}
 	}
 }
