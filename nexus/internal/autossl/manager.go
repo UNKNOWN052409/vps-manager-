@@ -66,7 +66,7 @@ type Config struct {
 // DefaultConfig returns sensible defaults for AutoSSL.
 func DefaultConfig() *Config {
 	return &Config{
-		Email:         "admin@example.com",
+		Email:         "", // Must be set before use — ACME providers require a valid contact email
 		RenewBefore:   30 * 24 * time.Hour,
 		ACMEDirectory: "https://acme-v02.api.letsencrypt.org/directory",
 		UseHTTP01:     true,
