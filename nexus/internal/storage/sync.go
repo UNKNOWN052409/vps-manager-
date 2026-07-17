@@ -12,7 +12,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"log"
+	"log/slog"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -85,8 +85,7 @@ func NewStorageController(manager *fleet.Manager) *StorageController {
 
 // Start begins the sync loop.
 func (sc *StorageController) Start() {
-	log.Printf("[Storage] Controller started (interval=%v, replication=%d, circuit-only=%v)",
-		sc.config.AutoSyncInterval, sc.config.ReplicationFactor, sc.config.CircuitOnly)
+	slog.Info("Storage controller started", "interval", sc.config.AutoSyncInterval, "replication", sc.config.ReplicationFactor, "circuit_only", sc.config.CircuitOnly)
 	ticker := time.NewTicker(sc.config.AutoSyncInterval)
 	defer ticker.Stop()
 
@@ -132,7 +131,7 @@ func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, cont
 
 	// Check exclude patterns
 	if sc.isExcluded(path) {
-		log.Printf("[Storage] File %s excluded by pattern", path)
+		slog.Info("File excluded by pattern", "path", path)
 		return nil, nil
 	}
 
@@ -167,8 +166,7 @@ func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, cont
 	// Register sync targets
 	sc.registerSyncTargetsLocked(nodeID, circuit)
 
-	log.Printf("[Storage] Registered file %s (hash=%s, size=%d, circuit=%s)",
-		path, hash[:12], size, circuit)
+	slog.Info("File registered", "path", path, "hash", hash[:12], "size", size, "circuit", circuit)
 	return entry, nil
 }
 
@@ -190,8 +188,7 @@ func (sc *StorageController) reconcile() {
 		filtered := make([]string, 0, len(entry.Nodes))
 		for _, nodeID := range entry.Nodes {
 			if quarantineMap[nodeID] {
-				log.Printf("[Storage] 🚨 Rolling back file %s from quarantined node %s",
-					entry.Path, nodeID)
+				slog.Warn("Rolling back file from quarantined node", "path", entry.Path, "node", nodeID)
 				changed = true
 				// Remove from node's file list
 				sc.removeFileFromNodeLocked(nodeID, hash)
@@ -213,8 +210,7 @@ func (sc *StorageController) reconcile() {
 				entry.Nodes = append(entry.Nodes, target)
 				sc.filesByNode[target] = append(sc.filesByNode[target], hash)
 				sc.manager.AddSyncTarget(entry.SourceNode, target)
-				log.Printf("[Storage] Replicating %s → %s (hash=%s, circuit=%s)",
-					entry.SourceNode, target, hash[:12], entry.Circuit)
+				slog.Info("Replicating file", "source", entry.SourceNode, "target", target, "hash", hash[:12], "circuit", entry.Circuit)
 			}
 		}
 	}

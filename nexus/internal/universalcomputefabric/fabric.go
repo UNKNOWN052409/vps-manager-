@@ -27,7 +27,7 @@ package universalcomputefabric
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"strings"
@@ -407,8 +407,7 @@ func (pp *PlacementPlanner) Plan(workloadID, workloadType string, requirements *
 	}
 
 	pp.totalPlans++
-	log.Printf("[UCF/Placement] Planned %s on %d cells (strategy=%s, requirements=%+v)",
-		workloadID, len(plan.TargetCells), plan.Strategy, requirements)
+	slog.Info("UCF placement planned", "workload", workloadID, "cells", len(plan.TargetCells), "strategy", plan.Strategy, "requirements", requirements)
 
 	return plan
 }
@@ -522,7 +521,7 @@ func NewLifecycleManager(pool *CellPool, hv *hypervisor.Hypervisor) *LifecycleMa
 func (lm *LifecycleManager) SetAutoProvision(enabled bool) {
 	lm.autoProvision = enabled
 	if enabled {
-		log.Printf("[UCF/Lifecycle] Auto-provision enabled")
+		slog.Info("UCF auto-provision enabled")
 	}
 }
 
@@ -534,7 +533,7 @@ func (lm *LifecycleManager) HealthCheck(ctx context.Context) (healthy, unhealthy
 		if time.Since(cell.LastSeen) > lm.retireAfter {
 			lm.pool.Remove(cell.ID)
 			retired++
-			log.Printf("[UCF/Lifecycle] Retired cell %s (unseen for %.0fs)", cell.ID, time.Since(cell.LastSeen).Seconds())
+			slog.Info("UCF retired cell (unseen)", "cell", cell.ID, "unseen_seconds", time.Since(cell.LastSeen).Seconds())
 			continue
 		}
 		if cell.CPUUsage > 0.95 {
@@ -552,7 +551,7 @@ func (lm *LifecycleManager) HealthCheck(ctx context.Context) (healthy, unhealthy
 func (lm *LifecycleManager) Rebalance() {
 	lm.pool.RecomputeScores()
 	lm.lastRebalance = time.Now()
-	log.Printf("[UCF/Lifecycle] Rebalance complete: %d cells scored", len(lm.pool.List("", "", "", true)))
+	slog.Info("UCF rebalance complete", "cells", len(lm.pool.List("", "", "", true)))
 }
 
 // Stats returns lifecycle manager statistics.
@@ -674,8 +673,7 @@ func NewFabric(hv *hypervisor.Hypervisor) *Fabric {
 // RegisterCell adds a compute cell (VPS, edge, container, etc.) to the fabric.
 func (f *Fabric) RegisterCell(cellID, provider, region string, offering fleet.OfferingType, cpuCores int, ramGB float64, diskGB uint64, bw float64, cost float64) {
 	f.Pool.AddOrUpdate(cellID, provider, region, offering, cpuCores, ramGB, diskGB, bw, cost)
-	log.Printf("[UCF] Cell registered: %s (%s/%s/%s) %dc %0.1fGB",
-		cellID, provider, region, offering, cpuCores, ramGB)
+	slog.Info("UCF cell registered", "cell", cellID, "provider", provider, "region", region, "offering", offering, "cores", cpuCores, "ram_gb", ramGB)
 
 	// Recompute scores after registration
 	f.Pool.RecomputeScores()

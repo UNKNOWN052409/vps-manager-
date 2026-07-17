@@ -3,7 +3,7 @@ package fleet
 import (
 	"encoding/base64"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -68,7 +68,7 @@ func (r *ConnRegistry) SetTransport(obs TransportObserver, coreID string) {
 	defer r.mu.Unlock()
 	r.transportObs = obs
 	r.transportCore = coreID
-	log.Printf("[Registry] Transport observer attached: core=%s", coreID)
+	slog.Info("Transport observer attached", "core", coreID)
 }
 
 // ObserveTransfer records an observed transfer through the attached transport observer.
@@ -88,7 +88,7 @@ func (r *ConnRegistry) Register(nodeID string, conn *websocket.Conn) bool {
 	if r.limit > 0 {
 		cur := r.current.Load()
 		if cur >= r.limit {
-			log.Printf("[Registry] At capacity (%d), rejecting %s", r.limit, nodeID)
+			slog.Warn("Registry at capacity, rejecting", "limit", r.limit, "node", nodeID)
 			return false
 		}
 	}
@@ -219,7 +219,7 @@ func (r *ConnRegistry) SendCommand(nodeID string, cmd protocol.Command) <-chan e
 		entry.mu.Unlock()
 
 		if err != nil {
-			log.Printf("[Registry] Send to %s failed: %v", nodeID, err)
+			slog.Error("Registry send failed", "node", nodeID, "err", err)
 		}
 
 		select {
@@ -305,7 +305,7 @@ func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Comman
 		entry.mu.Unlock()
 
 		if err != nil {
-			log.Printf("[Registry] Send to %s failed: %v", nodeID, err)
+			slog.Error("Registry send failed", "node", nodeID, "err", err)
 			r.pendingMu.Lock()
 			if pr := r.pending[cmd.CmdID]; pr != nil {
 				if pr.timer != nil {
@@ -382,7 +382,7 @@ func (r *ConnRegistry) BroadcastCommand(cmd protocol.Command) {
 			err := e.Conn.WriteMessage(websocket.TextMessage, data)
 			e.mu.Unlock()
 			if err != nil {
-				log.Printf("[Registry] Broadcast to %s failed: %v", e.NodeID, err)
+				slog.Error("Registry broadcast failed", "node", e.NodeID, "err", err)
 			}
 		}(entry)
 	}

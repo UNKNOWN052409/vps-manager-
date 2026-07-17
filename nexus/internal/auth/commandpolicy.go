@@ -12,7 +12,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"strings"
 	"sync"
 )
@@ -209,7 +209,7 @@ func (ce *CommandEnforcer) SetRolePolicy(policy *CommandPolicy) {
 	ce.rolePolicies[policy.Role] = policy
 	if ce.db != nil {
 		if err := ce.persistRolePolicy(policy); err != nil {
-			log.Printf("[CommandPolicy] persist role policy %s failed: %v", policy.Role, err)
+			slog.Error("Persist role policy failed", "role", policy.Role, "err", err)
 		}
 	}
 }
@@ -249,7 +249,7 @@ func (ce *CommandEnforcer) SetCellAllowlist(cellID string, allowlist *CellAllowl
 	ce.cellAllowlist[cellID] = allowlist
 	if ce.db != nil {
 		if err := ce.persistCellAllowlist(allowlist); err != nil {
-			log.Printf("[CommandPolicy] persist cell allowlist %s failed: %v", cellID, err)
+			slog.Error("Persist cell allowlist failed", "cell", cellID, "err", err)
 		}
 	}
 }
@@ -286,7 +286,7 @@ func (ce *CommandEnforcer) RemoveCellAllowlist(cellID string) {
 	delete(ce.cellAllowlist, cellID)
 	if ce.db != nil {
 		if _, err := ce.db.Exec("DELETE FROM command_cell_allowlists WHERE cell_id=?", cellID); err != nil {
-			log.Printf("[CommandPolicy] delete cell allowlist %s failed: %v", cellID, err)
+			slog.Error("Delete cell allowlist failed", "cell", cellID, "err", err)
 		}
 	}
 }
@@ -436,10 +436,10 @@ func (ce *CommandEnforcer) Stats() map[string]interface{} {
 // LogAuthorized logs a command forwarded to the Cell for execution.
 // Final authorization happens on the Cell side via its exec whitelist.
 func (ce *CommandEnforcer) LogAuthorized(role, cellID, command string) {
-	log.Printf("[CommandPolicy] FORWARDED: role=%s cell=%s cmd=%q", role, cellID, command)
+	slog.Info("Command forwarded", "role", role, "cell", cellID, "command", command)
 }
 
 // LogDenied logs a denied command execution attempt.
 func (ce *CommandEnforcer) LogDenied(role, cellID, command, reason string) {
-	log.Printf("[CommandPolicy] DENIED: role=%s cell=%s cmd=%q reason=%s", role, cellID, command, reason)
+	slog.Warn("Command denied", "role", role, "cell", cellID, "command", command, "reason", reason)
 }

@@ -6,7 +6,7 @@ package deploy
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -238,7 +238,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
 	d.mu.Lock()
 	d.Status = StatusDeploying
 	d.mu.Unlock()
-	log.Printf("[deploy] starting %s deployment of %s (strategy=%s)", d.ID, d.Version, d.Strategy)
+	slog.Info("Deployment started", "id", d.ID, "version", d.Version, "strategy", d.Strategy)
 
 	// Phase 1: Deploy (simulate deployment - in real use, this would swap
 	// containers, upload new binaries, or point load balancer to new target group)
@@ -248,7 +248,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
 	d.mu.Lock()
 	d.Status = StatusTesting
 	d.mu.Unlock()
-	log.Printf("[deploy] testing deployment %s", d.ID)
+	slog.Info("Deployment testing", "id", d.ID)
 
 	passed := e.runHealthChecks(ctx, d)
 
@@ -257,7 +257,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
 		d.Status = StatusFailed
 		d.EndedAt = time.Now()
 		d.mu.Unlock()
-		log.Printf("[deploy] deployment %s FAILED health checks", d.ID)
+		slog.Error("Deployment failed health checks", "id", d.ID)
 
 		if d.cfg.RollbackOnFailure {
 			e.rollback(d)
@@ -275,7 +275,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
 	e.active = d
 	e.mu.Unlock()
 
-	log.Printf("[deploy] deployment %s ACTIVE (version=%s)", d.ID, d.Version)
+	slog.Info("Deployment active", "id", d.ID, "version", d.Version)
 }
 
 func (e *Engine) runHealthChecks(ctx context.Context, d *Deployment) bool {
@@ -339,7 +339,7 @@ func (e *Engine) rollback(d *Deployment) {
 	d.Status = StatusRolledBack
 	d.mu.Unlock()
 
-	log.Printf("[deploy] ROLLED BACK deployment %s (version=%s)", d.ID, d.Version)
+	slog.Warn("Deployment rolled back", "id", d.ID, "version", d.Version)
 }
 
 // ── Predictive Traffic Scorer ───────────────────────────────────────────────
