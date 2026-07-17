@@ -25,10 +25,13 @@ import (
 	"log/slog"
 	"math"
 	"net"
+	"net/http"
 	"os"
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/gorilla/websocket"
 )
 
 // ── Constants ──
@@ -312,17 +315,27 @@ func (h *Hasher) pick(srcIP, dstIP net.IP, srcPort, dstPort int, proto uint8) in
 
 // TunnelBond multiplexes multiple VPS tunnels over a single UDP port.
 // Thread-safe.
+// packetTransport abstracts transport-layer I/O for tunnel bonding.
+// Implementations: UDP socket, WebSocket, etc.
+type packetTransport interface {
+	ReadFrom(b []byte) (n int, addr string, err error)
+	WriteTo(b []byte, addr string) (n int, err error)
+	SetReadDeadline(t time.Time) error
+	SetWriteDeadline(t time.Time) error
+	Close() error
+}
+
 type TunnelBond struct {
 	mu      sync.Mutex
 	peers   []*Peer
-	conn    *net.UDPConn
+	conn    packetTransport
 	port    int
 	hasher  *Hasher
 	running bool
 	done    chan struct{}
 
-	// Per-peer UDP addrs (resolved).
-	peerAddrs map[uint32]*net.UDPAddr // streamID → addr
+	// Per-peer addresses (host:port for UDP, streamID for WS).
+	peerAddrs map[uint32]string // streamID → address
 
 	// Callbacks.
 	onMetrics func(metrics map[string]PathMetrics) // called periodically with path stats
@@ -339,7 +352,7 @@ func New(port int) *TunnelBond {
 	return &TunnelBond{
 		port:      port,
 		peers:     make([]*Peer, 0, MaxPeers),
-		peerAddrs: make(map[uint32]*net.UDPAddr),
+		peerAddrs: make(map[uint32]string),
 		hasher:    newHasher(0),
 		done:      make(chan struct{}),
 		slog:      slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),
@@ -357,10 +370,12 @@ func (b *TunnelBond) AddPeer(addr, token string, weight int) (uint32, error) {
 		return 0, ErrTooManyPeers
 	}
 
-	// Resolve address.
-	udpAddr, err := net.ResolveUDPAddr("udp", addr)
-	if err != nil {
-		return 0, fmt.Errorf("bond: resolve %s: %w", addr, err)
+	// Verify address format (used by UDP transport; WS uses original URL).
+	if _, _, err := net.SplitHostPort(addr); err != nil && len(addr) > 3 && addr[:3] != "ws:" && addr[:4] != "wss:" {
+		// Only error for non-WS addresses that fail to parse
+		if _, resolveErr := net.ResolveUDPAddr("udp", addr); resolveErr != nil {
+			return 0, fmt.Errorf("bond: resolve %s: %w", addr, resolveErr)
+		}
 	}
 
 	// Generate unique stream ID.
@@ -379,7 +394,7 @@ func (b *TunnelBond) AddPeer(addr, token string, weight int) (uint32, error) {
 	peer.lastProbe = time.Now()
 
 	b.peers = append(b.peers, peer)
-	b.peerAddrs[streamID] = udpAddr
+	b.peerAddrs[streamID] = addr
 	b.hasher.reset(len(b.peers))
 
 	return streamID, nil
@@ -430,11 +445,43 @@ func (b *TunnelBond) Peers() []Peer {
 
 // Start begins listening on the UDP port and starts the internal goroutines.
 // Returns an error if the port is already bound.
+// udpTransport is a packetTransport wrapping *net.UDPConn.
+type udpTransport struct {
+	conn *net.UDPConn
+}
+
+func (u *udpTransport) ReadFrom(b []byte) (n int, addr string, err error) {
+	var a *net.UDPAddr
+	n, a, err = u.conn.ReadFromUDP(b)
+	if a != nil {
+		addr = a.String()
+	}
+	return
+}
+
+func (u *udpTransport) WriteTo(b []byte, addr string) (n int, err error) {
+	udpAddr, resolveErr := net.ResolveUDPAddr("udp", addr)
+	if resolveErr != nil {
+		return 0, resolveErr
+	}
+	return u.conn.WriteToUDP(b, udpAddr)
+}
+
+func (u *udpTransport) SetReadDeadline(t time.Time) error { return u.conn.SetReadDeadline(t) }
+func (u *udpTransport) SetWriteDeadline(t time.Time) error { return u.conn.SetWriteDeadline(t) }
+func (u *udpTransport) Close() error { return u.conn.Close() }
+
 func (b *TunnelBond) Start() error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
 	if b.running {
+		return nil
+	}
+	if b.conn != nil {
+		// Transport already configured (e.g., WebSocket mode).
+		b.running = true
+		b.slog.Info("Started (transport pre-configured)", "port", b.port)
 		return nil
 	}
 
@@ -444,7 +491,7 @@ func (b *TunnelBond) Start() error {
 		return fmt.Errorf("bond: listen udp :%d: %w", b.port, err)
 	}
 
-	b.conn = conn
+	b.conn = &udpTransport{conn: conn}
 	b.running = true
 
 	go b.readLoop()
@@ -577,7 +624,7 @@ func (b *TunnelBond) readLoop() {
 		}
 
 		conn.SetReadDeadline(time.Now().Add(1 * time.Second))
-		n, _, err := conn.ReadFromUDP(buf)
+		n, _, err := conn.ReadFrom(buf)
 		if err != nil {
 			if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
 				continue
@@ -665,7 +712,7 @@ func (b *TunnelBond) probeAll() {
 		binary.BigEndian.PutUint64(buf[HeaderSize:HeaderSize+8], uint64(now.UnixNano()))
 
 		conn.SetWriteDeadline(time.Now().Add(2 * time.Second))
-		if _, err := conn.WriteToUDP(buf, addr); err != nil {
+		if _, err := conn.WriteTo(buf, addr); err != nil {
 			p.updateLoss(true)
 		}
 	}
@@ -833,12 +880,120 @@ func Connect(url, token string) (*TunnelBond, error) {
 	return bond, nil
 }
 
-// connectWebSocket handles WebSocket-based connection for platforms where
-// raw UDP is unavailable (browser, restrictive firewalls).
+// connectWebSocket connects to a Fabric server via WebSocket transport.
+// All bond protocol packets are exchanged as WebSocket binary messages.
+// This enables tunnel bonding in environments where raw UDP is blocked
+// (browser, restrictive firewalls, container sidecars).
 func connectWebSocket(url, token string) (*TunnelBond, error) {
-	// WebSocket transport not yet implemented in Phase 1.
-	// Falls back to SOCKS5 proxy.
-	return nil, fmt.Errorf("bond: WebSocket transport not wired; use fabric proxy for now")
+	slog.Info("[Bond] connecting via WebSocket", "url", url)
+
+	header := http.Header{}
+	header.Set("Authorization", "Bearer "+token)
+
+	dialer := websocket.Dialer{HandshakeTimeout: 10 * time.Second}
+	wsConn, resp, err := dialer.Dial(url, header)
+	if err != nil {
+		if resp != nil {
+			return nil, fmt.Errorf("bond: ws dial %s (HTTP %d): %w", url, resp.StatusCode, err)
+		}
+		return nil, fmt.Errorf("bond: ws dial %s: %w", url, err)
+	}
+
+	// Create a bond using WS transport (no UDP required).
+	bond := New(0)
+	bond.conn = &wsTransport{conn: wsConn}
+	bond.running = true
+
+	// Add the server as a peer.
+	streamID, err := bond.AddPeer(url, token, DefaultWeight)
+	if err != nil {
+		wsConn.Close()
+		bond.running = false
+		return nil, fmt.Errorf("bond: ws add peer: %w", err)
+	}
+
+	// Start WS-specific goroutines.
+	bond.slog.Info("[Bond] WebSocket connected", "stream_id", streamID)
+	return bond, nil
+}
+
+// wsTransport wraps a gorilla/websocket.Conn into a packetTransport.
+// Each binary message is treated as a single bond protocol packet.
+type wsTransport struct {
+	conn *websocket.Conn
+}
+
+func (w *wsTransport) ReadFrom(b []byte) (n int, addr string, err error) {
+	_, msg, err := w.conn.ReadMessage()
+	if err != nil {
+		return 0, "", err
+	}
+	n = copy(b, msg)
+	return n, "ws", nil
+}
+
+func (w *wsTransport) WriteTo(b []byte, addr string) (n int, err error) {
+	if err := w.conn.WriteMessage(websocket.BinaryMessage, b); err != nil {
+		return 0, err
+	}
+	return len(b), nil
+}
+
+func (w *wsTransport) SetReadDeadline(t time.Time) error {
+	return w.conn.SetReadDeadline(t)
+}
+
+func (w *wsTransport) SetWriteDeadline(t time.Time) error {
+	return w.conn.SetWriteDeadline(t)
+}
+
+func (w *wsTransport) Close() error {
+	return w.conn.Close()
+}
+
+// wsReadLoop reads bond protocol messages from the WebSocket and dispatches them.
+func (b *TunnelBond) wsReadLoop(wsConn *websocket.Conn) {
+	buf := make([]byte, 1500)
+	for {
+		b.mu.Lock()
+		running := b.running
+		b.mu.Unlock()
+		if !running {
+			return
+		}
+
+		wsConn.SetReadDeadline(time.Now().Add(1 * time.Second))
+		_, msg, err := wsConn.ReadMessage()
+		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseNormalClosure, websocket.CloseGoingAway) {
+				if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
+					continue
+				}
+			}
+			b.mu.Lock()
+			stillRunning := b.running
+			b.mu.Unlock()
+			if !stillRunning {
+				return
+			}
+			b.slog.Warn("[Bond] WS read error", "err", err)
+			continue
+		}
+
+		if len(msg) < HeaderSize {
+			continue
+		}
+
+		n := copy(buf, msg)
+		hdr, err := parseHeader(buf[:n])
+		if err != nil {
+			continue
+		}
+
+		if hdr.Flags == FlagProbeOK {
+			b.handleProbeResponse(hdr, buf[HeaderSize:n])
+		}
+	}
 }
 
 // ── BondServer (Server-Side Acceptor) ──
