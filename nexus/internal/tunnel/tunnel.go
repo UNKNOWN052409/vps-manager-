@@ -8,7 +8,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/exec"
@@ -127,7 +127,7 @@ func (t *Tunnel) startCloudflare(ctx context.Context) error {
 	args := []string{"tunnel", "--url", fmt.Sprintf("http://localhost:%d", t.localPort)}
 	if t.domain != "" {
 		args = append(args, "--hostname", t.domain)
-		log.Printf("[Tunnel] Cloudflare → %s (permanent)", t.domain)
+		slog.Info("Cloudflare tunnel active", "domain", t.domain)
 	}
 
 	cmd := exec.CommandContext(ctx, "cloudflared", args...)
@@ -170,7 +170,7 @@ func (t *Tunnel) startNgrok(ctx context.Context) error {
 	args := []string{"http", fmt.Sprintf("%d", t.localPort), "--log=stdout"}
 	if t.domain != "" {
 		args = append(args, "--domain", t.domain)
-		log.Printf("[Tunnel] ngrok → %s (permanent)", t.domain)
+		slog.Info("ngrok tunnel active", "domain", t.domain)
 	}
 
 	cmd := exec.CommandContext(ctx, "ngrok", args...)
@@ -220,9 +220,9 @@ func (t *Tunnel) startServeo(ctx context.Context) error {
 		// Custom subdomain requested
 		// serveo: ssh -R <subdomain>:80:localhost:PORT serveo.net
 		args[5] = fmt.Sprintf("%s:80:localhost:%d", t.domain, t.localPort)
-		log.Printf("[Tunnel] Serveo → https://%s (custom subdomain)", t.domain)
+		slog.Info("Serveo tunnel active (custom subdomain)", "domain", t.domain)
 	} else {
-		log.Printf("[Tunnel] Serveo → random subdomain (use -R <name>:80:... to fix)")
+		slog.Info("Serveo tunnel active (random subdomain)")
 	}
 
 	cmd := exec.CommandContext(ctx, "ssh", args...)
@@ -326,7 +326,7 @@ func (t *Tunnel) startNginx(ctx context.Context) error {
 	if err := os.WriteFile(configPath, []byte(siteConfig), 0644); err != nil {
 		return fmt.Errorf("nginx write config: %w", err)
 	}
-	log.Printf("[Tunnel] Nginx config written: %s", configPath)
+	slog.Info("Nginx config written", "path", configPath)
 
 	// Create symlink if sites-enabled is different
 	if enabledDir != sitesDir {
@@ -344,7 +344,7 @@ func (t *Tunnel) startNginx(ctx context.Context) error {
 	if err := exec.CommandContext(ctx, "nginx", "-t").Run(); err != nil {
 		return fmt.Errorf("nginx config test failed: %w", err)
 	}
-	log.Printf("[Tunnel] Nginx config test passed")
+	slog.Info("Nginx config test passed")
 
 	// Reload nginx
 	if err := exec.CommandContext(ctx, "nginx", "-s", "reload").Run(); err != nil {
@@ -358,11 +358,11 @@ func (t *Tunnel) startNginx(ctx context.Context) error {
 	t.mu.Lock()
 	t.publicURL = publicURL
 	t.mu.Unlock()
-	log.Printf("[Tunnel] Nginx → %s", publicURL)
+	slog.Info("Nginx tunnel active", "url", publicURL)
 
 	// Wait for context cancellation then clean up
 	<-ctx.Done()
-	log.Printf("[Tunnel] Nginx tunnel stopped — config left at %s for manual cleanup", configPath)
+	slog.Info("Nginx tunnel stopped, config left for cleanup", "path", configPath)
 	return nil
 }
 
@@ -376,10 +376,10 @@ func (t *Tunnel) startTailscale(ctx context.Context) error {
 	args := []string{"serve"}
 	if useFunnel {
 		args = append(args, "--bg", "--https=443", fmt.Sprintf("localhost:%d", t.localPort))
-		log.Printf("[Tunnel] Tailscale funnel → https://<tailnet-host> (public internet)")
+		slog.Info("Tailscale funnel active (public internet)")
 	} else {
 		args = append(args, "--bg", "--https=443", fmt.Sprintf("localhost:%d", t.localPort))
-		log.Printf("[Tunnel] Tailscale serve → https://<tailnet-host> (tailnet only)")
+		slog.Info("Tailscale serve active (tailnet only)")
 	}
 
 	cmd := exec.CommandContext(ctx, "tailscale", args...)
@@ -401,12 +401,12 @@ func (t *Tunnel) startTailscale(ctx context.Context) error {
 	go func() {
 		for scanner.Scan() {
 			line := scanner.Text()
-			log.Printf("[%s] %s", t.typ, line)
+			slog.Info("Tailscale output", "type", t.typ, "line", line)
 			if url := parseTailscaleLine(line); url != "" {
 				t.mu.Lock()
 				t.publicURL = url
 				t.mu.Unlock()
-				log.Printf("[Tunnel] Tailscale Public URL: %s", url)
+				slog.Info("Tailscale public URL", "url", url)
 			}
 		}
 	}()
@@ -437,12 +437,12 @@ func (t *Tunnel) readStdout(reader io.ReadCloser, parser func(string) string) {
 	scanner := bufio.NewScanner(reader)
 	for scanner.Scan() {
 		line := scanner.Text()
-		log.Printf("[%s] %s", t.typ, line)
+		slog.Info("Tunnel provider output", "type", t.typ, "line", line)
 		if url := parser(line); url != "" {
 			t.mu.Lock()
 			t.publicURL = url
 			t.mu.Unlock()
-			log.Printf("[Tunnel] Public URL: %s", url)
+			slog.Info("Tunnel public URL", "url", url)
 		}
 	}
 }
