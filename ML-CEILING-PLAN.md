@@ -128,6 +128,28 @@ All runs comfortably on **1-core, 512MB RAM** VPS.
 9. Build Load Balancer Contextual Bandit → wire into lb package
 10. End-to-end validation + benchmarking
 
+## Implementation Status — 2026-07-18
+
+### Phase 1/3 Complete ✅
+- [x] Python FastAPI ML Engine service (ml-engine/serve/service.py) — port 9010
+- [x] 5 inference endpoints: /predict/traffic, /predict/anomaly, /predict/waf, /predict/resource, /predict/bandit
+- [x] 5 trained ONNX models (ml-engine/models/) — all load in ONNX Runtime CPUExecutionProvider
+- [x] Contextual Bandit (ml-engine/serve/bandit.py) — epsilon-greedy with online learning
+- [x] Training scripts for all models (ml-engine/train/)
+- [x] Go mlbridge client committed and wired in server main.go
+- [x] DDoS engine has ML integration hooks (RecordTrafficVolumeML)
+- [x] All 11 endpoint tests pass (edge cases: wrong context size, short lookback → proper 400)
+
+### Phase 2/3 In Progress
+- [ ] Wire anomaly detection into DDoS engine (SetMLClient currently idle)
+- [ ] Wire TFT predictions into autoscaler
+- [ ] Deploy WAF ML alongside regex WAF
+
+### Phase 3/3 Not Started
+- [ ] CatBoost resource predictor → graceful degradation
+- [ ] Contextual Bandit → load balancer integration
+- [ ] End-to-end validation with live traffic
+
 ## Verification
 - **Before vs After**: Compare RMSE/MAPE of Holt-Winters vs TFT on same data
 - **Speed test**: <5ms per prediction on 1-core CPU

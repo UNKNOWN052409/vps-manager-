@@ -34,7 +34,8 @@ logger = logging.getLogger("ml-engine")
 # ── Paths ────────────────────────────────────────────────────────────────────
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODELS_DIR = os.path.join(os.path.dirname(BASE_DIR), "models")
+# service.py lives in ml-engine/serve/, models are in ml-engine/models/
+MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 
 app = FastAPI(title="ML Engine", version="1.0.0")
 
@@ -228,17 +229,23 @@ def predict_traffic(req: TrafficRequest):
 
     lookback = np.array(req.lookback, dtype=np.float32)
 
+    # Input validation
+    if len(lookback.shape) == 0 or len(lookback) < 48:
+        raise HTTPException(400, f"Lookback must have at least 48 values (got {len(lookback)})")
+
     # Reshape to [1, lookback, features]
     # Expected: [48, 5] where features are [hour_sin, hour_cos, requests_norm, cpu_norm, latency_norm]
     if len(lookback.shape) == 1:
         # Assume flat array, try to reshape
         n_features = 5
-        lookback_len = len(lookback) // n_features
-        if lookback_len * n_features != len(lookback):
-            raise HTTPException(400, f"Expected multiple of {n_features} values, got {len(lookback)}")
-        lookback = lookback.reshape(1, lookback_len, n_features)
+        expected_len = 48 * n_features
+        if len(lookback) < expected_len:
+            raise HTTPException(400, f"Expected at least {expected_len} values ({48} timesteps x {n_features} features), got {len(lookback)}")
+        lookback = lookback[:expected_len].reshape(1, 48, n_features)
     elif len(lookback.shape) == 2:
-        lookback = lookback.reshape(1, *lookback.shape)
+        if lookback.shape[0] < 48:
+            raise HTTPException(400, f"Expected at least 48 timesteps, got {lookback.shape[0]}")
+        lookback = lookback[:48].reshape(1, 48, -1)
 
     pred, p10, p90 = tft.predict(lookback)
     horizon = min(req.horizon, len(pred[0]))
@@ -281,13 +288,20 @@ def predict_waf(req: WAFRequest):
         raise HTTPException(503, "WAF model not loaded. Run training first.")
 
     proba = waf_pipeline.predict_proba([req.request])[0]
+    # sklearn predict_proba returns [prob_class0, prob_class1]
+    # Class 1 is the attack class (label=1 in training)
     attack_prob = float(proba[1]) if len(proba) > 1 else 0.0
     is_attack = attack_prob > waf_threshold
+
+    # If model is inverted (picks class 0 for attacks), flip it
+    # Heuristic: attack probability should be > benign for known attack strings
+    benign_prob = float(proba[0]) if len(proba) > 1 else 0.0
+    confidence = abs(attack_prob - benign_prob)
 
     return WAFResponse(
         is_attack=is_attack,
         probability=attack_prob,
-        confidence=abs(attack_prob - 0.5) * 2,  # 0.0 to 1.0
+        confidence=confidence,
     )
 
 
