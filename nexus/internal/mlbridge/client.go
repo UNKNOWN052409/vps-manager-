@@ -1,0 +1,216 @@
+// Package mlbridge provides Go clients for Python ML microservices.
+//
+// Each ML model runs as a standalone Python/FastAPI/ONNX process.
+// mlbridge handles HTTP communication, retry, and data marshalling.
+package mlbridge
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+const defaultTimeout = 5 * time.Second
+
+// ── Anomaly Detection Client ──
+
+// AnomalyClient communicates with the Python anomaly detection service.
+type AnomalyClient struct {
+	baseURL string
+	client  *http.Client
+	timeout time.Duration
+}
+
+// NewAnomalyClient creates a client for the anomaly detection service.
+func NewAnomalyClient(baseURL string) *AnomalyClient {
+	return &AnomalyClient{
+		baseURL: baseURL,
+		client:  &http.Client{Timeout: defaultTimeout},
+		timeout: defaultTimeout,
+	}
+}
+
+// AnomalyResult is the response from the anomaly detection service.
+type AnomalyResult struct {
+	AnomalyScore float64 `json:"anomaly_score"`
+	IsAnomaly    bool    `json:"is_anomaly"`
+	Threshold    float64 `json:"threshold"`
+	InferenceMS  float64 `json:"inference_ms"`
+}
+
+// Predict sends a 16-dim feature vector for anomaly scoring.
+func (c *AnomalyClient) Predict(features []float64) (*AnomalyResult, error) {
+	if len(features) != 16 {
+		return nil, fmt.Errorf("mlbridge: expected 16 features, got %d", len(features))
+	}
+
+	body := map[string]any{"features": features}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+
+	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: predict call: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("mlbridge: predict status %d: %s", resp.StatusCode, string(respBody))
+	}
+
+	var result AnomalyResult
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("mlbridge: decode response: %w", err)
+	}
+	return &result, nil
+}
+
+// Health checks if the anomaly service is reachable.
+func (c *AnomalyClient) Health() error {
+	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health req: %w", err)
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+// ── Traffic Predictor Client ──
+
+// TrafficClient communicates with the Python traffic prediction service.
+type TrafficClient struct {
+	baseURL string
+	client  *http.Client
+}
+
+// NewTrafficClient creates a client for the traffic prediction service.
+func NewTrafficClient(baseURL string) *TrafficClient {
+	return &TrafficClient{
+		baseURL: baseURL,
+		client:  &http.Client{Timeout: defaultTimeout},
+	}
+}
+
+// TrafficPrediction is the response from the traffic predictor.
+type TrafficPrediction struct {
+	PredictedRate  float64 `json:"predicted_rate"`
+	LowerBound     float64 `json:"lower_bound"`
+	UpperBound     float64 `json:"upper_bound"`
+	Confidence     float64 `json:"confidence"`
+	PredictionTime string  `json:"prediction_time"`
+}
+
+// Health checks if the traffic service is reachable.
+func (c *TrafficClient) Health() error {
+	req, err := http.NewRequest("GET", c.baseURL+"/health", nil)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health req: %w", err)
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("mlbridge: health call: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("mlbridge: health status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+// PredictTraffic sends historical request rates and gets a forecast.
+func (c *TrafficClient) PredictTraffic(history []float64, horizon int) (*TrafficPrediction, error) {
+	if len(history) == 0 {
+		return nil, fmt.Errorf("mlbridge: history is empty")
+	}
+
+	body := map[string]any{
+		"history": history,
+		"horizon": horizon,
+	}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: marshal: %w", err)
+	}
+
+	req, err := http.NewRequest("POST", c.baseURL+"/predict", bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: new request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("mlbridge: traffic call: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		respBody, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("mlbridge: traffic status %d: %s", resp.StatusCode, string(respBody))
+	}
+
+	var result TrafficPrediction
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("mlbridge: decode: %w", err)
+	}
+	return &result, nil
+}
+
+// ── Service Manager ──
+
+// ServiceManager tracks ML service health and provides unified access.
+type ServiceManager struct {
+	Anomaly *AnomalyClient
+	Traffic *TrafficClient
+}
+
+// NewServiceManager creates a service manager with all ML clients.
+// Pass empty strings for services that are not deployed yet.
+func NewServiceManager(anomalyURL, trafficURL string) *ServiceManager {
+	sm := &ServiceManager{}
+	if anomalyURL != "" {
+		sm.Anomaly = NewAnomalyClient(anomalyURL)
+	}
+	if trafficURL != "" {
+		sm.Traffic = NewTrafficClient(trafficURL)
+	}
+	return sm
+}
+
+// AllHealthy checks all configured services are reachable.
+func (sm *ServiceManager) AllHealthy() bool {
+	ok := true
+	if sm.Anomaly != nil {
+		if err := sm.Anomaly.Health(); err != nil {
+			slog.Warn("[MLBridge] Anomaly service unhealthy", "err", err)
+			ok = false
+		}
+	}
+	if sm.Traffic != nil {
+		if err := sm.Traffic.Health(); err != nil {
+			slog.Warn("[MLBridge] Traffic service unhealthy", "err", err)
+			ok = false
+		}
+	}
+	return ok
+}
