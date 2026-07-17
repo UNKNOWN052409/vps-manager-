@@ -6,7 +6,7 @@ package provider
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"math/rand"
 	"os"
@@ -72,19 +72,19 @@ func NewAutoReviver() *AutoReviver {
 		do := &digitalOcean{token: token}
 		r.providers = append(r.providers, do)
 		r.creators = append(r.creators, do)
-		log.Println("[Provider] DigitalOcean enabled (revive + create)")
+		slog.Info("Provider enabled (revive + create)", "provider", "digitalocean")
 	}
 	if token := os.Getenv("LINODE_TOKEN"); token != "" {
 		ln := &linode{token: token}
 		r.providers = append(r.providers, ln)
 		r.creators = append(r.creators, ln)
-		log.Println("[Provider] Linode enabled (revive + create)")
+		slog.Info("Provider enabled (revive + create)", "provider", "linode")
 	}
 	if token := os.Getenv("VULTR_API_KEY"); token != "" {
 		vu := &vultrImpl{token: token}
 		r.providers = append(r.providers, vu)
 		r.creators = append(r.creators, vu)
-		log.Println("[Provider] Vultr enabled (revive + create)")
+		slog.Info("Provider enabled (revive + create)", "provider", "vultr")
 	}
 	return r
 }
@@ -97,7 +97,7 @@ func (a *AutoReviver) Revive(ctx context.Context, nodeID string) error {
 	// Check backoff before calling any provider API
 	wait, allowed := a.checkBackoff(nodeID)
 	if !allowed {
-		log.Printf("[Provider] Backoff active for %s — next revive in %v", nodeID, wait.Round(time.Second))
+		slog.Warn("Backoff active for node", "node", nodeID, "next_revive_in", wait.Round(time.Second))
 		return fmt.Errorf("%w: %s (next attempt in %v)", ErrBackoff, nodeID, wait.Round(time.Second))
 	}
 
@@ -110,10 +110,10 @@ func (a *AutoReviver) Revive(ctx context.Context, nodeID string) error {
 
 		if err == nil {
 			a.recordSuccess(nodeID)
-			log.Printf("[Provider] %s revived %s (attempt %d)", p.Name(), nodeID, a.getAttempts(nodeID))
+			slog.Info("Node revived", "provider", p.Name(), "node", nodeID, "attempt", a.getAttempts(nodeID))
 			return nil
 		}
-		log.Printf("[Provider] %s failed for %s: %v", p.Name(), nodeID, err)
+		slog.Error("Provider revive failed", "provider", p.Name(), "node", nodeID, "err", err)
 	}
 
 	a.recordFailure(nodeID)
@@ -181,8 +181,7 @@ func (a *AutoReviver) recordFailure(nodeID string) {
 
 	a.reviveIn[nodeID] = time.Now().Add(wait)
 
-	log.Printf("[Provider] Backoff set for %s: attempt=%d, wait=%v (cap=%v)",
-		nodeID, entry.attempts, wait.Round(time.Second), backoffMax.Round(time.Second))
+	slog.Warn("Backoff set", "node", nodeID, "attempt", entry.attempts, "wait", wait.Round(time.Second), "cap", backoffMax.Round(time.Second))
 }
 
 // recordSuccess clears backoff after a successful revive.
@@ -200,10 +199,10 @@ func (a *AutoReviver) Create(ctx context.Context, name, group string) error {
 		err := c.Create(ctx, name, group)
 		cancel()
 		if err == nil {
-			log.Printf("[Provider] %s created VPS %s (group=%s)", c.Name(), name, group)
+			slog.Info("VPS created", "provider", c.Name(), "name", name, "group", group)
 			return nil
 		}
-		log.Printf("[Provider] %s create failed for %s: %v", c.Name(), name, err)
+		slog.Error("VPS create failed", "provider", c.Name(), "name", name, "err", err)
 	}
 	return fmt.Errorf("no provider could create %s", name)
 }
