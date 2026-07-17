@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -40,15 +41,17 @@ func NewGPUAllocator(capSource CapabilityLister) *GPUAllocator {
 
 // GPURequirement describes GPU resources needed by a workload.
 type GPURequirement struct {
-	MinVRAMGB     float64 `json:"min_vram_gb"`
-	MinGPUs       int     `json:"min_gpus"`
-	PreferredGPU  string  `json:"preferred_gpu,omitempty"` // e.g. "A100", "H100", "RTX4090"
-	CUDAVersion   string  `json:"cuda_version,omitempty"`
-	MinMemoryBus  int     `json:"min_memory_bus_bits,omitempty"` // memory bus width
-	RequireECC    bool    `json:"require_ecc,omitempty"`         // ECC memory required
-	RequireMIG    bool    `json:"require_mig,omitempty"`         // MIG mode required
-	MaxPowerW     int     `json:"max_power_w,omitempty"`         // maximum TDP
-	Interconnect  string  `json:"interconnect,omitempty"`        // "nvlink", "pcie", "infiniband"
+	MinVRAMGB        float64 `json:"min_vram_gb"`
+	MinGPUs          int     `json:"min_gpus"`
+	PreferredGPU     string  `json:"preferred_gpu,omitempty"` // e.g. "A100", "H100", "RTX4090"
+	CUDAVersion      string  `json:"cuda_version,omitempty"`
+	MinMemoryBus     int     `json:"min_memory_bus_bits,omitempty"` // memory bus width
+	RequireECC       bool    `json:"require_ecc,omitempty"`         // ECC memory required
+	RequireMIG       bool    `json:"require_mig,omitempty"`         // MIG mode required
+	MaxPowerW        int     `json:"max_power_w,omitempty"`         // maximum TDP
+	Interconnect     string  `json:"interconnect,omitempty"`        // "nvlink", "pcie", "infiniband"
+	AllowFractional  bool    `json:"allow_fractional,omitempty"`    // allow MIG/vGPU fractional allocation
+	MinFractionalGPU float64 `json:"min_fractional_gpu,omitempty"`  // minimum fraction of a GPU (0.0-1.0)
 }
 
 // GPURecommendation is a placement recommendation for a GPU workload.
@@ -64,6 +67,8 @@ type GPURecommendation struct {
 	HasECC        bool    `json:"has_ecc,omitempty"`
 	SupportsMIG   bool    `json:"supports_mig,omitempty"`
 	TDPW          int     `json:"tdp_w,omitempty"`
+	Interconnect  string  `json:"interconnect,omitempty"` // "nvlink", "pcie", "infiniband"
+	FractionalGPU bool    `json:"fractional_gpu,omitempty"` // MIG/vGPU enabled for fractional allocation
 }
 
 // GPUModelSpec holds known specs for common GPU models.
@@ -82,16 +87,23 @@ type GPUModelSpec struct {
 var (
 	gpuModelMu sync.RWMutex
 	gpuModelDB = map[string]GPUModelSpec{
+		// NVIDIA Blackwell (latest generation)
+		"B200":    {VRAMGB: 192, CUDAVersion: "9.0", MemoryBusBits: 8192, HasECC: true, SupportsMIG: true, TDPW: 1000, ComputeCap: "9.0"},
+		"B100":    {VRAMGB: 96, CUDAVersion: "9.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
+		"GB200":   {VRAMGB: 288, CUDAVersion: "9.0", MemoryBusBits: 12288, HasECC: true, SupportsMIG: true, TDPW: 2700, ComputeCap: "9.0"},
+
 		// NVIDIA Ada Lovelace
 		"RTX4090":    {VRAMGB: 24, CUDAVersion: "8.9", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 450, ComputeCap: "8.9"},
 		"RTX4080S":   {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
 		"RTX4080":    {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 320, ComputeCap: "8.9"},
 		"RTX4070TiS": {VRAMGB: 16, CUDAVersion: "8.9", MemoryBusBits: 256, HasECC: false, SupportsMIG: false, TDPW: 285, ComputeCap: "8.9"},
 		"RTX4070":    {VRAMGB: 12, CUDAVersion: "8.9", MemoryBusBits: 192, HasECC: false, SupportsMIG: false, TDPW: 200, ComputeCap: "8.9"},
+		"RTX4060":    {VRAMGB: 8, CUDAVersion: "8.9", MemoryBusBits: 128, HasECC: false, SupportsMIG: false, TDPW: 115, ComputeCap: "8.9"},
 
 		// NVIDIA Hopper
 		"H100":    {VRAMGB: 80, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
 		"H100NVL": {VRAMGB: 94, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
+		"H200":    {VRAMGB: 141, CUDAVersion: "9.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 700, ComputeCap: "9.0"},
 
 		// NVIDIA Ampere
 		"A100":     {VRAMGB: 80, CUDAVersion: "8.0", MemoryBusBits: 5120, HasECC: true, SupportsMIG: true, TDPW: 400, ComputeCap: "8.0"},
@@ -99,6 +111,7 @@ var (
 		"A10G":     {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
 		"A10":      {VRAMGB: 24, CUDAVersion: "8.0", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 300, ComputeCap: "8.0"},
 		"A2":       {VRAMGB: 16, CUDAVersion: "8.0", MemoryBusBits: 128, HasECC: true, SupportsMIG: true, TDPW: 60, ComputeCap: "8.0"},
+		"A16":      {VRAMGB: 16, CUDAVersion: "8.0", MemoryBusBits: 128, HasECC: true, SupportsMIG: false, TDPW: 250, ComputeCap: "8.0"},
 
 		// NVIDIA Turing
 		"T4":      {VRAMGB: 16, CUDAVersion: "7.5", MemoryBusBits: 256, HasECC: true, SupportsMIG: false, TDPW: 70, ComputeCap: "7.5"},
@@ -110,8 +123,15 @@ var (
 
 		// AMD
 		"MI250":  {VRAMGB: 128, CUDAVersion: "rocm5", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 560, ComputeCap: "rocm"},
+		"MI250X": {VRAMGB: 128, CUDAVersion: "rocm5", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 560, ComputeCap: "rocm"},
 		"MI100":  {VRAMGB: 32, CUDAVersion: "rocm5", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 300, ComputeCap: "rocm"},
+		"MI300X": {VRAMGB: 192, CUDAVersion: "rocm6", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 750, ComputeCap: "rocm"},
+		"MI300A": {VRAMGB: 128, CUDAVersion: "rocm6", MemoryBusBits: 8192, HasECC: true, SupportsMIG: false, TDPW: 550, ComputeCap: "rocm"},
 		"RX7900": {VRAMGB: 24, CUDAVersion: "rocm5", MemoryBusBits: 384, HasECC: false, SupportsMIG: false, TDPW: 355, ComputeCap: "rocm"},
+
+		// Intel
+		"MAX1550": {VRAMGB: 128, CUDAVersion: "1.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 600, ComputeCap: "xpu"},
+		"MAX1100": {VRAMGB: 48, CUDAVersion: "1.0", MemoryBusBits: 4096, HasECC: true, SupportsMIG: false, TDPW: 350, ComputeCap: "xpu"},
 	}
 )
 
@@ -163,7 +183,7 @@ func (ga *GPUAllocator) FindGPUCandidates(req GPURequirement) []GPURecommendatio
 		return results[i].Score > results[j].Score
 	})
 
-	slog.Info("[GPU] Found GPU-capable candidates for requirement (VRAM>=%.0fGB, GPUs>=)", "count", len(results), "arg", req.MinVRAMGB, "arg", req.MinGPUs)
+	slog.Info("GPU-capable candidates found", "count", len(results), "min_vram_gb", req.MinVRAMGB, "min_gpus", req.MinGPUs)
 	return results
 }
 
@@ -258,6 +278,36 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 		score += 0.1
 	}
 
+	// Interconnect topology scoring for multi-GPU setups
+	// NVLink/NVSwitch is best for distributed training; PCIe is baseline.
+	interconnectScore := 0.0
+	if gpuCount > 1 {
+		if req.Interconnect != "" {
+			switch cell.Interconnect {
+			case "nvlink":
+				if req.Interconnect == "nvlink" || req.Interconnect == "nvswitch" {
+					interconnectScore = 0.3
+				}
+			case "nvswitch":
+				interconnectScore = 0.35
+			case "pcie":
+				if req.Interconnect == "pcie" {
+					interconnectScore = 0.15
+				}
+			case "infiniband":
+				if req.Interconnect == "infiniband" {
+					interconnectScore = 0.25
+				}
+			}
+		} else {
+			// No specific requirement — NVLink is always better
+			if cell.Interconnect == "nvlink" || cell.Interconnect == "nvswitch" {
+				interconnectScore = 0.15
+			}
+		}
+		score += interconnectScore
+	}
+
 	// Multi-GPU topology score (dense packing is better for distributed training)
 	topoScore := 0.0
 	if gpuCount > 1 {
@@ -268,6 +318,13 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 		score += 0.05 // sweet spot for most workloads
 	}
 
+	// Fractional GPU allocation check
+	fractionalGPU := false
+	if known && spec.SupportsMIG && req.AllowFractional {
+		fractionalGPU = true
+		score += 0.1 // bonus for supporting fractional allocation
+	}
+
 	// ECC bonus for workloads that don't explicitly require it
 	if !req.RequireECC && known && spec.HasECC {
 		score += 0.05
@@ -276,6 +333,16 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 	// Cap score
 	if score > 2.0 {
 		score = 2.0
+	}
+
+	// Determine interconnect string for recommendation
+	interconnectStr := cell.Interconnect
+	if interconnectStr == "" && known {
+		if spec.SupportsMIG {
+			interconnectStr = "nvlink"
+		} else {
+			interconnectStr = "pcie"
+		}
 	}
 
 	return &GPURecommendation{
@@ -290,17 +357,56 @@ func (ga *GPUAllocator) scoreCell(cell *livingcap.CellProfile, req GPURequiremen
 		HasECC:        spec.HasECC,
 		SupportsMIG:   spec.SupportsMIG,
 		TDPW:          spec.TDPW,
+		Interconnect:  interconnectStr,
+		FractionalGPU: fractionalGPU,
 	}
 }
 
 // cudaVersionCompatible checks if the available CUDA version satisfies the required version.
-// E.g., available "8.9" satisfies required "8.0".
+// Uses semver-style comparison: available "8.9" satisfies required "8.0",
+// available "8.9" satisfies required "8.9", but available "8.0" does NOT satisfy required "8.9".
 func cudaVersionCompatible(available, required string) bool {
 	// Handle ROCm vs CUDA
 	if strings.HasPrefix(available, "rocm") || strings.HasPrefix(required, "rocm") {
 		return available == required
 	}
-	return available >= required
+	// Handle compute capability (e.g., "8.9", "9.0")
+	avail := parseCUDAVersion(available)
+	needed := parseCUDAVersion(required)
+	if avail.major < 0 || needed.major < 0 {
+		return available >= required // fallback to string compare
+	}
+	if avail.major > needed.major {
+		return true
+	}
+	if avail.major == needed.major && avail.minor >= needed.minor {
+		return true
+	}
+	return false
+}
+
+// cudaVersion holds parsed CUDA version components.
+type cudaVersion struct {
+	major int
+	minor int
+}
+
+// parseCUDAVersion parses "major.minor" format (e.g., "8.9", "9.0", "7.5").
+// Returns (-1, -1) on parse failure.
+func parseCUDAVersion(v string) cudaVersion {
+	parts := strings.SplitN(v, ".", 2)
+	if len(parts) != 2 {
+		return cudaVersion{-1, -1}
+	}
+	major, err := strconv.Atoi(parts[0])
+	if err != nil {
+		return cudaVersion{-1, -1}
+	}
+	minor, err := strconv.Atoi(parts[1])
+	if err != nil {
+		return cudaVersion{-1, -1}
+	}
+	return cudaVersion{major, minor}
 }
 
 

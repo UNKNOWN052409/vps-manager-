@@ -40,6 +40,7 @@ type CellProfile struct {
 	RAMGB       float64 `json:"ram_gb"`
 	GPUModel    string  `json:"gpu_model,omitempty"`
 	VRAMGB      float64 `json:"vram_gb,omitempty"`
+	Interconnect string `json:"interconnect,omitempty"` // "nvlink", "pcie", "infiniband"
 	DiskGB      float64 `json:"disk_gb"`
 	BandwidthGB float64 `json:"bandwidth_gb"`
 
@@ -199,10 +200,11 @@ type CellProfileSnapshot struct {
 
 	CPUCount    int     `json:"cpu_count"`
 	RAMGB       float64 `json:"ram_gb"`
-	GPUModel    string  `json:"gpu_model,omitempty"`
-	VRAMGB      float64 `json:"vram_gb,omitempty"`
-	DiskGB      float64 `json:"disk_gb"`
-	BandwidthGB float64 `json:"bandwidth_gb"`
+	GPUModel     string  `json:"gpu_model,omitempty"`
+	VRAMGB       float64 `json:"vram_gb,omitempty"`
+	Interconnect string  `json:"interconnect,omitempty"`
+	DiskGB       float64 `json:"disk_gb"`
+	BandwidthGB  float64 `json:"bandwidth_gb"`
 
 	UptimePercent     float64            `json:"uptime_pct"`
 	MTBFHours         float64            `json:"mtbf_hours"`
@@ -250,6 +252,7 @@ func (cp *CellProfile) Snapshot() CellProfileSnapshot {
 		RAMGB:             cp.RAMGB,
 		GPUModel:          cp.GPUModel,
 		VRAMGB:            cp.VRAMGB,
+		Interconnect:      cp.Interconnect,
 		DiskGB:            cp.DiskGB,
 		BandwidthGB:       cp.BandwidthGB,
 		UptimePercent:     cp.UptimePercent,
