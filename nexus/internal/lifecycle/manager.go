@@ -13,7 +13,7 @@ package lifecycle
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"strings"
 	"sync"
 	"time"
@@ -157,8 +157,7 @@ func (m *Manager) RegisterNode(nodeID, platform string, lifespan *protocol.VPSLi
 	m.nodes[nodeID] = nl
 	m.mu.Unlock()
 
-	log.Printf("[Lifecycle] Registered %s: platform=%s lifespan=%v shutdown=%s prewarn=%s",
-		nodeID, platform, duration, shutdownAt.Format(time.RFC3339), preWarnAt.Format(time.RFC3339))
+	slog.Info("Registered lifecycle", "node_id", nodeID, "platform", platform, "lifespan", duration, "shutdown_at", shutdownAt.Format(time.RFC3339), "prewarn_at", preWarnAt.Format(time.RFC3339))
 }
 
 // UnregisterNode removes a node from lifecycle tracking.
@@ -175,8 +174,7 @@ func (m *Manager) Start(ctx context.Context) {
 	ticker := time.NewTicker(10 * time.Second)
 	defer ticker.Stop()
 
-	log.Printf("[Lifecycle] Manager started (pre-warn=%dmin, strategy=%s, policy=%s)",
-		m.config.PreWarnMinutes, m.config.Strategy, m.config.Policy)
+	slog.Info("Manager started", "pre_warn_min", m.config.PreWarnMinutes, "strategy", m.config.Strategy, "policy", m.config.Policy)
 
 	for {
 		select {
@@ -224,8 +222,7 @@ func (m *Manager) checkLifecycles() {
 		}
 
 		if nl.IsExpiring(now) {
-			log.Printf("[Lifecycle] 🚀 Pre-emptive restart for %s (shutdown at %s)",
-				nl.NodeID, nl.ShutdownAt.Format(time.RFC3339))
+			slog.Warn("Pre-emptive restart triggered", "id", nl.NodeID, "shutdown_at", nl.ShutdownAt.Format(time.RFC3339))
 			go m.executePreemptiveRestart(nl.NodeID)
 		}
 	}
@@ -247,7 +244,7 @@ func (m *Manager) checkLifecycles() {
 		if isRestarting {
 			continue
 		}
-		log.Printf("[Lifecycle] 💀 Unhealthy node %s (status=%s), migrating workloads", n.ID, n.Status)
+		slog.Error("Unhealthy node, migrating workloads", "id", n.ID, "status", n.Status)
 		m.drainNode(n.ID)
 	}
 }
@@ -293,7 +290,7 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 		nl.mu.Unlock()
 	}()
 
-	log.Printf("[Lifecycle] ⏳ Step 0: Pre-warming caches for %s", nodeID)
+	slog.Info("Pre-warming caches", "node_id", nodeID)
 
 	// Step 0: Pre-warm target nodes BEFORE draining
 	// This eliminates the cold-cache penalty after redistribution.
@@ -332,9 +329,9 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 				}
 				if len(depList) > 0 {
 					if err := m.wlMgr.PrefetchToNode(tID, depList); err != nil {
-						log.Printf("[Lifecycle] ⚠ Pre-warm %s failed: %v", tID, err)
+						slog.Warn("Pre-warm failed", "target", tID, "err", err)
 					} else {
-						log.Printf("[Lifecycle] ✅ Pre-warmed %d deps to %s", len(depList), tID)
+						slog.Info("Pre-warmed dependencies", "count", len(depList), "target", tID)
 					}
 				}
 			}(targetID, wls)
@@ -349,7 +346,7 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 	nl.mu.Unlock()
 
 	// Step 2: Send restart command
-	log.Printf("[Lifecycle] ⏳ Step 2: Restarting %s", nodeID)
+	slog.Info("Restarting node", "node_id", nodeID)
 
 	restartCmd := protocol.Command{
 		CmdID:  fmt.Sprintf("lifecycle-restart-%s-%d", nodeID, time.Now().UnixNano()),
@@ -365,17 +362,17 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 	select {
 	case result := <-restartCh:
 		if !result.Success {
-			log.Printf("[Lifecycle] ❌ Restart %s failed: %s", nodeID, result.Output)
+			slog.Error("Restart failed", "node_id", nodeID, "output", result.Output)
 			// Node might be dead — try to recover
 			return
 		}
-		log.Printf("[Lifecycle] ✅ Restart %s succeeded", nodeID)
+		slog.Info("Restart succeeded", "node_id", nodeID)
 	case <-time.After(30 * time.Second):
-		log.Printf("[Lifecycle] ⚠ Restart %s timed out, assuming in progress", nodeID)
+		slog.Warn("Restart timed out, assuming in progress", "node_id", nodeID)
 	}
 
 	// Step 3: Wait for node to reconnect (heartbeat will re-register)
-	log.Printf("[Lifecycle] ⏳ Step 3: Waiting for %s to come back online...", nodeID)
+	slog.Info("Waiting for node to come back online", "node_id", nodeID)
 
 	// Wait with timeout
 	deadline := time.Now().Add(2 * time.Minute)
@@ -389,25 +386,24 @@ func (m *Manager) executePreemptiveRestart(nodeID string) {
 	}
 
 	// Step 4: Return workloads (restart will extend the node's life)
-	log.Printf("[Lifecycle] ⏳ Step 4: %s refreshed, extending lifespan", nodeID)
+	slog.Info("Node refreshed, extending lifespan", "node_id", nodeID)
 
 	node := m.fleetMgr.GetNode(nodeID)
 	if node == nil {
-		log.Printf("[Lifecycle] ⚠ %s never came back online", nodeID)
+		slog.Error("Node never came back online", "node_id", nodeID)
 		return
 	}
 
-	log.Printf("[Lifecycle] ✅ %s successfully restarted (restart #%d), lifespan extended to %s",
-		nodeID, nl.RestartCount+1, nl.ShutdownAt.Format(time.RFC3339))
+	slog.Info("Node successfully restarted", "node_id", nodeID, "restart_count", nl.RestartCount+1, "lifespan_extended_to", nl.ShutdownAt.Format(time.RFC3339))
 }
 
 // drainNode redistributes all workloads from a node to other available nodes.
 func (m *Manager) drainNode(nodeID string) {
-	log.Printf("[Lifecycle] Draining %s", nodeID)
+	slog.Info("Draining node", "node_id", nodeID)
 
 	workloads := m.wlMgr.ListWorkloadsOnNode(nodeID)
 	if len(workloads) == 0 {
-		log.Printf("[Lifecycle] No workloads to drain from %s", nodeID)
+		slog.Info("No workloads to drain", "node_id", nodeID)
 		return
 	}
 
@@ -416,26 +412,23 @@ func (m *Manager) drainNode(nodeID string) {
 			continue
 		}
 
-		log.Printf("[Lifecycle] Redistributing %s (type=%s) from %s → best node",
-			wl.ID, string(wl.Type), nodeID)
+		slog.Info("Redistributing workload", "workload_id", wl.ID, "type", string(wl.Type), "from", nodeID)
 
 		targetID := m.pickAlternativeNode(nodeID, wl)
 		if targetID == "" {
-			log.Printf("[Lifecycle] ⚠ No alternative node for %s, keeping on %s",
-				wl.ID, nodeID)
+			slog.Warn("No alternative node, keeping on current", "workload_id", wl.ID, "current_node", nodeID)
 			continue
 		}
 
 		_, err := m.wlMgr.DeployWorkload(targetID, wl.Type, wl.Account,
 			wl.Creds, wl.GPUIndex, wl.Resources)
 		if err != nil {
-			log.Printf("[Lifecycle] ❌ Failed to redistribute %s to %s: %v",
-				wl.ID, targetID, err)
+			slog.Error("Failed to redistribute workload", "workload_id", wl.ID, "target", targetID, "err", err)
 			continue
 		}
 
 		m.wlMgr.UpdateStatus(wl.ID, protocol.WorkloadRemoved)
-		log.Printf("[Lifecycle] ✅ %s redistributed to %s", wl.ID, targetID)
+		slog.Info("Workload redistributed", "workload_id", wl.ID, "target", targetID)
 	}
 }
 // ReassignWorkloadsFromNode redistributes all workloads from a crashed node to
@@ -469,7 +462,7 @@ func (m *Manager) MigrateWorkload(workloadID, fromNode, toNode string) error {
 			}
 			// Mark old as removed
 			m.wlMgr.UpdateStatus(workloadID, protocol.WorkloadRemoved)
-			log.Printf("[Lifecycle] Migrated %s from %s to %s", workloadID, fromNode, toNode)
+			slog.Info("Workload migrated", "workload_id", workloadID, "from", fromNode, "to", toNode)
 			return nil
 		}
 	}

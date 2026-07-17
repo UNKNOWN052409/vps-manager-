@@ -3,7 +3,7 @@ package evolution
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -164,8 +164,7 @@ func New(id string, twin TwinSimulator, kernel EventPublisher) *Engine {
 // Start begins the continuous evolution meta-loop in a goroutine.
 // The loop runs until the context is cancelled.
 func (e *Engine) Start(ctx context.Context) {
-	log.Printf("[Evolution] Engine %s started: loop=%v evolution_rate=%.1f bench_interval=%d",
-		e.id, e.loopInterval, e.evolutionRate, e.benchInterval)
+	slog.Info("Engine started", "id", e.id, "loop", e.loopInterval, "evolution_rate", e.evolutionRate, "bench_interval", e.benchInterval)
 
 	// Register default genomes for all subsystems
 	e.registerDefaultGenomes()
@@ -184,7 +183,7 @@ func (e *Engine) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
-			log.Printf("[Evolution] Engine %s stopped: %v", e.id, ctx.Err())
+			slog.Info("Engine stopped", "id", e.id, "err", ctx.Err())
 			return
 		case <-ticker.C:
 			e.runLoop(ctx)
@@ -203,7 +202,7 @@ func (e *Engine) runLoop(ctx context.Context) {
 	count := e.loopCount
 	e.mu.Unlock()
 
-	log.Printf("[Evolution] Loop #%d starting", count)
+	slog.Info("Loop starting", "loop_count", count)
 
 	// Step 0: Observe telemetry from all genomes
 	// (already accumulated via ObserveObservation calls)
@@ -233,7 +232,7 @@ func (e *Engine) runLoop(ctx context.Context) {
 		// Step 6: Evolve architecture
 		e.evolveArchitecture(ctx)
 
-		log.Printf("[Evolution] Loop #%d evaluation took %v", count, time.Since(evaluateStart))
+		slog.Info("Loop evaluation complete", "loop_count", count, "duration", time.Since(evaluateStart))
 	}
 
 	// Step 7: Record loop metrics
@@ -249,8 +248,7 @@ func (e *Engine) runLoop(ctx context.Context) {
 	// Step 8: Validation — check that the loop itself is improving
 	e.validateLoop(loopDuration)
 
-	log.Printf("[Evolution] Loop #%d completed in %.0fms (total obs: %d, genomes: %d)",
-		count, loopDuration, totalObs, stats["total_genomes"])
+	slog.Info("Loop completed", "loop_count", count, "duration_ms", loopDuration, "total_observations", totalObs, "genomes", stats["total_genomes"])
 
 	// Publish loop event
 	if e.kernel != nil {
@@ -286,7 +284,7 @@ func (e *Engine) registerDefaultGenomes() {
 	for _, dg := range defaultGenomes {
 		g := NewNamedGenome(dg.id, dg.kind, dg.labels)
 		_ = e.genomes.Register(g)
-		log.Printf("[Evolution] Registered genome: %s/%s", dg.kind, dg.id)
+		slog.Info("Registered genome", "kind", dg.kind, "genome_id", dg.id)
 	}
 }
 
@@ -317,7 +315,7 @@ func (e *Engine) ObserveMetric(source, metric string, value float64, labels map[
 		Timestamp: time.Now(),
 	}
 	if err := e.Observe(obs); err != nil {
-		log.Printf("[Evolution] Observe error: %v", err)
+		slog.Error("Observe error", "err", err)
 	}
 }
 
@@ -395,7 +393,7 @@ func (e *Engine) kindForSource(source string) GenomeKind {
 
 // runBenchmarks runs benchmarks for all subsystems that have sufficient observations.
 func (e *Engine) runBenchmarks(ctx context.Context) {
-	log.Printf("[Evolution] Running periodic benchmarks")
+	slog.Info("Running periodic benchmarks")
 
 	kindNames := []struct {
 		kind GenomeKind
@@ -438,12 +436,12 @@ func (e *Engine) runBenchmarks(ctx context.Context) {
 		thresholds := make(map[string]float64)
 		result, err := e.bench.RunBenchmark(ctx, kn.kind, name, fn, thresholds)
 		if err != nil {
-			log.Printf("[Evolution] Benchmark %s failed: %v", name, err)
+			slog.Warn("Benchmark failed", "name", name, "err", err)
 			continue
 		}
 
 		if result.Passed && len(result.Improvement) > 0 {
-			log.Printf("[Evolution] %s improvement: %v", kn.name, result.Improvement)
+			slog.Info("Improvement observed", "kind", kn.name, "improvement", result.Improvement)
 		}
 	}
 }
@@ -476,7 +474,7 @@ func (e *Engine) publishKnowledge() {
 // simulateChanges runs proposed evolutions through the digital twin.
 func (e *Engine) simulateChanges() {
 	if e.twin == nil {
-		log.Printf("[Evolution] No digital twin available, skipping simulation")
+		slog.Warn("No digital twin available, skipping simulation")
 		return
 	}
 
@@ -500,18 +498,18 @@ func (e *Engine) simulateChanges() {
 
 	feasible, score, issues, err := e.twin.SimulateChange(changeType, params)
 	if err != nil {
-		log.Printf("[Evolution] Twin simulation failed: %v", err)
+		slog.Error("Twin simulation failed", "err", err)
 		return
 	}
 
-	log.Printf("[Evolution] Twin simulation: feasible=%v score=%.2f issues=%v", feasible, score, issues)
+	slog.Info("Twin simulation results", "feasible", feasible, "score", score, "issues", issues)
 
 	if !feasible {
 		// Slow down evolution if twin says it's risky
 		e.mu.Lock()
 		e.evolutionRate = math.Max(0.05, e.evolutionRate-0.05)
 		e.mu.Unlock()
-		log.Printf("[Evolution] Reduced evolution rate to %.2f based on twin simulation", e.evolutionRate)
+		slog.Warn("Reduced evolution rate based on twin simulation", "new_rate", e.evolutionRate)
 	}
 }
 
@@ -587,7 +585,7 @@ func (e *Engine) evolvePolicies(ctx context.Context) {
 				"new_value": change.NewValue,
 			})
 			if !feasible {
-				log.Printf("[Evolution] Skipping policy change %s/%s: twin simulation blocked", change.Policy, change.Parameter)
+				slog.Warn("Skipping policy change, blocked by twin simulation", "policy", change.Policy, "parameter", change.Parameter)
 				continue
 			}
 		}
@@ -595,8 +593,7 @@ func (e *Engine) evolvePolicies(ctx context.Context) {
 		change.DeployedAt = time.Now()
 		applied++
 
-		log.Printf("[Evolution] Policy change #%d: %s/%s → %.2f (was %.2f) reason=%s",
-			e.policyVersion, change.Policy, change.Parameter, change.NewValue, change.OldValue, change.Reason)
+		slog.Info("Policy change applied", "version", e.policyVersion, "policy", change.Policy, "parameter", change.Parameter, "new_value", change.NewValue, "old_value", change.OldValue, "reason", change.Reason)
 
 		if e.kernel != nil {
 			e.kernel.PublishEvent("policy.evolved", e.id, map[string]interface{}{
@@ -611,7 +608,7 @@ func (e *Engine) evolvePolicies(ctx context.Context) {
 		}
 	}
 
-	log.Printf("[Evolution] Applied %d/%d policy changes (version %d)", applied, len(changes), e.policyVersion)
+	slog.Info("Applied policy changes", "applied", applied, "total", len(changes), "version", e.policyVersion)
 }
 
 // ── Architecture Evolution ──
@@ -696,8 +693,7 @@ func (e *Engine) evolveArchitecture(ctx context.Context) {
 			}
 			feasible, score, _, err := e.twin.SimulateChange("architecture_evolution", params)
 			if err != nil || !feasible {
-				log.Printf("[Evolution] Architecture change %s/%s blocked by twin (feasible=%v score=%.2f err=%v)",
-					change.Component, change.Change, feasible, score, err)
+				slog.Warn("Architecture change blocked by twin", "component", change.Component, "change", change.Change, "feasible", feasible, "score", score, "err", err)
 				continue
 			}
 		}
@@ -705,8 +701,7 @@ func (e *Engine) evolveArchitecture(ctx context.Context) {
 		change.DeployedAt = time.Now()
 		applied++
 
-		log.Printf("[Evolution] Architecture change #%d: %s → %s reason=%s",
-			e.archVersion, change.Component, change.Change, change.Reason)
+		slog.Info("Architecture change applied", "version", e.archVersion, "component", change.Component, "change", change.Change, "reason", change.Reason)
 
 		if e.kernel != nil {
 			e.kernel.PublishEvent("architecture.evolved", e.id, map[string]interface{}{
@@ -718,7 +713,7 @@ func (e *Engine) evolveArchitecture(ctx context.Context) {
 		}
 	}
 
-	log.Printf("[Evolution] Applied %d/%d architecture changes (version %d)", applied, len(changes), e.archVersion)
+	slog.Info("Applied architecture changes", "applied", applied, "total", len(changes), "version", e.archVersion)
 }
 
 // ── Loop Validation ──
@@ -742,14 +737,14 @@ func (e *Engine) validateLoop(lastDurationMs float64) {
 		newInterval := e.loopInterval + 10*time.Second
 		if newInterval <= 5*time.Minute {
 			e.loopInterval = newInterval
-			log.Printf("[Evolution] Loop slowing (slope=%.2f), increased interval to %v", slope, e.loopInterval)
+			slog.Warn("Loop slowing, increased interval", "slope", slope, "new_interval", e.loopInterval)
 		}
 	} else if slope < -2.0 && e.loopInterval > 15*time.Second {
 		// Loop is speeding up — we can run more often
 		newInterval := e.loopInterval - 5*time.Second
 		if newInterval >= 10*time.Second {
 			e.loopInterval = newInterval
-			log.Printf("[Evolution] Loop speeding (slope=%.2f), decreased interval to %v", slope, e.loopInterval)
+			slog.Info("Loop speeding, decreased interval", "slope", slope, "new_interval", e.loopInterval)
 		}
 	}
 }

@@ -3,7 +3,7 @@ package fleet
 import (
 	"database/sql"
 	"fmt"
-	"log"
+	"log/slog"
 	"math/rand"
 	"sync"
 	"time"
@@ -282,13 +282,13 @@ func NewManager(dbPath string) (*Manager, error) {
 	}
 	// Enable WAL mode + busy timeout to prevent SQLITE_BUSY under concurrent fleet access.
 	if _, err := db.Exec(`PRAGMA journal_mode=WAL`); err != nil {
-		log.Printf("[Fleet] WAL mode not available: %v", err)
+		slog.Warn("WAL mode not available", "err", err)
 	}
 	if _, err := db.Exec(`PRAGMA busy_timeout=5000`); err != nil {
-		log.Printf("[Fleet] busy_timeout not set: %v", err)
+		slog.Warn("busy_timeout not set", "err", err)
 	}
 	if _, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_nodes_group ON nodes(node_group)`); err != nil {
-		log.Printf("[Fleet] Index warn: %v", err)
+		slog.Warn("Index creation warning", "err", err)
 	}
 
 	m := &Manager{
@@ -328,7 +328,7 @@ func NewManager(dbPath string) (*Manager, error) {
 			updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
 	`); err != nil {
-		log.Printf("[Fleet] Desired state schema: %v", err)
+		slog.Warn("Desired state schema creation warning", "err", err)
 	}
 
 	// Schema v3: metrics history for autoscaler
@@ -342,7 +342,7 @@ func NewManager(dbPath string) (*Manager, error) {
 			timestamp   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
 	`); err != nil {
-		log.Printf("[Fleet] Metrics schema: %v", err)
+		slog.Warn("Metrics schema creation warning", "err", err)
 	}
 
 	m.loadState()
@@ -410,7 +410,7 @@ func (m *Manager) HandleDisconnect(id string) {
 	if node.Status == StatusAlive || node.Status == StatusOverloaded {
 		node.Status = StatusRecovering
 		node.ConfirmedDisconnectAt = time.Now()
-		log.Printf("[Fleet] Node %s disconnected → RECOVERING (entry preserved for reconnection)", id)
+		slog.Info("Node disconnected, RECOVERING", "id", id)
 	}
 	node.mu.Unlock()
 	go m.updateNodeStatus(id, string(StatusRecovering))
@@ -431,7 +431,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	if !exists {
 		node = &Node{ID: id}
 		m.nodes[id] = node
-		log.Printf("[Fleet] New node: %s (group=%s, os=%s/%s)", id, group, platform, arch)
+		slog.Info("New node registered", "id", id, "group", group, "os", platform, "arch", arch)
 	} else {
 		prevGroup = node.Group
 	}
@@ -504,7 +504,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 		// Queued for persistence
 	default:
 		// Persist channel full — skip this heartbeat to avoid blocking
-		log.Printf("[Fleet] Persist queue full, skipping for %s", id)
+		slog.Warn("Persist queue full, skipping", "id", id)
 	}
 
 	// Rebuild groups index if group changed
@@ -513,7 +513,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	}
 
 	if oldStatus == StatusCrashed || oldStatus == StatusUnknown || oldStatus == StatusRecovering {
-		log.Printf("[Fleet] Node %s recovered from %s", id, oldStatus)
+		slog.Info("Node recovered", "id", id, "previous_status", oldStatus)
 	}
 }
 
@@ -664,7 +664,7 @@ func (m *Manager) MarkUserShutdown(id string) {
 	node.mu.Lock()
 	node.Status = StatusUserShutdown
 	node.mu.Unlock()
-	log.Printf("[Fleet] Node %s user-shutdown", id)
+	slog.Info("Node user-shutdown", "id", id)
 	go m.updateNodeStatus(id, string(StatusUserShutdown))
 }
 
@@ -674,7 +674,7 @@ func (m *Manager) MarkUserShutdown(id string) {
 func (m *Manager) HandleStateEvent(evt protocol.StateEvent) {
 	switch evt.Type {
 	case protocol.StateCPUHigh:
-		log.Printf("[Fleet] CPU HIGH on %s: %s", evt.NodeID, evt.Message)
+		slog.Warn("CPU HIGH on node", "id", evt.NodeID, "message", evt.Message)
 		m.nodesMu.Lock()
 		node := m.nodes[evt.NodeID]
 		m.nodesMu.Unlock()
@@ -685,36 +685,36 @@ func (m *Manager) HandleStateEvent(evt protocol.StateEvent) {
 		}
 
 	case protocol.StateOOM:
-		log.Printf("[Fleet] OOM on %s: %s", evt.NodeID, evt.Message)
+		slog.Error("OOM on node", "id", evt.NodeID, "message", evt.Message)
 		m.MarkCrashed(evt.NodeID)
 
 	case protocol.StateProcessCrash:
-		log.Printf("[Fleet] Process crash on %s: %s", evt.NodeID, evt.Message)
+		slog.Error("Process crash on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateDiskFull:
-		log.Printf("[Fleet] Disk FULL on %s: %s", evt.NodeID, evt.Message)
+		slog.Error("Disk FULL on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateGPUError:
-		log.Printf("[Fleet] GPU error on %s: %s", evt.NodeID, evt.Message)
+		slog.Error("GPU error on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateNetStall:
-		log.Printf("[Fleet] Network stall on %s: %s", evt.NodeID, evt.Message)
+		slog.Warn("Network stall on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateWorkloadDone:
-		log.Printf("[Fleet] Workload completed on %s: %s", evt.NodeID, evt.Message)
+		slog.Info("Workload completed on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateWorkloadError:
-		log.Printf("[Fleet] Workload error on %s: %s", evt.NodeID, evt.Message)
+		slog.Error("Workload error on node", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateNodeStartup:
-		log.Printf("[Fleet] Node %s came online: %s", evt.NodeID, evt.Message)
+		slog.Info("Node came online", "id", evt.NodeID, "message", evt.Message)
 
 	case protocol.StateNodeShutdown:
-		log.Printf("[Fleet] Node %s shutting down: %s", evt.NodeID, evt.Message)
+		slog.Info("Node shutting down", "id", evt.NodeID, "message", evt.Message)
 		m.MarkUserShutdown(evt.NodeID)
 
 	default:
-		log.Printf("[Fleet] Unknown state event from %s: %s", evt.NodeID, string(evt.Type))
+		slog.Warn("Unknown state event", "id", evt.NodeID, "type", string(evt.Type))
 	}
 }
 
@@ -732,7 +732,7 @@ func (m *Manager) MarkCrashed(id string) bool {
 	if node.Status == StatusAlive || node.Status == StatusOverloaded || node.Status == StatusRecovering {
 		node.Status = StatusCrashed
 		node.mu.Unlock()
-		log.Printf("[Fleet] Node %s marked CRASHED (circuit: %v)", id, m.CircuitStatus(id))
+		slog.Warn("Node marked CRASHED", "id", id, "circuit_status", m.CircuitStatus(id))
 		go m.updateNodeStatus(id, string(StatusCrashed))
 		return true
 	}
@@ -846,14 +846,14 @@ func (m *Manager) MonitorNodes(timeout time.Duration, onCrash func(string)) {
 				if !useGrace && !serverHadIssues {
 					// Only log when NOT in grace — real stale detection
 					recovering = append(recovering, c.id)
-					log.Printf("[Fleet] Node %s RECOVERING: heartbeat stale for %s; waiting before crash escalation", c.id, stale.Round(time.Second))
+					slog.Warn("Node RECOVERING, heartbeat stale", "id", c.id, "stale_for", stale.Round(time.Second))
 				}
 			case node.Status == StatusRecovering && stale > hardTimeout:
 				// Only escalate to CRASHED if we're outside grace period
 				if !useGrace && !serverHadIssues {
 					node.Status = StatusCrashed
 					crashed = append(crashed, c.id)
-					log.Printf("[Fleet] ALERT: Node %s CRASHED after %s without recovery", c.id, stale.Round(time.Second))
+					slog.Error("Node CRASHED after stale heartbeat", "id", c.id, "stale_for", stale.Round(time.Second))
 				}
 			}
 			node.mu.Unlock()
@@ -880,7 +880,7 @@ func (m *Manager) RecordServerDisconnect(reason string) {
 	m.serverDisconnectedAt = time.Now()
 	m.serverDisconnectReason = reason
 	m.serverConnectivityMu.Unlock()
-	log.Printf("[Fleet] Server disconnect recorded: %s (cells get grace period)", reason)
+	slog.Warn("Server disconnect recorded", "reason", reason)
 }
 
 // ClearServerDisconnect clears the server disconnect record after reconnection.
@@ -889,7 +889,7 @@ func (m *Manager) ClearServerDisconnect() {
 	m.serverDisconnectedAt = time.Time{}
 	m.serverDisconnectReason = ""
 	m.serverConnectivityMu.Unlock()
-	log.Printf("[Fleet] Server disconnect cleared — normal monitoring resumed")
+	slog.Info("Server disconnect cleared, normal monitoring resumed")
 }
 
 func (m *Manager) GetNode(id string) *Node {
@@ -981,10 +981,10 @@ func (m *Manager) PruneHistoricalCrashed(maxAge time.Duration, maxDelete int) in
 	defer m.writeMu.Unlock()
 	for _, id := range ids {
 		if _, err := m.db.Exec(`DELETE FROM nodes WHERE id=?`, id); err != nil {
-			log.Printf("[Fleet] stale crash prune DB error for %s: %v", id, err)
+			slog.Error("Stale crash prune DB error", "id", id, "err", err)
 		}
 	}
-	log.Printf("[Fleet] Pruned %d historical crashed node records older than %s", len(ids), maxAge)
+	slog.Info("Pruned historical crashed node records", "count", len(ids), "max_age", maxAge)
 	return len(ids)
 }
 
@@ -1023,7 +1023,7 @@ func (m *Manager) SetDesiredReplicas(group string, replicas int) error {
 			updated_at = CURRENT_TIMESTAMP`,
 		group, replicas)
 	if err != nil {
-		log.Printf("[Fleet] Save desired state: %v", err)
+		slog.Error("Save desired state error", "err", err)
 	}
 	return err
 }
@@ -1153,7 +1153,7 @@ func (m *Manager) loadDesiredState() {
 			service_template, created_at, updated_at
 		FROM desired_state`)
 	if err != nil {
-		log.Printf("[Fleet] Load desired state: %v", err)
+		slog.Error("Load desired state error", "err", err)
 		return
 	}
 	defer rows.Close()
@@ -1167,20 +1167,20 @@ func (m *Manager) loadDesiredState() {
 			&autoscaleInt, &gs.TargetCPU, &gs.TargetRAM,
 			&gs.RolloutVersion, &gs.RolloutStatus, &gs.RolloutBatch,
 			&gs.ServiceTemplate, &createdAt, &updatedAt); err != nil {
-			log.Printf("[Fleet] Desired state scan: %v", err)
+			slog.Error("Desired state scan error", "err", err)
 			continue
 		}
 		gs.Autoscale = autoscaleInt != 0
 		m.groupStates[gs.Group] = &gs
 	}
 	if err := rows.Err(); err != nil {
-		log.Printf("[Fleet] Desired state iteration error: %v", err)
+		slog.Error("Desired state iteration error", "err", err)
 	}
 
 	if len(m.groupStates) == 0 {
-		log.Println("[Fleet] WARNING: No desired states loaded — reconciler will not auto-revive any nodes. Create groups via /api/groups or the dashboard.")
+		slog.Warn("No desired states loaded, reconciler will not auto-revive nodes")
 	} else {
-		log.Printf("[Fleet] Loaded %d group desired states", len(m.groupStates))
+		slog.Info("Loaded group desired states", "count", len(m.groupStates))
 	}
 }
 
@@ -1356,7 +1356,7 @@ func (m *Manager) RecordMetrics(group string, avgCPU, avgRAM float64, aliveCount
 		VALUES (?, ?, ?, ?)`,
 		group, avgCPU, avgRAM, aliveCount)
 	if err != nil {
-		log.Printf("[Fleet] Metrics persist: %v", err)
+		slog.Error("Metrics persist error", "err", err)
 	}
 	// Prune old entries (keep last 2000 total)
 	// Use rowid-based pruning instead of NOT IN subquery for performance.
@@ -1417,7 +1417,7 @@ func (m *Manager) QuarantineNode(id, reason string) {
 		node.QuarantineReason = reason
 		node.IntegrityScore = 0
 		node.mu.Unlock()
-		log.Printf("[SECURITY] Node %s QUARANTINED: %s", id, reason)
+		slog.Warn("Node QUARANTINED", "id", id, "reason", reason)
 		go m.updateNodeStatus(id, string(StatusQuarantined))
 	}
 	m.writeMu.Unlock()
@@ -1433,7 +1433,7 @@ func (m *Manager) UnquarantineNode(id string) {
 		node.QuarantinedAt = nil
 		node.QuarantineReason = ""
 		node.mu.Unlock()
-		log.Printf("[SECURITY] Node %s UNQUARANTINED", id)
+		slog.Info("Node UNQUARANTINED", "id", id)
 		go m.updateNodeStatus(id, string(StatusAlive))
 	}
 	m.nodesMu.Unlock()
@@ -1502,7 +1502,7 @@ func (m *Manager) SetIntegrityScore(id string, score float64) {
 		if score < 30 {
 			node.mu.Unlock()
 			m.writeMu.Unlock()
-			log.Printf("[SECURITY] Node %s integrity critical (%.0f), auto-quarantine triggered", id, score)
+			slog.Warn("Node integrity critical, auto-quarantine triggered", "id", id, "integrity_score", score)
 			m.QuarantineNode(id, fmt.Sprintf("integrity score %.0f — possible compromise", score))
 			return
 		}
@@ -1526,7 +1526,7 @@ func (m *Manager) persistWorker() {
 		}
 		err := m.persistBatch(batch)
 		if err != nil {
-			log.Printf("[Fleet] Batch persist error: %v (lost %d writes)", err, len(batch))
+			slog.Error("Batch persist error", "err", err, "lost_writes", len(batch))
 		}
 		batch = batch[:0]
 	}
@@ -1584,7 +1584,7 @@ func (m *Manager) persistBatch(jobs []persistJob) error {
 			job.now, job.now,
 		)
 		if err != nil {
-			log.Printf("[Fleet] Persist error for %s: %v", job.id, err)
+			slog.Error("Persist error for job", "job_id", job.id, "err", err)
 		}
 	}
 
@@ -1639,7 +1639,7 @@ func (m *Manager) EscalateConfirmedDisconnects(gracePeriod time.Duration, onCras
 func (m *Manager) updateNodeStatus(id, status string) {
 	_, err := m.db.Exec(`UPDATE nodes SET status=?, last_update=CURRENT_TIMESTAMP WHERE id=?`, status, id)
 	if err != nil {
-		log.Printf("[Fleet] DB status error: %v", err)
+		slog.Error("DB status error", "err", err)
 	}
 }
 
@@ -1650,7 +1650,7 @@ func (m *Manager) loadState() {
 			net_sent,net_recv,load_1,load_5,uptime,last_seen,last_update
 		FROM nodes`)
 	if err != nil {
-		log.Printf("[Fleet] DB load error: %v", err)
+		slog.Error("DB load error", "err", err)
 		return
 	}
 	defer rows.Close()
@@ -1668,7 +1668,7 @@ func (m *Manager) loadState() {
 		if err := rows.Scan(&id, &group, &statusStr, &platform, &distro, &arch,
 			&cpu, &ram, &ramTotal, &diskFree, &diskTotal,
 			&netSent, &netRecv, &load1, &load5, &uptime, &lastSeen, &lastUpdate); err != nil {
-			log.Printf("[Fleet] Row scan: %v", err)
+			slog.Error("Row scan error", "err", err)
 			continue
 		}
 		node := &Node{
@@ -1686,5 +1686,5 @@ func (m *Manager) loadState() {
 		m.nodes[id] = node
 		count++
 	}
-	log.Printf("[Fleet] Restored %d nodes from DB", count)
+	slog.Info("Restored nodes from DB", "count", count)
 }
