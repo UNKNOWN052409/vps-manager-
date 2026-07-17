@@ -93,6 +93,16 @@ func TestHandshakeGateReleaseUnacquired(t *testing.T) {
 	hg := NewHandshakeGate()
 	hg.Release("10.0.0.99")
 	hg.Release("10.0.0.99") // double release — should not panic
+	// Verify gate still functional after double release
+	if hg.Pending() != 0 {
+		t.Errorf("expected 0 pending, got %d", hg.Pending())
+	}
+	if !hg.TryAcquire("10.0.0.1") {
+		t.Error("expected TryAcquire to succeed after double release")
+	}
+	if hg.Pending() != 1 {
+		t.Errorf("expected 1 pending after Acquire, got %d", hg.Pending())
+	}
 }
 
 func TestSecureLoggerOnEventCalled(t *testing.T) {

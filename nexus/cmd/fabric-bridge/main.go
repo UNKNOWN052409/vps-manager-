@@ -27,7 +27,7 @@ const version = "0.1.0"
 func main() {
 	if len(os.Args) < 2 {
 		usage()
-		os.Exit(1)
+		osExit(1)
 	}
 
 	cmd := os.Args[1]
@@ -47,7 +47,7 @@ func main() {
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", cmd)
 		usage()
-		os.Exit(1)
+		osExit(1)
 	}
 }
 
@@ -105,12 +105,20 @@ func loadState() (*savedConfig, error) {
 
 var activeBond *bond.TunnelBond
 
+// osExit is replaced in tests to capture exit codes without terminating.
+var osExit = func(code int) {
+	panic(exitSignal{code})
+}
+
+// exitSignal is used in tests to capture osExit calls.
+type exitSignal struct{ code int }
+
 func cmdConnect(args []string) {
 	if len(args) < 2 {
 		fmt.Println("Usage: fabric-bridge connect <url> <token>")
 		fmt.Println("  url   -- VPS server address (e.g., vps.example.com:37893)")
 		fmt.Println("  token -- 32-byte hex authentication token (64 hex chars)")
-		os.Exit(1)
+		osExit(1)
 	}
 
 	url := args[0]
@@ -119,11 +127,11 @@ func cmdConnect(args []string) {
 	// Validate token format (32 bytes = 64 hex chars).
 	if len(token) != 64 {
 		fmt.Fprintf(os.Stderr, "Error: token must be 32 bytes (64 hex characters)\n")
-		os.Exit(1)
+		osExit(1)
 	}
 	if _, err := hex.DecodeString(token); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: invalid token (not valid hex): %v\n", err)
-		os.Exit(1)
+		osExit(1)
 	}
 
 	fmt.Printf("---- Connecting to %s...\n", url)
@@ -172,7 +180,7 @@ func cmdConnect(args []string) {
 	if mode == "proxy" {
 		fmt.Println("   WebSocket/proxy mode: use 'fabric proxy --bandwidth' for SOCKS5 setup.")
 		fmt.Println("   Raw UDP tunnel mode requires a direct address like host:port.")
-		os.Exit(1)
+		osExit(1)
 	}
 }
 

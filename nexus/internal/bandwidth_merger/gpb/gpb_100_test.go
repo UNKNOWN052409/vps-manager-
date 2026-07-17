@@ -35,7 +35,13 @@ func TestUpdateNormal(t *testing.T) {
 func TestUpdateEmptyInputs(t *testing.T) {
 	e := New()
 	state := e.Update(Inputs{})
-	_ = state // should not panic
+	// Update should return a valid state even with zero-value inputs
+	switch state {
+	case StateFull, StateHigh, StateLimited, StateSafe, StateMinimum:
+		// Valid states
+	default:
+		t.Errorf("unexpected state: %v", state)
+	}
 }
 
 func TestUpdateChain(t *testing.T) {

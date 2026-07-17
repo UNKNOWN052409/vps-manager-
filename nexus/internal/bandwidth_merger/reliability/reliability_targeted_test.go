@@ -123,6 +123,12 @@ func TestResumeEngine_Delete(t *testing.T) {
 func TestResumeEngine_Delete_Nonexistent(t *testing.T) {
 	re := NewResumeEngine()
 	re.Delete("nonexistent") // should not panic
+	// Verify engine still usable
+	m := NewManifest("test", 10, NewChunkManager())
+	re.Save(m)
+	if re.Count() != 1 {
+		t.Errorf("expected 1 after Save, got %d", re.Count())
+	}
 }
 
 // ── ResumeEngine.Expired ──
