@@ -5,7 +5,7 @@ package storage
 import (
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -40,7 +40,7 @@ func NewConnectorManager() *ConnectorManager {
 
 // Mount registers and mounts an external storage source.
 func (cm *ConnectorManager) Mount(mount protocol.StorageMount, nodeID string) (*ConnectorState, error) {
-	log.Printf("[Storage] Mounting %s (driver=%s) on %s → %s", mount.ID, mount.Driver, nodeID, mount.MountPoint)
+	slog.Info("Mounting storage", "id", mount.ID, "driver", mount.Driver, "node", nodeID, "mount_point", mount.MountPoint)
 
 	state := &ConnectorState{
 		Mount:     mount,
@@ -93,7 +93,7 @@ func (cm *ConnectorManager) Mount(mount protocol.StorageMount, nodeID string) (*
 	cm.mounts[mount.ID] = state
 	cm.mu.Unlock()
 
-	log.Printf("[Storage] ✅ Mounted %s (%s) on %s", mount.ID, mount.Driver, nodeID)
+	slog.Info("Storage mounted successfully", "id", mount.ID, "driver", mount.Driver, "node", nodeID)
 	return state, nil
 }
 
@@ -107,18 +107,18 @@ func (cm *ConnectorManager) Unmount(mountID string) error {
 		return fmt.Errorf("mount %s not found", mountID)
 	}
 
-	log.Printf("[Storage] Unmounting %s from %s", mountID, state.NodeID)
+	slog.Info("Unmounting storage", "id", mountID, "node", state.NodeID)
 
 	// Driver-specific teardown
 	switch state.Mount.Driver {
 	case protocol.StorageGoogleDrive:
-		log.Printf("[Storage] Unmounting Google Drive: %s", state.Mount.MountPoint)
+		slog.Info("Unmounting Google Drive", "mount_point", state.Mount.MountPoint)
 	case protocol.StorageS3:
-		log.Printf("[Storage] Unmounting S3: %s", state.Mount.MountPoint)
+		slog.Info("Unmounting S3", "mount_point", state.Mount.MountPoint)
 	case protocol.StorageWebDAV:
-		log.Printf("[Storage] Unmounting WebDAV: %s", state.Mount.MountPoint)
+		slog.Info("Unmounting WebDAV", "mount_point", state.Mount.MountPoint)
 	case protocol.StorageDB:
-		log.Printf("[Storage] Closing DB connection: %s", state.Mount.MountPoint)
+		slog.Info("Closing DB connection", "mount_point", state.Mount.MountPoint)
 	}
 
 	state.Status = "unmounted"
@@ -159,12 +159,12 @@ func (cm *ConnectorManager) mountGoogleDrive(state *ConnectorState) error {
 			"https://accounts.google.com/o/oauth2/auth?client_id=%s&redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=code&scope=https://www.googleapis.com/auth/drive",
 			clientID,
 		)
-		log.Printf("[Storage] Google Drive needs auth: %s", authURL)
+		slog.Info("Google Drive needs auth", "auth_url", authURL)
 		return fmt.Errorf("google drive auth required: %s", authURL)
 	}
 
 	_ = clientSecret
-	log.Printf("[Storage] Google Drive mount requested at %s (client=%s)", state.Mount.MountPoint, clientID)
+	slog.Info("Google Drive mount requested", "mount_point", state.Mount.MountPoint, "client", clientID)
 	return fmt.Errorf("google drive core connector disabled: use the Cell storage mount workflow")
 }
 
@@ -179,7 +179,7 @@ func (cm *ConnectorManager) mountS3(state *ConnectorState) error {
 	if bucket == "" {
 		return fmt.Errorf("s3 bucket required")
 	}
-	log.Printf("[Storage] S3 mount requested: bucket=%s region=%s point=%s", bucket, region, state.Mount.MountPoint)
+	slog.Info("S3 mount requested", "bucket", bucket, "region", region, "mount_point", state.Mount.MountPoint)
 	return fmt.Errorf("s3 core connector disabled: use the Cell storage mount workflow")
 }
 
@@ -192,7 +192,7 @@ func (cm *ConnectorManager) mountWebDAV(state *ConnectorState) error {
 		return fmt.Errorf("webdav url required")
 	}
 
-	log.Printf("[Storage] WebDAV mount requested: %s user=%s point=%s", url, username, state.Mount.MountPoint)
+	slog.Info("WebDAV mount requested", "url", url, "user", username, "mount_point", state.Mount.MountPoint)
 	return fmt.Errorf("webdav core connector disabled: use the Cell storage mount workflow")
 }
 
@@ -213,7 +213,7 @@ func (cm *ConnectorManager) mountDatabase(state *ConnectorState) error {
 		connStr = fmt.Sprintf("%s://%s@%s:%s/%s", dbType, username, host, port, dbName)
 	}
 
-	log.Printf("[Storage] DB connector requested: type=%s conn=%s", dbType, connStr)
+	slog.Info("DB connector requested", "type", dbType, "connection", connStr)
 	return fmt.Errorf("database core connector disabled: use a Blueprint secret and Cell-side client")
 }
 
@@ -224,7 +224,7 @@ func (cm *ConnectorManager) mountDropbox(state *ConnectorState) error {
 		return fmt.Errorf("dropbox access_token required")
 	}
 
-	log.Printf("[Storage] Dropbox mount requested at %s", state.Mount.MountPoint)
+	slog.Info("Dropbox mount requested", "mount_point", state.Mount.MountPoint)
 	return fmt.Errorf("dropbox core connector disabled: use the Cell storage mount workflow")
 }
 
@@ -257,7 +257,7 @@ func (cm *ConnectorManager) LoadMounts(data []byte) error {
 	for _, m := range cfg.Mounts {
 		_, err := cm.Mount(m, "default")
 		if err != nil {
-			log.Printf("[Storage] Failed to re-mount %s: %v", m.ID, err)
+			slog.Error("Failed to re-mount storage", "id", m.ID, "err", err)
 		}
 	}
 	return nil
