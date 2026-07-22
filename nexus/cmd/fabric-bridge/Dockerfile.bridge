@@ -1,0 +1,15 @@
+FROM golang:1.26-alpine AS builder
+RUN apk add --no-cache git ca-certificates
+WORKDIR /build
+COPY nexus/go.mod nexus/go.sum ./
+RUN grep -v "replace github.com/omega-vps/protocol" go.mod > go.mod.clean && mv go.mod.clean go.mod
+COPY protocol /build/protocol
+RUN echo "replace github.com/omega-vps/protocol => ./protocol" >> go.mod
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -buildid=" -trimpath -o /fabric-bridge ./nexus/cmd/fabric-bridge/...
+RUN apk add upx && upx --lzma --best /fabric-bridge -o /fabric-bridge-compressed 2>/dev/null || cp /fabric-bridge /fabric-bridge-compressed
+
+FROM scratch
+COPY --from=builder /fabric-bridge-compressed /fabric-bridge
+ENTRYPOINT ["/fabric-bridge"]

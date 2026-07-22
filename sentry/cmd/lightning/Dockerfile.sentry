@@ -1,0 +1,7 @@
+FROM alpine:latest
+RUN apk add --no-cache python3
+COPY sentry/cmd/lightning/sentry_agent.py /usr/local/bin/sentry-agent
+COPY sentry/cmd/lightning/sentry_bridge.py /usr/local/bin/sentry-bridge
+RUN chmod +x /usr/local/bin/sentry-agent
+EXPOSE 19999
+ENTRYPOINT ["python3", "/usr/local/bin/sentry-agent", "--daemon"]
