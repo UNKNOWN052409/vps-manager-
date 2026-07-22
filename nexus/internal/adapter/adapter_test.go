@@ -24,6 +24,7 @@ func newTestExecutor(t *testing.T) *deca.Executor {
 	executor.RegisterEngine(deca.NewDockerEngine())
 	executor.RegisterEngine(deca.NewSandboxEngine())
 	executor.RegisterEngine(deca.NewTunnelEngine())
+	executor.RegisterEngine(deca.NewVPSBridgeEngine())
 	return executor
 }
 
@@ -44,8 +45,8 @@ func TestRegistry_RegisterAndGet(t *testing.T) {
 		t.Fatalf("MustRegisterAll failed: %v", err)
 	}
 
-	if len(r.List()) != 10 {
-		t.Fatalf("expected 10 adapters, got %d", len(r.List()))
+	if len(r.List()) != 11 {
+		t.Fatalf("expected 11 adapters, got %d", len(r.List()))
 	}
 
 	for _, rt := range protocol.AllRuntimes() {
@@ -229,6 +230,25 @@ func TestDockerAdapter_Deploy_EmptyCreds(t *testing.T) {
 	}
 }
 
+func TestVPSBridgeAdapter_Validate(t *testing.T) {
+	a := &vpsBridgeAdapter{}
+	if err := a.Validate(map[string]string{"tunnel_url": "ws://vps:8080"}, nil); err != nil {
+		t.Errorf("expected no error, got: %v", err)
+	}
+	if err := a.Validate(map[string]string{}, nil); err == nil {
+		t.Error("expected error for missing tunnel_url")
+	}
+}
+
+func TestVPSBridgeAdapter_Deploy_EmptyCreds(t *testing.T) {
+	executor := newTestExecutor(t)
+	a := NewVPSBridgeAdapter(executor)
+	_, err := a.Deploy(context.Background(), deca.Credentials{})
+	if err == nil {
+		t.Error("expected error for empty VPS Bridge credentials")
+	}
+}
+
 // ── Adapter Type Checks ──
 
 func TestAdapters_TypeAndName(t *testing.T) {
@@ -248,6 +268,7 @@ func TestAdapters_TypeAndName(t *testing.T) {
 		{NewDockerAdapter(executor), protocol.WorkloadDocker, "Docker Remote"},
 		{NewSandboxAdapter(executor), protocol.WorkloadSandbox, "gVisor Sandbox"},
 		{NewTunnelAdapter(executor), protocol.WorkloadTunnel, "Proxy/Tunnel"},
+		{NewVPSBridgeAdapter(executor), protocol.WorkloadVPSBridge, "VPS Bridge"},
 	}
 	for _, tt := range tests {
 		if tt.a.Type() != tt.wantType {

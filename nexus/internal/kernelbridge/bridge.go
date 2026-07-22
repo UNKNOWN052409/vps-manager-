@@ -380,6 +380,32 @@ func htons(i uint16) uint16 {
 	return (i<<8)&0xff00 | i>>8
 }
 
+func bringLinkUp(ifName string) error {
+	sock, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_DGRAM, 0)
+	if err != nil {
+		return err
+	}
+	defer syscall.Close(sock)
+
+	// Get current flags
+	var ifr [32]byte
+	copy(ifr[:], ifName)
+	// SIOCGIFFLAGS = 0x8913
+	_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, uintptr(sock), 0x8913, uintptr(unsafe.Pointer(&ifr[0])))
+	if errno != 0 {
+		return errno
+	}
+
+	// Read current flags (at byte 16-17 in ifreq)
+	flags := *(*int16)(unsafe.Pointer(&ifr[16]))
+	flags |= 0x1 // IFF_UP
+	*(*int16)(unsafe.Pointer(&ifr[16])) = flags
+
+	// SIOCSIFFLAGS = 0x8914
+	_, _, errno = syscall.Syscall(syscall.SYS_IOCTL, uintptr(sock), 0x8914, uintptr(unsafe.Pointer(&ifr[0])))
+	return errno
+}
+
 func setMTU(ifName string, mtu int) error {
 	// Open socket for ioctl
 	sock, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_DGRAM, 0)

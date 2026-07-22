@@ -9,15 +9,12 @@
 package main
 
 import (
-	"context"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"os"
 	"os/signal"
 	"strings"
-	"time"
 
 	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
 	"github.com/omega-vps/nexus/internal/kernelbridge"
@@ -26,9 +23,19 @@ import (
 const version = "0.1.0"
 
 func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, ok := r.(exitSignal); ok {
+				os.Exit(1)
+			}
+			panic(r)
+		}
+	}()
+	
 	if len(os.Args) < 2 {
 		usage()
 		osExit(1)
+		return
 	}
 
 	cmd := os.Args[1]
@@ -111,6 +118,11 @@ func loadState() (*savedConfig, error) {
 
 var activeBond *bond.TunnelBond
 
+// osExit is replaced in tests to capture exit codes without terminating.
+// osExit is replaced in tests to capture exit codes without terminating.
+// In production, use os.Exit instead of panic.
+// osExit is replaced in tests to capture exit codes without terminating.
+// In production, use os.Exit for non-zero exit codes (zero = done).
 // osExit is replaced in tests to capture exit codes without terminating.
 var osExit = func(code int) {
 	panic(exitSignal{code})
@@ -239,12 +251,6 @@ func cmdDisconnect(args []string) {
 		fmt.Println("No active connection.")
 	}
 }
-
-// ------ Idle ------
-
-var _ = context.Background
-var _ = slog.Default
-var _ = time.Second
 
 // ------ Kernel Bridge Commands ------
 

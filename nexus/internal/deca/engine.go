@@ -31,12 +31,13 @@ const (
 	EngineDocker    EngineType = "docker"    // #8  Remote Docker daemon
 	EngineSandbox   EngineType = "sandbox"   // #9  gVisor sandbox
 	EngineTunnel    EngineType = "tunnel"    // #10 Proxy/tunnel (WireGuard, FRP, ngrok)
+	EngineVPSBridge EngineType = "vps_bridge" // #11 VPS Bridge via APK/tunnel connector
 )
 
 var AllEngines = []EngineType{
 	EngineSSH, EngineWSAgent, EngineLightning, EngineColab,
 	EngineRender, EngineCustom, EngineAPI, EngineDocker,
-	EngineSandbox, EngineTunnel,
+	EngineSandbox, EngineTunnel, EngineVPSBridge,
 }
 
 // EngineStatus represents the health of an engine connection.
@@ -121,6 +122,7 @@ type Credentials struct {
 	// Tunnel
 	TunnelType   string `json:"tunnel_type,omitempty"` // "wireguard", "frp", "ngrok"
 	TunnelConfig string `json:"tunnel_config,omitempty"`
+	TunnelURL    string `json:"tunnel_url,omitempty"`   // VPS Bridge tunnel endpoint
 }
 
 // ExecResult holds the output of a command execution.

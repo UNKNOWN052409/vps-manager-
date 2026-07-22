@@ -208,6 +208,49 @@ func (c *Client) BanditStats() (*BanditStats, error) {
 	return resp, err
 }
 
+// ── Ceiling Architecture (Neuroplastic + Metalania + Amaranth) ────────
+
+// CeilingRequest routes through the unified ceiling architecture.
+type CeilingRequest struct {
+	RequestType string         `json:"request_type"`
+	Data        interface{}    `json:"data,omitempty"`
+	Features    []float64      `json:"features,omitempty"`
+	Domain      string         `json:"domain,omitempty"`
+}
+
+// CeilingResponse holds the unified inference result.
+type CeilingResponse struct {
+	RequestType   string      `json:"request_type"`
+	Expert        string      `json:"expert"`
+	Prediction    interface{} `json:"prediction"`
+	LatencyMs     float64     `json:"latency_ms"`
+	DriftDetected bool        `json:"drift_detected"`
+	BudgetMs      int         `json:"budget_ms"`
+}
+
+// PredictCeiling routes a request through the unified ceiling-oriented architecture.
+// Uses Neuroplastic Budget + Metalania Meta-Learning + Amaranth Specialization.
+// NOTE: Not yet benchmarked against world-class systems.
+func (c *Client) PredictCeiling(req CeilingRequest) (*CeilingResponse, error) {
+	resp := &CeilingResponse{}
+	err := c.do("POST", "/predict/ceiling", req, resp)
+	return resp, err
+}
+
+// CeilingStatus returns the full ceiling architecture status.
+func (c *Client) CeilingStatus() (map[string]interface{}, error) {
+	resp := make(map[string]interface{})
+	err := c.do("GET", "/predict/ceiling/status", nil, &resp)
+	return resp, err
+}
+
+// CeilingTick triggers a manual optimization cycle.
+func (c *Client) CeilingTick() (map[string]interface{}, error) {
+	resp := make(map[string]interface{})
+	err := c.do("POST", "/predict/ceiling/tick", nil, &resp)
+	return resp, err
+}
+
 // ── Health ──────────────────────────────────────────────────────────────────
 
 // HealthResponse holds ML engine status.

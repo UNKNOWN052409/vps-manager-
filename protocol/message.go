@@ -102,6 +102,7 @@ const (
 	WorkloadDocker      WorkloadType = "docker"       // Remote Docker daemon
 	WorkloadSandbox     WorkloadType = "sandbox"      // gVisor sandboxed container
 	WorkloadTunnel      WorkloadType = "tunnel"       // Proxy/tunnel (WireGuard, FRP, ngrok)
+	WorkloadVPSBridge   WorkloadType = "vps_bridge"   // VPS Bridge via APK connector
 )
 
 // WorkloadStatus tracks workload state.
@@ -603,6 +604,7 @@ func AllRuntimes() []RuntimeSpec {
 		{Type: WorkloadDocker, Name: "Docker Remote", Version: "1.0", Description: "Remote Docker daemon — deploy and exec containers", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, SupportsGPU: true, SupportsPersistent: true, MaxConcurrent: 5}},
 		{Type: WorkloadSandbox, Name: "gVisor Sandbox", Version: "1.0", Description: "gVisor sandboxed container for secure execution", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsFiles: true, MaxConcurrent: 5}},
 		{Type: WorkloadTunnel, Name: "Proxy/Tunnel", Version: "1.0", Description: "WireGuard, FRP, ngrok, or Tailscale tunnel endpoint", Caps: RuntimeCaps{SupportsTunnel: true, SupportsPersistent: true, MaxConcurrent: 10}},
+		{Type: WorkloadVPSBridge, Name: "VPS Bridge", Version: "1.0", Description: "APK/VPN tunnel VPS connector — connect any VPS via tunnel", Caps: RuntimeCaps{SupportsExec: true, SupportsTunnel: true, SupportsPersistent: true, MaxConcurrent: 10, NeedsBinaryDeploy: true}},
 	}
 }
 

@@ -116,6 +116,7 @@ func MustRegisterAll(r *Registry, executor *deca.Executor) error {
 		NewDockerAdapter(executor),
 		NewSandboxAdapter(executor),
 		NewTunnelAdapter(executor),
+		NewVPSBridgeAdapter(executor),
 	}
 	for _, a := range adapters {
 		if err := r.Register(a); err != nil {
