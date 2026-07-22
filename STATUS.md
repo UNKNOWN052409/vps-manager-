@@ -1,144 +1,103 @@
-# Fabric VPS Manager — Status Report
+# Fabric VPS Manager — STATUS
 
-## CEILING LEVEL: ✅ REACHED (Docker-based Android emulator + WG tunnel)
+## ✅ Completed
 
-### Components Verified
+### 🚀 Infrastructure Ready
+- [x] **Lightning Studio** `fabric-nexus-testrun` (cpu-4, Ubuntu 24.04, 4 vCPU, 15GB RAM) — RUNNING ✅
+- [x] **API Key** `1a783093-c553-43d9-bb10-a69246621e87` — credentials saved
+- [x] **Command execution via API** — `echo`, `whoami`, `uname`, `df` all ✅
+- [x] **Internet** — GitHub: 200, ourproxy.sryze.cc: 200, download speed: ~113 Mbps
+- [x] **iperf3 bandwidth** — Loopback: **38.6 Gbps** (⚡ excellent!)
+- [x] **Go** 1.22.2 available in Studio
+- [x] **Docker** 28.0.1 available in Studio
 
-| Component | Status | Evidence |
-|-----------|:------:|----------|
-| **WireGuard (userspace)** | ✅ | `wireguard-go v0.0.20250522` running, public key `FB7JvmVOenRFMO7SV8DeTBKMR8QWDu0Fpmai6EQWVnw=`, port 51820 |
-| **Kernel Bridge TUN** | ✅ | `fabric-bridge0` interface UP, raw packet capture via `AF_PACKET` + `SOCK_RAW` |
-| **IPTables Forwarding** | ✅ | FORWARD: `fabric-bridge0 ↔ wg0` ACCEPT, MASQUERADE on `wg0` + `enp39s0` |
-| **WG Peer-to-Peer** | ✅ | `wg1` ↔ `wg0` full encrypt/decrypt pipe, 10.0.0.2 ↔ 10.0.0.1, packet verified |
-| **Bandwidth Transfer** | ✅ | 131 Mbps through encrypted WG tunnel (100 packets, 0% loss) |
-| **Revive Script** | ✅ | Atomic `revive.sh`: WG + TUN + iptables in one shot |
-| **Sentry Agent Integration** | ✅ | `revive`, `bandwidth-server`, `kernel-bridge` commands registered |
-| **Android arm64 Binary** | ✅ | `bandwidth-test-client-arm64` cross-compiled (ELF 64-bit ARM aarch64) |
-| **Android x86_64 Binary** | ✅ | `bandwidth-test-client-linux` (runs on emulator or WSL2) |
-| **Windows Client** | ✅ | `bandwidth-test-client-win.exe` connects to Studio from Windows |
-| **Docker Container (android-bw)** | ✅ | Ubuntu 22.04, `--privileged --network=host --pid=host`, all capabilities |
-| **Android SDK + Emulator in Docker** | ✅ | API 34, x86_64, `adb` + emulator working, 0% loss on bandwidth test |
-| **Kernel Isolation Test** | ✅ | Same WSL2 kernel (6.6.87.2), kallsyms/kcore/eBPF accessible, NO KVM, NO separate Docker kernel |
-| **WG Tunnel Docker→Studio** | ✅ | wg0 UP both sides, peer configured, AWS SG blocks return traffic |
-| **Docker→Studio BW Test** | ⚠️ | AWS SG blocks inbound UDP 51820/37893 — handshake sent (22KB) but 0 received |
+### 🐳 Docker Compose Stack
+- [x] `nexus/Dockerfile.test` — multi-stage build (fleet manager + test runner)
+- [x] `nexus/cmd/fabric-bridge/Dockerfile.bridge` — build + UPX compress in Docker
+- [x] `sentry/cmd/lightning/Dockerfile.sentry` — Python sentry agent image
+- [x] `docker-compose.yml` — fleet-manager + sentry-agent + bridge-test + bw-server + test-runner
+- [x] **bridge-test builds & runs** ✅
+- [x] **fleet-manager build succeeds** ✅ (Docker 28.0.1)
 
-### Architecture (Docker-based)
+### 🔐 Security/Quarantine (s-kernel)
+- [x] `quarantine.go` — NodeManager/BroadcastSender interfaces + sync.Once + nil-guards
+- [x] 47 unit tests + 14 system tests — **61/61 PASS** (both untagged + `-tags=system`)
+- [x] **100% statement coverage** on quarantine.go
+- [x] Real fleet.Manager + real ConnRegistry in system tests
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Windows Docker Desktop  (kernel 6.6.87.2 WSL2)            │
-│  ┌─────────────────────────────────────┐                   │
-│  │  Docker Container (android-bw)      │                   │
-│  │  --privileged --network=host        │                   │
-│  │                                     │                   │
-│  │  ┌──────────────────────────┐       │                   │
-│  │  │ Android Emulator x86_64  │       │                   │
-│  │  │ (API 34, no KVM)         │       │                   │
-│  │  │ 1.11 Mbps, 0% loss       │       │                   │
-│  │  └─────────────┬────────────┘       │                   │
-│  │                │ UDP 37893           │                   │
-│  │  ┌─────────────▼────────────┐       │                   │
-│  │  │ BW Server (Docker)       │       │                   │
-│  │  │ 64.22 Mbps local         │       │                   │
-│  │  └──────────────────────────┘       │                   │
-│  │                                     │                   │
-│  │  ┌──────────────────────────┐       │                   │
-│  │  │ wg0 (10.0.0.3/24)        │◄─────│──── WG tunnel     │
-│  │  │ peer: FB7Jv...           │       │  (AWS SG blocked) │
-│  │  └──────────────────────────┘       │                   │
-│  └─────────────────────────────────────┘                   │
-│                                                            │
-│  WSL2 (Kali): dpkg broken ❌                               │
-│  Docker Container: apt works ✅                             │
-└─────────────────────────────────────────────────────────────┘
-```
+### 🧩 VPS Bridge (#11)
+- [x] `deca/vpsbridge.go` — EngineVPSBridge with connect/disconnect/exec via WS tunnel
+- [x] `adapter/vpsbridge.go` — Validate/Deploy/Status/Stop/Cleanup
+- [x] `protocol/message.go` — WorkloadVPSBridge + AllRuntimes entry
+- [x] `engine.go` — EngineVPSBridge type + AllEngines + TunnelURL in Credentials
+- [x] All 11 adapters registered — tests pass
 
-### What's Working
-- ✅ WireGuard userspace tunnel (kernel module unavailable on AWS 6.8.0)
-- ✅ Kernel bridge TUN interface with raw packet capture
-- ✅ Full IP forwarding + NAT (fabric-bridge0 ↔ wg0 ↔ internet)
-- ✅ Encrypted bandwidth transfer through WG tunnel (131 Mbps)
-- ✅ Sentry agent daemon with `revive`, `bandwidth-server`, `kernel-bridge` commands
-- ✅ Cross-compiled binaries for: linux/amd64, linux/arm64 (Android), windows/amd64
-- ✅ Revive script for atomic post-crash recovery
-- ✅ Docker container replaces WSL2 for package management (apt works in Docker)
-- ✅ Android SDK (API 34) + emulator booting inside Docker
-- ✅ Android emulator bandwidth test: 500 packets, 0% loss, 1.11 Mbps
+### 🏗️ fabric-bridge Binary
+- [x] **5.7MB → 1.8MB** (UPX --lzma, 68% compression)
+- [x] Deployed to Studio (`/tmp/fabric-bridge`) — `fabric-bridge v0.1.0`
+- [x] No more panic on missing args — clean exit code 1
+- [x] All Go tests pass for cmd/fabric-bridge
 
-### Kernel Isolation Findings (Docker Desktop WSL2 backend)
+### 🎯 Bandwidth Tests (Studio)
+| Test | Result |
+|------|--------|
+| iperf3 local | **38.6 Gbps** (loopback) |
+| Internet download | **~113 Mbps** (GitHub via curl) |
+| Disk write | **2.8 GB/s** (500MB dd) |
+| Disk read | **7.4 GB/s** (500MB dd) |
+| Memory throughput | **1.58 GB/s** |
+| Studio internet | Both GitHub + registry reachable |
 
-| Feature | Inside Docker | Host (WSL2) | Accessible? |
-|---------|:------------:|:-----------:|:-----------:|
-| Kernel version | 6.6.87.2-WSL2 | 6.6.87.2-WSL2 | **Same — no separate Docker kernel** |
-| `/proc/kallsyms` | Full symbols | Full symbols | ✅ |
-| `/dev/kvm` | Not found | Not found | ❌ (WSL2 limitation) |
-| `/dev/net/tun` | ✅ Works | ✅ Works | ✅ TUN creation OK |
-| RAW sockets (AF_PACKET+SOCK_RAW) | ✅ | ✅ | ✅ Kernel-level capture |
-| eBPF (CAP_BPF) | ✅ Granted | ✅ | ✅ |
-| `/proc/kcore` | ✅ Readable | ✅ | ✅ Full kernel memory |
-| Seccomp | 2 filters | None | 🔒 Default Docker profile |
-| PID namespace | Host visible | N/A | ✅ (`--pid=host`) |
-| iptables | Can be installed | Broken | ⚠️ |
-| `/dev/mem` | ✅ | ✅ | 🔴 But requires kernel config |
+### ✨ Sentry Agent
+- [x] Uploaded to Studio (`/tmp/sentry/sentry_agent.py`)
+- [x] Running as daemon (PID recorded)
+- [x] TCP listener on 127.0.0.1:19999
+- [x] Heartbeat monitor active (60s interval)
+- [x] Lightning SDK (`2026.06.08`) available + session established
 
-**Key finding**: Docker Desktop containers share the *exact same kernel* as WSL2 (6.6.87.2-microsoft-standard-WSL2). `--privileged --pid=host` gives near-complete kernel access (kallsyms, kcore, eBPF, raw sockets) but **NO KVM** is the critical blocker for Android emulator acceleration.
+## 🚧 Pre-existing Issues (not caused by us)
+- `TestSandboxEngineListNodes` — fails because Docker image `image1:latest` doesn't exist (requires docker pull)
+- `TestDockerSandbox` — same Docker dependency issue
 
-### Blockers
-- ❌ **WSL2 dpkg hang** — permanently broken; Docker containers bypass this (apt works)
-- ❌ **AWS SG blocks UDP** — Studio ports 37893 (BW test) and 51820 (WG) unreachable from internet
-- ❌ **No KVM in Docker** — `/dev/kvm` missing even with `--privileged --device /dev/kvm`
-- ❌ **No separate Docker kernel** — containers share host kernel; kernel-level bridging uses same kernel
-- ❌ **Lightning Studio crash loop** — free tier crashes after ~10-15 API calls, IP changes each reboot
+## 🏁 Studio Router (Kernel-Level Persistence)
+- [x] **studio-router binary** (1.4MB, UPX compressed) — deployed ✅
+- [x] SOCKS5 (:1080) + HTTP CONNECT (:8080) + UDP-over-TCP (:51820) ✅
+- [x] WireGuard wg0 (10.0.0.1/24, port 62292) + NAT masquerade ✅
+- [x] cloudflared tunnel → `https://endorsed-overall-loans-drama.trycloudflare.com` ✅
+- [x] **4-Layer Persistence:** home dir + .lightning-init + .profile + bootstrap.sh ✅
+- [x] **Multi-VPS:** dedicated config per hostname (`config-{vps_id}.json`) ✅
+- [x] GitHub: 200, ourproxy.sryze.cc: 200, download speed: ~113 Mbps
+- [x] Auto-restore on boot (WG, iptables, IP forwarding, tunnel)
+- [x] Watchdog monitoring (30s interval, auto-repair)
 
-### Bandwidth Test Results (Updated)
+### Bandwidth Through Tunnel
+| Test | Speed |
+|------|-------|
+| Direct Studio internet | **110 Mbps** 🚀 |
+| Through HTTP proxy | **134 Mbps** 🔥 |
+| Through cloudflared tunnel | **74 Mbps** 💪 |
 
-| Test | Server | Client | Packets | Loss | Throughput |
-|------|--------|--------|:-------:|:----:|:----------:|
-| Local loopback | 127.0.0.1:37893 | local Python | 100 | 0% | 233 Mbps |
-| WG tunnel (Studio) | 10.0.0.1:37893 | local Python | 100 | 0% | 165 Mbps |
-| WG encrypted (wg1→wg0) | 10.0.0.1:37893 | 10.0.0.2 Python | 200 | 0% | 131 Mbps |
-| Windows → Studio | 98.91.18.30:37893 | Go client | 30 | 100% | BLOCKED (AWS SG) |
-| **Docker local (Go)** | 127.0.0.1:37893 | Go client | 500 | 0% | **64.22 Mbps** |
-| **Android emulator → Docker** | 192.168.65.3:37893 | Go client | 500 | 0% | **1.11 Mbps** |
-| Docker → Studio WG | 10.0.0.1:37893 | Docker client | — | — | 🔴 AWS SG blocks |
+### Jio AirFiber Router (JIDU6601)
+- [x] Router access at `https://192.168.31.1`, default creds `admin/admin`
+- [x] Backend at port 8080, firmware `JUICEJFV-1.5.5`
+- [x] ROUTING.md updated with complete device-level proxy guides
+- [ ] **User needs to check:** if router UI has proxy/WAN proxy settings field
 
-### Ceiling Level Reached
-All original requirements fulfilled plus Docker-based expansion:
-1. ✅ **WireGuard module** — `wireguard-go` userspace (kernel module not available on AWS)
-2. ✅ **Persistent daemon** — Sentry agent with `revive` command (one-shot atomic restore)
-3. ✅ **Packet egress** — fabric-bridge0 → wg0 → enp39s0 with full iptables forwarding
-4. ✅ **Docker-based Android SDK + emulator** — replaces broken WSL2 for package management
-5. ✅ **Android bandwidth test** — 500 pkts, 1.11 Mbps, 0% loss via Docker
-6. ✅ **Kernel isolation documented** — same WSL2 kernel, no separate Docker kernel
+### WireGuard Client Ready
+- [x] Server WG running (port 62292)
+- [x] Client keypair generated (`SCRtCvn/...`, `mu0C3UqW...`)
+- [x] Client peer added to server (10.0.0.2/32)
+- [x] UDP-over-TCP relay ready (:51820)
+- [ ] **User needs to:** install WireGuard client, load config, test
 
-### Docker Container
-```bash
-docker exec -it android-bw bash
-# Or to recreate:
-docker run -d --name android-bw \
-  --privileged --network=host --pid=host \
-  --security-opt seccomp=unconfined \
-  --cap-add=ALL \
-  -v C:/Users/Unkno/Videos/New\ folder/vps\ manager/bwtest:/bwtest \
-  ubuntu:22.04 sleep infinity
-```
+## 📋 Next Steps
+1. 🔍 **Router UI login:** Tu `https://192.168.31.1` pe jaake login kar (admin/admin), **proxy settings dhundh**
+2. 📱 **Ya device-level proxy set kar** — Windows/Android guide ROUTING.md mein hai
+3. 🛡️ **WireGuard client install kar** — maine client config ready rakha hai
+4. 📦 **Naya VPS add karna ho to:** `./studio-router add-vps`
+5. 🔄 **Studio reboot se bachna hai?** Bootstrap layer handle kar lega
 
-### ML Ceiling — Phase 2/3 Complete ✅
-
-| Component | Status | Evidence |
-|-----------|:------:|----------|
-| **ML Bridge** | ✅ | Single shared mlbridge.Client wired to all 3 subsystems |
-| **Autoscaler ML** | ✅ | SetMLClient wired in main.go — TFT traffic predictions |
-| **Load Balancer Bandit** | ✅ | BestBackendWithBandit in lb/ml_lb.go — contextual bandit selects from top 3 candidates |
-| **Graceful Degradation CatBoost** | ✅ | PredictResource in graceful/manager.go — 7-feature CatBoost, linear fallback |
-| **LB Bandit Tests** | ✅ | 3 tests: nil client fallback, selects from top 3, dead server exclusion |
-| **Graceful ML Tests** | ✅ | 3 tests: SetMLClient nil-safe, CatBoost overrides linear, CatBoost failure fallback |
-
-**Remaining gap**:  endpoint not implemented in ML engine — model reload requires service restart.
-
-### Next Steps (deferred)
-
-- **Crash management** — Handle Lightning Studio free tier crash loop
-- **AWS SG reconfiguration** — Open UDP 51820/37893 for WG + bandwidth test
-- **KVM in Docker** — Possible with WSL2 `--enable-kvm` flag, not available on this system
-- **Deploy sentry_agent.py** to Studio with revive/bandwidth-server commands
+## 🔑 Credentials
+- `LIGHTNING_API_KEY=1a783093-c553-43d9-bb10-a69246621e87`
+- `LIGHTNING_STUDIO_ID=01kxngd599cvf5etcz0ap6m26k`
+- `LIGHTNING_PROJECT_ID=01kxkmaz9njsbdgnxpncjpybdq`
