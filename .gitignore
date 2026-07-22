@@ -128,3 +128,30 @@ server-test.log
 tmp_*.py
 watchdog-linux
 workload
+
+# ── Secrets — NEVER COMMIT ──
+.cloudflare_token
+cookies.txt
+creds_check.txt
+
+# ── Test artifacts ──
+bwtest/
+checkpoints/
+ml-engine/vault/
+ml-engine/opencode/
+ml-engine/model/
+*.bin
+vault/verification/vps-manager/test_results/
+
+# ── Large generated artifacts ──
+nexus/cmd/gateway/
+nexus/cmd/gateway-proxy/
+nexus/cmd/proxy/
+nexus/cmd/studio-client/
+nexus/cmd/studio-recovery/
+nexus/cmd/studio-router/
+nexus/cmd/tunnel-client/
+nexus/cmd/tunnel-server/
+nexus/cmd/vps-relay/
+nexus/internal/monitor/
+nexus/internal/optimization/
