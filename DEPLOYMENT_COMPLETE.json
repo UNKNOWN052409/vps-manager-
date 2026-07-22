@@ -1,0 +1,102 @@
+{
+  "title": "VPS Manager - 9Router ML Engine Deployment",
+  "date": "2026-07-19",
+  "vps_1": {
+    "name": "Studio: vps-manager",
+    "provider": "Lightning AI Cloud",
+    "user_id": "ccb1b508-84d4-40e9-8d4d-2b877eb7e92b",
+    "api_key": "409b8d8e-91be-4874-baac-f32cf4caaa83",
+    "studio_id": "01kxx1ybw46ds4n308qzq6d8hz",
+    "teamspace_id": "01kxb1xnvkqaayap3jenrkx1dv",
+    "public_ip": "35.172.178.47",
+    "machine": "CPU-4 (4 cores, 8GB RAM)",
+    "region": "us-east-1",
+    "status": "RUNNING"
+  },
+  "vps_2": {
+    "name": "No credits available",
+    "user_id": "543ddb88-a2f5-4fac-8ef8-0d12cd6c695d",
+    "api_key": "a7aa6c19-ad88-4c66-a57e-f78c5d42c4ce",
+    "project_id": "01kxp70ejbtyf2ydcs358tb5ec",
+    "balance": "/usr/bin/bash.00",
+    "status": "CANNOT CREATE STUDIO - no credits",
+    "note": "Second key has no credits. Cannot create separate VPS. However, key 2 can be used as API client to CALL the ML engine from external services."
+  },
+  "services_running": [
+    {
+      "service": "ML Engine (FastAPI)",
+      "port": 9010,
+      "purpose": "Ceiling ML Architecture inference"
+    },
+    {
+      "service": "Reverse Proxy",
+      "port": 80,
+      "purpose": "Port 80 -> 9010 HTTP reverse proxy"
+    },
+    {
+      "service": "[removed]",
+      "port": "8080/1080/9090",
+      "purpose": "HTTP CONNECT/SOCKS5/Status"
+    },
+    {
+      "service": "Cloudflare Tunnel",
+      "port": "443(tunnel)",
+      "purpose": "Quick tunnel to port 9010"
+    }
+  ],
+  "public_urls": {
+    "lightning_port_80": "https://80-01kxx1ybw46ds4n308qzq6d8hz.cloudspaces.litng.ai",
+    "lightning_port_9010": "https://9010-01kxx1ybw46ds4n308qzq6d8hz.cloudspaces.litng.ai",
+    "cloudflare_tunnel": "https://panels-reporter-revenue-smilies.trycloudflare.com",
+    "all_endpoints_work": true
+  },
+  "domain_connection": {
+    "domain": "ourproxy.ryzedns.org",
+    "status": "DNS resolved to Cloudflare (104.21.31.209, 172.67.179.247)",
+    "setup_options": {
+      "option_1_dns_a_record": "Set A record ourproxy.ryzedns.org -> 35.172.178.47 (VPS IP). Then port 80 reverse proxy serves the ML engine.",
+      "option_2_dns_cname": "Set CNAME ourproxy.ryzedns.org -> 80-01kxx1ybw46ds4n308qzq6d8hz.cloudspaces.litng.ai (Lightning tunnel)",
+      "option_3_cloudflare_tunnel": "Connect ourproxy.ryzedns.org to Cloudflare, create a named tunnel, configure DNS to point to tunnel",
+      "option_4_dns_to_cf_tunnel": "Set CNAME ourproxy.ryzedns.org -> panels-reporter-revenue-smilies.trycloudflare.com (Cloudflare quick tunnel)"
+    }
+  },
+  "benchmark": {
+    "score": "100/100 (5/5 tests pass)",
+    "tests": [
+      {
+        "test": "health",
+        "latency": "2.7ms"
+      },
+      {
+        "test": "ceiling_status",
+        "latency": "1.3ms"
+      },
+      {
+        "test": "anomaly_predict",
+        "latency": "8.1ms"
+      },
+      {
+        "test": "bandit_predict",
+        "latency": "2.9ms"
+      },
+      {
+        "test": "soak_10x",
+        "latency": "avg=1.1ms, p99=1.5ms"
+      }
+    ],
+    "vps_metrics": {
+      "cpu": "4.5%",
+      "memory": "12.9%",
+      "disk": "7.4%",
+      "load": "0.23"
+    }
+  },
+  "merge_plan": {
+    "strategy": "Since Key 2 has no credits, the two keys cannot create separate VPS. However, Key 2 can be used as:",
+    "use_cases": [
+      "API client to call the ML engine endpoints",
+      "External monitoring (use key 2 to query key 1's ML engine)",
+      "If credits added to key 2, it can create a second studio and join as peer in [removed]"
+    ]
+  }
+}
