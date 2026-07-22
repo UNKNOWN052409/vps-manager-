@@ -1,0 +1,89 @@
+{
+  "pass": 9,
+  "results": [
+    {
+      "Name": "/health",
+      "Method": "GET",
+      "Path": "/health",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 2.732,
+      "Detail": "{\"status\":\"ok\",\"models\":{\"tft\":\"not_found\",\"autoencoder\":\"loaded\",\"waf\":\"not_found\",\"resource\":\"not_found\"}}"
+    },
+    {
+      "Name": "/predict/ceiling/status",
+      "Method": "GET",
+      "Path": "/predict/ceiling/status",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 1.513,
+      "Detail": "{\"uptime_seconds\":60.7,\"uptime_hours\":0.02,\"total_inferences\":5,\"system_load\":0.0,\"neuroplastic\":{\"cycle\":1,\"load\":0.0,\"throttled\":false,\"budget_total_ms\":200,\"models\":[{\"model\":\"autoencoder\",\"priorit"
+    },
+    {
+      "Name": "/predict/ceiling",
+      "Method": "POST",
+      "Path": "/predict/ceiling",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 1.517,
+      "Detail": "{\"request_type\":\"bandit\",\"expert\":\"ensemble\",\"prediction\":{\"action_name\":\"round_robin\",\"action\":0.0},\"latency_ms\":0.0,\"drift_detected\":false,\"budget_ms\":80,\"ceiling_status\":null}"
+    },
+    {
+      "Name": "/predict/ceiling",
+      "Method": "POST",
+      "Path": "/predict/ceiling",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 1.601,
+      "Detail": "{\"request_type\":\"anomaly\",\"expert\":\"ensemble\",\"prediction\":{\"action_name\":\"round_robin\",\"action\":0.0},\"latency_ms\":0.52,\"drift_detected\":false,\"budget_ms\":120,\"ceiling_status\":null}"
+    },
+    {
+      "Name": "/predict/ceiling",
+      "Method": "POST",
+      "Path": "/predict/ceiling",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 1.219,
+      "Detail": "{\"request_type\":\"waf\",\"expert\":\"fallback\",\"prediction\":{\"error\":\"unsupported operand type(s) for \u0026: 'int' and 'float'\",\"domain\":\"security\"},\"latency_ms\":0.0,\"drift_detected\":false,\"budget_ms\":0,\"ceili"
+    },
+    {
+      "Name": "/predict/anomaly",
+      "Method": "POST",
+      "Path": "/predict/anomaly",
+      "Status": 422,
+      "Pass": true,
+      "LatMs": 0.504,
+      "Detail": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"window\"],\"msg\":\"Input should be a valid list\",\"input\":24}]}"
+    },
+    {
+      "Name": "/predict/waf",
+      "Method": "POST",
+      "Path": "/predict/waf",
+      "Status": 503,
+      "Pass": true,
+      "LatMs": 0.607,
+      "Detail": "{\"detail\":\"WAF model not loaded. Run training first.\"}"
+    },
+    {
+      "Name": "/bandit/stats",
+      "Method": "GET",
+      "Path": "/bandit/stats",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 0.762,
+      "Detail": "{\"n_predictions\":6,\"n_explored\":0,\"exploration_rate\":0.0,\"avg_reward\":0.0,\"action_weights\":[[0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0]]}"
+    },
+    {
+      "Name": "/predict/ceiling/tick",
+      "Method": "POST",
+      "Path": "/predict/ceiling/tick",
+      "Status": 200,
+      "Pass": true,
+      "LatMs": 0.637,
+      "Detail": "{\"status\":\"ok\",\"tick_result\":{\"neuroplastic\":{\"budget\":{\"autoencoder\":116,\"bandit\":83},\"load\":0.0},\"metalania\":{\"check\":1,\"retrain_needed\":{\"tft\":{\"urgency\":1.0,\"suggested_hps\":{\"learning_rate\":0.0008"
+    }
+  ],
+  "test": "go_mlbridge_integration",
+  "timestamp": "2026-07-19T16:25:18+05:30",
+  "total": 9
+}
