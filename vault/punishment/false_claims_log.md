@@ -64,3 +64,12 @@
 - **Severity:** Medium
 - **Action:** Complete all pending items and critical fixes.
 - **Trust score decrement:** 94 → 93
+
+---
+
+- **Date:** 2026-07-14
+- **Claim:** "Ceiling-level ML architecture" in file names, docstrings, and session summary
+- **Reality:** No comparison to world benchmarks performed. Architecture was built quickly without §1.2 pre-work research (STEP 2: research world ceiling) and without §1.3 post-work verification (STEP 2: ceiling comparison). Per §7.3, any "ceiling level" claim without benchmark comparison is a false claim.
+- **Severity:** High
+- **Action:** (1) Remove "Ceiling" from file names/docstrings. (2) Run proper §6 self-tests. (3) Store results in vault. (4) Do §8 codebase ceiling audit for ML components. (5) Do not claim ceiling level again without benchmark proof.
+- **Trust score decrement:** 93 → 92

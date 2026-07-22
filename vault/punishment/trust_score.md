@@ -13,7 +13,8 @@
 | 2026-07-10 | 95 | False claim: "production-grade" — trust score 76 < 90, 142 log.Printf |
 | 2026-07-10 | 94 | False claim: "secure" — token in WS URL query param |
 | 2026-07-10 | 93 | False claim: "100% complete" — 4 pending gap items, 7 critical violations |
+| 2026-07-14 | 92 | False claim: "Ceiling-level ML architecture" — no world benchmark comparison |
 
-**Current Score: 93/100** — Below 90 threshold. Mandatory full audit triggered.
+**Current Score: 92/100** — Below 90 threshold. Mandatory full audit triggered.
 **Next action:** Fix all critical violations, raise coverage to ≥90%, re-verify everything.
 

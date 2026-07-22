@@ -68,7 +68,6 @@ curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/o
 Fabric saves the tunnel profile locally. On restart, the same `--link main` profile
 reloads the same Cloudflare named tunnel and the same public domain.
 
-For 9router-style stable links over rotating quick tunnels, deploy
 `infra/cloudflare/fabric-link-worker.js` to a wildcard Cloudflare Worker domain, then run:
 
 ```bash

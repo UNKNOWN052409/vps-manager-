@@ -554,7 +554,6 @@ if [ "$MODE" = "help" ] || { [ -t 0 ] && [ "$#" -eq 0 ]; }; then
   echo ""
   echo -e "  ${YELLOW}── CREATE FABRIC CORE ──${NC}"
   echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve --domain core.example.com --link main"
-  echo "    # 9router-style stable URL over rotating quick tunnels:"
   echo "    curl -fsSL ...omegavps.sh | bash -s -- --serve --quick-tunnel --relay-url https://links.example.com --relay-secret TOKEN"
   echo "    # Same relay shortId reloads from ~/.omegavps/tunnel.env"
   echo ""
@@ -744,13 +743,11 @@ if [ "$MODE" = "serve" ]; then
     fi
   fi
 
-  # 4b: Optional quick tunnel. With --relay-url this becomes 9router-style:
   # the trycloudflare backend may rotate, but r<shortId>.<relay-domain> stays stable.
   if [ -z "$TUNNEL_URL" ] && [ "$QUICK_TUNNEL" = "true" ] && command -v cloudflared &>/dev/null; then
     if [ -n "$FABRIC_RELAY_URL" ]; then
       info "Creating Fabric Relay Link via quick tunnel..."
     else
-      warn "Using raw quick tunnel. URL stable guarantee nahi hota. Add --relay-url for 9router-style stable link."
     fi
     nohup cloudflared tunnel --url "${CORE_ORIGIN_SCHEME}://localhost:${NEXUS_PORT}" --no-autoupdate --no-tls-verify > "${DATA_DIR}/tunnel.log" 2>&1 &
     TUNNEL_PID=$!
@@ -847,13 +844,11 @@ REJOINEOF
     echo "    Next restart pe same tunnel/domain reload hoga: ${CLOUDFLARE_DOMAIN}"
     echo ""
   elif [ "$TUNNEL_TYPE" = "fabric-relay" ]; then
-    echo -e "  ${GREEN}✅ 9router-style Fabric Relay Link saved.${NC}"
     echo "    Public URL same rahega; backend quick tunnel rotate ho to re-register hoga."
     echo "    Short ID: r${FABRIC_RELAY_SHORT_ID}"
     echo ""
   elif [ "$TUNNEL_TYPE" = "trycloudflare" ]; then
     echo -e "  ${YELLOW}⚠️  Raw development quick tunnel hai. URL stable guarantee nahi hota.${NC}"
-    echo "    9router-style stable link ke liye: --quick-tunnel --relay-url <worker-domain>"
     echo ""
   else
     echo -e "  ${YELLOW}⚠️  Public tunnel nahi hai. Remote Cells join nahi kar paayenge jab tak domain/link set na ho.${NC}"

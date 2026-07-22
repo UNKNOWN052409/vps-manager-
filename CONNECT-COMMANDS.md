@@ -241,7 +241,6 @@ FABRIC_INTERVAL=3
 FABRIC_ALLOWLIST=uptime,hostname,uname -a,id,pwd,date,df -h,free -m,whoami,true
 ```
 
-## 1. Start Core with 9router-style stable link
 
 Requires a deployed Fabric Link Worker at `https://links.example.com`.
 
