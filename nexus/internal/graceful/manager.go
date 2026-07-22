@@ -9,6 +9,8 @@ import (
 	"math"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/mlbridge"
 )
 
 // ── Level ───────────────────────────────────────────────────────────────────
@@ -146,6 +148,9 @@ type Manager struct {
 	// ML predictor for proactive degradation
 	predictor *Predictor
 
+	// CatBoost client for resource prediction (ML ceiling upgrade)
+	mlClient *mlbridge.Client
+
 	// Callbacks
 	onDegrade func(from, to DegradationLevel, action Action)
 	onRecover func(from, to DegradationLevel, action Action)
@@ -262,6 +267,39 @@ func (m *Manager) OnRecover(fn func(from, to DegradationLevel, action Action)) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.onRecover = fn
+}
+
+// SetMLClient attaches the CatBoost ML client for resource prediction.
+func (m *Manager) SetMLClient(c *mlbridge.Client) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.mlClient = c
+}
+
+// PredictResource uses CatBoost to forecast resource usage, falling back to
+// linear prediction if the ML endpoint is unavailable.
+func (m *Manager) PredictResource(cpu, ram float64, conns int) float64 {
+	m.mu.Lock()
+	mlClient := m.mlClient
+	predictor := m.predictor
+	m.mu.Unlock()
+
+	if mlClient != nil {
+		resp, err := mlClient.PredictResource(mlbridge.ResourceRequest{
+			Features: []float64{cpu, ram, float64(conns), 0, 0, 0, 1.0},
+		})
+		if err == nil && resp != nil {
+			avg := (resp.CPUPredicted + resp.RAMPredicted) / 2.0
+			slog.Debug("[Graceful] CatBoost prediction", "cpu", resp.CPUPredicted, "ram", resp.RAMPredicted, "avg", avg)
+			return avg
+		}
+		slog.Warn("[Graceful] CatBoost failed, falling back to linear", "err", err)
+	}
+
+	predCPU, predRAM := predictor.Predict(5)
+	fallback := math.Max(predCPU, predRAM)
+	slog.Debug("[Graceful] Linear fallback", "cpu", predCPU, "ram", predRAM, "fb", fallback)
+	return fallback
 }
 
 func (m *Manager) computeLevel(cpu, ram float64, conns int) DegradationLevel {

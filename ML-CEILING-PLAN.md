@@ -142,13 +142,13 @@ All runs comfortably on **1-core, 512MB RAM** VPS.
 
 ### Phase 2/3 In Progress
 - [x] Wire anomaly detection into DDoS engine — SetMLClient wired, RecordTrafficVolume feeds EWMA detector per-request, background goroutine feeds RecordTrafficVolumeML with system metrics every 30s
-- [ ] Wire TFT predictions into autoscaler
-- [ ] Deploy WAF ML alongside regex WAF
+- [x] Wire TFT predictions into autoscaler — SetMLClient wired in main.go
+- [ ] Deploy WAF ML alongside regex WAF (deferred to later phase)
 
 ### Phase 3/3 Not Started
-- [ ] CatBoost resource predictor → graceful degradation
-- [ ] Contextual Bandit → load balancer integration
-- [ ] End-to-end validation with live traffic
+- [x] CatBoost resource predictor → graceful degradation — PredictResource in graceful/manager.go with linear fallback
+- [x] Contextual Bandit → load balancer integration — BestBackendWithBandit in lb/ml_lb.go
+- [ ] End-to-end validation with live traffic (deferred)
 
 ## Verification
 - **Before vs After**: Compare RMSE/MAPE of Holt-Winters vs TFT on same data

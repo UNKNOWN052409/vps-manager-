@@ -123,7 +123,21 @@ docker run -d --name android-bw \
   ubuntu:22.04 sleep infinity
 ```
 
+### ML Ceiling — Phase 2/3 Complete ✅
+
+| Component | Status | Evidence |
+|-----------|:------:|----------|
+| **ML Bridge** | ✅ | Single shared mlbridge.Client wired to all 3 subsystems |
+| **Autoscaler ML** | ✅ | SetMLClient wired in main.go — TFT traffic predictions |
+| **Load Balancer Bandit** | ✅ | BestBackendWithBandit in lb/ml_lb.go — contextual bandit selects from top 3 candidates |
+| **Graceful Degradation CatBoost** | ✅ | PredictResource in graceful/manager.go — 7-feature CatBoost, linear fallback |
+| **LB Bandit Tests** | ✅ | 3 tests: nil client fallback, selects from top 3, dead server exclusion |
+| **Graceful ML Tests** | ✅ | 3 tests: SetMLClient nil-safe, CatBoost overrides linear, CatBoost failure fallback |
+
+**Remaining gap**:  endpoint not implemented in ML engine — model reload requires service restart.
+
 ### Next Steps (deferred)
+
 - **Crash management** — Handle Lightning Studio free tier crash loop
 - **AWS SG reconfiguration** — Open UDP 51820/37893 for WG + bandwidth test
 - **KVM in Docker** — Possible with WSL2 `--enable-kvm` flag, not available on this system

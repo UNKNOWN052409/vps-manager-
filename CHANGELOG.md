@@ -17,6 +17,11 @@
 
 ### Integration
 - Main server wired with DDoS, WAF, AutoSSL, Deploy, Supervisor, Graceful, ML Bridge — configured via env vars with sensible defaults
+- feat: wire ML client to autoscaler, load balancer, and graceful degradation manager (ML-CEILING-PLAN Phase 2/3 completion)
+  - predAutoscaler, loadBalancer, graceManager each receive SetMLClient(mlClient) at startup
+  - lb/ml_lb.go: BestBackendWithBandit — contextual bandit selects from top 3 candidates
+  - graceful/manager.go: PredictResource — 7-feature CatBoost with linear fallback
+  - 6 new tests: 3 LB bandit tests + 3 graceful CatBoost tests (all pass)
 - 6 API endpoints added: `/api/v1/ssl/status`, `/api/v1/deploy/status`, `/api/v1/supervisor/status`, `/api/v1/graceful/status`, `/api/v1/ml/health`, `/api/v1/ddos/status`, `/api/v1/waf/status`
 - Sentry agent registered with `revive` (full stack restore) and `bandwidth-server` commands
 

@@ -1,8 +1,14 @@
 package graceful
 
 import (
+	"encoding/json"
+	"math"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/mlbridge"
 )
 
 func TestNewManager(t *testing.T) {
@@ -219,5 +225,70 @@ func TestConcurrentAccess(t *testing.T) {
 	}
 	for i := 0; i < 20; i++ {
 		<-done
+	}
+}
+
+func TestSetMLClient(t *testing.T) {
+	m := NewManager(nil)
+	m.mu.Lock()
+	if m.mlClient != nil {
+		t.Error("expected nil mlClient initially")
+	}
+	m.mu.Unlock()
+
+	m.SetMLClient(nil)
+	m.mu.Lock()
+	if m.mlClient != nil {
+		t.Error("expected nil after SetMLClient(nil)")
+	}
+	m.mu.Unlock()
+}
+
+func TestCatBoostOverridesLinear(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req mlbridge.ResourceRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if len(req.Features) != 7 {
+			t.Errorf("expected 7 features, got %d", len(req.Features))
+		}
+		json.NewEncoder(w).Encode(mlbridge.ResourceResponse{
+			CPUPredicted: 85.0,
+			RAMPredicted: 75.0,
+		})
+	}))
+	defer server.Close()
+
+	m := NewManager(nil)
+	m.SetMLClient(mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     server.URL,
+		HTTPTimeout: 2 * time.Second,
+	}))
+
+	result := m.PredictResource(60.0, 50.0, 100)
+	expected := (85.0 + 75.0) / 2.0 // 80
+	if math.Abs(result-expected) > 1.0 {
+		t.Errorf("expected ~%.1f, got %.1f", expected, result)
+	}
+}
+
+func TestCatBoostFallback(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+
+	m := NewManager(nil)
+	m.SetMLClient(mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     server.URL,
+		HTTPTimeout: 2 * time.Second,
+	}))
+
+	// Empty predictor (<2 samples) → Predict returns (0,0) → fallback = 0
+	result := m.PredictResource(60.0, 50.0, 100)
+	if result != 0 {
+		t.Errorf("expected 0 from empty predictor fallback, got %.1f", result)
 	}
 }

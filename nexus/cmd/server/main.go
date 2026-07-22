@@ -3491,6 +3491,10 @@ func main() {
 	graceCfg := graceful.DefaultConfig()
 	graceManager := graceful.NewManager(graceCfg)
 
+	predAutoscaler.SetMLClient(mlClient)
+	loadBalancer.SetMLClient(mlClient)
+	graceManager.SetMLClient(mlClient)
+
 	slog.Info("[WebHosting] Runtime initialized",
 		"ddos", ddosState != nil,
 		"waf", wafEngine != nil,

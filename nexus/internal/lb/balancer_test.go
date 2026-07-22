@@ -2,6 +2,7 @@ package lb
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math"
 	"net/http"
@@ -9,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/omega-vps/nexus/internal/mlbridge"
 )
 
 // ── Backend.Score ──
@@ -760,5 +763,74 @@ func TestContextCancellation(t *testing.T) {
 	be := bal.BestBackend("web")
 	if be == nil {
 		t.Fatal("expected backend after cancelled context call")
+	}
+}
+
+func TestBanditNilClient(t *testing.T) {
+	bal := New()
+	bal.UpdateBackend("n1", "addr", "web", 10, 10, 0.1, "full", false, 100)
+	bal.UpdateBackend("n2", "addr2", "web", 50, 50, 1.0, "full", false, 100)
+	result := bal.BestBackendWithBandit("web")
+	expected := bal.BestBackend("web")
+	if result == nil || expected == nil || result.NodeID != expected.NodeID {
+		t.Error("BestBackendWithBandit with nil mlClient should match BestBackend")
+	}
+}
+
+func TestBanditSelectsFromTop3(t *testing.T) {
+	bal := New()
+	// Scores: n1=10, n2=20, n3=30, n4=40, n5=50 → topCandidates(3) = [n1, n2, n3]
+	bal.UpdateBackend("n1", "addr1", "web", 10, 10, 0.1, "full", false, 100)
+	bal.UpdateBackend("n2", "addr2", "web", 20, 20, 0.2, "full", false, 100)
+	bal.UpdateBackend("n3", "addr3", "web", 30, 30, 0.3, "full", false, 100)
+	bal.UpdateBackend("n4", "addr4", "web", 40, 40, 0.4, "full", false, 100)
+	bal.UpdateBackend("n5", "addr5", "web", 50, 50, 0.5, "full", false, 100)
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req mlbridge.BanditRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if len(req.Context) != 16 {
+			t.Errorf("expected 16 context features, got %d", len(req.Context))
+		}
+		json.NewEncoder(w).Encode(mlbridge.BanditResponse{
+			Action:     1,
+			ActionName: "n2",
+		})
+	}))
+	defer server.Close()
+
+	bal.SetMLClient(mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     server.URL,
+		HTTPTimeout: 2 * time.Second,
+	}))
+	selected := bal.BestBackendWithBandit("web")
+	if selected == nil || selected.NodeID != "n2" {
+		t.Errorf("expected n2 (2nd of top 3 sorted by score), got %v", selected)
+	}
+}
+
+func TestBanditDeadServerFallback(t *testing.T) {
+	bal := New()
+	// n1 has lowest score but is dead (MarkUnhealthy)
+	bal.UpdateBackend("n1", "addr1", "web", 5, 5, 0.05, "full", false, 100)
+	bal.UpdateBackend("n2", "addr2", "web", 10, 10, 0.1, "full", false, 100)
+	bal.UpdateBackend("n3", "addr3", "web", 50, 50, 0.5, "full", false, 100)
+	bal.MarkUnhealthy("n1") // Score() → +Inf → excluded from topCandidates
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(mlbridge.BanditResponse{Action: 0, ActionName: "n2"})
+	}))
+	defer server.Close()
+
+	bal.SetMLClient(mlbridge.NewClient(&mlbridge.Config{
+		BaseURL:     server.URL,
+		HTTPTimeout: 2 * time.Second,
+	}))
+	selected := bal.BestBackendWithBandit("web")
+	if selected == nil || selected.NodeID != "n2" {
+		t.Errorf("expected n2 (best healthy), got %v", selected)
 	}
 }
