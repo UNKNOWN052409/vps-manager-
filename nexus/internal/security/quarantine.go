@@ -84,9 +84,26 @@ type nodeBaseline struct {
 
 // QuarantineController monitors node behavior, detects threats, and
 // instantly isolates compromised nodes from the mesh.
+// ── Interfaces for testability ──
+
+// NodeManager defines the fleet.Manager methods used by QuarantineController.
+// Using an interface instead of a concrete type enables mock injection in tests.
+type NodeManager interface {
+	ListNodes() []*fleet.Node
+	GetNode(id string) *fleet.Node
+	QuarantineNode(id, reason string)
+	GetQuarantinedNodes() []*fleet.Node
+	SetIntegrityScore(id string, score float64)
+}
+
+// BroadcastSender defines the ConnRegistry.BroadcastCommand method.
+type BroadcastSender interface {
+	BroadcastCommand(cmd protocol.Command)
+}
+
 type QuarantineController struct {
-	manager *fleet.Manager
-	reg     *fleet.ConnRegistry
+	manager NodeManager
+	reg     BroadcastSender
 
 	// Threat event log (ring buffer)
 	events   []ThreatEvent
@@ -105,11 +122,12 @@ type QuarantineController struct {
 	SuspicionThreshold int // events before auto-quarantine (default: 5)
 	CheckInterval      time.Duration
 
-	stopCh chan struct{}
+	stopCh    chan struct{}
+	stopOnce  sync.Once
 }
 
 // NewQuarantineController creates a quarantine controller.
-func NewQuarantineController(manager *fleet.Manager, reg *fleet.ConnRegistry) *QuarantineController {
+func NewQuarantineController(manager NodeManager, reg BroadcastSender) *QuarantineController {
 	return &QuarantineController{
 		manager:            manager,
 		reg:                reg,
@@ -138,13 +156,18 @@ func (qc *QuarantineController) Start() {
 	}
 }
 
-// Stop stops monitoring.
+// Stop stops monitoring. Safe to call multiple times.
 func (qc *QuarantineController) Stop() {
-	close(qc.stopCh)
+	qc.stopOnce.Do(func() {
+		close(qc.stopCh)
+	})
 }
 
 // scan checks all nodes for suspicious patterns.
 func (qc *QuarantineController) scan() {
+	if qc.manager == nil {
+		return
+	}
 	nodes := qc.manager.ListNodes()
 
 	for _, node := range nodes {
@@ -540,5 +563,8 @@ func (qc *QuarantineController) GetThreatEvents(count int) []ThreatEvent {
 
 // GetQuarantined returns all currently quarantined nodes with reasons.
 func (qc *QuarantineController) GetQuarantined() []*fleet.Node {
-	return qc.manager.GetQuarantinedNodes()
+	if qc.manager != nil {
+		return qc.manager.GetQuarantinedNodes()
+	}
+	return nil
 }
