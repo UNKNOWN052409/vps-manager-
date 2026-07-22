@@ -17,7 +17,7 @@ import json
 import logging
 import os
 import sys
-from typing import List, Optional
+from typing import Any, List, Optional
 
 import numpy as np
 import onnxruntime as ort
@@ -27,6 +27,9 @@ from pydantic import BaseModel, Field
 
 # Contextual Bandit for load balancing
 from bandit import ContextualBandit
+
+# Ceiling architecture (Neuroplastic + Metalania + Amaranth)
+from ceiling_arch import CeilingArchitecture
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ml-engine")
@@ -150,6 +153,13 @@ resource_features = None
 bandit = None
 BANDIT_PATH = os.path.join(MODELS_DIR, "bandit_weights.json")
 
+# Ceiling Architecture (unified Neuroplastic + Metalania + Amaranth)
+ceiling = CeilingArchitecture(
+    cpu_budget_total_ms=200,
+    load_threshold=0.8,
+    enable_background_tick=True,
+)
+
 
 # ── Startup ──────────────────────────────────────────────────────────────────
 
@@ -192,6 +202,53 @@ def startup():
 
     logger.info("ML Engine ready on 127.0.0.1:9010")
 
+    # ── Register all models as Amaranth experts + Neuroplastic budget ──
+    if models.get("tft") and models["tft"].session:
+        tft_model = models["tft"]
+        def make_tft_fn(tft=tft_model):
+            def _predict(input_data):
+                arr = np.array(input_data, dtype=np.float32).reshape(1, 48, 5)
+                pred, _, _ = tft.predict(arr)
+                return pred[0].tolist()
+            return _predict
+        ceiling.register_expert("tft", "traffic", make_tft_fn(), weight=1.0, priority=2, initial_budget_ms=60)
+
+    if models.get("autoencoder") and models["autoencoder"].session:
+        ae_model = models["autoencoder"]
+        def make_ae_fn(ae=ae_model):
+            def _predict(input_data):
+                arr = np.array(input_data, dtype=np.float32).reshape(1, -1)
+                recon, _ = ae.predict(arr)
+                mse = float(np.mean((arr - recon) ** 2))
+                return {"anomaly_score": mse, "reconstruction": recon[0].tolist()}
+            return _predict
+        ceiling.register_expert("autoencoder", "anomaly", make_ae_fn(), weight=1.0, priority=0, initial_budget_ms=40)
+
+    if waf_pipeline is not None:
+        waf = waf_pipeline
+        def make_waf_fn(waf=waf):
+            def _predict(input_data):
+                if isinstance(input_data, str):
+                    proba = waf.predict_proba([input_data])[0]
+                else:
+                    proba = waf.predict_proba([input_data.get("request", "")])[0]
+                attack_prob = float(proba[1]) if len(proba) > 1 else 0.0
+                return {"is_attack": attack_prob > 0.5, "probability": attack_prob}
+            return _predict
+        ceiling.register_expert("waf", "security", make_waf_fn(), weight=1.5, priority=1, initial_budget_ms=30)
+
+    if resource_cpu_model is not None and resource_ram_model is not None:
+        cpu_m = resource_cpu_model
+        ram_m = resource_ram_model
+        def make_resource_fn(cpu=cpu_m, ram=ram_m):
+            def _predict(input_data):
+                feats = np.array(input_data if isinstance(input_data, (list, np.ndarray)) else input_data.get("features", []), dtype=np.float32).reshape(1, -1)
+                cpu_pred = float(cpu.predict(feats)[0])
+                ram_pred = float(ram.predict(feats)[0])
+                return {"cpu_predicted": min(cpu_pred, 100.0), "ram_predicted": min(ram_pred, 100.0)}
+            return _predict
+        ceiling.register_expert("resource", "resource", make_resource_fn(), weight=0.8, priority=3, initial_budget_ms=30)
+
     # Load Contextual Bandit
     global bandit
     if os.path.exists(BANDIT_PATH):
@@ -204,6 +261,23 @@ def startup():
     else:
         bandit = ContextualBandit()
         logger.info("Initialized new Contextual Bandit")
+
+    # Register bandit as Amaranth expert (after bandit is loaded)
+    if bandit is not None:
+        b = bandit
+        def make_bandit_fn(b=b):
+            def _predict(input_data):
+                # Normalize input: bandit expects 5-dim [cpu,ram,conns,lat,p95]
+                # But ensemble may pass raw features (8-dim, 24-dim, etc.)
+                ctx = input_data if isinstance(input_data, (list, np.ndarray)) else input_data.get("context", [])
+                if hasattr(ctx, "__len__") and len(ctx) > 5:
+                    ctx = ctx[:5]
+                elif hasattr(ctx, "__len__") and len(ctx) < 5:
+                    ctx = list(ctx) + [0.0] * (5 - len(ctx))
+                action = b.predict(ctx)
+                return {"action": int(action), "action_name": b.get_action_name(action)}
+            return _predict
+        ceiling.register_expert("bandit", "routing", make_bandit_fn(), weight=0.5, priority=4, initial_budget_ms=20)
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
@@ -363,6 +437,97 @@ def bandit_stats():
     if bandit is None:
         raise HTTPException(503, "Contextual Bandit not initialized")
     return bandit.get_stats()
+
+
+# ── Ceiling Architecture Endpoints ────────────────────────────────────────────
+
+class CeilingRequest(BaseModel):
+    request_type: str = Field(..., description="Type: traffic, anomaly, waf, resource, bandit, or status")
+    data: Any = Field(default=None, description="Input data for the model")
+    features: Optional[List[float]] = Field(default=None, description="Feature vector for gating")
+    domain: Optional[str] = Field(default=None, description="Domain for expert routing")
+
+
+class CeilingResponse(BaseModel):
+    request_type: str
+    expert: str
+    prediction: Any
+    latency_ms: float
+    drift_detected: bool
+    budget_ms: int
+    ceiling_status: Optional[dict] = None
+
+
+@app.post("/predict/ceiling", response_model=CeilingResponse)
+def predict_ceiling(req: CeilingRequest):
+    """
+    Unified inference combining Neuroplastic Budget + Metalania Meta-Learning
+    + Amaranth Specialization.
+
+    NOTE: This implements the ceiling-oriented architecture design. It has NOT
+    been benchmarked against world-class ML inference systems. See vault ceiling
+    benchmarks for the current gap analysis.
+
+    Automatically routes to the optimal expert, tracks performance for budget
+    optimization, and monitors for drift via the unified pipeline.
+
+    Request types:
+      - traffic: Traffic forecast via TFT
+      - anomaly: Anomaly detection via autoencoder
+      - waf: WAF attack classification
+      - resource: CPU/RAM resource prediction
+      - bandit: Load balancing decision
+      - status: Get ceiling architecture status (data is ignored)
+    """
+    if req.request_type == "status":
+        return CeilingResponse(
+            request_type="status",
+            expert="system",
+            prediction=ceiling.get_status(),
+            latency_ms=0,
+            drift_detected=False,
+            budget_ms=0,
+            ceiling_status=ceiling.get_status(),
+        )
+
+    # Validate request type
+    valid_types = {"traffic", "anomaly", "waf", "resource", "bandit"}
+    if req.request_type not in valid_types:
+        raise HTTPException(400, f"Invalid request_type '{req.request_type}'. Must be one of: {valid_types}")
+
+    # Validate data is present
+    if req.data is None:
+        raise HTTPException(400, f"'data' field required for request_type '{req.request_type}'")
+
+    # Route through ceiling architecture
+    result = ceiling.infer(
+        request_type=req.request_type,
+        input_data=req.data,
+        features=req.features,
+        domain=req.domain,
+    )
+
+    return CeilingResponse(
+        request_type=result["request_type"],
+        expert=result["expert"],
+        prediction=result["prediction"],
+        latency_ms=result["latency_ms"],
+        drift_detected=result["drift_detected"],
+        budget_ms=result.get("budget_ms", 50),
+    )
+
+
+@app.get("/predict/ceiling/status")
+def ceiling_status():
+    """Get full ceiling architecture status."""
+    return ceiling.get_status()
+
+
+@app.post("/predict/ceiling/tick")
+def ceiling_tick():
+    """Manual trigger for optimization cycle."""
+    result = ceiling.tick()
+    return {"status": "ok", "tick_result": result}
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────
