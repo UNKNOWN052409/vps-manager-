@@ -15,17 +15,20 @@ import os, sys, json, time, math, math
 import numpy as np
 import requests
 
-# ?? Real credentials from user ??
+# Credentials are environment-only — hardcoded values were leaked in git
+# and must be rotated. Supply per account:
+#   LIGHTNING_USER_ID_1 / LIGHTNING_API_KEY_1
+#   LIGHTNING_USER_ID_2 / LIGHTNING_API_KEY_2
 ACCOUNTS = [
     {
-        "user_id": "f5514ffa-947c-4aa9-a7ee-839239da719c",
-        "api_key": "eca319d8-7d82-478b-a3cf-649e323452aa",
-        "name": "User1 (gmail-k6mr8)",
+        "user_id": os.environ.get("LIGHTNING_USER_ID_1", ""),
+        "api_key": os.environ.get("LIGHTNING_API_KEY_1", ""),
+        "name": "User1",
     },
     {
-        "user_id": "543ddb88-a2f5-4fac-8ef8-0d12cd6c695d",
-        "api_key": "a7aa6c19-ad88-4c66-a57e-f78c5d42c4ce",
-        "name": "User2 (ritasdeva81)",
+        "user_id": os.environ.get("LIGHTNING_USER_ID_2", ""),
+        "api_key": os.environ.get("LIGHTNING_API_KEY_2", ""),
+        "name": "User2",
     },
 ]
 

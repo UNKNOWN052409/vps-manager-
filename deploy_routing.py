@@ -1,5 +1,5 @@
 import os, time, base64, json
-os.environ['LIGHTNING_API_KEY'] = '1a783093-c553-43d9-bb10-a69246621e87'
+# LIGHTNING_API_KEY must be set in the environment (was hardcoded and leaked)
 from lightning_sdk.lightning_cloud.login import Auth
 from lightning_sdk.lightning_cloud.openapi import Configuration, ApiClient, CloudSpaceServiceApi
 from lightning_sdk.lightning_cloud.openapi.models import CloudSpaceServiceExecuteCommandInCloudSpaceBody
@@ -74,3 +74,6 @@ print(json.dumps(config, indent=2))
 config_b64 = base64.b64encode(json.dumps(config).encode()).decode()
 run(f"echo '{config_b64}' | base64 -d | sudo tee /etc/studio-routing.json")
 print("\nConfig saved to /etc/studio-routing.json on Studio")
+
+    pass
+if __name__ == '__main__':

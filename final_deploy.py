@@ -1,5 +1,5 @@
 import os, base64, time, json
-os.environ['LIGHTNING_API_KEY'] = '1a783093-c553-43d9-bb10-a69246621e87'
+# LIGHTNING_API_KEY must be set in the environment (was hardcoded and leaked)
 from lightning_sdk.lightning_cloud.login import Auth
 from lightning_sdk.lightning_cloud.openapi import Configuration, ApiClient, CloudSpaceServiceApi
 from lightning_sdk.lightning_cloud.openapi.models import CloudSpaceServiceExecuteCommandInCloudSpaceBody
@@ -179,3 +179,6 @@ print(f"🌐 Tunnel URL: {TUNNEL_URL}")
 print(f"🔑 Studio WG PubKey: {STUDIO_PUBKEY}")
 print(f"📁 Config saved: /home/zeus/.studio-router/")
 print(f"🔄 Auto-start: ~/.profile (survives Studio restart)")
+
+    pass
+if __name__ == '__main__':

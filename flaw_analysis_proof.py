@@ -11,7 +11,7 @@ Let me prove it and then fix it.
 """
 
 import os, sys, json, time, base64
-os.environ['LIGHTNING_API_KEY'] = '1a783093-c553-43d9-bb10-a69246621e87'
+# LIGHTNING_API_KEY must be set in the environment (was hardcoded and leaked)
 from lightning_sdk.lightning_cloud.login import Auth
 from lightning_sdk.lightning_cloud.openapi import Configuration, ApiClient, CloudSpaceServiceApi
 from lightning_sdk.lightning_cloud.openapi.models import CloudSpaceServiceStartCloudSpaceInstanceBody, CloudSpaceServiceExecuteCommandInCloudSpaceBody

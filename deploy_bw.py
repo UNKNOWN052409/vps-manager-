@@ -6,7 +6,7 @@ import sys
 import time
 import os
 
-API_KEY = "1a783093-c553-43d9-bb10-a69246621e87"
+API_KEY = os.environ.get("LIGHTNING_API_KEY", "")
 BASE_CMD = [
     "python3", 
     r"C:\Users\Unkno\Videos\New folder\vps manager\sentry\cmd\manager\studio_mgr.py",

@@ -23,7 +23,7 @@ type LightningReviver struct {
 
 func NewLightningReviver() *LightningReviver {
 	return &LightningReviver{
-		apiKey:    envOr("LIGHTNING_API_KEY", "1a783093-c553-43d9-bb10-a69246621e87"),
+		apiKey:    envOr("LIGHTNING_API_KEY", ""),
 		projectID: envOr("LIGHTNING_PROJECT_ID", "01kxkmaz9njsbdgnxpncjpybdq"),
 		studioID:  envOr("LIGHTNING_STUDIO_ID", "01kxngd599cvf5etcz0ap6m26k"),
 		client:    &http.Client{Timeout: 60 * time.Second},

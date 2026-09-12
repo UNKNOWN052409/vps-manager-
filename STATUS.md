@@ -4,7 +4,7 @@
 
 ### 🚀 Infrastructure Ready
 - [x] **Lightning Studio** `fabric-nexus-testrun` (cpu-4, Ubuntu 24.04, 4 vCPU, 15GB RAM) — RUNNING ✅
-- [x] **API Key** `1a783093-c553-43d9-bb10-a69246621e87` — credentials saved
+- [x] **API Key** `<redacted — leaked in git history, rotate this key>` — credentials saved
 - [x] **Command execution via API** — `echo`, `whoami`, `uname`, `df` all ✅
 - [x] **Internet** — GitHub: 200, ourproxy.sryze.cc: 200, download speed: ~113 Mbps
 - [x] **iperf3 bandwidth** — Loopback: **38.6 Gbps** (⚡ excellent!)
@@ -98,6 +98,6 @@
 5. 🔄 **Studio reboot se bachna hai?** Bootstrap layer handle kar lega
 
 ## 🔑 Credentials
-- `LIGHTNING_API_KEY=1a783093-c553-43d9-bb10-a69246621e87`
+- `LIGHTNING_API_KEY=<redacted — leaked in git history, rotate this key>`
 - `LIGHTNING_STUDIO_ID=01kxngd599cvf5etcz0ap6m26k`
 - `LIGHTNING_PROJECT_ID=01kxkmaz9njsbdgnxpncjpybdq`
