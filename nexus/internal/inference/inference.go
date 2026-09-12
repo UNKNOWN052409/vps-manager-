@@ -197,6 +197,30 @@ func (h *HeuristicBackend) Supports(task Task) bool {
 	}
 }
 
+// inputCoverage returns the fraction of the named input keys actually
+// present in the prediction input. The heuristic falls back to defaults
+// for absent keys, so a score computed from a partial input set is less
+// trustworthy — confidence reports that honestly instead of advertising a
+// constant.
+func inputCoverage(input Input, keys ...string) float64 {
+	if len(keys) == 0 {
+		return 0
+	}
+	present := 0
+	for _, k := range keys {
+		if _, ok := input[k]; ok {
+			present++
+		}
+	}
+	return float64(present) / float64(len(keys))
+}
+
+// heuristicConfidence maps input coverage to a confidence in [0.25, 0.9]:
+// full-coverage inputs land near 0.9, fully-defaulted inputs near 0.25.
+func heuristicConfidence(input Input, keys ...string) float64 {
+	return 0.25 + 0.65*inputCoverage(input, keys...)
+}
+
 func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) (Prediction, error) {
 	select {
 	case <-ctx.Done():
@@ -211,7 +235,8 @@ func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) 
 		stale := math.Min(1, input["heartbeat_stale_seconds"]/120)
 		recentFailures := math.Min(1, input["recent_failures"]/5)
 		risk := clamp01(0.25*cpu + 0.30*ram + 0.20*disk + 0.20*stale + 0.05*recentFailures)
-		return Prediction{Task: task, Backend: h.Name(), Score: risk, Confidence: 0.72, Reason: "weighted local health-risk heuristic", Signals: map[string]interface{}{"cpu": cpu, "ram": ram, "disk": disk, "stale": stale}}, nil
+		conf := heuristicConfidence(input, "cpu_percent", "ram_percent", "disk_percent", "heartbeat_stale_seconds", "recent_failures")
+		return Prediction{Task: task, Backend: h.Name(), Score: risk, Confidence: conf, Reason: "weighted local health-risk heuristic", Signals: map[string]interface{}{"cpu": cpu, "ram": ram, "disk": disk, "stale": stale, "input_coverage": inputCoverage(input, "cpu_percent", "ram_percent", "disk_percent", "heartbeat_stale_seconds", "recent_failures")}}, nil
 	case TaskLatencyForecast:
 		lat := input["ewma_latency_ms"]
 		jitter := input["jitter_ms"]
@@ -219,7 +244,12 @@ func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) 
 			lat = input["last_latency_ms"]
 		}
 		score := 1 - math.Min(1, (lat+jitter*2)/1000)
-		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: 0.65, Reason: "EWMA latency plus jitter penalty"}, nil
+		conf := heuristicConfidence(input, "ewma_latency_ms", "jitter_ms", "last_latency_ms")
+		if lat <= 0 {
+			// No latency data at all — the score carries no information.
+			conf = 0.25
+		}
+		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: conf, Reason: "EWMA latency plus jitter penalty"}, nil
 	case TaskPlacementScore:
 		cpuFree := 1 - input["cpu_percent"]/100
 		ramFree := 1 - input["ram_percent"]/100
@@ -233,7 +263,8 @@ func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) 
 			transport = 0.5
 		}
 		score := clamp01(0.25*cpuFree + 0.20*ramFree + 0.25*reliability + 0.15*locality + 0.15*transport)
-		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: 0.68, Reason: "placement score from capacity, reliability, locality, and transport"}, nil
+		conf := heuristicConfidence(input, "cpu_percent", "ram_percent", "reliability", "cache_affinity", "transport_score")
+		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: conf, Reason: "placement score from capacity, reliability, locality, and transport"}, nil
 	case TaskTransportScore:
 		throughput := input["throughput_mbps"]
 		lat := input["latency_ms"]
@@ -241,12 +272,17 @@ func (h *HeuristicBackend) Predict(ctx context.Context, task Task, input Input) 
 		throughputScore := math.Min(1, throughput/1000)
 		latScore := 1 - math.Min(1, lat/1000)
 		score := clamp01(0.55*throughputScore + 0.30*latScore + 0.15*(1-fail))
-		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: 0.70, Reason: "transport score from throughput, latency, and failure rate"}, nil
+		conf := heuristicConfidence(input, "throughput_mbps", "latency_ms", "failure_rate")
+		return Prediction{Task: task, Backend: h.Name(), Score: score, Confidence: conf, Reason: "transport score from throughput, latency, and failure rate"}, nil
 	case TaskCacheAffinity:
 		hits := input["cache_hits"]
 		misses := input["cache_misses"]
 		if hits+misses <= 0 {
-			return Prediction{Task: task, Backend: h.Name(), Score: 0.5, Confidence: 0.4, Reason: "no cache history yet"}, nil
+			// Zero observations: the 0.5 score is a neutral prior, not a
+			// measurement — confidence is the explicit no-data floor,
+			// derived from the same coverage formula with zero coverage.
+			return Prediction{Task: task, Backend: h.Name(), Score: 0.5,
+				Confidence: heuristicConfidence(input), Reason: "no cache history yet"}, nil
 		}
 		return Prediction{Task: task, Backend: h.Name(), Score: hits / (hits + misses), Confidence: math.Min(0.9, 0.4+(hits+misses)/100), Reason: "cache hit ratio"}, nil
 	default:

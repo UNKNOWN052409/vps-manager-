@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # Build the Fabric Cell sentry agent for all target platforms.
 # Usage: bash scripts/build-sentry.sh [version]
 # Output: packages/fabric-cell/bin/sentry-agent-{os}-{arch}[.exe]

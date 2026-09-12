@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ════════════════════════════════════════════════════════════════
 #  Fabric NPM-Only Deployment Script (rule.md compliant)
 #  ⚡ Zero Go/Git required. Pure npm.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # ──────────────────────────────────────────────────────────────
 #  🚀 deploy-lightning-studio.sh
 #  Deploys sentry agent to Lightning Studio as permanent resident

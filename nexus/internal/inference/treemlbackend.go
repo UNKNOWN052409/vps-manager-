@@ -295,7 +295,7 @@ func (b *TreeMLBackend) LoadModel(path, task string) error {
 	if err != nil {
 		return fmt.Errorf("treeml: read model %s: %w", path, err)
 	}
-	model, err := treeml.LoadXGBoostJSON(data)
+	model, err := treeml.LoadTreeJSON(data)
 	if err != nil {
 		return fmt.Errorf("treeml: parse model %s: %w", path, err)
 	}

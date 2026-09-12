@@ -86,6 +86,19 @@ type CommandResult struct {
 	Output  string `json:"output,omitempty"`
 }
 
+// TerminalSessionMsg carries PTY terminal session lifecycle and I/O between
+// the agent and the core. Data is base64-encoded PTY bytes: keystrokes flow
+// core→agent inside terminal_input commands, and shell output streams
+// agent→core as terminal_output envelopes. Closed=true marks the shell's
+// exit; no further traffic flows on that session.
+type TerminalSessionMsg struct {
+	SessionID string `json:"session_id"`
+	Cols      int    `json:"cols,omitempty"`
+	Rows      int    `json:"rows,omitempty"`
+	Data      string `json:"data,omitempty"` // base64
+	Closed    bool   `json:"closed,omitempty"`
+}
+
 // ── Workload (Multi-Instance CLI Runner) ──
 
 // WorkloadType defines what kind of workload runs on a node.
@@ -348,6 +361,7 @@ const (
 	TypeLifespan         = "lifespan"        // node declares its max lifetime
 	TypeStorageMount     = "storage_mount"   // mount external storage
 	TypeLifecycleCommand = "lifecycle_cmd"   // lifecycle management commands
+	TypeTerminalOut      = "terminal_output" // agent → core push: PTY session I/O
 )
 
 // ── Assisted Helpers ──

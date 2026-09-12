@@ -7,6 +7,7 @@
 package lb
 
 import (
+	"fmt"
 	"context"
 	"log/slog"
 	"math"
@@ -67,6 +68,10 @@ type Backend struct {
 	GPUCapable      bool   // has GPU offering
 	BandwidthGB     uint64 // BW offering in GB/mo
 
+	// DeployWeight is the deployment traffic fraction (0.0-1.0) used by
+	// blue/green shifts; 0 drains the backend, 1 serves full traffic.
+	DeployWeight float64
+
 	// DDoS protection (configurable)
 	MaxActiveConns  int           // 0 = default (50)
 	RateLimit       float64       // req/s; 0 = default (100)
@@ -92,6 +97,8 @@ type Backend struct {
 // Score computes a load score for this backend. Lower = better (less loaded).
 // Weights: CPU 40%, RAM 30%, active connections 20%, load avg 10%.
 func (b *Backend) defaults() {
+	b.DeployWeight = 1.0
+
 	if b.MaxActiveConns <= 0 {
 		b.MaxActiveConns = defaultMaxActiveConns
 	}
@@ -304,6 +311,33 @@ func (b *Balancer) RemoveBackend(nodeID string) {
 	b.mu.Unlock()
 }
 
+// SetBackendWeight sets the deployment traffic fraction for every backend
+// of a node (0.0 = drained, 1.0 = full). It backs the blue/green deploy
+// engine's Activate and Rollback with a real, observable effect.
+func (b *Balancer) SetBackendWeight(nodeID string, weight float64) error {
+	if weight < 0 || weight > 1 {
+		return fmt.Errorf("lb: weight must be within [0,1], got %f", weight)
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	found := false
+	for key, be := range b.backends {
+		if be.NodeID != nodeID {
+			continue
+		}
+		be.mu.Lock()
+		be.DeployWeight = weight
+		be.mu.Unlock()
+		found = true
+		_ = key
+	}
+	if !found {
+		return fmt.Errorf("lb: no backend registered for node %q", nodeID)
+	}
+	slog.Info("[LB] deploy weight set", "node", nodeID, "weight", weight)
+	return nil
+}
+
 // MarkUnhealthy marks all backends for a node as unhealthy (but keeps them).
 func (b *Balancer) MarkUnhealthy(nodeID string) {
 	b.mu.Lock()
@@ -336,6 +370,12 @@ func (b *Balancer) BestBackendWithOffering(service, offeringType string) *Backen
 			continue
 		}
 		be.mu.RLock()
+		// A backend drained by a blue/green shift (DeployWeight == 0) is
+		// out of rotation even if its health metrics look perfect.
+		if be.DeployWeight <= 0 {
+			be.mu.RUnlock()
+			continue
+		}
 		// Filter by offering type if specified
 		if offeringType != "" {
 			switch offeringType {

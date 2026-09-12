@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # This script runs every time your Studio sleeps, from your home directory.
 # Log all running services before sleep.

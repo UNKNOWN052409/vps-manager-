@@ -344,11 +344,14 @@ type StorageMonitor interface {
 
 type nullCPUMonitor struct{}
 
-func (n *nullCPUMonitor) Usage() float64       { return 25.0 }   // assume 25% as neutral
-func (n *nullCPUMonitor) Frequency() float64    { return 2000.0 } // 2 GHz default
-func (n *nullCPUMonitor) Load() float64         { return 1.0 }
-func (n *nullCPUMonitor) Temperature() float64  { return 40.0 }   // 40°C default
-func (n *nullCPUMonitor) Name() string          { return "null_cpu" }
+// Null monitors report 0 (unknown) rather than plausible-looking
+// constants — a fabricated 40°C or 25% would silently poison every
+// EWMA and hysteresis decision downstream.
+func (n *nullCPUMonitor) Usage() float64       { return 0 }
+func (n *nullCPUMonitor) Frequency() float64   { return 0 }
+func (n *nullCPUMonitor) Load() float64        { return 0 }
+func (n *nullCPUMonitor) Temperature() float64 { return 0 }
+func (n *nullCPUMonitor) Name() string         { return "null_cpu" }
 
 type nullBatteryMonitor struct{}
 
@@ -496,7 +499,9 @@ func OnRecover(fn func(level DegradationLevel)) Option {
 // Call SetMonitor to attach real system monitors.
 func New(opts ...Option) *Engine {
 	e := &Engine{
-		cpu:     &nullCPUMonitor{},
+		// Linux: real /proc+/sys sampling; other platforms: null monitor
+		// reporting 0 (unknown) — never fabricated constants.
+		cpu:     newCPUMonitor(),
 		battery: &nullBatteryMonitor{},
 		memory:  &nullMemoryMonitor{},
 		storage: &nullStorageMonitor{},

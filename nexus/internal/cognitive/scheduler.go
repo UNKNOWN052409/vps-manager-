@@ -120,6 +120,10 @@ type Scheduler struct {
 
 	planHistory []PlanOutcome
 	maxHistory  int
+
+	// reservations tracks live Cell reservations keyed by cell ID.
+	// Entries expire by TTL; ReserveCell purges stale ones lazily.
+	reservations map[string]cellReservation
 }
 
 // PlanOutcome records what happened after a plan was chosen.
@@ -142,6 +146,7 @@ func NewScheduler() *Scheduler {
 		reliabilityWeight: 0.25,
 		planHistory:       make([]PlanOutcome, 0, 1000),
 		maxHistory:        1000,
+		reservations:      make(map[string]cellReservation),
 	}
 }
 
@@ -434,32 +439,78 @@ type Reservation struct {
 	HeldBy    string    `json:"held_by"`
 }
 
+// cellReservation is one live reservation of a Cell by a plan.
+type cellReservation struct {
+	planID    string
+	expiresAt time.Time
+	holder    string
+}
+
 // ReserveCell creates a reservation for a plan on a Cell with given TTL.
-// Returns false if the cell is already reserved by another plan.
+// Returns false if the cell is already reserved by another plan (the
+// existing reservation's expiry is returned so callers can back off).
+// Expired reservations are purged lazily on access — no janitor goroutine.
 func (s *Scheduler) ReserveCell(planID, cellID string, ttl time.Duration, holder string) (bool, time.Time) {
+	if planID == "" || cellID == "" {
+		return false, time.Time{}
+	}
+	if ttl <= 0 {
+		ttl = time.Minute
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	now := time.Now()
-	expires := now.Add(ttl)
 
+	// Lazy purge: drop expired entries so stale reservations can't block.
+	for cid, res := range s.reservations {
+		if now.After(res.expiresAt) {
+			delete(s.reservations, cid)
+		}
+	}
+
+	if existing, ok := s.reservations[cellID]; ok {
+		if existing.planID != planID {
+			return false, existing.expiresAt
+		}
+		// Same plan re-reserving: refresh the TTL.
+	}
+
+	expires := now.Add(ttl)
+	s.reservations[cellID] = cellReservation{
+		planID:    planID,
+		expiresAt: expires,
+		holder:    holder,
+	}
 	return true, expires
 }
 
-// ReleaseReservation explicitly releases a held reservation.
+// ReleaseReservation explicitly releases the reservation held by a plan.
 func (s *Scheduler) ReleaseReservation(planID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	slog.Info("[Cognitive] Reservation released", "plan_id", planID[:min(12, len(planID))])
+	for cid, res := range s.reservations {
+		if res.planID == planID {
+			delete(s.reservations, cid)
+			slog.Info("[Cognitive] Reservation released", "plan_id", planID[:min(12, len(planID))], "cell_id", cid)
+			return
+		}
+	}
 }
 
-// IsReserved checks whether a Cell is currently reserved by any plan.
+// IsReserved checks whether a Cell is currently reserved (expired
+// reservations do not count).
 func (s *Scheduler) IsReserved(cellID string) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	return false
+	res, ok := s.reservations[cellID]
+	if !ok {
+		return false
+	}
+	return time.Now().Before(res.expiresAt)
 }
 
 // ── Weight Adaptation ──

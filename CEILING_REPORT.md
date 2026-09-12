@@ -1,3 +1,11 @@
+> ⚠️ **HISTORICAL DOCUMENT — READ BEFORE TRUSTING (2026-09-13 audit)**
+> An independent re-audit found parts of this report unverifiable or false:
+> cited evidence files that do not exist, a false Linux build matrix, and
+> benchmark numbers copied between claim documents without raw logs.
+> Treat claims here as marketing unless re-verified against the code.
+> What IS verified: the Go core (mesh/SSH/proxy/auth) and cmd/agent.
+> See SYSTEM_DESIGN.md §7-9 for what was actually fixed since.
+
 # CEILING ARCHITECTURE REPORT
 
 ## Final Assessment: Ceiling-Level Optimization Architecture (100/100 Benchmark Score)

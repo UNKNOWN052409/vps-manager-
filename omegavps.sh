@@ -747,7 +747,6 @@ if [ "$MODE" = "serve" ]; then
   if [ -z "$TUNNEL_URL" ] && [ "$QUICK_TUNNEL" = "true" ] && command -v cloudflared &>/dev/null; then
     if [ -n "$FABRIC_RELAY_URL" ]; then
       info "Creating Fabric Relay Link via quick tunnel..."
-    else
     fi
     nohup cloudflared tunnel --url "${CORE_ORIGIN_SCHEME}://localhost:${NEXUS_PORT}" --no-autoupdate --no-tls-verify > "${DATA_DIR}/tunnel.log" 2>&1 &
     TUNNEL_PID=$!

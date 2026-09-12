@@ -1631,7 +1631,7 @@ func (p *bandwidthProxy) refreshBackends(verbose bool) error {
 		if b == nil {
 			b = &bwBackend{nodeID: nodeID}
 		}
-		b.address = fmt.Sprintf("%s:%d", ip, proxyPort)
+		b.address = net.JoinHostPort(ip, strconv.Itoa(proxyPort))
 		b.alive = true
 		b.failures = 0
 		fresh = append(fresh, b)

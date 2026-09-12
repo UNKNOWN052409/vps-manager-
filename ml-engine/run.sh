@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # run.sh — Start the ML Engine server
 #
 # Usage: bash ml-engine/run.sh

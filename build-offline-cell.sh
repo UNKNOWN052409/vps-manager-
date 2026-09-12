@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ──────────────────────────────────────────────────────────────
 #  build-offline-cell.sh — Build ARM64 binaries for offline
 #  Termux deployment (0% internet scenario).

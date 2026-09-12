@@ -1,16 +1,22 @@
 // Package treeml implements a pure-Go decision tree ensemble inference engine.
 //
-// This is NOT a mock or stub. It's a production-grade tree ensemble that can
-// load XGBoost/lightGBM-format models (JSON dump) and execute them locally
-// with zero external dependencies. No CGo. No Python. No cloud API.
+// This is NOT a mock or stub. It's a real tree ensemble that loads a CUSTOM
+// JSON tree format (nodes with conditions/statistics lists, heap-ordered
+// left/right linkage) and executes it locally with zero external
+// dependencies. No CGo. No Python. No cloud API.
+//
+// IMPORTANT format note: the loader historically claimed "XGBoost JSON"
+// compatibility, which was never true — real XGBoost dumps (tree arrays with
+// split_indices/split_conditions) cannot load here. The format is nexus's
+// own; models must be exported into it (see the training side).
 //
 // Capabilities:
 //   - Gradient Boosted Decision Tree (GBDT) inference
 //   - Random Forest inference
-//   - XGBoost JSON model format loading
+//   - Custom JSON tree-format loading (NOT XGBoost's dump format)
 //   - Per-feature importance scoring
 //   - Anomaly detection via isolation forest
-//   - Statistical change-point detection
+//   - Statistical change-point detection (CUSUM + Welford)
 package treeml
 
 import (
@@ -234,10 +240,11 @@ func (m *Model) TreeCount() int {
 	return len(m.Trees)
 }
 
-// ── XGBoost JSON Loader ──
+// ── JSON Tree Loader (nexus custom format) ──
 
-// XGBoostJSONModel is the top-level structure of an XGBoost JSON dump.
-type XGBoostJSONModel struct {
+// TreeJSONModel is the top-level structure of the nexus JSON tree format.
+// Historical name (XGBoostJSONModel) is kept as an alias for compatibility.
+type TreeJSONModel struct {
 	Learner XGBoostLearner `json:"learner"`
 }
 
@@ -294,9 +301,11 @@ type XGBoostTree struct {
 	TreeParam       map[string]interface{} `json:"tree_param,omitempty"`
 }
 
-// LoadXGBoostJSON loads a model from XGBoost's JSON dump format.
-func LoadXGBoostJSON(data []byte) (*Model, error) {
-	var xgbModel XGBoostJSONModel
+// LoadTreeJSON loads a model from the nexus JSON tree format (see the
+// package header: this is NOT a real XGBoost dump — heap-ordered child
+// linkage instead of XGBoost's children arrays).
+func LoadTreeJSON(data []byte) (*Model, error) {
+	var xgbModel TreeJSONModel
 	if err := json.Unmarshal(data, &xgbModel); err != nil {
 		return nil, fmt.Errorf("unmarshal xgboost json: %w", err)
 	}
@@ -811,3 +820,12 @@ func (nz *Normalizer) Transform(row []float64) []float64 {
 
 var _ = sort.Ints
 var _ = fmt.Sprintf
+
+// LoadXGBoostJSON is the historical (misleading) name for LoadTreeJSON.
+// It does NOT load real XGBoost dumps — kept only so existing callers
+// compile; new code must use LoadTreeJSON.
+//
+// Deprecated: use LoadTreeJSON.
+func LoadXGBoostJSON(data []byte) (*Model, error) {
+	return LoadTreeJSON(data)
+}

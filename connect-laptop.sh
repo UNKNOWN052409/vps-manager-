@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ──────────────────────────────────────────────────────────────
 #  💻 Connect Laptop as Fabric Cell to VPS Primary
 #  Yeh script laptop ko VPS ke secondary cell me badalti hai.

@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -e
 # Fabric universal connector/importer.
 # Usage:
 #   sh fabric.sh one     <core-host:443> <token> [node-id]

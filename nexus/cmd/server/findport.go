@@ -25,7 +25,7 @@ func findPort(preferred string, defaultPort int, bindHost string) (int, net.List
 		port := start + i
 		addr := fmt.Sprintf("0.0.0.0:%d", port)
 		if bindHost != "" {
-			addr = fmt.Sprintf("%s:%d", bindHost, port)
+			addr = net.JoinHostPort(bindHost, strconv.Itoa(port))
 		}
 		ln, err := net.Listen("tcp", addr)
 		if err == nil {

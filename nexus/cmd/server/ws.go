@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -21,12 +22,13 @@ import (
 	"github.com/omega-vps/nexus/internal/lb"
 	"github.com/omega-vps/nexus/internal/lifecycle"
 	"github.com/omega-vps/nexus/internal/mount"
+	"github.com/omega-vps/nexus/internal/digitaltwin"
 	"github.com/omega-vps/nexus/internal/reverse"
 	"github.com/omega-vps/nexus/internal/workload"
 	"github.com/omega-vps/protocol"
 )
 
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph) {
+func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph, twin *digitaltwin.Twin, ts *terminalSessions) {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
 		origin = r.Header.Get("Referer")
@@ -219,13 +221,41 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				capGraph.UpdateNode(cs)
 			}
 
+			// ── Mirror the live node into the digital twin ──
+			// The twin's simulations are only meaningful over synced real
+			// state; every heartbeat refreshes the node's measured reality.
+			if twin != nil {
+				offeringCores := 1
+				ramTotalMB := int(msg.RAMTotal)
+				diskTotalMB := int(msg.DiskTotal)
+				if msg.Offering != nil && msg.Offering.CPUCores > 0 {
+					offeringCores = msg.Offering.CPUCores
+				}
+				cpuLoad := msg.CPU / 100
+				if cpuLoad < 0 {
+					cpuLoad = 0
+				} else if cpuLoad > 1 {
+					cpuLoad = 1
+				}
+				twin.UpdateNodeFromReal(digitaltwin.TwinNode{
+					ID:       msg.NodeID,
+					CPUCores: offeringCores,
+					RAMMB:    ramTotalMB,
+					DiskMB:   diskTotalMB,
+					CPULoad:  cpuLoad,
+					RAMUsed:  msg.RAM / max64(msg.RAMTotal, 1),
+					// Disk heartbeat reports MB free; convert to used fraction.
+					DiskUsed: 1 - float64(msg.Disk)/max64(float64(msg.DiskTotal), 1),
+				})
+			}
+
 			ramPct := 0.0
 			if msg.RAMTotal > 0 {
 				ramPct = (msg.RAM / msg.RAMTotal) * 100
 			}
 			host, _, _ := net.SplitHostPort(remoteAddr)
 			for _, svc := range msg.Services {
-				addr := fmt.Sprintf("%s:%d", host, svc.Port)
+				addr := net.JoinHostPort(host, strconv.Itoa(svc.Port))
 				offeringType := "full"
 				gpuCapable := false
 				var bw uint64
@@ -249,6 +279,22 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			go loadBalancer.RemoveBackend(msg.NodeID)
 			slog.Info("Graceful node shutdown", "node", msg.NodeID)
 
+		case protocol.TypeTerminalOut:
+			msg, err := decodeTerminalMsg(env.Data)
+			if err != nil {
+				continue
+			}
+			// Agent shell output → the client that owns this session.
+			if !ts.deliver(msg.SessionID, env) {
+				slog.Debug("[Terminal] output for unowned session", "session", msg.SessionID, "node", nodeID)
+				if msg.Closed {
+					ts.detach(msg.SessionID)
+				}
+			}
+			if msg.Closed {
+				ts.detach(msg.SessionID)
+			}
+
 		case protocol.TypeResult:
 			msg, err := protocol.UnmarshalResult(env.Data)
 			if err != nil {
@@ -264,6 +310,13 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				continue
 			}
 			switch cmd.Action {
+			case "terminal_open", "terminal_input", "terminal_resize", "terminal_close":
+				// Clients use these with a 'target' node param; relay to the agent.
+				if cmd.Params == nil {
+					cmd.Params = map[string]string{}
+				}
+				relayTerminalCommand(ts, reg, cmd, conn)
+
 			case "list_mesh":
 				type meshNode struct {
 					ID       string  `json:"id"`
@@ -541,4 +594,13 @@ func heartbeatToCapabilitySet(msg protocol.Heartbeat, clientIP string) *capabili
 	}
 
 	return cs
+}
+
+// max64 returns the larger of two float64 values (avoiding math import
+// in a file that only needs it for division guards).
+func max64(a, b float64) float64 {
+	if a > b {
+		return a
+	}
+	return b
 }

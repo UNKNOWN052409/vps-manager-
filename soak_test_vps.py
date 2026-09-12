@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     import urllib3
     urllib3.disable_warnings()
-except:
+except Exception:
     pass
 
 RESULTS_DIR = Path("/tmp/soak_results")
@@ -22,7 +22,7 @@ def collect_metrics():
             "memory_used_gb": round(p.virtual_memory().used / 1073741824, 2),
             "disk_percent": p.disk_usage('/').percent,
         }
-    except:
+    except Exception:
         return {"error": "no psutil"}
 
 def hit_endpoint(url, timeout=5):

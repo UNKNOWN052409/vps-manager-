@@ -6,7 +6,10 @@ package deploy
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
+	"net/http"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -81,7 +84,12 @@ type Config struct {
 	// Strategy is the deployment strategy to use.
 	Strategy Strategy `json:"strategy"`
 
-	// HealthCheckEndpoint is the URL to check for deployment health.
+	// TargetBaseURL is the root URL of the green deployment target
+	// (e.g. "http://127.0.0.1:8080"). Health checks resolve
+	// HealthCheckEndpoint against it.
+	TargetBaseURL string `json:"target_base_url"`
+
+	// HealthCheckEndpoint is the URL path to check for deployment health.
 	HealthCheckEndpoint string `json:"health_check_endpoint"`
 
 	// HealthCheckInterval is how often to poll the health endpoint.
@@ -125,6 +133,27 @@ func DefaultConfig() *Config {
 	}
 }
 
+// ── Actor ───────────────────────────────────────────────────────────────────
+
+// Actor performs the real deployment work. The engine orchestrates
+// health checking and status transitions; the Actor owns the actual
+// side effects — uploading artifacts, restarting services, shifting a
+// load balancer. Without an Actor the engine refuses to run: a
+// deployment that only flips statuses would be theater.
+type Actor interface {
+	// Provision brings the new version up on the green side (upload,
+	// start, configure). It must be idempotent per Deployment.ID.
+	Provision(ctx context.Context, d *Deployment) error
+
+	// Activate shifts traffic to the new version (blue/green swap,
+	// upstream update, DNS switch...).
+	Activate(ctx context.Context, d *Deployment) error
+
+	// Rollback reverts traffic to the previous version after a failed
+	// health phase.
+	Rollback(ctx context.Context, d *Deployment) error
+}
+
 // ── Deployment ──────────────────────────────────────────────────────────────
 
 // Deployment represents a single deployment operation.
@@ -146,8 +175,8 @@ type Deployment struct {
 
 // HealthResult carries a single health check outcome.
 type HealthResult struct {
-	Passed bool
-	Error  string
+	Passed  bool
+	Error   string
 	Latency time.Duration
 }
 
@@ -159,9 +188,11 @@ type Engine struct {
 	cfg         *Config
 	deployments map[string]*Deployment
 	active      *Deployment
+	actor       Actor
 
-	// HealthCheckFn is called to verify deployment health.
-	// Override for testing; default does a simple HTTP GET.
+	// HealthCheckFn verifies deployment health. The default performs a
+	// real HTTP GET against Config.TargetBaseURL + the health endpoint
+	// path and treats any 2xx response as pass.
 	HealthCheckFn func(ctx context.Context, endpoint string) HealthResult
 }
 
@@ -170,21 +201,67 @@ func NewEngine(cfg *Config) *Engine {
 	if cfg == nil {
 		cfg = DefaultConfig()
 	}
-	return &Engine{
+	e := &Engine{
 		cfg:         cfg,
 		deployments: make(map[string]*Deployment),
-		HealthCheckFn: func(ctx context.Context, endpoint string) HealthResult {
-			// Default: caller must set this for real HTTP checks.
-			// Returns pass by default for testing.
-			return HealthResult{Passed: true}
-		},
+	}
+	e.HealthCheckFn = e.httpHealthCheck
+	return e
+}
+
+// SetActor installs the deployment actor. StartDeployment refuses to run
+// until one is configured.
+func (e *Engine) SetActor(a Actor) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.actor = a
+}
+
+// httpHealthCheck performs a real HTTP GET probe. A base URL is resolved
+// from cfg.TargetBaseURL; an empty base URL makes every check fail with an
+// explanatory error instead of pretending success.
+func (e *Engine) httpHealthCheck(ctx context.Context, endpoint string) HealthResult {
+	base := e.cfg.TargetBaseURL
+	if base == "" {
+		return HealthResult{Passed: false, Error: "deploy: TargetBaseURL not configured"}
+	}
+	if !strings.HasPrefix(endpoint, "http://") && !strings.HasPrefix(endpoint, "https://") {
+		endpoint = strings.TrimRight(base, "/") + "/" + strings.TrimLeft(endpoint, "/")
+	}
+
+	start := time.Now()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return HealthResult{Passed: false, Error: fmt.Sprintf("deploy: build request: %v", err)}
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	latency := time.Since(start)
+	if err != nil {
+		return HealthResult{Passed: false, Error: err.Error(), Latency: latency}
+	}
+	defer resp.Body.Close()
+	// Drain a bounded amount so the connection can be reused.
+	io.CopyN(io.Discard, resp.Body, 4*1024)
+
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		return HealthResult{Passed: true, Latency: latency}
+	}
+	return HealthResult{
+		Passed:  false,
+		Error:   fmt.Sprintf("health endpoint returned %d", resp.StatusCode),
+		Latency: latency,
 	}
 }
 
 // StartDeployment begins a new deployment with the given version.
 func (e *Engine) StartDeployment(version string, strategy Strategy) (*Deployment, error) {
 	e.mu.Lock()
-	defer e.mu.Unlock()
+	actor := e.actor
+	if actor == nil {
+		e.mu.Unlock()
+		return nil, fmt.Errorf("deploy: no Actor configured — refusing to run a deployment without real provisioning (set Engine.SetActor)")
+	}
 
 	id := fmt.Sprintf("deploy-%d", time.Now().UnixNano())
 	ctx, cancel := context.WithCancel(context.Background())
@@ -200,9 +277,10 @@ func (e *Engine) StartDeployment(version string, strategy Strategy) (*Deployment
 	}
 
 	e.deployments[id] = d
+	e.mu.Unlock()
 
 	// Run deployment asynchronously
-	go e.runDeployment(ctx, d)
+	go e.runDeployment(ctx, d, actor)
 
 	return d, nil
 }
@@ -234,17 +312,30 @@ func (e *Engine) ListDeployments() []*Deployment {
 
 // ── Internal ────────────────────────────────────────────────────────────────
 
-func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
+func (e *Engine) runDeployment(ctx context.Context, d *Deployment, actor Actor) {
+	// Release the deployment context resources once the run completes,
+	// including early exits via the health-check deadline.
+	defer d.cancel()
+
 	d.mu.Lock()
 	d.Status = StatusDeploying
 	d.mu.Unlock()
 	slog.Info("Deployment started", "id", d.ID, "version", d.Version, "strategy", d.Strategy)
 
-	// Phase 1: Deploy (simulate deployment - in real use, this would swap
-	// containers, upload new binaries, or point load balancer to new target group)
-	time.Sleep(100 * time.Millisecond)
+	// Phase 1: Provision the new version via the real actor.
+	if err := actor.Provision(ctx, d); err != nil {
+		d.mu.Lock()
+		d.Status = StatusFailed
+		d.EndedAt = time.Now()
+		d.mu.Unlock()
+		slog.Error("Deployment provisioning failed", "id", d.ID, "error", err)
+		if d.cfg.RollbackOnFailure {
+			e.rollback(ctx, d, actor)
+		}
+		return
+	}
 
-	// Phase 2: Health check
+	// Phase 2: Health check against the live green side.
 	d.mu.Lock()
 	d.Status = StatusTesting
 	d.mu.Unlock()
@@ -257,15 +348,28 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment) {
 		d.Status = StatusFailed
 		d.EndedAt = time.Now()
 		d.mu.Unlock()
-		slog.Error("Deployment failed health checks", "id", d.ID)
+		slog.Error("Deployment failed health checks", "id", d.ID,
+			"passed", atomic.LoadInt64(&d.healthPass), "failed", atomic.LoadInt64(&d.healthFail))
 
 		if d.cfg.RollbackOnFailure {
-			e.rollback(d)
+			e.rollback(ctx, d, actor)
 		}
 		return
 	}
 
-	// Phase 3: Activate (shift traffic)
+	// Phase 3: Activate — shift real traffic via the actor.
+	if err := actor.Activate(ctx, d); err != nil {
+		d.mu.Lock()
+		d.Status = StatusFailed
+		d.EndedAt = time.Now()
+		d.mu.Unlock()
+		slog.Error("Deployment activation failed", "id", d.ID, "error", err)
+		if d.cfg.RollbackOnFailure {
+			e.rollback(ctx, d, actor)
+		}
+		return
+	}
+
 	d.mu.Lock()
 	d.Status = StatusActive
 	d.EndedAt = time.Now()
@@ -334,7 +438,10 @@ func (e *Engine) runHealthChecks(ctx context.Context, d *Deployment) bool {
 	return atomic.LoadInt64(&d.healthPass) > atomic.LoadInt64(&d.healthFail)
 }
 
-func (e *Engine) rollback(d *Deployment) {
+func (e *Engine) rollback(ctx context.Context, d *Deployment, actor Actor) {
+	if err := actor.Rollback(ctx, d); err != nil {
+		slog.Error("Deployment rollback FAILED", "id", d.ID, "version", d.Version, "error", err)
+	}
 	d.mu.Lock()
 	d.Status = StatusRolledBack
 	d.mu.Unlock()

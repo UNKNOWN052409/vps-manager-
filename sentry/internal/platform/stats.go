@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"os/user"
 	"runtime"
 	"strconv"
 	"strings"
@@ -41,9 +42,20 @@ var (
 
 // InitGPU enables persistent mode and starts async GPU refresh.
 // Call once at startup — after this, GetGPU() is always sub-millisecond.
+var gpuInitWg sync.WaitGroup
+
 func InitGPU() {
 	enableGPUPersistentMode()
-	go refreshGPU() // immediate first refresh in background
+	gpuInitWg.Add(1)
+	go func() {
+		defer gpuInitWg.Done()
+		defer func() {
+			if r := recover(); r != nil {
+				slog.Error("[Platform] Panic in GPU refresh", "panic", r)
+			}
+		}()
+		refreshGPU()
+	}()
 }
 
 // GetGPU returns the latest cached GPU info instantly (<1ms).
@@ -403,13 +415,25 @@ func RemoveService() string {
 	}
 }
 
+// sentinelServiceName is the unit name used in both root and user mode.
+const sentinelServiceName = "omegavps-sentry"
+
+// installSystemd installs the agent as a service. On a rooted box it uses
+// the system bus; on a NON-ROOTED VPS it falls back to a systemd --user
+// unit (survives reboots once lingering is on) or, when user systemd is
+// unavailable, a crontab @reboot entry plus an immediate nohup start —
+// every path works without a single sudo.
 func installSystemd(binaryPath, nodeID, nexusAddr, authToken string) string {
+	if os.Geteuid() != 0 {
+		return installSystemdUser(binaryPath, nodeID, nexusAddr, authToken)
+	}
+
 	// SECURITY: Use EnvironmentFile instead of Environment directive to prevent
 	// the auth token from being visible in `ps aux` and journalctl.
 	// The env file is created with 0600 permissions.
 	envFilePath := "/etc/omegavps/sentry.env"
 	envDir := "/etc/omegavps"
-	os.MkdirAll(envDir, 0755)
+	os.MkdirAll(envDir, 0750)
 
 	envFile := fmt.Sprintf(`SENTRY_NODE_ID=%s
 NEXUS_ADDR=%s
@@ -434,17 +458,154 @@ EnvironmentFile=` + envFilePath + `
 WantedBy=multi-user.target
 `
 
-	if err := os.WriteFile("/etc/systemd/system/omegavps-sentry.service", []byte(unit), 0644); err != nil {
+	// #nosec G306 -- systemd unit files are world-readable by design;
+	// 0640 would make `systemctl status` fail for non-root operators.
+	if err := os.WriteFile("/etc/systemd/system/"+sentinelServiceName+".service", []byte(unit), 0644); err != nil {
 		return "Write failed: " + err.Error() + "\n\nManual unit:\n" + unit
 	}
-	return "Unit written.\nRun:\n  sudo systemctl daemon-reload\n  sudo systemctl enable --now omegavps-sentry"
+	return "Unit written.\nRun:\n  sudo systemctl daemon-reload\n  sudo systemctl enable --now " + sentinelServiceName
+}
+
+// installSystemdUser is the non-root install path: a systemd --user unit
+// when the user bus exists, else crontab @reboot + nohup. Nothing here
+// needs root.
+func installSystemdUser(binaryPath, nodeID, nexusAddr, authToken string) string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "user install: resolve home: " + err.Error()
+	}
+
+	envDir := home + "/.config/omegavps"
+	os.MkdirAll(envDir, 0700)
+	envFilePath := envDir + "/sentry.env"
+	envFile := fmt.Sprintf(`SENTRY_NODE_ID=%s
+NEXUS_ADDR=%s
+NEXUS_AUTH_TOKEN=%s
+`, nodeID, nexusAddr, authToken)
+	if err := os.WriteFile(envFilePath, []byte(envFile), 0600); err != nil {
+		return "Env file write failed: " + err.Error()
+	}
+
+	unit := `[Unit]
+Description=OmegaVPS Sentry Agent (user)
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=` + binaryPath + `
+Restart=always
+RestartSec=10
+EnvironmentFile=` + envFilePath + `
+
+[Install]
+WantedBy=default.target
+`
+
+	unitDir := home + "/.config/systemd/user"
+	unitPath := unitDir + "/" + sentinelServiceName + ".service"
+	if err := os.MkdirAll(unitDir, 0750); err != nil {
+		return "unit dir: " + err.Error()
+	}
+
+	// systemd --user path (best effort): unit written, then a daemon-reload
+	// probe decides whether the user bus is actually reachable.
+	// #nosec G306 -- user-mode unit files must be readable by the user
+	// manager; 0640 also works but 0644 matches systemd's own default.
+	if werr := os.WriteFile(unitPath, []byte(unit), 0644); werr == nil {
+		if out, rerr := exec.Command("systemctl", "--user", "daemon-reload").CombinedOutput(); rerr == nil {
+			exec.Command("systemctl", "--user", "enable", "--now", sentinelServiceName).Run()
+			// Lingering keeps the user manager alive after logout; needs
+			// one-time admin action on most distros — best effort, and the
+			// crontab @reboot below covers boots where linger stays off.
+			lingerOut, _ := exec.Command("loginctl", "enable-linger").CombinedOutput()
+			msg := "Installed (user mode).\n  systemctl --user status " + sentinelServiceName
+			if !lingeredOn() {
+				msg += "\n  NOTE: lingering is off (" + strings.TrimSpace(string(lingerOut)) + ") —"
+				msg += "\n  the agent stops at logout. One-time admin fix:"
+				msg += "\n    sudo loginctl enable-linger $USER"
+				msg += "\n  The crontab @reboot fallback was added regardless."
+			}
+			_ = out
+			addCronReboot(binaryPath)
+			return msg
+		}
+	}
+
+	// No usable user systemd — crontab @reboot + start now via nohup.
+	if err := addCronReboot(binaryPath); err != nil {
+		return "user systemd unavailable and crontab failed: " + err.Error()
+	}
+	startNohup(binaryPath)
+	return "Installed (nohup + crontab @reboot, no root needed).\n  Log: " + homeOmgvpsDir() + "/sentry.log"
+}
+
+// lingeredOn reports whether lingering is enabled for this user. Unknown
+// state (e.g. containers without /var/lib/systemd/linger) counts as on so
+// the message does not nag spuriously.
+func lingeredOn() bool {
+	if _, err := os.Stat("/var/lib/systemd/linger"); err != nil {
+		return true
+	}
+	user, err := user.Current()
+	if err != nil {
+		return false
+	}
+	_, err = os.Stat("/var/lib/systemd/linger/" + user.Username)
+	return err == nil
+}
+
+// addCronReboot appends an @reboot line to the user's crontab (idempotent).
+func addCronReboot(binaryPath string) error {
+	cur, _ := exec.Command("crontab", "-l").Output()
+	if strings.Contains(string(cur), binaryPath) {
+		return nil // already installed
+	}
+	os.MkdirAll(homeOmgvpsDir(), 0700)
+	updated := strings.TrimRight(string(cur), "\n")
+	if updated != "" {
+		updated += "\n"
+	}
+	updated += "@reboot " + binaryPath + " >> " + homeOmgvpsDir() + "/sentry.log 2>&1\n"
+	cmd := exec.Command("crontab", "-")
+	cmd.Stdin = strings.NewReader(updated)
+	return cmd.Run()
+}
+
+// startNohup launches the agent detached from this terminal.
+func startNohup(binaryPath string) {
+	os.MkdirAll(homeOmgvpsDir(), 0700)
+	logFile, err := os.OpenFile(homeOmgvpsDir()+"/sentry.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return
+	}
+	defer logFile.Close()
+	cmd := exec.Command(binaryPath)
+	cmd.Stdout = logFile
+	cmd.Stderr = logFile
+	cmd.Env = os.Environ()
+	_ = cmd.Start()
+}
+
+func homeOmgvpsDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "/tmp/omegavps"
+	}
+	return home + "/.omegavps"
 }
 
 func removeSystemd() string {
-	exec.Command("systemctl", "stop", "omegavps-sentry").Run()
-	exec.Command("systemctl", "disable", "omegavps-sentry").Run()
-	os.Remove("/etc/systemd/system/omegavps-sentry.service")
-	return "SystemD service removed."
+	exec.Command("systemctl", "stop", sentinelServiceName).Run()
+	exec.Command("systemctl", "disable", sentinelServiceName).Run()
+	os.Remove("/etc/systemd/system/"+sentinelServiceName+".service")
+	// User-mode cleanup (best effort — harmless if absent).
+	exec.Command("systemctl", "--user", "stop", sentinelServiceName).Run()
+	exec.Command("systemctl", "--user", "disable", sentinelServiceName).Run()
+	if home, err := os.UserHomeDir(); err == nil {
+		os.Remove(home + "/.config/systemd/user/" + sentinelServiceName + ".service")
+		exec.Command("systemctl", "--user", "daemon-reload").Run()
+	}
+	return "Service removed (system + user units, if present)."
 }
 
 func installWindowsSvc(binaryPath, nodeID, nexusAddr, authToken string) string {

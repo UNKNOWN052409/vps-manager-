@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -e
 # Fabric Micro Cell — ultra-small HTTP polling Cell for reset-prone/tiny providers.
 # Transparent/removable: kill this process or remove provider startup command/env.
 set -u

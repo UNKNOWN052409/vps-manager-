@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # shellcheck disable=SC2015,SC2012
 # SC2015: A && B || C pattern used intentionally
 # SC2012: ls | awk for file sizes in display output

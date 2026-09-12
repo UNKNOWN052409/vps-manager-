@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # This script runs every time your Studio starts, from your home directory.
 

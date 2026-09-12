@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -e
 # Source this file for app-level proxy only; it does not change system routes.
 export http_proxy=http://127.0.0.1:1080
 export https_proxy=http://127.0.0.1:1080

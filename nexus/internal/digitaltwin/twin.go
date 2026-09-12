@@ -36,11 +36,31 @@ func (t *Twin) SimulateChange(changeType string, params map[string]interface{}) 
 		result := t.simulateFailureLocked(nodeID)
 		return result.Feasible, result.Score, result.Issues, nil
 	case "policy_evolution", "architecture_evolution", "evolution_pace":
-		// If any placement simulation detected overload, block policy changes.
-		if t.overloadDetected {
-			return false, 0.0, []string{"cluster has overloaded placements, cannot evolve policies"}, nil
+		// Gate on LIVE twin utilization, not a hardcoded pass: compute the
+		// fleet-wide CPU/RAM headroom from synced real nodes.
+		totalNodes := 0
+		loadedNodes := 0
+		cpuSum, ramSum := 0.0, 0.0
+		for _, n := range t.nodes {
+			totalNodes++
+			cpuSum += n.CPULoad
+			ramSum += n.RAMUsed
+			if n.CPULoad > 0.8 || n.RAMUsed > 0.8 {
+				loadedNodes++
+			}
 		}
-		return true, 0.8, nil, nil
+		if totalNodes == 0 {
+			return false, 0.0, []string{"twin has no synced nodes — cannot evaluate evolution impact"}, nil
+		}
+		if loadedNodes > 0 {
+			return false, 0.0, []string{fmt.Sprintf("%d/%d nodes overloaded (CPU/RAM > 80%%), cannot evolve", loadedNodes, totalNodes)}, nil
+		}
+		avgCPU := cpuSum / float64(totalNodes)
+		avgRAM := ramSum / float64(totalNodes)
+		// Score = remaining headroom: a fleet idling at 10% scores ~0.9,
+		// one running at 70% scores ~0.3.
+		score := 1.0 - (avgCPU+avgRAM)/2
+		return true, score, nil, nil
 	default:
 		return true, 0.5, []string{fmt.Sprintf("unknown change type: %s", changeType)}, nil
 	}
@@ -74,34 +94,15 @@ func (t *Twin) simulatePlacementLocked(workloadID, nodeID string, params map[str
 
 	node, exists := t.nodes[nodeID]
 	if !exists {
-		// Auto-create node from params
-		cpuCores := 4
-		ramMB := 8192
-		diskMB := 102400
-		if v, ok := params["cpu_cores"].(float64); ok {
-			cpuCores = int(v)
-		} else if v, ok := params["cpu_cores"].(int); ok {
-			cpuCores = v
+		// A simulation against a node the twin has never synced is not
+		// runnable — inventing phantom hardware here would make every
+		// result meaningless. Callers must SyncFromReal / UpdateNodeFromReal
+		// from live fleet state first.
+		return &SimulationResult{
+			Feasible: false,
+			Score:    0,
+			Issues:   []string{fmt.Sprintf("node %s not in twin: sync real fleet state before simulating", nodeID)},
 		}
-		if v, ok := params["ram_mb"].(float64); ok {
-			ramMB = int(v)
-		} else if v, ok := params["ram_mb"].(int); ok {
-			ramMB = v
-		}
-		if v, ok := params["disk_mb"].(float64); ok {
-			diskMB = int(v)
-		} else if v, ok := params["disk_mb"].(int); ok {
-			diskMB = v
-		}
-
-		node = &TwinNode{
-			ID:       nodeID,
-			CPUCores: cpuCores,
-			RAMMB:    ramMB,
-			DiskMB:   diskMB,
-			Reliable: true,
-		}
-		t.nodes[nodeID] = node
 	}
 
 	issues := []string{}
@@ -265,6 +266,9 @@ func (t *Twin) SyncFromReal(realNodes map[string]interface{}, realWorkloads map[
 				CPUCores: toInt(n["cpu_cores"]),
 				RAMMB:    toInt(n["ram_mb"]),
 				DiskMB:   toInt(n["disk_mb"]),
+				CPULoad:  toFloat(n["cpu_load"]),
+				RAMUsed:  toFloat(n["ram_used"]),
+				DiskUsed: toFloat(n["disk_used"]),
 			}
 		}
 	}
@@ -277,6 +281,50 @@ func (t *Twin) SyncFromReal(realNodes map[string]interface{}, realWorkloads map[
 			}
 		}
 	}
+}
+
+// UpdateNodeFromReal incrementally mirrors one live node into the twin.
+// Called from the heartbeat ingestion path so the twin always reflects the
+// real fleet instead of drifting on invented defaults.
+func (t *Twin) UpdateNodeFromReal(node TwinNode) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	if node.ID == "" {
+		return
+	}
+	if node.CPUCores <= 0 {
+		node.CPUCores = 1 // single-core floor keeps load math well-defined
+	}
+	if node.RAMMB <= 0 {
+		node.RAMMB = 1
+	}
+	if node.DiskMB <= 0 {
+		node.DiskMB = 1
+	}
+	if node.CPULoad < 0 {
+		node.CPULoad = 0
+	}
+	if node.RAMUsed < 0 {
+		node.RAMUsed = 0
+	}
+	if node.DiskUsed < 0 {
+		node.DiskUsed = 0
+	}
+
+	existing, ok := t.nodes[node.ID]
+	if !ok {
+		existing = &TwinNode{ID: node.ID}
+		t.nodes[node.ID] = existing
+	}
+	// Preserve twin-local workload assignment lists; refresh the measured
+	// reality from the heartbeat.
+	wls := existing.Workloads
+	reliable := existing.Reliable
+	*existing = node
+	existing.ID = node.ID
+	existing.Workloads = wls
+	existing.Reliable = reliable
 }
 
 // SimulatePlacement tests what would happen if a workload is placed on a node.
@@ -436,6 +484,17 @@ func toInt(v interface{}) int {
 		return val
 	case float64:
 		return int(val)
+	default:
+		return 0
+	}
+}
+
+func toFloat(v interface{}) float64 {
+	switch val := v.(type) {
+	case float64:
+		return val
+	case int:
+		return float64(val)
 	default:
 		return 0
 	}

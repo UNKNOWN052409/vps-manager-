@@ -1,6 +1,7 @@
 package digitaltwin
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -115,24 +116,28 @@ func TestSimulateChange_PlacementNoNodeID(t *testing.T) {
 	}
 }
 
-func TestSimulateChange_AutoCreateNode(t *testing.T) {
+func TestSimulateChange_UnknownNodeRefused(t *testing.T) {
 	tw := NewTwin()
+	// Simulating against a node the twin never synced must refuse — the
+	// old phantom auto-creation (4 cores/8GB defaults) made every result
+	// meaningless.
 	feasible, score, issues, err := tw.SimulateChange("placement", map[string]interface{}{
-		"node_id":   "auto-node",
-		"cpu_req":   float64(1),
-		"ram_req":   float64(512),
-		"disk_mb":   float64(1024),
-		"cpu_cores": float64(4),
-		"ram_mb":    float64(8192),
+		"node_id": "never-synced-node",
+		"cpu_req": float64(1),
+		"ram_req": float64(512),
+		"disk_mb": float64(1024),
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if !feasible {
-		t.Fatalf("expected feasible auto-created node, issues: %v", issues)
+	if feasible {
+		t.Fatalf("simulation against unsynced node must be infeasible, issues: %v", issues)
 	}
-	if score <= 0 {
-		t.Fatalf("expected positive score, got %f", score)
+	if score != 0 {
+		t.Fatalf("expected zero score for unsynced node, got %f", score)
+	}
+	if len(issues) == 0 || !strings.Contains(issues[0], "not in twin") {
+		t.Fatalf("expected an explanatory sync issue, got %v", issues)
 	}
 }
 
@@ -170,31 +175,52 @@ func TestSimulateChange_FailureNonexistent(t *testing.T) {
 
 func TestSimulateChange_PolicyEvolution(t *testing.T) {
 	tw := NewTwin()
-	feasible, _, _, err := tw.SimulateChange("policy_evolution", nil)
+	// Without synced nodes the twin cannot evaluate impact — must refuse.
+	feasible, _, issues, err := tw.SimulateChange("policy_evolution", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if feasible {
+		t.Fatalf("policy evolution without synced nodes must be refused, issues: %v", issues)
+	}
+	_ = issues
+
+	// With healthy synced nodes (10% CPU/RAM), evolution is feasible with a
+	// score reflecting real headroom.
+	tw.SyncFromReal(
+		map[string]interface{}{
+			"n1": map[string]interface{}{"cpu_cores": 4, "ram_mb": 8192, "disk_mb": 102400, "cpu_load": 0.1, "ram_used": 0.1},
+		},
+		nil,
+	)
+	var score float64
+	feasible, score, _, err = tw.SimulateChange("policy_evolution", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !feasible {
-		t.Fatal("expected feasible policy evolution without overloads")
+		t.Fatal("policy evolution on a healthy fleet should be feasible")
+	}
+	if score < 0.8 || score > 1.0 {
+		t.Fatalf("expected high score for a 10%%-loaded fleet, got %f", score)
 	}
 }
 
 func TestSimulateChange_PolicyEvolutionBlocked(t *testing.T) {
 	tw := NewTwin()
-	// Trigger overload via placement
-	tw.SimulateChange("placement", map[string]interface{}{
-		"node_id":   "n1",
-		"cpu_req":   float64(100),
-		"cpu_cores": float64(1),
-		"ram_mb":    float64(1024),
-		"disk_mb":   float64(1024),
-	})
+	// Sync a node at 90% CPU — evolution must be blocked by live load.
+	tw.SyncFromReal(
+		map[string]interface{}{
+			"n1": map[string]interface{}{"cpu_cores": 4, "ram_mb": 8192, "disk_mb": 102400, "cpu_load": 0.9, "ram_used": 0.5},
+		},
+		nil,
+	)
 	feasible, _, _, err := tw.SimulateChange("policy_evolution", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if feasible {
-		t.Fatal("expected policy evolution blocked when overload detected")
+		t.Fatal("expected policy evolution blocked when fleet is overloaded")
 	}
 }
 
@@ -219,12 +245,26 @@ func TestSimulateChange_NodeFailure(t *testing.T) {
 
 func TestSimulateChange_EvolutionPace(t *testing.T) {
 	tw := NewTwin()
+	// Unsynced twin refuses; synced healthy twin allows.
 	feasible, _, _, err := tw.SimulateChange("evolution_pace", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	if feasible {
+		t.Fatal("evolution_pace without synced nodes must be refused")
+	}
+	tw.SyncFromReal(
+		map[string]interface{}{
+			"n1": map[string]interface{}{"cpu_cores": 4, "ram_mb": 8192, "disk_mb": 102400, "cpu_load": 0.2, "ram_used": 0.3},
+		},
+		nil,
+	)
+	feasible, _, _, err = tw.SimulateChange("evolution_pace", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	if !feasible {
-		t.Fatal("expected evolution_pace to be feasible by default")
+		t.Fatal("evolution_pace on a healthy fleet should be feasible")
 	}
 }
 
@@ -248,13 +288,18 @@ func TestOverloadDetected(t *testing.T) {
 	if tw.OverloadDetected() {
 		t.Fatal("fresh twin has no overload")
 	}
-	// Trigger overload
+	// Sync the node, then simulate a placement that overloads it
+	tw.SyncFromReal(
+		map[string]interface{}{
+			"n1": map[string]interface{}{"cpu_cores": 1, "ram_mb": 64, "disk_mb": 64},
+		},
+		nil,
+	)
 	tw.SimulateChange("placement", map[string]interface{}{
 		"node_id":   "n1",
 		"cpu_req":   float64(100),
-		"cpu_cores": float64(1),
-		"ram_mb":    float64(64),
-		"disk_mb":   float64(64),
+		"ram_req":   float64(32),
+		"disk_mb":   float64(32),
 	})
 	if !tw.OverloadDetected() {
 		t.Fatal("expected overload detected after simulated overload")

@@ -9,45 +9,42 @@ const BIN_DIR = path.join(__dirname, '..');
 const platform = process.platform;
 const arch = os.arch();
 
+// Maps platform to the binaries actually shipped in bin/. These are the
+// fabric-server (nexus core) and fabric-sentry (agent) builds; the CLI
+// wrapper itself is bin/fabric.js which talks HTTP/WS to a running core.
 const BINARY_MAP = {
-  'win32-x64': 'nexus-fabric.exe',
-  'win32-arm64': 'nexus-fabric-arm64.exe',
-  'linux-x64': 'nexus-fabric-linux-amd64',
-  'linux-arm64': 'nexus-fabric-linux-arm64',
-  'darwin-x64': 'nexus-fabric-darwin-amd64',
-  'darwin-arm64': 'nexus-fabric-darwin-arm64',
+  'linux-x64':  ['fabric-server-linux-amd64', 'fabric-sentry-linux-arm64'],
+  'linux-arm64': ['fabric-server-linux-arm64', 'fabric-sentry-linux-arm64'],
+  'darwin-x64': ['fabric-server-darwin-amd64', 'fabric-sentry-darwin-amd64'],
+  'darwin-arm64': ['fabric-server-darwin-arm64', 'fabric-sentry-darwin-arm64'],
 };
 
 const key = `${platform}-${arch}`;
-const expectedBinary = BINARY_MAP[key];
+const expectedBinaries = BINARY_MAP[key] || [];
 
 console.log(`[fabric] Platform: ${platform} ${arch}`);
 
-if (expectedBinary) {
-  const binPath = path.join(BIN_DIR, expectedBinary);
-  if (fs.existsSync(binPath)) {
-    console.log(`[fabric] Binary found: ${expectedBinary}`);
-    // Make executable on Unix
-    if (platform !== 'win32') {
-      try {
-        fs.chmodSync(binPath, '755');
-      } catch (e) {}
-    }
-  } else {
-    console.log(`[fabric] Binary not found: ${expectedBinary}`);
-    console.log(`[fabric] Binary loc: ${binPath}`);
-    console.log(`[fabric] Falling back to compiled-from-source mode`);
-  }
+if (expectedBinaries.length === 0) {
+  console.log(`[fabric] No prebuilt binaries for ${key} — use 'go install' from source`);
 } else {
-  console.log(`[fabric] Unsupported platform: ${platform} ${arch}`);
+  for (const expectedBinary of expectedBinaries) {
+    const binPath = path.join(BIN_DIR, expectedBinary);
+    if (fs.existsSync(binPath)) {
+      console.log(`[fabric] Binary found: ${expectedBinary}`);
+      if (platform !== 'win32') {
+        try {
+          fs.chmodSync(binPath, '755');
+        } catch (e) {}
+      }
+    } else {
+      console.log(`[fabric] Binary missing: ${expectedBinary} (expected at ${binPath})`);
+      console.log(`[fabric] Build it: go build ./cmd/server from the vps-manager repo`);
+    }
+  }
 }
 
-// Create symlinks for easier access
-const binLinks = [
-  ['nexus-fabric.exe', 'fabric.exe'],
-  ['nexus-server.exe', 'fabric-server.exe'],
-  ['sentry-agent.exe', 'fabric-agent.exe'],
-];
+// Create convenience copies for the platforms that ship executables.
+const binLinks = []; // naming is consistent already (fabric-server-*, fabric-sentry-*)
 
 if (platform === 'win32') {
   for (const [src, dest] of binLinks) {

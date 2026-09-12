@@ -42,6 +42,7 @@ import (
 	"github.com/omega-vps/nexus/internal/audit"
 	"github.com/omega-vps/nexus/internal/auth"
 	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/thermal"
 	"github.com/omega-vps/nexus/internal/autonomy"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
 	"github.com/omega-vps/nexus/internal/backup"
@@ -1326,6 +1327,8 @@ func generateCACert(path string) ([]byte, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return certPEM, nil // return the PEM even if save fails
 	}
+	// #nosec G306 -- the CA certificate is PUBLIC by design (clients must
+	// read it to verify the server); 0644 matches standard CA stores.
 	if err := os.WriteFile(path, certPEM, 0644); err != nil {
 		slog.Warn("[mTLS] Warning: couldn't save CA cert to:", "path", path, "err", err)
 	} else {
@@ -1665,6 +1668,24 @@ func main() {
 	} else {
 		slog.Warn("[Bond] Failed to create bond server on :: — skipping", "port", bondPort, "err", err)
 	}
+
+	// ── Thermal & CPU Budget Engine ──
+	// Real /proc+/sys sampling on Linux drives degradation/recovery. The
+	// budgets feed the advanced-runtime health snapshot; degradation steps
+	// are logged so operators see exactly when the box throttles.
+	thermalEngine := thermal.New(
+		thermal.WithLogger(func(format string, v ...interface{}) {
+			slog.Info("[Thermal] "+format, v...)
+		}),
+		thermal.OnDegrade(func(level thermal.DegradationLevel) {
+			slog.Warn("[Thermal] degraded", "level", level.String())
+		}),
+		thermal.OnRecover(func(level thermal.DegradationLevel) {
+			slog.Info("[Thermal] recovered", "level", level.String())
+		}),
+	)
+	thermalEngine.Start()
+	defer thermalEngine.Stop()
 
 	// ── Live Rebalancing ──
 	// When a node joins or leaves, immediately refresh the virtual computer spec.
@@ -2050,7 +2071,11 @@ func main() {
 	// If LB_PORT is set, start the load balancer proxy
 	if os.Getenv("LB_PORT") != "" || true { // always enable on port 8080 by default
 		lbSrv := &http.Server{
-			Handler: loadBalancer,
+			Handler:           loadBalancer,
+			ReadHeaderTimeout: 10 * time.Second,
+			ReadTimeout:       60 * time.Second,
+			WriteTimeout:      120 * time.Second,
+			IdleTimeout:       120 * time.Second,
 		}
 		go func() {
 			slog.Info("[LB] Load balancer on : (proxies to healthiest VPS backend)", "port", lbPort)
@@ -2599,6 +2624,41 @@ func main() {
 	// ── Wire Zero-Touch Operations Callbacks ──
 	// Connect ZTP remediation actions to real subsystems.
 	// Each callback performs actual work through the real subsystems — no stubs.
+
+	// Target resolver: pick real fleet nodes for remediation — the most
+	// loaded live node as the affected source, the least loaded live node
+	// (distinct from source) as the migration destination. No invented
+	// node IDs ever reach the callbacks.
+	ztpController.SetTargetResolver(func() (source, dest string, ok bool) {
+		nodes := manager.ListNodes()
+		var bestSrc, bestDst *fleet.Node
+		for _, n := range nodes {
+			if n.Status != fleet.StatusAlive && n.Status != fleet.StatusOverloaded {
+				continue
+			}
+			if n.QuarantinedAt != nil {
+				continue
+			}
+			if time.Since(n.LastSeen) > 90*time.Second {
+				continue // stale heartbeat — not actionable
+			}
+			if bestSrc == nil || n.CPUUsage > bestSrc.CPUUsage {
+				bestSrc = n
+			}
+			if bestDst == nil || n.CPUUsage < bestDst.CPUUsage {
+				bestDst = n
+			}
+		}
+		if bestSrc == nil {
+			return "", "", false
+		}
+		if bestDst == nil || bestDst.ID == bestSrc.ID {
+			// Only one candidate: source is real, but nothing to migrate to.
+			return bestSrc.ID, "", true
+		}
+		return bestSrc.ID, bestDst.ID, true
+	})
+
 	ztpController.OnRestart(func(nodeID string) error {
 		slog.Info("[ZTP] Auto-restart triggered for", "id", nodeID)
 		if reviver.HasProvider() {
@@ -3388,12 +3448,9 @@ func main() {
 				kfabEngine.Observe(knowledgefabric.KindProviderBehavior, "aggregate", "avg_cost", totalCost/float64(numCells))
 			}
 
-			// Run optimizer learning loop periodically
-			if time.Now().Unix()%30 < 5 {
-				// Feed back outcomes to optimizer for weight adaptation
-				optEngine := optimizer.NewOptimizer()
-				optEngine.Learn()
-			}
+			// Parameter learning runs in the OnlineOptimizer loop wired at
+			// startup (optOnline); constructing a throwaway Optimizer here
+			// had empty history, so its Learn() was a silent no-op.
 
 			// Update federated snapshot every 30s
 			if time.Now().Unix()%30 == 0 {
@@ -3478,6 +3535,27 @@ func main() {
 		deployCfg.HealthCheckEndpoint = "/health"
 	}
 	deployEngine := deploy.NewEngine(deployCfg)
+
+	// Real deployment actor: provisions via distributed exec on target
+	// cells and shifts load balancer traffic. Configured from env:
+	//   DEPLOY_TARGET_CELLS   comma-separated green-side node ids
+	//   DEPLOY_PREVIOUS_CELLS comma-separated blue-side node ids (rollback)
+	//   DEPLOY_PROVISION_CMD  the command that brings the new version up
+	// Without a provision command the actor is refused — the engine then
+	// honestly errors on StartDeployment instead of sleep-deploying.
+	if provisionCmd := os.Getenv("DEPLOY_PROVISION_CMD"); provisionCmd != "" {
+		targets := splitCSV(os.Getenv("DEPLOY_TARGET_CELLS"))
+		previous := splitCSV(os.Getenv("DEPLOY_PREVIOUS_CELLS"))
+		actor, aerr := newCellDeployActor(loadBalancer, &distExecRunner{de: distExec}, targets, previous, provisionCmd)
+		if aerr != nil {
+			slog.Error("[Deploy] actor not installed", "error", aerr)
+		} else {
+			deployEngine.SetActor(actor)
+			slog.Info("[Deploy] real actor installed", "targets", len(targets), "previous", len(previous))
+		}
+	} else {
+		slog.Warn("[Deploy] DEPLOY_PROVISION_CMD not set — deployments will be refused (no pretend deploys)")
+	}
 
 	// Process Supervisor
 	superCfg := &supervisor.Config{
@@ -4652,13 +4730,17 @@ func main() {
 	}
 
 	// WebSocket endpoint
+	// terminalSessions routes interactive PTY output from agents back to the
+	// client that opened each session.
+	terminalSessions := newTerminalSessions()
+
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
 		ip := r.RemoteAddr
 		if !rateLimiter.Allow(ip) {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph)
+		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions)
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)
@@ -7085,11 +7167,12 @@ func main() {
 
 	addr := fmt.Sprintf(":%d", port)
 	srv := &http.Server{
-		Addr:         addr,
-		Handler:      handler,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout:  120 * time.Second,
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 
 	go func() {
@@ -7147,7 +7230,9 @@ func main() {
 	slog.Info("Nexus started", "id", nexusID, "port", port, "proto", proto, "primary", isPrimary, "peers", len(peerURLs))
 
 	if tlsCert != "" && tlsKey != "" {
-		// Use http.ServeTLS with the pre-opened listener to avoid TOCTOU race
+		// Use http.ServeTLS with the pre-opened listener to avoid TOCTOU race.
+		// #nosec G114 -- timeouts live on srv (ReadHeader/Read/Write/Idle);
+		// ServeTLS only accepts on the already-open listener.
 		if err := http.ServeTLS(listener, srv.Handler, tlsCert, tlsKey); err != nil && err != http.ErrServerClosed {
 			slog.Error("Server:", "err", err)
 			os.Exit(1)

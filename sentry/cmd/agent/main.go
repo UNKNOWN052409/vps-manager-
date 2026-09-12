@@ -132,6 +132,8 @@ type Executor struct {
 	stateEventFn  func(protocol.StateEvent) // called when a meaningful state change is detected
 	edgeStartFn   func(map[string]string) protocol.CommandResult
 	exitFn        func(code int) // called on shutdown with exit code; overridable for testing
+	terminals     *agentTerminals                // interactive PTY sessions (lazy)
+	termPush      func(protocol.TerminalSessionMsg) // WS push for terminal output
 }
 
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
@@ -196,6 +198,14 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doSelfUpdate(cmd.Params)
 	case "deploy_watchdog":
 		result = e.doDeployWatchdog(cmd.Params)
+	case "terminal_open":
+		result = e.doTerminalOpen(cmd.Params)
+	case "terminal_input":
+		result = e.doTerminalInput(cmd.Params)
+	case "terminal_resize":
+		result = e.doTerminalResize(cmd.Params)
+	case "terminal_close":
+		result = e.doTerminalClose(cmd.Params)
 	case "edge_cache_start":
 		if e.edgeStartFn == nil {
 			result = protocol.CommandResult{Success: false, Output: "edge cache start hook unavailable"}
@@ -1316,9 +1326,9 @@ func (e *Executor) doOpenDataChannel(params map[string]string) protocol.CommandR
 			defer cancel()
 			var addr string
 			if strings.Contains(peerIP, ":") && !strings.HasPrefix(peerIP, "[") {
-				addr = fmt.Sprintf("[%s]:%d", peerIP, peerPort)
+				addr = net.JoinHostPort(peerIP, strconv.Itoa(peerPort))
 			} else {
-				addr = fmt.Sprintf("%s:%d", peerIP, peerPort)
+				addr = net.JoinHostPort(peerIP, strconv.Itoa(peerPort))
 			}
 			conn, err := net.DialTimeout("tcp", addr, 10*time.Second)
 			if err != nil {
@@ -1662,7 +1672,7 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		offering:      off,
 		baseHost:      host,
 		basePort:      port,
-		nexusURL:      url.URL{Scheme: wsSchemeForPort(host, port), Host: fmt.Sprintf("%s:%d", host, port), Path: "/ws"},
+		nexusURL:      url.URL{Scheme: wsSchemeForPort(host, port), Host: net.JoinHostPort(host, strconv.Itoa(port)), Path: "/ws"},
 		statsCol:      platform.NewCollector(),
 		stateEventCh:  make(chan protocol.StateEvent, 1024),
 		resultCh:      resultCh,
@@ -1684,6 +1694,21 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 			slog.Info("[Agent] State event channel full, dropping", "type", evt.Type)
 		}
 	}, a.startEdgeCacheFromCommand)
+
+	// Terminal output push: same WS write path as state events. Captures
+	// the live connection at send time so reconnects keep working.
+	a.exec.termPush = func(msg protocol.TerminalSessionMsg) {
+		a.connMu.RLock()
+		conn := a.conn
+		a.connMu.RUnlock()
+		if conn == nil {
+			return
+		}
+		env := protocol.NewEnvelope(protocol.TypeTerminalOut, msg)
+		if err := a.writeWS(conn, websocket.TextMessage, protocol.MarshalEnv(env), 3*time.Second); err != nil {
+			slog.Warn("[Terminal] output push failed", "session", msg.SessionID, "err", err)
+		}
+	}
 	return a
 }
 
@@ -1771,7 +1796,7 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			backoff = minBackoff
 		}
 
-		a.nexusURL.Host = fmt.Sprintf("%s:%d", a.baseHost, port)
+		a.nexusURL.Host = net.JoinHostPort(a.baseHost, strconv.Itoa(port))
 
 		slog.Info("Connecting to Nexus", "url", a.nexusURL.String())
 		dialer := *websocket.DefaultDialer
@@ -2578,9 +2603,10 @@ func (a *agent) handleProxyClient(client net.Conn) {
 		return
 	}
 
-	// Use http.Client to forward through ourselves
+	// Use http.Client with timeout to forward through ourselves
 	req.RequestURI = ""
-	resp, err := http.DefaultTransport.RoundTrip(req)
+	httpClient := &http.Client{Timeout: 10 * time.Second}
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return
 	}

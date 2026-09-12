@@ -78,3 +78,5 @@ else:
     log(f"Soak test: {'running' if 'soak_test' in h2 else 'FAILED'}")
 
 log("=== STARTUP COMPLETE ===")
+
+if __name__ == '__main__':

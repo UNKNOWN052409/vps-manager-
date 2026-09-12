@@ -314,7 +314,7 @@ func findPort(preferred string, defaultPort int, bindHost string) (int, net.List
 	if bind == "" { bind = "0.0.0.0" }
 	for i := 0; i < 100; i++ {
 		port := start + i
-		ln, err := net.Listen("tcp", fmt.Sprintf("%s:%d", bind, port))
+		ln, err := net.Listen("tcp", net.JoinHostPort(bind, strconv.Itoa(port)))
 		if err == nil { return port, ln }
 		slog.Warn("Port busy, retrying", "port", port, "next", port+1)
 	}

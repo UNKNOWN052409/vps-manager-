@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -267,7 +268,7 @@ func (bp *BandwidthProxy) refreshRoutes() {
 		// Build address from node IP. Node must run a forward proxy on proxyPort.
 		addr := ""
 		if n.IP != "" {
-			addr = fmt.Sprintf("%s:%d", n.IP, bp.proxyPort)
+			addr = net.JoinHostPort(n.IP, strconv.Itoa(bp.proxyPort))
 		} else {
 			// Node has no IP yet (not fully registered) — skip until we know how to reach it
 			continue
@@ -283,7 +284,7 @@ func (bp *BandwidthProxy) refreshRoutes() {
 		if bp.scheduler != nil && n.IP != "" {
 			bp.scheduler.AddPath(PathEndpoint{
 				NodeID:        n.ID,
-				Address:       fmt.Sprintf("%s:%d", n.IP, ProbePort),
+				Address:       net.JoinHostPort(n.IP, strconv.Itoa(ProbePort)),
 				InitialWeight: weight,
 			})
 		}
@@ -531,7 +532,7 @@ func (tp *TCPProxy) refreshLoop() {
 			}
 			addr := ""
 			if n.IP != "" {
-				addr = fmt.Sprintf("%s:%d", n.IP, tp.proxyPort)
+				addr = net.JoinHostPort(n.IP, strconv.Itoa(tp.proxyPort))
 			} else {
 				continue
 			}
@@ -662,6 +663,9 @@ func (ss *SOCKSServer) handleSOCKS(conn net.Conn) {
 		hostLen := int(buf[4])
 		host = string(buf[5 : 5+hostLen])
 		port = int(buf[5+hostLen])<<8 | int(buf[6+hostLen])
+	case 0x04: // IPv6
+		host = net.IP(buf[4:20]).String()
+		port = int(buf[20])<<8 | int(buf[21])
 	default:
 		return
 	}

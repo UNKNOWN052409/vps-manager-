@@ -86,6 +86,8 @@ func main() {
 		cmdList(os.Args[2:])
 	case "shell", "ssh":
 		cmdShell(os.Args[2:])
+	case "term":
+		cmdTerm(os.Args[2:])
 	case "connect":
 		cmdConnect(os.Args[2:])
 	case "runtime":

@@ -117,14 +117,6 @@ func TestMasterEngineObfuscatePayload(t *testing.T) {
 	}
 }
 
-func TestMasterEngineGenerateRandomCreds(t *testing.T) {
-	e := NewMasterEngine()
-	creds := e.GenerateRandomCreds(EngineSSH)
-	if creds.SSHUser == "" {
-		t.Log("SSH user not populated (random generated)")
-	}
-}
-
 func TestMasterEngineStats(t *testing.T) {
 	e := NewMasterEngine()
 	stats := e.Stats()

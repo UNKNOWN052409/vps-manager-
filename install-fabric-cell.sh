@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -e
 # Fabric Cell — single-file binary installer.
 # Downloads just the sentry agent binary (no source code) and connects to Core.
 #

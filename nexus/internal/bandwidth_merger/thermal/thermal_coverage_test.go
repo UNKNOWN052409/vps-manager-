@@ -131,18 +131,23 @@ func TestNullMonitorNamesAll(t *testing.T) {
 // ── Coverage gap: null monitor methods ──
 
 func TestNullCPUUsageFrequencyLoad(t *testing.T) {
+	// Null monitors report 0 (unknown) — fabricated constants like 40°C or
+	// 25% would silently poison the EWMA/hysteresis decisions downstream.
 	var n nullCPUMonitor
-	if n.Usage() != 25.0 {
-		t.Errorf("nullCPU Usage = %f, want 25.0", n.Usage())
+	if n.Usage() != 0 {
+		t.Errorf("nullCPU Usage = %f, want 0 (unknown)", n.Usage())
 	}
-	if n.Frequency() != 2000.0 {
-		t.Errorf("nullCPU Frequency = %f, want 2000.0", n.Frequency())
+	if n.Frequency() != 0 {
+		t.Errorf("nullCPU Frequency = %f, want 0 (unknown)", n.Frequency())
 	}
-	if n.Load() != 1.0 {
-		t.Errorf("nullCPU Load = %f, want 1.0", n.Load())
+	if n.Load() != 0 {
+		t.Errorf("nullCPU Load = %f, want 0 (unknown)", n.Load())
 	}
-	if n.Temperature() != 40.0 {
-		t.Errorf("nullCPU Temperature = %f, want 40.0", n.Temperature())
+	if n.Temperature() != 0 {
+		t.Errorf("nullCPU Temperature = %f, want 0 (unknown)", n.Temperature())
+	}
+	if n.Name() != "null_cpu" {
+		t.Errorf("nullCPU Name = %q, want null_cpu", n.Name())
 	}
 }
 

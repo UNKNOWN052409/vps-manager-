@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # ──────────────────────────────────────────────────────────────
 #  🚀 VPS Deploy Script — VPS as Primary (VIP Architecture)
 #  Ek command me:

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 # shellcheck disable=SC2012,SC2034,SC2188
 # SC2012: ls for display output
 # SC2034: ARCH used across functions

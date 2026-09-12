@@ -5,6 +5,7 @@ package config
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -165,7 +166,7 @@ func Parse() *Config {
 		}
 	}
 	c.BindHost = os.Getenv("BIND_HOST")
-	c.ListenerAddress = fmt.Sprintf("%s:%d", c.BindHost, c.Port)
+	c.ListenerAddress = net.JoinHostPort(c.BindHost, strconv.Itoa(c.Port))
 
 	// Auth
 	c.AuthToken = os.Getenv("NEXUS_AUTH_TOKEN")

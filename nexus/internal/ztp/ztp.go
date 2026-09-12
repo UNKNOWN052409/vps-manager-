@@ -100,6 +100,12 @@ type Controller struct {
 	onUpdate     func() error
 	onNotify     func(severity, message string)
 
+	// targetResolver picks the real nodes a remediation acts on:
+	// (source/affected node, destination node, whether eligible nodes exist).
+	// Without it, node-targeted actions are skipped with an honest event
+	// instead of firing against invented node IDs.
+	targetResolver func() (source, dest string, ok bool)
+
 	// Internal state
 	lastActions  map[string]time.Time // policy name → last action time
 	totalActions int
@@ -121,6 +127,10 @@ func NewController() *Controller {
 // ── Callback Registration ──
 
 // OnRestart registers a handler for node restart.
+// SetTargetResolver installs the real node selector used by node-targeted
+// remediation actions (restart/migrate/quarantine/cleanup).
+func (c *Controller) SetTargetResolver(fn func() (source, dest string, ok bool)) { c.targetResolver = fn }
+
 func (c *Controller) OnRestart(fn func(nodeID string) error) { c.onRestart = fn }
 
 // OnMigrate registers a handler for workload migration.
@@ -357,25 +367,52 @@ func (c *Controller) executeAction(policy RemediationPolicy) {
 	var result string
 	var err error
 
+	// Resolve real node targets. Node-targeted actions without a resolver
+	// or with no eligible nodes are recorded and skipped — never fired
+	// against invented node IDs.
+	nodeActions := map[string]bool{"restart": true, "migrate": true, "quarantine": true, "cleanup": true}
+	var source, dest string
+	if nodeActions[policy.Action] {
+		if c.targetResolver == nil {
+			c.completeEvent(policy.Action, policy.Name,
+				"skipped: no target resolver configured — cannot select a real node")
+			slog.Warn("ZTP action skipped: no target resolver", "policy", policy.Name)
+			return
+		}
+		var ok bool
+		source, dest, ok = c.targetResolver()
+		if !ok || source == "" {
+			c.completeEvent(policy.Action, policy.Name,
+				"skipped: no eligible node found for remediation")
+			slog.Info("ZTP action skipped: no eligible node", "policy", policy.Name)
+			return
+		}
+	}
+
 	switch policy.Action {
 	case "restart":
 		if c.onRestart != nil {
-			err = c.onRestart("auto-detected")
+			err = c.onRestart(source)
 			result = "Node restart initiated"
 		}
 	case "migrate":
 		if c.onMigrate != nil {
-			err = c.onMigrate("auto-detected", "overloaded-node", "healthy-node")
-			result = "Migration initiated"
+			if dest == "" {
+				c.completeEvent(policy.Action, policy.Name,
+					fmt.Sprintf("skipped: no destination node available for migration from %s", source))
+				return
+			}
+			err = c.onMigrate("auto-detected", source, dest)
+			result = fmt.Sprintf("Migration initiated %s -> %s", source, dest)
 		}
 	case "quarantine":
 		if c.onQuarantine != nil {
-			err = c.onQuarantine("auto-detected")
-			result = "Node quarantined"
+			err = c.onQuarantine(source)
+			result = fmt.Sprintf("Node %s quarantined", source)
 		}
 	case "cleanup":
 		if c.onCleanup != nil {
-			err = c.onCleanup("auto-detected")
+			err = c.onCleanup(source)
 			result = "Cleanup initiated"
 		}
 	case "backup":

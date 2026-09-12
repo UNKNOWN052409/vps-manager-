@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -196,7 +197,7 @@ func (e *SSHEngine) dial(ctx context.Context, cfg SSHConfig, timeout time.Durati
 		HostKeyCallback: hostKeyCallback,
 		Timeout:         timeout,
 	}
-	addr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
+	addr := net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port))
 	dialer := &net.Dialer{Timeout: timeout}
 	netConn, err := dialer.DialContext(ctx, "tcp", addr)
 	if err != nil {

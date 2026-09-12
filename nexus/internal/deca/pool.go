@@ -214,14 +214,16 @@ func (p *BandwidthPool) handleSOCKS5(conn net.Conn) {
 	case 0x01: // IPv4
 		targetAddr = net.IP(buf[4:8]).String()
 		port := int(buf[8])<<8 | int(buf[9])
-		targetAddr = fmt.Sprintf("%s:%d", targetAddr, port)
+		targetAddr = net.JoinHostPort(targetAddr, strconv.Itoa(port))
 	case 0x03: // Domain
 		domainLen := int(buf[4])
 		targetAddr = string(buf[5 : 5+domainLen])
 		port := int(buf[5+domainLen])<<8 | int(buf[6+domainLen])
-		targetAddr = fmt.Sprintf("%s:%d", targetAddr, port)
-	default:
-		return
+		targetAddr = net.JoinHostPort(targetAddr, strconv.Itoa(port))
+	case 0x04: // IPv6
+		targetAddr = net.IP(buf[4:20]).String()
+		port := int(buf[20])<<8 | int(buf[21])
+		targetAddr = net.JoinHostPort(targetAddr, strconv.Itoa(port))
 	}
 
 	// Pick the best node and connect through it

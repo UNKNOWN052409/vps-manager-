@@ -6,8 +6,6 @@ package deca
 
 import (
 	"crypto/rand"
-	"encoding/hex"
-	"fmt"
 	"log/slog"
 	"math/big"
 	"sync"
@@ -376,28 +374,6 @@ func (me *MasterEngine) ObfuscatePayload(data []byte, tier MethodTier) []byte {
 	default:
 		return data
 	}
-}
-
-// GenerateRandomCreds generates randomized credentials for rotation.
-func (me *MasterEngine) GenerateRandomCreds(et EngineType) Credentials {
-	var creds Credentials
-	switch et {
-	case EngineSSH:
-		// Random SSH key fingerprint
-		b := make([]byte, 32)
-		rand.Read(b)
-		creds.SSHKeyData = fmt.Sprintf("-----BEGIN OPENSSH PRIVATE KEY-----\n%s\n-----END OPENSSH PRIVATE KEY-----",
-			hex.EncodeToString(b))
-	case EngineAPI:
-		b := make([]byte, 24)
-		rand.Read(b)
-		creds.APIKey = hex.EncodeToString(b)
-	case EngineLightning:
-		b := make([]byte, 32)
-		rand.Read(b)
-		creds.LightningToken = hex.EncodeToString(b)
-	}
-	return creds
 }
 
 // Stats returns the master engine stats for the dashboard.
