@@ -13,10 +13,11 @@ const arch = os.arch();
 // fabric-server (nexus core) and fabric-sentry (agent) builds; the CLI
 // wrapper itself is bin/fabric.js which talks HTTP/WS to a running core.
 const BINARY_MAP = {
-  'linux-x64':  ['fabric-server-linux-amd64', 'fabric-sentry-linux-arm64'],
-  'linux-arm64': ['fabric-server-linux-arm64', 'fabric-sentry-linux-arm64'],
-  'darwin-x64': ['fabric-server-darwin-amd64', 'fabric-sentry-darwin-amd64'],
-  'darwin-arm64': ['fabric-server-darwin-arm64', 'fabric-sentry-darwin-arm64'],
+  'win32-x64': ['fabric-client-win32-x64.exe'],
+  'linux-x64': ['fabric-server-linux-amd64', 'fabric-sentry-linux-amd64', 'fabric-client-linux-amd64'],
+  'linux-arm64': ['fabric-server-linux-arm64', 'fabric-sentry-linux-arm64', 'fabric-client-linux-arm64'],
+  'darwin-x64': ['fabric-server-darwin-amd64', 'fabric-sentry-darwin-amd64', 'fabric-client-darwin-amd64'],
+  'darwin-arm64': ['fabric-server-darwin-arm64', 'fabric-sentry-darwin-arm64', 'fabric-client-darwin-arm64'],
 };
 
 const key = `${platform}-${arch}`;

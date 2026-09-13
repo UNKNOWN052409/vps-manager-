@@ -337,3 +337,118 @@ darwin both, sentry linux both, client linux, all Windows hosts. Tests:
 WSL linux/syscall/PTY/relay e2e all PASS; api/bootstrap suites pass on
 Windows host (WSL VirtioProxy localhost TCP is an environment bug, not
 code — documented).
+
+---
+
+## 10. SSH-REPLACEMENT TUNNEL SYSTEM (design, 2026-09-13)
+
+Goal (user spec): `npm install -g @omega-vps/fabric` → paste one command →
+tunnel connects like SSH. The tunnel replaces SSH entirely; it can also
+carry the whole network (full tunnel) and be shared via a hotspot so
+connected devices use ONLY the VPS's internet (zero local data burn), with
+kernel-level optimization on the VPS for max throughput.
+
+### 10.1 User flow
+
+```
+npm i -g @omega-vps/fabric
+fabric connect <node> --core ws://nexus:9090 --token T
+  ├─ client dials nexus WS (/ws, bearer) — same auth as `term`
+  ├─ starts SOCKS5 listener on 127.0.0.1:1080  (ssh -D equivalent)
+  ├─ --full   → TUN device + userspace netstack: route ALL traffic
+  ├─ --hotspot→ share the tunnel (see 10.5) — devices' net = VPS's net
+  └─ prints exact proxy instructions for browser/curl
+```
+
+### 10.2 Data path (L4 stream proxy — no root needed anywhere)
+
+```
+app/dev/device → [client: SOCKS5 or TUN+netstack]
+    → mesh WS frames (proxy_data, b64 chunks, session_id)
+    → nexus relay (session_id → owning client; target node routing)
+    → agent: proxy_open dials target_host:port with net.Dial (REAL egress)
+    → internet ← VPS's IP, VPS's bandwidth, VPS's TCP stack
+```
+
+Key property: TCP terminates twice (client netstack → mesh streams → agent
+dial), so the VPS needs NO iptables/NAT/root. The kernel optimizer (10.4)
+tunes the VPS's outbound stack — that is where max speed comes from.
+
+### 10.3 Wire protocol (protocol/message.go)
+
+- `TypeProxyData = "proxy_data"` envelope; `ProxySessionMsg{session_id,
+  data(b64), eof, err}` — mirror of TerminalSessionMsg (proven shape).
+- Agent commands (dispatch like terminal_*): `proxy_open {session_id,
+  host, port}`, `proxy_input {session_id, data}`, `proxy_close {session_id}`.
+- `kernel_tune {profile}` command → real sysctl writes, per-item honest
+  results (applied / permission denied / unsupported), reported in result.
+
+### 10.4 VPS kernel optimizer (agent boot + on-demand)
+
+Real writes via /proc/sys, never silent fakes:
+
+```
+net.ipv4.tcp_congestion_control = bbr   (+ net.core.default_qdisc = fq)
+net.core.{r,w}mem_max = 16MiB ; net.ipv4.tcp_{r,w}mem tuned to 16MiB
+net.ipv4.tcp_fastopen = 3 ; tcp_mtu_probing = 1 ; tcp_notsent_lowat = 131072
+net.core.netdev_max_backlog = 16384 ; somaxconn = 4096
+```
+
+Non-root agent: every item reports permission-denied honestly and prints
+the exact `sudo sysctl` line; a `fabric install-tuning` root path applies
+them + persists to /etc/sysctl.d/90-fabric.conf.
+
+### 10.5 Full tunnel + hotspot (client side)
+
+- TUN via the vendored wireguard-go `tun` package + its userspace netstack
+  (wintun on Windows, /dev/net/tun on Linux) — devices get L3, netstack
+  converts flows to mesh streams. Client IS the NAT; VPS stays rootless.
+- Hotspot: Windows → Mobile Hotspot with ICS sharing the TUN adapter;
+  Linux → hostapd + dnsmasq NAT into the TUN. `fabric connect --hotspot`
+  emits the exact commands for the detected OS and verifies the AP is up.
+- Honest scope note: --full/--hotspot need admin once (TUN adapter
+  creation is an OS-privileged operation everywhere); SOCKS5 mode needs
+  zero privileges.
+
+### 10.6 Phasing
+
+- **A (now):** protocol types + agent proxy engine + nexus relay + client
+  SOCKS5 + kernel_tune + npm one-liner. E2E in WSL: curl --socks5 through
+  the mesh to a real target + kernel tuning result check.
+- **B:** TUN --full mode with netstack (vendored wireguard-go).
+- **C:** hotspot wiring/scripts per OS.
+
+## 10.7 Phase-A Implementation Log (2026-09-13, same day)
+
+All Phase-A pieces shipped and proven:
+
+- protocol: ProxySessionMsg + TypeProxyOut + KernelTuneReport/Item.
+- agent proxy engine (cmd/agent/proxy.go): proxy_open = REAL
+  net.DialTimeout egress on the VPS; base64 proxy_input writes with a
+  10s write deadline; read pump streams target→client as proxy_output;
+  clean teardown. Refused under SENTRY_EXEC_WHITELIST (same security
+  contract as terminal). kernel_tune: real /proc/sys writes, per-item
+  honest Applied/Error/SudoLine (test asserts non-root failures carry
+  the exact sudo line).
+- nexus proxy_relay.go + ws.go + main.go: proxy_* commands forwarded to
+  target agents, TypeProxyOut delivered to the owning client, EOF/err
+  detaches the session.
+- client tunnel.go: full RFC1928 SOCKS5 listener — greeting, method
+  select, CONNECT (IPv4/domain/IPv6 ATYP), reply, bidirectional pumps,
+  per-connection mesh sessions. `omegavps tunnel <node>` /
+  `omegavps connect ...` (connect now IS the tunnel). --tune prints the
+  per-item kernel report with ✔/✘ and the sudo line.
+- npm: fabric connect <node> spawns the shipped platform tunnel client
+  (bin/fabric-client-*); download.js verifies all three binaries; help
+  rewritten; 5 client binaries built into npm-package/bin.
+- E2E (Windows host, localhost TCP works there):
+  * TestProxyEndToEndThroughRelay — client→relay→agent dial→REAL echo
+    target→relay→client: PASS 0.54s
+  * TestKernelTuneHonestReport — PASS
+  * TestSocks5HandshakeThroughTunnel — RFC1928 through the REAL
+    handleSocks against the relay shape: PASS 0.30s
+  * WSL: kernel_tune + PTY tests PASS; proxy e2e runs on Windows (WSL
+    localhost TCP is the documented environment bug).
+- gosec: 0 findings on proxy engine + relay.
+- Phase B (TUN full-tunnel via vendored wireguard-go netstack) and C
+  (hotspot wiring) remain as designed in §10.5.

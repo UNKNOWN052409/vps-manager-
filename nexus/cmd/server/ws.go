@@ -28,7 +28,7 @@ import (
 	"github.com/omega-vps/protocol"
 )
 
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph, twin *digitaltwin.Twin, ts *terminalSessions) {
+func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph, twin *digitaltwin.Twin, ts *terminalSessions, ps *terminalSessions) {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
 		origin = r.Header.Get("Referer")
@@ -295,6 +295,19 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				ts.detach(msg.SessionID)
 			}
 
+		case protocol.TypeProxyOut:
+			pmsg, err := decodeProxyMsg(env.Data)
+			if err != nil {
+				continue
+			}
+			// Tunnel data → the client that owns this proxy session.
+			if !ps.deliver(pmsg.SessionID, env) {
+				slog.Debug("[Proxy] data for unowned session", "session", pmsg.SessionID, "node", nodeID)
+			}
+			if pmsg.EOF || pmsg.Err != "" {
+				ps.detach(pmsg.SessionID)
+			}
+
 		case protocol.TypeResult:
 			msg, err := protocol.UnmarshalResult(env.Data)
 			if err != nil {
@@ -316,6 +329,13 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 					cmd.Params = map[string]string{}
 				}
 				relayTerminalCommand(ts, reg, cmd, conn)
+
+			case "proxy_open", "proxy_input", "proxy_close", "kernel_tune":
+				// Tunnel data plane + kernel tuning: same routing shape.
+				if cmd.Params == nil {
+					cmd.Params = map[string]string{}
+				}
+				relayProxyCommand(ps, reg, cmd, conn)
 
 			case "list_mesh":
 				type meshNode struct {

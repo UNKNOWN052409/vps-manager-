@@ -99,6 +99,39 @@ type TerminalSessionMsg struct {
 	Closed    bool   `json:"closed,omitempty"`
 }
 
+// ProxySessionMsg carries proxy tunnel session data between the agent and
+// the core — the wire shape of the SSH-replacement tunnel (ssh -D / full
+// tunnel). Data is base64-encoded stream bytes in BOTH directions:
+// client→agent inside proxy_input commands, agent→client as proxy_output
+// envelopes. EOF=true marks the remote end closed the stream; Err is a
+// human-readable dial/read failure surfaced to the client.
+type ProxySessionMsg struct {
+	SessionID string `json:"session_id"`
+	Data      string `json:"data,omitempty"` // base64
+	EOF       bool   `json:"eof,omitempty"`
+	Err       string `json:"err,omitempty"`
+}
+
+// KernelTuneItem is one sysctl application outcome — honest per-item
+// reporting: applied, or exactly why not (permission/unsupported/unknown).
+type KernelTuneItem struct {
+	Key     string `json:"key"`
+	Value   string `json:"value"`
+	Applied bool   `json:"applied"`
+	Error   string `json:"error,omitempty"`
+	// SudoLine is the exact command a root operator can run to apply this
+	// item manually when the agent lacks permission.
+	SudoLine string `json:"sudo_line,omitempty"`
+}
+
+// KernelTuneReport aggregates the results of a kernel_tune command.
+type KernelTuneReport struct {
+	Profile string           `json:"profile"`
+	Items   []KernelTuneItem `json:"items"`
+	Applied int              `json:"applied"`
+	Failed  int              `json:"failed"`
+}
+
 // ── Workload (Multi-Instance CLI Runner) ──
 
 // WorkloadType defines what kind of workload runs on a node.
@@ -362,6 +395,7 @@ const (
 	TypeStorageMount     = "storage_mount"   // mount external storage
 	TypeLifecycleCommand = "lifecycle_cmd"   // lifecycle management commands
 	TypeTerminalOut      = "terminal_output" // agent → core push: PTY session I/O
+	TypeProxyOut         = "proxy_output"    // agent → core push: proxy session data (b64)
 )
 
 // ── Assisted Helpers ──

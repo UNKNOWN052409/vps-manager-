@@ -88,8 +88,10 @@ func main() {
 		cmdShell(os.Args[2:])
 	case "term":
 		cmdTerm(os.Args[2:])
+	case "tunnel":
+		cmdTunnel(os.Args[2:])
 	case "connect":
-		cmdConnect(os.Args[2:])
+		cmdTunnel(os.Args[2:])
 	case "runtime":
 		cmdRuntime(os.Args[2:])
 	case "install":

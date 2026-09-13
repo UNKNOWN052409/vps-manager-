@@ -4731,8 +4731,10 @@ func main() {
 
 	// WebSocket endpoint
 	// terminalSessions routes interactive PTY output from agents back to the
-	// client that opened each session.
+	// client that opened each session; proxySessions does the same for the
+	// tunnel data plane (separate namespace so ids never collide).
 	terminalSessions := newTerminalSessions()
+	proxySessions := newTerminalSessions()
 
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
 		ip := r.RemoteAddr
@@ -4740,7 +4742,7 @@ func main() {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions)
+		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions, proxySessions)
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)

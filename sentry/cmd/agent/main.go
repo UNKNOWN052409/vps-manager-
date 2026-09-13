@@ -134,6 +134,8 @@ type Executor struct {
 	exitFn        func(code int) // called on shutdown with exit code; overridable for testing
 	terminals     *agentTerminals                // interactive PTY sessions (lazy)
 	termPush      func(protocol.TerminalSessionMsg) // WS push for terminal output
+	proxies       *agentProxies                  // proxy tunnel sessions (lazy)
+	proxyPush     func(protocol.ProxySessionMsg) // WS push for proxy output
 }
 
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
@@ -206,6 +208,14 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		result = e.doTerminalResize(cmd.Params)
 	case "terminal_close":
 		result = e.doTerminalClose(cmd.Params)
+	case "proxy_open":
+		result = e.doProxyOpen(cmd.Params)
+	case "proxy_input":
+		result = e.doProxyInput(cmd.Params)
+	case "proxy_close":
+		result = e.doProxyClose(cmd.Params)
+	case "kernel_tune":
+		result = e.doKernelTune(cmd.Params)
 	case "edge_cache_start":
 		if e.edgeStartFn == nil {
 			result = protocol.CommandResult{Success: false, Output: "edge cache start hook unavailable"}
@@ -1707,6 +1717,22 @@ func newAgent(id, token, group, nexusAddr, servicesRaw, offeringRaw string) *age
 		env := protocol.NewEnvelope(protocol.TypeTerminalOut, msg)
 		if err := a.writeWS(conn, websocket.TextMessage, protocol.MarshalEnv(env), 3*time.Second); err != nil {
 			slog.Warn("[Terminal] output push failed", "session", msg.SessionID, "err", err)
+		}
+	}
+
+	// Proxy output push: same WS write path as terminal output. Proxy
+	// sessions are the tunnel data plane — bandwidth-heavy, so a failed
+	// push is logged but never wedges the pump.
+	a.exec.proxyPush = func(msg protocol.ProxySessionMsg) {
+		a.connMu.RLock()
+		conn := a.conn
+		a.connMu.RUnlock()
+		if conn == nil {
+			return
+		}
+		env := protocol.NewEnvelope(protocol.TypeProxyOut, msg)
+		if err := a.writeWS(conn, websocket.TextMessage, protocol.MarshalEnv(env), 3*time.Second); err != nil {
+			slog.Warn("[Proxy] output push failed", "session", msg.SessionID, "err", err)
 		}
 	}
 	return a
