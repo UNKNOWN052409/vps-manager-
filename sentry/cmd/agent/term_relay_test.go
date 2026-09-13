@@ -9,13 +9,9 @@ package main
 
 import (
 	"encoding/base64"
-	"fmt"
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"path/filepath"
+	"fmt"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
