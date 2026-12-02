@@ -1,0 +1,49 @@
+# ──────────────────────────────────────────────────────────────
+#  Dockerfile for kernel bridge tests
+#  Builds and runs TUN device + immutable tests inside
+#  --privileged container (requires CAP_NET_ADMIN + CAP_SYS_ADMIN)
+# ──────────────────────────────────────────────────────────────
+FROM golang:1.22-alpine AS builder
+
+RUN apk add --no-cache gcc musl-dev linux-headers
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy only kernelbridge package and its deps
+COPY internal/ /src/internal/
+COPY cmd/ /src/cmd/
+
+# Build test binary for kernelbridge
+RUN CGO_ENABLED=0 go test -c -o /kernelbridge.test \
+    ./internal/kernelbridge/ -v -count=1 2>&1
+
+# Also build immutable test
+RUN CGO_ENABLED=0 go test -c -o /immutable.test \
+    ./internal/kernelbridge/ -run Immutable -v -count=1 2>&1 || echo "no immutable tests"
+
+# ── Runtime ──
+FROM alpine:3.19
+
+RUN apk add --no-cache libc6-compat
+
+# Copy test binaries
+COPY --from=builder /kernelbridge.test /kernelbridge.test
+COPY --from=builder /immutable.test /immutable.test 2>/dev/null || true
+
+# Verify /dev/net/tun exists (requires --privileged)
+RUN ls -la /dev/net/tun 2>/dev/null || echo "WARNING: /dev/net/tun not available (run with --privileged)"
+
+# Run tests
+CMD ["sh", "-c", "\
+    echo '=== KERNEL BRIDGE TESTS ===' && \
+    /kernelbridge.test -test.v -test.run 'Real|SystemInfo' -test.count=1 2>&1; \
+    echo '=== EXIT CODE: '$?; \
+    if [ -x /immutable.test ]; then \
+        echo '=== IMMUTABLE TESTS ===' && \
+        /immutable.test -test.v -test.count=1 2>&1; \
+    else \
+        echo 'No immutable test binary'; \
+    fi \
+"]

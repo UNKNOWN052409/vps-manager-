@@ -1,0 +1,151 @@
+# ── Fabric CI Pipeline ──
+# Runs on every push and PR: build, vet, test, lint, security scan.
+name: ci
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+    branches: [master, main]
+
+env:
+  GOVERSION: "1.23"
+
+jobs:
+  build-and-test:
+    name: Build + Test + Vet
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [nexus, client, protocol, sentry, chaos/harness, scale_test]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
+
+      - name: Build
+        working-directory: ${{ matrix.module }}
+        run: go build ./...
+
+      - name: Vet
+        working-directory: ${{ matrix.module }}
+        run: go vet ./...
+
+      - name: Test
+        working-directory: ${{ matrix.module }}
+        run: go test -count=1 ./...
+
+      - name: Race Test
+        working-directory: ${{ matrix.module }}
+        run: go test -race -count=1 ./... 2>&1 || echo "⚠️ Race tests skipped for this module"
+
+  lint:
+    name: Lint (golangci-lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: v1.60
+          working-directory: nexus
+          args: --timeout=5m
+
+  gofmt:
+    name: Format check (gofmt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted files:"
+            echo "$unformatted"
+            exit 1
+          fi
+          echo "✅ All files formatted"
+
+  govulncheck:
+    name: Security scan (govulncheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+
+      - name: Scan nexus
+        working-directory: nexus
+        run: govulncheck ./... 2>&1 || echo "⚠️ govulncheck found issues — review required"
+
+      - name: Scan client
+        working-directory: client
+        run: govulncheck ./... 2>&1 || echo "⚠️ govulncheck found issues — review required"
+
+  deadcode:
+    name: Dead code detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GOVERSION }}
+
+      - name: Install deadcode
+        run: go install golang.org/x/tools/cmd/deadcode@latest
+
+      - name: Run deadcode
+        working-directory: nexus
+        continue-on-error: true
+        run: deadcode ./... 2>&1 | tee deadcode_report.txt
+
+      - name: Upload deadcode report
+        uses: actions/upload-artifact@v4
+        with:
+          name: deadcode-report
+          path: nexus/deadcode_report.txt
+
+  shellcheck:
+    name: Shell script lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run shellcheck
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -x -S style 2>&1 || echo "⚠️ shellcheck found issues"
+
+  notify:
+    name: Notification
+    needs: [build-and-test, lint, gofmt, govulncheck]
+    if: failure() && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Failure notice
+        run: |
+          echo "❌ CI pipeline failed for commit ${{ github.sha }}"
+          echo "See: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"

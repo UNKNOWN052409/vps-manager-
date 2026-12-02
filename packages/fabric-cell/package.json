@@ -1,0 +1,44 @@
+{
+  "name": "@fancide/fabric",
+  "version": "3.0.0",
+  "description": "Fabric v4 \u2014 Universal Compute OS. One npm install. Auto-detect device, auto-elect master.",
+  "bin": {
+    "fabric": "bin/fabric-cell.js"
+  },
+  "scripts": {
+    "postinstall": "node ./install.js",
+    "preuninstall": "node ./uninstall.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UNKNOWN052409/vps-manager-.git",
+    "directory": "packages/fabric-cell"
+  },
+  "keywords": [
+    "fabric",
+    "fancide",
+    "cell",
+    "compute",
+    "distributed",
+    "vps"
+  ],
+  "files": [
+    "bin/fabric-cell.js",
+    "install.js",
+    "uninstall.js",
+    "package.json"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ]
+}

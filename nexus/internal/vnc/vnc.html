@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OmegaVPS — Remote Desktop</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0d1117;color:#c9d1d9;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+
+.toolbar{background:#161b22;border-bottom:1px solid #30363d;
+display:flex;align-items:center;padding:0 16px;height:44px;gap:12px;flex-shrink:0;
+-webkit-app-region:drag}
+.toolbar h1{font-size:13px;font-weight:600;color:#58a6ff;letter-spacing:0.3px}
+.toolbar .badge{background:#23863610;border:1px solid #23863630;color:#3fb950;
+font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.toolbar .spacer{flex:1}
+.toolbar .status{padding:4px 12px;border-radius:4px;font-size:11px;display:flex;align-items:center;gap:6px}
+.toolbar .status.connected{background:#23863615;color:#3fb950}
+.toolbar .status.connecting{background:#d2992215;color:#d29922}
+.toolbar .status.disconnected{background:#f8514915;color:#f85149}
+.toolbar button{background:transparent;border:1px solid #30363d;color:#c9d1d9;
+padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;
+-webkit-app-region:no-drag;transition:all 0.15s}
+.toolbar button:hover{background:#30363d;border-color:#58a6ff}
+.toolbar button.active{background:#23863620;border-color:#238636;color:#3fb950}
+
+.vnc-wrap{flex:1;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(ellipse at center, #161b22 0%, #0d1117 100%);
+position:relative;overflow:hidden}
+.vnc-wrap canvas{display:block;image-rendering:auto;cursor:crosshair;
+box-shadow:0 0 60px rgba(0,0,0,0.5)}
+.vnc-wrap canvas:active{cursor:crosshair}
+
+.overlay{position:absolute;top:0;left:0;right:0;bottom:0;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:rgba(13,17,23,0.85);z-index:10;transition:opacity 0.3s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay .spinner{width:48px;height:48px;border:3px solid #30363d;
+border-top:3px solid #58a6ff;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay h2{font-size:15px;font-weight:500;margin-bottom:4px}
+.overlay p{font-size:12px;color:#8b949e;margin-bottom:8px}
+.overlay .fps{font-size:28px;font-weight:700;color:#58a6ff;margin-bottom:2px}
+
+.status-bar{background:#161b22;border-top:1px solid #30363d;
+display:flex;align-items:center;padding:0 16px;height:28px;gap:16px;flex-shrink:0;
+font-size:11px;color:#8b949e}
+.status-bar span{display:flex;align-items:center;gap:4px}
+.status-bar .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.status-bar .dot.green{background:#3fb950}
+.status-bar .dot.yellow{background:#d29922}
+.status-bar .dot.red{background:#f85149}
+.status-bar .right{margin-left:auto}
+
+.notification{position:fixed;bottom:60px;right:20px;background:#161b22;
+border:1px solid #30363d;border-radius:8px;padding:12px 16px;font-size:12px;
+max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+transform:translateY(20px);opacity:0;transition:all 0.3s;z-index:100}
+.notification.show{transform:translateY(0);opacity:1}
+.notification.info{border-left:3px solid #58a6ff}
+.notification.warn{border-left:3px solid #d29922}
+.notification.error{border-left:3px solid #f85149}
+
+/* Responsive: full viewport on mobile */
+@media(max-width:768px){
+.toolbar h1{font-size:11px}
+.toolbar .badge{display:none}
+.toolbar .status{font-size:10px;padding:2px 8px}
+.status-bar{font-size:10px;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <h1>🖥 OmegaVPS</h1>
+  <span class="badge">Remote Desktop</span>
+  <div class="spacer"></div>
+  <div class="status disconnected" id="status">● Disconnected</div>
+  <select id="res-select" title="Resolution" style="background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer">
+    <option value="auto">🔍 Auto</option>
+    <option value="2880x1800">📺 2K (2880×1800)</option>
+    <option value="2560x1440">📺 QHD (2560×1440)</option>
+    <option value="1920x1080" selected>📺 FHD (1920×1080)</option>
+    <option value="1280x720">📺 HD (1280×720)</option>
+  </select>
+  <button id="btn-ctrlaltdel" title="Send Ctrl+Alt+Del">⌨ Ctrl+Alt+Del</button>
+  <button id="btn-fullscreen" title="Toggle fullscreen">⛶ Fullscreen</button>
+  <button id="btn-logout" title="Logout" style="border-color:#f8514940;color:#f85149">Logout</button>
+</div>
+
+<!-- VNC Canvas -->
+<div class="vnc-wrap" id="vnc-wrap">
+  <div class="overlay" id="overlay">
+    <div class="spinner"></div>
+    <div class="fps" id="fps-display">—</div>
+    <h2 id="overlay-title">Connecting...</h2>
+    <p id="overlay-sub">Establishing secure channel to mesh node</p>
+  </div>
+  <canvas id="vnc-canvas"></canvas>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <span><span class="dot green"></span> <span id="node-name">—</span></span>
+  <span id="resolution-display">—</span>
+  <span id="encoding-display">—</span>
+  <span id="quality-display">—</span>
+  <span class="right"><span id="latency-display">—</span> &middot; <span id="fps-display-bar">0 fps</span> &middot; <a href="/vnc" style="color:#58a6ff;text-decoration:none" title="New session">🔄</a></span>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+  <span id="notif-text"></span>
+</div>
+
+<script>
+// ── Configuration ──
+const CONFIG = {
+  // Quality presets
+  quality: {
+    low:    { jpeg: 3,  compression: 5,  updateMs: 100 },   // 300ms latency
+    medium: { jpeg: 6,  compression: 3,  updateMs: 50 },    // 150ms
+    high:   { jpeg: 8,  compression: 1,  updateMs: 30 },    // 60ms
+    ultra:  { jpeg: 9,  compression: 0,  updateMs: 16 }     // ~60fps
+  },
+  // Encoding preferences (ordered by preference)
+  encodings: {
+    // Tight + JPEG = best quality/bandwidth ratio
+    tight:    -239,  // Tight JPEG
+    hextile:  5,
+    zrle:     16,
+    zlib:     6,
+    // Pseudo-encodings
+    desktopSize:  -269,
+    lastRect:     -224,
+    pointerPos:   -258,
+    continuousUpdates: -313,
+    extendedDesktopSize: -308,
+    fence:        -312
+  }
+};
+
+// ── State ──
+const state = {
+  ws: null,
+  canvas: document.getElementById('vnc-canvas'),
+  ctx: document.getElementById('vnc-canvas').getContext('2d'),
+  fb: null,                    // ImageData framebuffer
+  width: 1920,
+  height: 1080,
+  // Resolution presets
+  resolutions: {
+    '1280x720':  { w: 1280, h: 720 },
+    '1920x1080': { w: 1920, h: 1080 },
+    '2560x1440': { w: 2560, h: 1440 },
+    '2880x1800': { w: 2880, h: 1800 },
+  },
+  bpp: 32, depth: 24,
+  bigEndian: false,
+  trueColor: true,
+  redShift: 16, greenShift: 8, blueShift: 0,
+  redMax: 255, greenMax: 255, blueMax: 255,
+
+  // VNC protocol state machine
+  phase: 'init',  // init → security → auth → serverInit → normal
+
+  // Performance
+  fps: 0,
+  frameCount: 0,
+  lastFpsTime: 0,
+  lastFrameTime: 0,
+  pendingUpdate: false,  // throttle: don't request while one is pending
+
+  // Quality
+  qualityLevel: 'high',
+  qualityPreset: null,
+
+  // Continuous Updates (CU)
+  cuEnabled: false,
+
+  // Connection info
+  nodeID: null,
+  retryCount: 0,
+  maxRetries: 5,
+
+  // Notification timer
+  notifTimer: null,
+
+  // Mouse
+  buttons: 0,
+};
+
+// ── WebSocket Connection ──
+function connect() {
+  const params = new URLSearchParams(window.location.search);
+  const node = params.get('node') || '';
+  const group = params.get('group') || '';
+  const resParam = params.get('res') || 'auto';
+  if (resParam !== 'auto' && state.resolutions[resParam]) {
+    state.width = state.resolutions[resParam].w;
+    state.height = state.resolutions[resParam].h;
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  const wsURL = `${proto}://${window.location.host}/vnc/ws?node=${node}&group=${group}`;
+
+  showOverlay('Connecting...', 'Establishing secure channel');
+
+  try {
+    state.ws = new WebSocket(wsURL);
+  } catch(e) {
+    showError('Connection failed: ' + e.message);
+    return;
+  }
+
+  state.ws.binaryType = 'arraybuffer';
+
+  state.ws.onopen = () => {
+    state.retryCount = 0;
+    setStatus('connecting', '● Authenticating');
+    showOverlay('Authenticating', 'Verifying session');
+    // Send VRFB protocol version 3.8
+    sendBytes(new TextEncoder().encode('RFB 003.008\n'));
+    state.phase = 'protocol';
+  };
+
+  state.ws.onmessage = (evt) => {
+    if (evt.data instanceof ArrayBuffer) {
+      handleMessage(new Uint8Array(evt.data));
+    } else if (typeof evt.data === 'string') {
+      if (evt.data.startsWith('ERROR:')) {
+        showError(evt.data.substring(6));
+      }
+    }
+  };
+
+  state.ws.onclose = () => {
+    setStatus('disconnected', '● Disconnected');
+    hideOverlay();
+    if (state.retryCount < state.maxRetries) {
+      state.retryCount++;
+      const delay = Math.min(1000 * Math.pow(2, state.retryCount), 15000);
+      showNotification('info', `Reconnecting in ${Math.round(delay/1000)}s...`);
+      setTimeout(connect, delay);
+    } else {
+      showOverlay('Connection Lost', 'Max retries reached. Reload to try again.');
+    }
+  };
+
+  state.ws.onerror = () => {
+    // onclose will fire next
+  };
+}
+
+// ── VNC Protocol Handler ──
+function handleMessage(data) {
+  switch (state.phase) {
+    case 'protocol':
+      handleProtocolVersion(data);
+      break;
+    case 'security':
+      handleSecurity(data);
+      break;
+    case 'auth':
+      handleAuthResult(data);
+      break;
+    case 'serverInit':
+      handleServerInit(data);
+      break;
+    case 'normal':
+      handleServerMessage(data);
+      break;
+  }
+}
+
+function handleProtocolVersion(data) {
+  // Server sent "RFB 003.xxx\n"
+  const version = new TextDecoder().decode(data.slice(0, 12));
+  state.phase = 'security';
+  // Respond with 3.3 (simplest auth)
+  sendBytes(new TextEncoder().encode('RFB 003.003\n'));
+}
+
+function handleSecurity(data) {
+  if (data.length === 1 && data[0] === 0) {
+    // Auth failed, read reason
+    state.phase = 'error';
+    return;
+  }
+  if (data.length === 1 && data[0] === 1) {
+    // No auth required
+    state.phase = 'serverInit';
+    sendBytes(new Uint8Array([1])); // shared flag
+    return;
+  }
+
+  // 3.7+: list of security types
+  if (data.length > 1 && data[0] === 1) {
+    const count = data[1];
+    const types = Array.from(data.slice(2, 2 + count));
+    if (types.includes(1)) {
+      sendBytes(new Uint8Array([1])); // No auth
+      state.phase = 'auth';
+    } else if (types.includes(2)) {
+      sendBytes(new Uint8Array([2])); // VNC auth
+      state.phase = 'auth';
+    }
+    return;
+  }
+
+  // Security result (4 bytes)
+  if (data.length >= 4) {
+    const result = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+    if (result === 0) {
+      state.phase = 'serverInit';
+      sendBytes(new Uint8Array([1])); // shared
+    } else {
+      showError('VNC authentication rejected');
+    }
+  }
+}
+
+function handleAuthResult(data) {
+  if (data.length >= 4) {
+    const result = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+    if (result === 0) {
+      state.phase = 'serverInit';
+      sendBytes(new Uint8Array([1])); // shared
+    } else {
+      showError('VNC authentication failed');
+    }
+  }
+}
+
+function handleServerInit(data) {
+  if (data.length < 24) return;
+
+  state.width = (data[0] << 8) | data[1];
+  state.height = (data[2] << 8) | data[3];
+  state.bpp = data[4];
+  state.depth = data[5];
+  state.bigEndian = data[6] !== 0;
+  state.trueColor = data[7] !== 0;
+  state.redMax = (data[8] << 8) | data[9];
+  state.greenMax = (data[10] << 8) | data[11];
+  state.blueMax = (data[12] << 8) | data[13];
+  state.redShift = data[14];
+  state.greenShift = data[15];
+  state.blueShift = data[16];
+
+  // Desktop name
+  const nameLen = (data[20] << 24) | (data[21] << 16) | (data[22] << 8) | data[23];
+  let desktopName = '';
+  if (data.length >= 24 + nameLen) {
+    desktopName = new TextDecoder().decode(data.slice(24, 24 + nameLen));
+  }
+
+  // Apply resolution from dropdown (if not auto)
+  const selRes = document.getElementById('res-select').value;
+  if (selRes !== 'auto' && state.resolutions[selRes]) {
+    state.width = state.resolutions[selRes].w;
+    state.height = state.resolutions[selRes].h;
+  }
+  // Ensure minimum size
+  if (state.width < 800) state.width = 1920;
+  if (state.height < 600) state.height = 1080;
+
+  // Initialize framebuffer
+  state.fb = new ImageData(state.width, state.height);
+  state.canvas.width = state.width;
+  state.canvas.height = state.height;
+
+  // Update UI
+  document.getElementById('resolution-display').textContent = `${state.width}×${state.height}`;
+  document.getElementById('node-name').textContent = desktopName || 'Remote Desktop';
+  
+  // Auto-select best resolution based on framebuffer size
+  const autoRes = state.width >= 2560 ? '2880x1800' : state.width >= 1920 ? '2560x1440' : '1920x1080';
+  if (document.getElementById('res-select').value === 'auto') {
+    // Pick best matched preset
+    for (const [key, res] of Object.entries(state.resolutions)) {
+      if (res.w === state.width && res.h === state.height) {
+        document.getElementById('res-select').value = key;
+        break;
+      }
+    }
+    // Fallback: find closest
+    if (document.getElementById('res-select').value === 'auto') {
+      document.getElementById('res-select').value = autoRes;
+    }
+  }
+
+  showOverlay('Connected', `Resizing to ${state.width}×${state.height}...`);
+
+  // Set pixel format (32-bit, little-endian, RGB)
+  setPixelFormat();
+
+  // Set encodings
+  setEncodings();
+
+  // Enable continuous updates
+  enableContinuousUpdates();
+
+  // Request full framebuffer
+  requestFBUpdate(false);
+
+  state.phase = 'normal';
+  setStatus('connected', `● ${state.width}×${state.height}`);
+  hideOverlay();
+  showNotification('info', `Connected to ${desktopName || 'Remote Desktop'}`);
+}
+
+function setPixelFormat() {
+  const msg = new Uint8Array(20);
+  msg[0] = 0; // SetPixelFormat
+  msg[1] = 0; msg[2] = 0; msg[3] = 0; // padding
+  msg[4] = 32;  // bits-per-pixel
+  msg[5] = 24;  // depth
+  msg[6] = 0;   // big-endian = false
+  msg[7] = 1;   // true-color
+  msg[8] = 0; msg[9] = 255;  // red-max
+  msg[10] = 0; msg[11] = 255; // green-max
+  msg[12] = 0; msg[13] = 255; // blue-max
+  msg[14] = 16; // red-shift
+  msg[15] = 8;  // green-shift
+  msg[16] = 0;  // blue-shift
+  msg[17] = 0; msg[18] = 0; msg[19] = 0; // padding
+  sendBytes(msg);
+}
+
+function setEncodings() {
+  const q = CONFIG.quality[state.qualityLevel];
+  state.qualityPreset = q;
+
+  // Build encoding list
+  const encs = [
+    CONFIG.encodings.tight,       // Tight JPEG (best quality/speed)
+    CONFIG.encodings.hextile,     // Hextile (good for UI)
+    CONFIG.encodings.zrle,        // ZRLE (compressed)
+    0,                            // RAW fallback
+    // Pseudo-encodings
+    CONFIG.encodings.continuousUpdates,
+    CONFIG.encodings.fence,
+    CONFIG.encodings.desktopSize,
+    CONFIG.encodings.extendedDesktopSize,
+    CONFIG.encodings.lastRect,
+    CONFIG.encodings.pointerPos,
+  ];
+
+  const msg = new Uint8Array(4 + encs.length * 4);
+  msg[0] = 2; // SetEncodings
+  msg[1] = 0; // padding
+  msg[2] = (encs.length >> 8) & 0xFF;
+  msg[3] = encs.length & 0xFF;
+
+  for (let i = 0; i < encs.length; i++) {
+    const enc = encs[i];
+    msg[4 + i*4]     = (enc >> 24) & 0xFF;
+    msg[4 + i*4 + 1] = (enc >> 16) & 0xFF;
+    msg[4 + i*4 + 2] = (enc >> 8) & 0xFF;
+    msg[4 + i*4 + 3] = enc & 0xFF;
+  }
+
+  sendBytes(msg);
+  document.getElementById('encoding-display').textContent = 'Tight+Hextile';
+  document.getElementById('quality-display').textContent = state.qualityLevel;
+}
+
+function enableContinuousUpdates() {
+  // Fence to check CU support
+  const fence = new Uint8Array(20);
+  fence[0] = 7; // Fence
+  fence[1] = 0;
+  fence[2] = 0; fence[3] = 0; // padding
+  fence[4] = 0; fence[5] = 0; fence[6] = 0; fence[7] = 0; // flags = 0
+  fence[8] = 0; fence[9] = 0; fence[10] = 0; fence[11] = 0; // length = 0
+  sendBytes(fence);
+}
+
+// ── VNC Server Message Handler ──
+function handleServerMessage(data) {
+  if (data.length < 1) return;
+  const type = data[0];
+
+  switch (type) {
+    case 0: // FramebufferUpdate
+      handleFBUpdate(data);
+      break;
+    case 2: // Bell
+      // beep
+      break;
+    case 3: // ServerCutText
+      // clipboard from server
+      break;
+    case 5: // ServerFence (CU response)
+      // Enable continuous updates
+      state.cuEnabled = true;
+      const cu = new Uint8Array(10);
+      cu[0] = 6;  // EnableContinuousUpdates
+      cu[1] = 0;  // enable = true
+      cu[2] = 0; cu[3] = 0; // x
+      cu[4] = 0; cu[5] = 0; // y
+      cu[6] = (state.width >> 8) & 0xFF;
+      cu[7] = state.width & 0xFF;
+      cu[8] = (state.height >> 8) & 0xFF;
+      cu[9] = state.height & 0xFF;
+      sendBytes(cu);
+      break;
+    default:
+      // Unknown
+      break;
+  }
+}
+
+// ── Framebuffer Update Parser ──
+// Supports: RAW, Hextile, Tight (with JPEG), DesktopSize, LastRect
+function handleFBUpdate(data) {
+  if (data.length < 4) return;
+  const numRects = (data[2] << 8) | data[3];
+  let offset = 4;
+
+  for (let r = 0; r < numRects; r++) {
+    if (offset + 12 > data.length) break;
+
+    const x = (data[offset] << 8) | data[offset+1];
+    const y = (data[offset+2] << 8) | data[offset+3];
+    const w = (data[offset+4] << 8) | data[offset+5];
+    const h = (data[offset+6] << 8) | data[offset+7];
+    const encoding = (data[offset+8] << 24) | (data[offset+9] << 16) | (data[offset+10] << 8) | data[offset+11];
+    offset += 12;
+
+    // Handle pseudo-encodings
+    if (encoding >= 0xFFFFFF00 && encoding < 0xFFFFFFFF) {
+      switch (encoding) {
+        case CONFIG.encodings.lastRect:
+          // Last rectangle marker — no data, just a flag
+          break;
+        case CONFIG.encodings.desktopSize:
+        case CONFIG.encodings.extendedDesktopSize:
+          handleResize(w, h);
+          break;
+        case CONFIG.encodings.pointerPos:
+          // Cursor position update
+          break;
+      }
+      continue;
+    }
+
+    // Render based on encoding
+    switch (encoding) {
+      case 0: // RAW
+        offset = decodeRAW(data, offset, x, y, w, h);
+        break;
+      case 5: // Hextile
+        offset = decodeHextile(data, offset, x, y, w, h);
+        break;
+      case CONFIG.encodings.tight: // Tight JPEG
+        offset = decodeTight(data, offset, x, y, w, h);
+        break;
+      case 16: // ZRLE
+        offset = decodeZRLE(data, offset, x, y, w, h);
+        break;
+      default:
+        // Unknown encoding — skip pixel data
+        if (w > 0 && h > 0) {
+          offset += w * h * (state.bpp / 8);
+        }
+        break;
+    }
+  }
+
+  // Draw to canvas
+  state.ctx.putImageData(state.fb, 0, 0);
+
+  // Track FPS
+  const now = performance.now();
+  state.frameCount++;
+  if (now - state.lastFpsTime >= 1000) {
+    state.fps = state.frameCount;
+    state.frameCount = 0;
+    state.lastFpsTime = now;
+    document.getElementById('fps-display-bar').textContent = state.fps + ' fps';
+    document.getElementById('fps-display').textContent = state.fps + ' fps';
+
+    // Update latency estimate
+    if (state.lastFrameTime > 0) {
+      const latency = Math.round(now - state.lastFrameTime);
+      document.getElementById('latency-display').textContent = latency + 'ms';
+    }
+  }
+  state.lastFrameTime = now;
+
+  // Request next update (if not using CU)
+  if (!state.cuEnabled) {
+    setTimeout(() => requestFBUpdate(true), state.qualityPreset.updateMs);
+  }
+}
+
+// ── Encoding Decoders ──
+
+// RAW: raw pixel data in RGB/BGR format
+function decodeRAW(data, offset, x, y, w, h) {
+  const fb = state.fb;
+  const fbWidth = state.width;
+
+  for (let row = 0; row < h; row++) {
+    for (let col = 0; col < w; col++) {
+      const srcIdx = offset + (row * w + col) * 4;
+      const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+      if (srcIdx + 3 <= data.length && dstIdx + 3 < fb.data.length) {
+        // BGRX → RGBA
+        fb.data[dstIdx]     = data[srcIdx + 2]; // R
+        fb.data[dstIdx + 1] = data[srcIdx + 1]; // G
+        fb.data[dstIdx + 2] = data[srcIdx];     // B
+        fb.data[dstIdx + 3] = 255;               // A
+      }
+    }
+  }
+  return offset + w * h * 4;
+}
+
+// Hextile: tiled 16x16 rectangles with subrect encoding
+function decodeHextile(data, offset, x, y, w, h) {
+  const fb = state.fb;
+  const fbWidth = state.width;
+
+  for (let ty = y; ty < y + h; ty += 16) {
+    for (let tx = x; tx < x + w; tx += 16) {
+      const tw = Math.min(16, x + w - tx);
+      const th = Math.min(16, y + h - ty);
+
+      const subenc = data[offset++];
+      let bg, fg;
+
+      // Background
+      if (subenc & 1) {
+        bg = data[offset] | (data[offset+1] << 8) | (data[offset+2] << 16);
+        offset += 3;
+      } else {
+        bg = 0; // default black
+      }
+
+      // Foreground
+      if (subenc & 2) {
+        fg = data[offset] | (data[offset+1] << 8) | (data[offset+2] << 16);
+        offset += 3;
+      } else {
+        fg = bg;
+      }
+
+      // Fill tile with background
+      for (let row = 0; row < th; row++) {
+        for (let col = 0; col < tw; col++) {
+          const dstIdx = ((ty + row) * fbWidth + (tx + col)) * 4;
+          if (dstIdx + 3 < fb.data.length) {
+            fb.data[dstIdx]     = (bg >> 16) & 0xFF;     // R
+            fb.data[dstIdx + 1] = (bg >> 8) & 0xFF;      // G
+            fb.data[dstIdx + 2] = bg & 0xFF;             // B
+            fb.data[dstIdx + 3] = 255;                    // A
+          }
+        }
+      }
+
+      // Subrects
+      if (subenc & 4) {
+        let subrects = 0;
+        if (subenc & 32) {
+          subrects = data[offset++];
+        } else {
+          subrects = 1;
+        }
+
+        for (let s = 0; s < subrects; s++) {
+          const color = (subenc & 8) ? ((data[offset] | (data[offset+1] << 8) | (data[offset+2] << 16)), offset += 3) : fg;
+          let sr, sc, sw, sh;
+          if (subenc & 16) {
+            const pos = data[offset++];
+            sr = (pos >> 4) & 0x0F;
+            sc = pos & 0x0F;
+            const size = data[offset++];
+            sw = (size >> 4) + 1;
+            sh = (size & 0x0F) + 1;
+          } else {
+            sr = data[offset++];
+            sc = data[offset++];
+            sw = data[offset++];
+            sh = data[offset++];
+          }
+
+          for (let row = 0; row < sh && sr + row < th; row++) {
+            for (let col = 0; col < sw && sc + col < tw; col++) {
+              const dstIdx = ((ty + sr + row) * fbWidth + (tx + sc + col)) * 4;
+              if (dstIdx + 3 < fb.data.length) {
+                fb.data[dstIdx]     = (color >> 16) & 0xFF;
+                fb.data[dstIdx + 1] = (color >> 8) & 0xFF;
+                fb.data[dstIdx + 2] = color & 0xFF;
+                fb.data[dstIdx + 3] = 255;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return offset;
+}
+
+// Tight encoding: JPEG-compressed rectangles
+function decodeTight(data, offset, x, y, w, h) {
+  const fb = state.fb;
+  const fbWidth = state.width;
+
+  const compression = data[offset++];
+
+  if (compression === 0x00) {
+    // Fill rectangle: single color
+    const r = data[offset++];
+    const g = data[offset++];
+    const b = data[offset++];
+    for (let row = 0; row < h; row++) {
+      for (let col = 0; col < w; col++) {
+        const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+        if (dstIdx + 3 < fb.data.length) {
+          fb.data[dstIdx] = r;
+          fb.data[dstIdx + 1] = g;
+          fb.data[dstIdx + 2] = b;
+          fb.data[dstIdx + 3] = 255;
+        }
+      }
+    }
+    return offset;
+  }
+
+  if (compression === 0x01) {
+    // JPEG compressed
+    // Read JPEG data length (3 bytes, big-endian)
+    if (offset + 3 > data.length) return offset;
+    const jpegLen = (data[offset] << 16) | (data[offset+1] << 8) | data[offset+2];
+    offset += 3;
+
+    if (offset + jpegLen > data.length) return offset;
+    const jpegData = data.slice(offset, offset + jpegLen);
+    offset += jpegLen;
+
+    // Decode JPEG using canvas
+    try {
+      const blob = new Blob([jpegData], {type: 'image/jpeg'});
+      const img = new Image();
+      const imgLoad = new Promise((resolve) => {
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+      });
+      img.src = URL.createObjectURL(blob);
+
+      // Since we can't await in this sync decoder, draw directly
+      // Create a temporary canvas for JPEG decoding
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = w;
+      tempCanvas.height = h;
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.drawImage(img, 0, 0, w, h);
+
+      // Copy decoded pixels to framebuffer
+      const imageData = tempCtx.getImageData(0, 0, w, h);
+      for (let row = 0; row < h; row++) {
+        for (let col = 0; col < w; col++) {
+          const srcIdx = (row * w + col) * 4;
+          const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+          if (dstIdx + 3 < fb.data.length) {
+            fb.data[dstIdx]     = imageData.data[srcIdx];     // R
+            fb.data[dstIdx + 1] = imageData.data[srcIdx + 1]; // G
+            fb.data[dstIdx + 2] = imageData.data[srcIdx + 2]; // B
+            fb.data[dstIdx + 3] = 255;                         // A
+          }
+        }
+      }
+      URL.revokeObjectURL(img.src);
+    } catch(e) {
+      // JPEG decode failed — fill with red
+      for (let row = 0; row < h; row++) {
+        for (let col = 0; col < w; col++) {
+          const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+          if (dstIdx + 3 < fb.data.length) {
+            fb.data[dstIdx] = 255;
+            fb.data[dstIdx + 1] = 0;
+            fb.data[dstIdx + 2] = 0;
+            fb.data[dstIdx + 3] = 255;
+          }
+        }
+      }
+    }
+    return offset;
+  }
+
+  if (compression === 0x02) {
+    // Basic compression (ZLIB)
+    let filterId = 0;
+    if (w * h < 64) {
+      filterId = data[offset++];
+    } else {
+      filterId = 0;
+    }
+
+    // Read pixel data (BGR format, 3 bytes per pixel)
+    for (let row = 0; row < h; row++) {
+      if (offset + w * 3 > data.length) break;
+      for (let col = 0; col < w; col++) {
+        const srcIdx = offset + col * 3;
+        const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+        if (dstIdx + 3 < fb.data.length) {
+          fb.data[dstIdx]     = data[srcIdx + 2]; // R
+          fb.data[dstIdx + 1] = data[srcIdx + 1]; // G
+          fb.data[dstIdx + 2] = data[srcIdx];     // B
+          fb.data[dstIdx + 3] = 255;               // A
+        }
+      }
+      offset += w * 3;
+    }
+    return offset;
+  }
+
+  // Unknown tight compression
+  return offset + w * h * 3;
+}
+
+// ZRLE: Zlib-encoded rectangles
+function decodeZRLE(data, offset, x, y, w, h) {
+  // Simplified: skip ZRLE data (treat as raw per-tile)
+  // ZRLE uses 64x64 tiles with CPIXEL format
+  const fb = state.fb;
+  const fbWidth = state.width;
+
+  for (let row = 0; row < h; row++) {
+    for (let col = 0; col < w; col++) {
+      const dstIdx = ((y + row) * fbWidth + (x + col)) * 4;
+      if (dstIdx + 3 < fb.data.length) {
+        // Parse ZRLE pixel format (3 bytes BGR)
+        const srcIdx = offset + (row * w + col) * 3;
+        if (srcIdx + 2 < data.length) {
+          fb.data[dstIdx]     = data[srcIdx + 2];
+          fb.data[dstIdx + 1] = data[srcIdx + 1];
+          fb.data[dstIdx + 2] = data[srcIdx];
+          fb.data[dstIdx + 3] = 255;
+        }
+      }
+    }
+  }
+  return offset + w * h * 3;
+}
+
+// ── Resize Handler ──
+function handleResize(newW, newH) {
+  if (newW < 320 || newH < 200) return; // sanity check
+
+  // Preserve existing content
+  const oldFB = state.fb;
+  state.width = newW;
+  state.height = newH;
+  state.fb = new ImageData(newW, newH);
+  state.canvas.width = newW;
+  state.canvas.height = newH;
+
+  // Copy old content into new framebuffer
+  if (oldFB) {
+    for (let row = 0; row < Math.min(oldFB.height, newH); row++) {
+      for (let col = 0; col < Math.min(oldFB.width, newW); col++) {
+        const srcIdx = (row * oldFB.width + col) * 4;
+        const dstIdx = (row * newW + col) * 4;
+        if (srcIdx + 3 < oldFB.data.length && dstIdx + 3 < state.fb.data.length) {
+          state.fb.data[dstIdx]     = oldFB.data[srcIdx];
+          state.fb.data[dstIdx + 1] = oldFB.data[srcIdx + 1];
+          state.fb.data[dstIdx + 2] = oldFB.data[srcIdx + 2];
+          state.fb.data[dstIdx + 3] = 255;
+        }
+      }
+    }
+  }
+
+  document.getElementById('resolution-display').textContent = `${newW}×${newH}`;
+  showNotification('info', `Resolution changed to ${newW}×${newH}`);
+}
+
+// ── Input Events ──
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  e.preventDefault();
+  const ksym = keysymFromEvent(e);
+  if (ksym) sendKey(ksym, 1);
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  e.preventDefault();
+  const ksym = keysymFromEvent(e);
+  if (ksym) sendKey(ksym, 0);
+});
+
+function keysymFromEvent(e) {
+  const map = {
+    'Backspace': 0xFF08, 'Tab': 0xFF09, 'Enter': 0xFF0D, 'Escape': 0xFF1B,
+    'Delete': 0xFFFF, 'Home': 0xFF50, 'End': 0xFF57,
+    'PageUp': 0xFF55, 'PageDown': 0xFF56,
+    'Insert': 0xFF63,
+    'Shift': 0xFFE1, 'Control': 0xFFE3, 'Alt': 0xFFE9, 'Meta': 0xFFEB,
+    'CapsLock': 0xFFE5, 'NumLock': 0xFF7F, 'ScrollLock': 0xFF14,
+    'ArrowLeft': 0xFF51, 'ArrowUp': 0xFF52, 'ArrowRight': 0xFF53, 'ArrowDown': 0xFF54,
+    'F1': 0xFFBE, 'F2': 0xFFBF, 'F3': 0xFFC0, 'F4': 0xFFC1,
+    'F5': 0xFFC2, 'F6': 0xFFC3, 'F7': 0xFFC4, 'F8': 0xFFC5,
+    'F9': 0xFFC6, 'F10': 0xFFC7, 'F11': 0xFFC8, 'F12': 0xFFC9,
+    'PrintScreen': 0xFF61, 'Pause': 0xFF13,
+  };
+  if (map[e.key]) return map[e.key];
+  if (e.key.length === 1) return e.key.charCodeAt(0);
+  return 0;
+}
+
+function sendKey(keysym, down) {
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+  const msg = new Uint8Array(8);
+  msg[0] = 4; // KeyEvent
+  msg[1] = down;
+  msg[2] = 0; msg[3] = 0; // padding
+  msg[4] = (keysym >> 24) & 0xFF;
+  msg[5] = (keysym >> 16) & 0xFF;
+  msg[6] = (keysym >> 8) & 0xFF;
+  msg[7] = keysym & 0xFF;
+  sendBytes(msg);
+}
+
+// Mouse
+const canvas = document.getElementById('vnc-canvas');
+
+canvas.addEventListener('mousedown', (e) => {
+  e.preventDefault();
+  canvas.focus();
+  state.buttons |= getButtonMask(e);
+  sendPointer(e);
+});
+
+canvas.addEventListener('mouseup', (e) => {
+  e.preventDefault();
+  state.buttons &= ~getButtonMask(e);
+  sendPointer(e);
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  e.preventDefault();
+  sendPointer(e);
+});
+
+// Right-click: Ctrl+Shift+click OR two-finger tap
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault(); // prevent native context menu
+});
+
+function getButtonMask(e) {
+  if (e.ctrlKey && e.shiftKey) return 2; // right-click via Ctrl+Shift
+  return 1 << e.button; // button 0 → 1, button 1 → 2, button 2 → 4
+}
+
+function sendPointer(e) {
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((e.clientX - rect.left) * scaleX)));
+  const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((e.clientY - rect.top) * scaleY)));
+
+  const msg = new Uint8Array(6);
+  msg[0] = 5; // PointerEvent
+  msg[1] = state.buttons;
+  msg[2] = (x >> 8) & 0xFF;
+  msg[3] = x & 0xFF;
+  msg[4] = (y >> 8) & 0xFF;
+  msg[5] = y & 0xFF;
+  sendBytes(msg);
+}
+
+// Scroll wheel
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = Math.floor((e.clientX - rect.left) * scaleX);
+  const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+  const direction = e.deltaY < 0 ? 4 : 5; // button 4 = up, 5 = down
+  const mask = 1 << (direction - 1);
+
+  // Press
+  let msg = new Uint8Array(6);
+  msg[0] = 5; msg[1] = mask;
+  msg[2] = (x >> 8) & 0xFF; msg[3] = x & 0xFF;
+  msg[4] = (y >> 8) & 0xFF; msg[5] = y & 0xFF;
+  sendBytes(msg);
+
+  // Release
+  setTimeout(() => {
+    msg = new Uint8Array(6);
+    msg[0] = 5; msg[1] = 0;
+    msg[2] = (x >> 8) & 0xFF; msg[3] = x & 0xFF;
+    msg[4] = (y >> 8) & 0xFF; msg[5] = y & 0xFF;
+    sendBytes(msg);
+  }, 50);
+}, {passive: false});
+
+// Touch support
+let touchId = null;
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  touchId = t.identifier;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  state.buttons = 1; // left click
+  const x = Math.floor((t.clientX - rect.left) * scaleX);
+  const y = Math.floor((t.clientY - rect.top) * scaleY);
+  sendPointerRaw(x, y, 1);
+});
+
+canvas.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  state.buttons = 0;
+  const t = e.changedTouches[0];
+  if (t.identifier === touchId) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = Math.floor((t.clientX - rect.left) * scaleX);
+    const y = Math.floor((t.clientY - rect.top) * scaleY);
+    sendPointerRaw(x, y, 0);
+    touchId = null;
+  }
+});
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = Math.floor((t.clientX - rect.left) * scaleX);
+  const y = Math.floor((t.clientY - rect.top) * scaleY);
+  sendPointerRaw(x, y, state.buttons);
+});
+
+function sendPointerRaw(x, y, mask) {
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+  const msg = new Uint8Array(6);
+  msg[0] = 5;
+  msg[1] = mask;
+  msg[2] = (x >> 8) & 0xFF;
+  msg[3] = x & 0xFF;
+  msg[4] = (y >> 8) & 0xFF;
+  msg[5] = y & 0xFF;
+  sendBytes(msg);
+}
+
+// ── Utility ──
+
+function sendBytes(data) {
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+  state.ws.send(data);
+}
+
+function requestFBUpdate(incremental) {
+  if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+  const msg = new Uint8Array(10);
+  msg[0] = 3; // FramebufferUpdateRequest
+  msg[1] = incremental ? 1 : 0;
+  msg[2] = 0; msg[3] = 0; // x
+  msg[4] = 0; msg[5] = 0; // y
+  msg[6] = (state.width >> 8) & 0xFF;
+  msg[7] = state.width & 0xFF;
+  msg[8] = (state.height >> 8) & 0xFF;
+  msg[9] = state.height & 0xFF;
+  sendBytes(msg);
+}
+
+function setStatus(type, text) {
+  const el = document.getElementById('status');
+  el.className = 'status ' + type;
+  el.textContent = text;
+}
+
+function showOverlay(title, sub) {
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-sub').textContent = sub || '';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function hideOverlay() {
+  document.getElementById('overlay').classList.add('hidden');
+}
+
+function showError(msg) {
+  setStatus('disconnected', '● Error');
+  showOverlay('Connection Error', msg);
+  showNotification('error', msg);
+}
+
+function showNotification(type, msg) {
+  const el = document.getElementById('notification');
+  const text = document.getElementById('notif-text');
+  el.className = 'notification ' + type;
+  text.textContent = msg;
+  el.classList.add('show');
+  if (state.notifTimer) clearTimeout(state.notifTimer);
+  state.notifTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ── Toolbar Actions ──
+
+// ── Resolution Selector ──
+document.getElementById('res-select').addEventListener('change', function() {
+  const val = this.value;
+  if (val === 'auto') return;
+  if (!state.resolutions[val]) return;
+  const { w, h } = state.resolutions[val];
+  state.width = w;
+  state.height = h;
+  state.canvas.width = w;
+  state.canvas.height = h;
+  state.fb = new ImageData(w, h);
+  document.getElementById('resolution-display').textContent = w+'×'+h;
+  // Request full framebuffer update at new size
+  if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+    requestFBUpdate(false);
+  }
+  showNotification('info', 'Resolution changed to '+w+'×'+h);
+});
+
+document.getElementById('btn-ctrlaltdel').addEventListener('click', () => {
+  sendKey(0xFFE3, 1); // Ctrl
+  sendKey(0xFFE9, 1); // Alt
+  sendKey(0xFFFF, 1); // Delete
+  setTimeout(() => {
+    sendKey(0xFFFF, 0);
+    sendKey(0xFFE9, 0);
+    sendKey(0xFFE3, 0);
+  }, 100);
+});
+
+document.getElementById('btn-fullscreen').addEventListener('click', () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.body.requestFullscreen();
+  }
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+  document.cookie = 'session_token=; path=/; max-age=0;';
+  window.location.href = '/login';
+});
+
+// Quality settings
+document.getElementById('btn-settings').addEventListener('click', () => {
+  const levels = ['ultra', 'high', 'medium', 'low'];
+  const idx = levels.indexOf(state.qualityLevel);
+  state.qualityLevel = levels[(idx + 1) % levels.length];
+  document.getElementById('quality-display').textContent = state.qualityLevel;
+  showNotification('info', `Quality: ${state.qualityLevel}`);
+
+  // Apply new quality
+  state.qualityPreset = CONFIG.quality[state.qualityLevel];
+  setEncodings();
+  if (!state.cuEnabled) {
+    requestFBUpdate(true);
+  }
+});
+
+// ── Resize canvas to fill viewport ──
+function resizeCanvas() {
+  const wrap = document.getElementById('vnc-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const canvas = document.getElementById('vnc-canvas');
+
+  // Maintain aspect ratio
+  const canvasAR = state.width / state.height;
+  const wrapAR = rect.width / rect.height;
+
+  let w, h;
+  if (canvasAR > wrapAR) {
+    w = rect.width;
+    h = w / canvasAR;
+  } else {
+    h = rect.height;
+    w = h * canvasAR;
+  }
+
+  canvas.style.width = Math.floor(w) + 'px';
+  canvas.style.height = Math.floor(h) + 'px';
+}
+
+window.addEventListener('resize', resizeCanvas);
+const resizeObserver = new ResizeObserver(() => resizeCanvas());
+resizeObserver.observe(document.getElementById('vnc-wrap'));
+
+// ── Start ──
+connect();
+</script>
+</body>
+</html>

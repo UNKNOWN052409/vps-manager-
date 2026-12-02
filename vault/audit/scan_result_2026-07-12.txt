@@ -1,0 +1,680 @@
+🔍 Zero-Trust Mock Scanner — scanning .
+
+
+📋 REPORT
+Total findings: 165
+
+  CAT-C: 45
+  CAT-H: 36
+  CAT-M: 6
+  CAT-D: 46
+  CAT-B: 2
+  CAT-E: 12
+  CAT-F: 8
+  CAT-K: 3
+  CAT-J: 2
+  CAT-G: 4
+  CAT-I: 1
+
+=== DETAILED FINDINGS ===
+
+[CAT-C] chaos\harness\harness\sentinel.go:261
+  Pattern: unconditional Success:true
+  Snippet: // Send result back (simulated execution) | result := protocol.CommandResult{ | Success: true, | Out...
+
+[CAT-H] chaos\harness\harness\sentinel_test.go:32
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-H] chaos\harness\main_test.go:25
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-M] nexus\cmd\fabric\main.go:1633
+  Pattern: SkipVerify=true
+  Snippet: dialer.TLSClientConfig.InsecureSkipVerify = true
+
+[CAT-M] nexus\cmd\fabric\main.go:1753
+  Pattern: SkipVerify=true
+  Snippet: dialer.TLSClientConfig.InsecureSkipVerify = true
+
+[CAT-D] nexus\cmd\server\main.go:421
+  Pattern: return nil, nil
+  Snippet: return nil, nil, fmt.Errorf("wrapped response writer does not support hijacking")
+
+[CAT-K] nexus\cmd\server\main.go:4900
+  Pattern: silenced error in prod
+  Snippet: _ = ws.WriteMessage(websocket.TextMessage, []byte("dial via Fabric Cell: "+err.Error()))
+
+[CAT-C] nexus\cmd\server\main.go:7206
+  Pattern: unconditional Success:true
+  Snippet: result := protocol.CommandResult{ | CmdID:   cmd.CmdID, | Success: true, | Output:  string(nodeJSON)...
+
+[CAT-C] nexus\cmd\server\main.go:7257
+  Pattern: unconditional Success:true
+  Snippet: sendJSON(conn, protocol.NewEnvelope(protocol.TypeResult, protocol.CommandResult{ | CmdID:   cmd.CmdI...
+
+[CAT-M] nexus\cmd\server\ws_middleware_test.go:41
+  Pattern: SkipVerify=true
+  Snippet: InsecureSkipVerify: true,
+
+[CAT-D] nexus\internal\auth\jwt.go:315
+  Pattern: return nil, nil
+  Snippet: return nil, nil, fmt.Errorf("generate RSA key: %w", err)
+
+[CAT-D] nexus\internal\auth\jwt.go:328
+  Pattern: return nil, nil
+  Snippet: return nil, nil, fmt.Errorf("marshal public key: %w", err)
+
+[CAT-D] nexus\internal\auth\jwt.go:614
+  Pattern: return nil, nil
+  Snippet: return nil, nil // No RSA keys configured
+
+[CAT-C] nexus\internal\dashboard\deca.go:152
+  Pattern: unconditional Success:true
+  Snippet: | json.NewEncoder(w).Encode(deca.ConnectResponse{ | Success: true, Node: node, | }) | }
+
+[CAT-D] nexus\internal\execintelligence\engine_test.go:110
+  Pattern: return nil, nil
+  Snippet: return nil, nil
+
+[CAT-D] nexus\internal\execintelligence\engine_test.go:113
+  Pattern: return nil, nil
+  Snippet: return nil, nil
+
+[CAT-C] nexus\internal\executor\distributed_test.go:76
+  Pattern: unconditional Success:true
+  Snippet: func TestMergeConcat(t *testing.T) { | results := []ChunkResult{ | {NodeID: "n1", Success: true, Out...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:77
+  Pattern: unconditional Success:true
+  Snippet: results := []ChunkResult{ | {NodeID: "n1", Success: true, Output: "hello"}, | {NodeID: "n2", Success...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:93
+  Pattern: unconditional Success:true
+  Snippet: func TestMergeConcat_SkipsFailures(t *testing.T) { | results := []ChunkResult{ | {NodeID: "n1", Succ...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:106
+  Pattern: unconditional Success:true
+  Snippet: | func TestMergeConcat_SingleResult(t *testing.T) { | out := mergeConcat([]ChunkResult{{NodeID: "n1"...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:114
+  Pattern: unconditional Success:true
+  Snippet: func TestMergeFirst(t *testing.T) { | results := []ChunkResult{ | {NodeID: "n1", Success: true, Outp...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:115
+  Pattern: unconditional Success:true
+  Snippet: results := []ChunkResult{ | {NodeID: "n1", Success: true, Output: "first-result"}, | {NodeID: "n2", ...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:126
+  Pattern: unconditional Success:true
+  Snippet: results := []ChunkResult{ | {NodeID: "n1", Success: false, Output: "fail"}, | {NodeID: "n2", Success...
+
+[CAT-C] nexus\internal\executor\distributed_test.go:146
+  Pattern: unconditional Success:true
+  Snippet: func TestMergeJSONList(t *testing.T) { | results := []ChunkResult{ | {NodeID: "n1", Success: true, O...
+
+[CAT-H] nexus\internal\executor\distributed_test.go:216
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-C] nexus\internal\executor\distributed_test.go:243
+  Pattern: unconditional Success:true
+  Snippet: resp := protocol.CommandResult{ | CmdID:   cmd.CmdID, | Success: true, | Output:  "executed: " + cmd...
+
+[CAT-D] nexus\internal\fabrickernel\kernel.go:404
+  Pattern: return nil, nil
+  Snippet: return nil, nil
+
+[CAT-J] nexus\internal\inference\inference.go:191
+  Pattern: unconditional return true
+  Snippet: return true
+
+[CAT-J] nexus\internal\inference\treemlbackend.go:65
+  Pattern: unconditional return true
+  Snippet: return true
+
+[CAT-H] nexus\internal\intent\e2e_pipeline_test.go:45
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-D] nexus\internal\knowledgefabric\knowledgefabric_test.go:263
+  Pattern: return nil, nil
+  Snippet: return nil, nil
+
+[CAT-H] nexus\internal\lifecycle\chaos_integration_test.go:305
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-C] nexus\internal\lifecycle\chaos_integration_test.go:330
+  Pattern: unconditional Success:true
+  Snippet: } |  | resp := protocol.CommandResult{CmdID: cmd.CmdID, Success: true, Output: "ok"} | respEnv := pr...
+
+[CAT-H] nexus\internal\lifecycle\harness_test.go:53
+  Pattern: CheckOrigin always true
+  Snippet: up := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-D] nexus\internal\objectfabric\fabric.go:248
+  Pattern: return nil, nil
+  Snippet: return nil, nil, fmt.Errorf("object %s not found", key)
+
+[CAT-B] nexus\internal\optimizer\domain.go:8
+  Pattern: global func var
+  Snippet: var Param atomic.Value // stores func(string) float64
+
+[CAT-D] nexus\internal\storage\sync.go:136
+  Pattern: return nil, nil
+  Snippet: return nil, nil
+
+[CAT-D] nexus\internal\turbo\downloader.go:217
+  Pattern: return nil, nil
+  Snippet: return nil, nil, ctx.Err()
+
+[CAT-C] nexus\internal\turbo\downloader_test.go:793
+  Pattern: unconditional Success:true
+  Snippet: data := []byte("test-data-" + nodeID) | encoded := base64.StdEncoding.EncodeToString(data) | ch <- p...
+
+[CAT-H] nexus\internal\workload\workload_test.go:22
+  Pattern: CheckOrigin always true
+  Snippet: up := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-C] protocol\protocol_test.go:88
+  Pattern: unconditional Success:true
+  Snippet: | func TestCommandResultRoundTrip(t *testing.T) { | cr := CommandResult{CmdID: "cmd-1", Success: tru...
+
+[CAT-C] scale_test\main.go:71
+  Pattern: unconditional Success:true
+  Snippet: log.Printf("Agent %s got command: %s", id, cmd.Action) | // Send result back | result := protocol.Co...
+
+[CAT-H] sentry\cmd\agent\ceiling2_test.go:118
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ceiling2_test.go:152
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ceiling2_test.go:193
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:41
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:42
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:63
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:64
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:94
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:95
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:111
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:112
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:128
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\ceiling4_test.go:129
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-H] sentry\cmd\agent\ceiling4_test.go:208
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-H] sentry\cmd\agent\ceiling_test.go:128
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-C] sentry\cmd\agent\ceiling_test.go:137
+  Pattern: unconditional Success:true
+  Snippet: } | defer conn.Close() | env := protocol.NewEnvelope(protocol.TypeResult, protocol.CommandResult{Suc...
+
+[CAT-H] sentry\cmd\agent\ceiling_test.go:193
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ceiling_test.go:238
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-E] sentry\cmd\agent\cycle2_test.go:23
+  Pattern: no-op func() {}
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\cycle2_test.go:23
+  Pattern: osExit override
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\cycle2_test.go:24
+  Pattern: osExit override
+  Snippet: defer func() { osExit = saved }()
+
+[CAT-H] sentry\cmd\agent\cycle2_test.go:43
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\cycle2_test.go:121
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-C] sentry\cmd\agent\cycle2_test.go:216
+  Pattern: unconditional Success:true
+  Snippet: func TestNewExecutorWithEdgeCache(t *testing.T) { | cb := func(params map[string]string) protocol.Co...
+
+[CAT-E] sentry\cmd\agent\cycle2_test.go:236
+  Pattern: no-op func() {}
+  Snippet: cancel:        func() {},
+
+[CAT-E] sentry\cmd\agent\cycle2_test.go:315
+  Pattern: no-op func() {}
+  Snippet: cancel:      func() {},
+
+[CAT-C] sentry\cmd\agent\edge_cache.go:134
+  Pattern: unconditional Success:true
+  Snippet: } | }() | return protocol.CommandResult{Success: true, Output: fmt.Sprintf("edge cache started liste...
+
+[CAT-K] sentry\cmd\agent\edge_cache.go:398
+  Pattern: silenced error in prod
+  Snippet: _ = filepath.WalkDir(e.cacheDir, func(p string, d os.DirEntry, err error) error {
+
+[CAT-E] sentry\cmd\agent\execute_cmd_test.go:29
+  Pattern: no-op func() {}
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\execute_cmd_test.go:29
+  Pattern: osExit override
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\execute_cmd_test.go:30
+  Pattern: osExit override
+  Snippet: defer func() { osExit = saved }()
+
+[CAT-E] sentry\cmd\agent\execute_cmd_test.go:105
+  Pattern: no-op func() {}
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\execute_cmd_test.go:105
+  Pattern: osExit override
+  Snippet: osExit = func() {}
+
+[CAT-F] sentry\cmd\agent\execute_cmd_test.go:106
+  Pattern: osExit override
+  Snippet: defer func() { osExit = saved }()
+
+[CAT-D] sentry\cmd\agent\execute_cmd_test.go:115
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\execute_cmd_test.go:116
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\execute_cmd_test.go:125
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\execute_cmd_test.go:126
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-C] sentry\cmd\agent\execute_cmd_test.go:144
+  Pattern: unconditional Success:true
+  Snippet: e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, func(params map[string]st...
+
+[CAT-D] sentry\cmd\agent\executor_test.go:161
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\executor_test.go:162
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\executor_test.go:663
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\executor_test.go:664
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-H] sentry\cmd\agent\headroom_test.go:104
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-E] sentry\cmd\agent\headroom_test.go:135
+  Pattern: no-op func() {}
+  Snippet: cancel:       func() {},
+
+[CAT-H] sentry\cmd\agent\headroom_test.go:152
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-E] sentry\cmd\agent\headroom_test.go:182
+  Pattern: no-op func() {}
+  Snippet: cancel:       func() {},
+
+[CAT-C] sentry\cmd\agent\headroom_test.go:185
+  Pattern: unconditional Success:true
+  Snippet: } | go a.sendLoop(a.ctx, wsc, a.resultCh) | a.resultCh <- protocol.CommandResult{CmdID: "test-1", Su...
+
+[CAT-H] sentry\cmd\agent\heartbeat_proxy_test.go:22
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\heartbeat_proxy_test.go:58
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:25
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:26
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:44
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:45
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:60
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:61
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:76
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:77
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:92
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\linux_ceiling_test.go:93
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-H] sentry\cmd\agent\linux_ceiling_test.go:109
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-E] sentry\cmd\agent\linux_ceiling_test.go:140
+  Pattern: no-op func() {}
+  Snippet: cancel:       func() {},
+
+[CAT-H] sentry\cmd\agent\linux_ceiling_test.go:154
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-E] sentry\cmd\agent\linux_ceiling_test.go:186
+  Pattern: no-op func() {}
+  Snippet: cancel:       func() {},
+
+[CAT-B] sentry\cmd\agent\main.go:44
+  Pattern: global func var
+  Snippet: var osExit func() = func() { os.Exit(0) }
+
+[CAT-F] sentry\cmd\agent\main.go:44
+  Pattern: osExit override
+  Snippet: var osExit func() = func() { os.Exit(0) }
+
+[CAT-C] sentry\cmd\agent\main.go:274
+  Pattern: unconditional Success:true
+  Snippet: } |  | return protocol.CommandResult{Success: true, Output: strings.Join(out, "; ")} | } |
+
+[CAT-C] sentry\cmd\agent\main.go:293
+  Pattern: unconditional Success:true
+  Snippet: Output: fmt.Sprintf("distro: %s | sc fallback: %s", out, string(out2)+" - "+err2.Error())} | } | ret...
+
+[CAT-C] sentry\cmd\agent\main.go:297
+  Pattern: unconditional Success:true
+  Snippet: return protocol.CommandResult{Success: false, Output: out + ": " + err.Error()} | } | return protoco...
+
+[CAT-C] sentry\cmd\agent\main.go:307
+  Pattern: unconditional Success:true
+  Snippet: exitFn() | }() | return protocol.CommandResult{Success: true, Output: "shutting down"} | } |
+
+[CAT-C] sentry\cmd\agent\main.go:314
+  Pattern: unconditional Success:true
+  Snippet: log.Printf("[Executor] Config: %s = %s", k, v) | } | return protocol.CommandResult{Success: true, Ou...
+
+[CAT-C] sentry\cmd\agent\main.go:329
+  Pattern: unconditional Success:true
+  Snippet: _ = cmd.Run() | }() | return protocol.CommandResult{Success: true, Output: "restart initiated (sudo ...
+
+[CAT-C] sentry\cmd\agent\main.go:338
+  Pattern: unconditional Success:true
+  Snippet: exitFn() | }() | return protocol.CommandResult{Success: true, Output: "restart initiated (exit + sup...
+
+[CAT-C] sentry\cmd\agent\main.go:446
+  Pattern: unconditional Success:true
+  Snippet: | return protocol.CommandResult{ | Success: true, | Output:  fmt.Sprintf("watchdog deployed at %s (%...
+
+[CAT-C] sentry\cmd\agent\main.go:566
+  Pattern: unconditional Success:true
+  Snippet: // ── Re-execute ── | // Send result BEFORE re-executing (result goes through resultCh which...
+
+[CAT-C] sentry\cmd\agent\main.go:595
+  Pattern: unconditional Success:true
+  Snippet: } |  | return protocol.CommandResult{Success: true, Output: "re-executing with new binary"} | } |
+
+[CAT-C] sentry\cmd\agent\main.go:654
+  Pattern: unconditional Success:true
+  Snippet: return protocol.CommandResult{Success: false, Output: string(out) + ": " + err.Error()} | } | return...
+
+[CAT-C] sentry\cmd\agent\main.go:705
+  Pattern: unconditional Success:true
+  Snippet: return protocol.CommandResult{Success: false, Output: "rename: " + err.Error()} | } | return protoco...
+
+[CAT-C] sentry\cmd\agent\main.go:784
+  Pattern: unconditional Success:true
+  Snippet: return protocol.CommandResult{Success: false, Output: "rename: " + err.Error()} | } | return protoco...
+
+[CAT-C] sentry\cmd\agent\main.go:934
+  Pattern: unconditional Success:true
+  Snippet: } |  | return protocol.CommandResult{Success: true, | Output: fmt.Sprintf("peer %s blocked (%s firew...
+
+[CAT-C] sentry\cmd\agent\main.go:941
+  Pattern: unconditional Success:true
+  Snippet: log.Printf("[SECURITY] Unblocking peer %s", peerID) | unblockWithIptables(peerID) | return protocol....
+
+[CAT-C] sentry\cmd\agent\main.go:1089
+  Pattern: unconditional Success:true
+  Snippet: out.WriteString(fmt.Sprintf("started %s in %s", wlID, workDir)) | log.Printf("[Workload]  %s deploye...
+
+[CAT-C] sentry\cmd\agent\main.go:1117
+  Pattern: unconditional Success:true
+  Snippet: exec.Command("rm", "-rf", workDir).Run() |  | return protocol.CommandResult{Success: true, Output: f...
+
+[CAT-C] sentry\cmd\agent\main.go:1134
+  Pattern: unconditional Success:true
+  Snippet: | output := fmt.Sprintf("processes:\n%s\nworkloads:\n%s", string(out), string(dirs)) | return protoc...
+
+[CAT-C] sentry\cmd\agent\main.go:1232
+  Pattern: unconditional Success:true
+  Snippet: | return protocol.CommandResult{ | Success: true, | Output:  fmt.Sprintf("listening on port %d for c...
+
+[CAT-C] sentry\cmd\agent\main.go:1281
+  Pattern: unconditional Success:true
+  Snippet: cancel() | return protocol.CommandResult{ | Success: true, | Output:  fmt.Sprintf("sending to %s:%d ...
+
+[CAT-H] sentry\cmd\agent\push_test.go:68
+  Pattern: CheckOrigin always true
+  Snippet: upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+
+[CAT-D] sentry\cmd\agent\push_test.go:218
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\push_test.go:219
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\push_test.go:262
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutFn = func(_ time.Duration, _ string, _ ...string) ([]byte, error) { return nil, nil }
+
+[CAT-D] sentry\cmd\agent\push_test.go:263
+  Pattern: return nil, nil
+  Snippet: runWithTimeoutStrFn = func(_ time.Duration, _ string) ([]byte, error) { return nil, nil }
+
+[CAT-H] sentry\cmd\agent\sendloop_test.go:22
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:   func(r *http.Request) bool { return true },
+
+[CAT-C] sentry\cmd\agent\sendloop_test.go:66
+  Pattern: unconditional Success:true
+  Snippet: | // Send a result | resultCh <- protocol.CommandResult{CmdID: "test-1", Success: true, Output: "ok"...
+
+[CAT-H] sentry\cmd\agent\sendloop_test.go:116
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\sendloop_test.go:172
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\sendloop_test.go:238
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:  func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\transport_test.go:20
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\transport_test.go:78
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-M] sentry\cmd\agent\transport_test.go:131
+  Pattern: SkipVerify=true
+  Snippet: tr := NewWSTransport(&tls.Config{InsecureSkipVerify: true})
+
+[CAT-H] sentry\cmd\agent\transport_test.go:149
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\transport_test.go:190
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ws_integration_test.go:25
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:     func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ws_integration_test.go:163
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin: func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ws_integration_test.go:240
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:     func(r *http.Request) bool { return true },
+
+[CAT-H] sentry\cmd\agent\ws_integration_test.go:300
+  Pattern: CheckOrigin always true
+  Snippet: CheckOrigin:     func(r *http.Request) bool { return true },
+
+[CAT-C] vault\audit\scanner.go:100
+  Pattern: unconditional Success:true
+  Snippet: } |  | // CAT C: Success: true | if strings.Contains(text, "Success: true") || strings.Contains(text...
+
+[CAT-C] vault\audit\scanner.go:101
+  Pattern: unconditional Success:true
+  Snippet: | // CAT C: Success: true | if strings.Contains(text, "Success: true") || strings.Contains(text, "Su...
+
+[CAT-D] vault\audit\scanner.go:118
+  Pattern: return nil, nil
+  Snippet: // CAT D: return nil, nil
+
+[CAT-D] vault\audit\scanner.go:119
+  Pattern: return nil, nil
+  Snippet: if strings.Contains(text, "return nil, nil") {
+
+[CAT-D] vault\audit\scanner.go:120
+  Pattern: return nil, nil
+  Snippet: add(rel, ln, "CAT-D", "return nil, nil", text)
+
+[CAT-E] vault\audit\scanner.go:123
+  Pattern: no-op func() {}
+  Snippet: // CAT E: func() {} (no-op)
+
+[CAT-E] vault\audit\scanner.go:124
+  Pattern: no-op func() {}
+  Snippet: if strings.Contains(text, "func() {}") || strings.Contains(text, "func(){}") {
+
+[CAT-E] vault\audit\scanner.go:125
+  Pattern: no-op func() {}
+  Snippet: add(rel, ln, "CAT-E", "no-op func() {}", text)
+
+[CAT-F] vault\audit\scanner.go:129
+  Pattern: osExit override
+  Snippet: if strings.Contains(text, "osExit") && strings.Contains(text, "func()") {
+
+[CAT-G] vault\audit\scanner.go:134
+  Pattern: hardcoded secret: changeme
+  Snippet: for _, secret := range []string{"changeme", "CHANGEME", "placeholder_token", "PLACEHOLDER_TOKEN"} {
+
+[CAT-G] vault\audit\scanner.go:134
+  Pattern: hardcoded secret: CHANGEME
+  Snippet: for _, secret := range []string{"changeme", "CHANGEME", "placeholder_token", "PLACEHOLDER_TOKEN"} {
+
+[CAT-G] vault\audit\scanner.go:134
+  Pattern: hardcoded secret: placeholder_token
+  Snippet: for _, secret := range []string{"changeme", "CHANGEME", "placeholder_token", "PLACEHOLDER_TOKEN"} {
+
+[CAT-G] vault\audit\scanner.go:134
+  Pattern: hardcoded secret: PLACEHOLDER_TOKEN
+  Snippet: for _, secret := range []string{"changeme", "CHANGEME", "placeholder_token", "PLACEHOLDER_TOKEN"} {
+
+[CAT-H] vault\audit\scanner.go:141
+  Pattern: CheckOrigin always true
+  Snippet: if strings.Contains(text, "CheckOrigin") && strings.Contains(text, "return true") {
+
+[CAT-I] vault\audit\scanner.go:147
+  Pattern: TODO in prod code
+  Snippet: if strings.Contains(text, "TODO:") || strings.Contains(text, "TODO(") {
+
+[CAT-K] vault\audit\scanner.go:176
+  Pattern: silenced error in prod
+  Snippet: // CAT K: _ = ... (silence errors in production code)
+
+[CAT-M] vault\audit\scanner.go:191
+  Pattern: SkipVerify=true
+  Snippet: if strings.Contains(text, "SkipVerify") && strings.Contains(text, "true") && !strings.HasPrefix(stri...
+
+[CAT-M] vault\audit\scanner.go:192
+  Pattern: SkipVerify=true
+  Snippet: add(rel, ln, "CAT-M", "SkipVerify=true", text)
+

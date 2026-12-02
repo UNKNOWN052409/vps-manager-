@@ -1,0 +1,93 @@
+# ── Fabric Release Workflow ──
+# Builds, signs, and publishes Fabric binaries on tag push.
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Release
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Go Vet
+        run: |
+          cd nexus && go vet ./...
+          cd ../sentry && go vet ./...
+
+      - name: Build Sentry Agents
+        run: |
+          chmod +x scripts/build-sentry.sh
+          bash scripts/build-sentry.sh "${GITHUB_REF_NAME#v}"
+          # Copy sentry binaries to dist/ for release upload
+          mkdir -p dist
+          cp packages/fabric-cell/bin/sentry-agent-* dist/
+
+      - name: Run Release Script
+        run: |
+          chmod +x scripts/release.sh
+          scripts/release.sh --sign
+        env:
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          GPG_TTY: /dev/null
+
+      - name: Generate Release Notes
+        id: release_notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            echo 'NOTES<<EOF'
+            echo "## Fabric by Fancide v${VERSION}"
+            echo ""
+            echo "### Binaries"
+            echo ""
+            for f in dist/*.sha256; do
+              name=$(basename "$f" .sha256)
+              sum=$(cat "$f" | awk '{print $1}')
+              echo "- \`${name}\` — \`${sum}\`"
+            done
+            echo ""
+            if [ -f dist/SHA256SUMS.txt.asc ]; then
+              echo "### GPG Signature"
+              echo '```'
+              cat dist/SHA256SUMS.txt.asc
+              echo '```'
+            fi
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish to npm
+        if: secrets.NPM_TOKEN != ''
+        working-directory: packages/fabric-cell
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+          npm publish --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: "Fabric by Fancide v${{ github.ref_name }}"
+          body: ${{ steps.release_notes.outputs.NOTES }}
+          files: |
+            dist/*
+            !dist/sha256sums.txt
+          draft: false
+          prerelease: false

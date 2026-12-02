@@ -1,0 +1,155 @@
+#!/usr/bin/env sh
+# Fabric full Cell connector — enables built-in forward proxy for bandwidth mode.
+# Usage: sh .connect-full <core-host:443> <token> [node-id]
+set -u
+
+CORE="${1:-${FABRIC_CORE:-}}"
+TOKEN="${2:-${FABRIC_TOKEN:-}}"
+NODE_ID="${3:-${FABRIC_NODE_ID:-bw-$(hostname 2>/dev/null || echo node)-$(date +%s)}}"
+GROUP="${FABRIC_GROUP:-default}"
+DIR="${FABRIC_DIR:-/opt/omegavps}"
+[ -w /opt ] || DIR="${HOME:-/tmp}/.omegavps"
+if [ "${FABRIC_NOTEBOOK:-}" = "1" ]; then
+  if [ -d /content ]; then DIR="${FABRIC_DIR:-/content/.fabric-cell}"; else DIR="${FABRIC_DIR:-/tmp/.fabric-cell}"; fi
+fi
+BIN="$DIR/bin/sentry-agent"
+STAMP="$DIR/bin/sentry-agent.commit"
+LOG="$DIR/data/sentry.log"
+PID="$DIR/data/supervisor.pid"
+
+if [ "${CORE}" = "stop" ] || [ "${1:-}" = "--stop" ]; then
+  if [ -f "$PID" ]; then kill "$(cat "$PID")" 2>/dev/null || true; fi
+  pkill -f fabric-full-supervisor.sh 2>/dev/null || true
+  pkill -f sentry-agent 2>/dev/null || true
+  echo "STOPPED"
+  exit 0
+fi
+
+if [ -z "$CORE" ] || [ -z "$TOKEN" ]; then
+  echo "Usage: sh .connect-full <core-host:443> <token> [node-id]" >&2
+  exit 1
+fi
+
+SUDO=""
+[ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1 && SUDO=sudo
+
+if command -v apt-get >/dev/null 2>&1; then
+  $SUDO apt-get update -y || true
+  $SUDO apt-get install -y curl bash ca-certificates git openssl procps tar || true
+elif command -v apk >/dev/null 2>&1; then
+  $SUDO apk add --no-cache curl bash ca-certificates git openssl procps tar || true
+elif command -v dnf >/dev/null 2>&1; then
+  $SUDO dnf install -y curl bash ca-certificates git openssl procps-ng tar || true
+elif command -v yum >/dev/null 2>&1; then
+  $SUDO yum install -y curl bash ca-certificates git openssl procps-ng tar || true
+fi
+
+if ! command -v go >/dev/null 2>&1 || ! go version | grep -Eq 'go1\.(2[1-9]|[3-9][0-9])'; then
+  ARCH="$(uname -m)"
+  case "$ARCH" in
+    x86_64|amd64) GOARCH=amd64 ;;
+    aarch64|arm64) GOARCH=arm64 ;;
+    *) echo "unsupported arch: $ARCH" >&2; exit 1 ;;
+  esac
+  curl -fsSL "https://go.dev/dl/go1.22.5.linux-${GOARCH}.tar.gz" -o /tmp/go.tgz || exit 1
+  $SUDO rm -rf /usr/local/go
+  $SUDO tar -C /usr/local -xzf /tmp/go.tgz || exit 1
+fi
+export PATH="/usr/local/go/bin:$PATH"
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)
+mkdir -p "$DIR/bin" "$DIR/data"
+
+SRC_REV="unknown"
+if [ -d "$SCRIPT_DIR/.git" ]; then
+  SRC_REV="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+fi
+BUILD_NEEDED=0
+[ ! -x "$BIN" ] && BUILD_NEEDED=1
+[ "${FABRIC_REBUILD:-}" = "1" ] && BUILD_NEEDED=1
+[ -f "$STAMP" ] && [ "$(cat "$STAMP" 2>/dev/null)" != "$SRC_REV" ] && BUILD_NEEDED=1
+[ ! -f "$STAMP" ] && BUILD_NEEDED=1
+
+if [ "$BUILD_NEEDED" = "1" ]; then
+  if [ -d "$SCRIPT_DIR/sentry" ]; then
+    (cd "$SCRIPT_DIR/sentry" && go build -ldflags='-s -w' -o "$BIN" ./cmd/agent/) || exit 1
+    printf '%s\n' "$SRC_REV" > "$STAMP"
+  else
+    rm -rf /tmp/fabric-src-full
+    git clone --depth=1 https://github.com/UNKNOWN052409/vps-manager-.git /tmp/fabric-src-full || exit 1
+    SRC_REV="$(git -C /tmp/fabric-src-full rev-parse HEAD 2>/dev/null || echo unknown)"
+    (cd /tmp/fabric-src-full/sentry && go build -ldflags='-s -w' -o "$BIN" ./cmd/agent/) || exit 1
+    printf '%s\n' "$SRC_REV" > "$STAMP"
+  fi
+  chmod +x "$BIN"
+fi
+
+if [ "${FABRIC_TRUSTED_EXEC:-}" = "1" ] && [ -z "${SENTRY_EXEC_WHITELIST:-}" ] && [ -z "${FABRIC_EXEC_WHITELIST:-}" ]; then
+  FABRIC_EXEC_WHITELIST='*'
+fi
+CPU_CORES="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)"
+RAM_GB="$(awk '/MemTotal:/ {printf "%.1f", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+DEFAULT_OFFERING="type=full,cpu=${CPU_CORES},ram=${RAM_GB},bw=${FABRIC_BW_GB:-1000}"
+
+cat > "$DIR/sentry.env" <<EOF
+SENTRY_NODE_ID=$NODE_ID
+SENTRY_GROUP=$GROUP
+NEXUS_ADDR=$CORE
+NEXUS_AUTH_TOKEN=$TOKEN
+SENTRY_WS_SCHEME=wss
+SENTRY_OFFERING=${FABRIC_OFFERING:-$DEFAULT_OFFERING}
+SENTRY_PROXY_PORT=${FABRIC_CELL_PROXY_PORT:-3128}
+SENTRY_DISABLE_STORAGE=${FABRIC_DISABLE_STORAGE:-true}
+FABRIC_NOTEBOOK=${FABRIC_NOTEBOOK:-0}
+SENTRY_EXEC_WHITELIST=${SENTRY_EXEC_WHITELIST:-${FABRIC_EXEC_WHITELIST:-}}
+EOF
+chmod 600 "$DIR/sentry.env" 2>/dev/null || true
+
+cat > "$DIR/bin/run-agent.sh" <<EOF
+#!/usr/bin/env bash
+set -a
+. "$DIR/sentry.env"
+set +a
+exec "$BIN"
+EOF
+chmod +x "$DIR/bin/run-agent.sh"
+
+cat > "$DIR/bin/fabric-full-supervisor.sh" <<EOF
+#!/usr/bin/env bash
+trap '' HUP
+mkdir -p "$DIR/data"
+echo \$\$ > "$PID"
+while true; do
+  "$DIR/bin/run-agent.sh" >> "$LOG" 2>&1
+  echo "[\$(date)] full cell exited; restarting in 5s" >> "$LOG"
+  sleep 5
+done
+EOF
+chmod +x "$DIR/bin/fabric-full-supervisor.sh"
+
+pkill -f "$DIR/bin/fabric-full-supervisor.sh" 2>/dev/null || true
+pkill -f "$BIN" 2>/dev/null || true
+
+if [ "${FABRIC_FOREGROUND:-}" = "1" ]; then
+  echo "STARTING FULL BANDWIDTH CELL IN FOREGROUND ✅"
+  echo "NODE_ID=$NODE_ID"
+  echo "LOG=$LOG"
+  exec "$DIR/bin/fabric-full-supervisor.sh"
+fi
+
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$DIR/bin/fabric-full-supervisor.sh" >/dev/null 2>&1 < /dev/null &
+else
+  nohup "$DIR/bin/fabric-full-supervisor.sh" >/dev/null 2>&1 < /dev/null &
+fi
+echo $! > "$PID"
+
+echo "STARTED FULL CELL SUPERVISOR ✅"
+echo "NODE_ID=$NODE_ID"
+echo "PID=$(cat "$PID" 2>/dev/null || true)"
+echo "LOG=$LOG"
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  grep -q 'Connected to Nexus' "$LOG" 2>/dev/null && break
+  sleep 2
+done
+tail -50 "$LOG" 2>/dev/null || true

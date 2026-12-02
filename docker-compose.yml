@@ -1,0 +1,101 @@
+services:
+  # ── Fleet Manager ──
+  fleet-manager:
+    build:
+      context: .
+      dockerfile: nexus/Dockerfile.test
+      target: fleet
+    ports:
+      - "9090:9090"
+    networks:
+      - fabric-test
+    healthcheck:
+      test: ["CMD", "go", "test", "-tags=system", "-run", "TestSystemHealth", "./internal/fleet/..."]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ── Sentry Agent ──
+  sentry-agent:
+    build:
+      context: .
+      dockerfile: sentry/cmd/lightning/Dockerfile.sentry
+    environment:
+      - LIGHTNING_API_KEY=${LIGHTNING_API_KEY:-}
+      - LIGHTNING_STUDIO_ID=${LIGHTNING_STUDIO_ID:-test-studio}
+      - LIGHTNING_PROJECT_ID=${LIGHTNING_PROJECT_ID:-test-project}
+      - SENTRY_PORT=19999
+    ports:
+      - "19999:19999"
+    networks:
+      - fabric-test
+    depends_on:
+      fleet-manager:
+        condition: service_healthy
+
+  # ── VPS Bridge Test ──
+  bridge-test:
+    build:
+      context: .
+      dockerfile: nexus/cmd/fabric-bridge/Dockerfile.bridge
+    networks:
+      - fabric-test
+    depends_on:
+      - fleet-manager
+    command: ["fabric-bridge", "version"]
+
+  # ── Bandwidth Test Server ──
+  bw-server:
+    image: alpine:latest
+    command: >
+      sh -c "
+        apk add iperf3 python3 &&
+        iperf3 -s -p 37893 -D &&
+        python3 -c '
+      import socket, struct, time
+      PORT=37893
+      s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+      s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+      s.bind((\"0.0.0.0\",PORT))
+      print(f\"BW: UDP server on {PORT}\",flush=True)
+      while True:
+        data,addr=s.recvfrom(2048)
+        s.sendto(data,addr)
+      '
+      "
+    ports:
+      - "37893:37893/udp"
+    networks:
+      - fabric-test
+
+  # ── Test Runner ──
+  test-runner:
+    build:
+      context: .
+      dockerfile: nexus/Dockerfile.test
+      target: test
+    environment:
+      - FLEET_ADDR=fleet-manager:9090
+      - SENTRY_ADDR=sentry-agent:19999
+      - BW_ADDR=bw-server:37893
+      - LIGHTNING_API_KEY=${LIGHTNING_API_KEY:-}
+      - LIGHTNING_STUDIO_ID=${LIGHTNING_STUDIO_ID:-}
+      - LIGHTNING_PROJECT_ID=${LIGHTNING_PROJECT_ID:-}
+    depends_on:
+      fleet-manager:
+        condition: service_healthy
+    networks:
+      - fabric-test
+    command: >
+      sh -c "
+        echo 'Waiting for fleet-manager...' &&
+        sleep 5 &&
+        go test -tags=system -v -race -count=1 ./internal/security/... 2>&1 &&
+        go test -v -race -count=1 ./internal/adapter/... 2>&1 &&
+        echo 'ALL SYSTEM TESTS PASSED'
+      "
+
+networks:
+  fabric-test:
+    driver: bridge
