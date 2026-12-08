@@ -1,0 +1,2461 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "OMEGAVPS-REALITY-R02-FABRIC",
+  "worker": "R02",
+  "audit_date": "2026-12-07",
+  "repository_root": "D:/all project/vps manager-latest",
+  "output_path": "audit/reality/workers/fabric.json",
+  "scope": {
+    "mode": "LOCAL_SOURCE_ONLY",
+    "authorized_write_paths": [
+      "audit/reality/workers/fabric.json"
+    ],
+    "shell_commands_executed": 0,
+    "runtime_experiments_executed": 0,
+    "subagents_created": 0,
+    "source_files_modified": 0,
+    "excluded_work": [
+      "Resource discovery",
+      "Runtime/build/dependency verification",
+      "Implementation changes; master owns distributedfabric ring/concurrency repairs",
+      "Any universalcomputefabric repair until an explicit scoped assignment"
+    ],
+    "priority": [
+      "Existing CellPool and lease/accounting reuse",
+      "Freshness and API snapshots",
+      "Effective capacity, quota and allocation overcommit",
+      "Entrypoints, callers and actual resource data planes"
+    ]
+  },
+  "methodology": {
+    "evidence": "Local filesystem reads and conservative Go import/caller analysis; referenced tests were read, never executed.",
+    "source_proven_failure": "A defect or failure branch follows directly from the inspected statements and stated inputs; this is not a reproduced runtime incident.",
+    "candidate": "A potential runtime consequence requiring master-owned execution, configuration or resource evidence.",
+    "negative_search_scope": "Non-test Go source in the inventoried repository, excluding dependency/build/cache directories. Absence means no matching production caller found in this bounded scan; dynamic/external callers are not ruled out.",
+    "reachability": "Package imports are conservative, ignore build tags/GOOS and dead functions, and do not prove construction, successful build or service startup.",
+    "secrets": "Credential values and private deployment identifiers are omitted. Proposed requests require the master to supply authorization outside this file.",
+    "reference_contract": "Exact line ranges refer to the SHA-256 source snapshots below. Rebase them after later master/worker edits."
+  },
+  "status_definitions": {
+    "VERIFIED_LOCAL_ONLY": "Locally established source inventory or mechanism; no live validation.",
+    "PARTIALLY_VERIFIED": "Some source paths are concrete and wired, but advertised aggregate behavior or runtime operation remains unverified.",
+    "IMPLEMENTED_UNVERIFIED": "Implementation and callers exist; no runtime validation.",
+    "IMPLEMENTED_UNWIRED": "Implementation exists but no relevant production constructor/data-plane caller was found.",
+    "BROKEN": "A specific source-proven contract or failure path is identified; runtime reproduction is not implied.",
+    "MOCKED": "A component logs or returns fixed/representational values instead of performing the advertised operation.",
+    "SIMULATED": "A component models behavior in local state without the advertised physical/distributed effect.",
+    "UNKNOWN_PURPOSE": "Intent or runtime role cannot be established from available source.",
+    "PROPOSED_UNBENCHMARKED": "Master-executable architecture/benchmark proposal, not an implemented or measured result."
+  },
+  "records": [
+    {
+      "id": "R02-FAB-01",
+      "title": "Entrypoints, packaging and import reachability are different layers",
+      "domains": [
+        "entrypoints",
+        "runtime_wiring"
+      ],
+      "status": "VERIFIED_LOCAL_ONLY",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The active server is nexus/cmd/server. Release scripts build sentry/cmd/agent, while sentry/cmd/fabric-agent reaches many modular packages through CLI imports without constructing their resource/task runtimes. The newer cmd/server/server package is a separate composition package, not part of the active server main import closure.",
+      "inventory": {
+        "workspace_modules": [
+          {
+            "module": "github.com/omega-vps/chaos/harness",
+            "path": "chaos/harness/go.mod"
+          },
+          {
+            "module": "scale_test",
+            "path": "scale_test/go.mod"
+          },
+          {
+            "module": "github.com/omega-vps/protocol",
+            "path": "protocol/go.mod"
+          },
+          {
+            "module": "github.com/omega-vps/client",
+            "path": "client/go.mod"
+          },
+          {
+            "module": "github.com/omega-vps/sentry",
+            "path": "sentry/go.mod"
+          },
+          {
+            "module": "github.com/omega-vps/nexus",
+            "path": "nexus/go.mod"
+          }
+        ],
+        "additional_nested_modules": [
+          {
+            "module": "bandwidth-test",
+            "path": "nexus/cmd/bandwidth-test/go.mod",
+            "in_go_work": false
+          },
+          {
+            "module": "golang.zx2c4.com/wireguard",
+            "path": "wireguard-go/go.mod",
+            "in_go_work": false
+          }
+        ],
+        "main_packages": [
+          {
+            "package": "github.com/omega-vps/chaos/harness",
+            "path": "chaos/harness",
+            "conservative_local_package_closure_count": 3
+          },
+          {
+            "package": "github.com/omega-vps/client/cmd/omegavps",
+            "path": "client/cmd/omegavps",
+            "conservative_local_package_closure_count": 2
+          },
+          {
+            "package": "bandwidth-test/client",
+            "path": "nexus/cmd/bandwidth-test/client",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "bandwidth-test/server",
+            "path": "nexus/cmd/bandwidth-test/server",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/fabric",
+            "path": "nexus/cmd/fabric",
+            "conservative_local_package_closure_count": 3
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/fabric-bridge",
+            "path": "nexus/cmd/fabric-bridge",
+            "conservative_local_package_closure_count": 3
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/gateway",
+            "path": "nexus/cmd/gateway",
+            "conservative_local_package_closure_count": 2
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/gateway-proxy",
+            "path": "nexus/cmd/gateway-proxy",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/proxy",
+            "path": "nexus/cmd/proxy",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/server",
+            "path": "nexus/cmd/server",
+            "conservative_local_package_closure_count": 85
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/studio-client",
+            "path": "nexus/cmd/studio-client",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/studio-recovery",
+            "path": "nexus/cmd/studio-recovery",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/studio-router",
+            "path": "nexus/cmd/studio-router",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/tunnel-client",
+            "path": "nexus/cmd/tunnel-client",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/tunnel-server",
+            "path": "nexus/cmd/tunnel-server",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "github.com/omega-vps/nexus/cmd/vps-relay",
+            "path": "nexus/cmd/vps-relay",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "scale_test",
+            "path": "scale_test",
+            "conservative_local_package_closure_count": 2
+          },
+          {
+            "package": "github.com/omega-vps/sentry/cmd/agent",
+            "path": "sentry/cmd/agent",
+            "conservative_local_package_closure_count": 4
+          },
+          {
+            "package": "github.com/omega-vps/sentry/cmd/client",
+            "path": "sentry/cmd/client",
+            "conservative_local_package_closure_count": 2
+          },
+          {
+            "package": "github.com/omega-vps/sentry/cmd/fabric-agent",
+            "path": "sentry/cmd/fabric-agent",
+            "conservative_local_package_closure_count": 47
+          },
+          {
+            "package": "github.com/omega-vps/sentry/cmd/watchdog",
+            "path": "sentry/cmd/watchdog",
+            "conservative_local_package_closure_count": 1
+          },
+          {
+            "package": "golang.zx2c4.com/wireguard",
+            "path": "wireguard-go",
+            "conservative_local_package_closure_count": 11
+          },
+          {
+            "package": "golang.zx2c4.com/wireguard/tun/netstack/examples",
+            "path": "wireguard-go/tun/netstack/examples",
+            "conservative_local_package_closure_count": 12
+          }
+        ],
+        "npm_launchers": [
+          "packages/fabric-cell/bin/fabric-cell.js",
+          "npm-package/bin/fabric.js",
+          "npm-package/bin/agent.js",
+          "bridge-pkg/package.json"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "go.work",
+          "line_start": 1,
+          "line_end": 10,
+          "symbol": "workspace",
+          "observation": "Six workspace modules; other nested modules need explicit handling."
+        },
+        {
+          "path": "scripts/build-sentry.sh",
+          "line_start": 23,
+          "line_end": 26,
+          "symbol": "build",
+          "observation": "Build target is ./cmd/agent/."
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 66,
+          "line_end": 76,
+          "symbol": "release builds",
+          "observation": "Builds CLI, nexus server and legacy sentry agent."
+        },
+        {
+          "path": "sentry/cmd/fabric-agent/main.go",
+          "line_start": 20,
+          "line_end": 35,
+          "symbol": "main",
+          "observation": "Loads bootstrap configuration and runs modular bootstrap."
+        },
+        {
+          "path": "sentry/internal/cli/phase2_commands.go",
+          "line_start": 16,
+          "line_end": 26,
+          "symbol": "Phase2Commands",
+          "observation": "Imports facade; definition found without a production registration caller."
+        },
+        {
+          "path": "nexus/cmd/server/server/deps_core.go",
+          "line_start": 1,
+          "line_end": 34,
+          "symbol": "package server",
+          "observation": "Separate dependency composition source; no import edge from cmd/server main found."
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "line_start": 149,
+          "line_end": 150,
+          "symbol": "server launcher",
+          "observation": "Spawns an ensured server executable."
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "line_start": 238,
+          "line_end": 243,
+          "symbol": "joinCore",
+          "observation": "Spawns an ensured sentry executable."
+        }
+      ],
+      "reuse": [
+        "Treat nexus/cmd/server/main.go and ws.go as current integration roots, and verify actual packaged binary selection before wiring modular-agent-only features."
+      ],
+      "candidates": [
+        "Successful compilation, packaged binary provenance and deployed entrypoint selection were not checked."
+      ]
+    },
+    {
+      "id": "R02-FAB-02",
+      "title": "CellPool exposes mutable cells and drifts its update indexes",
+      "domains": [
+        "CellPool",
+        "concurrency",
+        "API_snapshots"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Get returns the stored *PooledCell; List returns a new slice containing the same stored pointers. AddOrUpdate mutates provider and region without repairing their indexes and leaves Offering unchanged. Removal subsequently uses the changed provider/region, leaving old memberships behind.",
+      "source_proven_failures": [
+        "A caller can mutate Get/List results after the pool lock is released and change internal state without the pool mutex.",
+        "Updating a cell from provider/region A to B leaves byProvider/byRegion indexed under A; Offering remains the previous value.",
+        "The current List implementation scans cells rather than the indexes: provider/region List filtering reflects the updated fields, while offering filtering still uses the old Offering. Index drift alone does not prove the current provider/region List output is wrong."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 97,
+          "line_end": 146,
+          "symbol": "CellPool.AddOrUpdate",
+          "observation": "Existing-cell branch changes provider/region and refreshes Alive; only insertion populates indexes and Offering."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 150,
+          "line_end": 172,
+          "symbol": "CellPool.Remove/Get",
+          "observation": "Removal looks up indexes using current fields; Get returns stored pointer."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 175,
+          "line_end": 200,
+          "symbol": "CellPool.List",
+          "observation": "Locks while filtering, returns pointers to cells, unlocks before consumers use them."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6864,
+          "line_end": 6895,
+          "symbol": "/api/compute-fabric/cells",
+          "observation": "GET encodes List after return; POST is the production RegisterCell caller."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 599,
+          "line_end": 630,
+          "symbol": "WorkloadRouter.Route",
+          "observation": "Consumes planner output and reads pool metadata through Get."
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line_start": 112,
+          "line_end": 126,
+          "symbol": "ResourceInventory.Discover",
+          "observation": "Returns an independent clone rather than cached inventory pointer."
+        }
+      ],
+      "caller_chain": [
+        "GET /api/compute-fabric/cells -> ucFabric.Pool.List -> JSON encoder accesses cell fields outside pool lock",
+        "POST /api/compute-fabric/cells -> Fabric.RegisterCell -> CellPool.AddOrUpdate -> RecomputeScores",
+        "PlacementPlanner.Plan -> CellPool.List; WorkloadRouter.Route -> CellPool.Get"
+      ],
+      "candidates": [
+        "Concurrent metric/registration mutation during JSON encoding or planning may cause a data race or inconsistent response; no race detector or concurrent reproduction was run."
+      ],
+      "reuse": [
+        "Keep one CellPool inventory; replace pointer escape with value/deep snapshots and repair old/new index membership within the existing mutation lock in a separately assigned implementation lane.",
+        "ResourceInventory.Discover/cloneInventory is an existing independent-snapshot pattern to reuse when repairing CellPool.Get/List."
+      ]
+    },
+    {
+      "id": "R02-FAB-03",
+      "title": "Cell liveness is manual and separate from fleet freshness",
+      "domains": [
+        "CellPool",
+        "freshness",
+        "status",
+        "API_snapshots"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Alive aggregation and placement do not expire stale LastSeen values. Lifecycle HealthCheck is manually invoked through its API, not an installed ticker or a fleet heartbeat bridge. Busy-cell health handling refreshes LastSeen using existing metrics without contacting the cell.",
+      "source_proven_failures": [
+        "An Alive manually registered cell remains eligible and counted indefinitely until an explicit health pass removes it.",
+        "HealthCheck counts high-CPU cells as unhealthy but calls UpdateMetrics with the old values, advancing LastSeen without an observation and leaving status Alive.",
+        "Fabric.Status reads aggregate, pool stats and lifecycle stats in separate calls; it cannot promise one consistent inventory generation."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 204,
+          "line_end": 229,
+          "symbol": "AggregateResources/UpdateMetrics",
+          "observation": "Aggregate uses StatusAlive only; UpdateMetrics advances LastSeen."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 234,
+          "line_end": 254,
+          "symbol": "RecomputeScores",
+          "observation": "Freshness penalties occur only during explicit score recomputation."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 288,
+          "line_end": 311,
+          "symbol": "CellPool.Stats",
+          "observation": "Counts Alive and advertised cores/RAM without LastSeen cutoff."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 509,
+          "line_end": 546,
+          "symbol": "LifecycleManager/HealthCheck",
+          "observation": "Interval is stored, no autonomous loop is started; old busy metrics refresh LastSeen."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 704,
+          "line_end": 724,
+          "symbol": "Fabric.Status",
+          "observation": "Sequential, independent snapshots."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7006,
+          "line_end": 7019,
+          "symbol": "/api/compute-fabric/health",
+          "observation": "Explicit POST invokes HealthCheck."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 763,
+          "line_end": 807,
+          "symbol": "fleet liveness loop",
+          "observation": "Existing timed fleet liveness checks are separate from CellPool."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 189,
+          "line_end": 209,
+          "symbol": "heartbeat ingestion",
+          "observation": "Updates fleet metrics and offering, not ucFabric.Pool."
+        }
+      ],
+      "caller_chain": [
+        "Agent heartbeat -> ws.go -> fleet.Manager.UpdateHeartbeat/SetOffering",
+        "Manual compute cells POST -> ucFabric.RegisterCell",
+        "Manual compute health POST -> ucFabric.HealthCheck -> Lifecycle.HealthCheck -> Pool.Remove/UpdateMetrics"
+      ],
+      "candidates": [
+        "Pool.Status subfields may disagree under concurrent mutation; runtime inconsistency was not measured."
+      ],
+      "reuse": [
+        "Reuse fleet heartbeat/status transitions as the authoritative observation source; distinguish last observed heartbeat from last local bookkeeping mutation.",
+        "Take one immutable pool snapshot for status, planning and API serialization; derive all aggregate fields from that generation."
+      ],
+      "integration_caution": "Fleet on-join callbacks currently run before new-node metrics are assigned; ingest after UpdateHeartbeat and SetOffering or change callback timing in a separately scoped lane."
+    },
+    {
+      "id": "R02-FAB-04",
+      "title": "Resource-constrained compute API rejects idle cells and planning does not reserve capacity",
+      "domains": [
+        "CPU",
+        "memory",
+        "CellPool",
+        "overcommit"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The API never sets MaxCPUUsage, leaving zero. When either resource minimum is positive, Plan requires CPUUsage < 0; a normal idle cell with CPUUsage=0 fails. Planning also uses advertised per-cell totals without subtracting reservations, observed load, quotas or already planned jobs.",
+      "source_proven_failures": [
+        "POST execute with min_cpu_cores=1, a matching Alive cell and CPUUsage=0 produces no placement because 0 < 0 is false. A nonempty command then receives HTTP 503; a plan-only request returns planned with empty cell_ids.",
+        "Plans are serialized by a planner mutex, but each returned plan leaves capacity untouched. Sequential or concurrent callers can repeatedly select the same full advertised capacity.",
+        "The cells POST decodes resource numbers and registers them without ID/nonnegative/capacity validation in this handler."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 63,
+          "line_end": 82,
+          "symbol": "PooledCell",
+          "observation": "Advertised resource fields and usage; no committed-resource ledger."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 342,
+          "line_end": 412,
+          "symbol": "PlacementPlanner.Plan",
+          "observation": "Alive selection, strict CPU threshold and capacity tests; returns placement without allocation."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 426,
+          "line_end": 432,
+          "symbol": "WorkloadRequirements",
+          "observation": "MaxCPUUsage is a plain float64."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6879,
+          "line_end": 6895,
+          "symbol": "cells POST",
+          "observation": "Decodes and registers unvalidated resource fields."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6959,
+          "line_end": 6993,
+          "symbol": "compute execute POST",
+          "observation": "Request/requirements omit MaxCPUUsage; zero-cell command fails with 503."
+        }
+      ],
+      "caller_chain": [
+        "POST /api/compute-fabric/execute -> Fabric.ExecuteWorkload -> WorkloadRouter.Route -> PlacementPlanner.Plan -> Pool.List",
+        "Nonempty command and selected IDs -> DistributedExecutor.RunDistributed; no reserve/release around dispatch"
+      ],
+      "candidates": [
+        "Actual resource overcommit is a candidate until jobs are launched and cgroup/effective capacity measured.",
+        "Usage units need normalization if fleet CPU percentage is bridged into the planner, which scores CPUUsage as a fraction."
+      ],
+      "reuse": [
+        "Extend the current planner and existing cognitive reservation API instead of creating another scheduler/lease subsystem.",
+        "Separate advertised, effective, observed-used, committed and allocatable resource quantities; enforce admission atomically with reservation."
+      ]
+    },
+    {
+      "id": "R02-FAB-05",
+      "title": "Reuse existing TTL reservations and distinguish connection slots from resource leases",
+      "domains": [
+        "leases",
+        "accounting",
+        "CellPool",
+        "CPU",
+        "memory"
+      ],
+      "status": "IMPLEMENTED_UNWIRED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "cognitive.Scheduler already has a mutex-protected per-cell TTL reservation table. No production caller of ReserveCell, ReleaseReservation or IsReserved was found. Deca SlotManager is wired but accounts for connection categories, not CPU/RAM allocations.",
+      "component_statuses": {
+        "cognitive_reservations": "IMPLEMENTED_UNWIRED",
+        "deca_connection_slots": "IMPLEMENTED_UNVERIFIED"
+      },
+      "source_proven_limitations": [
+        "Reservations are controller-local, in memory and whole-cell; there is no quantity ledger, fencing token or durable multi-controller lease here.",
+        "ReleaseReservation deletes the first matching cell for a plan and returns; a plan reserving several cells would leave other reservations until expiry.",
+        "Scheduler.Plan does not consult the reservation table, so merely constructing cognitive.Scheduler does not protect placement."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line_start": 453,
+          "line_end": 515,
+          "symbol": "ReserveCell/ReleaseReservation/IsReserved",
+          "observation": "TTL, same-plan renewal, conflict rejection and single-match release."
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line_start": 155,
+          "line_end": 178,
+          "symbol": "Scheduler.Plan",
+          "observation": "Planning entrypoint is separate from reservation helpers."
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler_reservations_test.go",
+          "line_start": 11,
+          "line_end": 81,
+          "symbol": "reservation tests",
+          "observation": "Existing tests cover conflict, expiry, release and same-plan renewal; not executed."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2291,
+          "line_end": 2296,
+          "symbol": "scheduler construction",
+          "observation": "cognitive scheduler exists in active composition root."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2984,
+          "line_end": 2992,
+          "symbol": "cognitive planning",
+          "observation": "Production Plan/RecordOutcome integration, without reservation calls."
+        },
+        {
+          "path": "nexus/internal/deca/slot.go",
+          "line_start": 71,
+          "line_end": 125,
+          "symbol": "SlotManager.Acquire/Release/Available",
+          "observation": "Category connection counters and capacity limits."
+        },
+        {
+          "path": "nexus/internal/deca/engine.go",
+          "line_start": 214,
+          "line_end": 243,
+          "symbol": "Executor.Connect/Disconnect",
+          "observation": "Wired connection slot acquire and release."
+        }
+      ],
+      "reuse": [
+        "Start with cognitive.ReserveCell/ReleaseReservation/IsReserved and their existing tests for one-cell exclusive jobs.",
+        "Before using multi-cell plans, release all matching leases and add ownership/expiry semantics to dispatch completion, failure and cancellation.",
+        "Reuse Deca slot limits for connection admission only; do not present slot availability as allocatable cores or RAM."
+      ],
+      "candidates": [
+        "Concurrent, restart, controller-loss and fencing behavior needs master-owned tests."
+      ]
+    },
+    {
+      "id": "R02-FAB-06",
+      "title": "Advertised inventory and VirtualComputer totals are not effective allocatable resources",
+      "domains": [
+        "CPU",
+        "memory",
+        "storage",
+        "capacity"
+      ],
+      "status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The legacy agent and VirtualComputer still expose advertised/observed totals and fallbacks. Concurrent modular-resource changes added quota/affinity-aware effective CPU and memory samples, but the inspected fabric planner/legacy-agent production path does not consume that new effective vector or a reservation-adjusted allocatable budget.",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 2363,
+          "line_end": 2394,
+          "symbol": "heartbeat",
+          "observation": "CPU count, offered RAM/disk and sampled usage are sent to controller."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 189,
+          "line_end": 209,
+          "symbol": "UpdateHeartbeat/SetOffering",
+          "observation": "Measured and advertised fields enter fleet."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 234,
+          "line_end": 234,
+          "symbol": "capability graph ingestion",
+          "observation": "Existing CPU percentage is divided by 100 for another subsystem."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 421,
+          "line_end": 488,
+          "symbol": "Manager.UpdateHeartbeat",
+          "observation": "New-node callback ordering, LastSeen, Alive and metrics assignment."
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "line_start": 793,
+          "line_end": 864,
+          "symbol": "VirtualComputer.Refresh",
+          "observation": "Sums Alive nodes; CPU, RAM and bandwidth fallback values can be invented when observations/offering are absent."
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line_start": 129,
+          "line_end": 220,
+          "symbol": "ResourceInventory.refresh",
+          "observation": "Current modular inventory reads effective limits, preserves host observations separately and clones its snapshot."
+        },
+        {
+          "path": "sentry/internal/linux/linux_linux.go",
+          "line_start": 247,
+          "line_end": 260,
+          "symbol": "cgroup CPU setters",
+          "observation": "Existing cpu.max/cpuset enforcement primitives, not an effective-capacity inventory reader."
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "line_start": 87,
+          "line_end": 151,
+          "symbol": "readEffectiveResources",
+          "observation": "Reads Linux affinity/cgroup hierarchy; intersects CPU quota, memory limit/headroom and host observations; documents unknown states and non-atomic/shared bounds."
+        }
+      ],
+      "source_proven_limitations": [
+        "VirtualComputer defaults missing CPU inventory to two cores, missing memory to a minimum/fallback, and missing bandwidth quota to 100 GB; these are estimates, not measured spare resources.",
+        "CellPool fields do not encode CPU quota periods, cpuset restrictions, effective memory maximum, controller/agent overhead or committed jobs.",
+        "Current modular resource inventory now computes effective CPU/memory bounds, but no production bridge from this inventory into legacy heartbeat/CellPool admission was found. Effective bounds still are not reservations or dedicated ownership."
+      ],
+      "candidates": [
+        "runtime.NumCPU and memory telemetry under the deployed container/cgroup configuration may differ from host, quota or effective availability; inspect and measure rather than assuming host visibility.",
+        "Summed RAM/cores do not by themselves provide shared address space or automatic single-process parallelism."
+      ],
+      "reuse": [
+        "Reuse the newly observed resource.readEffectiveResources/CapacitySample/EffectiveResources implementation and ResourceInventory.Discover clone behavior; do not duplicate cgroup/affinity parsing. Bridge explicit sample provenance and unknown states to fleet/CellPool alongside one reservation ledger.",
+        "Expose advertised/effective/used/committed/allocatable separately in the existing compute status API."
+      ],
+      "concurrent_update": "Reconciled engine.go from 644 to 682 lines and inspected limits.go. The initial no-effective-reader observation is superseded; missing production bridge and allocatable accounting remain the audited gaps."
+    },
+    {
+      "id": "R02-FAB-07",
+      "title": "Distributed command dispatch is real; sharding, cancellation and failure reporting are incomplete",
+      "domains": [
+        "distributed_CPU",
+        "execution",
+        "failure_reporting"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The controller really sends multiplexed commands to agents, and the legacy agent launches shell commands. Split-by-count/input adds task parameters, but the inspected doExec consumes only cmd. Distributed execution returns nil error even when all task results fail; concat hides failures.",
+      "source_proven_failures": [
+        "RunDistributed logs a success count but returns merged output with nil error after all dispatch failures. The compute API then marks the request completed.",
+        "SplitByCount and SplitByInput produce metadata that legacy doExec does not inject into the shell environment or command, so this executor/agent path does not automatically partition an arbitrary command.",
+        "Controller context timeout/cancellation stops waiting for a result; this path sends no process cancellation command. Legacy doExec uses exec.Command and CombinedOutput without a request context."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 98,
+          "line_end": 135,
+          "symbol": "RunDistributed",
+          "observation": "Real dispatch, result merge and unconditional nil error after tasks."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 177,
+          "line_end": 207,
+          "symbol": "generateTasks",
+          "observation": "Same command with chunk/node/input parameters."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 226,
+          "line_end": 278,
+          "symbol": "dispatchOne",
+          "observation": "Registry command dispatch and controller-side timeout/context handling."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 283,
+          "line_end": 296,
+          "symbol": "mergeConcat",
+          "observation": "Only successful task outputs are included."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 240,
+          "line_end": 307,
+          "symbol": "SendCommandMultiplexed",
+          "observation": "Pending-result map and actual WebSocket write; offline nodes return failed result."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 316,
+          "line_end": 318,
+          "symbol": "result delivery",
+          "observation": "Agent result reaches pending command waiter."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 641,
+          "line_end": 698,
+          "symbol": "doExec",
+          "observation": "Reads cmd, executes OS shell, collects output and returns success/error."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6084,
+          "line_end": 6158,
+          "symbol": "/api/cluster/exec",
+          "observation": "Exposes splitting and reduction over fleet nodes."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6993,
+          "line_end": 7002,
+          "symbol": "compute execution response",
+          "observation": "Marks completed when RunDistributed returns nil."
+        }
+      ],
+      "caller_chain": [
+        "Compute execute API / cluster exec API -> DistributedExecutor -> ConnRegistry.SendCommandMultiplexed -> WebSocket agent command -> doExec -> command_result -> ConnRegistry.DeliverResult"
+      ],
+      "reuse": [
+        "Keep the existing command/result correlation and reducer implementation; preserve per-task status and return a non-nil aggregate failure when policy is unmet.",
+        "Use explicit distinct commands or translate shard parameters into a defined worker contract; integrate bounded local scheduling and cancellable processes."
+      ],
+      "candidates": [
+        "Live agent command execution, timeout leakage, output memory growth and achieved parallel speedup were not tested."
+      ]
+    },
+    {
+      "id": "R02-FAB-08",
+      "title": "Local task queues, process lifecycle and cgroup controls already exist but are unwired",
+      "domains": [
+        "CPU",
+        "memory",
+        "local_runtime",
+        "reuse"
+      ],
+      "status": "IMPLEMENTED_UNWIRED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The modular agent has a task scheduler, process runtime and resource manager with Linux cgroup setters. The inspected production roots do not construct these as the backend of legacy doExec, and Phase2Commands has no registration caller.",
+      "evidence": [
+        {
+          "path": "sentry/internal/task/engine.go",
+          "line_start": 292,
+          "line_end": 314,
+          "symbol": "SchedulerConfig/defaults",
+          "observation": "Worker count, concurrency and backlog settings already exist."
+        },
+        {
+          "path": "sentry/internal/task/engine.go",
+          "line_start": 339,
+          "line_end": 418,
+          "symbol": "NewScheduler/Submit",
+          "observation": "Queue construction and backpressure admission."
+        },
+        {
+          "path": "sentry/internal/task/engine.go",
+          "line_start": 430,
+          "line_end": 445,
+          "symbol": "Scheduler.Start",
+          "observation": "Starts worker pool, optional scaler and delayed work processor."
+        },
+        {
+          "path": "sentry/internal/executor/process_runtime.go",
+          "line_start": 240,
+          "line_end": 240,
+          "symbol": "NewProcessRuntime",
+          "observation": "Existing process lifecycle implementation; no production constructor caller found."
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line_start": 252,
+          "line_end": 283,
+          "symbol": "CPUManager",
+          "observation": "Existing CPU quota control path."
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line_start": 341,
+          "line_end": 362,
+          "symbol": "MemoryManager",
+          "observation": "Existing memory limit control path."
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line_start": 556,
+          "line_end": 605,
+          "symbol": "PolicyEngine.Admit/NewManager",
+          "observation": "Admission checks request quantities against policy, not a committed allocation ledger."
+        },
+        {
+          "path": "sentry/internal/linux/linux_linux.go",
+          "line_start": 247,
+          "line_end": 260,
+          "symbol": "CPU cgroup methods",
+          "observation": "cpu.max and cpuset writes."
+        },
+        {
+          "path": "sentry/internal/linux/linux_linux.go",
+          "line_start": 315,
+          "line_end": 328,
+          "symbol": "memory cgroup methods",
+          "observation": "memory.max and swap writes."
+        },
+        {
+          "path": "sentry/internal/bootstrap/bootstrap.go",
+          "line_start": 605,
+          "line_end": 608,
+          "symbol": "registerExecutor",
+          "observation": "Constructs executor manager rather than ProcessRuntime."
+        },
+        {
+          "path": "sentry/internal/bootstrap/bootstrap.go",
+          "line_start": 705,
+          "line_end": 707,
+          "symbol": "registerCLI",
+          "observation": "Creates registry; importing Phase2Commands does not register commands."
+        },
+        {
+          "path": "sentry/internal/cli/phase2_commands.go",
+          "line_start": 26,
+          "line_end": 36,
+          "symbol": "Phase2Commands",
+          "observation": "Facade command factory without a production caller."
+        }
+      ],
+      "reuse": [
+        "Reuse task.Scheduler for bounded local work and ProcessRuntime for process ownership/restarts rather than adding another agent queue.",
+        "Reuse CPUManager/MemoryManager/Linux helpers; wire task IDs and cgroup membership through the actual command handler.",
+        "Keep inventory and policy admission distinct from aggregate allocation accounting."
+      ],
+      "candidates": [
+        "Linux cgroup permissions, process placement, policy enforcement and Windows behavior require execution by the master. A context timeout is not proof that arbitrary task callbacks terminate."
+      ]
+    },
+    {
+      "id": "R02-FAB-09",
+      "title": "Placement and locality have several independent advisory models",
+      "domains": [
+        "scheduling",
+        "locality",
+        "GPU",
+        "network_units"
+      ],
+      "status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Workload placement actually calls PickBestNode, which uses load/count/cache heuristics without resource reservation. The scorer and data-locality planner are separate APIs/models; BestCell is not a production placement caller. The bandwidth fed to locality on join is cumulative transferred MiB rather than a rate.",
+      "evidence": [
+        {
+          "path": "nexus/internal/workload/manager.go",
+          "line_start": 729,
+          "line_end": 729,
+          "symbol": "Deploy",
+          "observation": "Calls PickBestNode for target choice."
+        },
+        {
+          "path": "nexus/internal/workload/manager.go",
+          "line_start": 898,
+          "line_end": 948,
+          "symbol": "PickBestNode",
+          "observation": "Alive filter, running-workload count, cache and resource/GPU bonuses."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1747,
+          "line_end": 1753,
+          "symbol": "nodeScorer",
+          "observation": "Constructs a separate scorer and observes fleet join."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4697,
+          "line_end": 4704,
+          "symbol": "scheduler API",
+          "observation": "Exposes rank/breakdown/weights."
+        },
+        {
+          "path": "nexus/internal/datalocality/planner.go",
+          "line_start": 56,
+          "line_end": 69,
+          "symbol": "RecordLocation",
+          "observation": "Stores dataset/cell metadata, not bytes."
+        },
+        {
+          "path": "nexus/internal/datalocality/planner.go",
+          "line_start": 116,
+          "line_end": 175,
+          "symbol": "bandwidth/movement/BestCell",
+          "observation": "Bandwidth model has MB/s semantics and a default; no data transfer occurs."
+        },
+        {
+          "path": "nexus/cmd/server/handlers_data.go",
+          "line_start": 27,
+          "line_end": 69,
+          "symbol": "locality handlers",
+          "observation": "Manual record/locate API is wired."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2313,
+          "line_end": 2316,
+          "symbol": "locality join callback",
+          "observation": "Uses (NetSent+NetRecv)/MiB as SetBandwidth input."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 439,
+          "line_end": 464,
+          "symbol": "join callback ordering",
+          "observation": "New-node callbacks precede assignment of current heartbeat metrics."
+        },
+        {
+          "path": "nexus/internal/gpumanager/allocator.go",
+          "line_start": 155,
+          "line_end": 182,
+          "symbol": "FindGPUCandidates",
+          "observation": "Ranks capabilities without reserving GPU allocation."
+        }
+      ],
+      "source_proven_limitations": [
+        "PickBestNode adds a GPU bonus but does not reject a CPU-only node solely because GPU is requested in this function.",
+        "Cumulative bytes divided by MiB are not MB/s; the on-join callback also runs before the current heartbeat assigns those counters.",
+        "No production BestCell caller or GPU quantity reservation caller was found in the inspected source."
+      ],
+      "reuse": [
+        "Keep workload.PickBestNode and existing ranking interfaces as integration points, with one admission/reservation decision.",
+        "Call RecordLocation after acknowledged FileStager/CellBackend writes; feed locality measured bytes/time from real transfer observations rather than cumulative counters."
+      ],
+      "candidates": [
+        "End-to-end GPU allocation, placement quality and transfer-cost prediction accuracy remain unmeasured."
+      ]
+    },
+    {
+      "id": "R02-FAB-10",
+      "title": "DKM memory tiers are local maps and replication is logging only",
+      "domains": [
+        "memory",
+        "storage",
+        "claims"
+      ],
+      "status": "IMPLEMENTED_UNWIRED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "The DKM Fabric defines tier sizes, TTLs and replica counts, but all tiers use in-process maps. replicate logs intended copies instead of contacting cells. The active server exposes Stats; no production Store/Get caller was found.",
+      "component_statuses": {
+        "local_tier_store": "IMPLEMENTED_UNWIRED",
+        "cross_cell_replication": "MOCKED",
+        "persistent_L4_claim": "SIMULATED"
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/dkm/fabric.go",
+          "line_start": 110,
+          "line_end": 134,
+          "symbol": "default tiers",
+          "observation": "Tier sizes/TTLs/replica settings, including a persistent-disk tier claim."
+        },
+        {
+          "path": "nexus/internal/dkm/fabric.go",
+          "line_start": 142,
+          "line_end": 183,
+          "symbol": "tierStore",
+          "observation": "Every tier is an in-memory map."
+        },
+        {
+          "path": "nexus/internal/dkm/fabric.go",
+          "line_start": 288,
+          "line_end": 332,
+          "symbol": "NewFabric/Store",
+          "observation": "Builds local tier stores and calls replicate after local store."
+        },
+        {
+          "path": "nexus/internal/dkm/fabric.go",
+          "line_start": 418,
+          "line_end": 426,
+          "symbol": "replicate",
+          "observation": "Logs would-replicate events without transport or write acknowledgement."
+        },
+        {
+          "path": "nexus/internal/dkm/fabric.go",
+          "line_start": 429,
+          "line_end": 472,
+          "symbol": "sweeper",
+          "observation": "Local expiry and tier movement."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2122,
+          "line_end": 2122,
+          "symbol": "memFabric construction",
+          "observation": "Constructs DKM Fabric."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4188,
+          "line_end": 4190,
+          "symbol": "/api/memory/stats",
+          "observation": "Only located production memFabric method caller is Stats."
+        }
+      ],
+      "source_proven_limitations": [
+        "This path does not pool agent RAM into a shared address space, persist tier L4 data to disk, or make the configured replica count real."
+      ],
+      "reuse": [
+        "Reuse existing cache/tier interfaces if local caching is useful, and use actual acknowledged object/file backends for persistence."
+      ],
+      "candidates": [
+        "No runtime memory pooling, durability or tier performance claim has been benchmarked."
+      ]
+    },
+    {
+      "id": "R02-FAB-11",
+      "title": "Ring and storage-sync metadata do not perform replicated storage writes",
+      "domains": [
+        "storage",
+        "distributedfabric",
+        "replication"
+      ],
+      "status": "IMPLEMENTED_UNWIRED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "distributedfabric implements hashing/owner selection, sync statistics and reference tracking. Its production server integration exposes metadata APIs, while its ring is constructed empty. The separate storage.SyncManager can append target node IDs and log a sync target without moving bytes.",
+      "ownership": "Master owns all nexus/internal/distributedfabric ring/concurrency repairs; R02 made no changes.",
+      "component_statuses": {
+        "distributedfabric_metadata": "IMPLEMENTED_UNWIRED",
+        "storage_sync_replication": "SIMULATED"
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "line_start": 58,
+          "line_end": 83,
+          "symbol": "Ring.New/AddNode",
+          "observation": "Empty ring and node insertion mechanism."
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "line_start": 255,
+          "line_end": 288,
+          "symbol": "ReplicaManager",
+          "observation": "Owner calculation and recorded synchronization state."
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "line_start": 305,
+          "line_end": 317,
+          "symbol": "GC reference tracker",
+          "observation": "Reference bookkeeping and registered collector mechanism."
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "line_start": 423,
+          "line_end": 434,
+          "symbol": "NewDistributionManager",
+          "observation": "Constructs ring/replicas/GC."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2355,
+          "line_end": 2355,
+          "symbol": "distribution construction",
+          "observation": "Server constructs distribution manager."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6807,
+          "line_end": 6846,
+          "symbol": "distribution APIs",
+          "observation": "Stats, owner lookup and GC metadata endpoints."
+        },
+        {
+          "path": "nexus/internal/storage/sync.go",
+          "line_start": 110,
+          "line_end": 134,
+          "symbol": "RegisterFile",
+          "observation": "Registers file metadata and optional content digest."
+        },
+        {
+          "path": "nexus/internal/storage/sync.go",
+          "line_start": 175,
+          "line_end": 214,
+          "symbol": "reconcile/ensureReplicas",
+          "observation": "Adds node IDs/sync targets without writing file data or waiting for acknowledgements."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5206,
+          "line_end": 5214,
+          "symbol": "storage APIs",
+          "observation": "Exposes summary/file listing."
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "line_start": 361,
+          "line_end": 398,
+          "symbol": "GC.Collect/RegisterCollector",
+          "observation": "Current externally changed source snapshots callbacks and updates collection stats under the lock."
+        }
+      ],
+      "source_proven_limitations": [
+        "No production Ring.AddNode, replica RecordSync, GC collector registration or SyncManager.RegisterFile call was found in the bounded source scan.",
+        "An entry.Nodes count produced by ensureReplicas is not evidence of physical replicas."
+      ],
+      "reuse": [
+        "Keep the existing ring/owner and reference interfaces under master ownership, and attach FileStager/CellBackend acknowledgements before updating placement/replica metadata."
+      ],
+      "candidates": [
+        "The package changed during this audit; ring/concurrency repair and validation remain master-owned. R02 makes no current reproduced-race claim."
+      ],
+      "concurrent_update": "Rebased citations from a 435-line source snapshot to the observed 463-line source. Metadata-versus-data-plane findings remain; no ring implementation edits were made by R02."
+    },
+    {
+      "id": "R02-FAB-12",
+      "title": "Object replica metadata overstates default durability; opt-in erasure recovery is incomplete",
+      "domains": [
+        "storage",
+        "objects",
+        "erasure_coding"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "New object Fabric registers one in-memory backend. The API requests two replicas, but Put stores replica counts from the request and lists all registered backend names even if individual stores failed. Opt-in erasure reconstruction concatenates surviving data shards instead of repairing missing data from parity.",
+      "source_proven_failures": [
+        "Default API Put(...,2,nil) can advertise two replicas with only the one local memory backend.",
+        "Put can record a failed backend in Locations because it builds the list from registered backends rather than successful acknowledgements.",
+        "With enough total shards but a missing data shard replaced by a parity shard, reconstruct does not decode the missing shard; concatenation of remaining data shards yields incomplete/corrupt original data. This is a dormant opt-in branch; the standard API passes nil options."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/objectfabric/fabric.go",
+          "line_start": 60,
+          "line_end": 84,
+          "symbol": "MemoryBackend",
+          "observation": "Default storage is process-local map."
+        },
+        {
+          "path": "nexus/internal/objectfabric/fabric.go",
+          "line_start": 111,
+          "line_end": 140,
+          "symbol": "ErasureEncoder.Encode",
+          "observation": "Splits data and constructs XOR parity."
+        },
+        {
+          "path": "nexus/internal/objectfabric/fabric.go",
+          "line_start": 162,
+          "line_end": 184,
+          "symbol": "NewFabric/RegisterBackend",
+          "observation": "One memory backend by default; backend registration hooks exist."
+        },
+        {
+          "path": "nexus/internal/objectfabric/fabric.go",
+          "line_start": 192,
+          "line_end": 254,
+          "symbol": "Fabric.Put",
+          "observation": "Backend stores, requested replica metadata and unfiltered backend locations."
+        },
+        {
+          "path": "nexus/internal/objectfabric/fabric.go",
+          "line_start": 341,
+          "line_end": 375,
+          "symbol": "reconstruct",
+          "observation": "Counts shards and concatenates available data shards without parity repair."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2244,
+          "line_end": 2244,
+          "symbol": "objFabric construction",
+          "observation": "Constructs default Fabric."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4605,
+          "line_end": 4630,
+          "symbol": "objects API",
+          "observation": "Put hardcodes two requested replicas and nil erasure options."
+        }
+      ],
+      "reuse": [
+        "Reuse object metadata/API and acknowledged CellBackend storage; derive actual replicas and Locations only from successful distinct backend writes.",
+        "Retain erasure option disabled until a decoder/original-length contract and loss tests pass; replication is the cheaper initial durability baseline."
+      ],
+      "candidates": [
+        "No live loss, restart or erasure experiment was performed. Existing tests are not evidence of physical multi-cell durability."
+      ]
+    },
+    {
+      "id": "R02-FAB-13",
+      "title": "Reuse acknowledged file staging, command-backed object I/O and remote namespace backends",
+      "domains": [
+        "storage",
+        "data_plane",
+        "reuse"
+      ],
+      "status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "FileStager really dispatches file writes and waits for command results; legacy agents implement chunked/file read/write/delete. CellBackend adapts the same command interface to object storage but has no production constructor caller. NodeStorageManager creates actual remote HTTP backends from agent WebDAV advertisements. MultiBackend is a namespace union with first-backend writes, not striped/replicated disks.",
+      "component_statuses": {
+        "FileStager": "IMPLEMENTED_UNVERIFIED",
+        "CellBackend": "IMPLEMENTED_UNWIRED",
+        "remote_HTTP_namespace": "IMPLEMENTED_UNVERIFIED"
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/objectfabric/cell_backend.go",
+          "line_start": 16,
+          "line_end": 39,
+          "symbol": "CommandSender/NewCellBackend",
+          "observation": "Compatible with fleet multiplexed command sender; hashed file keys."
+        },
+        {
+          "path": "nexus/internal/objectfabric/cell_backend.go",
+          "line_start": 62,
+          "line_end": 142,
+          "symbol": "await/Store/Load/Delete",
+          "observation": "Acknowledged commands, base64/checksum handling and an 8 MiB Store cap."
+        },
+        {
+          "path": "nexus/internal/workload/manager.go",
+          "line_start": 145,
+          "line_end": 168,
+          "symbol": "FileStager constructors",
+          "observation": "Registry-aware staging interface already exists."
+        },
+        {
+          "path": "nexus/internal/workload/manager.go",
+          "line_start": 259,
+          "line_end": 365,
+          "symbol": "stageRegular/sendStaging",
+          "observation": "Small/chunked transfers, checksums and command acknowledgement checks."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 700,
+          "line_end": 855,
+          "symbol": "file writes",
+          "observation": "Real local file/chunk write handlers."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 857,
+          "line_end": 920,
+          "symbol": "file reads/deletes",
+          "observation": "Real read and delete handlers."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1576,
+          "line_end": 1576,
+          "symbol": "FileStager wiring",
+          "observation": "Server constructs stager with ConnRegistry."
+        },
+        {
+          "path": "nexus/cmd/server/handlers_data.go",
+          "line_start": 202,
+          "line_end": 218,
+          "symbol": "/api/stage handler",
+          "observation": "StageFile is reachable through the API."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 511,
+          "line_end": 525,
+          "symbol": "WebDAV advertisement",
+          "observation": "Adds remote storage backend from advertised agent address."
+        },
+        {
+          "path": "nexus/internal/mount/manager.go",
+          "line_start": 222,
+          "line_end": 247,
+          "symbol": "NodeStorageManager.AddNode/RemoveNode",
+          "observation": "HTTP backend/cache construction and removal."
+        },
+        {
+          "path": "nexus/internal/mount/vfs_sync.go",
+          "line_start": 63,
+          "line_end": 87,
+          "symbol": "MultiBackend.OpenRead/OpenWrite",
+          "observation": "Read searches backends; write selects first backend."
+        },
+        {
+          "path": "nexus/internal/mount/vfs_sync.go",
+          "line_start": 172,
+          "line_end": 196,
+          "symbol": "MultiBackend mutations",
+          "observation": "Mkdir/remove/rename also target first backend."
+        }
+      ],
+      "reuse": [
+        "Register objectfabric.NewCellBackend only after verified live command connectivity, and unregister on disconnect/expiry.",
+        "Use FileStager success/real backend writes as replica/locality evidence; do not count planned target IDs.",
+        "Use existing HTTP/CachedBackend/MultiBackend for remote namespace access, with explicit per-cell namespaces and write placement."
+      ],
+      "candidates": [
+        "Live durability, backend loss, restart metadata recovery, FUSE availability and actual multi-agent I/O remain untested. Existing CellBackend real-disk tests use a test command sender and are not fleet runtime proof."
+      ]
+    },
+    {
+      "id": "R02-FAB-14",
+      "title": "Separate network path models from the real proxy, range-download and bond data planes",
+      "domains": [
+        "network",
+        "routing",
+        "data_plane"
+      ],
+      "status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "netfabric stores metrics and computes paths, but the server only exposes its inventory/stats and no production RecordMetrics/Route/BestPath caller was found. Existing reverse proxy, Turbo byte-range downloads and optional Linux WireGuard bond paths actually operate on sockets or HTTP data.",
+      "component_statuses": {
+        "netfabric_router": "IMPLEMENTED_UNWIRED",
+        "reverse_proxy": "IMPLEMENTED_UNVERIFIED",
+        "turbo_range_downloader": "IMPLEMENTED_UNVERIFIED",
+        "optional_wireguard_bond": "IMPLEMENTED_UNVERIFIED"
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/netfabric/fabric.go",
+          "line_start": 92,
+          "line_end": 100,
+          "symbol": "New/RecordMetrics",
+          "observation": "Path model starts empty and accepts explicit measurements."
+        },
+        {
+          "path": "nexus/internal/netfabric/fabric.go",
+          "line_start": 135,
+          "line_end": 164,
+          "symbol": "BestPath/Route",
+          "observation": "In-memory route computation."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4591,
+          "line_end": 4595,
+          "symbol": "network fabric APIs",
+          "observation": "Read-only path inventory/stats."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 50,
+          "line_end": 97,
+          "symbol": "Hub.Dial",
+          "observation": "Sends stream request over connected cell transport."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 297,
+          "line_end": 340,
+          "symbol": "Proxy.ServeHTTP",
+          "observation": "Selects one egress node for CONNECT/HTTP request."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 388,
+          "line_end": 396,
+          "symbol": "copyAndObserve",
+          "observation": "Observes actual byte/duration results."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1618,
+          "line_end": 1620,
+          "symbol": "proxy composition",
+          "observation": "Starts reverse HTTP proxy with hub/fleet/scorer."
+        },
+        {
+          "path": "nexus/internal/turbo/downloader.go",
+          "line_start": 123,
+          "line_end": 165,
+          "symbol": "chunk download scheduling",
+          "observation": "Byte-range split and bounded fetch workers."
+        },
+        {
+          "path": "nexus/internal/turbo/downloader.go",
+          "line_start": 384,
+          "line_end": 428,
+          "symbol": "fetchChunk",
+          "observation": "Retries candidates and validates returned byte counts."
+        },
+        {
+          "path": "nexus/internal/turbo/downloader.go",
+          "line_start": 450,
+          "line_end": 474,
+          "symbol": "fetchRangeFromNode",
+          "observation": "Direct proxy path with native command fallback."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6162,
+          "line_end": 6183,
+          "symbol": "/api/turbo/download",
+          "observation": "Constructs and invokes real downloader."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1624,
+          "line_end": 1648,
+          "symbol": "WireGuard bond bootstrap",
+          "observation": "Environment-gated Linux preflight/configuration/start."
+        },
+        {
+          "path": "nexus/internal/bandwidth_merger/bond/bond.go",
+          "line_start": 474,
+          "line_end": 499,
+          "symbol": "Bond.Start",
+          "observation": "Real UDP socket path."
+        },
+        {
+          "path": "nexus/internal/bandwidth_merger/bond/bond.go",
+          "line_start": 778,
+          "line_end": 800,
+          "symbol": "PickPeer",
+          "observation": "Per-flow peer selection."
+        }
+      ],
+      "reuse": [
+        "Feed measured reverse/Turbo observations into one path scorer rather than creating another synthetic routing inventory.",
+        "Benchmark Turbo for splittable HTTP ranges and use existing reverse proxy for per-request egress; treat optional bond as a separate transport with measured availability."
+      ],
+      "candidates": [
+        "Proxy reachability, byte integrity, multipath gain and bond setup remain unmeasured. No throughput multiplier is established by this inventory."
+      ]
+    },
+    {
+      "id": "R02-FAB-15",
+      "title": "Bandwidth pools mix monthly quota, weights and uncommitted allocation counters",
+      "domains": [
+        "network",
+        "quota",
+        "accounting",
+        "overcommit"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Virtual bandwidth routing can use monthly BWGB quota as a routing weight and expose its sum as bandwidth-like status. The separate adaptive BandwidthPool records reservations but never subtracts outstanding per-cell allocations when admitting another stream; no production ReportBandwidth/Allocate/Release caller was found.",
+      "component_statuses": {
+        "virtual_bandwidth_proxy": "IMPLEMENTED_UNVERIFIED",
+        "adaptive_bandwidth_accounting": "IMPLEMENTED_UNWIRED"
+      },
+      "source_proven_failures": [
+        "For a cell with 50 Mbps reported capacity and a cap allowing 50 Mbps, two distinct streams requesting 50 each are each granted 50; the allocation map can sum to 100 on that cell. There is no remaining-capacity subtraction in Allocate.",
+        "Offering.BWGB is used as a weight/aggregate even though the UI labels it GB/month; quota, weight and measured Mbps are not interchangeable.",
+        "The HTTP/TCP proxy routes each request/connection through one selected node, so its summed quota/weight is not evidence of single-flow aggregated throughput."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/adaptivetransport/engine.go",
+          "line_start": 373,
+          "line_end": 440,
+          "symbol": "BandwidthPool",
+          "observation": "Map of stream allocations and per-cell reported bandwidth; independent per-stream min/cap calculation."
+        },
+        {
+          "path": "nexus/internal/adaptivetransport/engine.go",
+          "line_start": 453,
+          "line_end": 468,
+          "symbol": "BandwidthPool.Stats",
+          "observation": "Reports sums of all allocation records."
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "line_start": 131,
+          "line_end": 146,
+          "symbol": "BandwidthProxy.Stats",
+          "observation": "Sums route weights into total_bw_gb."
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "line_start": 247,
+          "line_end": 319,
+          "symbol": "refreshRoutes",
+          "observation": "Offering BWGB and optional scorer output set route weights."
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "line_start": 325,
+          "line_end": 352,
+          "symbol": "pickRoute",
+          "observation": "Weighted node selection."
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "line_start": 549,
+          "line_end": 558,
+          "symbol": "TCPProxy",
+          "observation": "A connection is sent to a selected backend."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 583,
+          "line_end": 583,
+          "symbol": "offering capability display",
+          "observation": "Capacity unit is GB/month."
+        }
+      ],
+      "reuse": [
+        "Keep the current allocation map/API as a starting point, with atomic remaining-budget checks, release/expiry and real per-stream measurement.",
+        "Use measured bytes/time from existing reverse/Turbo paths for rate capacity; retain monthly quota as a separate depletion budget."
+      ],
+      "candidates": [
+        "No actual bandwidth exhaustion or enforcement incident was reproduced; these are source-level accounting defects and unmeasured data-plane effects."
+      ]
+    },
+    {
+      "id": "R02-FAB-16",
+      "title": "Hypervisor provisioning now applies limits and propagates errors; runtime verification remains",
+      "domains": [
+        "virtualization",
+        "CPU",
+        "memory",
+        "storage"
+      ],
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Concurrent external source changes during this audit superseded the initial nonfatal-provision/default-metrics defects. Current VPSProvider validates requests, passes CPU/memory/disk settings to LXC, propagates SSH errors and verifies the named instance status before returning running. LocalProvider remains explicit local process execution.",
+      "verified_source_changes": [
+        "Negative resource requests and missing host configuration are rejected.",
+        "Provision uses context-aware SSH, applies requested LXC resource limits and propagates uncertain remote outcomes as errors.",
+        "Provision queries managed instance status and requires running before success.",
+        "LocalProvider validates local-host, rejects destroy and reports measured Linux RAM or unsupported metrics rather than default CPU/RAM percentages."
+      ],
+      "source_proven_limitations": [
+        "LocalProvider copies requested resource values into metadata without making it a virtual machine or quota-enforced managed task.",
+        "Source inspection establishes requested LXC flags, not that the deployed LXC/storage driver applies them successfully."
+      ],
+      "superseded_findings": {
+        "status": "SUPERSEDED_BY_CONCURRENT_SOURCE_CHANGE",
+        "original_snapshot_sha256": "7101293f826580f4391f51f78b9223cc9a5ebb2e11edb6ce5be1738a2b0fcca9",
+        "original_provision_lines": [
+          95,
+          136
+        ],
+        "original_metrics_lines": [
+          292,
+          325
+        ],
+        "historical_only": [
+          "The original source logged SSH provision errors and returned running with nil error.",
+          "The original source omitted requested LXC limits and returned default/approximate local metrics."
+        ],
+        "current_claim": "These historical defects are not asserted against the final source snapshot."
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 108,
+          "line_end": 185,
+          "symbol": "VPSProvider.Provision",
+          "observation": "Validation, limits, propagated errors and verified running status."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 188,
+          "line_end": 235,
+          "symbol": "Destroy/GetStatus",
+          "observation": "Managed-instance ownership and explicit remote errors/status validation."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 372,
+          "line_end": 417,
+          "symbol": "LocalProvider",
+          "observation": "Local metadata and command execution; validated host identity."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 420,
+          "line_end": 444,
+          "symbol": "LocalProvider.GetMetrics/validation",
+          "observation": "Measured Linux RAM; unsupported metrics/errors are explicit."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 489,
+          "line_end": 499,
+          "symbol": "NewHypervisor",
+          "observation": "VPS/Local provider registration."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3000,
+          "line_end": 3008,
+          "symbol": "intent provisioning",
+          "observation": "Production Hypervisor.Provision caller."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4465,
+          "line_end": 4469,
+          "symbol": "hypervisor APIs",
+          "observation": "Instances/providers exposure."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1546,
+          "line_end": 1548,
+          "symbol": "Deca registration",
+          "observation": "Separate Docker/Sandbox engine interfaces."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 509,
+          "line_end": 525,
+          "symbol": "Lifecycle configuration",
+          "observation": "Stored hypervisor/auto-provision flag is not an autoscaling controller."
+        }
+      ],
+      "reuse": [
+        "Reuse current provider ownership/status/error contract and existing Deca provider interfaces.",
+        "Use existing modular resource controls for managed local tasks; do not equate LocalProvider metadata with enforced quotas."
+      ],
+      "candidates": [
+        "Real SSH/LXC creation, storage-driver limits, effective quotas, destroy behavior and isolation need master-owned execution. R02 ran none."
+      ]
+    },
+    {
+      "id": "R02-FAB-17",
+      "title": "Readiness signals mostly establish object initialization rather than usable distributed services",
+      "domains": [
+        "API_snapshots",
+        "readiness",
+        "claims"
+      ],
+      "status": "BROKEN",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "finding": "Several FabricKernel readiness probes test non-nil pointers. The distributed-memory probe labels the count of Alive fleet nodes as cell_backends, even though no production CellBackend construction was found. Some probes correctly mark no-cell/empty-ring states degraded, but Ready still means initialized in those checks.",
+      "source_proven_failures": [
+        "distributed-memory cell_backends is the Alive fleet count, not the count of registered physical object backends.",
+        "A non-nil distributed object manager or universal compute facade satisfies Ready even with an empty ring/pool; Degraded is separately true for those cases.",
+        "Compute status derives independently sampled fields from mutable state and lacks one snapshot generation or last-observed timestamp contract."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2396,
+          "line_end": 2413,
+          "symbol": "kernel cell/transport probes",
+          "observation": "Cell connectivity check exists; transport probe primarily checks initialized components and Alive count."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2432,
+          "line_end": 2435,
+          "symbol": "distributed-memory probe",
+          "observation": "cell_backends signal directly equals alive fleet cells."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2452,
+          "line_end": 2478,
+          "symbol": "distributed object/compute probes",
+          "observation": "Ready uses non-nil checks; empty inventory is represented separately as Degraded."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line_start": 704,
+          "line_end": 724,
+          "symbol": "Fabric.Status",
+          "observation": "Independent resource/pool/lifecycle snapshots."
+        },
+        {
+          "path": "README.md",
+          "line_start": 1,
+          "line_end": 3,
+          "symbol": "project claim",
+          "observation": "Presents scattered compute as a unified runtime."
+        },
+        {
+          "path": "README.md",
+          "line_start": 29,
+          "line_end": 32,
+          "symbol": "Core/Cell/Reservoir terminology",
+          "observation": "Describes pooled resource inventory; source findings bound what that pooling currently means."
+        }
+      ],
+      "reuse": [
+        "Keep FabricKernel component probes, but report initialized, connected, fresh, admitted, write-acknowledged and benchmarked as separate facts.",
+        "Derive API capacity and backend counts from the actual registered backend/lease/snapshot state; include observed-at/generation fields."
+      ],
+      "candidates": [
+        "No live readiness/API sampling was performed; actual response contents and frequency of contradictory fields remain unmeasured."
+      ]
+    },
+    {
+      "id": "R02-FAB-18",
+      "title": "Alternative A: one controller with whole-cell TTL leases and bounded local execution",
+      "domains": [
+        "architecture_alternative",
+        "CPU",
+        "memory",
+        "leases"
+      ],
+      "status": "PROPOSED_UNBENCHMARKED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "alternative": {
+        "owner": "Master; proposal only. No integration or benchmark was executed by R02.",
+        "shape": "Use one authoritative fleet/CellPool snapshot and cognitive.Scheduler per-cell leases. Initially admit at most one managed job per cell; use the existing local queue/process/cgroup implementation to execute it. Add fractional CPU/RAM accounting after the exclusive-cell baseline is correct.",
+        "existing_integration_points": [
+          "ws.go heartbeat path after UpdateHeartbeat and SetOffering -> immutable CellPool snapshot refresh",
+          "PlacementPlanner.Plan -> cognitive.ReserveCell before dispatch",
+          "ConnRegistry command completion/failure/cancellation -> ReleaseReservation, with multi-cell release corrected first",
+          "Actual command boundary -> task.Scheduler -> ProcessRuntime -> resource CPU/Memory managers"
+        ],
+        "required_changes_before_runtime_comparison": [
+          "Fix CellPool snapshot/index/freshness behavior and explicit default MaxCPUUsage.",
+          "Reject non-fresh/non-connected cells, distinguish observation timestamps and prevent plans from bypassing leases.",
+          "Keep resource enforcement separate from request-policy and connection-slot counters."
+        ],
+        "ready_now_baseline_commands": [
+          "ms-offload \"go -C nexus test ./internal/cognitive ./internal/universalcomputefabric -run 'TestReserveCell|TestNewCellPool|TestPlacementPlan' -count=1 -timeout=30s\"",
+          "ms-offload \"go -C nexus test ./internal/cognitive -run '^$' -bench '^(BenchmarkPlan|BenchmarkPlanNoGPU)$' -benchtime=100ms -count=1\""
+        ],
+        "master_benchmark": {
+          "harness": "Master authors a table-driven Go benchmark in the existing universalcomputefabric test package comparing Plan against Plan+existing whole-cell lease admission; R02 creates no test files.",
+          "fixture": {
+            "cells": 2,
+            "advertised_cores_per_cell": 1,
+            "advertised_RAM_GB_per_cell": 0.25,
+            "concurrent_requests": 20,
+            "requirements": {
+              "MinCPUCores": 1,
+              "MinRAMGB": 0.125,
+              "MaxCPUUsage": 1,
+              "Strategy": "single",
+              "Replicas": 1
+            },
+            "scenarios": [
+              "both fresh and idle",
+              "one stale beyond freshness cutoff",
+              "one disconnected",
+              "same plan renewal",
+              "failure/completion release",
+              "one plan holds both cells"
+            ]
+          },
+          "measure": [
+            "planning ns/op and allocs/op",
+            "accepted/running/queued/rejected counts",
+            "committed cores/RAM per cell",
+            "stale-cell selections",
+            "lease expiry/release latency"
+          ],
+          "correctness": [
+            "At most two simultaneous exclusive admissions in the two-cell fixture.",
+            "Zero stale/disconnected admissions and zero duplicate ownership.",
+            "All leases for a completed multi-cell plan are released."
+          ],
+          "cheap_budget": {
+            "target_seconds": 30,
+            "max_fixture_cells": 1000,
+            "live_nodes_required": 0
+          }
+        },
+        "tradeoffs": [
+          "Single-controller ownership avoids multi-controller fencing complexity initially.",
+          "Whole-cell leases reduce small-task utilization but provide a correctness baseline before quantity reservations."
+        ],
+        "performance_claim": "None; existing microbenchmarks measure current planning until the master adds the comparison."
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line_start": 453,
+          "line_end": 515,
+          "symbol": "existing leases",
+          "observation": "Reuse per-cell TTL table."
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler_bench_test.go",
+          "line_start": 8,
+          "line_end": 83,
+          "symbol": "existing benchmarks",
+          "observation": "Plan/PlanNoGPU/RecordOutcome baseline entrypoints."
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/cellpool_test.go",
+          "line_start": 7,
+          "line_end": 30,
+          "symbol": "existing pool tests",
+          "observation": "Constructor/planner baseline tests."
+        },
+        {
+          "path": "sentry/internal/task/engine.go",
+          "line_start": 430,
+          "line_end": 445,
+          "symbol": "local worker pool",
+          "observation": "Reuse bounded execution layer."
+        }
+      ]
+    },
+    {
+      "id": "R02-FAB-19",
+      "title": "Alternative B: explicit scatter/gather jobs with staged inputs",
+      "domains": [
+        "architecture_alternative",
+        "distributed_CPU",
+        "execution"
+      ],
+      "status": "PROPOSED_UNBENCHMARKED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "alternative": {
+        "owner": "Master; proposal only. No requests or commands were executed by R02.",
+        "shape": "Represent parallel work as independent processes with explicit input ranges and merged outputs. Reuse DistributedExecutor/ConnRegistry, FileStager and existing reducers.",
+        "existing_integration_points": [
+          "POST /api/cluster/exec -> DistributedExecutor.RunDistributed -> ConnRegistry -> legacy doExec",
+          "FileStager.StageFile/sendStaging for acknowledged inputs",
+          "task.Scheduler/ProcessRuntime for bounded/cancellable jobs",
+          "Existing reducer hooks for explicit task results"
+        ],
+        "ready_now_baseline_commands": [
+          "ms-offload \"go -C nexus test ./internal/executor -run 'TestGenerateTasks|TestMergeConcat|TestDispatchOne_WithRealWS|TestDispatchAll_Concurrent' -count=1 -timeout=30s\""
+        ],
+        "master_benchmark": {
+          "prerequisites": [
+            "Master supplies two already-authorized connected Linux cell IDs and controller endpoint.",
+            "Selected cells have python3 and command policy permits this deterministic CPU-only command; otherwise use an equivalent existing worker workload.",
+            "No automatic resource discovery or provisioning is needed."
+          ],
+          "request_template": {
+            "method": "POST",
+            "path": "/api/cluster/exec",
+            "authorization": "Master supplies existing session authorization out of band.",
+            "body": {
+              "command": "Use one explicit command below",
+              "nodes": [
+                "<one selected cell ID>"
+              ],
+              "strategy": "node",
+              "reducer": "concat",
+              "timeout": "10s"
+            }
+          },
+          "explicit_jobs": {
+            "serial_reference": {
+              "command": "python3 -c 'import hashlib,functools; print(format(functools.reduce(int.__xor__,(int.from_bytes(hashlib.sha256(str(i).encode()).digest(),\"big\") for i in range(0,200000)),0),\"064x\"))'",
+              "nodes": [
+                "<cell A>"
+              ]
+            },
+            "parallel_left": {
+              "command": "python3 -c 'import hashlib,functools; print(format(functools.reduce(int.__xor__,(int.from_bytes(hashlib.sha256(str(i).encode()).digest(),\"big\") for i in range(0,100000)),0),\"064x\"))'",
+              "nodes": [
+                "<cell A>"
+              ]
+            },
+            "parallel_right": {
+              "command": "python3 -c 'import hashlib,functools; print(format(functools.reduce(int.__xor__,(int.from_bytes(hashlib.sha256(str(i).encode()).digest(),\"big\") for i in range(100000,200000)),0),\"064x\"))'",
+              "nodes": [
+                "<cell B>"
+              ]
+            }
+          },
+          "procedure": [
+            "Measure the reference as one request; run the two half-range requests concurrently with one explicit node per request.",
+            "XOR the two returned 256-bit integer outputs and compare exactly with the reference. This does not depend on unconsumed chunk_index parameters.",
+            "Repeat three times, then compare a fixed 20-task set at concurrency one versus two; adjust iteration count only to stay within budget.",
+            "Use one failing task in a disposable fixture and verify visible failure; fix nil-error/concat behavior before trusting API success status."
+          ],
+          "measure": [
+            "serial and parallel wall time",
+            "complete/failed task counts",
+            "p50/p95 latency",
+            "controller and worker peak memory",
+            "bytes staged/transferred",
+            "output equality",
+            "queue and cancellation drain time"
+          ],
+          "cheap_budget": {
+            "max_live_cells": 2,
+            "target_seconds": 60,
+            "max_seconds": 120,
+            "max_file_payload_MiB": 4,
+            "resource_discovery": false
+          },
+          "correctness": [
+            "Exact XOR equality for the fixed range.",
+            "No duplicate/missing ranges, visible failures and no orphan processes after cancellation in the integrated runtime."
+          ]
+        },
+        "required_changes_for_managed_service": [
+          "Translate split metadata into an explicit worker command/environment contract.",
+          "Add leases/admission, bounded execution, process cancellation and truthful aggregate task status."
+        ],
+        "tradeoffs": [
+          "Only explicitly separable workloads gain parallelism.",
+          "Small tasks can lose to network/launch overhead; compare against the fixed serial reference."
+        ],
+        "performance_claim": "None; the command path makes the baseline executable, while managed scheduling requires the listed integration."
+      },
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6084,
+          "line_end": 6096,
+          "symbol": "cluster exec request",
+          "observation": "Exact request body fields."
+        },
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 20,
+          "line_end": 53,
+          "symbol": "existing split tests",
+          "observation": "Baseline test names."
+        },
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 265,
+          "line_end": 265,
+          "symbol": "TestDispatchOne_WithRealWS",
+          "observation": "Transport test, not deployed cluster proof."
+        },
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 343,
+          "line_end": 343,
+          "symbol": "TestDispatchAll_Concurrent",
+          "observation": "Existing concurrent fixture."
+        },
+        {
+          "path": "nexus/internal/workload/manager.go",
+          "line_start": 259,
+          "line_end": 365,
+          "symbol": "FileStager",
+          "observation": "Acknowledged staging integration."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 641,
+          "line_end": 678,
+          "symbol": "doExec",
+          "observation": "Consumes explicit command text today."
+        }
+      ]
+    },
+    {
+      "id": "R02-FAB-20",
+      "title": "Alternative C: locality-first objects with acknowledged replicas and a namespace gateway",
+      "domains": [
+        "architecture_alternative",
+        "storage",
+        "network",
+        "locality"
+      ],
+      "status": "PROPOSED_UNBENCHMARKED",
+      "confidence": "HIGH",
+      "runtime_verified": false,
+      "alternative": {
+        "owner": "Master; proposal only. No storage/network experiment was executed by R02.",
+        "shape": "Use CellBackend or HTTP backends for concrete per-cell storage, publish placement only after acknowledged writes, and schedule work near those bytes. Start with replication and per-cell namespace prefixes; use Turbo ranges for splittable reads.",
+        "existing_integration_points": [
+          "Verified fleet connection/disconnection -> NewCellBackend/RegisterBackend/UnregisterBackend",
+          "CellBackend.Store/FileStager success -> actual Locations/replicas -> datalocality.RecordLocation",
+          "workload.PickBestNode cache/locality input -> command dispatcher",
+          "NodeStorageManager HTTP/CachedBackend and MultiBackend for namespace access",
+          "Turbo Downloader and reverse proxy observations for measured transfer rate"
+        ],
+        "ready_now_baseline_commands": [
+          "ms-offload \"go -C nexus test ./internal/objectfabric -run 'TestCellBackend_StoreLoad_RealDisk|TestFabric_PutGet_CellAfterMemoryRemoved|TestFabric_Put_FailsWhenAllBackendsFail' -count=1 -timeout=30s\"",
+          "ms-offload \"go -C nexus test ./internal/mount ./internal/turbo -run 'TestLocalDirBackendCRUD|TestPlanChunksCoversFileInOrder|TestParseSingleHTTPRange' -count=1 -timeout=30s\""
+        ],
+        "master_benchmark": {
+          "harness": "Master extends the existing CellBackend real-disk command-sender fixture with two temporary roots and an iteration loop, then optionally substitutes ConnRegistry on two authorized cells. The fixture alone is not live-transport proof.",
+          "fixture": {
+            "backend_roots": 2,
+            "object_sizes_MiB": [
+              1,
+              4
+            ],
+            "iterations_per_size": 8,
+            "variants": [
+              "one acknowledged backend",
+              "two acknowledged backends",
+              "one failing backend",
+              "loss of one backend after put"
+            ],
+            "erasure_code": false
+          },
+          "procedure": [
+            "Measure Put/Get latency and SHA-256 equality; derive replica counts only from successful writes.",
+            "Compare reading a staged object locally with reading through the existing remote backend; record bytes/time before using locality estimates.",
+            "Optionally compare one-cell versus two-cell Turbo range fetch of one deterministic 32 MiB object, verifying exact bytes.",
+            "Restart only a disposable controller fixture to identify metadata loss; persistence remains an additional requirement."
+          ],
+          "measure": [
+            "acknowledged distinct replica count",
+            "put/get p50/p95 and bytes/sec",
+            "checksum correctness after backend loss",
+            "local/remote movement bytes",
+            "controller memory and metadata restart survival"
+          ],
+          "cheap_budget": {
+            "max_live_cells": 2,
+            "target_seconds": 60,
+            "max_seconds": 120,
+            "max_retained_test_data_MiB": 32,
+            "max_optional_range_origin_MiB": 32,
+            "resource_discovery": false
+          },
+          "correctness": [
+            "No failed backend appears in successful Locations.",
+            "Two replicas require two distinct durable write acknowledgements.",
+            "One backend loss preserves original data when two copies were acknowledged.",
+            "Locality is updated only after verified placement."
+          ]
+        },
+        "required_changes_before_durability_claim": [
+          "Wire CellBackend lifecycle, successful-placement accounting and persistent metadata.",
+          "Keep erasure coding disabled until recovery tests pass.",
+          "Preserve explicit namespace/write placement; first-backend writes do not implement striping."
+        ],
+        "tradeoffs": [
+          "Replication costs storage but avoids the current incomplete decoder.",
+          "Provides objects/namespaces and locality; not transparent pooled process RAM."
+        ],
+        "performance_claim": "None; fixture and live comparison are proposals for the master."
+      },
+      "evidence": [
+        {
+          "path": "nexus/internal/objectfabric/cell_backend.go",
+          "line_start": 30,
+          "line_end": 39,
+          "symbol": "NewCellBackend",
+          "observation": "Command-backed constructor."
+        },
+        {
+          "path": "nexus/internal/objectfabric/cell_backend_test.go",
+          "line_start": 135,
+          "line_end": 165,
+          "symbol": "real-disk fixtures",
+          "observation": "Cheap correctness/latency baseline."
+        },
+        {
+          "path": "nexus/internal/objectfabric/cell_backend_test.go",
+          "line_start": 207,
+          "line_end": 207,
+          "symbol": "all-backends failure",
+          "observation": "Existing failure test."
+        },
+        {
+          "path": "nexus/internal/mount/mount_test.go",
+          "line_start": 39,
+          "line_end": 39,
+          "symbol": "TestLocalDirBackendCRUD",
+          "observation": "Existing namespace fixture."
+        },
+        {
+          "path": "nexus/internal/turbo/downloader_test.go",
+          "line_start": 9,
+          "line_end": 9,
+          "symbol": "TestPlanChunksCoversFileInOrder",
+          "observation": "Existing range fixture."
+        },
+        {
+          "path": "nexus/internal/turbo/downloader_test.go",
+          "line_start": 42,
+          "line_end": 42,
+          "symbol": "TestParseSingleHTTPRange",
+          "observation": "Existing parser fixture."
+        },
+        {
+          "path": "nexus/internal/datalocality/planner.go",
+          "line_start": 56,
+          "line_end": 69,
+          "symbol": "RecordLocation",
+          "observation": "Existing placement metadata insertion."
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "inventoried_files": 1323,
+    "scanned_non_test_Go_files": 411,
+    "record_count": 20,
+    "architecture_alternatives": 3,
+    "important_absence_checks": [
+      "No production CellPool bridge from fleet heartbeat found.",
+      "No production cognitive ReserveCell/ReleaseReservation/IsReserved calls found.",
+      "No production NewCellBackend call found.",
+      "No production modular ProcessRuntime/resource manager/task scheduler construction found.",
+      "No production DKM Store/Get, data-locality BestCell, distributed Ring.AddNode/RecordSync/GC collector, or storage SyncManager.RegisterFile call found."
+    ],
+    "limitations": [
+      "No build, dependency install, runtime command, resource discovery, API request or benchmark was performed.",
+      "Static import closure is not runtime construction or successful build proof.",
+      "Concurrent changes in distributedfabric, hypervisor and modular resource inventory were reconciled; this is not an atomic Git commit snapshot."
+    ]
+  },
+  "source_snapshots": [
+    {
+      "path": "README.md",
+      "line_count": 323,
+      "sha256": "03e7f61bce4daa18cd9100e76f565015de6f044382f758fe03e3f36748230d66",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "go.work",
+      "line_count": 11,
+      "sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/cmd/server/handlers_data.go",
+      "line_count": 235,
+      "sha256": "7a8c45f8e876637549e0e24ff2f8d1e8d5fef1df69a18a6eb0e111bdae2af69d",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "line_count": 7262,
+      "sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/cmd/server/server/deps_core.go",
+      "line_count": 338,
+      "sha256": "1ce2aa182a31450ed90a2c5803a5c28afec29d941805c3b23a741f23a6f1e44f",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "line_count": 627,
+      "sha256": "bee51a815cec3c0c7ce86cbcb4bd6ed1400e6116d53e3ed09b0496e77fae1c10",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/adaptivetransport/engine.go",
+      "line_count": 635,
+      "sha256": "222f23a821f4b8f1a70fb0782d3a1db90e53c0652452575ee42855fd9f5cab4a",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/bond/bond.go",
+      "line_count": 1294,
+      "sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler.go",
+      "line_count": 685,
+      "sha256": "43ade5b5d93c660e66bae8dbb9926d31393ca64616f7adb73439dc68726c8af4",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler_bench_test.go",
+      "line_count": 93,
+      "sha256": "2e9469352ef90397d9eed603cd3b69a6d76bf11a0662a984c2bf6a9ad7611dad",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler_reservations_test.go",
+      "line_count": 84,
+      "sha256": "53f79465dd2ea8cdd3668d6f094d98364b7ad6613891c89b4d11cbbcaf2bf51e",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/datalocality/planner.go",
+      "line_count": 221,
+      "sha256": "df568fd83a7722d76c6ac6bea89f7fd0b85af1c1c85e32d5ae5417a0fa1152bd",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/deca/engine.go",
+      "line_count": 328,
+      "sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/deca/slot.go",
+      "line_count": 178,
+      "sha256": "464452647384be437dd80afbe2142340862f83ab7ad5f001d1c900fe8e1043de",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/distributedfabric/fabric.go",
+      "line_count": 463,
+      "sha256": "51dbf14f5ed39acf243f0f91eeb018667202e0326d6ed0e1c56a12720fb05013",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/dkm/fabric.go",
+      "line_count": 493,
+      "sha256": "777fdabb58fd2b34b959018c8ea72fb4971fe3ca255d6db09a4ef3abb46c136a",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "line_count": 322,
+      "sha256": "f9251951346dc15f4640a5ae9791336497ff958598310e006b531f9e01e4b9f8",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/executor/distributed_test.go",
+      "line_count": 366,
+      "sha256": "5a363ef20098360273953994631899792ab7f673c53ea6cbbe247315526b794b",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "line_count": 1691,
+      "sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "line_count": 476,
+      "sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/gpumanager/allocator.go",
+      "line_count": 464,
+      "sha256": "870564c9a5fbbff43310ee958068faa787791ca37ca61259819f24f4e36cd331",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/hypervisor/hypervisor.go",
+      "line_count": 612,
+      "sha256": "dc2d7a740d4b8c9299b3998ad0d6910a096a8e60739803e65095cd263d77d9df",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "line_count": 274,
+      "sha256": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/mount/mount_test.go",
+      "line_count": 90,
+      "sha256": "4114d651f5ca480caaff63933bb1cfe188b6e3ce5db137f8b2826cedeb1137f1",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/mount/vfs_sync.go",
+      "line_count": 521,
+      "sha256": "483e3320aabf1c859b57145a96056d20f1408cdb0f6c635d470b558c9238cafa",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/netfabric/fabric.go",
+      "line_count": 285,
+      "sha256": "43665fa729f9ef91b75b29360beb598823f199f0f006817520fb1533beee51f7",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/objectfabric/cell_backend.go",
+      "line_count": 162,
+      "sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/objectfabric/cell_backend_test.go",
+      "line_count": 262,
+      "sha256": "df91e52f9d5d42fe34e3ab42ac2b9f46ceb3392439b71a0600b81a95059b62b4",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/objectfabric/fabric.go",
+      "line_count": 379,
+      "sha256": "7ab15cee432967a6ebdffbf3487c11d58b39e2caf11002287dc9c3e4b56cdbff",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/reverse/reverse.go",
+      "line_count": 423,
+      "sha256": "f30e0a5ef6489fbee025146923d191214e74be3b499ea86f6afd82ace36634a7",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/storage/sync.go",
+      "line_count": 345,
+      "sha256": "98fa32c3166154234eb69da0e991c814dd5292171659be59eb5e05f4ed121d88",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/turbo/downloader.go",
+      "line_count": 649,
+      "sha256": "27bec9c1eb024eb1a0240515cc7deb3a3e433a71b2d89f9ce4fc52de7d7a3ba4",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/turbo/downloader_test.go",
+      "line_count": 87,
+      "sha256": "c16cf2665f041e6018970fc848f6c880ae699d93e1737803eac0cc495fc92f7c",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/cellpool_test.go",
+      "line_count": 36,
+      "sha256": "d8bb13da2a4d5b8269eb102c1724ed504e10bba445635c7d12de6a2ae95bce87",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/fabric.go",
+      "line_count": 725,
+      "sha256": "723e0b4cb4f66045bc0b67231ba39eecad595cb9312a8b2c17047fb86ded0b0a",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "line_count": 981,
+      "sha256": "9c8bc75124a4926891cbd6995e760d603ddc73824085db28b152bf0156f43374",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "nexus/internal/workload/manager.go",
+      "line_count": 1001,
+      "sha256": "72348e2f1295cfffa5043b3500d8529ee046e9597a8c442990df322ec650749d",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "line_count": 366,
+      "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "scripts/build-sentry.sh",
+      "line_count": 38,
+      "sha256": "9ff2bd018fb245062b7e0fe825268c172c8871f3abc051efb8767231d682bcd7",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "scripts/release.sh",
+      "line_count": 138,
+      "sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "line_count": 2891,
+      "sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/cmd/fabric-agent/main.go",
+      "line_count": 42,
+      "sha256": "b24d11c7fca70bf6097f9f4a837506d08fd57cc02ee7614b3b5dda9f221d0245",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/bootstrap/bootstrap.go",
+      "line_count": 1111,
+      "sha256": "e4d5bc47da68e2b46605bebee1515b9a115a00749e56f9c14147197b92429e0a",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/cli/phase2_commands.go",
+      "line_count": 460,
+      "sha256": "082ca4eacf14977d5e96d6dc5a18edf66e616891de24ca70518c42414d362dc4",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/executor/process_runtime.go",
+      "line_count": 661,
+      "sha256": "9c710f9d3fadb380b8aafaaababfa430ffcd806254520ea05de8b8af88fd1623",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/linux/linux_linux.go",
+      "line_count": 1142,
+      "sha256": "1953838c8919e3b9b4296d2dd6c5f8f9df7fa27501392bd949101e29cc3f9db7",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/resource/engine.go",
+      "line_count": 682,
+      "sha256": "ade9fcad7b9e035e10bc126c76910a9165d1f9ed34413e1edea08a076a33581e",
+      "unchanged_at_final_read": true
+    },
+    {
+      "path": "sentry/internal/resource/limits.go",
+      "line_count": 581,
+      "sha256": "05fe8269f3f74eed58ec0ba9eb4e5189f7ff9298e7bdf84fd7a152a83e1056ea",
+      "unchanged_at_final_read": false
+    },
+    {
+      "path": "sentry/internal/task/engine.go",
+      "line_count": 966,
+      "sha256": "97187632c1389f73d32c86d773d279f3fa35df5ee85f5dbd23a2df80c6e2c31e",
+      "unchanged_at_final_read": true
+    }
+  ],
+  "validation": {
+    "JSON_round_trip": true,
+    "record_IDs_unique": true,
+    "maximum_20_records": true,
+    "exactly_three_architecture_alternatives": true,
+    "all_citation_ranges_valid": true,
+    "evidence_references": 162,
+    "cited_files": 49,
+    "unreconciled_source_changes": [
+      "sentry/internal/resource/limits.go"
+    ],
+    "tests_or_benchmarks_executed": false
+  }
+}

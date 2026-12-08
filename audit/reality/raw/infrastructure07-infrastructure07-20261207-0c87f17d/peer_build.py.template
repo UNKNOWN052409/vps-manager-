@@ -1,0 +1,76 @@
+import base64,hashlib,json,os,pathlib,platform,resource,shutil,signal,subprocess,sys,tarfile,tempfile,time,zlib
+from pathlib import Path
+RUN=__RUN__
+EXPECTED=__ARCHIVE__
+ORACLE=__ORACLE__
+root=Path(tempfile.mkdtemp(prefix=RUN+'-',dir='/tmp'));os.chmod(root,0o700)
+receipt={'schema':1,'run_id':RUN,'status':'BLOCKED','node':platform.node(),'started_unix':time.time(),'archive_sha256':EXPECTED,'commands':[],'root':str(root),'application_launches':0,'downloads':False,'installs':False}
+def sha(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for block in iter(lambda:f.read(1048576),b''):h.update(block)
+ return h.hexdigest()
+def writej(name,value):
+ with (root/name).open('x') as f:json.dump(value,f,indent=2,sort_keys=True);f.write(chr(10))
+def command(label,args,cwd,timeout=480):
+ started=time.monotonic();out=root/(label+'.stdout.log');err=root/(label+'.stderr.log')
+ def bound():
+  os.umask(0o077)
+  if len(os.sched_getaffinity(0))>2:os.sched_setaffinity(0,set(sorted(os.sched_getaffinity(0))[:2]))
+  resource.setrlimit(resource.RLIMIT_FSIZE,(16*1024*1024,16*1024*1024)) if label=='gofmt' else None
+ with out.open('xb') as stdout,err.open('xb') as stderr:
+  p=subprocess.Popen(args,cwd=str(cwd),stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,env=env,start_new_session=True,preexec_fn=bound)
+  timed_out=False
+  try:p.wait(timeout=timeout)
+  except subprocess.TimeoutExpired:
+   os.killpg(p.pid,signal.SIGKILL);p.wait();timed_out=True
+ event={'label':label,'argv':args,'exit_code':p.returncode,'seconds':time.monotonic()-started,'stdout':out.name,'stderr':err.name,'stdout_bytes':out.stat().st_size,'stderr_bytes':err.stat().st_size,'stdout_sha256':sha(out),'stderr_sha256':sha(err)}
+ event['timed_out']=timed_out;receipt['commands'].append(event);writej('build-progress-'+label+'.json',receipt)
+ if timed_out:raise RuntimeError(label+'_TIMEOUT')
+ if p.returncode:raise RuntimeError(label+'_EXIT_'+str(p.returncode))
+ return out.read_text()
+try:
+ payload=sys.stdin.buffer.read(20*1024*1024+1)
+ if len(payload)>20*1024*1024:raise RuntimeError('INPUT_TOO_LARGE')
+ data=json.loads(payload);blob=base64.b64decode(data['archive'],validate=True);ob=base64.b64decode(data['oracle'],validate=True)
+ if os.getuid()==0 or platform.system()!='Linux':raise RuntimeError('REGISTERED_UNPRIVILEGED_LINUX_PEER_REQUIRED')
+ if hashlib.sha256(blob).hexdigest()!=EXPECTED or hashlib.sha256(ob).hexdigest()!=ORACLE:raise RuntimeError('INPUT_HASH_MISMATCH')
+ packet=json.loads(zlib.decompress(blob));oracle=json.loads(ob)
+ if not packet['files'] or len(packet['files'])!=len(oracle['final_source_sha256']) or set(packet['files'])!=set(oracle['final_source_sha256']):raise RuntimeError('SOURCE_COUNTS_MISMATCH')
+ source=root/'source';source.mkdir(mode=0o700)
+ for rel,b64 in packet['files'].items():
+  target=(source/rel).resolve()
+  if not target.is_relative_to(source) or target==source:raise RuntimeError('UNSAFE_SOURCE_PATH')
+  value=base64.b64decode(b64,validate=True)
+  if hashlib.sha256(value).hexdigest()!=packet['sha256'][rel]:raise RuntimeError('SOURCE_HASH_MISMATCH')
+  target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(value)
+ go=Path.home()/'.cache/codex-go-1.26.3/go/bin/go';gofmt=go.parent/'gofmt'
+ if not go.is_file() or not gofmt.is_file():raise RuntimeError('CACHED_GO_1_26_3_UNAVAILABLE_NO_INSTALL')
+ if sha(go)!=oracle['provenance']['go_binary_sha256'] or sha(gofmt)!=oracle['provenance']['gofmt_binary_sha256']:raise RuntimeError('TOOLCHAIN_ORACLE_HASH_MISMATCH')
+ env=dict(os.environ,GOMAXPROCS='2',GOFLAGS='-p=2',GOTOOLCHAIN='local',GOPROXY='off',GOSUMDB='off',PATH=str(go.parent)+':'+os.environ.get('PATH','/usr/bin:/bin'))
+ receipt['environment']={k:env[k] for k in ('GOMAXPROCS','GOFLAGS','GOTOOLCHAIN','GOPROXY','GOSUMDB')};receipt['affinity_cpus']=sorted(os.sched_getaffinity(0))[:2]
+ receipt['go_version']=command('go-version',[str(go),'version'],source,15).strip();receipt['go_sha256']=sha(go);receipt['gofmt_sha256']=sha(gofmt)
+ if receipt['go_version']!='go version go1.26.3 linux/amd64':raise RuntimeError('GO_VERSION_MISMATCH')
+ command('gofmt',[str(gofmt),'-w']+oracle['provenance']['format_paths'],source,45)
+ formatted={rel:sha(source/rel) for rel in packet['files']}
+ if formatted!=oracle['final_source_sha256']:raise RuntimeError('FORMATTED_SOURCE_ORACLE_MISMATCH')
+ receipt['source_count']=len(formatted);receipt['format_path_count']=len(oracle['provenance']['format_paths']);receipt['formatted_source_sha256']=formatted;receipt['oracle_sha256']=ORACLE
+ (source/'bin').mkdir(mode=0o700)
+ command('nexus-build',[str(go),'build','-trimpath','-buildvcs=false','-o',str(source/'bin/nexus'),'./cmd/server'],source/'nexus',480)
+ command('sentry-build',[str(go),'build','-trimpath','-buildvcs=false','-o',str(source/'bin/sentry'),'./cmd/agent'],source/'sentry',480)
+ if {rel:sha(source/rel) for rel in packet['files']}!=formatted:raise RuntimeError('BUILD_CHANGED_SOURCE')
+ command('prepare-manifest',[sys.executable,str(source/'scripts/reality/prepare_infra_manifest.py'),RUN+'-source05-'+EXPECTED],source,30)
+ manifest=json.loads((source/'infra-build.json').read_text())
+ if any(formatted.get(rel)!=digest for rel,digest in manifest['source_files'].items()):raise RuntimeError('MANIFEST_ORACLE_MISMATCH')
+ receipt['binaries']={name:{'sha256':sha(source/'bin'/name),'bytes':(source/'bin'/name).stat().st_size} for name in ('nexus','sentry')}
+ receipt['manifest_sha256']=sha(source/'infra-build.json');receipt['status']='BUILD_PASS_SOURCE_BOUND';receipt['finished_unix']=time.time();writej('build-receipt.json',receipt)
+ bundle=root/'compiled-bundle.tar.gz'
+ with tarfile.open(bundle,'w:gz',compresslevel=1) as archive:
+  archive.add(source,arcname='source',recursive=True)
+  archive.add(root/'build-receipt.json',arcname='build-receipt.json')
+  for log in root.glob('*.log'):archive.add(log,arcname='logs/'+log.name)
+ export={'schema':1,'status':receipt['status'],'run_id':RUN,'root':str(root),'node':receipt['node'],'bundle':str(bundle),'bundle_bytes':bundle.stat().st_size,'bundle_sha256':sha(bundle),'receipt_sha256':sha(root/'build-receipt.json'),'archive_sha256':EXPECTED,'binaries':receipt['binaries']}
+ writej('export-receipt.json',export);print(json.dumps(export),flush=True)
+except Exception as error:
+ receipt['status']='BUILD_BLOCKED_OR_FAILED';receipt['exception_type']=type(error).__name__;receipt['error']=str(error)[:240];receipt['finished_unix']=time.time();writej('build-receipt.json',receipt)
+ print(json.dumps({'schema':1,'run_id':RUN,'status':receipt['status'],'node':receipt['node'],'root':str(root),'receipt_sha256':sha(root/'build-receipt.json'),'error':receipt['error'],'commands':receipt['commands']}),flush=True)

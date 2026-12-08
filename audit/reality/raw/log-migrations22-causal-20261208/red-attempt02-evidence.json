@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "tests_run": 10,
+  "failures": 9,
+  "errors": 0,
+  "skipped": 0,
+  "success": false,
+  "legacy": true,
+  "helper_sha256": {
+    "_migrate_internal_log.py": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+    "_migrate_log_srv.py": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655"
+  },
+  "test_sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648",
+  "go_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+  "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "go_version": {
+    "argv": [
+      "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+      "version"
+    ],
+    "exit_code": 0,
+    "stdout": "go version go1.26.3 linux/amd64\n",
+    "stderr": "",
+    "seconds": 0.004222154995659366
+  },
+  "fixtures": [
+    {
+      "name": "internal_selector_lookalikes",
+      "helper": "_migrate_internal_log.py",
+      "input_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n)\nfunc main() {\n    slog.Info(\"already structured\")\n    // log.Print is only a comment, not a package use.\n    fmt.Println(\"log.Printf is only text\")\n    log.Printf(\"started id=%d\", 7)\n}\n",
+      "input_sha256": "0e6a93fb4322150e30ec6bcd796ed80e79ac05fc0729a7ebd37f99ab3b0fbf54",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-uyx40vdv/fixture",
+          "/tmp/r22-log-fixture-uyx40vdv/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.5955682460044045
+      },
+      "transform": {
+        "adapter": "legacy internal: definition-only AST projection; function bodies unchanged",
+        "stdout": "  ../../r22-log-fixture-uyx40vdv/main.go: 1 calls converted\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n)\nfunc main() {\n    slog.Info(\"already structured\")\n    // log.Print is only a comment, not a package use.\n    fmt.Println(\"log.Printf is only text\")\n    slog.Info(\"started id=\", \"arg\", 7)\n}\n",
+      "transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n)\nfunc main() {\n    slog.Info(\"already structured\")\n    // log.Print is only a comment, not a package use.\n    fmt.Println(\"log.Printf is only text\")\n    slog.Info(\"started id=\", \"arg\", 7)\n}\n",
+      "transformed_sha256": "6d0a6658da824fa0d029743c1c4eb95d780740af29a3b3f8a6a0a7edc82571b6",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-uyx40vdv/fixture",
+          "/tmp/r22-log-fixture-uyx40vdv/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:4:5: \"log\" imported and not used\n",
+        "seconds": 0.1418656820023898
+      }
+    },
+    {
+      "name": "internal_retained_log_type",
+      "helper": "_migrate_internal_log.py",
+      "input_go": "package main\nimport (\n    \"log\"\n)\nvar logger *log.Logger\nfunc main() {\n    _ = logger\n    log.Println(\"started\")\n}\n",
+      "input_sha256": "1b7e157d183ae6db11c3a24593739b3feb98ecbb4ffe5dfe7c44b1c8074e99fc",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-bf0v6yio/fixture",
+          "/tmp/r22-log-fixture-bf0v6yio/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.3204366189893335
+      },
+      "transform": {
+        "adapter": "legacy internal: definition-only AST projection; function bodies unchanged",
+        "stdout": "  ../../r22-log-fixture-bf0v6yio/main.go: 1 calls converted\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"log\"\n\t\"log/slog\"\n)\nvar logger *log.Logger\nfunc main() {\n    _ = logger\n    slog.Info(\"started\")\n}\n",
+      "transformed_go": "package main\nimport (\n    \"log\"\n\t\"log/slog\"\n)\nvar logger *log.Logger\nfunc main() {\n    _ = logger\n    slog.Info(\"started\")\n}\n",
+      "transformed_sha256": "5c44089d52213827edb14bda78e7cf9ef3d1249c6b07ad1b7510620b32f8c62f",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-bf0v6yio/fixture",
+          "/tmp/r22-log-fixture-bf0v6yio/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.3847786209953483
+      },
+      "run": {
+        "argv": [
+          "/tmp/r22-log-fixture-bf0v6yio/fixture"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "2026/12/08 02:56:19 INFO started\n",
+        "seconds": 0.0025427190121263266
+      }
+    },
+    {
+      "name": "internal_unused_log_block",
+      "helper": "_migrate_internal_log.py",
+      "input_go": "package main\nimport (\n    \"log\"\n)\nfunc main() {\n    log.Println(\"started\")\n}\n",
+      "input_sha256": "a3a9c651b3bd03eece041f70fe0666528b6be518584b0b19d6d2f28f640b2dea",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-_m1rj482/fixture",
+          "/tmp/r22-log-fixture-_m1rj482/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.31688622300862335
+      },
+      "transform": {
+        "adapter": "legacy internal: definition-only AST projection; function bodies unchanged",
+        "stdout": "  ../../r22-log-fixture-_m1rj482/main.go: 1 calls converted\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"log\"\n\t\"log/slog\"\n)\nfunc main() {\n    slog.Info(\"started\")\n}\n",
+      "transformed_go": "package main\nimport (\n    \"log\"\n\t\"log/slog\"\n)\nfunc main() {\n    slog.Info(\"started\")\n}\n",
+      "transformed_sha256": "3e9c07015ca6a31af198593f760ae0e57922e874aea65163a8760c47fa47d63d",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-_m1rj482/fixture",
+          "/tmp/r22-log-fixture-_m1rj482/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:3:5: \"log\" imported and not used\n",
+        "seconds": 0.14206315999035724
+      }
+    },
+    {
+      "name": "internal_single_import",
+      "helper": "_migrate_internal_log.py",
+      "input_go": "package main\nimport \"log\"\nfunc main() {\n    log.Print(\"started\")\n}\n",
+      "input_sha256": "c715214924101887ca9c6cfc64246ec5bf1baccd9d2d4ed5e316993ee05c872f",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-luyjz318/fixture",
+          "/tmp/r22-log-fixture-luyjz318/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.331158675980987
+      },
+      "transform": {
+        "adapter": "legacy internal: definition-only AST projection; function bodies unchanged",
+        "stdout": "  ../../r22-log-fixture-luyjz318/main.go: 1 calls converted\n"
+      },
+      "raw_transformed_go": "package main\nimport \"log\"\n\t\"log/slog\"\nfunc main() {\n    slog.Info(\"started\")\n}\n",
+      "transformed_go": "package main\nimport \"log\"\n\t\"log/slog\"\nfunc main() {\n    slog.Info(\"started\")\n}\n",
+      "transformed_sha256": "401fc4d54befbee5c6476f9839f7ccc806b24870799a28ac1211656f5a926615",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-luyjz318/fixture",
+          "/tmp/r22-log-fixture-luyjz318/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:3:2: syntax error: non-declaration statement outside function body\n",
+        "seconds": 0.13055930298287421
+      }
+    },
+    {
+      "name": "server_fatalf_exit_control",
+      "helper": "_migrate_log_srv.py",
+      "input_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n    \"os\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    _ = slog.Default()\n    _ = os.Stdout\n    log.Print(\"BEFORE_FATAL\")\n    log.Fatalf(\"fatal value=%d\", compute())\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "input_sha256": "20f54e577467520757ff19d85ce958fdc2dedc385f934efbfe40a093707b25b7",
+      "balance_only_control": true,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-e29n96ct/fixture",
+          "/tmp/r22-log-fixture-e29n96ct/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.37919427300221287
+      },
+      "transform": {
+        "adapter": "legacy server: only hardcoded path assignment retargeted to disposable fixture",
+        "stdout": "Changes: 1\nDone\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n    \"os\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    _ = slog.Default()\n    _ = os.Stdout\n    log.Print(\"BEFORE_FATAL\")\n    slog.Error(fmt.Sprintf(\"fatal value=%d\", compute())\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "control_edit": "one extra closing parenthesis only; no exit/import repair",
+      "transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n    \"log/slog\"\n    \"os\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    _ = slog.Default()\n    _ = os.Stdout\n    log.Print(\"BEFORE_FATAL\")\n    slog.Error(fmt.Sprintf(\"fatal value=%d\", compute()))\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "transformed_sha256": "30088a5f60cbb27d89a7dc04799904ac0cfff0e8ef323422b5ae28dc73f0cab8",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-e29n96ct/fixture",
+          "/tmp/r22-log-fixture-e29n96ct/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.5992669410188682
+      },
+      "run": {
+        "argv": [
+          "/tmp/r22-log-fixture-e29n96ct/fixture"
+        ],
+        "exit_code": 0,
+        "stdout": "ARG_ONCE\nAFTER_FATAL\nDEFER_RAN\n",
+        "stderr": "2026/12/08 02:56:21 BEFORE_FATAL\n2026/12/08 02:56:21 ERROR fatal value=37\n",
+        "seconds": 0.010118384001543745
+      }
+    },
+    {
+      "name": "server_fatalf",
+      "helper": "_migrate_log_srv.py",
+      "input_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    log.Fatalf(\"fatal value=%d\", compute())\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "input_sha256": "18597b57a0cb8e4a5e1c3c80c68dacb92a8dd1d8e5405bc7b59143d118cc96ad",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-hk_o_blg/fixture",
+          "/tmp/r22-log-fixture-hk_o_blg/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.4392443200049456
+      },
+      "transform": {
+        "adapter": "legacy server: only hardcoded path assignment retargeted to disposable fixture",
+        "stdout": "Changes: 1\nDone\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    slog.Error(fmt.Sprintf(\"fatal value=%d\", compute())\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    slog.Error(fmt.Sprintf(\"fatal value=%d\", compute())\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "transformed_sha256": "66b2c6ab69b4392c1b71762b0fb9fb6f7280b406740e05d7108fbc505584e0ce",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-hk_o_blg/fixture",
+          "/tmp/r22-log-fixture-hk_o_blg/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:9:56: syntax error: unexpected newline in argument list; possibly missing comma or )\n",
+        "seconds": 0.23570450200350024
+      }
+    },
+    {
+      "name": "server_fatalf_multiline_nested",
+      "helper": "_migrate_log_srv.py",
+      "input_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    log.Fatalf(\n        \"fatal value=%d (nested, ) marker)\",\n        func() int { /* ) must not close the call */ return compute() }(),\n    ) // fatal\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "input_sha256": "a3b2f7b5937408bd86d711b94f76bb6627b3fecf3f71239d69ef7d0f40f35cdb",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-df_2g98x/fixture",
+          "/tmp/r22-log-fixture-df_2g98x/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.35628660800284706
+      },
+      "transform": {
+        "adapter": "legacy server: only hardcoded path assignment retargeted to disposable fixture",
+        "stdout": "Changes: 1\nDone\n"
+      },
+      "raw_transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    slog.Error(fmt.Sprintf(\n        \"fatal value=%d (nested, ) marker)\",\n        func() int { /* ) must not close the call */ return compute() }(),\n    ) // fatal\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "transformed_go": "package main\nimport (\n    \"fmt\"\n    \"log\"\n)\nfunc compute() int { fmt.Println(\"ARG_ONCE\"); return 37 }\nfunc main() {\n    defer fmt.Println(\"DEFER_RAN\")\n    slog.Error(fmt.Sprintf(\n        \"fatal value=%d (nested, ) marker)\",\n        func() int { /* ) must not close the call */ return compute() }(),\n    ) // fatal\n    fmt.Println(\"AFTER_FATAL\")\n}\n",
+      "transformed_sha256": "c405f3f8ba791cd0f041b8a2abb589c6c92ababbd58dd7436857b8630e09b895",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-df_2g98x/fixture",
+          "/tmp/r22-log-fixture-df_2g98x/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:12:15: syntax error: unexpected newline in argument list; possibly missing comma or )\n",
+        "seconds": 0.12809203600045294
+      }
+    },
+    {
+      "name": "server_nonfatal",
+      "helper": "_migrate_log_srv.py",
+      "input_go": "package main\nimport \"log\"\nfunc main() {\n    log.Printf(\"nonfatal value=%d\", 37)\n    log.Println(\"two\", 37)\n}\n",
+      "input_sha256": "b047be8a2c928718c63132b038563bd4af39d0407ff572af360782a17fe8ce3f",
+      "balance_only_control": false,
+      "before_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-2musc0a6/fixture",
+          "/tmp/r22-log-fixture-2musc0a6/main.go"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "seconds": 0.3366363279928919
+      },
+      "transform": {
+        "adapter": "legacy server: only hardcoded path assignment retargeted to disposable fixture",
+        "stdout": "Changes: 2\nDone\n"
+      },
+      "raw_transformed_go": "package main\nimport \"log\"\nfunc main() {\n    slog.Info(fmt.Sprintf(\"nonfatal value=%d\", 37))\n    slog.Info(\"two\", 37)\n}\n",
+      "transformed_go": "package main\nimport \"log\"\nfunc main() {\n    slog.Info(fmt.Sprintf(\"nonfatal value=%d\", 37))\n    slog.Info(\"two\", 37)\n}\n",
+      "transformed_sha256": "ca4be22b69fc8d7a2df235dd6a03c196aefce2f60b4c4235cef71ca61e8b1d6f",
+      "after_compile": {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-o",
+          "/tmp/r22-log-fixture-2musc0a6/fixture",
+          "/tmp/r22-log-fixture-2musc0a6/main.go"
+        ],
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:2:8: \"log\" imported and not used\n./main.go:4:5: undefined: slog\n./main.go:4:15: undefined: fmt\n./main.go:5:5: undefined: slog\n",
+        "seconds": 0.13321822200668976
+      }
+    }
+  ]
+}

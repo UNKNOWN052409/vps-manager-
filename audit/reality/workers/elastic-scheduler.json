@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "lane": "elastic_scheduler_core",
+  "date": "2026-12-07",
+  "status": "FROZEN_SOURCE_MASTER_VERIFICATION_PENDING",
+  "frozen": true,
+  "handoff_path": "audit/reality/workers/elastic-scheduler.json",
+  "ownership": {
+    "implementation_files": [
+      "scripts/reality/elastic_scheduler.py",
+      "scripts/reality/test_elastic_scheduler.py"
+    ],
+    "handoff_file": "audit/reality/workers/elastic-scheduler.json",
+    "other_lanes_edited": false,
+    "infrastructure_files_edited": false,
+    "core_and_tests_modified_for_this_handoff": false
+  },
+  "execution": {
+    "scope": "This implementation lane only; read/write local source and JSON, read-back and SHA256 capture. Master owns immutable cluster execution.",
+    "shell_commands_executed": false,
+    "syntax_checked": false,
+    "tests_executed": false,
+    "cluster_workers_launched": false,
+    "network_or_deployment_performed": false,
+    "benchmarks_executed": false,
+    "live_scheduler_exercised": false
+  },
+  "artifacts": [
+    {
+      "path": "scripts/reality/elastic_scheduler.py",
+      "bytes": 37639,
+      "sha256": "01ecaf300dd61862fe0ec9c6caee6210c08b7dca7ab70f247d6169e944c65792"
+    },
+    {
+      "path": "scripts/reality/test_elastic_scheduler.py",
+      "bytes": 27888,
+      "sha256": "c71a20abb787f00d807e386deb54dc7519a06e2d73df9ae39833b5b24d898fcf"
+    }
+  ],
+  "source_protocol": {
+    "references": [
+      {
+        "path": "scripts/reality/distribute_snapshot.py",
+        "observed_sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+      },
+      {
+        "path": "scripts/reality/run_source_job.py",
+        "observed_sha256": "45dde381f1019495fd639cd2e49495fa9d9a5caf5a85f29ba7dfe79425d29146"
+      },
+      {
+        "path": "scripts/reality/packet_worker.py",
+        "observed_sha256": "0d039b281838d131454e265600e20751c5b321523748b8dc74524f6e5206a8e5"
+      }
+    ],
+    "relationship": "Reuse the existing authorized registry, immutable snapshot installation, run_source_job job schema and decoded packet_worker receipt. No replacement source distributor, SSH launcher or second execution engine is implemented.",
+    "transport_exit_is_not_test_success": true
+  },
+  "api": {
+    "runtime": "Python stdlib; no third-party package or shell/network implementation in the core.",
+    "construct": "ElasticScheduler(checkpoint, registry, transport, Limits(cpu_millis, memory_bytes, max_parallel=256, max_workers=256, max_tasks=10000), clock=time.time, lease_seconds=30, registry_ttl_seconds=30)",
+    "registry": "Injected registry() returns an authoritative list/tuple of {name,host}; full hosts must match the existing .tail42abc9.ts.net protocol. Empty is valid. Fully validate the registry before transport inspection. Malformed/unavailable replacement revokes access. The suffix alone is not authorization; the injected reader is the trust root.",
+    "transport_inspect": "transport.inspect(Target(name,host)) -> Capacity(cpu_millis,memory_bytes,slots,host_id,snapshots={},eligible=False,reason=\"\"). Invoked only for validated registry targets. Budgets and eligibility are explicit; no benchmark-derived or assumed free capacity.",
+    "staged_snapshot": "Capacity.snapshots maps archive_sha256 to the exact snapshot-manifest.json files map. A job cannot lease unless that map equals Task.source_files.",
+    "host_identity": "host_id must equal the authenticated existing runner event.node and packet.node. Duplicate claimed host_id values are made ineligible. This is not hardware uniqueness or cryptographic attestation.",
+    "task": "Task(id,job,archive_sha256,source_files,cpu_millis,memory_bytes,priority=0,depends_on=(),timeout_seconds=120,max_attempts=1,retry_safe=False). Job keys reuse id/scope/commands and optional go/node/return_files. Task definition is immutable for its ID.",
+    "methods": [
+      {
+        "call": "submit(tasks)",
+        "result": "New task IDs; identical submissions are idempotent, conflicting immutable definitions raise Conflict. Batch dependencies must exist already or in the same atomic batch; unknown dependencies and cycles are rejected."
+      },
+      {
+        "call": "rediscover()",
+        "result": "Replace authorized workers/capacities and return per-worker eligibility. Required initially and before registry freshness expires. Lost/replaced identity fences leases; new registrations become available without restarting."
+      },
+      {
+        "call": "pull(worker, steal_unstarted=True)",
+        "result": "Lease or None. Orders ready pending work by descending priority and FIFO tie, then considers eligible unstarted leases for stealing. Reserves per-worker and global CPU/memory/slots. Running work is never stolen."
+      },
+      {
+        "call": "start(worker, task_id, token)",
+        "result": "Durable RUNNING lease acknowledgment or None. Adapter MUST receive this acknowledgment before external execution. Rechecks eligibility/capacity/source and consumes one bounded attempt; duplicate start consumes none and does not extend the deadline."
+      },
+      {
+        "call": "finish(worker, task_id, token, receipt)",
+        "result": "True means evidence accepted, NOT tests passed. Use task state and completion.all_expected for outcome. Identical completed receipts are idempotent; conflicting duplicates raise Conflict; stale/stolen/pre-start results return False; invalid evidence raises ValueError."
+      },
+      {
+        "call": "tick()",
+        "result": "Durably expire leases/execution deadlines and propagate blocked dependencies. Caller drives maintenance; no background thread or scheduler daemon is created."
+      },
+      {
+        "call": "worker_failed(worker, reason)",
+        "result": "Fence active leases and require rediscovery. Does not cancel an external process or prove it has stopped."
+      },
+      {
+        "call": "ElasticScheduler.recover(checkpoint, registry, transport, clock=time.time)",
+        "result": "Validate checkpoint and task definitions; invalidate old leases, retain IDs/completions/attempts and require fresh registry/capacity discovery. Unstarted work requeues without consuming an attempt; started unsafe work becomes UNCERTAIN; safe retries remain attempt-bounded."
+      },
+      {
+        "call": "snapshot()",
+        "result": "Read-only deep copy of state, reservation totals, checkpoint durability flag and exactly_once_external=False. Does not tick, execute work or report a benchmark."
+      }
+    ],
+    "receipt": {
+      "shape": {
+        "validation_finished": "run_source_job validation_finished JSON event",
+        "packet": "decoded REALITY_PACKET_Z packet_worker record"
+      },
+      "binding": [
+        "task ID",
+        "archive SHA256",
+        "authenticated reserved host_id",
+        "packet schema and scope",
+        "initial source file SHA256 map",
+        "final source map for a successful completion",
+        "command argv and cwd, with runner timeout-record exception",
+        "actual exit code and required/forbidden output patterns",
+        "recomputed per-command and both aggregate verdicts"
+      ],
+      "known_failure": "An authenticated source-bound setup/command/timeout failure records FAILED and blocks dependents, even when transport exits zero. Setup failure can lack final-source or per-command verdicts; it cannot pass.",
+      "lost_started_work": "UNCERTAIN unless Task.retry_safe=True; safe retries stop at max_attempts. Old tokens remain fenced. A task ID does not deduplicate arbitrary external effects."
+    }
+  },
+  "bounds": {
+    "max_workers_upper_bound": 256,
+    "max_tasks_upper_bound": 10000,
+    "max_parallel_upper_bound": 10000,
+    "task_attempts_min": 1,
+    "task_attempts_max": 8,
+    "lease_seconds_range": [
+      0.01,
+      300
+    ],
+    "registry_ttl_seconds_range": [
+      0.01,
+      300
+    ],
+    "task_deadline_seconds_range": [
+      0.01,
+      3600
+    ],
+    "checkpoint_bytes_max": 67108864,
+    "receipt_bytes_max": 4194304,
+    "job_bytes_max": 262144,
+    "commands_per_job_max": 1000,
+    "history_entries_per_task_max": 16,
+    "process_ownership": "One fenced head owns the checkpoint. RLock serializes threads only.",
+    "checkpoint": "Same-directory temporary file, flush/fsync, os.replace and POSIX parent fsync. Uncertain writes fail-stop the instance; recover only after fencing the previous owner."
+  },
+  "verification": {
+    "status": "PENDING_MASTER_IMMUTABLE_PACKET",
+    "owner": "master",
+    "declared_unittest_methods": 37,
+    "tests_run_by_this_lane": 0,
+    "required_files": [
+      "scripts/reality/elastic_scheduler.py",
+      "scripts/reality/test_elastic_scheduler.py"
+    ],
+    "command_working_directory": "Fresh isolated staged snapshot root; never the production working tree.",
+    "commands": [
+      {
+        "purpose": "Syntax check in the master packet only; pycache writes remain inside the disposable staging directory.",
+        "argv": [
+          "python3",
+          "-m",
+          "py_compile",
+          "scripts/reality/elastic_scheduler.py",
+          "scripts/reality/test_elastic_scheduler.py"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 30
+      },
+      {
+        "purpose": "Behavioural core unit contracts using injected registry/capacity/receipt fixtures, temporary checkpoints and in-process threads; not actual cluster scheduling.",
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_elastic_scheduler.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 120,
+        "required_output": [
+          "(?m)^Ran 37 tests in [0-9.]+s$",
+          "(?m)^OK$"
+        ],
+        "forbidden_output": [
+          "(?i)\\bskipped\\b",
+          "(?m)^FAILED\\b",
+          "(?m)^ERROR:",
+          "Traceback"
+        ]
+      }
+    ],
+    "offload_rule": "All commands belong to master and must be dispatched through ms-offload using its immutable packet protocol. This lane did not invoke them.",
+    "acceptance": "Verify both frozen source hashes; preserve exact argv, runtime version, exit status, stdout/stderr, declared/executed test counts and skips. Missing runtime/capability is BLOCKED, never skipped/PASS. Unit success, if observed, proves only these core contracts.",
+    "declared_tests": [
+      "test_zero_workers_queue_is_retained",
+      "test_one_worker_source_job_payload_and_completion",
+      "test_100_workers_independently_pull_with_global_budget",
+      "test_late_registration_and_new_task_arrival",
+      "test_dependency_ready_then_priority_and_fifo",
+      "test_unknown_dependency_and_cycles_rejected_atomically",
+      "test_duplicate_submission_is_idempotent_and_conflict_is_atomic",
+      "test_cpu_memory_and_slot_limits_reserve_unstarted_work",
+      "test_ineligible_unknown_capacity_and_unstaged_source_do_not_run",
+      "test_registry_expiry_revocation_and_no_arbitrary_hosts",
+      "test_registry_alias_rejected_before_inspection",
+      "test_distinct_registry_hosts_cannot_double_budget_one_physical_identity",
+      "test_unstarted_steal_fences_old_token_and_running_cannot_be_stolen",
+      "test_lease_expiry_does_not_consume_execution_attempt",
+      "test_duplicate_start_and_completion_do_not_double_charge",
+      "test_known_test_failure_is_terminal_and_blocks_dependents",
+      "test_retry_safe_worker_loss_is_attempt_bounded_and_late_result_fenced",
+      "test_non_retry_safe_loss_is_uncertain_not_exactly_once",
+      "test_started_timeout_retries_only_with_explicit_policy",
+      "test_removed_worker_identity_invalidates_lease",
+      "test_capacity_shrink_before_start_releases_reservation",
+      "test_host_replacement_after_capacity_failure_invalidates_running_lease",
+      "test_setup_failure_is_known_failure_without_false_success_or_retry",
+      "test_partial_launch_failure_can_lack_per_command_verdict",
+      "test_command_timeout_is_a_terminal_validation_failure",
+      "test_source_archive_node_and_command_evidence_are_bound",
+      "test_recovery_keeps_completed_ids_and_requeues_only_safe_started_work",
+      "test_recovery_of_unstarted_claim_does_not_consume_attempt",
+      "test_recovery_of_unsafe_running_job_preserves_uncertainty",
+      "test_recovery_of_last_attempt_cannot_issue_a_further_attempt",
+      "test_recovery_rejects_checksummed_success_without_completion",
+      "test_checkpoint_replace_failure_preserves_old_file_and_fail_stops",
+      "test_corrupt_checkpoint_rejected_without_overwrite",
+      "test_task_worker_and_parallel_bounds_are_independent",
+      "test_global_memory_budget_is_enforced_across_distinct_workers",
+      "test_concurrent_pull_does_not_double_assign",
+      "test_limits_and_malformed_jobs_are_rejected"
+    ]
+  },
+  "remaining_limitations": [
+    "No real head adapter, persistent SSH worker transport, remote source staging or command execution is implemented or exercised in this core lane. Those are next-phase master-owned integration.",
+    "The 0/1/100-worker tests model the state machine with injected fixtures; they do not launch 100 workers, establish actual capacity, benchmark throughput or demonstrate a live scheduler.",
+    "Registry/capacity/receipt authenticity depends on the trusted injected adapter. Callback I/O deadlines, transport authentication, measured identity and continued registry refresh are caller responsibilities; no arbitrary-host CLI is supplied.",
+    "CPU/memory/slot budgets are admission reservations, not cgroup enforcement or proof of exclusive/physical capacity. The adapter must enforce limits and observe cancellation/cleanup before reclaiming actual resources.",
+    "A lease deadline, controller restart or lost transport does not prove external execution stopped. Retry-safe tasks can execute again; stable task IDs and receipt deduplication do not provide exactly-once external side effects.",
+    "Checkpoint use requires single-owner fencing. No multi-head consensus, process-lock service, checkpoint migration or adversarial checkpoint attestation is implemented; the checksum detects ordinary corruption, not malicious rewriting.",
+    "The supplied clock must remain finite and suitable for persisted deadlines. No cross-host clock-skew correction or scheduler daemon is implemented.",
+    "Completed task IDs/history are retained within the configured max_tasks/checkpoint bounds; there is no compaction, deletion, indefinite job stream or mutable reprioritization API.",
+    "Current frozen source has not been imported, syntax-checked, unit-tested or exercised with actual Nexus/Sentry processes by this lane. Master must preserve observed outcomes separately from this frozen manifest."
+  ],
+  "related_infrastructure_update": {
+    "source": "Master chat report on 2026-12-07; raw packet evidence not inspected in this handoff.",
+    "packet": "Infra02",
+    "reported_probe_exit_code": 3,
+    "reported_elapsed_seconds": 0.48,
+    "reported_nexus_sentry_go_builds": "PASSED_BUILDS_ONLY",
+    "probe_classification": "BLOCKED_EXIT_3_EXACT_REASON_PENDING_MASTER_RETRIEVAL",
+    "exact_blocker": null,
+    "raw_evidence_path": null,
+    "compiled_probe_pass_claimed": false,
+    "live_scheduler_evidence": false,
+    "infrastructure_remains_frozen": true,
+    "interpretation": "Successful compilation is separate from a blocked probe. Do not infer the blocker from the short duration or claim application integration passed."
+  }
+}

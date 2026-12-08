@@ -1,0 +1,468 @@
+{
+  "schema": 1,
+  "mission": "OMEGAVPS Project Reality",
+  "request_attachment": "C:/Users/Unkno/.codex/attachments/c3340598-1c63-45aa-a342-709fc4a196fa/Pasted text.txt",
+  "start_utc": "2026-12-07T07:58:27.976Z",
+  "source_backup": "C:/Users/Unkno/.codex/worktrees/project-reality-baseline/20261207-reality-01",
+  "execution_policy": "Local reads/edits; shell only through ms-offload. No concurrent write ownership.",
+  "agent_capability": {
+    "observed_agents": 8,
+    "recursive_spawning": "Eight existing disjoint agents reused. An attempted additional spawn was rejected at the runtime thread limit; no additional activity claimed.",
+    "hard_limit": "Runtime rejected further spawn; exact global quota is not exposed."
+  },
+  "tasks": [
+    {
+      "id": "R01",
+      "objective": "Preserve source and discover actual execution limits",
+      "owner": "master",
+      "dependencies": [],
+      "authorized_modification_scope": [
+        "audit/reality/baseline.json",
+        "audit/reality/resources.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/baseline.json",
+        "audit/reality/resources.json"
+      ],
+      "acceptance_criteria": "Snapshot stable files; authenticated host probes with cgroup limits; declare unreachable capacity",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Snapshot stable files; authenticated host probes with cgroup limits; declare unreachable capacity",
+      "status": "complete",
+      "acceptance_result": "Baseline6375 files/2477104753 bytes;20 registered endpoint observations, not proved physical hosts;19 bounded peer calibrations;shared cores/hidden quotas unknown"
+    },
+    {
+      "id": "R02",
+      "objective": "Trace CPU/memory/storage/network implementation and reachability",
+      "owner": "Dalton",
+      "dependencies": [],
+      "authorized_modification_scope": [
+        "audit/reality/workers/fabric.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/workers/fabric.json"
+      ],
+      "acceptance_criteria": "Source/caller evidence; reusable integration points; no inferred live verification",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Source/caller evidence; reusable integration points; no inferred live verification",
+      "status": "complete",
+      "acceptance_result": "Scoped source audit delivered with explicit coverage denominator; runtime verification tracked separately."
+    },
+    {
+      "id": "R03",
+      "objective": "Trace telemetry, executors and misleading production success",
+      "owner": "James",
+      "dependencies": [],
+      "authorized_modification_scope": [
+        "audit/reality/workers/runtime.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/workers/runtime.json"
+      ],
+      "acceptance_criteria": "Reachable entrypoint-to-sink traces and reproducible probes",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Reachable entrypoint-to-sink traces and reproducible probes",
+      "status": "complete",
+      "acceptance_result": "Scoped source audit delivered with explicit coverage denominator; runtime verification tracked separately."
+    },
+    {
+      "id": "R04",
+      "objective": "Audit authorization, enrollment and recovery security",
+      "owner": "Cicero",
+      "dependencies": [],
+      "authorized_modification_scope": [
+        "audit/reality/workers/security.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/workers/security.json"
+      ],
+      "acceptance_criteria": "Concrete trust-boundary evidence with attack preconditions",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Concrete trust-boundary evidence with attack preconditions",
+      "status": "complete",
+      "acceptance_result": "Scoped source audit delivered with explicit coverage denominator; runtime verification tracked separately."
+    },
+    {
+      "id": "R05",
+      "objective": "Audit UI wiring and historical measurable claims",
+      "owner": "Ramanujan",
+      "dependencies": [],
+      "authorized_modification_scope": [
+        "audit/reality/workers/claims-ui.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/workers/claims-ui.json"
+      ],
+      "acceptance_criteria": "Explicit reviewed denominator and claim sources",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Explicit reviewed denominator and claim sources",
+      "status": "complete",
+      "acceptance_result": "Scoped source audit delivered with explicit coverage denominator; runtime verification tracked separately."
+    },
+    {
+      "id": "R06",
+      "objective": "Generate file/component/claim inventory and remote revision comparison",
+      "owner": "master",
+      "dependencies": [
+        "R01"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/inventory.json",
+        "audit/reality/claims.json",
+        "audit/reality/revisions.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/inventory.json",
+        "audit/reality/claims.json",
+        "audit/reality/revisions.json"
+      ],
+      "acceptance_criteria": "All owned paths hashed; statuses distinguish reviewed from extracted candidates; remote fetch isolated",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "All owned paths hashed; statuses distinguish reviewed from extracted candidates; remote fetch isolated",
+      "status": "in_progress",
+      "acceptance_result": "Component register and933-candidate lexical checkpoint exist;578 finalized and355 awaiting bounded continuations. Whole source/atomic-claim audit remains incomplete."
+    },
+    {
+      "id": "R07",
+      "objective": "Register and execute three architecture alternatives",
+      "owner": "Noether + master",
+      "dependencies": [
+        "R01",
+        "R02"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/experiments.json",
+        "scripts/reality"
+      ],
+      "expected_artifact": [
+        "audit/reality/experiments.json",
+        "scripts/reality"
+      ],
+      "acceptance_criteria": "Comparable deterministic work; independent correctness oracle; raw timing/resource data; no novelty assumption",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Comparable deterministic work; independent correctness oracle; raw timing/resource data; no novelty assumption",
+      "status": "partially_verified",
+      "acceptance_result": "Three hypotheses executed and independently reviewed. H3 meets preregistered prototype threshold; H2 rejected. No production scheduler integration or100x application result."
+    },
+    {
+      "id": "R08",
+      "objective": "Repair reachable security boundaries",
+      "owner": "Cicero",
+      "dependencies": [
+        "R04",
+        "R01"
+      ],
+      "authorized_modification_scope": [
+        "nexus/cmd/server/main.go",
+        "nexus/cmd/server/ws.go",
+        "nexus/cmd/server/middleware",
+        "nexus/internal/auth"
+      ],
+      "expected_artifact": [
+        "assigned after evidence"
+      ],
+      "acceptance_criteria": "Independent failure reproducer before repair and race/regression coverage",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Independent failure reproducer before repair and race/regression coverage",
+      "status": "partially_verified",
+      "acceptance_result": "Scoped security repairs pass source05 selected race/regression commands; real-process validation pending."
+    },
+    {
+      "id": "R09",
+      "objective": "Implement truthful telemetry provenance, staleness and bounded updates",
+      "owner": "James + Ramanujan",
+      "dependencies": [
+        "R03",
+        "R01"
+      ],
+      "authorized_modification_scope": [
+        "nexus/internal/executor/distributed.go",
+        "sentry/internal/bootstrap/heartbeat.go",
+        "sentry/internal/metrics/monitoring.go",
+        "sentry/internal/platform/stats.go",
+        "nexus/internal/dashboard",
+        "nexus/internal/traceui"
+      ],
+      "expected_artifact": [
+        "assigned after evidence"
+      ],
+      "acceptance_criteria": "Real OS inputs; unknown supported; stale/disconnected semantics; wire/UI propagation tests",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Real OS inputs; unknown supported; stale/disconnected semantics; wire/UI propagation tests",
+      "status": "partially_verified",
+      "acceptance_result": "Telemetry source/provenance/staleness repairs pass selected source05 package tests; production fresh-data behavior not attested."
+    },
+    {
+      "id": "R10",
+      "objective": "Integrate tested resource allocation and accounting improvements",
+      "owner": "Dalton + Erdos + master",
+      "dependencies": [
+        "R02",
+        "R07"
+      ],
+      "authorized_modification_scope": [
+        "nexus/internal/universalcomputefabric",
+        "sentry/internal/resource",
+        "nexus/internal/distributedfabric"
+      ],
+      "expected_artifact": [
+        "assigned after evidence"
+      ],
+      "acceptance_criteria": "Lease/cancellation/idempotency invariants; no overcommit in generated operation sequences",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Lease/cancellation/idempotency invariants; no overcommit in generated operation sequences",
+      "status": "partially_verified",
+      "note": "Correctness/admission work proceeds independently of architecture winner integration.",
+      "acceptance_result": "Admission and executor context/queued-cancel repairs pass source05 selected tests; reservation/fairness integration remains incomplete."
+    },
+    {
+      "id": "R11",
+      "objective": "Run independent real process and multi-node validation",
+      "owner": "master",
+      "dependencies": [
+        "R08",
+        "R09",
+        "R10"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/verification.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/verification.json"
+      ],
+      "acceptance_criteria": "Authenticated node identities; source binding; real/local/emulated scope separated",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Authenticated node identities; source binding; real/local/emulated scope separated",
+      "status": "in_progress",
+      "acceptance_result": "Head rootless bubblewrap prerequisite succeeded under existing nobody account. Infrastructure03 real-process probe authorized and assigned; no application result yet."
+    },
+    {
+      "id": "R12",
+      "objective": "Independent adversarial verification and evidence reconciliation",
+      "owner": "Planck + independent scoped lanes",
+      "dependencies": [
+        "R06",
+        "R11"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/workers/adversarial.json"
+      ],
+      "expected_artifact": [
+        "audit/reality/workers/adversarial.json"
+      ],
+      "acceptance_criteria": "Challenge denominators, probes, unsupported claims and implementation defects",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Challenge denominators, probes, unsupported claims and implementation defects",
+      "status": "partially_verified",
+      "acceptance_result": "Independent05 accepted21/22 original jobs, rejected wrong-workspace compile. Distinct corrective compile independentlyPASS; original05 remainsREJECT."
+    },
+    {
+      "id": "R13",
+      "objective": "Deliver code, evidence, deployment and remaining blockers",
+      "owner": "master",
+      "dependencies": [
+        "R12"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/report.md",
+        "audit/reality/deployment.md"
+      ],
+      "expected_artifact": [
+        "audit/reality/report.md",
+        "audit/reality/deployment.md"
+      ],
+      "acceptance_criteria": "Fresh verification evidence; unresolved request scope explicit; no universal completion claim",
+      "input_context": "Attached Project Reality request plus scoped source and predecessor evidence",
+      "resource_budget": {
+        "shell_processes": 0,
+        "agent_recursion": 0,
+        "compute": "unallocated until measured"
+      },
+      "validation_procedure": "Fresh verification evidence; unresolved request scope explicit; no universal completion claim",
+      "status": "in_progress",
+      "acceptance_result": "Deployment and requirement reports exist; final source/evidence reconciliation and preservation pending."
+    },
+    {
+      "id": "R08-HYP",
+      "objective": "Replace provider false-success paths with observed outcomes",
+      "owner": "Noether",
+      "dependencies": [
+        "R01"
+      ],
+      "authorized_modification_scope": [
+        "nexus/internal/hypervisor/hypervisor.go",
+        "nexus/internal/hypervisor/hypervisor_test.go",
+        "nexus/internal/hypervisor/reality_test.go"
+      ],
+      "status": "partially_verified",
+      "expected_artifact": [
+        "audit/reality/workers/hypervisor-repair.json"
+      ],
+      "resource_budget": {
+        "cpu_per_job": 2,
+        "parallel_test_jobs": 2
+      },
+      "acceptance_criteria": "Failure propagation, ID ownership, cancellation and truthful unavailable metrics; regressions and race tests; real LXC separately scoped",
+      "acceptance_result": "Package race and 60104 fuzz executions pass; manager original-source counterexample reproduced; LXC/provider remote effects unverified."
+    },
+    {
+      "id": "R10-RES",
+      "objective": "Discover effective cgroup/affinity resource limits",
+      "owner": "Erdos",
+      "dependencies": [
+        "R01"
+      ],
+      "authorized_modification_scope": [
+        "sentry/internal/resource/engine.go",
+        "sentry/internal/resource/limits.go",
+        "sentry/internal/resource/reality_test.go"
+      ],
+      "status": "partially_verified",
+      "expected_artifact": [
+        "audit/reality/workers/resource-repair.json"
+      ],
+      "resource_budget": {
+        "cpu_per_job": 2,
+        "parallel_test_jobs": 1
+      },
+      "acceptance_criteria": "Visible namespace quota parsing and immutable inventory snapshots; generated parser tests plus real proc observations",
+      "acceptance_result": "Effective resource quota/affinity generated/race/live tests recorded; dedicated capacity and hidden ancestor limits unknown."
+    },
+    {
+      "id": "R14-LIVE-ELASTIC",
+      "objective": "Implement and independently exercise live resource-aware SSH scheduling adapter",
+      "owner": "Tesla; master execution; separate review",
+      "dependencies": [
+        "R01",
+        "R07"
+      ],
+      "authorized_modification_scope": [
+        "scripts/reality/elastic_scheduler.py",
+        "scripts/reality/elastic_ssh.py",
+        "scripts/reality/test_elastic_ssh.py"
+      ],
+      "expected_artifact": [
+        "source-bound Python tests",
+        "registered-peer live pilot receipts",
+        "checkpoint and rediscovery/failure events"
+      ],
+      "acceptance_criteria": "Authenticated authoritative registry, known quota/memory admission, bounded SSH/output, new-worker incorporation, source/job/attempt receipt binding, no blind retry after uncertain effects",
+      "input_context": "Existing core, immutable source05 mechanism and actual mission",
+      "resource_budget": {
+        "agents": 1,
+        "worker_cpu_millis_max": 2000,
+        "concurrent_writers": 1
+      },
+      "validation_procedure": "Independent core/adapter adversarial tests and bounded real SSH pilot; no simulation represented as live",
+      "status": "in_progress"
+    },
+    {
+      "id": "R15-CLAIM-CONTINUATIONS",
+      "objective": "Finish remaining355 bounded lexical dispositions without repeating578 finalized judgments",
+      "owner": "Ramanujan92; Noether120; Dalton143; independent reconciliation",
+      "dependencies": [
+        "R06"
+      ],
+      "authorized_modification_scope": [
+        "audit/reality/workers/claim-review-1-2-continuation.json",
+        "audit/reality/workers/claim-review-3-continuation.json",
+        "audit/reality/workers/claim-review-4-continuation.json"
+      ],
+      "expected_artifact": [
+        "355 per-candidate actual semantic dispositions with anchors",
+        "explicit UNKNOWN and coverage limits"
+      ],
+      "acceptance_criteria": "Unique input identities, matching hashes/text/lines, actual per-candidate review; no invented source/runtime evidence",
+      "input_context": "Frozen four partition checkpoints; no fresh repository-wide audit",
+      "resource_budget": {
+        "agents": 3,
+        "concurrent_writers": 3,
+        "write_scopes": "disjoint"
+      },
+      "validation_procedure": "Merge only verified complete records; preserve frozen inputs and original ledger",
+      "status": "in_progress"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-07T11:01:52.501Z",
+      "type": "integration02_started",
+      "archive_sha256": "1f4bad9a7fc35baaa503f152ac455434d759f418feb4dff5b24820465547df0b",
+      "task_count": 20,
+      "source_files": 705,
+      "ownership": "Master-only main.go/ws.go; other repair lanes frozen; reviews read-only."
+    },
+    {
+      "time": "2026-12-07T15:49:42.589Z",
+      "type": "integration05_independent_verdict_and_head_prerequisite",
+      "original05": {
+        "accepted": 21,
+        "rejected": 1,
+        "verdict": "REJECT"
+      },
+      "corrective_compile": "independentlyPASS",
+      "head_isolation": "BWRAP_PREREQUISITES_OBSERVED",
+      "production_deployment": false
+    }
+  ],
+  "updated_at": "2026-12-07T15:49:42.589Z"
+}

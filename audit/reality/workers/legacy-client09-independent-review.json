@@ -1,0 +1,1132 @@
+{
+  "schema": 1,
+  "task": "legacy-client09 independent bounded staged repair review",
+  "state": "COMPLETE",
+  "recorded_at_utc": "2026-12-07T18:47:17.392Z",
+  "verdict": "ACCEPT_BOUNDED_REPAIR_FOR_EXACT_STAGED_CANDIDATE_WITH_LIMITS",
+  "master_integration": {
+    "recommendation": "Master may integrate the exact reviewed candidate and property test after this verdict; this reviewer performs no integration.",
+    "source_path": "sentry/cmd/client/main.go",
+    "required_preimage_sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+    "candidate_staged_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-legacy-client09-causal-20261208\\legacy-client-after.go",
+    "candidate_bytes": 32635,
+    "candidate_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+    "property_path": "sentry/cmd/client/credential_transport_property_test.go",
+    "property_bytes": 2546,
+    "property_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+    "composed_formatting_and_source_closure": "Required under the master workflow; retained green packet is not certification of a later composed source.",
+    "current_source_at_review": "Retained preimage, not staged candidate."
+  },
+  "reviewer_constraints": {
+    "method": "Local NodeFS reads, byte comparisons, SHA-256, zlib JSON decoding, independent event/contract/map reconciliation and bounded source semantics.",
+    "shell_commands": 0,
+    "target_executions": 0,
+    "reruns": 0,
+    "rebuilds": 0,
+    "restarts": 0,
+    "deploys": 0,
+    "remote_fetches": 0,
+    "production_or_master_writes": 0,
+    "write_scope": [
+      "audit/reality/workers/legacy-client09-independent-review.json"
+    ],
+    "prior_reviews_preserved": [
+      {
+        "path": "audit/reality/workers/release04-independent-review.json",
+        "bytes": 19933,
+        "sha256": "020f576b763f58f192a0738fcadd7bfe9d3d07168ad46a2a5abfe2cbfa21cf4e"
+      },
+      {
+        "path": "audit/reality/workers/source-audit-r18.json",
+        "bytes": 58806,
+        "sha256": "f3eaa7481a55072564291717246c1f0322c4cc2aefa898aac717b29997e55e62"
+      }
+    ],
+    "r18_status": "Frozen. Its six findings remain static counterexamples, without reproduction or runtime-repair claims in this review."
+  },
+  "inputs": {
+    "repair_report": {
+      "path": "audit/reality/workers/legacy-client09-repair.json",
+      "bytes": 4723,
+      "sha256": "581e387b7bc77db1b1f58972b50c08fe1f0d39167d8036858133e81a34b60a71"
+    },
+    "retained_manifest": {
+      "path": "audit/reality/raw/legacy-client09-causal/retained-manifest.json",
+      "bytes": 4016,
+      "sha256": "63bcb4d5ecc9dd803e0eb9c9c87b0a30c1c8a1698097bbed2f4c20d2d35d7ce9"
+    },
+    "raw_files": [
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/collect_source_results.py",
+        "bytes": 5586,
+        "sha256": "bdad549fe87919bdf7b864b3db263f87398ec424a6451fba6c284361077fbf75"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+        "bytes": 2546,
+        "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/distribute_snapshot.py",
+        "bytes": 4901,
+        "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/execution.json",
+        "bytes": 716,
+        "sha256": "9760e86ebbb608e60e2adb6d0ad6cabbab73add875b3474d09c393db37081b74"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/green/snapshot-distribution.json",
+        "bytes": 7718,
+        "sha256": "5e698d08a5696024dc147498b09a44a0fb392c5d760724f16e64b426d3b975e2"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+        "bytes": 2698653,
+        "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/jobs-unsealed.json",
+        "bytes": 2450,
+        "sha256": "e15813256c3bae6c3c713ca52d39ba8f01325cef447a12725a4f7e162bf7ddd0"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/jobs.json",
+        "bytes": 2434,
+        "sha256": "cf3d47b5eb06d09457e578505128538e72eebb7c9b84bfcb4a52035908bc5480"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+        "bytes": 32635,
+        "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/legacy-client-before.go",
+        "bytes": 33688,
+        "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/msc.stderr",
+        "bytes": 43,
+        "sha256": "facb70e2b35503737551cf7914a7080a3d48fc374bb94a806b9ce6bd762f4c49"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/msc.stdout",
+        "bytes": 1160,
+        "sha256": "48a49f5fc15a7f3ba130bbcd294fe74bce8d98c5dbd5bc75442d684b8ddbe784"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/packet_worker.py",
+        "bytes": 17289,
+        "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/receipts/green/collection.json",
+        "bytes": 2645,
+        "sha256": "891f0162b477fcbc732f48c616dc90dfd72ff4afd5028004ec4bad9869f41ae2"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/receipts/green/node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+        "bytes": 82218,
+        "sha256": "7ecd572b08f27958ed7892cfd9bca08e5851ba8398892e31c8db88856b928b35"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/receipts/red/collection.json",
+        "bytes": 2641,
+        "sha256": "b2c00bfef7150a1a72f50de846e7651daccf5d0ccec398bb4c9f288881c72ffc"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/receipts/red/node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+        "bytes": 82911,
+        "sha256": "a2504f6dfd4f7a89bf9a2f5e19711f2cc1ed4c18efd2c5c9973039b64b08228d"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/red/snapshot-distribution.json",
+        "bytes": 7719,
+        "sha256": "8d995e2d6161ca0ab49468fcfb6cf9c2c8186310f40182d564cc3b076fb2491f"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/red-source.json.z",
+        "bytes": 2698490,
+        "sha256": "b8c9a9cbe87a8f5da7b0cbad35dd09c09f75c7c7afc4816f37303b9d2d65a2ad"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/retained-manifest.json",
+        "bytes": 4016,
+        "sha256": "63bcb4d5ecc9dd803e0eb9c9c87b0a30c1c8a1698097bbed2f4c20d2d35d7ce9"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/run_legacy_client09.py",
+        "bytes": 2174,
+        "sha256": "ba6a31e5df614c9dd8f16646f4d2c36da21bbafd42ac8591d1a90ea5e7f025a4"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/seal_source_jobs.py",
+        "bytes": 2841,
+        "sha256": "cce51b5cccb164497a3f6bc26706fee47e542e4f17ce50b956ef862a99c8622a"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/source-manifests.json",
+        "bytes": 176211,
+        "sha256": "4350c194223a71ed492dac21d0604748570487a3d951223ecd56d44dd32a871d"
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/tasks.txt",
+        "bytes": 2448,
+        "sha256": "719489e3ea9844a92d4b3127e7e1165eb371d1bc2c30cc1eb93d8b933275d98b"
+      }
+    ],
+    "staged_and_current_sources": [
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-legacy-client09-causal-20261208\\legacy-client-after.go",
+        "bytes": 32635,
+        "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+      },
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-legacy-client09-causal-20261208\\credential_transport_property_test.go",
+        "bytes": 2546,
+        "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae"
+      },
+      {
+        "path": "D:\\all project\\vps manager-latest\\sentry\\cmd\\client\\main.go",
+        "bytes": 33688,
+        "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a"
+      }
+    ],
+    "source08": {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-packet.json.z",
+      "bytes": 2692323,
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "files": 761,
+      "actual_decoded_file_hash_errors": []
+    }
+  },
+  "retention_integrity": {
+    "manifest_entries": 23,
+    "manifest_total_bytes": 5870117,
+    "all_manifest_sizes_and_sha256_match": true,
+    "manifest_count_and_total_consistent": true,
+    "actual_files_including_manifest": 24,
+    "actual_bytes_including_manifest": 5874133,
+    "unlisted_except_manifest": [],
+    "manifest_self_exclusion": "The 4,016-byte manifest is excluded from its own 23-file / 5,870,117-byte inventory. Its actual SHA-256 equals the repair report reference.",
+    "fresh_critical_readbacks": [
+      {
+        "path": "retained-manifest.json",
+        "bytes": 4016,
+        "sha256": "63bcb4d5ecc9dd803e0eb9c9c87b0a30c1c8a1698097bbed2f4c20d2d35d7ce9",
+        "unchanged": true
+      },
+      {
+        "path": "legacy-client-before.go",
+        "bytes": 33688,
+        "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+        "unchanged": true
+      },
+      {
+        "path": "legacy-client-after.go",
+        "bytes": 32635,
+        "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+        "unchanged": true
+      },
+      {
+        "path": "credential_transport_property_test.go",
+        "bytes": 2546,
+        "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "unchanged": true
+      },
+      {
+        "path": "red-source.json.z",
+        "bytes": 2698490,
+        "sha256": "b8c9a9cbe87a8f5da7b0cbad35dd09c09f75c7c7afc4816f37303b9d2d65a2ad",
+        "unchanged": true
+      },
+      {
+        "path": "green-source.json.z",
+        "bytes": 2698653,
+        "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e",
+        "unchanged": true
+      },
+      {
+        "path": "jobs.json",
+        "bytes": 2434,
+        "sha256": "cf3d47b5eb06d09457e578505128538e72eebb7c9b84bfcb4a52035908bc5480",
+        "unchanged": true
+      },
+      {
+        "path": "receipts/red/node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+        "bytes": 82911,
+        "sha256": "a2504f6dfd4f7a89bf9a2f5e19711f2cc1ed4c18efd2c5c9973039b64b08228d",
+        "unchanged": true
+      },
+      {
+        "path": "receipts/green/node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+        "bytes": 82218,
+        "sha256": "7ecd572b08f27958ed7892cfd9bca08e5851ba8398892e31c8db88856b928b35",
+        "unchanged": true
+      }
+    ]
+  },
+  "source_binding": {
+    "conditions": {
+      "red": {
+        "archive_path": "audit/reality/raw/legacy-client09-causal/red-source.json.z",
+        "archive_bytes": 2698490,
+        "archive_sha256": "b8c9a9cbe87a8f5da7b0cbad35dd09c09f75c7c7afc4816f37303b9d2d65a2ad",
+        "files": 762,
+        "hash_map_entries": 762,
+        "actual_decoded_hash_errors": [],
+        "extra_hash_paths": [],
+        "source_manifest_map_equal": true,
+        "canonical_compact_sorted_sha256_map_digest": "39051555feca2555e772a601f9081cdfc530c64343468a942af1393ff956991d",
+        "source08_delta": {
+          "added": [
+            "sentry/cmd/client/credential_transport_property_test.go"
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "receipt_initial": {
+          "count": 762,
+          "unique": 762,
+          "missing": [],
+          "unexpected": [],
+          "mismatches": []
+        },
+        "receipt_final": {
+          "count": 762,
+          "unique": 762,
+          "missing": [],
+          "unexpected": [],
+          "mismatches": []
+        }
+      },
+      "green": {
+        "archive_path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+        "archive_bytes": 2698653,
+        "archive_sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e",
+        "files": 762,
+        "hash_map_entries": 762,
+        "actual_decoded_hash_errors": [],
+        "extra_hash_paths": [],
+        "source_manifest_map_equal": true,
+        "canonical_compact_sorted_sha256_map_digest": "24a98dcfa94c803123f76937ebf0a0827b8e00ff1152a54b0b6d08f3af53b11f",
+        "source08_delta": {
+          "added": [
+            "sentry/cmd/client/credential_transport_property_test.go"
+          ],
+          "removed": [],
+          "changed": [
+            {
+              "path": "sentry/cmd/client/main.go",
+              "source08": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+              "condition": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+            }
+          ]
+        },
+        "receipt_initial": {
+          "count": 762,
+          "unique": 762,
+          "missing": [],
+          "unexpected": [],
+          "mismatches": []
+        },
+        "receipt_final": {
+          "count": 762,
+          "unique": 762,
+          "missing": [],
+          "unexpected": [],
+          "mismatches": []
+        }
+      }
+    },
+    "causal_delta": [
+      {
+        "path": "sentry/cmd/client/main.go",
+        "before": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+        "after": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+      }
+    ],
+    "conclusion": "Red equals all 761 actual source08 files plus the identical property test. Green adds the same test and changes only sentry/cmd/client/main.go. Both receipts match all 762 paths, actual bytes and hashes before and after execution, with no missing, unexpected or duplicate paths.",
+    "normalization": {
+      "before_crlf": 1175,
+      "after_crlf": 0,
+      "semantic_line_delta": [
+        {
+          "op": "+",
+          "oldLine": 268,
+          "newLine": 268,
+          "text": "\t// Keep credentials in the handshake header."
+        },
+        {
+          "op": "-",
+          "oldLine": 268,
+          "newLine": 269,
+          "text": "\t// Build connection URL with auth"
+        },
+        {
+          "op": "+",
+          "oldLine": 270,
+          "newLine": 270,
+          "text": "\tq.Del(\"token\")"
+        },
+        {
+          "op": "+",
+          "oldLine": 270,
+          "newLine": 271,
+          "text": "\theader := make(http.Header)"
+        },
+        {
+          "op": "+",
+          "oldLine": 271,
+          "newLine": 273,
+          "text": "\t\theader.Set(\"Authorization\", \"Bearer \"+*token)"
+        },
+        {
+          "op": "-",
+          "oldLine": 271,
+          "newLine": 274,
+          "text": "\t\tq.Set(\"token\", *token)"
+        },
+        {
+          "op": "+",
+          "oldLine": 310,
+          "newLine": 312,
+          "text": "\t\terr := runClient(ctx, u.String(), *clientID, *name, nodes, header)"
+        },
+        {
+          "op": "-",
+          "oldLine": 310,
+          "newLine": 313,
+          "text": "\t\terr := runClient(ctx, u.String(), *clientID, *name, nodes)"
+        },
+        {
+          "op": "+",
+          "oldLine": 324,
+          "newLine": 326,
+          "text": "func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry, header http.Header) error {"
+        },
+        {
+          "op": "+",
+          "oldLine": 324,
+          "newLine": 327,
+          "text": "\tconn, _, err := websocket.DefaultDialer.DialContext(ctx, serverURL, header)"
+        },
+        {
+          "op": "-",
+          "oldLine": 324,
+          "newLine": 328,
+          "text": "func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry) error {"
+        },
+        {
+          "op": "-",
+          "oldLine": 325,
+          "newLine": 328,
+          "text": "\tconn, _, err := websocket.DefaultDialer.Dial(serverURL, nil)"
+        }
+      ],
+      "note": "CRLF-to-LF conversion accounts for the broader byte difference. The normalized line comparison contains only the credential comment/query/header changes, the caller argument and the typed function/DialContext statements."
+    }
+  },
+  "semantic_review": {
+    "scope": [
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+        "bytes": 32635,
+        "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+        "review": "PARTIAL_SEMANTIC_FULL_CHANGE",
+        "ranges": [
+          [
+            12,
+            34
+          ],
+          [
+            249,
+            376
+          ]
+        ],
+        "explained": "All changed statements and the complete main/runClient control flow were reviewed. All other lines were compared after CRLF-to-LF normalization, without claiming a full semantic audit of unrelated storage/commands."
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/legacy-client-before.go",
+        "bytes": 33688,
+        "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+        "review": "PARTIAL_SEMANTIC_PREIMAGE",
+        "ranges": [
+          [
+            249,
+            374
+          ]
+        ],
+        "explained": "Corresponding preimage main/runClient and every semantic delta reviewed; unchanged remainder compared mechanically."
+      },
+      {
+        "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+        "bytes": 2546,
+        "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "review": "FULL_SEMANTIC",
+        "ranges": [
+          [
+            1,
+            77
+          ]
+        ],
+        "explained": "Build-before-cases sequencing, seeded token generation, actual child processes, observations/assertions/deadlines/cancellation/Wait and deliberate HTTP 401 refusal."
+      }
+    ],
+    "server_context": [
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "ranges": [
+          [
+            1,
+            168
+          ],
+          [
+            446,
+            516
+          ]
+        ],
+        "coverage": "Partial; origin/bearer/upgrade setup, frame authorization and client registration."
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "ranges": [
+          [
+            630,
+            697
+          ],
+          [
+            4815,
+            4865
+          ]
+        ],
+        "coverage": "Partial; administrator token contract and actual /ws route."
+      },
+      {
+        "path": "nexus/internal/auth/principal.go",
+        "sha256": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+        "ranges": [
+          [
+            1,
+            44
+          ]
+        ],
+        "coverage": "Full 44-line file; header-only BearerToken parser."
+      }
+    ],
+    "invariants": [
+      {
+        "id": "LC09-I01",
+        "claim": "The supplied nonempty -token is transmitted in Authorization as Bearer token, rather than a token query value.",
+        "analysis": "A fresh http.Header receives exactly one Set call in main and is passed through the explicit typed runClient argument to DialContext. The previous query Set and nil dial header are removed.",
+        "citations": [
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+            "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+            "line_start": 268,
+            "line_end": 277,
+            "excerpt": "\t// Keep credentials in the handshake header.\n\tq := u.Query()\n\tq.Del(\"token\")\n\theader := make(http.Header)\n\tif *token != \"\" {\n\t\theader.Set(\"Authorization\", \"Bearer \"+*token)\n\t}\n\tq.Set(\"client_id\", *clientID)\n\tq.Set(\"client_type\", string(protocol.ClientLaptop))\n\tu.RawQuery = q.Encode()"
+          },
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+            "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+            "line_start": 310,
+            "line_end": 331,
+            "excerpt": "\t// Main loop (with auto-reconnect)\n\tfor ctx.Err() == nil {\n\t\terr := runClient(ctx, u.String(), *clientID, *name, nodes, header)\n\t\tif err != nil {\n\t\t\tslog.Warn(\"Connection error, reconnecting in 5s\", \"error\", err)\n\t\t\tselect {\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\tcase <-time.After(5 * time.Second):\n\t\t\t}\n\t\t}\n\t}\n}\n\nvar defaultStoragePort int\n\nfunc runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry, header http.Header) error {\n\tconn, _, err := websocket.DefaultDialer.DialContext(ctx, serverURL, header)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"dial: %w\", err)\n\t}\n\tdefer conn.Close()"
+          }
+        ],
+        "dynamic_support": "All 24 generated green subtests observe the expected header; all 24 red subtests report its absence."
+      },
+      {
+        "id": "LC09-I02",
+        "claim": "Existing lowercase token query state is removed; valid unrelated query values and client metadata remain.",
+        "analysis": "q.Del(\"token\") is unconditional, including when -token is empty. client_id and client_type use the same Set behavior as the preimage, and the remaining parsed Values are encoded. This covers the exact token parameter contract, not arbitrary secret-bearing keys or invalid query syntax.",
+        "citations": [
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-before.go",
+            "source_sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+            "line_start": 268,
+            "line_end": 275,
+            "excerpt": "\t// Build connection URL with auth\n\tq := u.Query()\n\tif *token != \"\" {\n\t\tq.Set(\"token\", *token)\n\t}\n\tq.Set(\"client_id\", *clientID)\n\tq.Set(\"client_type\", string(protocol.ClientLaptop))\n\tu.RawQuery = q.Encode()"
+          },
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+            "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+            "line_start": 268,
+            "line_end": 277,
+            "excerpt": "\t// Keep credentials in the handshake header.\n\tq := u.Query()\n\tq.Del(\"token\")\n\theader := make(http.Header)\n\tif *token != \"\" {\n\t\theader.Set(\"Authorization\", \"Bearer \"+*token)\n\t}\n\tq.Set(\"client_id\", *clientID)\n\tq.Set(\"client_type\", string(protocol.ClientLaptop))\n\tu.RawQuery = q.Encode()"
+          },
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+            "source_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+            "line_start": 51,
+            "line_end": 70,
+            "excerpt": "\t\t\tserverURL := \"ws\" + strings.TrimPrefix(server.URL, \"http\") + \"/ws?token=from-url&keep=retained\"\n\t\t\tcommand := exec.CommandContext(ctx, binary, \"-server\", serverURL, \"-token\", token, \"-id\", \"property-client\")\n\t\t\tcommand.Stdout, command.Stderr = io.Discard, io.Discard\n\t\t\tif err := command.Start(); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tdefer func() {\n\t\t\t\tcancel()\n\t\t\t\t_ = command.Wait()\n\t\t\t}()\n\t\t\tselect {\n\t\t\tcase got := <-received:\n\t\t\t\tif got.authorization != \"Bearer \"+token {\n\t\t\t\t\tt.Error(\"credential was not carried in the authorization header\")\n\t\t\t\t}\n\t\t\t\tif _, present := got.query[\"token\"]; present {\n\t\t\t\t\tt.Error(\"credential query parameter reached the peer\")\n\t\t\t\t}\n\t\t\t\tif got.query.Get(\"keep\") != \"retained\" || got.query.Get(\"client_id\") != \"property-client\" || got.query.Get(\"client_type\") == \"\" {\n\t\t\t\t\tt.Error(\"noncredential query state was not preserved\")"
+          }
+        ],
+        "dynamic_support": "Every case supplies token=from-url&keep=retained. Green rejects a remaining token key and checks keep, client_id and nonempty client_type. Red reports token leakage in all 24."
+      },
+      {
+        "id": "LC09-I03",
+        "claim": "The new credential path matches the actual Nexus administrator client-session contract.",
+        "analysis": "The actual /ws route supplies authTokens.IsAdmin. serveWS obtains headerBearer from auth.BearerToken; TypeClientSession requires adminValid(headerBearer). A query token cannot satisfy that path. A supplied token still must be a valid administrator credential; this change creates no authorization grant.",
+        "citations": [
+          {
+            "path": "nexus/internal/auth/principal.go",
+            "source_sha256": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+            "container": {
+              "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+              "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+            },
+            "line_start": 28,
+            "line_end": 34,
+            "excerpt": "func BearerToken(r *http.Request) string {\n\tparts := strings.Fields(r.Header.Get(\"Authorization\"))\n\tif len(parts) != 2 || !strings.EqualFold(parts[0], \"Bearer\") {\n\t\treturn \"\"\n\t}\n\treturn parts[1]\n}"
+          },
+          {
+            "path": "nexus/cmd/server/ws.go",
+            "source_sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+            "container": {
+              "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+              "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+            },
+            "line_start": 107,
+            "line_end": 124,
+            "excerpt": "\tlegacyValid := func(token string) bool {\n\t\treturn authToken != \"\" && subtle.ConstantTimeCompare([]byte(token), []byte(authToken)) == 1\n\t}\n\tadminValid := options.Admin\n\tif adminValid == nil {\n\t\tadminValid = legacyValid\n\t}\n\tdeviceValid := options.Device\n\tif deviceValid == nil {\n\t\tdeviceValid = func(token, id, group string, bind bool) bool { return id != \"\" && legacyValid(token) }\n\t}\n\theaderBearer := auth.BearerToken(r)\n\tif headerBearer != \"\" && !adminValid(headerBearer) && (options.DeviceToken == nil || !options.DeviceToken(headerBearer)) {\n\t\thttp.Error(w, \"unauthorized\", http.StatusUnauthorized)\n\t\treturn\n\t}\n\n\tconn, err := upgrader.Upgrade(w, r, nil)"
+          },
+          {
+            "path": "nexus/cmd/server/ws.go",
+            "source_sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+            "container": {
+              "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+              "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+            },
+            "line_start": 468,
+            "line_end": 478,
+            "excerpt": "\t\tcase protocol.TypeClientSession:\n\t\t\tvar session protocol.ClientSession\n\t\t\tif err := json.Unmarshal(env.Data, &session); err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif !adminValid(headerBearer) || !validWSDeviceID(session.ClientID) || (registered && (!isClient || session.ClientID != nodeID)) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\tif !registered && manager.GetNode(session.ClientID) != nil {\n\t\t\t\treturn\n\t\t\t}"
+          },
+          {
+            "path": "nexus/cmd/server/main.go",
+            "source_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+            "container": {
+              "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+              "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+            },
+            "line_start": 683,
+            "line_end": 686,
+            "excerpt": "func (s *authTokenStore) IsAdmin(bearer string) bool {\n\tp, ok := s.PrincipalFor(bearer)\n\treturn ok && p.Role == auth.RoleAdmin\n}"
+          },
+          {
+            "path": "nexus/cmd/server/main.go",
+            "source_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+            "container": {
+              "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+              "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+            },
+            "line_start": 4856,
+            "line_end": 4863,
+            "excerpt": "\tmux.HandleFunc(\"/ws\", func(w http.ResponseWriter, r *http.Request) {\n\t\tip := r.RemoteAddr\n\t\tif !rateLimiter.Allow(ip) {\n\t\t\thttp.Error(w, \"rate limit\", http.StatusTooManyRequests)\n\t\t\treturn\n\t\t}\n\t\tserveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions, proxySessions, wsAuthorization{Admin: authTokens.IsAdmin, Device: deviceAuth, DeviceToken: func(token string) bool { _, _, ok := authenticator.DeviceIdentity(token); return ok }})\n\t})"
+          }
+        ],
+        "dynamic_support": "Server behavior is traced statically. The loopback property does not run a Nexus registration session."
+      },
+      {
+        "id": "LC09-I04",
+        "claim": "Cancellation context and reconnect header are wired through the complete reviewed call chain.",
+        "analysis": "main creates one header before its reconnect loop, does not mutate it thereafter, and its only source-bound runClient caller supplies it on each attempt. runClient passes the existing ctx to DialContext. Session registration/read/input logic is unchanged in the normalized diff. The new signature is unexported and there are no other runClient references in the packet client package.",
+        "citations": [
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+            "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+            "line_start": 298,
+            "line_end": 331,
+            "excerpt": "\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\n\t// Handle Ctrl+C gracefully\n\tsigCh := make(chan os.Signal, 1)\n\tsignal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)\n\tgo func() {\n\t\t<-sigCh\n\t\tfmt.Println(\"\\n\\nDisconnecting...\")\n\t\tcancel()\n\t}()\n\n\t// Main loop (with auto-reconnect)\n\tfor ctx.Err() == nil {\n\t\terr := runClient(ctx, u.String(), *clientID, *name, nodes, header)\n\t\tif err != nil {\n\t\t\tslog.Warn(\"Connection error, reconnecting in 5s\", \"error\", err)\n\t\t\tselect {\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\tcase <-time.After(5 * time.Second):\n\t\t\t}\n\t\t}\n\t}\n}\n\nvar defaultStoragePort int\n\nfunc runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry, header http.Header) error {\n\tconn, _, err := websocket.DefaultDialer.DialContext(ctx, serverURL, header)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"dial: %w\", err)\n\t}\n\tdefer conn.Close()"
+          },
+          {
+            "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+            "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+            "line_start": 336,
+            "line_end": 375,
+            "excerpt": "\t// Register as a client session\n\tsession := protocol.ClientSession{\n\t\tClientID: clientID,\n\t\tType:     protocol.ClientLaptop,\n\t\tName:     name,\n\t\tCapabilities: []string{\n\t\t\t\"display\",        // can receive remote display\n\t\t\t\"input\",          // can send keyboard/mouse input\n\t\t\t\"direct_storage\", // can talk directly to nodes (bypassing Nexus)\n\t\t},\n\t\tSupportedDrivers: []protocol.StorageDriver{\n\t\t\tprotocol.StorageGoogleDrive,\n\t\t\tprotocol.StorageWebDAV,\n\t\t\tprotocol.StorageDB,\n\t\t\tprotocol.StorageLocal,\n\t\t},\n\t}\n\tenv := protocol.NewEnvelope(protocol.TypeClientSession, session)\n\tif err := conn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(env)); err != nil {\n\t\treturn fmt.Errorf(\"register: %w\", err)\n\t}\n\tslog.Info(\"Registered client session\", \"client_id\", clientID)\n\n\t// Start read loop\n\terrCh := make(chan error, 2)\n\tgo func() {\n\t\terrCh <- readLoop(ctx, conn, nodes)\n\t}()\n\n\t// Start command input\n\tgo func() {\n\t\terrCh <- inputLoop(ctx, conn, clientID, nodes)\n\t}()\n\n\tselect {\n\tcase err := <-errCh:\n\t\treturn err\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\t}"
+          }
+        ],
+        "dynamic_support": "Both actual CLI builds pass far enough to execute every generated case. This test does not establish graceful SIGINT or stalled-handshake cancellation behavior."
+      }
+    ],
+    "confirmed_preimage_defect": {
+      "id": "LEGACY-CLIENT-CREDENTIAL-TRANSPORT-09",
+      "classification": "Confirmed preimage source defect with retained causal reproduction",
+      "mechanism": "Old main places the CLI token in URL query; old runClient dials with a nil header. Nexus administrator client-session registration requires headerBearer. Both credential assertions fail in every red case after the actual old CLI has built and emitted a request.",
+      "fixed_for_reviewed_scope": true
+    },
+    "confirmed_introduced_defects": [],
+    "unverified_suspicions": [],
+    "regression_assessment": "No confirmed newly introduced regression or security defect found in the bounded change. This is not a full semantic or vulnerability review of the remaining legacy client features."
+  },
+  "causal_execution": {
+    "conditions": {
+      "red": {
+        "receipt_path": "audit/reality/raw/legacy-client09-causal/receipts/red/node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+        "receipt_bytes": 82911,
+        "receipt_sha256": "a2504f6dfd4f7a89bf9a2f5e19711f2cc1ed4c18efd2c5c9973039b64b08228d",
+        "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "cohort_id": "legacy-client09-credential-transport-causal",
+        "attempt_id": "legacy-client09-red-attempt01",
+        "recorded_go": "go version go1.26.3 linux/amd64",
+        "recorded_environment": {
+          "GOFLAGS": "-p=2",
+          "GOMAXPROCS": "2"
+        },
+        "job_sha256": "f15f87b331be83edde2a1f6914a2506b17fc83989ca1eec46bb2e8ac78e5e962",
+        "recomputed_job_sha256": "f15f87b331be83edde2a1f6914a2506b17fc83989ca1eec46bb2e8ac78e5e962",
+        "job_digest_match": true,
+        "encoded_task_equals_sealed_job": true,
+        "unsealed_job_preserved": true,
+        "task_launcher": "python3 /tmp/omegavps-reality-b8c9a9cbe87a8f5da7b0/scripts/reality/run_source_job.py",
+        "receipt_identity_matches": true,
+        "receipt_archive_matches": true,
+        "command_argv_cwd_matches": true,
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^TestLegacyClientCredentialTransportProperties$",
+          "./cmd/client"
+        ],
+        "cwd": "sentry",
+        "execution": {
+          "exit_code": 1,
+          "process_returncode": 1,
+          "output_complete": true,
+          "timed_out": false,
+          "output_limit_exceeded": false,
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          }
+        },
+        "raw_event_verification": {
+          "total": 152,
+          "runs": 25,
+          "terminal_named": 25,
+          "passed": 0,
+          "failed": 25,
+          "skipped": 0,
+          "names_exact": true,
+          "run_names_exact": true,
+          "package_terminals": [
+            {
+              "Time": "2026-12-08T02:37:37.799071363+08:00",
+              "Action": "fail",
+              "Package": "github.com/omega-vps/sentry/cmd/client",
+              "Elapsed": 37.767
+            }
+          ],
+          "red_header_failures": [
+            "TestLegacyClientCredentialTransportProperties/case-00",
+            "TestLegacyClientCredentialTransportProperties/case-01",
+            "TestLegacyClientCredentialTransportProperties/case-02",
+            "TestLegacyClientCredentialTransportProperties/case-03",
+            "TestLegacyClientCredentialTransportProperties/case-04",
+            "TestLegacyClientCredentialTransportProperties/case-05",
+            "TestLegacyClientCredentialTransportProperties/case-06",
+            "TestLegacyClientCredentialTransportProperties/case-07",
+            "TestLegacyClientCredentialTransportProperties/case-08",
+            "TestLegacyClientCredentialTransportProperties/case-09",
+            "TestLegacyClientCredentialTransportProperties/case-10",
+            "TestLegacyClientCredentialTransportProperties/case-11",
+            "TestLegacyClientCredentialTransportProperties/case-12",
+            "TestLegacyClientCredentialTransportProperties/case-13",
+            "TestLegacyClientCredentialTransportProperties/case-14",
+            "TestLegacyClientCredentialTransportProperties/case-15",
+            "TestLegacyClientCredentialTransportProperties/case-16",
+            "TestLegacyClientCredentialTransportProperties/case-17",
+            "TestLegacyClientCredentialTransportProperties/case-18",
+            "TestLegacyClientCredentialTransportProperties/case-19",
+            "TestLegacyClientCredentialTransportProperties/case-20",
+            "TestLegacyClientCredentialTransportProperties/case-21",
+            "TestLegacyClientCredentialTransportProperties/case-22",
+            "TestLegacyClientCredentialTransportProperties/case-23"
+          ],
+          "red_query_failures": [
+            "TestLegacyClientCredentialTransportProperties/case-00",
+            "TestLegacyClientCredentialTransportProperties/case-01",
+            "TestLegacyClientCredentialTransportProperties/case-02",
+            "TestLegacyClientCredentialTransportProperties/case-03",
+            "TestLegacyClientCredentialTransportProperties/case-04",
+            "TestLegacyClientCredentialTransportProperties/case-05",
+            "TestLegacyClientCredentialTransportProperties/case-06",
+            "TestLegacyClientCredentialTransportProperties/case-07",
+            "TestLegacyClientCredentialTransportProperties/case-08",
+            "TestLegacyClientCredentialTransportProperties/case-09",
+            "TestLegacyClientCredentialTransportProperties/case-10",
+            "TestLegacyClientCredentialTransportProperties/case-11",
+            "TestLegacyClientCredentialTransportProperties/case-12",
+            "TestLegacyClientCredentialTransportProperties/case-13",
+            "TestLegacyClientCredentialTransportProperties/case-14",
+            "TestLegacyClientCredentialTransportProperties/case-15",
+            "TestLegacyClientCredentialTransportProperties/case-16",
+            "TestLegacyClientCredentialTransportProperties/case-17",
+            "TestLegacyClientCredentialTransportProperties/case-18",
+            "TestLegacyClientCredentialTransportProperties/case-19",
+            "TestLegacyClientCredentialTransportProperties/case-20",
+            "TestLegacyClientCredentialTransportProperties/case-21",
+            "TestLegacyClientCredentialTransportProperties/case-22",
+            "TestLegacyClientCredentialTransportProperties/case-23"
+          ],
+          "build_failure_output": false
+        },
+        "captured_bytes_match": true,
+        "observed_stdout_bytes_match": true,
+        "observed_stderr_bytes_match": true,
+        "required_patterns": [
+          {
+            "pattern": "\"Action\":\"fail\"[^\\n]*\"Test\":\"TestLegacyClientCredentialTransportProperties\"",
+            "found": true
+          },
+          {
+            "pattern": "credential was not carried in the authorization header",
+            "found": true
+          },
+          {
+            "pattern": "credential query parameter reached the peer",
+            "found": true
+          }
+        ],
+        "forbidden_patterns": [
+          {
+            "pattern": "WARNING: DATA RACE",
+            "found": false
+          },
+          {
+            "pattern": "build failed",
+            "found": false
+          },
+          {
+            "pattern": "undefined:",
+            "found": false
+          },
+          {
+            "pattern": "syntax error",
+            "found": false
+          },
+          {
+            "pattern": "\"Action\":\"skip\"",
+            "found": false
+          }
+        ]
+      },
+      "green": {
+        "receipt_path": "audit/reality/raw/legacy-client09-causal/receipts/green/node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+        "receipt_bytes": 82218,
+        "receipt_sha256": "7ecd572b08f27958ed7892cfd9bca08e5851ba8398892e31c8db88856b928b35",
+        "node": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+        "cohort_id": "legacy-client09-credential-transport-causal",
+        "attempt_id": "legacy-client09-green-attempt01",
+        "recorded_go": "go version go1.26.3 linux/amd64",
+        "recorded_environment": {
+          "GOFLAGS": "-p=2",
+          "GOMAXPROCS": "2"
+        },
+        "job_sha256": "ed289ee3b9a73eada35a01b46ff4d611182d964e60d448cee4ceab0ba03becef",
+        "recomputed_job_sha256": "ed289ee3b9a73eada35a01b46ff4d611182d964e60d448cee4ceab0ba03becef",
+        "job_digest_match": true,
+        "encoded_task_equals_sealed_job": true,
+        "unsealed_job_preserved": true,
+        "task_launcher": "python3 /tmp/omegavps-reality-eef095da01f09e8108d9/scripts/reality/run_source_job.py",
+        "receipt_identity_matches": true,
+        "receipt_archive_matches": true,
+        "command_argv_cwd_matches": true,
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^TestLegacyClientCredentialTransportProperties$",
+          "./cmd/client"
+        ],
+        "cwd": "sentry",
+        "execution": {
+          "exit_code": 0,
+          "process_returncode": 0,
+          "output_complete": true,
+          "timed_out": false,
+          "output_limit_exceeded": false,
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          }
+        },
+        "raw_event_verification": {
+          "total": 104,
+          "runs": 25,
+          "terminal_named": 25,
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "names_exact": true,
+          "run_names_exact": true,
+          "package_terminals": [
+            {
+              "Time": "2026-12-08T02:37:38.134926109+08:00",
+              "Action": "pass",
+              "Package": "github.com/omega-vps/sentry/cmd/client",
+              "Elapsed": 38.294
+            }
+          ],
+          "red_header_failures": [],
+          "red_query_failures": [],
+          "build_failure_output": false
+        },
+        "captured_bytes_match": true,
+        "observed_stdout_bytes_match": true,
+        "observed_stderr_bytes_match": true,
+        "required_patterns": [
+          {
+            "pattern": "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestLegacyClientCredentialTransportProperties\"",
+            "found": true
+          }
+        ],
+        "forbidden_patterns": [
+          {
+            "pattern": "WARNING: DATA RACE",
+            "found": false
+          },
+          {
+            "pattern": "build failed",
+            "found": false
+          },
+          {
+            "pattern": "undefined:",
+            "found": false
+          },
+          {
+            "pattern": "syntax error",
+            "found": false
+          },
+          {
+            "pattern": "\"Action\":\"skip\"",
+            "found": false
+          }
+        ]
+      }
+    },
+    "test_count_interpretation": "25 distinct named tests = 1 parent + 24 generated subtests. The one package completion is a separate event, not a 26th test. Red has 25 FAIL; green has 25 PASS; both have zero skips.",
+    "actual_cli_build": {
+      "success_derived_for_both": true,
+      "separate_numeric_compiler_exit_not_retained": null,
+      "reason": "The complete test source builds the actual package CLI with go build before starting any subtest. A build error calls t.Fatalf. All 24 subtests in each condition proceed to observe an actual request; there is no build-error or missing-handshake diagnostic. Do not mislabel outer red go test exit 1 as a compiler failure.",
+      "citation": {
+        "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+        "source_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "line_start": 19,
+        "line_end": 35,
+        "excerpt": "func TestLegacyClientCredentialTransportProperties(t *testing.T) {\n\tbinary := filepath.Join(t.TempDir(), \"legacy-client\")\n\tbuildCtx, buildCancel := context.WithTimeout(context.Background(), 90*time.Second)\n\tdefer buildCancel()\n\tbuild := exec.CommandContext(buildCtx, \"go\", \"build\", \"-trimpath\", \"-buildvcs=false\", \"-o\", binary, \".\")\n\tif output, err := build.CombinedOutput(); err != nil {\n\t\tt.Fatalf(\"build actual client: %v: %s\", err, output)\n\t}\n\trng := rand.New(rand.NewSource(20261208))\n\talphabet := \"abcXYZ0123456789.-_~+/=\"\n\tfor caseID := 0; caseID < 24; caseID++ {\n\t\tcredential := make([]byte, 1+rng.Intn(64))\n\t\tfor i := range credential {\n\t\t\tcredential[i] = alphabet[rng.Intn(len(alphabet))]\n\t\t}\n\t\ttoken := string(credential)\n\t\tt.Run(fmt.Sprintf(\"case-%02d\", caseID), func(t *testing.T) {"
+      }
+    },
+    "race_claim": {
+      "outer_test_race_flag": true,
+      "race_diagnostics_in_complete_output": 0,
+      "actual_cli_race_instrumentation": "NOT_ESTABLISHED; child go build argv omits -race and the recorded GOFLAGS is only -p=2.",
+      "interpretation": "Accept no reported race in the race-instrumented harness execution; reject race-free actual CLI or full session concurrency certification.",
+      "citation": {
+        "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+        "source_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "line_start": 20,
+        "line_end": 26,
+        "excerpt": "\tbinary := filepath.Join(t.TempDir(), \"legacy-client\")\n\tbuildCtx, buildCancel := context.WithTimeout(context.Background(), 90*time.Second)\n\tdefer buildCancel()\n\tbuild := exec.CommandContext(buildCtx, \"go\", \"build\", \"-trimpath\", \"-buildvcs=false\", \"-o\", binary, \".\")\n\tif output, err := build.CombinedOutput(); err != nil {\n\t\tt.Fatalf(\"build actual client: %v: %s\", err, output)\n\t}"
+      }
+    },
+    "peer_boundary": {
+      "requests_observed_per_condition": 24,
+      "successful_websocket_upgrade_or_session_acceptance": false,
+      "reason": "The observation handler deliberately returns HTTP 401. The CLI header/query property can pass although websocket.DefaultDialer returns a bad handshake. These are 24 observed request-property outcomes, not 24 completed authenticated WebSocket sessions.",
+      "citation": {
+        "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+        "source_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "line_start": 35,
+        "line_end": 47,
+        "excerpt": "\t\tt.Run(fmt.Sprintf(\"case-%02d\", caseID), func(t *testing.T) {\n\t\t\ttype observed struct {\n\t\t\t\tauthorization string\n\t\t\t\tquery         url.Values\n\t\t\t}\n\t\t\treceived := make(chan observed, 1)\n\t\t\tserver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\t\t\tselect {\n\t\t\t\tcase received <- observed{r.Header.Get(\"Authorization\"), r.URL.Query()}:\n\t\t\t\tdefault:\n\t\t\t\t}\n\t\t\t\thttp.Error(w, \"handshake observed\", http.StatusUnauthorized)\n\t\t\t}))"
+      }
+    },
+    "cleanup": {
+      "retained_scope": "Linux owned process groups; not a PID namespace or proof about deliberately detached group escapes.",
+      "test_children": "Each started CLI is canceled and Wait is called in the deferred case cleanup. Wait status is ignored; this proves no graceful client shutdown result.",
+      "receipts": {
+        "red": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        },
+        "green": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        }
+      },
+      "code_citations": [
+        {
+          "path": "audit/reality/raw/legacy-client09-causal/credential_transport_property_test.go",
+          "source_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+          "line_start": 49,
+          "line_end": 60,
+          "excerpt": "\t\t\tctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)\n\t\t\tdefer cancel()\n\t\t\tserverURL := \"ws\" + strings.TrimPrefix(server.URL, \"http\") + \"/ws?token=from-url&keep=retained\"\n\t\t\tcommand := exec.CommandContext(ctx, binary, \"-server\", serverURL, \"-token\", token, \"-id\", \"property-client\")\n\t\t\tcommand.Stdout, command.Stderr = io.Discard, io.Discard\n\t\t\tif err := command.Start(); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tdefer func() {\n\t\t\t\tcancel()\n\t\t\t\t_ = command.Wait()\n\t\t\t}()"
+        },
+        {
+          "path": "audit/reality/raw/legacy-client09-causal/packet_worker.py",
+          "source_sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+          "line_start": 88,
+          "line_end": 116,
+          "excerpt": "def reap_command_group(process):\n    \"\"\"Kill the owned group and reap its leader and adopted descendants, finitely.\"\"\"\n    deadline = time.monotonic() + COMMAND_CLEANUP_SECONDS\n    try:\n        os.killpg(process.pid, signal.SIGKILL)\n    except ProcessLookupError:\n        pass\n    leader_reaped = False\n    try:\n        process.wait(timeout=max(0.01, deadline - time.monotonic()))\n        leader_reaped = True\n    except subprocess.TimeoutExpired:\n        pass\n    adopted_reaped = 0\n    group_gone = False\n    while leader_reaped and time.monotonic() < deadline:\n        try:\n            while os.waitpid(-process.pid, os.WNOHANG)[0]:\n                adopted_reaped += 1\n        except ChildProcessError:\n            pass\n        try:\n            os.killpg(process.pid, 0)\n        except ProcessLookupError:\n            group_gone = True\n            break\n        time.sleep(0.01)\n    return {\"scope\": \"linux-owned-process-group\", \"leader_reaped\": leader_reaped,\n            \"group_gone\": group_gone, \"adopted_reaped\": adopted_reaped}"
+        },
+        {
+          "path": "audit/reality/raw/legacy-client09-causal/packet_worker.py",
+          "source_sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+          "line_start": 119,
+          "line_end": 175,
+          "excerpt": "def run_bounded_command(argv, *, cwd, env, timeout_seconds=120):\n    \"\"\"Retain a finite raw-byte prefix; overflow, timeout, or failed cleanup rejects.\n\n    This owns descendants remaining in the new process group. It is not a PID\n    namespace and does not claim ownership of deliberate setsid/group escapes.\n    \"\"\"\n    buffers = {\"stdout\": bytearray(), \"stderr\": bytearray()}\n    observed = {\"stdout\": 0, \"stderr\": 0}\n    captured = 0\n    timed_out = output_limit_exceeded = False\n    deadline = time.monotonic() + timeout_seconds\n    with owned_child_reaper(), selectors.DefaultSelector() as selector:\n        process = subprocess.Popen(\n            argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,\n            stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n            start_new_session=True, bufsize=0,\n        )\n        try:\n            for name in buffers:\n                selector.register(getattr(process, name), selectors.EVENT_READ, name)\n            while selector.get_map() or process.poll() is None:\n                remaining = deadline - time.monotonic()\n                if remaining <= 0:\n                    timed_out = True\n                    break\n                for key, _ in selector.select(min(0.05, remaining)):\n                    block = os.read(key.fileobj.fileno(), 65536)\n                    if not block:\n                        selector.unregister(key.fileobj)\n                        continue\n                    observed[key.data] += len(block)\n                    keep = min(len(block), MAX_COMMAND_OUTPUT_BYTES - captured)\n                    buffers[key.data].extend(block[:keep])\n                    captured += keep\n                    if keep != len(block):\n                        output_limit_exceeded = True\n                        break\n                if output_limit_exceeded:\n                    break\n        finally:\n            try:\n                cleanup = reap_command_group(process)\n            finally:\n                process.stdout.close()\n                process.stderr.close()\n    complete = not timed_out and not output_limit_exceeded\n    cleanup_ok = cleanup[\"leader_reaped\"] and cleanup[\"group_gone\"]\n    return {\n        \"exit_code\": process.returncode if complete and cleanup_ok else None,\n        \"process_returncode\": process.returncode,\n        \"stdout\": bytes(buffers[\"stdout\"]).decode(errors=\"replace\"),\n        \"stderr\": bytes(buffers[\"stderr\"]).decode(errors=\"replace\"),\n        \"timed_out\": timed_out, \"output_limit_exceeded\": output_limit_exceeded,\n        \"output_limit_bytes\": MAX_COMMAND_OUTPUT_BYTES,\n        \"captured_output_bytes\": captured, \"observed_output_bytes\": observed,\n        \"output_complete\": complete, \"process_cleanup\": cleanup,\n    }"
+        }
+      ]
+    }
+  },
+  "transport": {
+    "checks": {
+      "red": {
+        "distribution_targets": 20,
+        "distribution_bad": [],
+        "collection_targets": 20,
+        "collection_bad": [],
+        "receipt_claims": [
+          {
+            "target": "node-15",
+            "file": "node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+            "actual_retained_name": "node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+            "filename_exact": true,
+            "claimed_file_exists": true,
+            "sha_matches": true,
+            "identity_matches": true
+          }
+        ],
+        "jobs_preseal_unchanged": true
+      },
+      "green": {
+        "distribution_targets": 20,
+        "distribution_bad": [],
+        "collection_targets": 20,
+        "collection_bad": [],
+        "receipt_claims": [
+          {
+            "target": "node-13",
+            "file": "node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+            "actual_retained_name": "node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+            "filename_exact": true,
+            "claimed_file_exists": true,
+            "sha_matches": true,
+            "identity_matches": true
+          }
+        ],
+        "jobs_preseal_unchanged": true
+      }
+    },
+    "batch_exit_code": 0,
+    "batch_exit_interpretation": "The launcher returns zero after receipt creation even when a test intentionally fails; MSC exit zero is transport completion. The actual source-bound commands are red exit 1 / green exit 0.",
+    "msc_summary": "[mscompute-rs] ok=2/2 containers_used=2/20",
+    "distribution_interpretation": "Two test jobs executed on two logical workers. Copy/collection receipts cover 20 registered targets per condition. Neither distribution nor logical identities prove 20 independent physical hosts, capacity or broad application execution.",
+    "authentication_limit": "Retained receipts and source/job digest consistency were checked. These are not signed attestations or independent proof of remote worker honesty.",
+    "launcher_citation": {
+      "path": "scripts/reality/run_source_job.py",
+      "source_sha256": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "container": {
+        "path": "audit/reality/raw/legacy-client09-causal/green-source.json.z",
+        "sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e"
+      },
+      "line_start": 43,
+      "line_end": 67,
+      "excerpt": "    manifest = json.loads((root / \"snapshot-manifest.json\").read_text())\n    files = {}\n    for relative, expected in manifest[\"files\"].items():\n        data = (root / relative).read_bytes()\n        if hashlib.sha256(data).hexdigest() != expected:\n            raise ValueError(\"distributed source does not match immutable manifest\")\n        files[relative] = base64.b64encode(data).decode()\n    os.environ.update(FORCED_GO_ENV)\n    packet = dict(job, files=files)\n    result = run_packet(packet, emit=False)\n    if any(result.get(key) != value for key, value in binding.items()):\n        raise ValueError(\"worker receipt binding differs from requested job\")\n    result[\"archive_sha256\"] = manifest[\"archive_sha256\"]\n    evidence = root / \"verification-results\"\n    evidence.mkdir(exist_ok=True)\n    target = evidence / (result_name + \"-\" + str(os.getpid()) + \"-\" + str(time.time_ns()) + \".json.z\")\n    with target.open(\"xb\") as stream:\n        stream.write(zlib.compress(json.dumps(result, separators=(\",\", \":\")).encode()))\n    print(json.dumps({\"event\": \"validation_finished\", \"job\": job[\"id\"], \"node\": platform.node(),\n                      \"archive_sha256\": manifest[\"archive_sha256\"], \"all_expected\": result[\"all_expected\"],\n                      **binding, \"environment\": result[\"environment\"]}), flush=True)\n    # MSC completion records are transport observations; the source-bound\n    # all_expected field above is the verification verdict. Avoid auto-retrying\n    # a known test failure merely because it returns a nonzero test exit code.\n    return 0"
+    }
+  },
+  "residual_security_gaps": [
+    {
+      "id": "LC09-G01",
+      "status": "CONFIRMED_SOURCE_BEHAVIOR_PREEXISTING_CONDITIONAL_EXPOSURE",
+      "integration_blocker_for_this_bounded_repair": false,
+      "issue": "The client still accepts a caller-selected non-loopback ws:// server with a token. Moving the token from query to a header does not encrypt that connection.",
+      "counterexample": "If invoked with -server ws://remote.example/ws -token <credential>, the reviewed source supplies the credential to the ws dial without enforcing wss. No such remote invocation or interception was performed in this review.",
+      "scope": "Preimage already transmitted that credential over the same chosen ws transport. This repair reduces URL exposure but is not a transport confidentiality fix. The default localhost ws endpoint alone is not evidence of remote exposure.",
+      "citations": [
+        {
+          "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+          "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+          "line_start": 249,
+          "line_end": 277,
+          "excerpt": "func main() {\n\tserver := flag.String(\"server\", \"ws://localhost:8080/ws\", \"Nexus WebSocket URL\")\n\tclientID := flag.String(\"id\", \"\", \"Client ID (default: auto-generated)\")\n\tname := flag.String(\"name\", \"my-laptop\", \"Display name for this client\")\n\ttoken := flag.String(\"token\", \"\", \"Auth token\")\n\tstoragePort := flag.Int(\"storage-port\", 8081, \"Default storage port on VPS nodes\")\n\tflag.Parse()\n\n\tif *clientID == \"\" {\n\t\thostname, _ := os.Hostname()\n\t\t*clientID = fmt.Sprintf(\"client-%s-%d\", hostname, time.Now().UnixMilli()%100000)\n\t}\n\n\tu, err := url.Parse(*server)\n\tif err != nil {\n\t\tslog.Error(\"Invalid server URL\", \"error\", err)\n\t\tos.Exit(1)\n\t}\n\n\t// Keep credentials in the handshake header.\n\tq := u.Query()\n\tq.Del(\"token\")\n\theader := make(http.Header)\n\tif *token != \"\" {\n\t\theader.Set(\"Authorization\", \"Bearer \"+*token)\n\t}\n\tq.Set(\"client_id\", *clientID)\n\tq.Set(\"client_type\", string(protocol.ClientLaptop))\n\tu.RawQuery = q.Encode()"
+        },
+        {
+          "path": "audit/reality/raw/legacy-client09-causal/legacy-client-after.go",
+          "source_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+          "line_start": 326,
+          "line_end": 330,
+          "excerpt": "func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry, header http.Header) error {\n\tconn, _, err := websocket.DefaultDialer.DialContext(ctx, serverURL, header)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"dial: %w\", err)\n\t}"
+        }
+      ]
+    }
+  ],
+  "claim_decisions": [
+    {
+      "claim": "Exact staged repair is supported by source-bound causal red/green evidence.",
+      "decision": "ACCEPT",
+      "limits": "Only the reviewed bytes and the 24 seeded valid header-token properties."
+    },
+    {
+      "claim": "Old source compiles and failures are behavioral rather than build failures.",
+      "decision": "ACCEPT_DERIVED",
+      "limits": "Successful nested compiler return is implied by control flow and all case observations, not a separately retained numeric compiler receipt."
+    },
+    {
+      "claim": "Green has 25 named PASS, zero skips and no race diagnostics.",
+      "decision": "ACCEPT_LITERAL_COUNTS",
+      "limits": "25 includes parent plus 24 cases; child CLI is not established race-instrumented."
+    },
+    {
+      "claim": "Full Nexus authentication/session success, all query shapes, empty or malformed header tokens, wss, retry behavior, cancellation and CLI race freedom are established.",
+      "decision": "REJECT_UNPROVEN",
+      "limits": "No such results in these two jobs."
+    },
+    {
+      "claim": "Historical source08 failing system check is superseded by this green test.",
+      "decision": "REJECT",
+      "limits": "Source08 remains unchanged historically. Candidate composition and any future system execution have separate identities."
+    },
+    {
+      "claim": "This reviewer integrated or changed production/master source.",
+      "decision": "REJECT",
+      "limits": "Only the independent JSON report is written for this objective."
+    }
+  ],
+  "verification": {
+    "fresh_source08_packet_digest_matches_user": true,
+    "fresh_critical_input_hashes_unchanged": true,
+    "protected_R16_R18_reports_unchanged": true,
+    "report_readback": "Final report bytes will be read back and SHA-256 reported in the completion response; no self-referential digest is embedded."
+  }
+}

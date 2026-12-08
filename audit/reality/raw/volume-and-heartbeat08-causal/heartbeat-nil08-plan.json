@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "observed_red_receipt": "audit/reality/raw/application07-regressions-20/receipts/node-09--APPLICATION-07-REGRESSION-12-460382-1796666322949300285.json.z",
+  "red_root": "TestConnectLoopConnectsDirectly",
+  "observed": "Production connectLoop now sends initial heartbeat; legacy test constructs statsCol:nil. Actual compiled source07 test panicked in platform.(*Collector).Sample(0x0).",
+  "candidate": "Explicit unavailable-telemetry error before sampling; do not publish unauthenticated connection or substitute successful telemetry.",
+  "before_sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+  "candidate_sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+  "new_test": {
+    "path": "sentry/cmd/agent/heartbeat_telemetry_property_test.go",
+    "sha256": "4b33717c410fa489b09db8d465310806bb069b3841575c98e0ff8f64992c533a"
+  },
+  "preregistered": {
+    "red_required": "compiled failing root TestInitialHeartbeatUnavailableTelemetryFailsClosed with recovered nil-collector panic",
+    "green_required": [
+      "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+      "TestConnectLoopConnectsDirectly"
+    ],
+    "full_failed_shard_recovery": true,
+    "race": true,
+    "source_unchanged": true
+  }
+}

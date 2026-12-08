@@ -26,10 +26,10 @@ import (
 type RestartPolicy int
 
 const (
-	RestartPolicyNever            RestartPolicy = iota // Never restart (default)
-	RestartPolicyOnFailure                             // Restart only on non-zero exit
-	RestartPolicyAlways                                // Always restart regardless of exit
-	RestartPolicyExponentialBackoff                    // Restart with exponential backoff, capped
+	RestartPolicyNever              RestartPolicy = iota // Never restart (default)
+	RestartPolicyOnFailure                               // Restart only on non-zero exit
+	RestartPolicyAlways                                  // Always restart regardless of exit
+	RestartPolicyExponentialBackoff                      // Restart with exponential backoff, capped
 )
 
 // RestartStrategy configures how to restart.
@@ -105,27 +105,56 @@ func RestartPolicyFromString(s string) (RestartPolicy, error) {
 
 // ProcessMeta holds extended process metadata beyond the base Process struct.
 type ProcessMeta struct {
-	ID            int                    `json:"id"`
-	Command       string                 `json:"command,omitempty"` // required for real restarts
-	Args          []string               `json:"args,omitempty"`
-	Env           map[string]string      `json:"env,omitempty"`
-	WorkDir       string                 `json:"work_dir,omitempty"`
-	Owner         string                 `json:"owner,omitempty"`  // user name
-	Group         string                 `json:"group,omitempty"` // group name
-	Labels        map[string]string      `json:"labels,omitempty"`
-	Restart       RestartStrategy        `json:"restart,omitempty"`
-	RetryCount    int                    `json:"retry_count"`
-	Deadline      time.Time              `json:"deadline,omitempty"`
-	ProcessGroup  int                    `json:"process_group,omitempty"` // group ID
-	CreatedBy     string                 `json:"created_by,omitempty"`   // e.g., "task_engine", "cli"
-	ExitHistory   []ExitRecord           `json:"exit_history,omitempty"`
+	ID           int               `json:"id"`
+	Command      string            `json:"command,omitempty"` // required for real restarts
+	Args         []string          `json:"args,omitempty"`
+	Env          map[string]string `json:"env,omitempty"`
+	WorkDir      string            `json:"work_dir,omitempty"`
+	Owner        string            `json:"owner,omitempty"` // user name
+	Group        string            `json:"group,omitempty"` // group name
+	Labels       map[string]string `json:"labels,omitempty"`
+	Restart      RestartStrategy   `json:"restart,omitempty"`
+	RetryCount   int               `json:"retry_count"`
+	Deadline     time.Time         `json:"deadline,omitempty"`
+	ProcessGroup int               `json:"process_group,omitempty"` // group ID
+	CreatedBy    string            `json:"created_by,omitempty"`    // e.g., "task_engine", "cli"
+	ExitHistory  []ExitRecord      `json:"exit_history,omitempty"`
+}
+
+// snapshotProcessMeta copies every mutable field. Callers must own meta or hold pr.mu.
+func snapshotProcessMeta(meta *ProcessMeta) *ProcessMeta {
+	if meta == nil {
+		return nil
+	}
+	snapshot := *meta
+	if meta.Args != nil {
+		snapshot.Args = make([]string, len(meta.Args))
+		copy(snapshot.Args, meta.Args)
+	}
+	if meta.Env != nil {
+		snapshot.Env = make(map[string]string, len(meta.Env))
+		for key, value := range meta.Env {
+			snapshot.Env[key] = value
+		}
+	}
+	if meta.Labels != nil {
+		snapshot.Labels = make(map[string]string, len(meta.Labels))
+		for key, value := range meta.Labels {
+			snapshot.Labels[key] = value
+		}
+	}
+	if meta.ExitHistory != nil {
+		snapshot.ExitHistory = make([]ExitRecord, len(meta.ExitHistory))
+		copy(snapshot.ExitHistory, meta.ExitHistory)
+	}
+	return &snapshot
 }
 
 // ExitRecord captures a single exit event.
 type ExitRecord struct {
-	ExitedAt  time.Time `json:"exited_at"`
-	ExitCode  int       `json:"exit_code"`
-	Reason    string    `json:"reason,omitempty"`
+	ExitedAt time.Time `json:"exited_at"`
+	ExitCode int       `json:"exit_code"`
+	Reason   string    `json:"reason,omitempty"`
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -134,12 +163,12 @@ type ExitRecord struct {
 
 // ProcessGroup represents a group of related processes with shared lifecycle.
 type ProcessGroup struct {
-	ID          int                    `json:"id"`
-	Name        string                 `json:"name"`
-	Processes   map[int]int            `json:"-"` // managed PID -> process ID
-	CreatedAt   time.Time              `json:"created_at"`
-	Strategy    RestartStrategy        `json:"restart_strategy"`
-	mu          sync.RWMutex
+	ID        int             `json:"id"`
+	Name      string          `json:"name"`
+	Processes map[int]int     `json:"-"` // managed PID -> process ID
+	CreatedAt time.Time       `json:"created_at"`
+	Strategy  RestartStrategy `json:"restart_strategy"`
+	mu        sync.RWMutex
 }
 
 // NewProcessGroup creates a new process group.
@@ -292,7 +321,14 @@ func (pr *ProcessRuntime) ExecuteWithMeta(ctx context.Context, command string, a
 }
 
 // ExecuteAsyncWithMeta starts a process in the background with extended metadata.
+// Launch fields are written back to meta synchronously; runtime updates use a private copy.
 func (pr *ProcessRuntime) ExecuteAsyncWithMeta(ctx context.Context, command string, args []string, meta *ProcessMeta) (int, int, error) {
+	return pr.executeAsyncWithMeta(ctx, command, args, meta, nil)
+}
+
+// executeAsyncWithMeta owns the launch spec in meta. A non-nil restartMeta is
+// runtime-owned and only accessed under pr.mu to preserve shared retry history.
+func (pr *ProcessRuntime) executeAsyncWithMeta(ctx context.Context, command string, args []string, meta, restartMeta *ProcessMeta) (int, int, error) {
 	if meta == nil {
 		meta = &ProcessMeta{}
 	}
@@ -327,10 +363,21 @@ func (pr *ProcessRuntime) ExecuteAsyncWithMeta(ctx context.Context, command stri
 	meta.ID = managedPID
 	meta.ExitHistory = []ExitRecord{}
 
+	ownedMeta := snapshotProcessMeta(meta)
 	pr.mu.Lock()
-	pr.meta[managedPID] = meta
-	if meta.ProcessGroup > 0 {
-		if g, ok := pr.groups[meta.ProcessGroup]; ok {
+	if restartMeta != nil {
+		// Keep the existing lineage's counters and configuration. Only the launch
+		// fields changed by this execution are replaced, while holding the lock.
+		restartMeta.ID = managedPID
+		restartMeta.Command = ownedMeta.Command
+		restartMeta.Args = ownedMeta.Args
+		restartMeta.WorkDir = ownedMeta.WorkDir
+		restartMeta.ExitHistory = ownedMeta.ExitHistory
+		ownedMeta = restartMeta
+	}
+	pr.meta[managedPID] = ownedMeta
+	if ownedMeta.ProcessGroup > 0 {
+		if g, ok := pr.groups[ownedMeta.ProcessGroup]; ok {
 			g.Add(managedPID)
 		}
 	}
@@ -343,18 +390,18 @@ func (pr *ProcessRuntime) ExecuteAsyncWithMeta(ctx context.Context, command stri
 	return managedPID, proc.PID, nil
 }
 
-// GetMeta returns process metadata for a managed PID.
+// GetMeta returns an independent metadata snapshot for a managed PID.
 func (pr *ProcessRuntime) GetMeta(managedPID int) (*ProcessMeta, bool) {
 	pr.mu.RLock()
 	defer pr.mu.RUnlock()
 	m, ok := pr.meta[managedPID]
-	return m, ok
+	return snapshotProcessMeta(m), ok
 }
 
-// SetMeta updates process metadata.
+// SetMeta stores a private copy of process metadata.
 func (pr *ProcessRuntime) SetMeta(managedPID int, meta *ProcessMeta) {
 	pr.mu.Lock()
-	pr.meta[managedPID] = meta
+	pr.meta[managedPID] = snapshotProcessMeta(meta)
 	pr.mu.Unlock()
 }
 
@@ -418,10 +465,10 @@ func (pr *ProcessRuntime) reapZombies() {
 			slog.Debug("[ProcessRuntime] scheduling restart",
 				"pid", p.ID, "retry", meta.RetryCount, "delay", delay)
 
-			// Launch restart goroutine — relaunches the exact recorded
-			// command/args under the same metadata.
+			// Read the launch spec under the lock. The delayed goroutine owns
+			// its copy; shared retry history is updated only under pr.mu.
 			pr.wg.Add(1)
-			go func(m *ProcessMeta, d time.Duration) {
+			go func(m, lineage *ProcessMeta, oldPID int, d time.Duration) {
 				defer pr.wg.Done()
 				select {
 				case <-pr.stopCh:
@@ -441,16 +488,16 @@ func (pr *ProcessRuntime) reapZombies() {
 						defer cancel()
 					}
 				}
-				osPID, realPID, err := pr.ExecuteAsyncWithMeta(restartCtx, m.Command, m.Args, m)
+				osPID, realPID, err := pr.executeAsyncWithMeta(restartCtx, m.Command, m.Args, m, lineage)
 				if err != nil {
 					slog.Error("[ProcessRuntime] restart failed",
 						"command", m.Command, "error", err)
 					return
 				}
 				slog.Info("[ProcessRuntime] process restarted",
-					"old_pid", p.ID, "new_pid", osPID, "os_pid", realPID,
+					"old_pid", oldPID, "new_pid", osPID, "os_pid", realPID,
 					"retry", m.RetryCount)
-			}(meta, delay)
+			}(snapshotProcessMeta(meta), meta, p.ID, delay)
 		}
 	}
 }
@@ -521,6 +568,7 @@ func (pr *ProcessRuntime) SignalGroup(groupID int, signal string) error {
 // ─────────────────────────────────────────────────────────────────────
 
 func (pr *ProcessRuntime) watchExit(managedPID int) {
+	defer pr.wg.Done()
 	// Wait for the process to exit by polling
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
@@ -560,14 +608,18 @@ func (pr *ProcessRuntime) Stop(ctx context.Context) error {
 	pr.stopped.Store(true)
 	close(pr.stopCh)
 
-	// Kill all groups
+	// Snapshot group IDs before KillGroup takes pr.mu itself.
 	pr.mu.RLock()
+	groupIDs := make([]int, 0, len(pr.groups))
 	for id := range pr.groups {
+		groupIDs = append(groupIDs, id)
+	}
+	pr.mu.RUnlock()
+	for _, id := range groupIDs {
 		if err := pr.KillGroup(id); err != nil {
 			slog.Warn("[ProcessRuntime] group kill error", "group_id", id, "error", err)
 		}
 	}
-	pr.mu.RUnlock()
 
 	// Wait for background goroutines
 	done := make(chan struct{})

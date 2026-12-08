@@ -1,0 +1,339 @@
+{
+  "interrupted": false,
+  "not_performance_samples": true,
+  "stress": [
+    {
+      "case": "interrupt_once",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "exit_75_observed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true,
+        "retry_observed": true
+      },
+      "condition": "H1",
+      "run_id": "60c6d297ad0e460d8fe64017d46591fd",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "duplicate_results",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true
+      },
+      "condition": "H1",
+      "run_id": "5c84bbba29d449dbb80c0a9450d77e2d",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "interrupt_always",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "exhaustion_rejected": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "three_attempts_observed": true
+      },
+      "condition": "H1",
+      "run_id": "38504f44ce6d49b7b2f623c1b06d65d6",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "cancel_after_result",
+      "checks": {
+        "attempts_bounded": true,
+        "cancellation_observed": true,
+        "cancellation_requested": true,
+        "cleanup_confirmed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "real_work_observed": true
+      },
+      "condition": "H1",
+      "run_id": "e55caf390ccd4014bdcd7ee7565c8138",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "interrupt_once",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "exit_75_observed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true,
+        "retry_observed": true
+      },
+      "condition": "H2",
+      "run_id": "e4631ba943d8468f8ec373e3dba157d7",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "duplicate_results",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true
+      },
+      "condition": "H2",
+      "run_id": "7ccff78ac4e8420382a2857410390200",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "interrupt_always",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "exhaustion_rejected": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "three_attempts_observed": true
+      },
+      "condition": "H2",
+      "run_id": "76b22d55917549e2b62f06dd9a76b1c3",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "cancel_after_result",
+      "checks": {
+        "attempts_bounded": true,
+        "cancellation_observed": true,
+        "cancellation_requested": true,
+        "cleanup_confirmed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "real_work_observed": true
+      },
+      "condition": "H2",
+      "run_id": "e4943d7676e8461c827941e2047b314e",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "interrupt_once",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "exit_75_observed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true,
+        "retry_observed": true
+      },
+      "condition": "H3",
+      "run_id": "4cc909c9175d4aa2b061c201d17bb0e0",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "duplicate_results",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "duplicate_suppressed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "outputs_complete": true
+      },
+      "condition": "H3",
+      "run_id": "3f4d78d307e84e7db1f51c384883b44d",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "interrupt_always",
+      "checks": {
+        "attempts_bounded": true,
+        "cleanup_confirmed": true,
+        "exhaustion_rejected": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "three_attempts_observed": true
+      },
+      "condition": "H3",
+      "run_id": "9664ed4b568047d4b3374dc8bb2c2e56",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "cancel_after_result",
+      "checks": {
+        "attempts_bounded": true,
+        "cancellation_observed": true,
+        "cancellation_requested": true,
+        "cleanup_confirmed": true,
+        "inflight_bounded": true,
+        "no_oracle_mismatch": true,
+        "real_work_observed": true
+      },
+      "condition": "H3",
+      "run_id": "cfa8864a1d784ef298c30e0320fd1d7f",
+      "scope": "real subprocess interruption/RPC/cleanup; pure-task result deduplication, no external side effects",
+      "transport": "ssh"
+    },
+    {
+      "case": "invalid_and_oversized_input",
+      "checks": {
+        "both_rejected": true,
+        "cleanup_confirmed": true
+      },
+      "cleanup": {
+        "bye_seen": true,
+        "child_pid": 1853174,
+        "confirmed": true,
+        "execution_namespace_id": "3d944e7aa2438ae58f7085041ca920092fbd0f73359ff973086c9250f60ca42e",
+        "exit_code": 0,
+        "identity_fingerprint_sha256": "c3f63bf754913d09d5dc9738df7883fc823e264a6f6499dfce932357f906aea4",
+        "input_payload_bytes": 1048582,
+        "kill_sent": false,
+        "local_child_exited": true,
+        "machine_id_sha256": "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f",
+        "remote_exit_confirmed": true,
+        "seconds": 0.33127590199001133,
+        "started": true,
+        "stderr_bytes": 0,
+        "stderr_overflow": false,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdin_bytes_queued": 1482592,
+        "stdout_bytes_read": 1664,
+        "terminate_sent": false,
+        "worker_slot": 0
+      },
+      "errors": [],
+      "rejections": [
+        true,
+        true
+      ],
+      "transport": "ssh"
+    },
+    {
+      "case": "idempotent_replay",
+      "checks": {
+        "both_replies_complete": true,
+        "cleanup_confirmed": true,
+        "first_computes": true,
+        "oracle_matches": true,
+        "replay_does_not_recompute": true
+      },
+      "cleanup": {
+        "bye_seen": true,
+        "child_pid": 1853181,
+        "confirmed": true,
+        "execution_namespace_id": "3d944e7aa2438ae58f7085041ca920092fbd0f73359ff973086c9250f60ca42e",
+        "exit_code": 0,
+        "identity_fingerprint_sha256": "c3f63bf754913d09d5dc9738df7883fc823e264a6f6499dfce932357f906aea4",
+        "input_payload_bytes": 768,
+        "kill_sent": false,
+        "local_child_exited": true,
+        "machine_id_sha256": "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f",
+        "remote_exit_confirmed": true,
+        "seconds": 0.3445005939574912,
+        "started": true,
+        "stderr_bytes": 0,
+        "stderr_overflow": false,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdin_bytes_queued": 86147,
+        "stdout_bytes_read": 3206,
+        "terminate_sent": false,
+        "worker_slot": 0
+      },
+      "errors": [],
+      "responses": [
+        [
+          {
+            "cpu_ns": 153342,
+            "digest": "31a1b762de368d36ef99023ea5ea114e82a79a312d20fbfe320c55f1d440ea3a",
+            "executed": true,
+            "kind": "task_result",
+            "lease": "replay:0",
+            "rounds": 64,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0000",
+            "worker_id": 0
+          },
+          {
+            "cpu_ns": 139533,
+            "digest": "90d4b9a2e9e88a58d31b515106ccbc1206c876cbf3c3f530075ba711a12087ff",
+            "executed": true,
+            "kind": "task_result",
+            "lease": "replay:0",
+            "rounds": 64,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0001",
+            "worker_id": 0
+          },
+          {
+            "cpu_ns": 130448,
+            "digest": "2fc8a5b62851ad9090b8b2db0232a06bcf129d7a2c128136fa597705d10525c5",
+            "executed": true,
+            "kind": "task_result",
+            "lease": "replay:0",
+            "rounds": 64,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0002",
+            "worker_id": 0
+          }
+        ],
+        [
+          {
+            "cpu_ns": 2865,
+            "digest": "31a1b762de368d36ef99023ea5ea114e82a79a312d20fbfe320c55f1d440ea3a",
+            "executed": false,
+            "kind": "task_result",
+            "lease": "replay:1",
+            "rounds": 0,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0000",
+            "worker_id": 0
+          },
+          {
+            "cpu_ns": 2289,
+            "digest": "90d4b9a2e9e88a58d31b515106ccbc1206c876cbf3c3f530075ba711a12087ff",
+            "executed": false,
+            "kind": "task_result",
+            "lease": "replay:1",
+            "rounds": 0,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0001",
+            "worker_id": 0
+          },
+          {
+            "cpu_ns": 7663,
+            "digest": "2fc8a5b62851ad9090b8b2db0232a06bcf129d7a2c128136fa597705d10525c5",
+            "executed": false,
+            "kind": "task_result",
+            "lease": "replay:1",
+            "rounds": 0,
+            "run_id": "1013e251c67f4f04b7ec4414d564139d",
+            "task_id": "replay-0002",
+            "worker_id": 0
+          }
+        ]
+      ],
+      "run_id": "1013e251c67f4f04b7ec4414d564139d",
+      "scope": "real RPC replay and process-local pure-result cache; no durable or external-side-effect commit guarantee",
+      "transport": "ssh"
+    }
+  ],
+  "transport": "ssh"
+}

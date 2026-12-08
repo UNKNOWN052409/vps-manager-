@@ -5,6 +5,7 @@
 package terminal
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -30,6 +31,9 @@ type sessionImpl struct {
 	cols      int
 	createdAt time.Time
 
+	readMu  sync.Mutex // serializes reads and protects pending input
+	pending []byte
+
 	input  chan []byte // user keystrokes waiting to be written to the pty
 	output chan []byte // shell output waiting to be forwarded to the user
 	done   chan struct{}
@@ -48,8 +52,10 @@ func (s *sessionImpl) ID() string { return s.id }
 
 // Write delivers shell-produced output toward attached users.
 func (s *sessionImpl) Write(p []byte) (int, error) {
+	// Own the queued bytes before returning; io.Writer callers may reuse p.
+	data := bytes.Clone(p)
 	select {
-	case s.output <- p:
+	case s.output <- data:
 		return len(p), nil
 	case <-s.done:
 		return 0, io.EOF
@@ -58,15 +64,34 @@ func (s *sessionImpl) Write(p []byte) (int, error) {
 
 // Read consumes user keystrokes; the pty input pump feeds them to the shell.
 func (s *sessionImpl) Read(p []byte) (int, error) {
-	select {
-	case data, ok := <-s.input:
-		if !ok {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	s.readMu.Lock()
+	defer s.readMu.Unlock()
+
+	for len(s.pending) == 0 {
+		select {
+		case <-s.done:
+			return 0, io.EOF
+		default:
+		}
+		select {
+		case data, ok := <-s.input:
+			if !ok {
+				return 0, io.EOF
+			}
+			s.pending = data
+		case <-s.done:
 			return 0, io.EOF
 		}
-		return copy(p, data), nil
-	case <-s.done:
-		return 0, io.EOF
 	}
+	n := copy(p, s.pending)
+	s.pending = s.pending[n:]
+	if len(s.pending) == 0 {
+		s.pending = nil
+	}
+	return n, nil
 }
 
 // Close kills the shell process and releases the session.
@@ -386,13 +411,26 @@ func (m *ManagerImpl) Attach(ctx context.Context, id string, stdin io.Reader, st
 		}()
 		b := make([]byte, 4096)
 		for {
-			n, err := stdin.Read(b)
-			if err != nil {
-				return
-			}
 			select {
-			case s.input <- b[:n]:
 			case <-s.done:
+				return
+			case <-ctx.Done():
+				return
+			default:
+			}
+			n, err := stdin.Read(b)
+			if n > 0 {
+				// Read will consume this later, after stdin reuses b.
+				data := bytes.Clone(b[:n])
+				select {
+				case s.input <- data:
+				case <-s.done:
+					return
+				case <-ctx.Done():
+					return
+				}
+			}
+			if err != nil {
 				return
 			}
 		}

@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "worker": "R03",
+  "date": "2026-12-07",
+  "implementation_status": "IMPLEMENTED_BUT_UNVERIFIED",
+  "scope": {
+    "entrypoint": "sentry/cmd/agent/main.go: Executor.doExecContext",
+    "ownership": "Only the doExecContext capture block, new exec_process helpers/focused tests, and this manifest were written.",
+    "production_change": "Replace the four-line CombinedOutput/WaitDelay block with out, err := runExecProcess(ctx, cmd). Existing allowlist, shell selection, environment, stdin, timeout, context-error precedence, and result/event handling remain in main.go.",
+    "main_preimage_bytes": 96976,
+    "main_preimage_sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7",
+    "outside_main_edit_preserved": true
+  },
+  "source_manifest": [
+    {
+      "path": "sentry/cmd/agent/exec_process.go",
+      "bytes": 1519,
+      "sha256": "b3b14522a5d0497585466d47de77d63cb82209952d6fccea3e02a880b91bb98e",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_buffer_test.go",
+      "bytes": 2014,
+      "sha256": "4aed4024e01e70130731a35b9a3b855412b59b7cb6aea4decd74bc1859ff9355",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_other.go",
+      "bytes": 395,
+      "sha256": "d035e7fb68320cb4f01a7897b6dabbe104f3afea037771d168b2cc52bbaed32e",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_property_test.go",
+      "bytes": 4666,
+      "sha256": "f13a149bafbd76caec9b49e933f6453c5da480d299d1c9a7fcfb14c91cf3801e",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_unix.go",
+      "bytes": 2121,
+      "sha256": "186280d7c818760e253d015f35f40d7ad2a58ff6f6656f04528861c24afdbe2f",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_unix_test.go",
+      "bytes": 3771,
+      "sha256": "e192f5eb591d1a1df6d7b67c4135918a34fb3301c9923b47d93308929f085fad",
+      "change": "new scoped file",
+      "preimage_sha256": null
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "bytes": 96789,
+      "sha256": "ea653885bd4030971061f174a327f4273346cceff92cadf301a90e7573162e77",
+      "change": "localized doExecContext capture call",
+      "preimage_sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7"
+    }
+  ],
+  "contracts": {
+    "output": {
+      "combined_payload_bytes": 1048576,
+      "truncation_marker": "\n[output truncated after 1048576 bytes]\n",
+      "marker_bytes": 40,
+      "capture": "One mutex-protected stdout/stderr prefix budget. Writers return len(p), nil and discard excess while pipes continue draining. Snapshot copies do not alias.",
+      "truth": "Truncation alone does not change successful exit to failure. Nonzero exits and context cancellation retain failure. Existing error suffixes are outside the captured-byte cap.",
+      "pipe_drain_limit_ms": 1000
+    },
+    "process_lifetime": {
+      "linux": "Own process group via Setpgid. Context cancellation signals negative PGID with TERM, waits 200 ms, then KILL. Normal/failed root exit triggers group KILL before reaping. A blocking EINTR-retried waitid(WEXITED|WNOWAIT) observes root exit without releasing leader identity; the observation goroutine is received before cmd.Wait. Root Wait and capture drainage are joined.",
+      "term_grace_ms": 200,
+      "windows": "Unchanged CommandContext direct-child cancellation, with common bounded output and one-second WaitDelay; no Job Object or descendant guarantee.",
+      "other_platforms": "Non-Linux builds use the direct-child backend. This patch does not extend Unix process-group ownership to BSD/macOS.",
+      "escape_limit": "Children deliberately entering another process group/session are not contained. This is not a cgroup or sandbox.",
+      "cleanup_errors": "Signal/observation errors are joined with the process wait error; context errors still have existing main.go precedence."
+    }
+  },
+  "regression_tests": [
+    {
+      "name": "TestExecLargeOutputBoundedProperty",
+      "file": "sentry/cmd/agent/exec_process_property_test.go",
+      "probe": "Public doExecContext helper emits exact-cap output, >3 MiB mixed stdout/stderr with exit zero, and cap+1 bytes with exit seven. Assert retained prefix, exact truncation marker/size, and exit truth.",
+      "expected_old_behavior": "Over-cap cases return unbounded output without the marker; assertions fail."
+    },
+    {
+      "name": "TestExecTimeoutProcessGroupProperty",
+      "file": "sentry/cmd/agent/exec_process_unix_test.go",
+      "probe": "Linux fixture root and ordinary child announce TCP readiness; both ignore TERM and the child retains capture pipes. Actual timeout_ms=3000 must return deadline failure and the child must no longer echo on its still-open control peer.",
+      "expected_old_behavior": "CommandContext kills only the root; after WaitDelay the child is still able to echo, failing termination assertion."
+    },
+    {
+      "name": "TestExecNormalChildrenTerminatedProperty",
+      "file": "sentry/cmd/agent/exec_process_unix_test.go",
+      "probe": "Readiness-acknowledged root spawns an ordinary child with stdout/stderr redirected away from capture. Release root to exit normally; preserve empty successful result and observe child termination.",
+      "expected_old_behavior": "Root returns success while the child remains able to echo; termination assertion fails."
+    },
+    {
+      "name": "TestExecProcessCapturePartitionAndConcurrencyProperty",
+      "file": "sentry/cmd/agent/exec_process_buffer_test.go",
+      "probe": "Varied partitions across cap, independent snapshot mutation, and sixteen concurrent writers check full write counts, exact combined cap/prefix/marker, and mutex behavior under remote race testing.",
+      "expected_old_behavior": "New private-helper unit property; public old-source replay excludes this file."
+    },
+    {
+      "name": "TestExecProcessPropertyHelper",
+      "file": "sentry/cmd/agent/exec_process_property_test.go",
+      "probe": "Opt-in real subprocess fixture; ordinary parent execution is harmless. Fixture I/O and control peers carry deadlines; failed replay closes control peers and joins the execution worker."
+    }
+  ],
+  "validation": {
+    "executed": "Local Node filesystem reads, guarded writes, byte-for-byte readback, main.go outside-block equality, local installed/cached Go/x/sys API signature inspection, and SHA256 computation only.",
+    "not_executed": [
+      "gofmt",
+      "Go compilation",
+      "ordinary tests",
+      "race tests",
+      "old-source red replay",
+      "Windows cross-compilation or native execution"
+    ],
+    "shell_commands_executed": 0,
+    "master_cluster_checks": [
+      {
+        "workdir": "sentry",
+        "command": "go test ./cmd/agent -run '^TestExec(LargeOutputBounded|TimeoutProcessGroup|NormalChildrenTerminated|ProcessCapturePartitionAndConcurrency)Property$' -count=1 -timeout=90s"
+      },
+      {
+        "workdir": "sentry",
+        "command": "go test -race ./cmd/agent -run '^TestExec(LargeOutputBounded|TimeoutProcessGroup|NormalChildrenTerminated|ProcessCapturePartitionAndConcurrency)Property$' -count=20 -timeout=600s"
+      },
+      {
+        "workdir": "sentry",
+        "command": "go test ./cmd/agent -run '^Test(ExecInputAndChunkParametersProperty|ExecInvalidLimitProperty|ExecCanceledBeforeLaunchProperty|ExecCancellationAfterStartProperty|ExecuteCanceledFullResultQueueProperty)$' -count=1 -timeout=90s"
+      },
+      {
+        "workdir": "sentry",
+        "command": "GOOS=windows GOARCH=amd64 go test -c -o /tmp/sentry-exec-process-tests.exe ./cmd/agent"
+      }
+    ],
+    "old_source_replay": "Use immutable old agent source whose main.go matches the preimage hash, adding only exec_process_property_test.go and exec_process_unix_test.go. These two files use existing APIs and do not depend on the new production helpers. Exclude exec_process_buffer_test.go. Select the three public behavioral properties; expect large-output and descendant-lifetime assertions to fail. No red/green outcome has been executed or claimed.",
+    "freeze": "Manifest hashes are exact current pre-gofmt source bytes. Master formatting creates a new source snapshot and requires fresh hashes."
+  },
+  "remaining_issues": [
+    "Windows and other non-Linux platforms intentionally retain direct-child cancellation; no process-tree claim.",
+    "Linux descendants that create another process group/session can escape.",
+    "No new default wall-clock deadline is imposed. A caller without a deadline can run indefinitely while captured output remains capped.",
+    "SIGKILL does not provide a hard wall-clock guarantee against uninterruptible kernel waits or privilege boundaries.",
+    "The separate sentry/internal/executor manager synchronous CombinedOutput and async pipe-drain ordering are outside this approved lane.",
+    "Remote compilation/race/red-green validation and formatting remain pending."
+  ]
+}

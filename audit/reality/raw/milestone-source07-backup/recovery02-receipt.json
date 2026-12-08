@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "attempt": "source07-backup-recovery02",
+  "started_unix": 1796667765.9022188,
+  "prior_attempt": {
+    "script": "sync_milestone_v2.py",
+    "outcome": "TIMEOUT_180S_NO_SUCCESS_RECEIPT",
+    "sync_stdout_retained": true,
+    "sync_stderr_retained": true
+  },
+  "manifest_sha256": "feb4051e6b80be28b5e3f2553853da4e28d208a16e27b52d2c881520dadda50e",
+  "whitelisted_files": 100,
+  "whitelisted_bytes": 36237429,
+  "destination": "gdrive:mscompute-projects/reality-milestone-20261207-source07",
+  "operations": [
+    {
+      "label": "recovery02-check-before",
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 2.427028288017027
+    },
+    {
+      "label": "recovery02-ms-sync",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 70.47614519193303
+    },
+    {
+      "label": "recovery02-check-after",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.9865131470141932
+    }
+  ],
+  "status": "REMOTE_WHITELIST_CHECK_PASS_AFTER_RESUME",
+  "prior_transfer_pids_still_active": [],
+  "finished_unix": 1796667842.9183426
+}

@@ -1,0 +1,178 @@
+{
+  "schema": "omegavps.executor-context-repair.v1",
+  "worker": "R03",
+  "date": "2026-12-07",
+  "status": "source_frozen_pending_master05_validation",
+  "scope": {
+    "production": [
+      "nexus/internal/executor/distributed.go"
+    ],
+    "new_tests": [
+      "nexus/internal/executor/context_dispatch_property_test.go"
+    ],
+    "report": "audit/reality/workers/executor-context-repair.json",
+    "excluded": "No fleet registry/blocked-writer fixtures, server adapters, protocol files, existing tests, or other lanes edited. No shell/tests/gofmt executed."
+  },
+  "handoff_basis": {
+    "path": "audit/reality/workers/queued-cancel-repair.json",
+    "bytes": 13090,
+    "sha256": "897860846a0ef1a0bb2ee1faf1dc8f93c4ccd28a5e3e63aa4c1c5ce7d534d172",
+    "api_handoff": "func (r *ConnRegistry) SendCommandMultiplexedContext(ctx context.Context, nodeID string, cmd protocol.Command) <-chan protocol.CommandResult",
+    "registry_dependency": {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 15732,
+      "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+      "unchanged_from_inspection": true
+    }
+  },
+  "source_manifest": [
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "bytes": 12303,
+      "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f"
+    },
+    {
+      "path": "nexus/internal/executor/context_dispatch_property_test.go",
+      "bytes": 7367,
+      "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44"
+    }
+  ],
+  "production_preimage": {
+    "path": "nexus/internal/executor/distributed.go",
+    "bytes": 11936,
+    "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9"
+  },
+  "exact_change": {
+    "function": "(*DistributedExecutor).dispatchOne",
+    "line_start": 315,
+    "line_end": 323,
+    "preimage": "\tresultCh := de.registry.SendCommandMultiplexed(task.NodeID, cmd)",
+    "replacement": "\tvar resultCh <-chan protocol.CommandResult\n\tif registry, ok := de.registry.(interface {\n\t\tSendCommandMultiplexedContext(context.Context, string, protocol.Command) <-chan protocol.CommandResult\n\t}); ok {\n\t\tresultCh = registry.SendCommandMultiplexedContext(taskCtx, task.NodeID, cmd)\n\t} else {\n\t\t// Preserve commandRegistry implementations without context support.\n\t\tresultCh = de.registry.SendCommandMultiplexed(task.NodeID, cmd)\n\t}",
+    "all_other_production_bytes_preserved": true
+  },
+  "api_handoff": {
+    "context_method": "SendCommandMultiplexedContext(context.Context, string, protocol.Command) <-chan protocol.CommandResult",
+    "passed_context": "taskCtx from context.WithTimeout(ctx, timeout), not Background or only the parent context.",
+    "selection": "Optional structural interface assertion on de.registry; capable implementations exclusively use the context method. Existing commandRegistry interface and legacy-only test doubles remain compatible.",
+    "production_concrete_proof": {
+      "constructor": "New(manager *fleet.Manager, registry *fleet.ConnRegistry) stores the nonnil concrete registry pointer unchanged in commandRegistry.",
+      "compile_time_assertion": "New test file asserts *fleet.ConnRegistry implements the exact context method signature.",
+      "constructor_regression": "TestDistributedProductionRegistryContextCapability asserts the stored optional-interface value is the same concrete registry pointer.",
+      "evidence_status": "Source inspected and assertions written; compiler/test execution remains master-owned."
+    },
+    "preserved": [
+      "Existing task timeout derivation, timeout_ms rounding and cancellation errors.",
+      "Existing exec/chunk/input command parameters, reducers and success/failure handling.",
+      "Existing commandRegistry mock method and fallback for implementations without context support."
+    ],
+    "closure_boundary": "This adapter supplies caller/task cancellation to the frozen fleet queued-write gate. It does not recall frames already committed to transport, terminate arbitrary remote work, add resource reservations, or repair other direct registry callers."
+  },
+  "tests": {
+    "new_test_functions": [
+      {
+        "name": "TestDistributedDispatchContextCancellationProperty",
+        "path": "nexus/internal/executor/context_dispatch_property_test.go",
+        "line": 73
+      },
+      {
+        "name": "TestDistributedDispatchContextReleasedOnResult",
+        "path": "nexus/internal/executor/context_dispatch_property_test.go",
+        "line": 158
+      },
+      {
+        "name": "TestDistributedDispatchLegacyRegistryCompatibility",
+        "path": "nexus/internal/executor/context_dispatch_property_test.go",
+        "line": 205
+      },
+      {
+        "name": "TestDistributedProductionRegistryContextCapability",
+        "path": "nexus/internal/executor/context_dispatch_property_test.go",
+        "line": 215
+      }
+    ],
+    "properties": [
+      {
+        "name": "TestDistributedDispatchContextCancellationProperty",
+        "cases": [
+          "RunDistributed",
+          "RunDistributedWithInput"
+        ],
+        "assertions": [
+          "Context-capable spy method called exactly once; legacy spy method never called.",
+          "Received context is the timeout-derived child with parent context values and the original positive task deadline.",
+          "Command action/ID/payload/input and positive bounded timeout_ms retained.",
+          "Parent cancellation closes received task context and is returned as context.Canceled by the executor.",
+          "Dispatch goroutines joined on success and failure using channels and bounded guards."
+        ],
+        "expected_old_source": "Fails when the spy receives the legacy call; cleanup cancels and joins the collector. This replay expectation is not an executed result."
+      },
+      {
+        "name": "TestDistributedDispatchContextReleasedOnResult",
+        "cases": [
+          "success result",
+          "failure result"
+        ],
+        "assertions": [
+          "Result truth/output retained.",
+          "Context path selected, no legacy fallback.",
+          "Derived task context released after either result without cancelling parent."
+        ],
+        "expected_old_source": "Fails because only the legacy spy method is called."
+      },
+      {
+        "name": "TestDistributedDispatchLegacyRegistryCompatibility",
+        "assertions": [
+          "A registry implementing only the existing method still dispatches once and preserves the successful result."
+        ]
+      },
+      {
+        "name": "TestDistributedProductionRegistryContextCapability",
+        "assertions": [
+          "Concrete production constructor retains the context-aware fleet registry; compile-time exact API assertion."
+        ]
+      }
+    ],
+    "existing_test_files": [
+      {
+        "path": "nexus/internal/executor/distributed_property_test.go",
+        "bytes": 8026,
+        "sha256": "57f7b1cfcda7f87a800dffab8423ecec71c4c478fd6e54a43ab5d6a1461e7ee8",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "bytes": 11240,
+        "sha256": "28d0d7543b9274500b76fbd7a6c63ea763d96edb348d5ee72d44ced1f6570e88",
+        "unchanged": true
+      }
+    ],
+    "real_registry_blocked_writer_tests": "Remain owned by Cicero/fleet lane; no duplicate end-to-end transport tests introduced.",
+    "execution_status": "not_executed_locally"
+  },
+  "validation": {
+    "local_shell_commands": 0,
+    "local_tests": 0,
+    "local_builds": 0,
+    "gofmt_runs": 0,
+    "source_and_test_readback_verified": true,
+    "existing_test_files_unchanged": true,
+    "master_required": [
+      "Include this source/test pair and frozen queued-cancel registry source/tests in immutable05.",
+      "Format and compile executor/fleet; run focused context tests and existing executor suite under race.",
+      "Replay new cancellation/result tests with the exact distributed.go preimage and current registry API: expect behavior failures, not compile failures.",
+      "Run fleet-owned blocked-writer cancellation/terminal-state tests for end-to-end closure."
+    ],
+    "suggested_focused_cluster_command_from_nexus": "go test -race ./internal/executor -run '^TestDistributed(DispatchContextCancellationProperty|DispatchContextReleasedOnResult|DispatchLegacyRegistryCompatibility|ProductionRegistryContextCapability)$' -count=20"
+  },
+  "remaining_issues": [
+    "Master05 compiler/race/source-bound regression evidence pending; no pass asserted.",
+    "Legacy-only registry implementations cannot receive cancellation through the old API; production concrete capability is explicitly asserted.",
+    "Registry write commitment remains the boundary; already committed socket work cannot be recalled.",
+    "Other source paths/direct registry callers and earlier admission deployment/operator boundaries remain outside this write scope."
+  ],
+  "freeze": {
+    "source_files_ready": true,
+    "source_writes_complete": true,
+    "further_source_edits_planned": false
+  }
+}

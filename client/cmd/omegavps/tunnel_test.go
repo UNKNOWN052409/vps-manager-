@@ -140,10 +140,9 @@ func fakeTunnelNexus(t *testing.T) (*httptest.Server, *tunnelNexusState) {
 }
 
 type tunnelNexusState struct {
-	mu           sync.RWMutex
-	nodeConns    map[string]*websocket.Conn
-	client       *websocket.Conn
-
+	mu        sync.RWMutex
+	nodeConns map[string]*websocket.Conn
+	client    *websocket.Conn
 }
 
 // echoTCP starts a real echo listener and returns host, port.
@@ -190,7 +189,14 @@ func TestSocks5HandshakeThroughTunnel(t *testing.T) {
 		t.Fatalf("agent dial: %v", err)
 	}
 	defer agentConn.Close()
-	_ = agentConn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(
+	// Command results and target data/EOF share one WebSocket writer.
+	var agentWriteMu sync.Mutex
+	writeAgent := func(data []byte) error {
+		agentWriteMu.Lock()
+		defer agentWriteMu.Unlock()
+		return agentConn.WriteMessage(websocket.TextMessage, data)
+	}
+	_ = writeAgent(protocol.MarshalEnv(
 		protocol.MarshalHeartbeat(protocol.Heartbeat{NodeID: "vps-1"})))
 	time.Sleep(150 * time.Millisecond)
 
@@ -236,20 +242,20 @@ func TestSocks5HandshakeThroughTunnel(t *testing.T) {
 						for {
 							n, rerr := c.Read(buf)
 							if n > 0 {
-								_ = agentConn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(
+								_ = writeAgent(protocol.MarshalEnv(
 									protocol.NewEnvelope(protocol.TypeProxyOut, protocol.ProxySessionMsg{
 										SessionID: sid,
 										Data:      base64.StdEncoding.EncodeToString(buf[:n]),
 									})))
 							}
 							if rerr != nil {
-									_ = agentConn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(
-										protocol.NewEnvelope(protocol.TypeProxyOut, protocol.ProxySessionMsg{
-											SessionID: sid, EOF: true})))
-									return
-								}
+								_ = writeAgent(protocol.MarshalEnv(
+									protocol.NewEnvelope(protocol.TypeProxyOut, protocol.ProxySessionMsg{
+										SessionID: sid, EOF: true})))
+								return
 							}
-						}()
+						}
+					}()
 				}
 			case "proxy_input":
 				smu.Lock()
@@ -277,7 +283,7 @@ func TestSocks5HandshakeThroughTunnel(t *testing.T) {
 					_ = s.conn.Close()
 				}
 			}
-			_ = agentConn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(
+			_ = writeAgent(protocol.MarshalEnv(
 				protocol.NewEnvelope(protocol.TypeResult, res)))
 		}
 	}()

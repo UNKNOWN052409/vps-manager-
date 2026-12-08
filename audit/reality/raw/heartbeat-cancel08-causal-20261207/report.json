@@ -1,0 +1,448 @@
+{
+  "schema": 1,
+  "worker": "application-07-independent-review",
+  "recorded_at": "2026-12-07T18:43:53.180Z",
+  "state": "BOUNDED_CANCELLATION_CAUSAL_COMPLETE_STAGED_FOR_MASTER_COMPOSITION",
+  "finding": "APP07-SENTRY-CANCEL-01",
+  "scope": {
+    "authorization": "New dedicated cancellation test, staged main candidate, focused driver/report and causal redgreen only. Master composes product source.",
+    "production_main_edited": false,
+    "frozen_source08_edited": false,
+    "full_infrastructure_run": false,
+    "live_acceptance_claim": false,
+    "shell_execution": "All executed shell commands routed through ms-offload; local reads and artifact writes used Node filesystem APIs."
+  },
+  "source_binding": {
+    "source07_archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+    "baseline_main": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-main-before.go",
+      "bytes": 97554,
+      "sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0"
+    },
+    "candidate_main": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-main-after.go",
+      "bytes": 97809,
+      "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2"
+    },
+    "patch": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-cancel08.patch",
+      "bytes": 902,
+      "sha256": "49b8069a151e932c4233800b0060caf18b2ed4fdd18229dd0cb5db9ed43f93ec"
+    },
+    "new_test": {
+      "path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "bytes": 7044,
+      "sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+      "formatted_stage_copy": {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/initial_heartbeat_cancel_property_test.formatted.go",
+        "bytes": 7044,
+        "sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c"
+      }
+    },
+    "source_packet": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/source-packet.json.z",
+      "bytes": 615539,
+      "sha256": "e2d0579d58f9871d86043c78c1f154f0552a17e182bd5fbdd52c53b8858d3aa3"
+    },
+    "causal_source_members": 231,
+    "only_causal_source_delta": [
+      "sentry/cmd/agent/main.go"
+    ],
+    "all_other_members_identical": true,
+    "all_condition_source_maps_verified_before_and_after": true,
+    "preregistered_plan": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/plan.json",
+      "sha256": "87117491d0bf9b4def6a98344b191e39592255cd9fd6d2442366c10e217ee128"
+    },
+    "driver": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/run_cancel08.py",
+      "bytes": 6440,
+      "sha256": "2cdf3a393a4601a95db1517d9e08bcf7098af8df00339874721cd6c5d7b37793"
+    }
+  },
+  "patch_behavior": [
+    "Register context.AfterFunc immediately before the private initial heartbeat; cancellation closes that unpublished websocket transport.",
+    "Stop the initialization callback after sendHeartbeatTo returns; preserve the existing failed-write close/error barrier.",
+    "Under connMu, reject a context already cancelled at the publication checkpoint; close the candidate and return before assigning a.conn."
+  ],
+  "deterministic_schedules": [
+    {
+      "root": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+      "schedule": "Observe HTTP upgrade and entry into the first application transport Write; gate that write on transport Close, assert a.conn is still private, then cancel. Require transport closure and connectLoop completion within bounded test deadlines.",
+      "red_failure": "initial_heartbeat_cancel_property_test.go:206: cancellation did not close the unpublished transport while its initial Write was blocked",
+      "green_assertions": "Exactly one write attempt; private transport closed; loop joined; no published connection or observed post-cancel publication/startup writer."
+    },
+    {
+      "root": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+      "schedule": "Use a real successful first frame write; cancel synchronously in the transport wrapper before returning that successful Write to production connectLoop. Observe later writer deadline calls and a.conn under its lock to detect startup traffic after publication.",
+      "red_failure": "initial_heartbeat_cancel_property_test.go:240: successful initial Write was followed by publication/startup traffic after cancellation",
+      "green_assertions": "First frame write succeeded; context cancelled; candidate transport closed; loop joined; one write attempt and no observed post-cancel publication/startup writer."
+    }
+  ],
+  "fixture_support": {
+    "production_entry": "Actual Agent.connectLoop over a real httptest websocket endpoint; no substitute connect loop or production test hook.",
+    "gating": "Transport wrapper creates deterministic schedules without sleeps or socket-buffer congestion. Timeouts are assertion/cleanup deadlines.",
+    "cleanup": "Cancel, close owned client/server transports, join loop, restore global websocket dialer only after join. No parallel roots.",
+    "dependency": "Reuses initialHeartbeatInventory fixture from frozen initial_heartbeat_connect_test.go; production sampler remains real."
+  },
+  "causal": {
+    "red": {
+      "id": "HEARTBEAT-CANCEL08-RED",
+      "node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "attempt_id": "red-attempt01",
+      "job_sha256": "fdab0e53a5c30aa68893035835587c520c3ed113788cf00a01ee179b28ddcc29",
+      "source_members": 231,
+      "source_unchanged": true,
+      "exit_code": 1,
+      "seconds": 9.577122054994106,
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=45s",
+        "-run",
+        "^(TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty|TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty)$",
+        "./cmd/agent"
+      ],
+      "top_level_terminal_events": [
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "fail"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "fail"
+        }
+      ],
+      "named_terminal_events": [
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "fail"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "fail"
+        }
+      ],
+      "package_terminal_events": [
+        {
+          "package": "github.com/omega-vps/sentry/cmd/agent",
+          "action": "fail"
+        }
+      ],
+      "failure_messages": [
+        "initial_heartbeat_cancel_property_test.go:206: cancellation did not close the unpublished transport while its initial Write was blocked",
+        "initial_heartbeat_cancel_property_test.go:240: successful initial Write was followed by publication/startup traffic after cancellation"
+      ],
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "receipt": {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/red-receipt.json.z",
+        "bytes": 27900,
+        "sha256": "3f52f0bcb81f11501c1124a95db6ccc740ce96e097af1fb95750a9cc9914c2b2"
+      },
+      "compiled_failure": true,
+      "root_fail_events": 2
+    },
+    "green": {
+      "id": "HEARTBEAT-CANCEL08-GREEN",
+      "node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "attempt_id": "green-attempt01",
+      "job_sha256": "eda23601975bf68a8300a6bb548a811b94e6e270a21ff2353cc396600aff9fc7",
+      "source_members": 231,
+      "source_unchanged": true,
+      "exit_code": 0,
+      "seconds": 9.772894331952557,
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-json",
+        "-race",
+        "-count=5",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=45s",
+        "-run",
+        "^(TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty|TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty)$",
+        "./cmd/agent"
+      ],
+      "top_level_terminal_events": [
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        }
+      ],
+      "named_terminal_events": [
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+          "action": "pass"
+        },
+        {
+          "test": "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+          "action": "pass"
+        }
+      ],
+      "package_terminal_events": [
+        {
+          "package": "github.com/omega-vps/sentry/cmd/agent",
+          "action": "pass"
+        }
+      ],
+      "failure_messages": [],
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "receipt": {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/green-receipt.json.z",
+        "bytes": 28408,
+        "sha256": "aa2387a2c6ca90bd0071efdb4fcb6d74efe7cddc3382742fed22b3120c05c3a6"
+      },
+      "unique_roots": 2,
+      "repetitions_per_root": 5,
+      "root_pass_events": 10
+    },
+    "tools": {
+      "go": {
+        "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+      },
+      "gofmt": {
+        "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545"
+      }
+    },
+    "result": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/result.json.z",
+      "bytes": 61632,
+      "sha256": "a130b60cc4d2cc2fb193388c9800abcf7efbf846925c14af79431f2b5d96ab08"
+    },
+    "new_test_format": {
+      "test_path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "raw_sha256": "9c9cb8b5c978333f6e028d9784de678da9286e751ea84f7ca36f2120d872a1cb",
+      "formatted_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+      "command": {
+        "exit_code": 0,
+        "process_returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timed_out": false,
+        "output_limit_exceeded": false,
+        "output_limit_bytes": 4194304,
+        "captured_output_bytes": 0,
+        "observed_output_bytes": {
+          "stdout": 0,
+          "stderr": 0
+        },
+        "output_complete": true,
+        "process_cleanup": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        }
+      },
+      "tools": {
+        "go": {
+          "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+        },
+        "gofmt": {
+          "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+          "sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545"
+        }
+      }
+    }
+  },
+  "focused_candidate_compatibility": {
+    "id": "HEARTBEAT-CANCEL08-COMPATIBILITY",
+    "node": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+    "attempt_id": "compatibility-attempt01",
+    "job_sha256": "ecdee29489248833daa288ce999886acaef5b5a0531ef1545254aab494c3529c",
+    "source_members": 232,
+    "source_unchanged": true,
+    "exit_code": 0,
+    "seconds": 15.317413745971862,
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-p=2",
+      "-parallel=2",
+      "-timeout=60s",
+      "-run",
+      "^(TestConnectLoopInitialHeartbeatOrderProperty|TestConnectLoopRejectsFailedInitialHeartbeatProperty|TestInitialHeartbeatUnavailableTelemetryFailsClosed)$",
+      "./cmd/agent"
+    ],
+    "top_level_terminal_events": [
+      {
+        "test": "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopInitialHeartbeatOrderProperty",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty",
+        "action": "pass"
+      }
+    ],
+    "named_terminal_events": [
+      {
+        "test": "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopInitialHeartbeatOrderProperty",
+        "action": "pass"
+      },
+      {
+        "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty",
+        "action": "pass"
+      }
+    ],
+    "package_terminal_events": [
+      {
+        "package": "github.com/omega-vps/sentry/cmd/agent",
+        "action": "pass"
+      }
+    ],
+    "failure_messages": [],
+    "output_complete": true,
+    "process_cleanup": {
+      "scope": "linux-owned-process-group",
+      "leader_reaped": true,
+      "group_gone": true,
+      "adopted_reaped": 0
+    },
+    "unique_roots": 3,
+    "named_pass_events": 5,
+    "receipt": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/compatibility-receipt.json.z",
+      "bytes": 28651,
+      "sha256": "392d91607c2e7f57d76afb82d66e1c6be6b9c0aad7047227f73bca6d6da415b3"
+    },
+    "plan": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/compatibility-plan.json",
+      "sha256": "1c05b4b58bc4a83e145c909d0717bd87315afbfb199278a938736e77d5862d39"
+    },
+    "driver": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/run_compatibility08.py",
+      "bytes": 2743,
+      "sha256": "aba9cbaf632565820ac432a3acf564b24f25d17026a78b68c8a37c149a3cca91"
+    },
+    "reason": "Started before the final source08 status request; validates the changed candidate bytes and preservation of nil-telemetry guard. No further source08 or full-infrastructure tests run."
+  },
+  "support_limits": [
+    "No interruption/bound for telemetry sampling or resource inventory discovery.",
+    "Closing the private transport does not wake a goroutine waiting for wsMu; it prevents a later successful write once the mutex is acquired.",
+    "Publication check rejects cancellation observable before the checkpoint; it is not an atomic synchronization contract with an arbitrary concurrent context cancel occurring immediately after that checkpoint.",
+    "No server acknowledgement claim, no new full infrastructure run, no product main.go edit.",
+    "The deterministic transport gate proves production control flow under blocked/successful Write schedules; it does not measure congestion or arbitrary kernel/network timing.",
+    "No proof of goroutine return while telemetry collection, inventory discovery, connMu or wsMu is unavailable.",
+    "The ctx.Err check and a.conn assignment do not atomically synchronize with a cancellation occurring immediately after that check. A stronger absolute no-postcancel-publication contract requires an explicit shared lifecycle synchronization design.",
+    "This candidate has not been composed with master state-path/client fixes or validated by a new live run."
+  ],
+  "handoff": {
+    "status": "READY_FOR_MASTER_COMPOSITION",
+    "apply": "Apply heartbeat-cancel08.patch against the exact master nil-guard baseline (9057ca7a...) or transplant the two small hunks when composing; retain the new dedicated test.",
+    "master_owns": "Product main.go edits, next composed cohort and any live validation.",
+    "source08_status": {
+      "authority": "User-reported frozen result; not independently reread in this cancellation followup.",
+      "report": "audit/reality/workers/infrastructure-08-result.json",
+      "bounded_checks_passed": 21
+    },
+    "no_additional_runs_needed_for_this_worker": true
+  }
+}

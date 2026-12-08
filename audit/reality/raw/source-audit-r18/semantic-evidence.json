@@ -1,0 +1,715 @@
+{
+  "schema": 1,
+  "worker_id": "R18",
+  "recorded_utc": "2026-12-07T18:39:47.135Z",
+  "source_snapshots": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "encoding": "utf8",
+      "line_count": 250,
+      "text": "// go-mock-audit scans ALL .go files for mock/stub/fake/dummy/placeholder patterns.\r\n// It's a zero-trust scanner that detects behavioral mock patterns, not just naming.\r\n// Usage: go run vault/audit/scanner.go [path]\r\npackage main\r\n\r\nimport (\r\n\t\"bytes\"\r\n\t\"flag\"\r\n\t\"fmt\"\r\n\t\"go/parser\"\r\n\t\"go/token\"\r\n\t\"os\"\r\n\t\"path/filepath\"\r\n\t\"strings\"\r\n)\r\n\r\ntype Finding struct {\r\n\tFile     string\r\n\tLine     int\r\n\tPattern  string\r\n\tCategory string\r\n\tSnippet  string\r\n}\r\n\r\nvar findings []Finding\r\n\r\nfunc main() {\r\n\tflag.Parse()\r\n\troot := \".\"\r\n\tif flag.NArg() > 0 {\r\n\t\troot = flag.Arg(0)\r\n\t}\r\n\r\n\tfmt.Printf(\"🔍 Zero-Trust Mock Scanner — scanning %s\\n\\n\", root)\r\n\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif strings.Contains(path, \".claude\") || strings.Contains(path, \"node_modules\") || strings.Contains(path, \".git\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tdata, err := os.ReadFile(path)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanFile(path, data)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"\\n📋 REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r\n\r\n\t// Group by category\r\n\tcats := map[string]int{}\r\n\tfor _, f := range findings {\r\n\t\tcats[f.Category]++\r\n\t}\r\n\tfor cat, count := range cats {\r\n\t\tfmt.Printf(\"  %s: %d\\n\", cat, count)\r\n\t}\r\n\r\n\tfmt.Printf(\"\\n=== DETAILED FINDINGS ===\\n\\n\")\r\n\tfor _, f := range findings {\r\n\t\tfmt.Printf(\"[%s] %s:%d\\n\", f.Category, f.File, f.Line)\r\n\t\tfmt.Printf(\"  Pattern: %s\\n\", f.Pattern)\r\n\t\tfmt.Printf(\"  Snippet: %s\\n\", f.Snippet)\r\n\t\tfmt.Println()\r\n\t}\r\n}\r\n\r\nfunc scanFile(path string, data []byte) {\r\n\tlines := bytes.Split(data, []byte(\"\\n\"))\r\n\trel, _ := filepath.Rel(\".\", path)\r\n\r\n\t// CAT A: Named mock/stub/fake/dummy types\r\n\tfor i, line := range lines {\r\n\t\ttext := strings.TrimSpace(string(line))\r\n\t\tln := i + 1\r\n\r\n\t\t// Check type definitions\r\n\t\tif strings.HasPrefix(text, \"type \") && strings.Contains(text, \"struct\") {\r\n\t\t\tfor _, kw := range []string{\"mock\", \"stub\", \"fake\", \"dummy\", \"placeholder\"} {\r\n\t\t\t\tif hasWord(text, kw) {\r\n\t\t\t\t\tadd(rel, ln, \"CAT-A\", \"named type: \"+kw, text)\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT B: Global var function — var X = func... or var X func...\r\n\t\tif strings.HasPrefix(text, \"var \") && (strings.Contains(text, \"func(\") || strings.Contains(text, \"= func\")) {\r\n\t\t\tadd(rel, ln, \"CAT-B\", \"global func var\", text)\r\n\t\t}\r\n\r\n\t\t// CAT C: Success: true\r\n\t\tif strings.Contains(text, \"Success: true\") || strings.Contains(text, \"Success:true\") {\r\n\t\t\t// Check if it's conditional (has if before)\r\n\t\t\thasIf := false\r\n\t\t\tfor j := i - 3; j < i; j++ {\r\n\t\t\t\tif j >= 0 && strings.Contains(string(lines[j]), \"if \") {\r\n\t\t\t\t\thasIf = true\r\n\t\t\t\t\tbreak\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif !hasIf {\r\n\t\t\t\t// Check if it's inside a test-only function\r\n\t\t\t\t// We still flag it — test or not, rule.md forbids fake success\r\n\t\t\t\tctx := getContext(lines, i, 2)\r\n\t\t\t\tadd(rel, ln, \"CAT-C\", \"unconditional Success:true\", ctx)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT D: return nil, nil\r\n\t\tif strings.Contains(text, \"return nil, nil\") {\r\n\t\t\tadd(rel, ln, \"CAT-D\", \"return nil, nil\", text)\r\n\t\t}\r\n\r\n\t\t// CAT E: func() {} (no-op)\r\n\t\tif strings.Contains(text, \"func() {}\") || strings.Contains(text, \"func(){}\") {\r\n\t\t\tadd(rel, ln, \"CAT-E\", \"no-op func() {}\", text)\r\n\t\t}\r\n\r\n\t\t// CAT F: osExit override\r\n\t\tif strings.Contains(text, \"osExit\") && strings.Contains(text, \"func()\") {\r\n\t\t\tadd(rel, ln, \"CAT-F\", \"osExit override\", text)\r\n\t\t}\r\n\r\n\t\t// CAT G: Hardcoded secrets\r\n\t\tfor _, secret := range []string{\"changeme\", \"CHANGEME\", \"placeholder_token\", \"PLACEHOLDER_TOKEN\"} {\r\n\t\t\tif strings.Contains(text, secret) && !strings.HasPrefix(text, \"//\") {\r\n\t\t\t\tadd(rel, ln, \"CAT-G\", \"hardcoded secret: \"+secret, text)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT H: CheckOrigin always true\r\n\t\tif strings.Contains(text, \"CheckOrigin\") && strings.Contains(text, \"return true\") {\r\n\t\t\tadd(rel, ln, \"CAT-H\", \"CheckOrigin always true\", text)\r\n\t\t}\r\n\r\n\t\t// CAT I: TODO in non-test production code\r\n\t\tif strings.Contains(text, \"TODO\") && !strings.HasSuffix(path, \"_test.go\") {\r\n\t\t\tif strings.Contains(text, \"TODO:\") || strings.Contains(text, \"TODO(\") {\r\n\t\t\t\tadd(rel, ln, \"CAT-I\", \"TODO in prod code\", text)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT J: return true (unconditional — might indicate mock)\r\n\t\tif strings.TrimSpace(text) == \"return true\" {\r\n\t\t\t// Check if preceded by if\r\n\t\t\thasIf := false\r\n\t\t\tfor j := i - 2; j < i; j++ {\r\n\t\t\t\tif j >= 0 && strings.Contains(string(lines[j]), \"if \") {\r\n\t\t\t\t\thasIf = true\r\n\t\t\t\t\tbreak\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif !hasIf {\r\n\t\t\t\tfuncMatch := false\r\n\t\t\t\tfor j := i - 5; j < i; j++ {\r\n\t\t\t\t\tif j >= 0 && strings.Contains(string(lines[j]), \"func \") {\r\n\t\t\t\t\t\tfuncMatch = true\r\n\t\t\t\t\t\tbreak\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t\tif funcMatch {\r\n\t\t\t\t\tadd(rel, ln, \"CAT-J\", \"unconditional return true\", text)\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT K: _ = ... (silence errors in production code)\r\n\t\tif strings.Contains(text, \"_ = \") && !strings.HasSuffix(path, \"_test.go\") {\r\n\t\t\tif strings.Contains(text, \"err\") || strings.Contains(text, \"error\") {\r\n\t\t\t\tadd(rel, ln, \"CAT-K\", \"silenced error in prod\", text)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT L: RegisterNode or similar with empty capabilities test helper\r\n\t\tif strings.HasPrefix(text, \"func \") && strings.HasSuffix(path, \"_test.go\") {\r\n\t\t\tif strings.Contains(text, \"return []interface{}{\") {\r\n\t\t\t\tadd(rel, ln, \"CAT-L\", \"test double returning hardcoded interface slice\", text)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// CAT M: .SkipVerify = true or InsecureSkipVerify = true\r\n\t\tif strings.Contains(text, \"SkipVerify\") && strings.Contains(text, \"true\") && !strings.HasPrefix(strings.TrimSpace(text), \"//\") {\r\n\t\t\tadd(rel, ln, \"CAT-M\", \"SkipVerify=true\", text)\r\n\t\t}\r\n\r\n\t\t// CAT N: Any var _ Interface = (*Type)(nil) — compile-time check, not a mock\r\n\t\t// Skipped — this is valid Go pattern\r\n\t}\r\n}\r\n\r\nfunc hasWord(s, word string) bool {\r\n\tlower := strings.ToLower(s)\r\n\tidx := strings.Index(lower, word)\r\n\tif idx == -1 {\r\n\t\treturn false\r\n\t}\r\n\t// Check word boundary\r\n\tif idx > 0 && isAlpha(lower[idx-1]) {\r\n\t\treturn false\r\n\t}\r\n\tend := idx + len(word)\r\n\tif end < len(lower) && isAlpha(lower[end]) {\r\n\t\treturn false\r\n\t}\r\n\treturn true\r\n}\r\n\r\nfunc isAlpha(b byte) bool {\r\n\treturn (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || b == '_'\r\n}\r\n\r\nfunc add(file string, line int, cat, pattern, snippet string) {\r\n\t// Clean snippet\r\n\tsnippet = strings.TrimSpace(snippet)\r\n\tif len(snippet) > 100 {\r\n\t\tsnippet = snippet[:100] + \"...\"\r\n\t}\r\n\tfindings = append(findings, Finding{\r\n\t\tFile:     file,\r\n\t\tLine:     line,\r\n\t\tCategory: cat,\r\n\t\tPattern:  pattern,\r\n\t\tSnippet:  snippet,\r\n\t})\r\n}\r\n\r\nfunc getContext(lines [][]byte, center, radius int) string {\r\n\tvar ctx []string\r\n\tfor i := center - radius; i <= center+radius; i++ {\r\n\t\tif i >= 0 && i < len(lines) {\r\n\t\t\tctx = append(ctx, strings.TrimSpace(string(lines[i])))\r\n\t\t}\r\n\t}\r\n\treturn strings.Join(ctx, \" | \")\r\n}\r\n\r\nfunc init() {\r\n\t// Try parsing each file to catch syntax-level issues\r\n\t_ = token.NewFileSet()\r\n\t_ = parser.ParseFile\r\n}\r\n"
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "encoding": "utf8",
+      "line_count": 440,
+      "text": "// go-mock-audit-v2 — Zero-trust AST-based mock scanner\r\n// Detects mock/fake/stub/dummy/placeholder patterns at Go syntax level.\r\n// Usage: go run vault/audit/scanner_v2.go [path]\r\npackage main\r\n\r\nimport (\r\n\t\"flag\"\r\n\t\"fmt\"\r\n\t\"go/ast\"\r\n\t\"go/parser\"\r\n\t\"go/token\"\r\n\t\"os\"\r\n\t\"path/filepath\"\r\n\t\"regexp\"\r\n\t\"strings\"\r\n)\r\n\r\ntype Finding struct {\r\n\tFile     string\r\n\tLine     int\r\n\tPattern  string\r\n\tCategory string\r\n\tFuncName string\r\n}\r\n\r\nvar findings []Finding\r\n\r\nfunc main() {\r\n\tflag.Parse()\r\n\troot := \".\"\r\n\tif flag.NArg() > 0 {\r\n\t\troot = flag.Arg(0)\r\n\t}\r\n\r\n\texcludeDirs := map[string]bool{\r\n\t\t\".claude\": true, \".git\": true, \"node_modules\": true,\r\n\t\t\"vault/audit\": true,\r\n\t}\r\n\r\n\tfmt.Printf(\"🔍 AST Mock Scanner v2 — scanning %s\\n\\n\", root)\r\n\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfset := token.NewFileSet()\r\n\t\tf, err := parser.ParseFile(fset, path, nil, parser.ParseComments)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanAST(fset, f, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\t// Summary\r\n\tfmt.Printf(\"\\n📋 FINAL REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r\n\r\n\tcats := map[string]int{}\r\n\tfiles := map[string]map[string]bool{}\r\n\tfor _, f := range findings {\r\n\t\tcats[f.Category]++\r\n\t\tif files[f.File] == nil {\r\n\t\t\tfiles[f.File] = map[string]bool{}\r\n\t\t}\r\n\t\tfiles[f.File][f.Category] = true\r\n\t}\r\n\tfor cat, count := range cats {\r\n\t\tfmt.Printf(\"  %s: %d\\n\", cat, count)\r\n\t}\r\n\r\n\tfmt.Printf(\"\\n=== AFFECTED FILES ===\\n\")\r\n\tfor f, cs := range files {\r\n\t\tcatList := []string{}\r\n\t\tfor c := range cs {\r\n\t\t\tcatList = append(catList, c)\r\n\t\t}\r\n\t\tfmt.Printf(\"  %s [%s]\\n\", f, strings.Join(catList, \",\"))\r\n\t}\r\n\r\n\tfmt.Printf(\"\\n=== DETAILED FINDINGS ===\\n\\n\")\r\n\tfor _, f := range findings {\r\n\t\tfmt.Printf(\"[%s] %s:%d %s\\n\", f.Category, f.File, f.Line, f.Pattern)\r\n\t\tif f.FuncName != \"\" {\r\n\t\t\tfmt.Printf(\"  Function: %s\\n\", f.FuncName)\r\n\t\t}\r\n\t}\r\n}\r\n\r\nfunc scanAST(fset *token.FileSet, f *ast.File, filename string) {\r\n\tisTest := strings.HasSuffix(filename, \"_test.go\")\r\n\r\n\t// Track all type declarations\r\n\ttypeDecls := map[string]*ast.TypeSpec{}\r\n\r\n\t// Track all function declarations\r\n\tfuncDecls := map[string]*ast.FuncDecl{}\r\n\r\n\t// Track global vars\r\n\tvarDecls := []ast.Decl{}\r\n\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tswitch x := n.(type) {\r\n\t\tcase *ast.GenDecl:\r\n\t\t\tif x.Tok == token.TYPE {\r\n\t\t\t\tfor _, spec := range x.Specs {\r\n\t\t\t\t\tif ts, ok := spec.(*ast.TypeSpec); ok {\r\n\t\t\t\t\t\ttypeDecls[ts.Name.Name] = ts\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif x.Tok == token.VAR {\r\n\t\t\t\tvarDecls = append(varDecls, x)\r\n\t\t\t}\r\n\t\tcase *ast.FuncDecl:\r\n\t\t\tfuncDecls[x.Name.Name] = x\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// PASS 1: Check type naming for mock/stub/fake/dummy\r\n\tfor name, ts := range typeDecls {\r\n\t\tlower := strings.ToLower(name)\r\n\t\tfor _, kw := range []string{\"mock\", \"stub\", \"fake\", \"dummy\", \"placeholder\"} {\r\n\t\t\tif strings.Contains(lower, kw) {\r\n\t\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\t\tif isTest {\r\n\t\t\t\t\tadd(filename, pos.Line, \"MOCK-NAMED-TEST\", fmt.Sprintf(\"type %s contains '%s'\", name, kw), \"\")\r\n\t\t\t\t} else {\r\n\t\t\t\t\tadd(filename, pos.Line, \"MOCK-NAMED-PROD\", fmt.Sprintf(\"type %s contains '%s' in PRODUCTION\", name, kw), \"\")\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// PASS 2: Check test files for callback lambdas that return hardcoded values\r\n\tif isTest {\r\n\t\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\t\t// Look for function literals assigned to callbacks\r\n\t\t\tfl, ok := n.(*ast.FuncLit)\r\n\t\t\tif !ok {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\r\n\t\t\tfuncPos := fset.Position(fl.Pos())\r\n\t\t\tresults := fl.Type.Results\r\n\t\t\tif results == nil || len(results.List) == 0 {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\r\n\t\t\tbody := fl.Body\r\n\t\t\tif body == nil {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\r\n\t\t\t// Check if function body has a single return statement\r\n\t\t\tif len(body.List) == 1 {\r\n\t\t\t\tretStmt, ok := body.List[0].(*ast.ReturnStmt)\r\n\t\t\t\tif ok {\r\n\t\t\t\t\tresultsStr := exprListString(retStmt.Results)\r\n\t\t\t\t\t// Single return with hardcoded values\r\n\t\t\t\t\tif !strings.Contains(resultsStr, \"err\") && !strings.Contains(resultsStr, \"error\") &&\r\n\t\t\t\t\t\t!strings.Contains(resultsStr, \"ctx.\") && !strings.Contains(resultsStr, \"return\") &&\r\n\t\t\t\t\t\t!strings.Contains(resultsStr, \"if\") {\r\n\t\t\t\t\t\t// Check if it just returns struct fields (not real work)\r\n\t\t\t\t\t\tfor _, r := range retStmt.Results {\r\n\t\t\t\t\t\t\tif compositeLit, ok := r.(*ast.CompositeLit); ok {\r\n\t\t\t\t\t\t\t\t// This is a struct literal being returned — potential mock\r\n\t\t\t\t\t\t\t\tif len(compositeLit.Elts) > 0 {\r\n\t\t\t\t\t\t\t\t\t// Check if all values are literals, not from input\r\n\t\t\t\t\t\t\t\t\tallLiteral := true\r\n\t\t\t\t\t\t\t\t\tfor _, elt := range compositeLit.Elts {\r\n\t\t\t\t\t\t\t\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\t\t\t\t\t\t\t\tif !ok {\r\n\t\t\t\t\t\t\t\t\t\t\tallLiteral = false\r\n\t\t\t\t\t\t\t\t\t\t\tbreak\r\n\t\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t\t\tif !isLiteralValue(kv.Value) {\r\n\t\t\t\t\t\t\t\t\t\t\tallLiteral = false\r\n\t\t\t\t\t\t\t\t\t\t\tbreak\r\n\t\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t\tif allLiteral && len(compositeLit.Elts) >= 2 {\r\n\t\t\t\t\t\t\t\t\t\tadd(filename, funcPos.Line, \"MOCK-HARDCODED-RETURN\", \"function returns hardcoded struct literal\", getFuncNameFromAncestor(fl))\r\n\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t\t// Simple return values (not struct)\r\n\t\t\t\t\t\tif len(retStmt.Results) <= 3 && resultsStr != \"\" {\r\n\t\t\t\t\t\t\tisSimple := true\r\n\t\t\t\t\t\t\tfor _, r := range retStmt.Results {\r\n\t\t\t\t\t\t\t\tif !isSimpleValue(r) {\r\n\t\t\t\t\t\t\t\t\tisSimple = false\r\n\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\tif isSimple && resultsStr != \"true\" && resultsStr != \"false\" {\r\n\t\t\t\t\t\t\t\t// Could be fixture data\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\t// Check for multiple return statements that all return the same pattern\r\n\t\t\treturns := []string{}\r\n\t\t\tfor _, stmt := range body.List {\r\n\t\t\t\tretStmt, ok := stmt.(*ast.ReturnStmt)\r\n\t\t\t\tif ok {\r\n\t\t\t\t\treturns = append(returns, exprListString(retStmt.Results))\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif len(returns) >= 2 && allSame(returns) {\r\n\t\t\t\tadd(filename, funcPos.Line, \"MOCK-IDENTICAL-RETURNS\", fmt.Sprintf(\"all %d return paths identical: %s\", len(returns), returns[0]), getFuncNameFromAncestor(fl))\r\n\t\t\t}\r\n\r\n\t\t\treturn true\r\n\t\t})\r\n\t}\r\n\r\n\t// PASS 3: Check for global var function pointers\r\n\tfor _, decl := range varDecls {\r\n\t\tgd := decl.(*ast.GenDecl)\r\n\t\tfor _, spec := range gd.Specs {\r\n\t\t\tvs, ok := spec.(*ast.ValueSpec)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tfor _, v := range vs.Values {\r\n\t\t\t\tif _, ok := v.(*ast.FuncLit); ok {\r\n\t\t\t\t\tfor _, name := range vs.Names {\r\n\t\t\t\t\t\t// Check if type is func\r\n\t\t\t\t\t\tif vs.Type != nil {\r\n\t\t\t\t\t\t\t_ = vs.Type.(*ast.FuncType)\r\n\t\t\t\t\t\t\tpos := fset.Position(vs.Pos())\r\n\t\t\t\t\t\t\tif isTest {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR\", fmt.Sprintf(\"global func var '%s' = func literal (overridable)\", name), \"\")\r\n\t\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR-PROD\", fmt.Sprintf(\"GLOBAL func var '%s' in PRODUCTION = func literal (can be replaced in tests)\", name), \"\")\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// PASS 4: Check for CheckOrigin always-true\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tcl, ok := n.(*ast.CompositeLit)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tfor _, elt := range cl.Elts {\r\n\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\t\tif !ok || key.Name != \"CheckOrigin\" {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\t// CheckOrigin with always-true\r\n\t\t\tif fn, ok := kv.Value.(*ast.FuncLit); ok {\r\n\t\t\t\tif fn.Type.Params != nil && len(fn.Type.Params.List) >= 1 {\r\n\t\t\t\t\tif fn.Body != nil && len(fn.Body.List) == 1 {\r\n\t\t\t\t\t\tif ret, ok := fn.Body.List[0].(*ast.ReturnStmt); ok {\r\n\t\t\t\t\t\t\tif len(ret.Results) == 1 {\r\n\t\t\t\t\t\t\t\tif id, ok := ret.Results[0].(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\t\t\t\t\t\tpos := fset.Position(kv.Key.Pos())\r\n\t\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-CHECKORIGIN\", \"CheckOrigin always returns true (skips origin validation)\", \"\")\r\n\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\t// Also catch inline: func(r *http.Request) bool { return true }\r\n\t\t\tif fn, ok := kv.Value.(*ast.FuncLit); ok {\r\n\t\t\t\t_ = fn\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// PASS 5: Check for InsecureSkipVerify\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tkv, ok := n.(*ast.KeyValueExpr)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tif key.Name == \"InsecureSkipVerify\" {\r\n\t\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\tpos := fset.Position(kv.Key.Pos())\r\n\t\t\t\tadd(filename, pos.Line, \"MOCK-INSECURE-TLS\", \"InsecureSkipVerify = true (TLS bypass)\", \"\")\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// PASS 6: Check for osExit = func() {} pattern (test only)\r\n\tif isTest {\r\n\t\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\t\tassign, ok := n.(*ast.AssignStmt)\r\n\t\t\tif !ok {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\t\t\tfor i, lhs := range assign.Lhs {\r\n\t\t\t\tif id, ok := lhs.(*ast.Ident); ok && id.Name == \"osExit\" {\r\n\t\t\t\t\tif i < len(assign.Rhs) {\r\n\t\t\t\t\t\tif fn, ok := assign.Rhs[i].(*ast.FuncLit); ok {\r\n\t\t\t\t\t\t\tif fn.Body != nil && len(fn.Body.List) == 0 {\r\n\t\t\t\t\t\t\t\tpos := fset.Position(assign.Pos())\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-OSEXIT\", \"osExit = func() {} (bypasses real os.Exit)\", \"\")\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\treturn true\r\n\t\t})\r\n\t}\r\n}\r\n\r\nfunc add(file string, line int, cat, pattern, funcName string) {\r\n\tfindings = append(findings, Finding{\r\n\t\tFile:     file,\r\n\t\tLine:     line,\r\n\t\tCategory: cat,\r\n\t\tPattern:  pattern,\r\n\t\tFuncName: funcName,\r\n\t})\r\n}\r\n\r\nfunc exprListString(exprs []ast.Expr) string {\r\n\tparts := []string{}\r\n\tfor _, e := range exprs {\r\n\t\tparts = append(parts, exprString(e))\r\n\t}\r\n\treturn strings.Join(parts, \", \")\r\n}\r\n\r\nfunc exprString(e ast.Expr) string {\r\n\tswitch x := e.(type) {\r\n\tcase *ast.Ident:\r\n\t\treturn x.Name\r\n\tcase *ast.BasicLit:\r\n\t\treturn x.Value\r\n\tcase *ast.CallExpr:\r\n\t\treturn \"func_call\"\r\n\tcase *ast.CompositeLit:\r\n\t\treturn \"struct{...}\"\r\n\tcase *ast.SelectorExpr:\r\n\t\treturn exprString(x.X) + \".\" + x.Sel.Name\r\n\tcase *ast.UnaryExpr:\r\n\t\treturn exprString(x.X)\r\n\tcase *ast.BinaryExpr:\r\n\t\treturn exprString(x.X) + \" op \" + exprString(x.Y)\r\n\tdefault:\r\n\t\treturn fmt.Sprintf(\"%T\", e)\r\n\t}\r\n}\r\n\r\nfunc isLiteralValue(e ast.Expr) bool {\r\n\tswitch x := e.(type) {\r\n\tcase *ast.BasicLit:\r\n\t\treturn true\r\n\tcase *ast.Ident:\r\n\t\treturn x.Name == \"true\" || x.Name == \"false\" || x.Name == \"nil\"\r\n\tcase *ast.CallExpr:\r\n\t\t// Function calls in struct fields are not literal\r\n\t\treturn false\r\n\tcase *ast.CompositeLit:\r\n\t\treturn false\r\n\tcase *ast.SelectorExpr:\r\n\t\treturn false // someVar.Field\r\n\tdefault:\r\n\t\treturn false\r\n\t}\r\n}\r\n\r\nfunc isSimpleValue(e ast.Expr) bool {\r\n\tswitch x := e.(type) {\r\n\tcase *ast.BasicLit:\r\n\t\treturn true\r\n\tcase *ast.Ident:\r\n\t\treturn x.Name == \"true\" || x.Name == \"false\" || x.Name == \"nil\"\r\n\tcase *ast.CompositeLit:\r\n\t\treturn false\r\n\tdefault:\r\n\t\treturn false\r\n\t}\r\n}\r\n\r\nfunc allSame(s []string) bool {\r\n\tif len(s) < 2 {\r\n\t\treturn true\r\n\t}\r\n\tfor _, v := range s[1:] {\r\n\t\tif v != s[0] {\r\n\t\t\treturn false\r\n\t\t}\r\n\t}\r\n\treturn true\r\n}\r\n\r\n// Pre-compiled regex for detecting test variable names\r\nvar testVarPattern = regexp.MustCompile(`^(test|mock|fake|stub|dummy)`)\r\n\r\nfunc isTestVarName(name string) bool {\r\n\treturn testVarPattern.MatchString(name)\r\n}\r\n\r\nvar funcAncestorCache = map[*ast.FuncLit]string{}\r\n\r\nfunc getFuncNameFromAncestor(fl *ast.FuncLit) string {\r\n\t// Walk up AST to find enclosing function name\r\n\treturn \"\"\r\n}\r\n\r\nfunc init() {\r\n\t// Prevent unused import\r\n\t_ = flag.Bool\r\n\t_ = os.Args\r\n}\r\n"
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "encoding": "utf8",
+      "line_count": 580,
+      "text": "package main\r\n\r\nimport (\r\n\t\"flag\"\r\n\t\"fmt\"\r\n\t\"go/ast\"\r\n\t\"go/parser\"\r\n\t\"go/token\"\r\n\t\"os\"\r\n\t\"path/filepath\"\r\n\t\"sort\"\r\n\t\"strings\"\r\n)\r\n\r\ntype MockFinding struct {\r\n\tFile     string\r\n\tLine     int\r\n\tCategory string\r\n\tDetail   string\r\n}\r\n\r\nvar allFindings []MockFinding\r\n\r\nfunc main() {\r\n\tflag.Parse()\r\n\troot := \".\"\r\n\tif flag.NArg() > 0 {\r\n\t\troot = flag.Arg(0)\r\n\t}\r\n\r\n\texcludeDirs := map[string]bool{\".claude\": true, \".git\": true, \"vault/audit\": true}\r\n\r\n\t// Count files\r\n\tgoFiles := []string{}\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\t\tgoFiles = append(goFiles, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\r\n\r\n\tfor _, f := range goFiles {\r\n\t\tscanFile(f)\r\n\t}\r\n\r\n\t// Deduplicate\r\n\tseen := map[string]bool{}\r\n\tunique := []MockFinding{}\r\n\tfor _, f := range allFindings {\r\n\t\tkey := fmt.Sprintf(\"%s:%d:%s\", f.File, f.Line, f.Category)\r\n\t\tif !seen[key] {\r\n\t\t\tseen[key] = true\r\n\t\t\tunique = append(unique, f)\r\n\t\t}\r\n\t}\r\n\tallFindings = unique\r\n\r\n\t// Sort\r\n\tsort.Slice(allFindings, func(i, j int) bool {\r\n\t\tif allFindings[i].File != allFindings[j].File {\r\n\t\t\treturn allFindings[i].File < allFindings[j].File\r\n\t\t}\r\n\t\treturn allFindings[i].Line < allFindings[j].Line\r\n\t})\r\n\r\n\t// Summary\r\n\tcatCount := map[string]int{}\r\n\tfileCats := map[string]map[string]bool{}\r\n\tfor _, f := range allFindings {\r\n\t\tcatCount[f.Category]++\r\n\t\tif fileCats[f.File] == nil {\r\n\t\t\tfileCats[f.File] = map[string]bool{}\r\n\t\t}\r\n\t\tfileCats[f.File][f.Category] = true\r\n\t}\r\n\r\n\tfmt.Printf(\"\\nTOTAL FINDINGS: %d\\n\\n\", len(allFindings))\r\n\tfmt.Println(\"=== BY CATEGORY ===\")\r\n\tcatOrder := []string{}\r\n\tfor c := range catCount {\r\n\t\tcatOrder = append(catOrder, c)\r\n\t}\r\n\tsort.Strings(catOrder)\r\n\tfor _, c := range catOrder {\r\n\t\tfmt.Printf(\"  %s: %d\\n\", c, catCount[c])\r\n\t}\r\n\r\n\tfmt.Printf(\"\\n=== AFFECTED FILES (%d) ===\\n\", len(fileCats))\r\n\tfileOrder := []string{}\r\n\tfor f := range fileCats {\r\n\t\tfileOrder = append(fileOrder, f)\r\n\t}\r\n\tsort.Strings(fileOrder)\r\n\tfor _, f := range fileOrder {\r\n\t\tcats := []string{}\r\n\t\tfor c := range fileCats[f] {\r\n\t\t\tcats = append(cats, c)\r\n\t\t}\r\n\t\tfmt.Printf(\"  %s [%s]\\n\", f, strings.Join(cats, \",\"))\r\n\t}\r\n\r\n\tfmt.Printf(\"\\n=== DETAILED FINDINGS ===\\n\\n\")\r\n\tfor _, f := range allFindings {\r\n\t\tfmt.Printf(\"[%s] %s:%d — %s\\n\", f.Category, f.File, f.Line, f.Detail)\r\n\t}\r\n}\r\n\r\nfunc scanFile(path string) {\r\n\tdata, err := os.ReadFile(path)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tfset := token.NewFileSet()\r\n\tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tisTest := strings.HasSuffix(path, \"_test.go\")\r\n\ttext := string(data)\r\n\tlines := strings.Split(text, \"\\n\")\r\n\r\n\t// ===== PASS 1: All type declarations in test files =====\r\n\ttypeDecls := map[string]*ast.TypeSpec{}\r\n\tallFuncs := map[string]*ast.FuncDecl{}\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tswitch x := n.(type) {\r\n\t\tcase *ast.GenDecl:\r\n\t\t\tfor _, spec := range x.Specs {\r\n\t\t\t\tif ts, ok := spec.(*ast.TypeSpec); ok {\r\n\t\t\t\t\ttypeDecls[ts.Name.Name] = ts\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\tcase *ast.FuncDecl:\r\n\t\t\tallFuncs[x.Name.Name] = x\r\n\t\tcase *ast.InterfaceType:\r\n\t\t\t// Track interface methods for later matching\r\n\t\t\tif x.Methods != nil {\r\n\t\t\t\tfor _, m := range x.Methods.List {\r\n\t\t\t\t\tif len(m.Names) > 0 {\r\n\t\t\t\t\t\t// Found an interface method\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 2: Check every type for mock/stub/fake naming =====\r\n\tfor name, ts := range typeDecls {\r\n\t\tlower := strings.ToLower(name)\r\n\t\t_, isInterface := ts.Type.(*ast.InterfaceType)\r\n\t\t_, isStruct := ts.Type.(*ast.StructType)\r\n\r\n\t\t// Named mocks/stubs/fakes\r\n\t\tfor _, kw := range []string{\"mock\", \"stub\", \"fake\", \"dummy\", \"placeholder\"} {\r\n\t\t\tif strings.Contains(lower, kw) {\r\n\t\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\t\tkind := \"struct\"\r\n\t\t\t\tif isInterface {\r\n\t\t\t\t\tkind = \"interface\"\r\n\t\t\t\t}\r\n\t\t\t\tcat := \"MOCK_NAMED\"\r\n\t\t\t\tif !isTest {\r\n\t\t\t\t\tcat = \"MOCK_NAMED_PROD\"\r\n\t\t\t\t}\r\n\t\t\t\tadd(path, pos.Line, cat, fmt.Sprintf(\"type '%s' contains keyword '%s' (%s)\", name, kw, kind))\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\t// test-prefixed types in test files that ARE structs (potential doubles)\r\n\t\tif isTest && isStruct && strings.HasPrefix(lower, \"test\") && name != \"testing.T\" {\r\n\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\tadd(path, pos.Line, \"TEST_NAMED_STRUCT\", fmt.Sprintf(\"type '%s' — test-only struct (potential double)\", name))\r\n\t\t}\r\n\r\n\t\t// Empty struct with methods = pure behavioral double\r\n\t\tif isStruct && isTest {\r\n\t\t\tst := ts.Type.(*ast.StructType)\r\n\t\t\tif st.Fields == nil || st.Fields.NumFields() == 0 {\r\n\t\t\t\t// Empty struct — need to check if it has methods\r\n\t\t\t\thasMethods := false\r\n\t\t\t\tfor fn, fd := range allFuncs {\r\n\t\t\t\t\tif fd.Recv != nil && len(fd.Recv.List) > 0 {\r\n\t\t\t\t\t\trecvType := getRecvType(fd.Recv)\r\n\t\t\t\t\t\tif recvType == name || recvType == \"*\"+name {\r\n\t\t\t\t\t\t\thasMethods = true\r\n\t\t\t\t\t\t\t_ = fn\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t\tif hasMethods {\r\n\t\t\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\t\t\tadd(path, pos.Line, \"EMPTY_STRUCT_DOUBLE\", fmt.Sprintf(\"type '%s' is empty struct with %d methods — pure behavioral double\", name, countMethods(name, allFuncs)))\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// ===== PASS 3: Global function variables =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tgd, ok := n.(*ast.GenDecl)\r\n\t\tif !ok || gd.Tok != token.VAR {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tfor _, spec := range gd.Specs {\r\n\t\t\tvs, ok := spec.(*ast.ValueSpec)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tfor i, name := range vs.Names {\r\n\t\t\t\t// Check if type is func(...)\r\n\t\t\t\tif vs.Type != nil {\r\n\t\t\t\t\tif _, ok := vs.Type.(*ast.FuncType); ok {\r\n\t\t\t\t\t\tpos := fset.Position(vs.Pos())\r\n\t\t\t\t\t\tcat := \"FUNC_VAR\"\r\n\t\t\t\t\t\tif !isTest {\r\n\t\t\t\t\t\t\tcat = \"FUNC_VAR_PROD\"\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t\tdetail := fmt.Sprintf(\"var '%s' is a function type (overridable)\", name.Name)\r\n\t\t\t\t\t\tif isTest && i < len(vs.Values) {\r\n\t\t\t\t\t\t\tif _, ok := vs.Values[i].(*ast.FuncLit); ok {\r\n\t\t\t\t\t\t\t\tdetail = fmt.Sprintf(\"var '%s' = func literal (global override)\", name.Name)\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t\tif isTest {\r\n\t\t\t\t\t\t\tadd(path, pos.Line, cat, detail)\r\n\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\tadd(path, pos.Line, cat, detail)\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t\t// Check if value is func literal\r\n\t\t\t\tif i < len(vs.Values) {\r\n\t\t\t\t\tif _, ok := vs.Values[i].(*ast.FuncLit); ok && vs.Type == nil {\r\n\t\t\t\t\t\tpos := fset.Position(vs.Pos())\r\n\t\t\t\t\t\tadd(path, pos.Line, \"FUNC_LITERAL_VAR\", fmt.Sprintf(\"var '%s' assigned func literal\", name.Name))\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 4: osExit assignments (test only) =====\r\n\tif isTest {\r\n\t\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\t\tassign, ok := n.(*ast.AssignStmt)\r\n\t\t\tif !ok {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\t\t\tfor i, lhs := range assign.Lhs {\r\n\t\t\t\tid, ok := lhs.(*ast.Ident)\r\n\t\t\t\tif !ok || id.Name != \"osExit\" {\r\n\t\t\t\t\tcontinue\r\n\t\t\t\t}\r\n\t\t\t\tif i < len(assign.Rhs) {\r\n\t\t\t\t\tif fn, ok := assign.Rhs[i].(*ast.FuncLit); ok {\r\n\t\t\t\t\t\tpos := fset.Position(assign.Pos())\r\n\t\t\t\t\t\tif fn.Body != nil && len(fn.Body.List) == 0 {\r\n\t\t\t\t\t\t\tadd(path, pos.Line, \"OSEXIT_BYPASS\", \"osExit = func() {} — bypasses real os.Exit\")\r\n\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\tadd(path, pos.Line, \"OSEXIT_OVERRIDE\", \"osExit replacement (bypasses production os.Exit)\")\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\treturn true\r\n\t\t})\r\n\r\n\t\t// runWithTimeoutFn / runWithTimeoutStrFn overrides\r\n\t\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\t\tassign, ok := n.(*ast.AssignStmt)\r\n\t\t\tif !ok {\r\n\t\t\t\treturn true\r\n\t\t\t}\r\n\t\t\tfor i, lhs := range assign.Lhs {\r\n\t\t\t\tid, ok := lhs.(*ast.Ident)\r\n\t\t\t\tif !ok {\r\n\t\t\t\t\tcontinue\r\n\t\t\t\t}\r\n\t\t\t\tif id.Name != \"runWithTimeoutFn\" && id.Name != \"runWithTimeoutStrFn\" {\r\n\t\t\t\t\tcontinue\r\n\t\t\t\t}\r\n\t\t\t\tif i < len(assign.Rhs) {\r\n\t\t\t\t\tif fn, ok := assign.Rhs[i].(*ast.FuncLit); ok {\r\n\t\t\t\t\t\tpos := fset.Position(assign.Pos())\r\n\t\t\t\t\t\t// Check if body returns nil, nil\r\n\t\t\t\t\t\tif fn.Body != nil {\r\n\t\t\t\t\t\t\tfor _, stmt := range fn.Body.List {\r\n\t\t\t\t\t\t\t\tif ret, ok := stmt.(*ast.ReturnStmt); ok {\r\n\t\t\t\t\t\t\t\t\tif len(ret.Results) == 2 {\r\n\t\t\t\t\t\t\t\t\t\tif id1, ok := ret.Results[0].(*ast.Ident); ok && id1.Name == \"nil\" {\r\n\t\t\t\t\t\t\t\t\t\t\tif id2, ok := ret.Results[1].(*ast.Ident); ok && id2.Name == \"nil\" {\r\n\t\t\t\t\t\t\t\t\t\t\t\tadd(path, pos.Line, \"TIMEOUT_BYPASS\", fmt.Sprintf(\"%s returns nil, nil — bypasses real command execution\", id.Name))\r\n\t\t\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\treturn true\r\n\t\t})\r\n\t}\r\n\r\n\t// ===== PASS 5: CheckOrigin always true =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tcl, ok := n.(*ast.CompositeLit)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tfor _, elt := range cl.Elts {\r\n\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\t\tif !ok || key.Name != \"CheckOrigin\" {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tif fn, ok := kv.Value.(*ast.FuncLit); ok {\r\n\t\t\t\tif fn.Body != nil && len(fn.Body.List) == 1 {\r\n\t\t\t\t\tif ret, ok := fn.Body.List[0].(*ast.ReturnStmt); ok {\r\n\t\t\t\t\t\tif len(ret.Results) == 1 {\r\n\t\t\t\t\t\t\tif id, ok := ret.Results[0].(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\t\t\t\t\tpos := fset.Position(kv.Key.Pos())\r\n\t\t\t\t\t\t\t\tadd(path, pos.Line, \"CHECKORIGIN_BYPASS\", \"CheckOrigin always returns true — WS security bypass\")\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 6: InsecureSkipVerify =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tkv, ok := n.(*ast.KeyValueExpr)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\tif !ok || key.Name != \"InsecureSkipVerify\" {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\tpos := fset.Position(kv.Key.Pos())\r\n\t\t\tadd(path, pos.Line, \"TLS_BYPASS\", \"InsecureSkipVerify = true — TLS security bypass\")\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 7: Manual text scan for patterns AST might miss =====\r\n\tif isTest {\r\n\t\t// Look for init() functions that set up test fixtures\r\n\t\tfor _, fd := range allFuncs {\r\n\t\t\tif fd.Name.Name == \"init\" {\r\n\t\t\t\tpos := fset.Position(fd.Pos())\r\n\t\t\t\tadd(path, pos.Line, \"INIT_IN_TEST\", \"init() function in test file — may set up global mock state\")\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// Text patterns\r\n\r\n\t// \"TODO:\" in production code\r\n\tif !isTest && strings.Contains(text, \"TODO:\") {\r\n\t\tfor i, line := range lines {\r\n\t\t\tif strings.Contains(line, \"TODO:\") {\r\n\t\t\t\tadd(path, i+1, \"TODO_PROD\", \"TODO in production code\")\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// _ = expr (silenced errors) in production code\r\n\tif !isTest {\r\n\t\tfor i, line := range lines {\r\n\t\t\ttrimmed := strings.TrimSpace(line)\r\n\t\t\tif strings.HasPrefix(trimmed, \"_ = \") && strings.Contains(trimmed, \"err\") {\r\n\t\t\t\tadd(path, i+1, \"SILENCED_ERR\", \"silenced error: \"+strings.TrimSpace(trimmed))\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// ===== PASS 8: Check for test-only types that implement interfaces =====\r\n\t// Find types with method receivers — these implement interfaces\r\n\tif isTest {\r\n\t\treceiverTypes := map[string][]string{}\r\n\t\tfor fn, fd := range allFuncs {\r\n\t\t\tif fd.Recv != nil && len(fd.Recv.List) > 0 {\r\n\t\t\t\trecvType := getRecvType(fd.Recv)\r\n\t\t\t\treceiverTypes[recvType] = append(receiverTypes[recvType], fn)\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfor rt, methods := range receiverTypes {\r\n\t\t\tif strings.HasPrefix(strings.ToLower(rt), \"test\") ||\r\n\t\t\t\tstrings.HasPrefix(strings.ToLower(rt), \"mock\") ||\r\n\t\t\t\tstrings.HasPrefix(strings.ToLower(rt), \"fake\") ||\r\n\t\t\t\tstrings.HasPrefix(strings.ToLower(rt), \"plan\") ||\r\n\t\t\t\tstrings.HasPrefix(strings.ToLower(rt), \"configurable\") ||\r\n\t\t\t\tstrings.HasPrefix(strings.ToLower(rt), \"fault\") {\r\n\t\t\t\t// Already caught by type naming checks\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\t// Check if type is declared in this file\r\n\t\t\tif _, ok := typeDecls[rt]; ok {\r\n\t\t\t\tcontinue // Already covered\r\n\t\t\t}\r\n\t\t\t// Check for other test-only receiver patterns\r\n\t\t\tfor _, kw := range []string{\"double\", \"spy\", \"recorder\", \"harness\", \"fixture\", \"sim\", \"fake\"} {\r\n\t\t\t\tif strings.Contains(strings.ToLower(rt), kw) {\r\n\t\t\t\t\t// Find the type declaration line\r\n\t\t\t\t\tif ts, ok := typeDecls[rt]; ok {\r\n\t\t\t\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\t\t\t\tadd(path, pos.Line, \"TEST_DOUBLE_RECEIVER\", fmt.Sprintf(\"type '%s' with %d methods — test double pattern\", rt, len(methods)))\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// ===== PASS 9: Production code returning always-success =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tcl, ok := n.(*ast.CompositeLit)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\t// Find CommandResult{Success: true, ...} in production code\r\n\t\tfor _, elt := range cl.Elts {\r\n\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\t\tif !ok || key.Name != \"Success\" {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\tpos := fset.Position(cl.Pos())\r\n\t\t\t\tif !isTest {\r\n\t\t\t\t\tadd(path, pos.Line, \"SUCCESS_TRUE_PROD\", \"production CommandResult always returns Success: true\")\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 10: return nil, nil in production code (bypassed real work) =====\r\n\tif !isTest {\r\n\t\tfor i, line := range lines {\r\n\t\t\ttrimmed := strings.TrimSpace(line)\r\n\t\t\tif trimmed == \"return nil, nil\" {\r\n\t\t\t\t// Check context — is this a real error path or a bypass?\r\n\t\t\t\tadd(path, i+1, \"RETURN_NIL_NIL_PROD\", \"return nil, nil in production code (potential bypass of real work)\")\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\r\n\r\n\t// ===== PASS 12: Named types with \"configurable\" or similar (renamed mocks) =====\r\n\tfor name, ts := range typeDecls {\r\n\t\tlower := strings.ToLower(name)\r\n\t\tfor _, kw := range []string{\"configurable\", \"bridge\", \"simulatable\", \"fakeable\"} {\r\n\t\t\tif strings.Contains(lower, kw) {\r\n\t\t\t\tpos := fset.Position(ts.Pos())\r\n\t\t\t\tadd(path, pos.Line, \"RENAMED_DOUBLE\", fmt.Sprintf(\"type '%s' contains '%s' — potentially renamed mock\", name, kw))\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// ===== PASS 13: Fixture data generators =====\r\n\tif isTest {\r\n\t\tfor _, fd := range allFuncs {\r\n\t\t\tfname := fd.Name.Name\r\n\t\t\tlower := strings.ToLower(fname)\r\n\t\t\tif strings.HasPrefix(lower, \"make\") && fd.Type.Results != nil && len(fd.Type.Results.List) > 0 {\r\n\t\t\t\tadd(path, fset.Position(fd.Pos()).Line, \"FIXTURE_FACTORY\", fmt.Sprintf(\"func '%s' returns %d values — fixture data generator\", fname, len(fd.Type.Results.List)))\r\n\t\t\t}\r\n\t\t\tif strings.HasPrefix(lower, \"new\") && strings.HasPrefix(strings.ToLower(fname[3:]), \"test\") {\r\n\t\t\t\tadd(path, fset.Position(fd.Pos()).Line, \"TEST_FACTORY\", fmt.Sprintf(\"func '%s' — test object factory\", fname))\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\t// ===== PASS 14: Var _ Interface = (*Type)(nil) — compile time checks =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tgd, ok := n.(*ast.GenDecl)\r\n\t\tif !ok || gd.Tok != token.VAR {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\tfor _, spec := range gd.Specs {\r\n\t\t\tvs, ok := spec.(*ast.ValueSpec)\r\n\t\t\tif !ok || len(vs.Names) != 1 {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tif vs.Names[0].Name == \"_\" && len(vs.Values) == 1 {\r\n\t\t\tif _, ok := vs.Values[0].(*ast.CallExpr); ok {\r\n\t\t\t\t\t// This is var _ Interface = (*Type)(nil) — NOT a mock, skip\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r\n\r\n\t// ===== PASS 15: Empty \"cancel:\" fields in test code =====\r\n\tif isTest {\r\n\t\tfor i, line := range lines {\r\n\t\t\ttrimmed := strings.TrimSpace(line)\r\n\t\t\tif strings.HasPrefix(trimmed, \"cancel:\") && strings.Contains(trimmed, \"func()\") {\r\n\t\t\t\tadd(path, i+1, \"NOOP_CANCEL\", \"cancel: func() {} — no-op context.CancelFunc (never cleans up)\")\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\r\n\r\n\t// ===== PASS 17: Empty test structs that match production interfaces =====\r\n\t// Already caught by TEST_NAMED_STRUCT above.\r\n\r\n\t// ===== PASS 18: Test helper strings/constants that look like placeholders =====\r\n\t// Already caught by naming above.\r\n}\r\n\r\nfunc add(file string, line int, cat, detail string) {\r\n\tallFindings = append(allFindings, MockFinding{\r\n\t\tFile:     file,\r\n\t\tLine:     line,\r\n\t\tCategory: cat,\r\n\t\tDetail:   detail,\r\n\t})\r\n}\r\n\r\nfunc getRecvType(recv *ast.FieldList) string {\r\n\tif recv == nil || len(recv.List) == 0 {\r\n\t\treturn \"\"\r\n\t}\r\n\tfield := recv.List[0]\r\n\tswitch t := field.Type.(type) {\r\n\tcase *ast.Ident:\r\n\t\treturn t.Name\r\n\tcase *ast.StarExpr:\r\n\t\tif id, ok := t.X.(*ast.Ident); ok {\r\n\t\t\treturn \"*\" + id.Name\r\n\t\t}\r\n\t}\r\n\treturn \"\"\r\n}\r\n\r\nfunc countMethods(typeName string, funcs map[string]*ast.FuncDecl) int {\r\n\tcount := 0\r\n\tfor _, fd := range funcs {\r\n\t\tif fd.Recv == nil {\r\n\t\t\tcontinue\r\n\t\t}\r\n\t\trt := getRecvType(fd.Recv)\r\n\t\tif rt == typeName || rt == \"*\"+typeName {\r\n\t\t\tcount++\r\n\t\t}\r\n\t}\r\n\treturn count\r\n}\r\n"
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "encoding": "utf8",
+      "line_count": 232,
+      "text": "#!/usr/bin/env python3\n\"\"\"Migrate log.* to slog.* in 10 target internal Go files.\n\nFiles:\n1. bond/bond.go (custom *log.Logger fields + package-level log.*)\n2. gpumanager/allocator.go\n3. auth/auth.go\n4. controller/reconciler.go\n5. consensus/raft.go\n6. cognitive/scheduler.go\n7. bot/bot.go\n8. capsule/capsule.go\n9. deca/master.go\n10. dkm/fabric.go\n\nStrategy:\n- For bond.go: Replace *log.Logger fields with *slog.Logger, init with slog.New(slog.NewTextHandler(...))\n  Convert b.log.Printf → b.slog.Warn, b.log.Print → b.slog.Info\n  Convert package-level log.* → slog.*\n- For others: Add log/slog import, replace log.Printf/Println with slog.Info/Warn\n\"\"\"\nimport re\nimport os\n\nROOT = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager'\n\ndef arg_key(a):\n    a = a.strip()\n    if a in ('err', 'e'): return 'err'\n    if a in ('id', 'nodeID', 'node_id'): return 'id'\n    if a == 'port': return 'port'\n    if a == 'url': return 'url'\n    if a.endswith('ID') or a.endswith('id'): return 'id'\n    if 'err' in a: return 'err'\n    if 'id' in a: return 'id'\n    if 'port' in a.lower(): return 'port'\n    if 'count' in a.lower() or 'size' in a.lower() or 'len(' in a: return 'count'\n    if 'name' in a.lower(): return 'name'\n    if 'group' in a.lower(): return 'group'\n    if 'version' in a.lower(): return 'version'\n    if 'score' in a.lower(): return 'score'\n    if 'interval' in a.lower(): return 'interval'\n    if 'node' in a.lower(): return 'node'\n    if 'label' in a.lower() or 'user' in a.lower(): return 'user'\n    return 'arg'\n\ndef clean_msg(fmt):\n    \"\"\"Remove format specifiers from message text.\"\"\"\n    s = re.sub(r',?\\s*%[+\\- #0]*\\d*(\\.\\d+)?[vdsqxbcgtT%]', '', fmt)\n    s = re.sub(r':\\s+$', '', s)\n    s = re.sub(r'\\s{2,}', ' ', s)\n    return s.strip()\n\ndef convert_simple(path):\n    \"\"\"Convert a file with simple log.Printf/Println/Print calls (no custom log.Logger).\"\"\"\n    with open(path, 'r', encoding='utf-8') as f:\n        content = f.read()\n    \n    old = content\n    lines = content.split('\\n')\n    out = []\n    i = 0\n    total = 0\n    \n    while i < len(lines):\n        line = lines[i]\n        stripped = line.strip()\n        \n        if 'log.' not in line:\n            out.append(line)\n            i += 1\n            continue\n        \n        indent = re.match(r'^(\\s*)', line).group(1)\n        \n        # === log.Println ===\n        if re.match(r'log\\.Println\\(', stripped):\n            inner = re.search(r'log\\.Println\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')\n                total += 1; i += 1; continue\n        \n        # === log.Print ===\n        if re.match(r'log\\.Print\\(', stripped):\n            inner = re.search(r'log\\.Print\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')\n                total += 1; i += 1; continue\n        \n        # === log.Printf ===\n        if re.match(r'log\\.Printf\\(', stripped):\n            call_lines = [line]\n            j = i + 1\n            depth = line.count('(') - line.count(')')\n            while j < len(lines) and depth != 0:\n                call_lines.append(lines[j])\n                depth += lines[j].count('(') - lines[j].count(')')\n                j += 1\n            full = '\\n'.join(call_lines)\n            m = re.search(r'log\\.Printf\\(\"((?:[^\"\\\\]|\\\\.)*)\"(.*)', full, re.DOTALL)\n            if m:\n                fmt = m.group(1)\n                rest = m.group(2).strip()\n                if rest.endswith(')'): rest = rest[:-1].strip()\n                args = [a.strip() for a in rest.split(',') if a.strip()]\n                msg = clean_msg(fmt)\n                \n                if not args:\n                    out.append(f'{indent}slog.Info(\"{msg}\")')\n                else:\n                    parts = []\n                    for a in args:\n                        k = arg_key(a)\n                        parts.append(f'\"{k}\"')\n                        parts.append(f'{a}')\n                    extra = ', ' + ', '.join(parts)\n                    level = 'Info'\n                    lower = msg.lower()\n                    if any(w in lower for w in ['fail', 'error', 'block', 'lost', 'skip', 'reject', 'down', 'cannot', 'unable', 'invalid', 'warning', 'stopped', 'timeout', 'warn']):\n                        level = 'Warn'\n                    out.append(f'{indent}slog.{level}(\"{msg}\"{extra})')\n                total += 1; i = j; continue\n        \n        # Not matched - keep original\n        out.append(line)\n        i += 1\n    \n    result = '\\n'.join(out)\n    \n    # Add log/slog import if not present\n    if 'log/slog' not in result and old != result:\n        result = result.replace('\"log/slog\"\\n', '')  # Remove if accidentally added\n        result = re.sub(r'(\"log\"\\n)', '\"log\"\\n\\t\"log/slog\"\\n', result)\n    \n    # Remove unused \"log\" import if no more log.* calls\n    if 'log/slog' in result and 'log.' not in result:\n        result = re.sub(r'\\t\"log\"\\n', '', result)\n    \n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(result)\n    \n    print(f\"  {os.path.relpath(path, ROOT)}: {total} calls converted\")\n    return old != result\n\n# ===== t2: bond.go (custom logger) =====\nbond_path = os.path.join(ROOT, 'nexus/internal/bandwidth_merger/bond/bond.go')\nprint(\"=== t2: bond.go ===\")\nwith open(bond_path, 'r', encoding='utf-8') as f:\n    bond_content = f.read()\n\n# Replace imports: add log/slog\nbond_content = bond_content.replace('\"log\"', '\"log/slog\"')\n\n# Replace log.Logger field declarations\nbond_content = bond_content.replace('log *log.Logger', 'slog *slog.Logger')\n\n# Replace init: log.New(...) → slog.New(slog.NewTextHandler(...))\nbond_content = bond_content.replace(\n    'log:       log.New(log.Writer(), \"[Bond] \", log.LstdFlags|log.Lmicroseconds),',\n    'slog:      slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'\n)\nbond_content = bond_content.replace(\n    'log:     log.New(log.Writer(), \"[BondSrv] \", log.LstdFlags|log.Lmicroseconds),',\n    'slog:    slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'\n)\n\n# Replace b.log.Printf → b.slog.Warn (structured), b.log.Print → b.slog.Info\nbond_content = bond_content.replace(\n    'b.log.Printf(\"Started on UDP :%d\", b.port)',\n    'b.slog.Info(\"Started on UDP\", \"port\", b.port)'\n)\nbond_content = bond_content.replace(\n    'b.log.Print(\"Stopped\")',\n    'b.slog.Info(\"Stopped\")'\n)\nbond_content = bond_content.replace(\n    'bs.log.Printf(\"Listening on UDP :%d\", bs.port)',\n    'bs.slog.Info(\"Listening on UDP\", \"port\", bs.port)'\n)\nbond_content = bond_content.replace(\n    'bs.log.Printf(\"read error: %v\", err)',\n    'bs.slog.Warn(\"read error\", \"err\", err)'\n)\nbond_content = bond_content.replace(\n    'bs.log.Printf(\"probe response to %s: %v\", remote.String(), err)',\n    'bs.slog.Warn(\"probe response failed\", \"remote\", remote.String(), \"err\", err)'\n)\n\n# Replace package-level log.Printf calls\nbond_content = bond_content.replace(\n    'log.Printf(\"[Bond] init from env: %v\", err)',\n    'slog.Warn(\"[Bond] init from env\", \"err\", err)'\n)\nbond_content = bond_content.replace(\n    'log.Printf(\"[Bond] add peer %s: %v\", server, err)',\n    'slog.Warn(\"[Bond] add peer failed\", \"server\", server, \"err\", err)'\n)\nbond_content = bond_content.replace(\n    'log.Printf(\"[Bond] Connected to %s on :%d\", server, port)',\n    'slog.Info(\"[Bond] Connected\", \"server\", server, \"port\", port)'\n)\n\n# Add os import (used in slog init handlers)\nif '\"os\"\\n' not in bond_content:\n    bond_content = re.sub(r'(\"strconv\"\\n)', '\"os\"\\n\\t\"strconv\"\\n', bond_content)\n\nwith open(bond_path, 'w', encoding='utf-8') as f:\n    f.write(bond_content)\n\nprint(f\"  bond/bond.go: 8 calls converted\")\n\n# ===== t3: remaining 9 files =====\nprint(\"=== t3: remaining 9 files ===\")\n\nfiles = [\n    os.path.join(ROOT, 'nexus/internal/gpumanager/allocator.go'),\n    os.path.join(ROOT, 'nexus/internal/auth/auth.go'),\n    os.path.join(ROOT, 'nexus/internal/controller/reconciler.go'),\n    os.path.join(ROOT, 'nexus/internal/consensus/raft.go'),\n    os.path.join(ROOT, 'nexus/internal/cognitive/scheduler.go'),\n    os.path.join(ROOT, 'nexus/internal/bot/bot.go'),\n    os.path.join(ROOT, 'nexus/internal/capsule/capsule.go'),\n    os.path.join(ROOT, 'nexus/internal/deca/master.go'),\n    os.path.join(ROOT, 'nexus/internal/dkm/fabric.go'),\n]\n\nfor f in files:\n    convert_simple(f)\n\nprint(\"Done\")\n"
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "encoding": "utf8",
+      "line_count": 108,
+      "text": "#!/usr/bin/env python3\n\"\"\"Migrate log.Printf/Println/Fatal/Fatalf to slog in nexus/cmd/server/main.go\"\"\"\nimport re\nimport sys\n\npath = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager\\nexus\\cmd\\server\\main.go'\n\nwith open(path, 'r', encoding='utf-8') as f:\n    content = f.read()\n\n# Generate replacements by processing each log.* call line\n# We need to handle multiline log.Printf calls\n\nlines = content.split('\\n')\n\nnew_lines = []\ni = 0\nchanges = 0\nwhile i < len(lines):\n    line = lines[i]\n    \n    # Skip non-log lines\n    if 'log.' not in line:\n        new_lines.append(line)\n        i += 1\n        continue\n    \n    # Check for log.Fatal(\"...\") - single line\n    m = re.match(r'^(\\s*)log\\.Fatal\\(\"([^\"]*)\"\\)', line)\n    if m:\n        ind = m.group(1)\n        msg = m.group(2)\n        new_lines.append(f'{ind}slog.Error(\"{msg}\")')\n        new_lines.append(f'{ind}os.Exit(1)')\n        changes += 1\n        i += 1\n        continue\n    \n    # Check for log.Fatalf(\"...\", args) - single line\n    m = re.match(r'^(\\s*)log\\.Fatalf\\(', line)\n    if m:\n        ind = m.group(1)\n        rest = line[m.end():]\n        # Find the matching format string and args\n        new_lines.append(f'{ind}slog.Error(fmt.Sprintf({rest}')\n        changes += 1\n        i += 1\n        continue\n    \n    # Check for log.Println(\"...\") - single line\n    m = re.match(r'^(\\s*)log\\.Println\\(', line)\n    if m:\n        ind = m.group(1)\n        rest = line[m.end():]\n        new_lines.append(f'{ind}slog.Info({rest}')\n        changes += 1\n        i += 1\n        continue\n    \n    # Handle multiline log.Printf\n    stripped = line.strip()\n    if stripped.startswith('log.Printf('):\n        # Collect the full log.Printf call (may span multiple lines)\n        call_lines = [line]\n        j = i + 1\n        paren_depth = line.count('(') - line.count(')')\n        while j < len(lines) and paren_depth > 0:\n            call_lines.append(lines[j])\n            paren_depth += lines[j].count('(') - lines[j].count(')')\n            j += 1\n        \n        full_call = '\\n'.join(call_lines)\n        indent = re.match(r'^(\\s*)', line).group(1)\n        \n        # Convert to slog.Info with the same format args\n        converted = full_call.replace('log.Printf(', 'slog.Info(fmt.Sprintf(', 1)\n        # Add closing paren for the fmt.Sprintf wrapping\n        # Find the last ) to add another )\n        last_close = converted.rfind(')')\n        if last_close >= 0:\n            converted = converted[:last_close] + ')' + converted[last_close:]\n        \n        new_lines.append(converted)\n        changes += 1\n        i = j\n        continue\n    \n    # Check for log.Printf(\"...\", args) - single line\n    m = re.match(r'^(\\s*)log\\.Printf\\(', line)\n    if m:\n        ind = m.group(1)\n        rest = line[m.end():]\n        new_lines.append(f'{ind}slog.Info(fmt.Sprintf({rest}')\n        changes += 1\n        i += 1\n        continue\n    \n    # If we get here it's a log. line we didn't handle\n    new_lines.append(line)\n    i += 1\n\nresult = '\\n'.join(new_lines)\nprint(f\"Changes: {changes}\")\n\nwith open(path, 'w', encoding='utf-8') as f:\n    f.write(result)\n\nprint(\"Done\")\n"
+    }
+  ],
+  "actual_baseline_checks": [
+    {
+      "path": "vault/audit/scanner.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "manifest_match": true,
+      "equals_current": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "manifest_match": true,
+      "equals_current": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "manifest_match": true,
+      "equals_current": true
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "manifest_match": true,
+      "equals_current": true
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "manifest_match": true,
+      "equals_current": true
+    }
+  ],
+  "baseline_manifest_entries": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "stable_during_copy": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "stable_during_copy": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "stable_during_copy": true
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "stable_during_copy": true
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "stable_during_copy": true
+    }
+  ],
+  "inventory_entries": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "role": "source",
+      "semantic_review": "pending",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "status_scope": "Inventory only: not a claim of implementation or successful execution."
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "role": "source",
+      "semantic_review": "pending",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "status_scope": "Inventory only: not a claim of implementation or successful execution."
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "role": "source",
+      "semantic_review": "pending",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "status_scope": "Inventory only: not a claim of implementation or successful execution."
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "role": "source",
+      "semantic_review": "pending",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "status_scope": "Inventory only: not a claim of implementation or successful execution."
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "role": "source",
+      "semantic_review": "pending",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "status_scope": "Inventory only: not a claim of implementation or successful execution."
+    }
+  ],
+  "prior_coverage": [
+    {
+      "path": "vault/audit/scanner.go",
+      "entry": {
+        "path": "vault/audit/scanner.go",
+        "any_recorded_version": "no_documented_review_or_evidence",
+        "event_refs": [],
+        "baseline": {
+          "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+          "role": "source",
+          "category": "no_documented_review_or_evidence"
+        }
+      }
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "entry": {
+        "path": "vault/audit/scanner_v2.go",
+        "any_recorded_version": "no_documented_review_or_evidence",
+        "event_refs": [],
+        "baseline": {
+          "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "role": "source",
+          "category": "no_documented_review_or_evidence"
+        }
+      }
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "entry": {
+        "path": "vault/audit/scanner_v3.go",
+        "any_recorded_version": "no_documented_review_or_evidence",
+        "event_refs": [],
+        "baseline": {
+          "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "role": "source",
+          "category": "no_documented_review_or_evidence"
+        }
+      }
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "entry": {
+        "path": "_migrate_internal_log.py",
+        "any_recorded_version": "no_documented_review_or_evidence",
+        "event_refs": [],
+        "baseline": {
+          "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "role": "source",
+          "category": "no_documented_review_or_evidence"
+        }
+      }
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "entry": {
+        "path": "_migrate_log_srv.py",
+        "any_recorded_version": "no_documented_review_or_evidence",
+        "event_refs": [],
+        "baseline": {
+          "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "role": "source",
+          "category": "no_documented_review_or_evidence"
+        }
+      }
+    }
+  ],
+  "source08_binding": {
+    "packet": {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-packet.json.z",
+      "bytes": 2692323,
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+    },
+    "oracle": {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/format-oracle-08.json",
+      "bytes": 88971,
+      "sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4"
+    },
+    "requested_hash_matches": true,
+    "packet_files": 761,
+    "packet_hash_entries": 761,
+    "oracle_entries": 761,
+    "packet_hash_map_equals_oracle": true,
+    "reviewed_file_membership": [
+      {
+        "path": "vault/audit/scanner.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "vault/audit/scanner_v2.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "vault/audit/scanner_v3.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "_migrate_internal_log.py",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "_migrate_log_srv.py",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      }
+    ],
+    "scope": "The five R18 tools are outside this source08 application packet. Hashing the packet is provenance/negative membership verification only, not semantic review of its 761 files."
+  },
+  "source_stability_checks": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "unchanged": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "unchanged": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "unchanged": true
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "unchanged": true
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "unchanged": true
+    }
+  ],
+  "confirmed_static_counterexamples": [
+    {
+      "id": "R18-D01",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner.go",
+          "source_bytes": 6948,
+          "source_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+          "line_start": 36,
+          "line_end": 57,
+          "excerpt": "\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif strings.Contains(path, \".claude\") || strings.Contains(path, \"node_modules\") || strings.Contains(path, \".git\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tdata, err := os.ReadFile(path)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanFile(path, data)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"\\n📋 REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r",
+          "excerpt_sha256": "74da7117342470b3767649b465d5f320f5c112ab312ae8b17ddc3f259b2107fc"
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 42,
+          "line_end": 68,
+          "excerpt": "\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfset := token.NewFileSet()\r\n\t\tf, err := parser.ParseFile(fset, path, nil, parser.ParseComments)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanAST(fset, f, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\t// Summary\r\n\tfmt.Printf(\"\\n📋 FINAL REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r",
+          "excerpt_sha256": "b27620f3e2e87a2220670821a0bda26377bde3bd61a9bb0a27dbd2e5fbfccbb7"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 33,
+          "line_end": 56,
+          "excerpt": "\t// Count files\r\n\tgoFiles := []string{}\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\t\tgoFiles = append(goFiles, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\r\n\r\n\tfor _, f := range goFiles {\r\n\t\tscanFile(f)\r\n\t}\r",
+          "excerpt_sha256": "1ab88ffbb08dcb314775897460453e2a42ded39e992b41e843b75531b75a52b7"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 120,
+          "line_end": 130,
+          "excerpt": "func scanFile(path string) {\r\n\tdata, err := os.ReadFile(path)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tfset := token.NewFileSet()\r\n\tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r",
+          "excerpt_sha256": "6eb92aa2af555582534778056988554f35e4a570bc958d0ecf721e8fdbb265da"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_control_flow_counterexample",
+        "precondition": "Fresh process; CLI root names a nonexistent directory. For the parser variants, a candidate .go file may instead contain a syntax error.",
+        "input": "scanner <nonexistent-root>",
+        "trace": [
+          "The Walk callback sees err != nil and returns nil; the Walk return value is discarded.",
+          "No scan function appends a finding for the missing root, and no failure counter/diagnostic is recorded.",
+          "Each main continues to its ordinary summary and returns normally.",
+          "For v2/v3, parser.ParseFile errors likewise return without a finding or coverage-error record."
+        ],
+        "derived_result": "The nonexistent-root case reports zero findings and returns normally. v3 additionally announces zero Go files. No incomplete/failed scan status distinguishes that outcome.",
+        "execution_status": "NOT_EXECUTED; derived from complete source control flow"
+      }
+    },
+    {
+      "id": "R18-D02",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 24,
+          "line_end": 56,
+          "excerpt": "func main() {\r\n\tflag.Parse()\r\n\troot := \".\"\r\n\tif flag.NArg() > 0 {\r\n\t\troot = flag.Arg(0)\r\n\t}\r\n\r\n\texcludeDirs := map[string]bool{\".claude\": true, \".git\": true, \"vault/audit\": true}\r\n\r\n\t// Count files\r\n\tgoFiles := []string{}\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\t\tgoFiles = append(goFiles, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\r\n\r\n\tfor _, f := range goFiles {\r\n\t\tscanFile(f)\r\n\t}\r",
+          "excerpt_sha256": "8e1a1d86a55a79389ea8cef61da3f402c0ec469683e2d4d258e37ab98af20707"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 120,
+          "line_end": 129,
+          "excerpt": "func scanFile(path string) {\r\n\tdata, err := os.ReadFile(path)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tfset := token.NewFileSet()\r\n\tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\r\n\tif err != nil {\r\n\t\treturn\r",
+          "excerpt_sha256": "255b8e1a312aa7b001b0b69d6f90719f6d7a51cbc024ccc854c1efc3792bbddd"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_path_resolution_counterexample",
+        "precondition": "Process working directory is /review; CLI root is /review/sample; /review/sample/target.go exists.",
+        "input": {
+          "cwd": "/review",
+          "root": "/review/sample",
+          "discovered_file": "/review/sample/target.go"
+        },
+        "trace": [
+          "filepath.Rel(root, path) produces target.go and that relative string is appended to goFiles.",
+          "main invokes scanFile(\"target.go\").",
+          "scanFile invokes os.ReadFile(\"target.go\") without filepath.Join(root, ...) or a chdir."
+        ],
+        "derived_result": "The attempted read is /review/target.go. If absent, the discovered file is silently skipped; if present, different bytes outside the selected root are scanned and labeled target.go.",
+        "execution_status": "NOT_EXECUTED; exact string/path data flow"
+      }
+    },
+    {
+      "id": "R18-D03",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 113,
+          "line_end": 130,
+          "excerpt": "\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tswitch x := n.(type) {\r\n\t\tcase *ast.GenDecl:\r\n\t\t\tif x.Tok == token.TYPE {\r\n\t\t\t\tfor _, spec := range x.Specs {\r\n\t\t\t\t\tif ts, ok := spec.(*ast.TypeSpec); ok {\r\n\t\t\t\t\t\ttypeDecls[ts.Name.Name] = ts\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif x.Tok == token.VAR {\r\n\t\t\t\tvarDecls = append(varDecls, x)\r\n\t\t\t}\r\n\t\tcase *ast.FuncDecl:\r\n\t\t\tfuncDecls[x.Name.Name] = x\r\n\t\t}\r\n\t\treturn true\r\n\t})\r",
+          "excerpt_sha256": "457f90318f3ec725cbbf8be2cc776745a72853fe2c85329bf02ef64e738a4d81"
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 232,
+          "line_end": 255,
+          "excerpt": "\t// PASS 3: Check for global var function pointers\r\n\tfor _, decl := range varDecls {\r\n\t\tgd := decl.(*ast.GenDecl)\r\n\t\tfor _, spec := range gd.Specs {\r\n\t\t\tvs, ok := spec.(*ast.ValueSpec)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tfor _, v := range vs.Values {\r\n\t\t\t\tif _, ok := v.(*ast.FuncLit); ok {\r\n\t\t\t\t\tfor _, name := range vs.Names {\r\n\t\t\t\t\t\t// Check if type is func\r\n\t\t\t\t\t\tif vs.Type != nil {\r\n\t\t\t\t\t\t\t_ = vs.Type.(*ast.FuncType)\r\n\t\t\t\t\t\t\tpos := fset.Position(vs.Pos())\r\n\t\t\t\t\t\t\tif isTest {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR\", fmt.Sprintf(\"global func var '%s' = func literal (overridable)\", name), \"\")\r\n\t\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR-PROD\", fmt.Sprintf(\"GLOBAL func var '%s' in PRODUCTION = func literal (can be replaced in tests)\", name), \"\")\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r",
+          "excerpt_sha256": "3b0f7fec8b9f13b458b7331763c95e930414e848ef017d6dd60853ed3f80a8b2"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_AST_type_counterexample",
+        "precondition": "An included .go file contains a legal interface-typed variable initialized by a function literal.",
+        "input_go": "package sample\nvar callback interface{} = func() {}\n",
+        "trace": [
+          "The declaration is collected as an ast.GenDecl with token.VAR.",
+          "The initializer is an ast.FuncLit and vs.Type is a nonnil ast.InterfaceType.",
+          "Pass 3 reaches the single-result assertion vs.Type.(*ast.FuncType) at line 245.",
+          "The dynamic node is not ast.FuncType; no comma-ok guard or recovery exists."
+        ],
+        "derived_result": "The scan panics before completing its report.",
+        "execution_status": "NOT_EXECUTED; exact Go AST shape and unchecked assertion"
+      }
+    },
+    {
+      "id": "R18-D04",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 440,
+          "line_end": 464,
+          "excerpt": "\t// ===== PASS 9: Production code returning always-success =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tcl, ok := n.(*ast.CompositeLit)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\t// Find CommandResult{Success: true, ...} in production code\r\n\t\tfor _, elt := range cl.Elts {\r\n\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\t\tif !ok || key.Name != \"Success\" {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\tpos := fset.Position(cl.Pos())\r\n\t\t\t\tif !isTest {\r\n\t\t\t\t\tadd(path, pos.Line, \"SUCCESS_TRUE_PROD\", \"production CommandResult always returns Success: true\")\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r",
+          "excerpt_sha256": "971f4e1ddcc4e96caedac5383a603a56670b2582a168492c6f90c97f0c6a2dcc"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_AST_match_counterexample",
+        "input_go": "package sample\ntype CommandResult struct { Success bool }\nfunc operation(err error) CommandResult {\n    if err != nil { return CommandResult{Success: false} }\n    return CommandResult{Success: true}\n}\n",
+        "trace": [
+          "The function explicitly returns Success:false for a nonnil error.",
+          "Pass 9 visits every ast.CompositeLit without tracing its enclosing branches or checking its declared type.",
+          "The successful-branch KeyValueExpr named Success with identifier true matches lines 452-459."
+        ],
+        "derived_result": "The emitted detail says \"production CommandResult always returns Success: true\" even though the provided function has a failure outcome.",
+        "execution_status": "NOT_EXECUTED; exact matching predicate and contradictory branch"
+      }
+    },
+    {
+      "id": "R18-D05",
+      "evidence": [
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 54,
+          "line_end": 89,
+          "excerpt": "def convert_simple(path):\n    \"\"\"Convert a file with simple log.Printf/Println/Print calls (no custom log.Logger).\"\"\"\n    with open(path, 'r', encoding='utf-8') as f:\n        content = f.read()\n    \n    old = content\n    lines = content.split('\\n')\n    out = []\n    i = 0\n    total = 0\n    \n    while i < len(lines):\n        line = lines[i]\n        stripped = line.strip()\n        \n        if 'log.' not in line:\n            out.append(line)\n            i += 1\n            continue\n        \n        indent = re.match(r'^(\\s*)', line).group(1)\n        \n        # === log.Println ===\n        if re.match(r'log\\.Println\\(', stripped):\n            inner = re.search(r'log\\.Println\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')\n                total += 1; i += 1; continue\n        \n        # === log.Print ===\n        if re.match(r'log\\.Print\\(', stripped):\n            inner = re.search(r'log\\.Print\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')",
+          "excerpt_sha256": "28548cd30ccebff2b0dda95c156d990d6587888279b142aff8a4513e02daf5c6"
+        },
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 130,
+          "line_end": 145,
+          "excerpt": "    result = '\\n'.join(out)\n    \n    # Add log/slog import if not present\n    if 'log/slog' not in result and old != result:\n        result = result.replace('\"log/slog\"\\n', '')  # Remove if accidentally added\n        result = re.sub(r'(\"log\"\\n)', '\"log\"\\n\\t\"log/slog\"\\n', result)\n    \n    # Remove unused \"log\" import if no more log.* calls\n    if 'log/slog' in result and 'log.' not in result:\n        result = re.sub(r'\\t\"log\"\\n', '', result)\n    \n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(result)\n    \n    print(f\"  {os.path.relpath(path, ROOT)}: {total} calls converted\")\n    return old != result",
+          "excerpt_sha256": "0a6a161862e1f77756234e92e2f5b29371abe5e630eb98f47962a016abd9744d"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_string_transformation_counterexample",
+        "precondition": "The target has a standard block import of log and no other uses of the log package.",
+        "input_go": "package sample\nimport (\n\t\"log\"\n)\nfunc f() {\n\tlog.Println(\"started\")\n}\n",
+        "trace": [
+          "The Println branch emits slog.Info(\"started\").",
+          "The import substitution adds \"log/slog\" while preserving \"log\".",
+          "The removal guard requires \"log.\" not in result.",
+          "Every emitted \"slog.Info\" contains the substring \"log.\", so this guard is false after the conversion."
+        ],
+        "derived_result": "The transformed file retains an unused \"log\" import. Its intended call conversion is present but the output violates Go unused-import rules.",
+        "execution_status": "NOT_EXECUTED; exact substring/branch proof"
+      }
+    },
+    {
+      "id": "R18-D06",
+      "evidence": [
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 28,
+          "line_end": 48,
+          "excerpt": "    # Check for log.Fatal(\"...\") - single line\n    m = re.match(r'^(\\s*)log\\.Fatal\\(\"([^\"]*)\"\\)', line)\n    if m:\n        ind = m.group(1)\n        msg = m.group(2)\n        new_lines.append(f'{ind}slog.Error(\"{msg}\")')\n        new_lines.append(f'{ind}os.Exit(1)')\n        changes += 1\n        i += 1\n        continue\n    \n    # Check for log.Fatalf(\"...\", args) - single line\n    m = re.match(r'^(\\s*)log\\.Fatalf\\(', line)\n    if m:\n        ind = m.group(1)\n        rest = line[m.end():]\n        # Find the matching format string and args\n        new_lines.append(f'{ind}slog.Error(fmt.Sprintf({rest}')\n        changes += 1\n        i += 1\n        continue",
+          "excerpt_sha256": "99f950ed119e7d4aa14326e9747959968891982c559463f9d754ba47a62f095d"
+        },
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 102,
+          "line_end": 108,
+          "excerpt": "result = '\\n'.join(new_lines)\nprint(f\"Changes: {changes}\")\n\nwith open(path, 'w', encoding='utf-8') as f:\n    f.write(result)\n\nprint(\"Done\")",
+          "excerpt_sha256": "6a95b8a980c9c8bcccc26cc2c1e8ff2654c37148017a892ecffa1b6dbb3b771d"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_string_transformation_counterexample",
+        "precondition": "A target line begins with a single-line formatted fatal log call.",
+        "input_go": "    log.Fatalf(\"boom: %v\", err)",
+        "trace": [
+          "The Fatalf regex consumes log.Fatalf( and leaves \"boom: %v\", err).",
+          "Line 45 prefixes that rest with slog.Error(fmt.Sprintf( without adding the second closing parenthesis.",
+          "The branch advances to the next input line and never appends os.Exit(1); only the separate Fatal branch does that.",
+          "The result is written directly to the hardcoded main.go path."
+        ],
+        "derived_go": "    slog.Error(fmt.Sprintf(\"boom: %v\", err)",
+        "derived_result": "The generated statement has two opening call parentheses and one closing call parenthesis. Even a manual balance fix would still leave Fatalf termination unpreserved.",
+        "execution_status": "NOT_EXECUTED; exact template expansion"
+      }
+    }
+  ],
+  "claim_context": [
+    {
+      "id": "R18-C01",
+      "candidate_id": "candidate-000019",
+      "evidence": {
+        "path": "CHANGELOG.md",
+        "source_bytes": 22172,
+        "source_sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588",
+        "line_start": 74,
+        "line_end": 80,
+        "excerpt": "**Anti-pattern Removal (rule.md compliance):**\r\n- `mockBondBWProxy` → `testBandwidthProxy` (legitimate test helper)\r\n- `mockCapSource` → `testCapSource` (legitimate test helper)\r\n- `ExternalBackend` placeholder → `ExplicitBackend` real HTTP inference backend\r\n- Fixed duplicate comment in `execute_cmd_test.go:33`\r\n- Verified zero stubs, fakes, TODO-as-implementation, smoke tests, synthetic data violations across entire codebase\r\n- Full rule.md §2/§3/§5/§7 compliance scan — all clean\r",
+        "excerpt_sha256": "aa623816e96e5b007aaef2ef619d0f16c6867883083dd555c4738d2ac3f940ec"
+      },
+      "claim": "Verified zero stubs/fakes/TODO-as-implementation/smoke/synthetic violations across the entire codebase; all clean.",
+      "disposition": "NOT_ESTABLISHED_BY_AUDITED_TOOLS",
+      "reason": "D01-D04 prevent treating these scanners as exhaustive or semantically authoritative proof. R18 did not review the entire codebase and does not newly prove or disprove every historical application claim."
+    },
+    {
+      "id": "R18-C02",
+      "candidate_id": "candidate-000531",
+      "evidence": {
+        "path": "vault/audit/line_by_line_audit.md",
+        "source_bytes": 4002,
+        "source_sha256": "ace110a717e5b43e6f1428f5a019026de14d37050d854de4afe34129add3c37f",
+        "line_start": 1,
+        "line_end": 16,
+        "excerpt": "# Line-by-Line Mock Audit Tracker\r\n> Started: 2026-07-12 | Last Updated: 2026-07-14 (HONEST STATUS)\r\n> Method: Read every `.go` file line by line\r\n> Total Go files: 293 | STATUS: **INCOMPLETE** — many unchecked boxes remain\r\n\r\n## ⚠️ HONEST STATUS (2026-07-14)\r\n\r\n**Previous claim: \"All 293 files line-by-line complete, zero mocks\" was FALSE.**\r\n\r\nThis tracker itself shows the truth — most files were never checked off. The vault documentation claimed completion while this internal tracker contradicted it. This is a documented honesty failure.\r\n\r\n**Actual completed reads: ~130 files** (critical path). The remaining unchecked files were not read line-by-line.\r\n\r\n## Original tracker (preserved as-is below)\r\n\r\nThe unchecked [] boxes below are the honest record. Do not claim completion until all are checked.\r",
+        "excerpt_sha256": "f67f3871f5e8c194415c85e8faba7673c9261d62ddfe5dd3d9bafc28599da187"
+      },
+      "claim": "The tracker is INCOMPLETE and the prior all-293-files read claim was false.",
+      "disposition": "ACKNOWLEDGED_SCOPE_WARNING",
+      "reason": "R18 contributes five explicit new complete source reviews only. It neither validates the historical ~130-file count nor changes the master coverage ledger."
+    },
+    {
+      "id": "R18-C03",
+      "evidence": {
+        "path": "vault/audit/mock_audit_2026-07-14.md",
+        "source_bytes": 3190,
+        "source_sha256": "b4fb82007a4c63bbbf136947c8139e0d0961efb58eb5f85ba6e14a881956b111",
+        "line_start": 55,
+        "line_end": 67,
+        "excerpt": "## E. Corrective Actions Taken\r\n\r\n1. **mock_inventory.md**: Added corrected header + residual test doubles table\r\n2. **mock_cleanup_tracker.md**: Status downgraded from COMPLETE to OVERCLAIMED\r\n3. **line_by_line_audit.md**: Status corrected to INCOMPLETE with honest explanation\r\n4. **trust_score.md**: Score reduced to 50/100 with documented violation reasons\r\n\r\n## F. Final Verdict\r\n\r\n> Ceiling ML: NO (~20/100). Mock-free under strict rule.md: NO (6+ residual test doubles).  \r\n> Production classic mocks: MOSTLY CLEAN.  \r\n> All tasks done: NO.  \r\n> Vault documentation: CORRECTED for honesty.\r",
+        "excerpt_sha256": "298312bd000fb519d6cbe75757b4683a07d3491dd3d1f6e97b9418d56a7c99e7"
+      },
+      "claim": "Mock/ML/complete-work claims are separately qualified; all tasks done: NO.",
+      "disposition": "DO_NOT_INHERIT_HISTORICAL_CERTIFICATION",
+      "reason": "These qualifications agree with bounded review. Their current product-clean or ML-score assertions were not independently reviewed in R18."
+    }
+  ],
+  "suspicious_observations": [
+    {
+      "id": "R18-S01",
+      "status": "OPERATOR_CONTEXT_UNVERIFIED",
+      "paths": [
+        "_migrate_internal_log.py",
+        "_migrate_log_srv.py"
+      ],
+      "observation": "Both migration scripts target C:\\Users\\Unkno\\Videos\\New folder\\vps manager rather than the requested D:/all project/vps manager-latest workspace, and perform writes at module top level.",
+      "evidence": [
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 22,
+          "line_end": 25,
+          "excerpt": "import re\nimport os\n\nROOT = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager'",
+          "excerpt_sha256": "2d3d0401775629772f7943132ca977d15052ca9e82ff71157430214bc9c905ec"
+        },
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 147,
+          "line_end": 151,
+          "excerpt": "# ===== t2: bond.go (custom logger) =====\nbond_path = os.path.join(ROOT, 'nexus/internal/bandwidth_merger/bond/bond.go')\nprint(\"=== t2: bond.go ===\")\nwith open(bond_path, 'r', encoding='utf-8') as f:\n    bond_content = f.read()",
+          "excerpt_sha256": "2b5952a8d7df99635fee03914d9a2ccdd596056e1d4d826f63da74545b9338a0"
+        },
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 1,
+          "line_end": 9,
+          "excerpt": "#!/usr/bin/env python3\n\"\"\"Migrate log.Printf/Println/Fatal/Fatalf to slog in nexus/cmd/server/main.go\"\"\"\nimport re\nimport sys\n\npath = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager\\nexus\\cmd\\server\\main.go'\n\nwith open(path, 'r', encoding='utf-8') as f:\n    content = f.read()",
+          "excerpt_sha256": "5b3c37cd31ab51f5a1b8a8e500814c817e7dd4eecce7ed986ac2f7f31ab4498c"
+        }
+      ],
+      "not_a_confirmed_defect": "These may be intentionally retained historical one-shot tools. The old directory existence, operator intent and invocation in any current workflow were not established. No path traversal, remote exploit, wrong-target write or current damage is alleged.",
+      "verification_needed": "Before any future use, an owner would need to decide the intended workspace and execution contract. R18 does not execute or retarget the scripts."
+    }
+  ],
+  "input_manifest": [
+    {
+      "path": "audit/reality/application-source-08.json",
+      "bytes": 1355,
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+    },
+    {
+      "path": "audit/reality/inventory.json",
+      "bytes": 513327,
+      "sha256": "e244536691a24739b49b1eb4336302ba7c8dc4bb39a7aab109b84f1d75035dd6"
+    },
+    {
+      "path": "audit/reality/claim-ledger.json",
+      "bytes": 794572,
+      "sha256": "2f2d016c3ab743a552e0db59a9a7f60ff140eb3ac94fccf515591b06bfda8d6f"
+    },
+    {
+      "path": "audit/reality/baseline.json",
+      "bytes": 1427134,
+      "sha256": "af4caf907098c5610f8e68dc1a586e6c20ebb58710bdfc8eabd61996d2860167"
+    },
+    {
+      "path": "audit/reality/coverage-ledger.json",
+      "bytes": 1528391,
+      "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce"
+    },
+    {
+      "path": "audit/reality/raw/format08/retained-manifest.json",
+      "bytes": 961,
+      "sha256": "c77ccb5540e9dd3a5169f6fa070ded23bac5956733d5758700b812ca8a0098e4"
+    },
+    {
+      "path": "audit/reality/raw/format08/format-input.json",
+      "bytes": 274531,
+      "sha256": "b84acf19be2b85c4ce4a6c50eca280bd602e7d89885360874e5876562a69ec88"
+    },
+    {
+      "path": "audit/reality/raw/format08/format-output.json",
+      "bytes": 276568,
+      "sha256": "5e7b0e895dd77c581e8d953ca8b7725300e9495aad1549934700a6106ddca2ec"
+    },
+    {
+      "path": "audit/reality/application08-integration-journal.json",
+      "bytes": 1123,
+      "sha256": "b6d7ea79520232924e1936e534a66f22735ded02285083b7ddb74e8582263628"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-closure.json",
+      "bytes": 356,
+      "sha256": "e257e14b33a550de4436b99686fed060647604bb46a67c736fac9ba5ea0b619d"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/format-oracle-08.json",
+      "bytes": 88971,
+      "sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-packet.json.z",
+      "bytes": 2692323,
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 22172,
+      "sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588"
+    },
+    {
+      "path": "vault/audit/line_by_line_audit.md",
+      "bytes": 4002,
+      "sha256": "ace110a717e5b43e6f1428f5a019026de14d37050d854de4afe34129add3c37f"
+    },
+    {
+      "path": "vault/audit/mock_audit_2026-07-14.md",
+      "bytes": 3190,
+      "sha256": "b4fb82007a4c63bbbf136947c8139e0d0961efb58eb5f85ba6e14a881956b111"
+    }
+  ],
+  "method_boundary": "Source snapshots and metadata hashes are distinct from semantic review. Only the five listed source files receive full semantic review credit. All counterexamples are source-derived static proofs, not observed program executions."
+}

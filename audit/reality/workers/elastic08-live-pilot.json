@@ -1,0 +1,915 @@
+{
+  "schema": 1,
+  "status": "PASS_BOUNDED_ACTUAL_SOURCE08_ELASTIC_PILOT",
+  "sealed_at_utc": "2026-12-07T18:40:32.680Z",
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "actual_positive_execution": true,
+  "actual_distinct_tasks": 2,
+  "actual_executed_worker_count": 2,
+  "actual_executed_workers": [
+    "node-15",
+    "node-19"
+  ],
+  "actual_attempts": 2,
+  "actual_tests_executed": 4,
+  "actual_skipped": 0,
+  "blockers": [],
+  "source08": {
+    "master_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1",
+    "master_reference": "audit/reality/application-source-08.json",
+    "master_closure_sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "archive_bytes": 2692323,
+    "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "file_count": 761,
+    "decoded_source_bytes": 6951542,
+    "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+    "all761_archive_members_verified_before_launch": true,
+    "archive_manifest_equals_format_oracle": true,
+    "each_accepted_receipt_verifies_all761_before_and_after": true,
+    "closure_proof": {
+      "path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/closure-proof.json",
+      "sha256": "57cdc7a9e004bc6d264d1551fe3bded275938d82e45fc75489df13b064a5f355"
+    },
+    "owned_python": [
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "bytes": 58919,
+        "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "unchanged": true
+      },
+      {
+        "path": "scripts/reality/test_elastic_ssh.py",
+        "bytes": 75386,
+        "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+        "unchanged": true
+      }
+    ],
+    "no_further_python_edits": true
+  },
+  "exclusive_candidate": {
+    "path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/exclusive-candidate.json",
+    "sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+    "frozen_at_utc": "2026-12-07T18:28:06.186Z",
+    "all_staged_input_hashes_verified_before_launch_and_at_seal": true,
+    "helper_sha256": "8e370e813d4f5cde088bdd0cf468502188c4fc01091d2d0c0b7c4162ae01da53",
+    "auxiliary_harness": {
+      "archive_sha256": "0f4d066143dbadbab0b6d40a46d77a8c7f76432df91b3174db2af1c4c59027d2",
+      "remote_root": "/tmp/omegavps-elastic08-harness-0f4d066143dbadbab0b6",
+      "files": {
+        "test_source08_part_a.py": "2982afdc89205396852bbb4ab08362dc17799735335e7d661c5424f38d232ab0",
+        "test_source08_part_b.py": "08e9ffe5a189798500c6b907c7bdf9918b969daef32fe90238263f4e12ad5bbd"
+      },
+      "scope": "Two new bounded live unittest modules outside immutable source08; complete distinct source partitions plus actual kernel/cgroup observations."
+    },
+    "auxiliary_harness_outside761_source_members": true,
+    "job_ids": [
+      "ELASTIC08-P01-SOURCE-AND-KERNEL",
+      "ELASTIC08-P01-SOURCE-AND-CGROUP"
+    ],
+    "max_attempts_per_task": 1,
+    "completed71_baseline_rerun": false,
+    "completed82_fixture_suite_rerun": false,
+    "application_build_or_11_tagged_system_root_checks_included": false
+  },
+  "execution": {
+    "started_utc": "2026-12-07T18:31:15.503266+00:00",
+    "positive_started_utc": "2026-12-07T18:32:00.526339+00:00",
+    "finished_utc": "2026-12-07T18:32:21.546192+00:00",
+    "primary_elapsed_seconds": 66.043,
+    "positive_driver_phase_elapsed_seconds": 21.02,
+    "all_succeeded": true,
+    "receipt_verification": {
+      "path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/receipt-verification.json",
+      "sha256": "7a33d107e403f5c6a6f52dd7a4b78ca8fd8ef3a245622613bcbf4c80cd3e5b4b",
+      "checkpoint_data_sha256": "9bd655f5b52b62ded171eaaecb845b113a55e0669f6d3c3731c1cef283d879cb",
+      "checkpoint_checksum_verified": true
+    },
+    "receipts": [
+      {
+        "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+        "worker": "node-15",
+        "peer_host": "ms-unkn-node.tail42abc9.ts.net",
+        "observed_node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "state": "SUCCEEDED",
+        "attempts": 1,
+        "job_sha256": "8ac1c94fa0fd007538e3aa3c76c217efd14561026937324b31ee03b742aa46cf",
+        "source_count": 761,
+        "initial_and_final_source_verified": true,
+        "receipt_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-CGROUP-5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672.json.z",
+        "compressed_sha256": "5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672",
+        "compressed_bytes": 81088,
+        "transport_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-CGROUP-5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672.json.z.transport.json",
+        "transport_sha256": "a429e4ad6e58bd2019e1304eb42c449d63b02ddc21619ecfd474da180462fe7d",
+        "completion_sha256": "adc27bdc4d7a33cd0c2f0fc396d42078a470d730143336403e4afec19f013317",
+        "tests_executed": 2,
+        "skipped": 0,
+        "command_seconds": 0.2325389119796455,
+        "packet_started_unix": 1796668331.040966,
+        "packet_finished_unix": 1796668331.5904074,
+        "runtime_identity": {
+          "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+          "namespaces": {
+            "cgroup": 4026531835,
+            "ipc": 4026532477,
+            "mnt": 4026532490,
+            "net": 4026531994,
+            "pid": 4026532491,
+            "user": 4026531837,
+            "uts": 4026531838
+          },
+          "schema": 1,
+          "sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47"
+        },
+        "head_marker": {
+          "error": {
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+            "type": "PermissionError"
+          },
+          "status": "indeterminate"
+        },
+        "on_head": null,
+        "process_group_cleanup_confirmed": true,
+        "cleanup_scope": "runner_process_group",
+        "descendant_containment": "NOT_ESTABLISHED",
+        "terminal": {
+          "cleanup_scope": "runner_process_group",
+          "descendant_containment": "NOT_ESTABLISHED",
+          "event": {
+            "all_expected": true,
+            "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+            "attempt_id": "EXECUTION-01",
+            "binding_status": "bound",
+            "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+            "environment": {
+              "GOFLAGS": "-p=2",
+              "GOMAXPROCS": "2"
+            },
+            "event": "validation_finished",
+            "job": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+            "job_sha256": "8ac1c94fa0fd007538e3aa3c76c217efd14561026937324b31ee03b742aa46cf",
+            "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6"
+          },
+          "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+          "process_group_cleanup_confirmed": true,
+          "receipt_bytes": 81088,
+          "receipt_name": "ELASTIC08-P01-SOURCE-AND-CGROUP-126287-1796668331590517106.json.z",
+          "receipt_sha256": "5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672",
+          "runner_exit": 0,
+          "runner_pid": 126287,
+          "wrapper_pid": 126283
+        }
+      },
+      {
+        "task_id": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+        "worker": "node-19",
+        "peer_host": "ms-unkn-node-5.tail42abc9.ts.net",
+        "observed_node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "state": "SUCCEEDED",
+        "attempts": 1,
+        "job_sha256": "dbec4645ca23fc974f55bd4483ef23fe7fa4fb170bce7fe1b491608d975287c5",
+        "source_count": 761,
+        "initial_and_final_source_verified": true,
+        "receipt_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-KERNEL-0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a.json.z",
+        "compressed_sha256": "0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a",
+        "compressed_bytes": 80776,
+        "transport_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-KERNEL-0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a.json.z.transport.json",
+        "transport_sha256": "1e0cfef84085e907c99b3353fac59cf31214491229d581195ba9e8d43cd2e8cd",
+        "completion_sha256": "c29954f0da24781e0e9af1cf01cdd64b9007bca56d058c4dee99f25d29513114",
+        "tests_executed": 2,
+        "skipped": 0,
+        "command_seconds": 0.21652075598831289,
+        "packet_started_unix": 1796668330.1297944,
+        "packet_finished_unix": 1796668330.6560307,
+        "runtime_identity": {
+          "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+          "namespaces": {
+            "cgroup": 4026531835,
+            "ipc": 4026532373,
+            "mnt": 4026532392,
+            "net": 4026531994,
+            "pid": 4026532393,
+            "user": 4026531837,
+            "uts": 4026531838
+          },
+          "schema": 1,
+          "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+        },
+        "head_marker": {
+          "error": {
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+            "type": "PermissionError"
+          },
+          "status": "indeterminate"
+        },
+        "on_head": null,
+        "process_group_cleanup_confirmed": true,
+        "cleanup_scope": "runner_process_group",
+        "descendant_containment": "NOT_ESTABLISHED",
+        "terminal": {
+          "cleanup_scope": "runner_process_group",
+          "descendant_containment": "NOT_ESTABLISHED",
+          "event": {
+            "all_expected": true,
+            "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+            "attempt_id": "EXECUTION-01",
+            "binding_status": "bound",
+            "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+            "environment": {
+              "GOFLAGS": "-p=2",
+              "GOMAXPROCS": "2"
+            },
+            "event": "validation_finished",
+            "job": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+            "job_sha256": "dbec4645ca23fc974f55bd4483ef23fe7fa4fb170bce7fe1b491608d975287c5",
+            "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x"
+          },
+          "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+          "process_group_cleanup_confirmed": true,
+          "receipt_bytes": 80776,
+          "receipt_name": "ELASTIC08-P01-SOURCE-AND-KERNEL-122924-1796668330656134561.json.z",
+          "receipt_sha256": "0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a",
+          "runner_exit": 0,
+          "runner_pid": 122924,
+          "wrapper_pid": 122923
+        }
+      }
+    ],
+    "source_partition_benchmark": [
+      {
+        "kind": "ELASTIC08_SOURCE_OBSERVATION",
+        "value": {
+          "part": "B",
+          "members": 380,
+          "rounds": 2,
+          "bytes_hashed": 7306438,
+          "seconds": 0.05212626501452178,
+          "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+        },
+        "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+        "worker": "node-15"
+      },
+      {
+        "kind": "ELASTIC08_SOURCE_OBSERVATION",
+        "value": {
+          "part": "A",
+          "members": 381,
+          "rounds": 2,
+          "bytes_hashed": 6596646,
+          "seconds": 0.04878782798186876,
+          "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+        },
+        "task_id": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+        "worker": "node-19"
+      }
+    ],
+    "benchmark_scope": "New bounded source-integrity work: disjoint 381/380 member partitions, two hash rounds each, plus actual kernel/marker and cgroup/provenance checks. Timings are these observed commands only; no application or cluster-throughput performance claim.",
+    "attempt_policy": "One attempt per distinct task, no retries; two accepted task receipts, no failed positive task attempt.",
+    "scheduler_bounds": {
+      "registered_peers": 20,
+      "preflight_parallel": 4,
+      "preflight_ssh_seconds": 12,
+      "preexecution_wall_seconds": 240,
+      "actual_peer_negative_contracts": 9,
+      "actual_controller_local_denials": 3,
+      "task_count": 2,
+      "max_attempts_per_task": 1,
+      "positive_driver_deadline_seconds": 120,
+      "task_timeout_seconds": 90,
+      "command_timeout_seconds": 20,
+      "max_parallel": 2,
+      "global_cpu_millis": 2000,
+      "global_memory_bytes": 536870912,
+      "task_cpu_millis": 1000,
+      "task_memory_bytes": 268435456,
+      "worker_memory_cap_bytes": 536870912
+    }
+  },
+  "runtime_identity": {
+    "controller": {
+      "schema": 1,
+      "boot_id": "6996b601-fac9-437e-ad54-542e98612dca",
+      "namespaces": {
+        "mnt": 4026531832,
+        "pid": 4026531836,
+        "uts": 4026531838,
+        "net": 4026531833,
+        "ipc": 4026531839,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+    },
+    "controller_node": {
+      "hostname": "vps-5a8c6940",
+      "pid": 2376991
+    },
+    "controller_identity_trusted_registry_runtime_required": true,
+    "controller_identity_revalidated_before_authenticated_calls": true,
+    "actual_peer_identities": [
+      {
+        "worker": "node-15",
+        "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "runtime_identity": {
+          "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+          "namespaces": {
+            "cgroup": 4026531835,
+            "ipc": 4026532477,
+            "mnt": 4026532490,
+            "net": 4026531994,
+            "pid": 4026532491,
+            "user": 4026531837,
+            "uts": 4026531838
+          },
+          "schema": 1,
+          "sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47"
+        },
+        "head_marker": {
+          "error": {
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+            "type": "PermissionError"
+          },
+          "status": "indeterminate"
+        },
+        "on_head": null
+      },
+      {
+        "worker": "node-19",
+        "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "runtime_identity": {
+          "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+          "namespaces": {
+            "cgroup": 4026531835,
+            "ipc": 4026532373,
+            "mnt": 4026532392,
+            "net": 4026531994,
+            "pid": 4026532393,
+            "user": 4026531837,
+            "uts": 4026531838
+          },
+          "schema": 1,
+          "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+        },
+        "head_marker": {
+          "error": {
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+            "type": "PermissionError"
+          },
+          "status": "indeterminate"
+        },
+        "on_head": null
+      }
+    ],
+    "accepted_peers_distinct_from_controller_kernel": true,
+    "accepted_peers_distinct_from_each_other_kernel": true,
+    "physical_host_independence": "NOT_ESTABLISHED",
+    "marker_policy": "Actual /root/mscompute/gradio-terminal/studios.json PermissionError errno 13 retained as indeterminate with on_head null. Peer identity follows the distinct kernel boot plus bound namespaces; marker denial is never converted to false."
+  },
+  "discovery_and_capacity": {
+    "canonical_registry_path": "/root/mscompute/gradio-terminal/studios.json",
+    "registry_authority": "Fresh canonical registry targets only; strict authenticated SSH transport and target reauthorization retained.",
+    "fresh_registry_observation_count": 62,
+    "registered_peers": 19,
+    "preflight_identity_proven_peers": 19,
+    "preflight_failed": 0,
+    "preflight_elapsed_seconds": 15.39423989597708,
+    "preflight_scheduler_admission_count": 0,
+    "actual_driver_inspection_result_count": 12,
+    "driver_inspection_failures": {},
+    "registry_error": null,
+    "discovery_error": null,
+    "scheduler_admitted_eligible_count": 10,
+    "scheduler_admitted_eligible_workers": [
+      "node-01",
+      "node-02",
+      "node-03",
+      "node-04",
+      "node-05",
+      "node-06",
+      "node-07",
+      "node-08",
+      "node-15",
+      "node-19"
+    ],
+    "actual_executed_workers": [
+      "node-15",
+      "node-19"
+    ],
+    "workers_without_admitted_capacity_at_completion": [
+      {
+        "worker": "node-09",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-10",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-11",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-12",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-13",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-14",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-16",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-17",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      },
+      {
+        "worker": "node-18",
+        "raw_checkpoint_status": "capacity unavailable: ValueError",
+        "classification": "NO_ADMITTED_CAPACITY_RECORDED_AT_JOB_COMPLETION",
+        "observed_resource_denial": false
+      }
+    ],
+    "unadmitted_note": "The final worker/checkpoint output retains nine generic capacity-unavailable ValueError cache placeholders. None is an observed inspection/resource rejection: preflight identities/resources were observed on all19, driver inspection failures are empty, and two tasks finished before all discovery cache/admission handoffs completed. Only ten admitted capacities are claimed.",
+    "actual_executed_worker_capacity": [
+      {
+        "worker": "node-19",
+        "scheduler_sample": {
+          "cpu_millis": 2000,
+          "memory_bytes": 536870912,
+          "slots": 1,
+          "host_id": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+          "eligible": true,
+          "reason": "visible cgroup sample; hidden ancestors/effective capacity UNKNOWN; not physical entitlement",
+          "snapshot": {
+            "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+            "source_member_count": 761,
+            "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+            "initial_and_final_source_receipts_verified": true
+          }
+        },
+        "fresh_sample": {
+          "cpu_millis": 2000,
+          "memory_bytes": 536870912,
+          "cpu_ids": [
+            0,
+            1
+          ],
+          "capacity_provenance": {
+            "schema": 1,
+            "basis": "visible_cgroup_bounds",
+            "ancestor_coverage": "UNKNOWN",
+            "effective_capacity": "UNKNOWN",
+            "dedicated_capacity": "NOT_ESTABLISHED",
+            "affinity_cpu_count": 2,
+            "cpu": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/cpu,cpuacct",
+                  "status": "finite",
+                  "quota_us": "200000",
+                  "period_us": "100000",
+                  "cpu_millis": 2000
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+              "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+              "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+              "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+              "candidate_mounts": 1
+            },
+            "memory": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/memory",
+                  "status": "finite",
+                  "limit": "17179869184",
+                  "usage_bytes": 6592045056,
+                  "headroom_bytes": 10587824128
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+              "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+              "mountpoint": "/sys/fs/cgroup/memory",
+              "resolved_path": "/sys/fs/cgroup/memory",
+              "candidate_mounts": 1
+            },
+            "cpu_bound_kind": "visible_quota_and_affinity",
+            "mem_available_bytes": 14277287936
+          },
+          "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN"
+        }
+      },
+      {
+        "worker": "node-15",
+        "scheduler_sample": {
+          "cpu_millis": 2000,
+          "memory_bytes": 536870912,
+          "slots": 1,
+          "host_id": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+          "eligible": true,
+          "reason": "visible cgroup sample; hidden ancestors/effective capacity UNKNOWN; not physical entitlement",
+          "snapshot": {
+            "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+            "source_member_count": 761,
+            "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+            "initial_and_final_source_receipts_verified": true
+          }
+        },
+        "fresh_sample": {
+          "cpu_millis": 2000,
+          "memory_bytes": 536870912,
+          "cpu_ids": [
+            0,
+            1
+          ],
+          "capacity_provenance": {
+            "schema": 1,
+            "basis": "visible_cgroup_bounds",
+            "ancestor_coverage": "UNKNOWN",
+            "effective_capacity": "UNKNOWN",
+            "dedicated_capacity": "NOT_ESTABLISHED",
+            "affinity_cpu_count": 2,
+            "cpu": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/cpu,cpuacct",
+                  "status": "finite",
+                  "quota_us": "200000",
+                  "period_us": "100000",
+                  "cpu_millis": 2000
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+              "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+              "candidate_mounts": 1
+            },
+            "memory": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/memory",
+                  "status": "finite",
+                  "limit": "17179869184",
+                  "usage_bytes": 6825644032,
+                  "headroom_bytes": 10354225152
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mountpoint": "/sys/fs/cgroup/memory",
+              "resolved_path": "/sys/fs/cgroup/memory",
+              "candidate_mounts": 1
+            },
+            "cpu_bound_kind": "visible_quota_and_affinity",
+            "mem_available_bytes": 14253731840
+          },
+          "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN"
+        }
+      }
+    ],
+    "inside_task_observations": [
+      {
+        "kind": "ELASTIC08_CAPACITY_OBSERVATION",
+        "value": {
+          "cpu_millis": 1000,
+          "memory_bytes": 536870912,
+          "cpu_ids": [
+            0
+          ],
+          "capacity_provenance": {
+            "schema": 1,
+            "basis": "visible_cgroup_bounds",
+            "ancestor_coverage": "UNKNOWN",
+            "effective_capacity": "UNKNOWN",
+            "dedicated_capacity": "NOT_ESTABLISHED",
+            "affinity_cpu_count": 1,
+            "cpu": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/cpu,cpuacct",
+                  "status": "finite",
+                  "quota_us": "200000",
+                  "period_us": "100000",
+                  "cpu_millis": 2000
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+              "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+              "candidate_mounts": 1
+            },
+            "memory": {
+              "mapping_status": "resolved",
+              "hidden_ancestors": "UNKNOWN",
+              "visible_reads_complete": true,
+              "observations": [
+                {
+                  "path": "/sys/fs/cgroup/memory",
+                  "status": "finite",
+                  "limit": "17179869184",
+                  "usage_bytes": 6865022976,
+                  "headroom_bytes": 10314846208
+                }
+              ],
+              "errors": [],
+              "version": 1,
+              "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+              "mountpoint": "/sys/fs/cgroup/memory",
+              "resolved_path": "/sys/fs/cgroup/memory",
+              "candidate_mounts": 1
+            },
+            "cpu_bound_kind": "visible_quota_and_affinity",
+            "mem_available_bytes": 14224707584
+          },
+          "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN"
+        },
+        "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+        "worker": "node-15"
+      }
+    ],
+    "provenance_limits": {
+      "basis": "visible_cgroup_bounds",
+      "hidden_ancestor_coverage": "UNKNOWN",
+      "effective_capacity": "UNKNOWN",
+      "dedicated_cpu_or_memory": "NOT_ESTABLISHED"
+    },
+    "policy": "Frozen scheduler resource admission unchanged. Registry membership, valid peer runtime identity, visible resource observations, admitted capacity, and actual task execution are separately counted.",
+    "raw_full_snapshot_capacity_records_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/result.json"
+  },
+  "negative_controls": {
+    "all_passed": true,
+    "total": 12,
+    "real_peer_authenticated_ssh_denials": 9,
+    "actual_controller_kernel_local_denials": 3,
+    "actual_controller_task_executions": 0,
+    "cases": [
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "INSPECT",
+        "control": "UNKNOWN_CONTROLLER",
+        "passed": true,
+        "operation": "0021",
+        "expected_reason": "runtime identity unknown: invalid fingerprint"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "STAGE",
+        "control": "UNKNOWN_CONTROLLER",
+        "passed": true,
+        "operation": "0022",
+        "expected_reason": "runtime identity unknown: invalid fingerprint"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "EXECUTE",
+        "control": "UNKNOWN_CONTROLLER",
+        "passed": true,
+        "operation": "0023",
+        "expected_reason": "runtime identity unknown: invalid fingerprint"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "INSPECT",
+        "control": "CHANGED_PEER_RUNTIME",
+        "passed": true,
+        "operation": "0024",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "STAGE",
+        "control": "CHANGED_PEER_RUNTIME",
+        "passed": true,
+        "operation": "0025",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "EXECUTE",
+        "control": "CHANGED_PEER_RUNTIME",
+        "passed": true,
+        "operation": "0026",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "INSPECT",
+        "control": "CHANGED_NODE",
+        "passed": true,
+        "operation": "0027",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "STAGE",
+        "control": "CHANGED_NODE",
+        "passed": true,
+        "operation": "0028",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_PEER_SSH_CONTRACT_DENIAL",
+        "phase": "EXECUTE",
+        "control": "CHANGED_NODE",
+        "passed": true,
+        "operation": "0029",
+        "expected_reason": "runtime identity changed before write"
+      },
+      {
+        "kind": "ACTUAL_CONTROLLER_LOCAL_DENIAL_NO_TASK_EXECUTION",
+        "phase": "INSPECT",
+        "control": "REAL_CONTROLLER_KERNEL",
+        "passed": true,
+        "operation": "0030",
+        "expected_reason": "same controller kernel boot"
+      },
+      {
+        "kind": "ACTUAL_CONTROLLER_LOCAL_DENIAL_NO_TASK_EXECUTION",
+        "phase": "STAGE",
+        "control": "REAL_CONTROLLER_KERNEL",
+        "passed": true,
+        "operation": "0031",
+        "expected_reason": "same controller kernel boot"
+      },
+      {
+        "kind": "ACTUAL_CONTROLLER_LOCAL_DENIAL_NO_TASK_EXECUTION",
+        "phase": "EXECUTE",
+        "control": "REAL_CONTROLLER_KERNEL",
+        "passed": true,
+        "operation": "0032",
+        "expected_reason": "same controller kernel boot"
+      }
+    ],
+    "same_source_and_control_markers_before_after": true,
+    "prewrite_evidence": "Exact frozen program rejected at its initial identity guard; same source/control-marker witness before and after.",
+    "deliberate_negative_contracts": true,
+    "unexpected_network_failures": 0,
+    "errors_and_original_cause_chains_retained": true,
+    "raw_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/negative-controls.jsonl"
+  },
+  "positive_stage_supplement": {
+    "status": "PASS",
+    "cohort_id": "ELASTIC08-PILOT-01-79E85FF1-STAGE-CONTROL",
+    "parent_cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+    "started_utc": "2026-12-07T18:35:06.818458+00:00",
+    "finished_utc": "2026-12-07T18:35:21.233874+00:00",
+    "elapsed_seconds": 14.415,
+    "positive_inspect_calls": 2,
+    "positive_stage_calls": 2,
+    "new_task_executions": 0,
+    "branch": "EXISTING_VERIFIED_SNAPSHOT",
+    "stage_program_sha256": "494590a7c59d3f9ee401b6f540707f1db91242e4bc2fd00fde0612c1d7463eb0",
+    "supplement_freeze_sha256": "48a075dcf7b054164a0542b00ca899f6205bb4ea1ce8e8cf4b481d50b1c9904a",
+    "verification": {
+      "path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/stage-positive-01/stage-verification.json",
+      "sha256": "40a1895515b8bedca4069e7d4dd3a25d7851c0c73882ee4ef028e81e2f1f6835"
+    },
+    "worker_results": [
+      {
+        "worker": "node-19",
+        "status": "PASS",
+        "stage_seconds": 4.15575712302234,
+        "source_ok": true,
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+        "runtime_sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff",
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null
+      },
+      {
+        "worker": "node-15",
+        "status": "PASS",
+        "stage_seconds": 4.362277338979766,
+        "source_ok": true,
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+        "runtime_sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47",
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null
+      }
+    ],
+    "scope": "Original frozen STAGE program exercised against an existing fully verified source08 root. This supplement does not exercise fresh installation of all761 members and does not add executed tasks."
+  },
+  "evidence": {
+    "manifest_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/evidence-manifest.json",
+    "manifest_sha256": "f40208bfed311ec2b3903d6eed89770821af9a4e9e7a78aa103907c18a9b2f50",
+    "retained_files": 168,
+    "total_bytes": 6551092,
+    "actual_bounded_pipe_transcripts": 57,
+    "primary_pipe_transcripts": 53,
+    "supplement_pipe_transcripts": 4,
+    "actual_authenticated_ssh_pipe_transcripts": 54,
+    "actual_controller_local_denial_transcripts": 3,
+    "all_pipe_stdout_stderr_bytes_and_sha256_verified": true,
+    "compressed_accepted_receipts": 2,
+    "raw_stdout_stderr_retained": true,
+    "negative_failed_attempt_transcripts_retained": true,
+    "original_error_causes_retained": true,
+    "network_result_mocking": false,
+    "instrumentation": "Frozen bounded process transport executed unchanged except a finally hook recording actual bounded stdout/stderr/return code; no network results were replaced.",
+    "command_tool_observations_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/command-tool-observations.json"
+  },
+  "prior_repair_evidence": {
+    "frozen82_fixture_handoff": {
+      "path": "audit/reality/workers/elastic-ssh-07-repair.json",
+      "sha256": "c363473263c412955f2e1eb8473bb4b3609d2ce25301d1a27583fca82e82efc9",
+      "unchanged": true,
+      "rerun": false
+    },
+    "prior07_live": {
+      "path": "audit/reality/workers/elastic07-live-positive.json",
+      "sha256": "997f7071b3772cf898224b5b347ca089e989c5752fbf8499aa9ab3991805fead",
+      "distinct_from_source08_counts": true
+    },
+    "source06": {
+      "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+      "diagnostic_path": "audit/reality/workers/elastic06-inspection-diagnostic.json",
+      "diagnostic_sha256": "2e5a38550e66691fe2c612e523005cd5127b16595e2d27c6469f2366359c810d",
+      "diagnostic_unchanged": true,
+      "zero_admission_remains": "FAILURE",
+      "no_raw_contract_report_edits": true
+    }
+  },
+  "boundaries": {
+    "source08_application_files_edited": false,
+    "master_application_build_probe_and_11_tagged_system_root_checks_claimed": false,
+    "commit_push_deploy_performed": false,
+    "source06_untouched": true,
+    "own_code_pair_unchanged": true,
+    "task_retry_claim": "One observed attempt per task only; no external exactly-once guarantee.",
+    "cleanup_scope": "runner_process_group",
+    "process_group_cleanup_confirmed_for_both_actual_tasks": true,
+    "detached_descendant_containment": "NOT_ESTABLISHED",
+    "dedicated_cpu_or_memory": "NOT_ESTABLISHED",
+    "actual_command_overlap": "NOT_CLAIMED",
+    "fresh_source08_stage_installation": "NOT_EXERCISED_EXISTING_VERIFIED_SNAPSHOT",
+    "shell_execution": "All shell work through ms-offload; explicit ms-pull retrieval; local file reads/edits only.",
+    "remaining_lane_work": []
+  }
+}

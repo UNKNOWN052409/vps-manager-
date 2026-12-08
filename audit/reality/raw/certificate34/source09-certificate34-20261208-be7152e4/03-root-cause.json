@@ -1,0 +1,82 @@
+{
+  "diagnosis": "HARNESS_LEGACY_CERTIFICATE_PATH",
+  "production_startup_bug": false,
+  "legacy_exit": 1,
+  "legacy_wait_seconds": 20.0753,
+  "checks": {
+    "binary_identity": {
+      "observed": {
+        "exe": "/packet/nexus",
+        "exe_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+        "pid": 3,
+        "pid_scope": "private PID namespace",
+        "start_ticks": "70501309",
+        "state": "S"
+      },
+      "status": "PASS"
+    },
+    "cleanup": {
+      "observed": {
+        "all_groups_gone": true,
+        "count": 1
+      },
+      "status": "PASS"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532437]",
+        "pidns": "pid:[4026532436]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "legacy_certificate_wait": {
+      "reason": "deadline waiting for Nexus public certificate",
+      "status": "FAIL",
+      "type": "AssertionError"
+    },
+    "untrusted_tls_rejected": {
+      "observed": {
+        "untrusted_certificate_rejected": true
+      },
+      "status": "PASS"
+    },
+    "verified_tls_health": {
+      "observed": {
+        "certificate_sha256": "396cbc7caeab9c322e2b50ca0c5733467ffb7f4c5934a5f8bcbf6b517488e3b7",
+        "hostname_verification": true,
+        "http_status": 200,
+        "nexus_id": "probe-17f1b23ad195",
+        "verify_mode": 2
+      },
+      "status": "PASS"
+    }
+  },
+  "paths": {
+    "FABRIC_STATE_DIR": "/work/nexus/state",
+    "NEXUS_DATA_DIR": "/work/nexus/data",
+    "certificate_paths": [
+      "/work/nexus/state/data/probe-17f1b23ad195/nexus-cert.pem"
+    ],
+    "configured_exists": true,
+    "legacy": "/work/nexus/data_probe-17f1b23ad195/nexus-cert.pem",
+    "legacy_exists": false,
+    "source09_configured": "/work/nexus/state/data/probe-17f1b23ad195/nexus-cert.pem",
+    "source09_rule": "filepath.Join(fabricStateBase(), \"data\", nexusID, \"nexus-cert.pem\")"
+  },
+  "rootless": {
+    "CapEff": 0,
+    "CapPrm": 0,
+    "euid": 65534,
+    "gid": 65534,
+    "groups": [],
+    "uid": 65534
+  },
+  "source09_binary": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+  "status_traceback_was_not_run_gate": "Driver did execute; receipt recovered before any retry",
+  "accepted_source_count": 766
+}

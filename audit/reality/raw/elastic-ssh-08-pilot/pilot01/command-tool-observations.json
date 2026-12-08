@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-07T18:40:32.680Z",
+  "kind": "DERIVED_COMMAND_TOOL_OBSERVATIONS",
+  "primary": {
+    "cwd": "D:/all project/vps manager-latest/audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage",
+    "command": "ms-offload 'msc rs status >/dev/null; python3 -B run-elastic08-pilot.py'",
+    "exit_code_observed": 0,
+    "retrieval_command": "ms-pull",
+    "retrieval_exit_code_observed": 0
+  },
+  "stage_supplement": {
+    "cwd": "D:/all project/vps manager-latest/audit/reality/raw/elastic-ssh-08-pilot/pilot01/stage-positive-01/elastic08-stage-positive-01",
+    "command": "ms-offload 'msc rs status >/dev/null; python3 -B run-positive-stage08.py'",
+    "exit_code_observed": 0,
+    "stdout_events_observed": [
+      {
+        "event": "SOURCE08_POSITIVE_STAGE",
+        "target": "node-19",
+        "status": "PASS",
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+      },
+      {
+        "event": "SOURCE08_POSITIVE_STAGE",
+        "target": "node-15",
+        "status": "PASS",
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+      }
+    ],
+    "retrieval_command": "ms-pull",
+    "retrieval_exit_code_observed": 0
+  },
+  "raw_transport_evidence": "Primary outputs/transcripts and supplement outputs/*.stdout.bin/*.stderr.bin retain actual process bytes; this summary is not a replacement for those bytes.",
+  "source08_tasks_executed": 2,
+  "supplement_tasks_executed": 0
+}

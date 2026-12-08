@@ -1,0 +1,533 @@
+{
+  "schema": 1,
+  "worker": "R04",
+  "title": "Sentry initial authenticated heartbeat barrier — frozen source07 repair and exact causal evidence",
+  "created_at": "2026-12-07T17:29:24.053Z",
+  "state": "FROZEN_RELEASED_TO_MASTER_EVIDENCE_ARCHIVED",
+  "run_id": "initial-heartbeat07-20261207-554ade01",
+  "ownership": {
+    "production": "sentry/cmd/agent/main.go",
+    "new_test": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+    "main_released_to_master": true,
+    "pending_source_writes": false,
+    "archive_step_production_writes": 0,
+    "archive_step_shell_commands": 0,
+    "archive_step_test_reruns": 0
+  },
+  "source": {
+    "files": [
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "bytes": 97459,
+        "sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b"
+      },
+      {
+        "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+        "bytes": 12623,
+        "sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413"
+      }
+    ],
+    "exact_old_main_sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+    "exact_old_source_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "property_packet_sha256": "2485e6944fa519bea9442105f347469874b2c1d8571615d4e5d434f7000419c4"
+  },
+  "root_cause": {
+    "entrypoint": "Agent.connectLoop",
+    "preimage_behavior": "A newly dialed socket was published and used by storage advertisement and readLoop startup/lifespan producers before any initial authenticated heartbeat was guaranteed to be written. A later periodic heartbeat could not establish the required first-frame ordering.",
+    "consequence": "The protected Nexus connection could receive storage_mount or state_event before registration; the socket also became visible to other writers before an initial heartbeat write succeeded."
+  },
+  "repair": {
+    "production_evidence": [
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "line": 1924,
+        "behavior": "Write the existing full authenticated heartbeat to the newly dialed socket before publication, storage advertisement, startup or lifespan producers."
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "line": 2489,
+        "behavior": "Periodic heartbeat retains its published-connection check and error logging."
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "line": 2504,
+        "behavior": "The shared sendHeartbeatTo serializer retains authentication, identity, platform, typed sample metadata/validity, offering and capacity."
+      }
+    ],
+    "failure_path": "Close the unpublished socket on initial heartbeat write failure and use the existing dial retry/backoff path.",
+    "wire_and_auth_schema_changed": false,
+    "nexus_gate_changed": false,
+    "scope_limit": "Successful write is the barrier; there is no server-registration acknowledgment added."
+  },
+  "tests": {
+    "initial_order": {
+      "name": "TestConnectLoopInitialHeartbeatOrderProperty",
+      "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+      "line": 237,
+      "actual_production_path": "connectLoop",
+      "cases": [
+        "storage-enabled-binary",
+        "storage-disabled-text"
+      ],
+      "assertions": [
+        "Initial connection and actual reconnect begin with the full authenticated heartbeat.",
+        "With storage enabled: heartbeat, storage_mount, startup state_event, lifespan; without storage: heartbeat, startup state_event, lifespan.",
+        "Preserve identity/auth/group, service/platform, typed telemetry provenance/validity, capacity and storage/startup/lifespan payload assertions."
+      ],
+      "periodic_heartbeat_ticker_used": false
+    },
+    "failed_write": {
+      "name": "TestConnectLoopRejectsFailedInitialHeartbeatProperty",
+      "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+      "line": 303,
+      "coordination": "Channel-controlled first post-upgrade transport write; no arbitrary sleeps.",
+      "assertions": [
+        "Connection remains unpublished while the initial heartbeat write is blocked.",
+        "Deterministic initial write failure closes the transport; exactly one write attempt and zero application frames delivered.",
+        "The subsequent actual retry satisfies the same strict heartbeat-first contract."
+      ]
+    },
+    "uses_new_production_helper": false,
+    "old_replay_compiles": true,
+    "fixture_limit": "The storage advertisement path is exercised; a real WebDAV server is not started."
+  },
+  "validation": {
+    "scope": "Retained05 Sentry/protocol module plus the two owned source files; GOWORK=off; not the final composed source07 snapshot.",
+    "status": "CAUSAL_RED_FIXED_RACE5_EXISTING_PASS",
+    "execution": {
+      "actual_head": "vps-5a8c6940",
+      "registered_peer": "node-12",
+      "actual_peer_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "uid": 1000,
+      "go_version": "go version go1.26.3 linux/amd64",
+      "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+      "affinity_cpus": [
+        0,
+        1
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off"
+      },
+      "local_execution": false
+    },
+    "old": {
+      "expected_exit_code": 1,
+      "failed_by_assertion": true,
+      "expected_assertions": [
+        "initial_heartbeat_connect_test.go:254: connection 1 initial frame ordering failed: frame 0: got \"storage_mount\", want \"heartbeat\"",
+        "initial_heartbeat_connect_test.go:254: connection 1 initial frame ordering failed: frame 0: got \"state_event\", want \"heartbeat\"",
+        "initial_heartbeat_connect_test.go:346: connection was published before its initial heartbeat write succeeded"
+      ],
+      "actions": [
+        {
+          "action": "fail",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "fail",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "fail",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "fail",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        }
+      ],
+      "timed_out": false
+    },
+    "fixed": {
+      "expected_exit_code": 0,
+      "race": true,
+      "repetitions": 5,
+      "top_level_passes": 10,
+      "actions": [
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopInitialHeartbeatOrderProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+        }
+      ],
+      "timed_out": false
+    },
+    "existing_heartbeat": {
+      "expected_exit_code": 0,
+      "race": true,
+      "repetitions": 1,
+      "top_level_tests": 5,
+      "actions": [
+        {
+          "action": "pass",
+          "test": "TestSendHeartbeatSendsToConn"
+        },
+        {
+          "action": "pass",
+          "test": "TestSendHeartbeatWithOffering"
+        },
+        {
+          "action": "pass",
+          "test": "TestAgentHeartbeatSampleEnvelope"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/measured"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/hidden_fractional"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/measured_zero"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/discovery_failed"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/downward_config"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty/config_cannot_inflate_unknown"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingCapacityProperty"
+        },
+        {
+          "action": "pass",
+          "test": "TestHeartbeatOfferingDiscoveryFailureClearsCapacity"
+        }
+      ]
+    },
+    "race_warnings_in_retained_test_logs": 0,
+    "commands": [
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "version"
+        ],
+        "exit_code": 0,
+        "label": "go-version",
+        "seconds": 0.008083036984317005,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 32,
+        "stdout_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+          "-w",
+          "sentry/cmd/agent/main.go",
+          "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+          "replay/old-main.go.txt"
+        ],
+        "exit_code": 0,
+        "label": "gofmt",
+        "seconds": 0.06614492693915963,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=1",
+          "-timeout=90s",
+          "-run",
+          "^TestConnectLoop(InitialHeartbeatOrderProperty|RejectsFailedInitialHeartbeatProperty)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 1,
+        "label": "old-race",
+        "seconds": 6.795122795039788,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 9921,
+        "stdout_sha256": "4a6aec9433f6a98d894a2676282e6177958509c4dfb8676374039cc343d0f766",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=5",
+          "-timeout=120s",
+          "-run",
+          "^TestConnectLoop(InitialHeartbeatOrderProperty|RejectsFailedInitialHeartbeatProperty)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "fixed-race",
+        "seconds": 41.77904137596488,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61165,
+        "stdout_sha256": "c8b8f6324a85d7ee219556678d80daba7b6a89ce65433dcbb6ee13d181961840",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=1",
+          "-timeout=60s",
+          "-run",
+          "^(TestAgentHeartbeatSampleEnvelope|TestHeartbeatOfferingCapacityProperty|TestHeartbeatOfferingDiscoveryFailureClearsCapacity|TestSendHeartbeatSendsToConn|TestSendHeartbeatWithOffering)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "existing-heartbeat-race",
+        "seconds": 3.063144942978397,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 10056,
+        "stdout_sha256": "981724cf33a43a36ec68ddcbab6dcc3c90ebbc6ed9e61c2450c879cbb3ac64f1",
+        "timed_out": false
+      }
+    ],
+    "peer_temporary_state_removed": true,
+    "application_infrastructure_launches": 0
+  },
+  "evidence": {
+    "directory": "audit/reality/raw/initial-heartbeat07",
+    "source_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-initial-heartbeat07-20261207-554ade01",
+    "copied_file_count": 27,
+    "copied_total_bytes": 1306789,
+    "copy_integrity": "All 27 retained top-level regular files copied byte-for-byte and re-read; ten stdout/stderr hashes verified against receipt; no reruns.",
+    "receipt": {
+      "path": "audit/reality/raw/initial-heartbeat07/receipt.json",
+      "sha256": "0c667b7fd0467e2ca23c6fdc9af2a6c556b9b726af78e9e9a043942970a9b31c"
+    },
+    "freeze_handoff": {
+      "path": "audit/reality/raw/initial-heartbeat07/freeze-handoff.json",
+      "sha256": "5c4670be07a1b5c9f2f6954d6f13745c8524e871df9ec034971fd814350e1856"
+    },
+    "manifest": {
+      "path": "audit/reality/raw/initial-heartbeat07/sha256-manifest.json",
+      "bytes": 5283,
+      "sha256": "7ec7455e791fe469b5d5910b8c89b33084332561bd1c00b766d8d29bb1192516"
+    },
+    "sha256sums": {
+      "path": "audit/reality/raw/initial-heartbeat07/SHA256SUMS",
+      "sha256": "4a0ed97683f2addffc9ee1d1b361bfd5b68b470dc27c18b920e800a597aa94a1"
+    },
+    "includes": [
+      "Raw old/fixed/existing test logs, including empty stderr files",
+      "Original receipt and freeze handoff",
+      "Head/peer results and progress receipts",
+      "Exact formatted main/test source copies",
+      "Immutable property replay packet and source inputs",
+      "Exact validation driver, peer script and registered-target helper"
+    ],
+    "excludes": [
+      "Generated __pycache__ directory"
+    ]
+  },
+  "preservation": {
+    "retained05_binaries_and_raw": "No writes or reuse as source07 execution artifacts; existing evidence preserved.",
+    "infrastructure04": "No writes; failed and completed evidence preserved.",
+    "nexus_source_writes": 0,
+    "ddos_source_writes": 0
+  },
+  "infrastructure07": {
+    "run_id": "infrastructure07-20261207-0c87f17d",
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d",
+    "state": "PREPARED_NOT_EXECUTED_WAITING_MASTER_SOURCE_CLOSURE",
+    "driver": {
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/run_infrastructure07.py",
+      "sha256": "8f4ca9cb072de4c9968767e44c5f1056d9a5db70356d2b5500936e1e055411ee",
+      "executed": false,
+      "syntax_checked": false
+    },
+    "dependencies": [
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/run_infrastructure07.py",
+        "bytes": 24931,
+        "sha256": "8f4ca9cb072de4c9968767e44c5f1056d9a5db70356d2b5500936e1e055411ee"
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/peer_build.py.template",
+        "bytes": 6679,
+        "sha256": "9678e64b95767b3b17f9138956a2835396281a12b627d4a984c6305087f7cf32"
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/distribute_snapshot.py",
+        "bytes": 4901,
+        "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/infrastructure_probe.py",
+        "bytes": 48425,
+        "sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a"
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/test_infrastructure_localhost.py",
+        "bytes": 9521,
+        "sha256": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d"
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/preparation.json",
+        "bytes": 1378,
+        "sha256": "cce56bd4b05f22dcf46b21f8cd255727ad0ac7b6fd2e4d0cf33e3555953ff649"
+      }
+    ],
+    "embedded_peer_matches_template": true,
+    "required_inputs": [
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/source07-packet.json.z",
+        "present": false
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/format-oracle-07.json",
+        "present": false
+      },
+      {
+        "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d/source07-closure.json",
+        "present": false
+      }
+    ],
+    "closure_contract": {
+      "state": "MASTER_SOURCE_CLOSED",
+      "run_id": "infrastructure07-20261207-0c87f17d",
+      "archive_sha256": "Exact master source07 archive SHA256",
+      "format_oracle_sha256": "Exact independent source07 oracle file SHA256",
+      "master_release_reference": "Explicit master source07 release reference"
+    },
+    "oracle_contract": {
+      "fields": [
+        "final_source_sha256: map of every archived source path to independently formatted SHA256",
+        "provenance.format_paths: explicit Go formatting paths",
+        "provenance.go_binary_sha256",
+        "provenance.gofmt_binary_sha256"
+      ],
+      "source_count": "Derived from matching archive/oracle maps; no hardcoded 752/108 counts.",
+      "required_frozen_source": [
+        "sentry/cmd/agent/main.go fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+        "sentry/cmd/agent/initial_heartbeat_connect_test.go 47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+        "scripts/reality/infrastructure_probe.py a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a"
+      ]
+    },
+    "launch": {
+      "working_directory": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d",
+      "command": "ms-offload \"msc status >/dev/null && python3 run_infrastructure07.py\"",
+      "pull_command": "ms-pull",
+      "precondition": "Master supplies the three exact closure inputs and releases the composed source07 packet, including the independent DDoS lane; no application launch performed for this handoff."
+    },
+    "reuse_and_transfer": {
+      "reuse": "Reuse the earlier authenticated registered-peer build/export/SCP plus unprivileged bwrap execution machinery and the corrected frozen resolver/isolation probe helpers.",
+      "old_binary_reuse": false,
+      "new_build": "Build actual Nexus and Sentry from exact source07 on registered node-12, cached Go1.26.3, matching independent toolchain hashes, at most two CPUs, GOMAXPROCS=2 and GOFLAGS=-p=2; GOPROXY/GOSUMDB disabled; no installs/downloads.",
+      "export": "Peer returns source-bound build/export receipts, a newly compiled bundle and Nexus/Sentry size/SHA256 values.",
+      "authenticated_transfer": "SCP over the registered peer route with BatchMode and StrictHostKeyChecking=yes; verify transferred bundle size and SHA256 on authoritative head.",
+      "head_verification": "Validate archive members and bounds, build receipt hash, all formatted source hashes, manifest hash/source map and both binary hashes before execution; recheck source/binary hashes afterward.",
+      "identity": "Driver requires Linux root parent on authoritative head vps-5a8c6940; no automatic fallback-host equivalence.",
+      "isolation": "Fresh private /tmp staging owned by existing nobody. Child clears supplementary groups, sets real/effective/saved gid/uid, verifies CapEff/CapPrm zero, pins CPU bound. Require exact bwrap hash, namespace/read-only constraints, resolver and negative outward-route focused checks before actual apps. Generated test credentials and disposable state only.",
+      "retention": "New run-specific bundle, receipts and raw logs; no prior 05 temporary binary is used.",
+      "cleanup": "Head staging uses path/device/inode and symlink-safe deletion guards. Peer cleanup validates the run-specific /tmp path, directory/non-symlink state and symlink-safe deletion; it does not compare a separately saved peer inode."
+    },
+    "prepared_driver_limitations": [
+      "Driver and peer template have been inspected and SHA-pinned, but neither was executed or Python-syntax-checked for source07.",
+      "The three source07 closure inputs are currently absent; no new build or application start occurred.",
+      "A legacy -source05- string remains in the prepare-manifest run label. The selected archive digest is supplied by source07 closure and all source/binary hashes are verified; the label is not an instruction to reuse source05 binaries.",
+      "Full composed07 build/test/live results and Noether DDoS07 behavior are not established by the Sentry-only causal test receipt."
+    ]
+  },
+  "bounded_conclusion": "The initial heartbeat ordering repair is frozen and causally validated on the exact retained05 module baseline plus the two owned files. Exact raw evidence is now repository-local. The separate prepared infrastructure07 driver remains held for master source closure."
+}

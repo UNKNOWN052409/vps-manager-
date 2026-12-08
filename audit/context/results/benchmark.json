@@ -1,0 +1,49 @@
+{
+  "exit_code": 0,
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-run",
+    "^$",
+    "-bench",
+    "^BenchmarkAuditCodec$",
+    "-benchmem",
+    "-benchtime=100ms",
+    "-count=5"
+  ],
+  "output": "goos: linux\ngoarch: amd64\npkg: github.com/omega-vps/protocol\ncpu: Intel(R) Xeon(R) Platinum\nBenchmarkAuditCodec/128/stream_data/before-2         \t 1068069\t        97.76 ns/op\t1309.33 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/before-2         \t 1267371\t       106.3 ns/op\t1203.86 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/before-2         \t 1182296\t        96.15 ns/op\t1331.31 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/before-2         \t 1000000\t       110.3 ns/op\t1160.04 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/before-2         \t 1325272\t       105.4 ns/op\t1214.96 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/after-2          \t 1000000\t       111.4 ns/op\t1149.33 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/after-2          \t 1089198\t        94.62 ns/op\t1352.84 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/after-2          \t 1015094\t       106.7 ns/op\t1199.48 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/after-2          \t 1228327\t       115.7 ns/op\t1106.02 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_data/after-2          \t 1090303\t        92.32 ns/op\t1386.55 MB/s\t     160 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/before-2            \t 1352400\t        82.22 ns/op\t1556.80 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/before-2            \t 1412367\t       110.1 ns/op\t1162.77 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/before-2            \t 1433203\t        87.14 ns/op\t1468.95 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/before-2            \t 1229571\t        90.77 ns/op\t1410.15 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/before-2            \t 1445475\t       101.0 ns/op\t1267.83 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/after-2             \t 1000000\t       103.1 ns/op\t1241.35 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/after-2             \t 1023307\t       149.4 ns/op\t 856.80 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/after-2             \t  537992\t       237.7 ns/op\t 538.54 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/after-2             \t  922588\t       115.9 ns/op\t1104.67 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/128/stream_π/after-2             \t 1000000\t       113.0 ns/op\t1133.07 MB/s\t     144 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/before-2        \t   91119\t      1111 ns/op\t3686.58 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/before-2        \t  106252\t      1073 ns/op\t3816.82 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/before-2        \t   94975\t      1137 ns/op\t3603.38 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/before-2        \t   99052\t      1668 ns/op\t2455.33 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/before-2        \t   38786\t      3126 ns/op\t1310.45 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/after-2         \t   78717\t      2336 ns/op\t1753.30 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/after-2         \t   98450\t      1235 ns/op\t3316.03 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/after-2         \t   88092\t      1174 ns/op\t3489.81 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/after-2         \t   93788\t      1146 ns/op\t3573.16 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_data/after-2         \t   98232\t      1163 ns/op\t3522.52 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/before-2           \t  100297\t      1068 ns/op\t3834.48 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/before-2           \t   99144\t      1119 ns/op\t3660.74 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/before-2           \t  106243\t      1059 ns/op\t3867.85 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/before-2           \t  103016\t      1250 ns/op\t3276.47 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/before-2           \t   93056\t      1120 ns/op\t3657.37 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/after-2            \t   98600\t      1443 ns/op\t2838.35 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/after-2            \t   99094\t      1370 ns/op\t2990.01 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/after-2            \t   85138\t      1289 ns/op\t3178.30 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/after-2            \t  100728\t      1107 ns/op\t3699.34 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/4096/stream_π/after-2            \t  103153\t      1123 ns/op\t3647.78 MB/s\t    4864 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/before-2       \t    6236\t     16740 ns/op\t3914.90 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/before-2       \t    7399\t     18487 ns/op\t3544.95 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/before-2       \t    7455\t     15637 ns/op\t4190.97 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/before-2       \t    7344\t     16690 ns/op\t3926.60 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/before-2       \t    5780\t     21319 ns/op\t3074.11 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/after-2        \t    4765\t     24691 ns/op\t2654.29 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/after-2        \t    5160\t     25646 ns/op\t2555.43 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/after-2        \t    5632\t     45896 ns/op\t1427.93 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/after-2        \t    6549\t     17588 ns/op\t3726.14 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_data/after-2        \t    6547\t     20267 ns/op\t3233.60 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/before-2          \t    5751\t     22308 ns/op\t2937.77 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/before-2          \t    3966\t     26484 ns/op\t2474.52 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/before-2          \t    5426\t     37202 ns/op\t1761.61 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/before-2          \t    5016\t     24581 ns/op\t2666.16 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/before-2          \t    6771\t     16764 ns/op\t3909.38 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/after-2           \t    5132\t     21503 ns/op\t3047.70 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/after-2           \t    5917\t     21611 ns/op\t3032.55 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/after-2           \t    4425\t     24008 ns/op\t2729.80 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/after-2           \t    5167\t     21488 ns/op\t3049.90 MB/s\t   73728 B/op\t       1 allocs/op\nBenchmarkAuditCodec/65536/stream_π/after-2           \t    7650\t     16342 ns/op\t4010.24 MB/s\t   73728 B/op\t       1 allocs/op\nPASS\nok  \tgithub.com/omega-vps/protocol\t10.971s\n",
+  "samples": 5,
+  "summary": {
+    "128/stream_data": {
+      "before_median_ns": 105.4,
+      "after_median_ns": 106.7,
+      "speedup": 0.9878163074039363
+    },
+    "128/stream_π": {
+      "before_median_ns": 90.77,
+      "after_median_ns": 115.9,
+      "speedup": 0.7831751509922346
+    },
+    "4096/stream_data": {
+      "before_median_ns": 1137,
+      "after_median_ns": 1174,
+      "speedup": 0.9684838160136287
+    },
+    "4096/stream_π": {
+      "before_median_ns": 1119,
+      "after_median_ns": 1289,
+      "speedup": 0.8681148176881304
+    },
+    "65536/stream_data": {
+      "before_median_ns": 16740,
+      "after_median_ns": 24691,
+      "speedup": 0.6779798307075453
+    },
+    "65536/stream_π": {
+      "before_median_ns": 24581,
+      "after_median_ns": 21503,
+      "speedup": 1.1431428172813096
+    }
+  },
+  "limitation": "Microbenchmark on one cluster worker, not end-to-end agent throughput or a controlled CI speed comparison."
+}

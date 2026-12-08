@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "review_id": "validation-harness-independent-review",
+  "review_date": "2026-12-07",
+  "status": "ADVISORY_SOURCE_REVIEW_COMPLETE",
+  "scope": "Test-evidence false-PASS holes only; independent sidecar, not a permission gate.",
+  "method": {
+    "local_file_reads": true,
+    "shell_commands_run": 0,
+    "tests_run": 0,
+    "static_counterexamples_only": true,
+    "production_or_test_files_edited": false,
+    "observed_false_test_pass": false
+  },
+  "source_freeze": {
+    "checked_at_utc": "2026-12-07T11:33:57.347Z",
+    "stale": false,
+    "invalidate_if": "Any relied-upon file changes from the SHA-256 below; this is a point-in-time review.",
+    "files": [
+      {
+        "path": "scripts/reality/distribute_snapshot.py",
+        "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+        "bytes": 4901,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/reality/elastic_scheduler.py",
+        "sha256": "01ecaf300dd61862fe0ec9c6caee6210c08b7dca7ab70f247d6169e944c65792",
+        "bytes": 37639,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "audit/reality/integration-jobs-02.json",
+        "sha256": "2d248f7f6fd41ee9e2f95de49a4fb37fd199c9ecfb06d8859e98dc61145f424e",
+        "bytes": 93432,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "audit/reality/integration-source-02.json",
+        "sha256": "00fd160e6bd652f98dc3192f7b51d4843ab7465c69d0278c009506f02cb3e8f4",
+        "bytes": 83264,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "audit/reality/repairs-verification-03.json",
+        "sha256": "ba9910715b8f671b411d4a5b51ddfe3080e2be34cda64b7c5603ab0f3b506f99",
+        "bytes": 20236,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "audit/reality/infrastructure-job-02.json",
+        "sha256": "9e213643001106b80093ac14eb85aa9475521abdb11b0236745b30ef50bf133a",
+        "bytes": 5180,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/reality/run_source_job.py",
+        "sha256": "3b238445ed97456a5e098e8322b0bb434fd18ea444a2d8b72573002879735c64",
+        "bytes": 3254,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/reality/packet_worker.py",
+        "sha256": "0d039b281838d131454e265600e20751c5b321523748b8dc74524f6e5206a8e5",
+        "bytes": 5273,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/reality/collect_source_results.py",
+        "sha256": "91014087069caef21c337338e3df467efa137248a5fa063f9eeab9f31b369685",
+        "bytes": 5050,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/reality/test_collect_source_results.py",
+        "sha256": "f6d3669c2f94bf707d58b7ac5dad072aad8094c655f25b91642d8313b3dca513",
+        "bytes": 1077,
+        "stable_read": true,
+        "unchanged_since_review": true
+      },
+      {
+        "path": "scripts/audit/cluster_bootstrap.py",
+        "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6",
+        "bytes": 3648,
+        "stable_read": true,
+        "unchanged_since_review": true
+      }
+    ],
+    "concurrent_changes_reviewed": [
+      {
+        "path": "scripts/reality/run_source_job.py",
+        "initial_sha256": "45dde381f1019495fd639cd2e49495fa9d9a5caf5a85f29ba7dfe79425d29146",
+        "reviewed_final_sha256": "3b238445ed97456a5e098e8322b0bb434fd18ea444a2d8b72573002879735c64",
+        "disposition": "Re-read after archive_sha256 was added to durable receipt and job-id validation moved before execution."
+      },
+      {
+        "path": "scripts/reality/collect_source_results.py",
+        "disposition": "Appeared during review; included with its three decode_receipt unit tests."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "VH-01",
+      "severity": "P1",
+      "kind": "Freshness/binding gap; conditional consumer false-PASS",
+      "title": "Durable receipts identify a source snapshot, not the requested run/attempt or full job contract",
+      "refs": [
+        {
+          "path": "scripts/reality/run_source_job.py",
+          "lines": "17-20,50-59"
+        },
+        {
+          "path": "scripts/reality/packet_worker.py",
+          "lines": "20-25,62-86"
+        },
+        {
+          "path": "scripts/reality/collect_source_results.py",
+          "lines": "24-31,35-46,70-86"
+        }
+      ],
+      "source_supported": "Each invocation adds a job-id/PID/time filename in the same archive directory. The result now carries archive_sha256, id, node and observed commands, but no requested run/attempt nonce or digest of the full expected-exit/output/timeout contract. Collection returns every archived attempt without expected-job/cohort reconciliation.",
+      "static_counterexample": "Re-run the same job/source on the same worker; an old passing receipt remains while the current run fails or creates no receipt. Selecting a passing receipt by job/source, or treating its filename timestamp as proof of this requested attempt, can substitute the old PASS. Changing only an expectation also is not bound by an observed argv match.",
+      "limits": "Collector explicitly transports duplicates and failures and does not itself publish a test verdict. No stale selection was observed. Scheduler validates commands/source and fences the token passed to finish(); it does not embed that token in the producer receipt.",
+      "minimal_repair": "Bind durable receipt and completion event to an adapter-issued cohort/attempt identifier plus canonical full-job digest. Verdict consumer must reconcile the exact requested jobs/attempts and retain failures/conflicts; never choose any-success or infer run membership from PID/time."
+    },
+    {
+      "id": "VH-02",
+      "severity": "P1",
+      "kind": "Observed evidence coverage mismatch; no failed-test claim",
+      "title": "Captured INTEGRATION-02 snapshot does not contain this durable harness revision or collector",
+      "refs": [
+        {
+          "path": "audit/reality/integration-source-02.json",
+          "lines": "4-8,490-505"
+        },
+        {
+          "path": "scripts/reality/run_source_job.py",
+          "lines": "40-57"
+        }
+      ],
+      "source_supported": "The captured 705-file archive is 1f4bad9a7fc35baaa503f152ac455434d759f418feb4dff5b24820465547df0b. It records runner 3a8d4eda69fb81e2079823eda85cb5edcfeabfe6431b54dc7cce7394c0696f0e and worker 8723c7c4cbec954a663157a3363f9945a81969a04d2541408a04288081509678, different from reviewed final hashes. Its file map omits collect_source_results.py and test_collect_source_results.py.",
+      "false_pass_path": "Promoting that snapshot/run, or its unit count, as verification of the new durable writer/collector would certify code outside its tested source boundary.",
+      "limits": "This is a provenance mismatch, not proof that old results failed. Current collector strictly rejects receipts without the requested archive_sha256; do not repair incompatibility by weakening that check.",
+      "minimal_repair": "Capture and distribute a new immutable snapshot containing the finalized runner, worker, collector and collector tests; master checks and subsequent evidence must name its exact hashes. Keep the earlier snapshot results scoped to their recorded source."
+    },
+    {
+      "id": "VH-03",
+      "severity": "P2",
+      "kind": "Source-supported vacuous-suite counterexample; not observed in results",
+      "title": "Successful exit/output does not prove any required tests executed",
+      "refs": [
+        {
+          "path": "scripts/reality/packet_worker.py",
+          "lines": "77-86"
+        },
+        {
+          "path": "scripts/reality/run_source_job.py",
+          "lines": "48-49"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "lines": "72-74"
+        },
+        {
+          "path": "audit/reality/integration-jobs-02.json",
+          "lines": "2135-2177"
+        }
+      ],
+      "source_supported": "The matcher checks exit status plus optional regexes, with no test/package/case count. The Python discovery contract requires only OK and forbids skipped=/FAILED/Traceback; zero-discovery success also satisfies that contract. Go commands have no test-case/output requirements, and inherited GOFLAGS is preserved rather than recorded/normalized.",
+      "static_counterexample": "A discovery invocation reporting Ran 0 tests followed by OK can be marked all_expected. An inherited GOFLAGS=-run=^NO_SUCH_TEST$ can similarly turn otherwise unchanged Go job argv into successful no-tests runs. Neither condition was executed or observed by this review.",
+      "minimal_repair": "Give test commands explicit expected suite/package/case coverage and structured execution/skip counts; reject zero required coverage. Set and record an approved environment for evidence-changing Go flags. Keep formatting/build commands and intentional negative controls separately classified."
+    },
+    {
+      "id": "VH-04",
+      "severity": "P2",
+      "kind": "Direct-runner validation bug; blocked by existing scheduler",
+      "title": "A timeout can match a null expected_exit in the direct packet path",
+      "refs": [
+        {
+          "path": "scripts/reality/packet_worker.py",
+          "lines": "67-85"
+        },
+        {
+          "path": "scripts/reality/run_source_job.py",
+          "lines": "17,50-51"
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "lines": "136-153,663-674"
+        }
+      ],
+      "source_supported": "Timeout events set exit_code=None and timed_out=True. The worker predicate compares exit_code to spec.get(expected_exit,0) without validating its type or excluding timed_out. run_source_job parses the raw job and calls the worker directly.",
+      "static_counterexample": "A direct job with expected_exit:null and no output constraints times out; None equals None, so matches_expectation and potentially all_expected become true if remaining processing succeeds.",
+      "limits": "All inspected INTEGRATION-02 commands default to expected_exit=0. Scheduler _job rejects null and its independent receipt verifier explicitly rejects timeouts; this counterexample does not bypass those safeguards.",
+      "minimal_repair": "Validate expected_exit as an integer before execution and require not timed_out plus an integer observed exit code in the worker predicate. Preserve explicitly expected nonzero exits for negative controls."
+    }
+  ],
+  "collector_acceptance_contract": {
+    "status": "Collector exists and is transport only; no independent final test-verdict aggregator was verified here.",
+    "must_not_be_promoted_to_test_pass": [
+      {
+        "observation": "run_source_job returns 0 after saving all_expected=False; collect returns success when all targets were collected, including empty receipt lists.",
+        "refs": [
+          {
+            "path": "scripts/reality/run_source_job.py",
+            "lines": "58-63"
+          },
+          {
+            "path": "scripts/reality/collect_source_results.py",
+            "lines": "25,86,96-107"
+          }
+        ],
+        "required": "MSC completion, collector exit 0, COLLECTED, receipt count or existence alone are not test PASS. Missing requested jobs, incomplete/malformed receipts and contradictory attempts must remain explicit."
+      },
+      {
+        "observation": "all_expected means expected behavior, including expected test failure. Existing RING-baseline-counterexample-03 has exit_code=1, matches_expectation=true, all_expected=true.",
+        "refs": [
+          {
+            "path": "audit/reality/repairs-verification-03.json",
+            "lines": "6,55-63"
+          }
+        ],
+        "required": "Preserve negative-control role and phase. Do not include expected-failure commands in a positive repaired-tests pass total."
+      },
+      {
+        "observation": "Worker computes all_expected before recording final_source; all integration jobs format files before tests.",
+        "refs": [
+          {
+            "path": "scripts/reality/packet_worker.py",
+            "lines": "84-93"
+          },
+          {
+            "path": "audit/reality/integration-jobs-02.json",
+            "lines": "7-87"
+          }
+        ],
+        "required": "Recompute verdict against the exact expected command contract and complete source map; reconcile final formatted-source hashes with the source master actually ships. Do not treat input hashes alone as the bytes tested after formatting."
+      }
+    ],
+    "existing_safeguards": "Collector enforces archive equality and rejects truncated/concatenated/oversized compressed receipts, preserves false verdicts and detects immutable filename/content conflicts. Scheduler independently checks exact command count/argv/cwd, source maps, timeout and verdict consistency. Do not replace these checks with collected all_expected booleans.",
+    "test_review": "test_collect_source_results.py contains three decoder-focused tests: failed receipt preservation, archive mismatch, truncated/concatenated streams. No collection/cohort/verdict/empty-suite/timeout-boundary coverage is established by those tests; none were run here."
+  },
+  "handoff": "Four findings: two provenance/freshness gaps and two static false-PASS counterexamples with applicability limits. Master owns changes and execution checks. No source edits, shell or tests performed."
+}

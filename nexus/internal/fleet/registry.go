@@ -1,6 +1,7 @@
 package fleet
 
 import (
+	"context"
 	"encoding/base64"
 	"fmt"
 	"log/slog"
@@ -22,12 +23,14 @@ type ConnEntry struct {
 
 // pendingResult tracks a command that's been sent and is awaiting a response.
 type pendingResult struct {
-	ch       chan protocol.CommandResult
-	timer    *time.Timer
-	cmdID    string
-	nodeID   string
-	action   string
-	observed bool
+	ch         chan protocol.CommandResult
+	timer      *time.Timer
+	cmdID      string
+	nodeID     string
+	conn       *websocket.Conn
+	action     string
+	observed   bool
+	stopCancel func() bool
 }
 
 // ConnRegistry tracks all active node connections for command dispatch.
@@ -45,8 +48,8 @@ type ConnRegistry struct {
 	pending   map[string]*pendingResult
 
 	// Transport observer for passive path quality monitoring
-	transportObs   TransportObserver
-	transportCore  string
+	transportObs  TransportObserver
+	transportCore string
 }
 
 func NewConnRegistry(limit int) *ConnRegistry {
@@ -57,6 +60,7 @@ func NewConnRegistry(limit int) *ConnRegistry {
 		pending: make(map[string]*pendingResult),
 	}
 }
+
 // TransportObserver is implemented by adaptive transport engines for passive path quality monitoring.
 type TransportObserver interface {
 	ObserveTransfer(from, to string, pathType string, rtt time.Duration, bytes int, ok bool)
@@ -81,55 +85,85 @@ func (r *ConnRegistry) ObserveTransfer(from, to string, pathType string, rtt tim
 	}
 }
 
-
 // Register adds a connection. Returns false if at capacity.
 // If the node already has a connection, the old one is replaced and closed.
 func (r *ConnRegistry) Register(nodeID string, conn *websocket.Conn) bool {
-	if r.limit > 0 {
-		cur := r.current.Load()
-		if cur >= r.limit {
-			slog.Warn("Registry at capacity, rejecting", "limit", r.limit, "node", nodeID)
-			return false
-		}
+	if nodeID == "" || conn == nil {
+		return false
 	}
-
-	entry := &ConnEntry{NodeID: nodeID, Conn: conn, SupportsBinary: conn.Subprotocol() == protocol.BinaryProtocolName}
 	r.mu.Lock()
-	// Remove any old entry for this node ID
-	if old := r.byID[nodeID]; old != nil {
-		delete(r.byConn, old.Conn)
-		old.Conn.Close()
-		r.current.Add(-1)
+	old := r.byID[nodeID]
+	if owner := r.byConn[conn]; owner != nil {
+		same := owner.NodeID == nodeID && old == owner
+		r.mu.Unlock()
+		return same
 	}
-	r.byID[nodeID] = entry
-	r.byConn[conn] = entry
+	if old == nil && r.limit > 0 && r.current.Load() >= r.limit {
+		r.mu.Unlock()
+		return false
+	}
+	entry := &ConnEntry{NodeID: nodeID, Conn: conn, SupportsBinary: conn.Subprotocol() == protocol.BinaryProtocolName}
+	if old != nil {
+		delete(r.byConn, old.Conn)
+		r.cancelPendingConnLocked(old.Conn, "connection replaced")
+	} else {
+		r.current.Add(1)
+	}
+	r.byID[nodeID], r.byConn[conn] = entry, entry
 	r.mu.Unlock()
-	r.current.Add(1)
+	if old != nil {
+		_ = old.Conn.Close()
+	}
 	return true
 }
 
-// Unregister removes a connection.
-func (r *ConnRegistry) Unregister(conn *websocket.Conn) {
-	r.mu.Lock()
-	entry := r.byConn[conn]
-	if entry != nil {
-		// Cancel any pending results for this node
-		r.pendingMu.Lock()
-		for cmdID, pr := range r.pending {
-			if pr.nodeID == entry.NodeID {
-				if pr.timer != nil {
-					pr.timer.Stop()
-				}
-				delete(r.pending, cmdID)
-			}
+// cancelPendingConnLocked holds mu before pendingMu, matching dispatch/delivery.
+func (r *ConnRegistry) cancelPendingConnLocked(conn *websocket.Conn, reason string) {
+	r.pendingMu.Lock()
+	defer r.pendingMu.Unlock()
+	for cmdID, pr := range r.pending {
+		if pr.conn != conn {
+			continue
 		}
-		r.pendingMu.Unlock()
-
-		delete(r.byID, entry.NodeID)
-		delete(r.byConn, conn)
+		if pr.timer != nil {
+			pr.timer.Stop()
+		}
+		if pr.stopCancel != nil {
+			pr.stopCancel()
+		}
+		delete(r.pending, cmdID)
+		select {
+		case pr.ch <- protocol.CommandResult{CmdID: cmdID, Success: false, Output: reason}:
+		default:
+		}
 	}
-	r.mu.Unlock()
+}
+
+// Unregister ignores retired connections; they cannot remove a replacement.
+func (r *ConnRegistry) Unregister(conn *websocket.Conn) {
+	r.UnregisterCurrent(conn, nil)
+}
+
+// UnregisterCurrent removes conn and runs cleanup only if conn still owns its node.
+// The registry write lock spans cleanup, so a replacement cannot be published
+// between the ownership check and synchronous node-state cleanup. pendingMu is
+// released before cleanup. The callback must be bounded and must not re-enter
+// the registry, directly or indirectly, or wait for registry-dependent work.
+func (r *ConnRegistry) UnregisterCurrent(conn *websocket.Conn, cleanup func(nodeID string)) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	entry := r.byConn[conn]
+	if entry == nil || entry.Conn != conn || r.byID[entry.NodeID] != entry {
+		return false
+	}
+	r.cancelPendingConnLocked(conn, "connection disconnected")
+	delete(r.byConn, conn)
+	delete(r.byID, entry.NodeID)
 	r.current.Add(-1)
+	if cleanup != nil {
+		cleanup(entry.NodeID)
+	}
+	return true
 }
 
 // Count returns the current number of connections.
@@ -238,120 +272,109 @@ func (r *ConnRegistry) SendCommand(nodeID string, cmd protocol.Command) <-chan e
 // The returned channel receives exactly one result (or timeout error).
 // If the node is offline, the channel receives ErrNodeOffline immediately.
 func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Command) <-chan protocol.CommandResult {
+	return r.SendCommandMultiplexedContext(context.Background(), nodeID, cmd)
+}
+
+// SendCommandMultiplexedContext also cancels the local pending result and rejects
+// a queued write when ctx is done. Callers must pass their execution context;
+// the compatibility method above has no caller cancellation signal.
+// A write committed by the final gate is in flight and cannot be recalled.
+func (r *ConnRegistry) SendCommandMultiplexedContext(ctx context.Context, nodeID string, cmd protocol.Command) <-chan protocol.CommandResult {
 	ch := make(chan protocol.CommandResult, 1)
-
-	r.mu.RLock()
-	entry := r.byID[nodeID]
-	r.mu.RUnlock()
-
-	if entry == nil {
-		// Feed offline failure to transport observer (skip turbo_fetch to avoid double-count)
-		if cmd.Action != "turbo_fetch" {
-			r.ObserveTransfer(r.transportCore, nodeID, "websocket", 0, 0, false)
-		}
-		ch <- protocol.CommandResult{
-			CmdID:   cmd.CmdID,
-			Success: false,
-			Output:  fmt.Sprintf("node %s is offline", nodeID),
-		}
+	if err := ctx.Err(); err != nil {
+		ch <- protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: err.Error()}
 		return ch
 	}
-
-	// Register pending result
-	pr := &pendingResult{
-		ch:     ch,
-		cmdID:  cmd.CmdID,
-		nodeID: nodeID,
-		action: cmd.Action,
+	if cmd.CmdID == "" {
+		ch <- protocol.CommandResult{Success: false, Output: "command ID required"}
+		return ch
 	}
-
+	r.mu.RLock()
+	entry := r.byID[nodeID]
+	core := r.transportCore
+	if entry == nil {
+		r.mu.RUnlock()
+		if cmd.Action != "turbo_fetch" {
+			r.ObserveTransfer(core, nodeID, "websocket", 0, 0, false)
+		}
+		ch <- protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: fmt.Sprintf("node %s is offline", nodeID)}
+		return ch
+	}
+	pr := &pendingResult{ch: ch, cmdID: cmd.CmdID, nodeID: nodeID, conn: entry.Conn, action: cmd.Action}
 	r.pendingMu.Lock()
-	// Cancel existing pending with same CmdID (shouldn't happen, but be safe)
-	if old := r.pending[cmd.CmdID]; old != nil {
-		if old.timer != nil {
-			old.timer.Stop()
-		}
-		old.ch <- protocol.CommandResult{
-			CmdID:   cmd.CmdID,
-			Success: false,
-			Output:  "superseded by new command with same ID",
-		}
+	// A duplicate ID must not steal the existing waiter or its origin binding.
+	if r.pending[cmd.CmdID] != nil {
+		r.pendingMu.Unlock()
+		r.mu.RUnlock()
+		ch <- protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: "command ID already pending"}
+		return ch
 	}
 	r.pending[cmd.CmdID] = pr
-	r.pendingMu.Unlock()
-
-	// Timeout: if no result arrives within 60s, send timeout error
 	pr.timer = time.AfterFunc(60*time.Second, func() {
-		r.pendingMu.Lock()
-		delete(r.pending, cmd.CmdID)
-		r.pendingMu.Unlock()
-		select {
-		case ch <- protocol.CommandResult{
-			CmdID:   cmd.CmdID,
-			Success: false,
-			Output:  "command timed out after 60s",
-		}:
-		default:
-		}
+		r.finishPending(pr, protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: "command timed out after 60s"})
 	})
-
-	go func() {
-		env := protocol.NewEnvelope(protocol.TypeCommand, cmd)
-		data := protocol.MarshalEnv(env)
-
-		entry.mu.Lock()
-		entry.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
-		err := entry.Conn.WriteMessage(websocket.TextMessage, data)
-		entry.mu.Unlock()
-
-		if err != nil {
-			slog.Error("Registry send failed", "node", nodeID, "err", err)
-			r.pendingMu.Lock()
-			if pr := r.pending[cmd.CmdID]; pr != nil {
-				if pr.timer != nil {
-					pr.timer.Stop()
-				}
-				delete(r.pending, cmd.CmdID)
-				ch <- protocol.CommandResult{
-					CmdID:   cmd.CmdID,
-					Success: false,
-					Output:  fmt.Sprintf("write failed: %v", err),
-				}
-			}
-			r.pendingMu.Unlock()
-		}
-	}()
-
+	if ctx.Done() != nil {
+		pr.stopCancel = context.AfterFunc(ctx, func() {
+			r.finishPending(pr, protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: ctx.Err().Error()})
+		})
+	}
+	r.pendingMu.Unlock()
+	r.mu.RUnlock()
+	go r.writePendingCommand(ctx, entry, pr, cmd)
 	return ch
 }
 
-// DeliverResult routes a command result back to the waiting caller.
-// Called by the server's WebSocket read loop when a TypeResult arrives.
-// Returns true if the result was delivered to a waiting caller.
-func (r *ConnRegistry) DeliverResult(result protocol.CommandResult) bool {
+// writePendingCommand serializes with this socket's other writers. The gate
+// under mu -> pendingMu is the write commitment point: completion/cancellation
+// before the gate rejects the write; cancellation after it races in-flight I/O.
+// No registry lock spans socket I/O or a transport-observer callback.
+func (r *ConnRegistry) writePendingCommand(ctx context.Context, entry *ConnEntry, pr *pendingResult, cmd protocol.Command) {
+	env := protocol.NewEnvelope(protocol.TypeCommand, cmd)
+	data := protocol.MarshalEnv(env)
+	msgType := websocket.TextMessage
+	if entry.SupportsBinary {
+		data = protocol.MarshalEnvBinary(env)
+		msgType = websocket.BinaryMessage
+	}
+	entry.mu.Lock()
+	r.mu.RLock()
+	current := r.byID[pr.nodeID] == entry && r.byConn[entry.Conn] == entry
 	r.pendingMu.Lock()
-	pr, ok := r.pending[result.CmdID]
-	if !ok {
-		r.pendingMu.Unlock()
+	pending := r.pending[pr.cmdID] == pr
+	cancelErr := ctx.Err()
+	r.pendingMu.Unlock()
+	r.mu.RUnlock()
+	if !pending || cancelErr != nil || !current {
+		entry.mu.Unlock()
+		if cancelErr != nil {
+			r.finishPending(pr, protocol.CommandResult{CmdID: pr.cmdID, Success: false, Output: cancelErr.Error()})
+		} else if !current {
+			r.finishPending(pr, protocol.CommandResult{CmdID: pr.cmdID, Success: false, Output: "connection replaced before dispatch"})
+		}
+		return
+	}
+	_ = entry.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+	err := entry.Conn.WriteMessage(msgType, data)
+	entry.mu.Unlock()
+	if err != nil {
+		r.finishPending(pr, protocol.CommandResult{CmdID: pr.cmdID, Success: false, Output: "command write failed"})
+	}
+}
+
+// finishPending only removes this dispatch, never a newer command with its ID.
+func (r *ConnRegistry) finishPending(pr *pendingResult, result protocol.CommandResult) bool {
+	r.pendingMu.Lock()
+	defer r.pendingMu.Unlock()
+	if r.pending[pr.cmdID] != pr {
 		return false
 	}
 	if pr.timer != nil {
 		pr.timer.Stop()
 	}
-	delete(r.pending, result.CmdID)
-	if !pr.observed && pr.action != "turbo_fetch" {
-		pr.observed = true
-		r.pendingMu.Unlock()
-		r.ObserveTransfer(r.transportCore, pr.nodeID, "websocket", 0, 0, result.Success)
-		select {
-		case pr.ch <- result:
-			return true
-		default:
-			return false
-		}
+	if pr.stopCancel != nil {
+		pr.stopCancel()
 	}
-	r.pendingMu.Unlock()
-
+	delete(r.pending, pr.cmdID)
 	select {
 	case pr.ch <- result:
 		return true
@@ -359,6 +382,52 @@ func (r *ConnRegistry) DeliverResult(result protocol.CommandResult) bool {
 		return false
 	}
 }
+
+// DeliverResultFrom authenticates result origin against the dispatch connection
+// and the registry's current connection. CmdID alone conveys no authority.
+func (r *ConnRegistry) DeliverResultFrom(nodeID string, conn *websocket.Conn, result protocol.CommandResult) bool {
+	if nodeID == "" || conn == nil {
+		return false
+	}
+	r.mu.RLock()
+	entry := r.byID[nodeID]
+	if entry == nil || entry.Conn != conn || r.byConn[conn] != entry {
+		r.mu.RUnlock()
+		return false
+	}
+	core := r.transportCore
+	r.pendingMu.Lock()
+	pr := r.pending[result.CmdID]
+	if pr == nil || pr.nodeID != nodeID || pr.conn != conn {
+		r.pendingMu.Unlock()
+		r.mu.RUnlock()
+		return false
+	}
+	if pr.timer != nil {
+		pr.timer.Stop()
+	}
+	if pr.stopCancel != nil {
+		pr.stopCancel()
+	}
+	delete(r.pending, result.CmdID)
+	delivered := false
+	select {
+	case pr.ch <- result:
+		delivered = true
+	default:
+	}
+	observe := delivered && pr.action != "turbo_fetch"
+	r.pendingMu.Unlock()
+	r.mu.RUnlock()
+	if observe {
+		r.ObserveTransfer(core, nodeID, "websocket", 0, 0, result.Success)
+	}
+	return delivered
+}
+
+// DeliverResult is retained for source compatibility only. Origin-free remote
+// completion is rejected; callers must supply the authenticated node and socket.
+func (r *ConnRegistry) DeliverResult(result protocol.CommandResult) bool { return false }
 
 // PendingCount returns how many commands are awaiting results (for metrics).
 func (r *ConnRegistry) PendingCount() int {

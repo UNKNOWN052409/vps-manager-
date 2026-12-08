@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "worker": "R02",
+  "review": "queued-cancellation-independent-review",
+  "status": "PARTIALLY_VERIFIED",
+  "static_verdict": "NO_VERIFIED_CRITICAL_DEFECT_FOUND_WITHIN_FOUR_FILE_SCOPE",
+  "observed_at": "2026-12-07T14:19:45.808Z",
+  "completed_at": "2026-12-07T14:21:44.183Z",
+  "scope": {
+    "source_reads": [
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/executor/distributed.go",
+      "nexus/internal/fleet/queued_cancel_property_test.go",
+      "nexus/internal/executor/context_dispatch_property_test.go"
+    ],
+    "source_file_read_count": 4,
+    "method": "Exactly four source files read once through local filesystem APIs; subsequent inspection used those cached bytes. Static semantics and authored-test inspection only.",
+    "only_written_path": "audit/reality/workers/queued-cancel-independent-review.json",
+    "production_writes": false,
+    "test_writes": false,
+    "shell_commands": 0,
+    "tests_executed": 0,
+    "broader_audit": false,
+    "claim_lane": "Frozen; not reopened.",
+    "master05": "Runtime validation belongs to master. No result was read, inferred or claimed.",
+    "snapshot_limit": "Hashes identify the four independently captured files, not an atomic filesystem or master05 snapshot. No source re-read was performed."
+  },
+  "manifest": [
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 15732,
+      "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+      "line_count": 544
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "bytes": 12303,
+      "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+      "line_count": 426
+    },
+    {
+      "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+      "bytes": 9682,
+      "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+      "line_count": 269
+    },
+    {
+      "path": "nexus/internal/executor/context_dispatch_property_test.go",
+      "bytes": 7367,
+      "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+      "line_count": 222
+    }
+  ],
+  "counts": {
+    "records": 7,
+    "verified_critical_defects": 0,
+    "verified_production_defects": 0,
+    "candidate_test_coverage_gaps": 2,
+    "executed_test_results": 0
+  },
+  "records": [
+    {
+      "id": "R02-QC-01",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "kind": "STATIC_CORRECTNESS_OBSERVATION",
+      "severity": "INFO",
+      "title": "Cancellation is rechecked after writer serialization, before the declared commitment point",
+      "finding": "writePendingCommand first acquires entry.mu, then checks current connection ownership, exact pendingResult identity and ctx.Err under registry mu -> pendingMu. A cancelled context visible at that check cannot reach WriteMessage. A retired writer also cannot consume a newer pending entry with the same CmdID.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 327,
+          "line_end": 361,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "45e3a9287f709c79354267a2ac0fbd4109d74660e576c672fd8e4420b13c0988"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 364,
+          "line_end": 383,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "762fcc78b7aeb3d54a1376449b1558d0ace1d193d1e0dda576ee1c608981a13e"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 94,
+          "line_end": 185,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "5bb441e286d3c7cac14dcc39818739ecc4ac267522a083a10b84680dd3aafbc5"
+        }
+      ],
+      "boundary": "The locked observation is the declared commit point. Cancellation after ctx.Err was sampled may race the subsequent physical write, even if WriteMessage has not started yet. This is consistent with the stated in-flight limitation, not a remote-stop guarantee.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-02",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "kind": "STATIC_CORRECTNESS_OBSERVATION",
+      "severity": "INFO",
+      "title": "Terminal paths remove only their own pending dispatch",
+      "finding": "Cancellation and the 60-second timer share finishPending, which compares pointer identity before stopping callbacks, deleting the map entry and sending one buffered nonblocking terminal result. Register/Unregister cancellation and source-aware result delivery serialize through the same pendingMu. An old cancellation/timer closure cannot retire a replacement pendingResult object with the reused command ID.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 120,
+          "line_end": 140,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "9a62b6afeffe066f7ee39f7df25a16d6a3fa6edc053fa284e4bdf782e971da97"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 303,
+          "line_end": 324,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "2b52bb953dea24fd4015f30c935384d6d7687c29581d7c738a45117b7cbf825b"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 364,
+          "line_end": 425,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "2a636a355d348409f7837cbf767238687c917a39390b019a1d5b5060e6d95755"
+        }
+      ],
+      "boundary": "AfterFunc completion is asynchronous: executor return on taskCtx.Done need not mean the cancellation callback has already removed the pending entry. The final writer gate still directly checks ctx.Err. The fixed registry timer remains a 60-second cap even for a longer task context.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-03",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "kind": "STATIC_LOCK_CALLBACK_REVIEW",
+      "severity": "INFO",
+      "title": "No new registry-lock/network-I/O cycle identified in the reviewed queued path",
+      "finding": "The writer acquires entry.mu -> registry read lock -> pendingMu and releases both registry locks before SetWriteDeadline/WriteMessage. Registry replacement/removal uses registry lock -> pendingMu without acquiring entry.mu. finishPending acquires only pendingMu and does not call transport observers. Result delivery drops both registry locks before ObserveTransfer, whose observer lookup also releases its read lock before invoking the callback. No opposing entry.mu dependency or observer-under-registry-lock edge was found in these paths.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 78,
+          "line_end": 85,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "ce72905a4172b482e6d48ae70c4ed2d3d3874d2f1e214a0cdb2aab4967a4f9e1"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 90,
+          "line_end": 140,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "abc5b044484a21913ba4df06fd97dc5f93d18f0c2000607577a81731cbde7ce0"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 147,
+          "line_end": 166,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "c1d7c7cbcaa281e276eab8eb49535fe3b810225dd2f10c028cfab8e746f97df0"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 339,
+          "line_end": 381,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "a22f21465d8d25b55704748dc72a177c6606b6076e0c7a2bc4753ef97d231377"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 388,
+          "line_end": 424,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "a2395f768deb3a3633b966076cda7998fe20ef05069bc37909f3305f9b7b54b8"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 19,
+          "line_end": 43,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "9665371235701c891f2235d9e144f9a0c4d50424a78d000a2559f1cca0b8ff96"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 226,
+          "line_end": 267,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "b5fb7b635273377193a3e86dbb40dbc807ead6f7b403cf07482b811a102be166"
+        }
+      ],
+      "boundary": "UnregisterCurrent deliberately invokes its separate cleanup callback while holding registry.mu and explicitly forbids registry re-entry or waiting for registry-dependent work. Its callers are outside the four-file scope. This review cannot certify their compliance or global deadlock freedom. A cancelled writer can remain waiting on entry.mu until an earlier socket writer releases it; cancellation suppresses its eventual write rather than joining that goroutine immediately.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-04",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "kind": "STATIC_ADAPTER_CAPABILITY_REVIEW",
+      "severity": "INFO",
+      "title": "Production constructor retains the context-capable dynamic registry type",
+      "finding": "New assigns the concrete *fleet.ConnRegistry directly into commandRegistry rather than wrapping it. dispatchOne derives taskCtx with the caller values/deadline, passes that exact context to the optional SendCommandMultiplexedContext capability, and defers cancel on every exit. Both high-level APIs reach dispatchAll/dispatchOne. Cancellation is checked again when a result wins the select, preventing a simultaneously cancelled task from being returned as success.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 69,
+          "line_end": 94,
+          "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+          "range_sha256": "09aa4727122c82ec0c90f4bf1b18c6d292077560329a03e86193cae09d91404a"
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 124,
+          "line_end": 136,
+          "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+          "range_sha256": "473e352d9bf7785ca7e5c008a50bfe0ba83bb302f778d26194e75010ee3369cf"
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 178,
+          "line_end": 203,
+          "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+          "range_sha256": "444a15241fce640467d66009ccdb2054859b55e48f99d1e3a6a443cc0d6c6be9"
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 252,
+          "line_end": 342,
+          "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+          "range_sha256": "17dd439fae092233a4bcf630c119fc1cd1c49a4b6daa58a0b3a53452badb7eb6"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 15,
+          "line_end": 20,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "e2f4acfac4756a35ed95dbee24b19098b780d9a67c51af865daf8992eb7f48c5"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 215,
+          "line_end": 221,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "58659ed25d25ce13728069543f4ad9a977145e3b22e3ebe32c258d65c071f6e6"
+        }
+      ],
+      "boundary": "Legacy-only adapters intentionally fall back to SendCommandMultiplexed and cannot receive queued-write cancellation through this interface. The executor can stop waiting after a returning legacy send, but an adapter that blocks inside the send is not bounded by its later select. No such production wrapper is present in the four files. timeout_ms is a relative dispatch-time limit; queue delay is not deducted again at socket commit, and already-committed remote work is not recalled.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-05",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "kind": "AUTHORED_TEST_REVIEW",
+      "severity": "INFO",
+      "title": "Focused tests exercise the gate and preserve adapter behavior without claiming a runtime pass",
+      "finding": "The fleet test enumerates six text/binary x cancel/completed/reused-ID cases, holds entry.mu before starting the production synchronous writer, joins that writer, and counts actual socket writes. This provides a stronger authored absence oracle than a short negative peer-read timeout. Complementary public-API cases check pending cancellation and pre-cancel behavior; live cases check wire encoding, exactly one bound result and observer count. Executor tests inspect derived contexts/values/deadlines, parent cancellation for both high-level APIs, task-context release on success/failure, legacy compatibility and concrete production capability retention.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 19,
+          "line_end": 43,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "9665371235701c891f2235d9e144f9a0c4d50424a78d000a2559f1cca0b8ff96"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 94,
+          "line_end": 212,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "6e05eae480d6e315aeef3dcaf15af0c8e1f70a76b6cc6859f50840f0a8159674"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 214,
+          "line_end": 267,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "9898d2bbec2a96ce3898a002b15f4ddf8692ff11238c332cf7f25d131cb2b4e7"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 73,
+          "line_end": 155,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "170c7b1cf4261071a7d406df8406ac3bca0bd15d6fc93e54740d6722af906a0b"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 158,
+          "line_end": 221,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "167cfc19ebc1b8c4ee778951604cef18a1a3fce0a2b3c29b844ab36f6667c265"
+        }
+      ],
+      "boundary": "These are authored deterministic cases, not evidence of an executed suite, generated schedule exploration or a race-detector pass. In the public queued-cancel test the zero-write check happens while entry.mu is still held; the separately joined helper-level cases supply the post-unlock writer-exit oracle.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-06",
+      "status": "PARTIALLY_VERIFIED",
+      "kind": "CANDIDATE_TEST_COVERAGE_GAP",
+      "severity": "LOW",
+      "title": "Callback re-entry and concurrent terminal arbitration are not explicitly exercised by these new tests",
+      "finding": "The observer fixture only increments an atomic counter, and the gate cases arrange terminal events before unlocking the writer. They do not explicitly drive a re-entrant observer, or simultaneous timer/cancel/result arbitration. Static lock review found no corresponding concrete defect.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 77,
+          "line_end": 81,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "2989a67c8d9df103fce023cce430984fef590be664ee4a30a835e7e69848bc6b"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 98,
+          "line_end": 185,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "3e95025396c0faab3fd0fdcd4e2de36d5b6bf87438bd6799fc01e39288e9e27d"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 253,
+          "line_end": 265,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "eb9a733cb04617573395d372663e21bb45e8fe76096c787ea2ad2ff01e859c7d"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 313,
+          "line_end": 319,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "f4aeb2d8c711d2a4ff054d3601f699d0871f4db585f3d535ea28c4933b63709f"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 364,
+          "line_end": 424,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "d5fcfcfd13b25856271fa430e25a3dc4eaddc24a5baa0cfcabbba0bd4a44e6ec"
+        }
+      ],
+      "minimal_testable_proposal": "If later authorized, extend the existing fleet test file with an observer that calls PendingCount/GetConnectedIDs during delivery, plus a barrier-controlled cancel/result race asserting exactly one terminal result and eventual zero pending entries. Join all test-owned goroutines and run under master’s race validation. No production change is justified by this coverage gap alone.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-QC-07",
+      "status": "PARTIALLY_VERIFIED",
+      "kind": "CANDIDATE_TEST_COVERAGE_GAP",
+      "severity": "LOW",
+      "title": "No combined executor-to-real-registry queued-deadline test in the four files",
+      "finding": "Executor context tests use a spy to verify capability forwarding; fleet queue tests exercise the real writer separately. Parent cancellation is covered, but neither file includes an explicit shorter-parent-deadline expiry or a composed executor -> native registry -> queued socket cancellation test. Existing cases do not establish a combined runtime result.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 29,
+          "line_end": 64,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "1e1952a23095b0df912f429d95b2060c50a8268b6c92ec65dc8c48ae6cfab36b"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 73,
+          "line_end": 155,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "170c7b1cf4261071a7d406df8406ac3bca0bd15d6fc93e54740d6722af906a0b"
+        },
+        {
+          "path": "nexus/internal/executor/context_dispatch_property_test.go",
+          "line_start": 215,
+          "line_end": 221,
+          "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+          "range_sha256": "58659ed25d25ce13728069543f4ad9a977145e3b22e3ebe32c258d65c071f6e6"
+        },
+        {
+          "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+          "line_start": 188,
+          "line_end": 224,
+          "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7",
+          "range_sha256": "352937148e34fd8fc5cf70ecdb2000f4b090f5e2279eb18863473917fd4b0f86"
+        }
+      ],
+      "minimal_testable_proposal": "If later authorized, first add a short parent-deadline case to the existing executor spy test and assert inherited earlier deadline and errors.Is(context.DeadlineExceeded). Any composed real-socket fixture should use a deterministic queue barrier and joined writer oracle; do not add a timing-only placeholder or broaden production APIs solely for this review.",
+      "verified_failure": false
+    }
+  ],
+  "conclusion": {
+    "critical_alert_required": false,
+    "source_repair_requested": false,
+    "statement": "No verified concrete critical defect found within the four-file static scope. The writer gate, pending identity protection, lock release before network/observer work, and native context-adapter forwarding are locally coherent. Runtime/race validation and external callback/caller compliance remain unverified.",
+    "historical_or_master_results_claimed": false
+  }
+}

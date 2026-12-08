@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:46:46.441Z",
+  "status": "BOUNDED_REVIEW_INCREMENT_NOT_EXHAUSTIVE_AUDIT",
+  "inputs": [
+    {
+      "path": "audit/reality/coverage-ledger.json",
+      "bytes": 1528391,
+      "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce"
+    },
+    {
+      "path": "audit/reality/workers/source-audit-r18.json",
+      "bytes": 58806,
+      "sha256": "f3eaa7481a55072564291717246c1f0322c4cc2aefa898aac717b29997e55e62"
+    }
+  ],
+  "historical_ledger_unchanged": true,
+  "review_events": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "baseline_match": true,
+      "previous_category": "no_documented_review_or_evidence",
+      "new_review_kind": "full_review",
+      "reviewed_line_ranges": [
+        [
+          1,
+          250
+        ]
+      ],
+      "reviewer_report": "audit/reality/workers/source-audit-r18.json",
+      "reviewer_pointer": "/source_reviews/0",
+      "runtime_execution_claimed": false
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "baseline_match": true,
+      "previous_category": "no_documented_review_or_evidence",
+      "new_review_kind": "full_review",
+      "reviewed_line_ranges": [
+        [
+          1,
+          440
+        ]
+      ],
+      "reviewer_report": "audit/reality/workers/source-audit-r18.json",
+      "reviewer_pointer": "/source_reviews/1",
+      "runtime_execution_claimed": false
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "baseline_match": true,
+      "previous_category": "no_documented_review_or_evidence",
+      "new_review_kind": "full_review",
+      "reviewed_line_ranges": [
+        [
+          1,
+          580
+        ]
+      ],
+      "reviewer_report": "audit/reality/workers/source-audit-r18.json",
+      "reviewer_pointer": "/source_reviews/2",
+      "runtime_execution_claimed": false
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "baseline_match": true,
+      "previous_category": "no_documented_review_or_evidence",
+      "new_review_kind": "full_review",
+      "reviewed_line_ranges": [
+        [
+          1,
+          232
+        ]
+      ],
+      "reviewer_report": "audit/reality/workers/source-audit-r18.json",
+      "reviewer_pointer": "/source_reviews/3",
+      "runtime_execution_claimed": false
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "baseline_match": true,
+      "previous_category": "no_documented_review_or_evidence",
+      "new_review_kind": "full_review",
+      "reviewed_line_ranges": [
+        [
+          1,
+          108
+        ]
+      ],
+      "reviewer_report": "audit/reality/workers/source-audit-r18.json",
+      "reviewer_pointer": "/source_reviews/4",
+      "runtime_execution_claimed": false
+    }
+  ],
+  "current_strict_baseline_review": {
+    "denominator": 1375,
+    "full": 22,
+    "partial": 45,
+    "explicit_reviewed": 67,
+    "without_documented_full_or_partial": 1308,
+    "calculation": "Historical ledger17full+45partial; five exact unchanged baseline paths newly declared complete-text reviewed. No metadata/hash/citation-only promotion."
+  },
+  "current_baseline_paths_any_recorded_version": {
+    "denominator": 1375,
+    "full": 25,
+    "partial": 55,
+    "explicit_reviewed": 80,
+    "without_documented_full_or_partial": 1295
+  },
+  "limits": [
+    "Counts track explicit reviewer declarations; they are not independent proof that every conclusion is correct.",
+    "Other historical coverage metrics are not recomputed here; the original ledger remains its own frozen checkpoint.",
+    "933bounded lexical provenance records are a separate denominator; no claim of complete semantic claims coverage."
+  ]
+}

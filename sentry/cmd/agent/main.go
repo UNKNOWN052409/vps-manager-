@@ -29,6 +29,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,6 +39,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/protocol"
 	"github.com/omega-vps/sentry/internal/platform"
+	"github.com/omega-vps/sentry/internal/resource"
 )
 
 // ── Exec Command Whitelist ──
@@ -131,11 +133,13 @@ type Executor struct {
 	execWhitelist []string                  // allowed commands for exec; nil = allow all
 	stateEventFn  func(protocol.StateEvent) // called when a meaningful state change is detected
 	edgeStartFn   func(map[string]string) protocol.CommandResult
-	exitFn        func(code int) // called on shutdown with exit code; overridable for testing
-	terminals     *agentTerminals                // interactive PTY sessions (lazy)
+	exitFn        func(code int)                    // called on shutdown with exit code; overridable for testing
+	goos          string                            // restart platform override; empty uses runtime.GOOS
+	rebootFn      func(*exec.Cmd) error             // runs Linux reboot command; nil uses cmd.Run
+	terminals     *agentTerminals                   // interactive PTY sessions (lazy)
 	termPush      func(protocol.TerminalSessionMsg) // WS push for terminal output
-	proxies       *agentProxies                  // proxy tunnel sessions (lazy)
-	proxyPush     func(protocol.ProxySessionMsg) // WS push for proxy output
+	proxies       *agentProxies                     // proxy tunnel sessions (lazy)
+	proxyPush     func(protocol.ProxySessionMsg)    // WS push for proxy output
 }
 
 func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, stateEventFn func(protocol.StateEvent), edgeStartFn func(map[string]string) protocol.CommandResult) *Executor {
@@ -158,6 +162,11 @@ func newExecutor(nodeID, token string, resultCh chan protocol.CommandResult, sta
 }
 
 func (e *Executor) Execute(cmd protocol.Command) {
+	e.ExecuteContext(context.Background(), cmd)
+}
+
+// ExecuteContext binds exec subprocesses and result delivery to their owner.
+func (e *Executor) ExecuteContext(ctx context.Context, cmd protocol.Command) {
 	slog.Info("[Executor] Running", "action", cmd.Action, "id", cmd.CmdID)
 	var result protocol.CommandResult
 
@@ -171,7 +180,7 @@ func (e *Executor) Execute(cmd protocol.Command) {
 	case "update_config":
 		result = e.doUpdateConfig(cmd.Params)
 	case "exec":
-		result = e.doExec(cmd.Params)
+		result = e.doExecContext(ctx, cmd.Params)
 	case "write_file":
 		result = e.doWriteFile(cmd.Params)
 	case "write_file_chunk":
@@ -229,7 +238,15 @@ func (e *Executor) Execute(cmd protocol.Command) {
 		}
 	}
 	result.CmdID = cmd.CmdID
-	e.resultCh <- result
+	select {
+	case e.resultCh <- result:
+		return
+	default:
+	}
+	select {
+	case e.resultCh <- result:
+	case <-ctx.Done():
+	}
 }
 
 func (e *Executor) doOptimize() protocol.CommandResult {
@@ -347,13 +364,23 @@ func (e *Executor) doRestartVPS(params map[string]string) protocol.CommandResult
 	reason := params["reason"]
 	slog.Info("[Executor] VPS restart requested", "reason", reason)
 
+	goos := e.goos
+	if goos == "" {
+		goos = runtime.GOOS
+	}
+
 	// Try graceful reboot first
-	if runtime.GOOS == "linux" {
+	if goos == "linux" {
 		// Send a restart command in the background
+		rebootFn := e.rebootFn
 		go func() {
 			time.Sleep(2 * time.Second) // give result time to send
 			cmd := exec.Command("sudo", "reboot")
-			_ = cmd.Run()
+			if rebootFn != nil {
+				_ = rebootFn(cmd)
+			} else {
+				_ = cmd.Run()
+			}
 		}()
 		return protocol.CommandResult{Success: true, Output: "restart initiated (sudo reboot)"}
 	}
@@ -627,6 +654,10 @@ func (e *Executor) doSelfUpdate(params map[string]string) protocol.CommandResult
 }
 
 func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
+	return e.doExecContext(context.Background(), params)
+}
+
+func (e *Executor) doExecContext(ctx context.Context, params map[string]string) protocol.CommandResult {
 	script := params["cmd"]
 	if script == "" {
 		return protocol.CommandResult{Success: false, Output: "missing 'cmd' param"}
@@ -651,19 +682,60 @@ func (e *Executor) doExec(params map[string]string) protocol.CommandResult {
 		}
 	}
 
-	// Use distro's native shell — bash on most Linux, dash on Debian/Ubuntu, busybox sh on Alpine
-	shell := e.distro.Shell
+	if raw, ok := params["timeout_ms"]; ok {
+		ms, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || ms <= 0 || ms > int64((1<<63-1)/time.Millisecond) {
+			return protocol.CommandResult{Success: false, Output: "invalid timeout_ms: expected a positive millisecond duration"}
+		}
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, time.Duration(ms)*time.Millisecond)
+		defer cancel()
+	}
+	if err := ctx.Err(); err != nil {
+		return protocol.CommandResult{Success: false, Output: err.Error()}
+	}
+
+	// Keep parameters as data: never interpolate input or chunk values into the script.
+	keys := make([]string, 0, len(params))
+	for key := range params {
+		if key != "cmd" && key != "timeout_ms" {
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	env := os.Environ()
+	for _, key := range keys {
+		name := strings.ToUpper(key)
+		if name == "" || strings.IndexFunc(name, func(r rune) bool {
+			return !(r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_')
+		}) >= 0 || strings.ContainsRune(params[key], 0) {
+			return protocol.CommandResult{Success: false, Output: fmt.Sprintf("invalid exec parameter %q for PARAM_ environment", key)}
+		}
+		env = append(env, "PARAM_"+name+"="+params[key])
+	}
+
+	// Use the distro shell while preserving the existing command allowlist.
+	shell := ""
+	if e.distro != nil {
+		shell = e.distro.Shell
+	}
 	var cmd *exec.Cmd
 	switch {
 	case runtime.GOOS == "windows":
-		cmd = exec.Command("cmd", "/c", script)
+		cmd = exec.CommandContext(ctx, "cmd", "/c", script)
 	case shell != "":
-		cmd = exec.Command(shell, "-c", script)
+		cmd = exec.CommandContext(ctx, shell, "-c", script)
 	default:
-		cmd = exec.Command("sh", "-c", script)
+		cmd = exec.CommandContext(ctx, "sh", "-c", script)
 	}
-
-	out, err := cmd.CombinedOutput()
+	cmd.Env = env
+	if input, ok := params["input"]; ok {
+		cmd.Stdin = strings.NewReader(input)
+	}
+	out, err := runExecProcess(ctx, cmd)
+	if ctx.Err() != nil {
+		return protocol.CommandResult{Success: false, Output: string(out) + ": " + ctx.Err().Error()}
+	}
 	if err != nil {
 		// Emit state event for process crash
 		if e.stateEventFn != nil {
@@ -1538,18 +1610,24 @@ type streamDataPayload struct {
 	data     []byte
 }
 
+type agentCapacityInventory interface {
+	Discover(context.Context) (*resource.Inventory, error)
+}
+
 type agent struct {
-	id        string
-	token     string
-	group     string
-	services  []protocol.ServiceAdvert
-	serviceMu sync.Mutex
-	baseHost  string
-	basePort  int
-	nexusURL  url.URL
-	exec      *Executor
-	statsCol  *platform.Collector
-	offering  *protocol.Offering
+	id                string
+	token             string
+	group             string
+	services          []protocol.ServiceAdvert
+	serviceMu         sync.Mutex
+	baseHost          string
+	basePort          int
+	nexusURL          url.URL
+	exec              *Executor
+	statsCol          *platform.Collector
+	offering          *protocol.Offering
+	capacityOnce      sync.Once
+	capacityInventory agentCapacityInventory
 
 	connMu sync.RWMutex
 	conn   *websocket.Conn
@@ -1840,6 +1918,18 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 			InsecureSkipVerify: insecure == "1",
 		}
 		conn, _, err := dialer.Dial(a.nexusURL.String(), nil)
+		if err == nil {
+			// Authenticate before publishing the connection to any other writer.
+			// Startup, storage and lifespan frames require heartbeat registration.
+			// Cancellation owns the transport while initialization is private.
+			stopInitialCancel := context.AfterFunc(a.ctx, func() { _ = conn.Close() })
+			heartbeatErr := a.sendHeartbeatTo(conn)
+			stopInitialCancel()
+			if heartbeatErr != nil {
+				_ = conn.Close()
+				err = fmt.Errorf("initial heartbeat: %w", heartbeatErr)
+			}
+		}
 		if err != nil {
 			retryCount++
 			isEOF := strings.Contains(err.Error(), "EOF") || strings.Contains(err.Error(), "reset") || strings.Contains(err.Error(), "close 1006")
@@ -1885,6 +1975,11 @@ func (a *agent) connectLoop(resultCh chan protocol.CommandResult) {
 		})
 
 		a.connMu.Lock()
+		if a.ctx.Err() != nil {
+			a.connMu.Unlock()
+			_ = conn.Close()
+			return
+		}
 		a.conn = conn
 		a.connMu.Unlock()
 
@@ -2009,7 +2104,7 @@ func (a *agent) readLoop(conn *websocket.Conn, resultCh chan protocol.CommandRes
 			if err != nil {
 				continue
 			}
-			go a.exec.Execute(cmd)
+			go a.exec.ExecuteContext(ctx, cmd)
 
 		case protocol.TypeDataChannel:
 			offer, err := unmarshalDataChannelOffer(env.Data)
@@ -2348,6 +2443,58 @@ func (a *agent) addServiceAdvert(name string, port int) {
 	a.services = append(a.services, protocol.ServiceAdvert{Name: name, Port: port})
 }
 
+// heartbeatOffering owns its outgoing copy. Inventory is reused per agent and
+// consulted each heartbeat; cached observations retain their original timestamp.
+func (a *agent) heartbeatOffering(stats *platform.Stats) *protocol.Offering {
+	a.capacityOnce.Do(func() {
+		if a.capacityInventory == nil {
+			a.capacityInventory = resource.NewResourceInventory()
+		}
+	})
+	offering := &protocol.Offering{Type: protocol.OfferingFull, DiskGB: stats.DiskTotalMB / 1024}
+	if a.offering != nil {
+		*offering = *a.offering
+	}
+	cpuCap, ramCap := offering.CPUCores, offering.RAMGB
+	// Failed/unknown discovery must never reuse configured or host-wide capacity.
+	offering.CPUCores, offering.RAMGB, offering.Capacity = 0, 0, nil
+	if inv, err := a.capacityInventory.Discover(context.Background()); err == nil && inv != nil {
+		offering.Capacity = inv.CapacityEnvelope()
+		offering.CPUCores = inv.CPUCount
+		offering.RAMGB = float64(inv.MemTotalBytes) / float64(int64(1)<<30)
+		// Positive configured values are downward caps, never measurements. A
+		// missing observed bound stays unknown rather than being manufactured.
+		capBound := func(bound *protocol.CapacityBound, ceiling int64, source string) {
+			if bound.UpperBound != nil && ceiling < *bound.UpperBound {
+				bound.UpperBound = &ceiling
+				bound.Sources = append(bound.Sources, source)
+			}
+		}
+		if cpuCap > 0 {
+			if offering.CPUCores > cpuCap {
+				offering.CPUCores = cpuCap
+			}
+			if int64(cpuCap) <= (1<<63-1)/1000 {
+				capBound(&offering.Capacity.CPUMillicores, int64(cpuCap)*1000, "offering/cpu_cap")
+			}
+		}
+		if ramCap > 0 && ramCap < float64(int64(1)<<33) {
+			if offering.RAMGB > ramCap {
+				offering.RAMGB = ramCap
+			}
+			bytes := int64(ramCap * float64(int64(1)<<30))
+			capBound(&offering.Capacity.MemoryTotalBytes, bytes, "offering/ram_cap")
+			capBound(&offering.Capacity.MemoryAvailableBytes, bytes, "offering/ram_cap")
+		}
+	}
+	if stats.GPU != nil {
+		offering.GPUs = stats.GPU.Count
+		offering.GPUModel = stats.GPU.Model
+		offering.VRAMGB = float64(stats.GPU.VRAMTotal) / 1024
+	}
+	return offering
+}
+
 func (a *agent) sendHeartbeat() {
 	a.connMu.RLock()
 	conn := a.conn
@@ -2356,21 +2503,20 @@ func (a *agent) sendHeartbeat() {
 		return
 	}
 
+	if err := a.sendHeartbeatTo(conn); err != nil {
+		slog.Warn("Heartbeat failed:", "err", err)
+	}
+}
+
+// sendHeartbeatTo also initializes an unpublished connection with the full
+// authenticated telemetry envelope used by periodic heartbeats.
+func (a *agent) sendHeartbeatTo(conn *websocket.Conn) error {
+	if a.statsCol == nil {
+		return fmt.Errorf("heartbeat telemetry collector is unavailable")
+	}
 	stats := a.statsCol.Sample()
 
-	// Auto-detect GPU and populate offering if not manually set
-	offering := a.offering
-	if offering == nil {
-		offering = &protocol.Offering{Type: protocol.OfferingFull}
-		offering.CPUCores = runtime.NumCPU()
-		offering.RAMGB = stats.RAMTotalMB / 1024
-		offering.DiskGB = stats.DiskTotalMB / 1024
-	}
-	if stats.GPU != nil {
-		offering.GPUs = stats.GPU.Count
-		offering.GPUModel = stats.GPU.Model
-		offering.VRAMGB = float64(stats.GPU.VRAMTotal) / 1024
-	}
+	offering := a.heartbeatOffering(stats)
 
 	hb := protocol.Heartbeat{
 		NodeID:    a.id,
@@ -2381,6 +2527,7 @@ func (a *agent) sendHeartbeat() {
 		DiskTotal: stats.DiskTotalMB,
 		NetSent:   stats.NetSent,
 		NetRecv:   stats.NetRecv,
+		Sample:    protocol.CloneHeartbeatSample(stats.Sample),
 		Uptime:    stats.Uptime,
 		Load1:     stats.Load1,
 		Load5:     stats.Load5,
@@ -2397,9 +2544,7 @@ func (a *agent) sendHeartbeat() {
 
 	env := protocol.NewEnvelope(protocol.TypeHeartbeat, hb)
 	data := protocol.MarshalEnv(env)
-	if err := a.writeWS(conn, websocket.TextMessage, data, 10*time.Second); err != nil {
-		slog.Warn("Heartbeat failed:", "err", err)
-	}
+	return a.writeWS(conn, websocket.TextMessage, data, 10*time.Second)
 }
 
 func (a *agent) sendShutdown() {

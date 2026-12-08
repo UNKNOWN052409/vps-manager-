@@ -1,0 +1,458 @@
+{
+  "schema": 1,
+  "task": "R26-SOURCE09-VALIDATION",
+  "recorded_at": "2026-12-07T19:59:08.695Z",
+  "validation_runs_started_by_resume": 0,
+  "transport_attempts": [
+    {
+      "id": "01",
+      "exit_code": 1,
+      "kind": "owned discovery interrupted during generic peer synchronization",
+      "validation_started": false,
+      "evidence": "01-nosync-discovery-outcome.json"
+    },
+    {
+      "id": "02",
+      "exit_code": 0,
+      "kind": "supported wrapper help",
+      "evidence": "02-offload-help.json"
+    },
+    {
+      "id": "03",
+      "exit_code": 1,
+      "kind": "msc help exit prevented chained discovery",
+      "validation_started": false,
+      "evidence": "03-head-inspect-outcome.json"
+    },
+    {
+      "id": "04",
+      "exit_code": 0,
+      "kind": "msc status prefix authenticated-head read-only discovery",
+      "matching_active_processes": 0,
+      "evidence": "04-head-inspection-observation.json"
+    },
+    {
+      "id": "05",
+      "exit_code": 0,
+      "kind": "copy completed remote stages to unique recovery stage",
+      "evidence": "05-prepare-recovery-outcome.json"
+    },
+    {
+      "id": "06",
+      "exit_code": 0,
+      "kind": "ms-pull recovery",
+      "evidence": "06-ms-pull-outcome.json"
+    },
+    {
+      "id": "07",
+      "exit_code": 0,
+      "kind": "read-only remote artifact reconciliation; new analysis files only",
+      "evidence": "07-reconcile-outcome.json"
+    },
+    {
+      "id": "08",
+      "exit_code": 0,
+      "kind": "copy new reconciliation outputs to second unique stage",
+      "evidence": "08-stage-reconciliation-outcome.json"
+    },
+    {
+      "id": "09",
+      "exit_code": 0,
+      "kind": "ms-pull reconciliation",
+      "evidence": "09-ms-pull-outcome.json"
+    }
+  ],
+  "original_application_steps": [
+    {
+      "exit_code": 0,
+      "label": "peer-build",
+      "seconds": 15.315567758050747,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 816,
+      "stdout_sha256": "0f01c91dbaa295c02b728fd535433d8582f3de0c2aa953151e24a1de237617d6"
+    },
+    {
+      "exit_code": 0,
+      "label": "build-metadata",
+      "seconds": 4.319493630086072,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 123353,
+      "stdout_sha256": "b14263a25d072fe91b3ffeebd37ffeffa6d4b86f45ee233d333c1c96c430c9e8"
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-2-attempt-1",
+      "offset": 6723524,
+      "received_bytes": 3361762,
+      "seconds": 54.84678768005688,
+      "sha256": "4b1e3a1828077eda003d19e29f5cd2e092c65581964370add634656ba770f031",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-3-attempt-1",
+      "offset": 10085286,
+      "received_bytes": 3361762,
+      "seconds": 55.66655669698957,
+      "sha256": "bb757652e1012f76da8dd7a0993e48b19dfc953ab3dc775619459096035e298e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-0-attempt-1",
+      "offset": 0,
+      "received_bytes": 3361762,
+      "seconds": 59.89778598106932,
+      "sha256": "de7706ada92ff3991546514097262e55d7067c411429c44b9d3d1d010f821cba",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-4-attempt-1",
+      "offset": 13447048,
+      "received_bytes": 3361762,
+      "seconds": 118.82033611100633,
+      "sha256": "21bf2ebc92bc2dd86f22ba3afd7e1abf7751611d11d8a16ccfd16a13d9d1d1db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361757,
+      "label": "bundle-chunk-7-attempt-1",
+      "offset": 23532334,
+      "received_bytes": 3361757,
+      "seconds": 119.4039207380265,
+      "sha256": "be91626eea986fe8844661aa485bd0de7bf86d401ea80e593f1a6ba8196da27d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-6-attempt-1",
+      "offset": 20170572,
+      "received_bytes": 3361762,
+      "seconds": 119.66914582299069,
+      "sha256": "8ae4442f3d845520e3d2b2936da50b875f69ce6b039a605d613aeb8c69759c38",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-1-attempt-1",
+      "offset": 3361762,
+      "received_bytes": 3361762,
+      "seconds": 119.69421870505903,
+      "sha256": "f5afa4bb86d72ca5d71038036fe3e147baf169ff70627f3faa12420837e1afee",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "expected_bytes": 3361762,
+      "label": "bundle-chunk-5-attempt-1",
+      "offset": 16808810,
+      "received_bytes": 3361762,
+      "seconds": 126.30349079694133,
+      "sha256": "50a27f6b88fc26e7c8064a2e5c6b45a7616b905a5d6e54da60d848fb34b3b8b1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    {
+      "exit_code": 0,
+      "label": "peer-cleanup",
+      "seconds": 2.517995808040723,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 23,
+      "stdout_sha256": "28f14e3f1d15de489d50c0a97d1ab621b619957e2dde475b26518051fc5eba44"
+    }
+  ],
+  "original_probe_exit": 1,
+  "original_focused_exit": 0,
+  "original_regression_attempts": [
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-1-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-01",
+      "receipt": "regressions/receipts/node-11--APPLICATION-09-REGRESSION-01-441481-1796670395861245617.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-2-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-02",
+      "receipt": "regressions/receipts/node-13--APPLICATION-09-REGRESSION-02-441054-1796670395427734941.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-3-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-03",
+      "receipt": "regressions/receipts/node-19--APPLICATION-09-REGRESSION-03-125503-1796670397111376017.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-4-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-04",
+      "receipt": "regressions/receipts/node-07--APPLICATION-09-REGRESSION-04-462724-1796670397911877089.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-5-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-05",
+      "receipt": "regressions/receipts/node-15--APPLICATION-09-REGRESSION-05-130203-1796670399780664262.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-6-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-06",
+      "receipt": "regressions/receipts/node-08--APPLICATION-09-REGRESSION-06-463832-1796670413838463439.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-7-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-07",
+      "receipt": "regressions/receipts/node-01--APPLICATION-09-REGRESSION-07-133057-1796670429392710478.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-8-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-08",
+      "receipt": "regressions/receipts/node-16--APPLICATION-09-REGRESSION-08-152114-1796670442378680453.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-9-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-09",
+      "receipt": "regressions/receipts/node-12--APPLICATION-09-REGRESSION-09-457145-1796670422355024175.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-10-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-10",
+      "receipt": "regressions/receipts/node-17--APPLICATION-09-REGRESSION-10-143075-1796670404530869596.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-11-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-11",
+      "receipt": "regressions/receipts/node-05--APPLICATION-09-REGRESSION-11-470362-1796670414654545091.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-12-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-12",
+      "receipt": "regressions/receipts/node-04--APPLICATION-09-REGRESSION-12-554715-1796670407048153476.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-13-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-13",
+      "receipt": "regressions/receipts/node-10--APPLICATION-09-REGRESSION-13-453189-1796670405178503211.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-14-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-14",
+      "receipt": "regressions/receipts/node-09--APPLICATION-09-REGRESSION-14-466101-1796670410097597468.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-15-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-15",
+      "receipt": "regressions/receipts/node-14--APPLICATION-09-REGRESSION-15-463394-1796670402041418601.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-16-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-16",
+      "receipt": "regressions/receipts/node-17--APPLICATION-09-REGRESSION-16-143159-1796670407319170270.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-17-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-17",
+      "receipt": "regressions/receipts/node-18--APPLICATION-09-REGRESSION-17-129778-1796670435624594285.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-18-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-18",
+      "receipt": "regressions/receipts/node-03--APPLICATION-09-REGRESSION-18-144029-1796670401452547265.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-19-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-19",
+      "receipt": "regressions/receipts/node-02--APPLICATION-09-REGRESSION-19-1410471-1796670407659276226.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "regression09-shard-20-attempt01",
+      "cohort_id": "application09-affected-regressions",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION-09-REGRESSION-20",
+      "receipt": "regressions/receipts/node-06--APPLICATION-09-REGRESSION-20-491870-1796670400038687877.json.z"
+    },
+    {
+      "all_expected": false,
+      "attempt_id": "system09-shard-1-attempt01",
+      "cohort_id": "application09-affected-system",
+      "command_exits": [
+        1
+      ],
+      "id": "APPLICATION09-SYSTEM-TAGGED-01",
+      "receipt": "regressions/receipts/node-11--APPLICATION09-SYSTEM-TAGGED-01-441484-1796670450284803865.json.z"
+    },
+    {
+      "all_expected": false,
+      "attempt_id": "system09-shard-2-attempt01",
+      "cohort_id": "application09-affected-system",
+      "command_exits": [
+        1
+      ],
+      "id": "APPLICATION09-SYSTEM-TAGGED-02",
+      "receipt": "regressions/receipts/node-13--APPLICATION09-SYSTEM-TAGGED-02-441057-1796670497445762832.json.z"
+    },
+    {
+      "all_expected": false,
+      "attempt_id": "system09-shard-3-attempt01",
+      "cohort_id": "application09-affected-system",
+      "command_exits": [
+        1
+      ],
+      "id": "APPLICATION09-SYSTEM-TAGGED-03",
+      "receipt": "regressions/receipts/node-07--APPLICATION09-SYSTEM-TAGGED-03-462721-1796670514360166545.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "system09-shard-4-attempt01",
+      "cohort_id": "application09-affected-system",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION09-SYSTEM-TAGGED-04",
+      "receipt": "regressions/receipts/node-15--APPLICATION09-SYSTEM-TAGGED-04-130206-1796670433583307565.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "application09-properties-nexus-attempt01",
+      "cohort_id": "application09-new-properties",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION09-PROPERTIES-NEXUS",
+      "receipt": "regressions/receipts/node-16--APPLICATION09-PROPERTIES-NEXUS-152115-1796670455098926067.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "application09-properties-sentry-attempt01",
+      "cohort_id": "application09-new-properties",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION09-PROPERTIES-SENTRY",
+      "receipt": "regressions/receipts/node-12--APPLICATION09-PROPERTIES-SENTRY-457148-1796670409550427211.json.z"
+    },
+    {
+      "all_expected": true,
+      "attempt_id": "handoff09-attempt01",
+      "cohort_id": "application09-handoff-validator",
+      "command_exits": [
+        0
+      ],
+      "id": "APPLICATION09-HANDOFF-VALIDATOR",
+      "receipt": "regressions/receipts/node-05--APPLICATION09-HANDOFF-VALIDATOR-470365-1796670391781596035.json.z"
+    }
+  ],
+  "retention": "All 125 available original stage files are preserved byte-for-byte; no original stage file was rewritten. Initial discovery/help observations retained as tool-output records; subsequent transports have captured stdout/stderr files.",
+  "transport_resolution": "Supported msc-prefix dispatch through the existing ms-offload -NoSync wrapper; expected authenticated head retained; no trust-policy or host-key change."
+}

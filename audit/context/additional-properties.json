@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-07",
+  "status": "generated_property_static_evidence",
+  "scope": {
+    "root": "D:/all project/vps manager-latest",
+    "write_set": [
+      "nexus/internal/ddos/challenge_nonce_property_test.go",
+      "nexus/internal/gpumanager/cuda_version_property_test.go",
+      "audit/context/additional-properties.json"
+    ],
+    "existing_history_properties": "audit/context/history-properties.json",
+    "existing_history_properties_modified": false,
+    "runtime_and_existing_tests_modified": false
+  },
+  "method": {
+    "inspection": "Read current production code, relevant existing tests, history-properties evidence entries, and the two historical commit messages locally through Node fs.",
+    "generation": "Deterministic math/rand.NewSource seeds, fixed loop bounds, no adaptive nonce search or production-derived expected result.",
+    "execution": "No shell, cluster job, script, compiler, gofmt, build, vet, test, benchmark, race detector, or external service was run. Main owns compilation, formatting, and test validation.",
+    "verification": "File contents and audit JSON are reviewed locally; preservation of pre-existing files in the two target packages and audit/context is checked byte-for-byte.",
+    "historical_limit": "Historical commit messages and existing audit references establish lineage; no commit diff, checkout, mutation test, or red/green reproduction was executed."
+  },
+  "properties": [
+    {
+      "id": "property_pow_outstanding_nonce",
+      "path": "nexus/internal/ddos/challenge_nonce_property_test.go",
+      "symbol": "TestChallengeGateOutstandingNonceProperty",
+      "historical_fix": {
+        "history_index": 20,
+        "oid": "1bcdfb37dd15f39594ba3c5e77c1fc261071e082",
+        "subject": "fix: remove placeholder from ChallengeGate.VerifyChallenge — real SHA256 PoW verification",
+        "prior_evidence": "audit/context/history-properties.json#evidence_catalog.pow_valid_replay",
+        "gap": "Existing TestChallengeGate verifies valid work followed by replay rejection, without independently invalid work against an outstanding challenge."
+      },
+      "production_path": [
+        {
+          "path": "nexus/internal/ddos/detector.go",
+          "symbol": "NewChallengeGate",
+          "line": 337
+        },
+        {
+          "path": "nexus/internal/ddos/detector.go",
+          "symbol": "IssueChallenge",
+          "line": 352
+        },
+        {
+          "path": "nexus/internal/ddos/detector.go",
+          "symbol": "VerifyChallenge",
+          "line": 381,
+          "branches": "Outstanding/expiry guard at 383-386, one-attempt consumption at 388, raw-text SHA256 at 393-394, bit-count comparison at 414."
+        }
+      ],
+      "independent_oracle": "Interpret SHA256(prefix + nonce) as a big-endian unsigned integer. For positive d <= 256, valid work is value < 2^(256-d); d > 256 is always invalid. The oracle does not reproduce the production bit-count loop or consult VerifyChallenge to classify candidates.",
+      "generation": {
+        "seeds": [
+          1,
+          9,
+          10,
+          23063
+        ],
+        "seed_spelling": [
+          "1",
+          "9",
+          "10",
+          "0x5a17"
+        ],
+        "samples_per_seed": 64,
+        "prefix": "Eight seeded bytes encoded as 16 lowercase hex characters.",
+        "nonce": "Seeded lowercase hex encoding of 0-32 bytes, plus fixed empty, odd-length, non-hex, NUL and UTF-8 text cases. Raw strings are evaluated by the work predicate, not rejected by an invented syntax rule.",
+        "fixed_difficulties": [
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          15,
+          16,
+          17,
+          31,
+          32,
+          63,
+          64,
+          127,
+          128,
+          255,
+          256,
+          257
+        ],
+        "boundary_cases": "If digest has z > 0 leading zero bits (using big.Int.BitLen), additionally test d=z and d=z+1. This gives exact threshold boundaries without searching for a solution.",
+        "maximum_samples": 256,
+        "maximum_verification_calls": 5376,
+        "both_outcomes": "Each seed must include at least one independently valid and at least one independently invalid candidate. Corpus emptiness on either side fails the test."
+      },
+      "assertions": [
+        "Every individual VerifyChallenge call uses a newly issued challenge in a new gate; the same nonce is never resubmitted to a consumed challenge as negative evidence.",
+        "Issuance remains real. Only the returned challenge Prefix is replaced under the gate lock with the seeded 16-character hex prefix. The installed map entry, requested difficulty and future expiry are checked before verification.",
+        "VerifyChallenge must equal the independent integer-threshold oracle, for both true and false results. Failure messages include seed, sample, prefix, nonce, difficulty and SHA256 digest."
+      ],
+      "limits": [
+        "Tests are sequential and have no sleeping, retry-until-success loops, solver calls, network requests, or external dependencies beyond the standard library. IssueChallenge still obtains random bytes internally, but its prefix is replaced before it influences any tested result.",
+        "High-difficulty samples exercise rejection without mining solutions. Valid witnesses at high difficulties, including an all-zero SHA256 digest at d=256, are not guaranteed by this bounded corpus.",
+        "The property covers the sequential verifier, constructor and issuance bookkeeping; it does not establish expiry-edge timing, replay behavior, per-IP isolation, concurrent mutation safety, middleware integration, or default difficulty/TTL behavior."
+      ],
+      "execution": "not_run_by_this_worker",
+      "line": 16
+    },
+    {
+      "id": "property_cuda_numeric_order",
+      "path": "nexus/internal/gpumanager/cuda_version_property_test.go",
+      "symbol": "TestCUDAVersionNumericOrderingProperty",
+      "historical_fix": {
+        "history_index": 55,
+        "oid": "fd2456fff6c5e9012d2333db57ce86b0b8c123cb",
+        "subject": "feat: GPU allocator enhancements — CUDA semver, topology, fractional allocation",
+        "prior_evidence": "audit/context/history-properties.json#evidence_catalog.cuda_examples",
+        "gap": "Existing compatibility tables use single-digit majors, so they do not discriminate numeric 10.x/9.x ordering from the historical string comparison."
+      },
+      "production_path": [
+        {
+          "path": "nexus/internal/gpumanager/allocator.go",
+          "symbol": "cudaVersionCompatible",
+          "line": 368,
+          "branches": "ROCm equality at 370-371; numeric parsing at 374-375; fallback at 376-377; major/minor comparisons at 379-385."
+        },
+        {
+          "path": "nexus/internal/gpumanager/allocator.go",
+          "symbol": "parseCUDAVersion",
+          "line": 396
+        },
+        {
+          "path": "nexus/internal/gpumanager/allocator.go",
+          "symbol": "GPUAllocator.scoreCell",
+          "line": 191,
+          "context": "CUDA filtering at 231-234 runs only for a nonempty requirement and a known GPU model; this property directly targets the numeric comparator, not allocator integration."
+        }
+      ],
+      "independent_oracle": "Generate major and minor integers in [0,255], assign rank=major*256+minor before formatting them as canonical major.minor strings, and require available.rank >= required.rank. No expected value comes from parseCUDAVersion or the production comparison branches.",
+      "generation": {
+        "seeds": [
+          1,
+          9,
+          10,
+          51930
+        ],
+        "seed_spelling": [
+          "1",
+          "9",
+          "10",
+          "0xcada"
+        ],
+        "component_radix": 256,
+        "boundary_components": [
+          0,
+          1,
+          8,
+          9,
+          10,
+          11,
+          99,
+          100,
+          255
+        ],
+        "boundary_versions_per_seed": 81,
+        "additional_seeded_versions_per_seed": 32,
+        "versions_per_seed": 113,
+        "ordered_pairs_per_seed": 12769,
+        "total_comparator_calls": 51076
+      },
+      "assertions": [
+        "All ordered pairs match the numeric rank oracle. This explicitly includes 10.0 satisfying 9.0, 9.0 rejecting 10.0, minor 10 versus 9 at the same major, 99/100 boundaries, and equality.",
+        "Major ordering dominates any opposing minor ordering, for example 10.0 versus 9.255. Every generated version is compared with itself and both directions of other versions."
+      ],
+      "limits": [
+        "Domain is canonical nonnegative numeric major.minor strings with both components <=255. It does not extend numeric assertions to ROCm identifiers, XPU names, malformed text, signed components, extra version components, oversized integers, or the existing string fallback.",
+        "This is the declared comparison behavior of the local API, including values beyond currently listed GPU models; it is not a claim about real NVIDIA driver, CUDA toolkit or hardware interoperability.",
+        "No global GPU model database is modified. Unknown-model CUDA filtering, model registration, candidate scoring and scheduling integration retain their separate existing semantics and are not covered here.",
+        "Historical structured-log formatting correction from the same commit remains outside this property."
+      ],
+      "execution": "not_run_by_this_worker",
+      "line": 12
+    }
+  ],
+  "counterexamples": [],
+  "counterexample_review": {
+    "result": "No real counterexample was identified by reading the scoped current implementations and tests. This is not an executed search or a proof outside the bounded property domains.",
+    "semantics_preserved": [
+      "VerifyChallenge consumes a challenge on any first live attempt, including invalid work; tests recreate it for every candidate.",
+      "nonceHex is hashed as raw text, without a hex syntax check; empty or non-hex strings do not have a separate guaranteed-rejection contract.",
+      "CUDA ROCm identifiers use exact equality and unparseable strings use a lexicographic fallback. Unknown GPU models deliberately skip the allocator CUDA check, as asserted by TestFindGPUCandidates_UnknownGPUModel."
+    ],
+    "regression_policy": "No expected-failing regression was added and no oracle assertion was weakened. If main observes a failing property, record the emitted concrete inputs and exact production branch before any runtime change."
+  },
+  "runtime_budget": {
+    "target_additional_suite_seconds": 1,
+    "bound": "At most 256 SHA256 corpus classifications, 5376 fresh challenge verifications and 51076 CUDA comparator calls. Only eight seed subtests; no work scales with PoW solving difficulty.",
+    "measured": false,
+    "note": "The approximate one-second target is a design budget, not a measured result; main must validate it."
+  },
+  "files_read": [
+    "nexus/internal/ddos/detector.go",
+    "nexus/internal/ddos/engine.go",
+    "nexus/internal/ddos/mitigator.go",
+    "nexus/internal/ddos/ddos_test.go",
+    "nexus/internal/gpumanager/allocator.go",
+    "nexus/internal/gpumanager/allocator_test.go",
+    "nexus/internal/gpumanager/allocator_production_test.go",
+    "nexus/internal/gpumanager/allocator_bench_test.go",
+    "audit/context/history-properties.json",
+    "audit/context/history.json"
+  ],
+  "validation": {
+    "tests_executed": 0,
+    "builds_executed": 0,
+    "shell_commands_executed": 0,
+    "static_review": {
+      "status": "completed_file_review_only",
+      "go_sources_read_back": true,
+      "go_sources_match_written_content": true,
+      "json_parsed_successfully": true,
+      "go_compilation": "not_run",
+      "gofmt": "not_run",
+      "runtime_measurement": "not_run"
+    },
+    "protected_file_comparison": {
+      "files_compared": 24,
+      "existing_target_package_files_unchanged": true,
+      "existing_history_properties_unchanged": true,
+      "observed_unrelated_changes": [
+        "audit/context/infrastructure-amendment.json"
+      ],
+      "explanation": "An existing unrelated audit file changed after the initial read-only snapshot. This worker wrote only the three scope.write_set files and did not edit, revert or restore the unrelated file."
+    },
+    "main_validation_pending": true
+  }
+}

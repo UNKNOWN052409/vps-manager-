@@ -1,0 +1,58 @@
+{
+  "application_launches": 0,
+  "checks": {
+    "files_only_read_only_names": {
+      "exception": "FileNotFoundError",
+      "reason": "[Errno 2] No such file or directory: '/etc/hosts'",
+      "status": "FAIL"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532435]",
+        "pidns": "pid:[4026532434]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "localhost_resolution": {
+      "exception": "AssertionError",
+      "reason": "isolated localhost resolution failed: [Errno -3] Temporary failure in name resolution",
+      "status": "FAIL"
+    },
+    "no_outward_route": {
+      "observed": {
+        "attempts": [
+          {
+            "errno": 101,
+            "family": 2
+          },
+          {
+            "errno": 101,
+            "family": 10
+          }
+        ],
+        "listeners": 0,
+        "packets_sent": 0
+      },
+      "status": "PASS"
+    }
+  },
+  "exit_code": 1,
+  "helper_sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+  "schema": 1,
+  "status": "FAIL",
+  "supervisor": {
+    "deadline_or_output_bound_hit": false,
+    "output_overflow": false,
+    "pid": 2169859,
+    "pid_scope": "host namespace supervisor",
+    "reaped": true,
+    "returncode": 1,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "temporary_state_removed": true
+}

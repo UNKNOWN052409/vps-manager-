@@ -2,8 +2,11 @@ package resource
 
 import (
 	"context"
+	"encoding/json"
 	"math"
+	"runtime"
 	"testing"
+	"time"
 )
 
 func TestResourceInventory_Discover(t *testing.T) {
@@ -13,14 +16,93 @@ func TestResourceInventory_Discover(t *testing.T) {
 		t.Fatalf("Discover: %v", err)
 	}
 
-	if inv.CPUCount <= 0 {
-		t.Errorf("expected CPUCount > 0, got %d", inv.CPUCount)
+	if inv == nil {
+		t.Fatal("Discover returned no inventory")
 	}
-	if inv.MemTotalBytes <= 0 {
-		t.Errorf("expected MemTotalBytes > 0, got %d", inv.MemTotalBytes)
+	if inv.ObservedCPUCount <= 0 || inv.ObservedCPUCount != runtime.NumCPU() {
+		t.Errorf("observed CPU count = %d, want runtime.NumCPU() = %d", inv.ObservedCPUCount, runtime.NumCPU())
 	}
-	if inv.MemAvailBytes <= 0 {
-		t.Errorf("expected MemAvailBytes > 0, got %d", inv.MemAvailBytes)
+	if inv.ObservedMemTotalBytes < 0 || inv.ObservedMemAvailBytes < 0 || (inv.ObservedMemTotalBytes > 0 && inv.ObservedMemAvailBytes > inv.ObservedMemTotalBytes) {
+		t.Errorf("invalid host memory observations: total=%d available=%d", inv.ObservedMemTotalBytes, inv.ObservedMemAvailBytes)
+	}
+	if inv.ObservedMemTotalBytes == 0 && inv.Effective.MemoryTotalBytes.State != CapacityUnknown {
+		t.Error("missing host memory total must leave effective total unknown")
+	}
+	for _, check := range []struct {
+		name    string
+		sample  CapacitySample
+		legacy  int64
+		divisor int64
+	}{
+		{"CPUCount", inv.Effective.CPUMillicores, int64(inv.CPUCount), 1000},
+		{"MemTotalBytes", inv.Effective.MemoryTotalBytes, inv.MemTotalBytes, 1},
+		{"MemAvailBytes", inv.Effective.MemoryAvailableBytes, inv.MemAvailBytes, 1},
+	} {
+		if len(check.sample.Sources) == 0 {
+			t.Errorf("%s has no measurement provenance", check.name)
+		}
+		if check.sample.Value != nil && *check.sample.Value < 0 {
+			t.Errorf("%s has a negative observed bound: %d", check.name, *check.sample.Value)
+		}
+		switch check.sample.State {
+		case CapacityMeasured:
+			if check.sample.Value == nil {
+				t.Fatalf("%s is measured without a value", check.name)
+			}
+			if want := *check.sample.Value / check.divisor; check.legacy != want {
+				t.Errorf("%s = %d, want measured effective value %d", check.name, check.legacy, want)
+			}
+		case CapacityUnknown:
+			if len(check.sample.Issues) == 0 {
+				t.Errorf("%s is unknown without a detection reason", check.name)
+			}
+			if check.legacy != 0 {
+				t.Errorf("unknown %s advertised legacy capacity %d", check.name, check.legacy)
+			}
+		default:
+			t.Errorf("%s has invalid effective state %q", check.name, check.sample.State)
+		}
+	}
+	// Unknown completeness must retain the concrete bounds that were observed.
+	// Measured values must obey those same ceilings, including a zero bound.
+	runtimeBound := int64(inv.ObservedCPUCount) * 1000
+	type observedBound struct {
+		name           string
+		value, maximum *int64
+	}
+	bounds := []observedBound{
+		{"CPU/runtime", inv.Effective.CPUMillicores.Value, &runtimeBound},
+		{"CPU/quota", inv.Effective.CPUMillicores.Value, inv.Effective.CPUQuotaMillicores.Value},
+		{"memory/limit", inv.Effective.MemoryTotalBytes.Value, inv.Effective.MemoryLimitBytes.Value},
+		{"available/total", inv.Effective.MemoryAvailableBytes.Value, inv.Effective.MemoryTotalBytes.Value},
+	}
+	if affinity := inv.Effective.AffinityCPUCount.Value; affinity != nil {
+		maximum := *affinity * 1000
+		bounds = append(bounds, observedBound{"CPU/affinity", inv.Effective.CPUMillicores.Value, &maximum})
+	}
+	if inv.ObservedMemTotalBytes > 0 {
+		bounds = append(bounds, observedBound{"memory/host", inv.Effective.MemoryTotalBytes.Value, &inv.ObservedMemTotalBytes})
+	}
+	if inv.ObservedMemAvailBytes > 0 || inv.Effective.MemoryAvailableBytes.State == CapacityMeasured {
+		bounds = append(bounds, observedBound{"available/host", inv.Effective.MemoryAvailableBytes.Value, &inv.ObservedMemAvailBytes})
+	}
+	for _, bound := range bounds {
+		if bound.maximum != nil {
+			if bound.value == nil {
+				t.Errorf("%s lost its known observed bound %d", bound.name, *bound.maximum)
+			} else if *bound.value > *bound.maximum {
+				t.Errorf("%s exceeded its observed bound: value=%d maximum=%d", bound.name, *bound.value, *bound.maximum)
+			}
+		}
+	}
+	if (inv.Effective.AffinityCPUCount.State == CapacityUnknown || inv.Effective.CPUQuotaMillicores.State == CapacityUnknown) && inv.Effective.CPUMillicores.State != CapacityUnknown {
+		t.Error("partial CPU evidence was promoted to measured effective capacity")
+	}
+	if inv.Effective.MemoryLimitBytes.State == CapacityUnknown && inv.Effective.MemoryTotalBytes.State != CapacityUnknown {
+		t.Error("partial memory hierarchy was promoted to measured effective total")
+	}
+	if inv.Effective.MemoryTotalBytes.State == CapacityUnknown && inv.Effective.MemoryAvailableBytes.State != CapacityUnknown {
+		t.Error("unknown effective total was promoted to measured availability")
 	}
 	t.Logf("CPU: %d cores", inv.CPUCount)
 	t.Logf("Memory: %d / %d available", inv.MemAvailBytes, inv.MemTotalBytes)
@@ -28,10 +110,60 @@ func TestResourceInventory_Discover(t *testing.T) {
 
 func TestResourceInventory_Cache(t *testing.T) {
 	ri := NewResourceInventory()
-	inv1, _ := ri.Discover(context.Background())
-	inv2, _ := ri.Discover(context.Background())
-	if inv1 != inv2 {
-		t.Error("expected cached inventory to be same pointer")
+	ri.cacheTTL = time.Hour
+	inv1, err := ri.Discover(context.Background())
+	if err != nil || inv1 == nil {
+		t.Fatalf("first Discover: inventory=%v error=%v", inv1, err)
+	}
+	refreshedAt := ri.lastRead
+	before, err := json.Marshal(inv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inv2, err := ri.Discover(context.Background())
+	if err != nil || inv2 == nil {
+		t.Fatalf("cached Discover: inventory=%v error=%v", inv2, err)
+	}
+	if inv1 == inv2 {
+		t.Fatal("expected independent snapshots from the cache")
+	}
+	second, err := json.Marshal(inv2)
+	if err != nil || string(second) != string(before) || !ri.lastRead.Equal(refreshedAt) {
+		t.Fatalf("fresh cache did not preserve snapshot contents: error=%v", err)
+	}
+	// Serialized baseline values cannot alias a broken clone implementation.
+	inv1.CPUCount, inv1.MemTotalBytes, inv1.MemAvailBytes = -1, -1, -1
+	inv1.DiskTotal["resource-cache-test-only"] = -1
+	inv1.DiskFree["resource-cache-test-only"] = -1
+	inv1.DiskFSType["resource-cache-test-only"] = "changed"
+	for _, sample := range []*CapacitySample{
+		&inv1.Effective.CPUMillicores, &inv1.Effective.MemoryTotalBytes,
+		&inv1.Effective.MemoryAvailableBytes, &inv1.Effective.AffinityCPUCount,
+		&inv1.Effective.CPUQuotaMillicores, &inv1.Effective.MemoryLimitBytes,
+	} {
+		if sample.Value != nil {
+			*sample.Value = -1
+		}
+		if len(sample.Sources) > 0 {
+			sample.Sources[0] = "changed"
+		}
+		if len(sample.Issues) > 0 {
+			sample.Issues[0] = "changed"
+		}
+	}
+	if len(inv1.Effective.Limitations) == 0 {
+		t.Fatal("snapshot omitted effective capacity limitations")
+	}
+	inv1.Effective.Limitations[0] = "changed"
+	inv3, err := ri.Discover(context.Background())
+	if err != nil || inv3 == nil || inv3 == inv1 || inv3 == inv2 || !ri.lastRead.Equal(refreshedAt) {
+		t.Fatalf("cache did not return a fresh independent snapshot: error=%v", err)
+	}
+	for i, inv := range []*Inventory{inv2, inv3} {
+		after, err := json.Marshal(inv)
+		if err != nil || string(after) != string(before) {
+			t.Errorf("mutating first result changed snapshot %d or the cache: error=%v", i+2, err)
+		}
 	}
 }
 

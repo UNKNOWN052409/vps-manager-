@@ -1,0 +1,93 @@
+import base64,hashlib,json,os,platform,re,shutil,signal,stat,subprocess,sys,tempfile,time,zlib
+from pathlib import Path
+RUN="initial-heartbeat07-20261207-554ade01"
+EXPECTED="2485e6944fa519bea9442105f347469874b2c1d8571615d4e5d434f7000419c4"
+GO_SHA="d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+FMT_SHA="f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545"
+root=Path(tempfile.mkdtemp(prefix=RUN+'-',dir='/tmp'));os.chmod(root,0o700)
+identity=root.lstat();receipt={'schema':1,'run_id':RUN,'node':platform.node(),'uid':os.getuid(),'root':str(root),'commands':[],'status':'STARTED','application_launches':0,'downloads':False,'installs':False}
+def sha(data):return hashlib.sha256(data).hexdigest()
+def file_sha(path):return sha(path.read_bytes())
+def writej(name,value):
+ with (root/name).open('x') as f:json.dump(value,f,indent=2,sort_keys=True);f.write(chr(10))
+def command(label,argv,cwd,timeout):
+ out=root/(label+'.stdout.log');err=root/(label+'.stderr.log');start=time.monotonic()
+ with out.open('xb') as stdout,err.open('xb') as stderr:
+  proc=subprocess.Popen(argv,cwd=cwd,env=env,stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,start_new_session=True)
+  timed_out=False
+  try:proc.wait(timeout=timeout)
+  except subprocess.TimeoutExpired:
+   os.killpg(proc.pid,signal.SIGKILL);proc.wait();timed_out=True
+ event={'label':label,'argv':argv,'exit_code':proc.returncode,'timed_out':timed_out,'seconds':time.monotonic()-start,'stdout_sha256':file_sha(out),'stderr_sha256':file_sha(err),'stdout_bytes':out.stat().st_size,'stderr_bytes':err.stat().st_size}
+ receipt['commands'].append(event);writej('progress-'+label+'.json',event)
+ if timed_out:raise RuntimeError(label+'_TIMEOUT')
+ return proc.returncode,out.read_text()
+def actions(text):
+ result=[]
+ for line in text.splitlines():
+  try:event=json.loads(line)
+  except ValueError:continue
+  if event.get('Action') in ('pass','fail') and event.get('Test'):result.append({'test':event['Test'],'action':event['Action']})
+ return result
+try:
+ if platform.system()!='Linux' or os.getuid()==0:raise RuntimeError('REGISTERED_UNPRIVILEGED_LINUX_PEER_REQUIRED')
+ cpus=sorted(os.sched_getaffinity(0))[:2]
+ if not cpus:raise RuntimeError('NO_BOUNDED_CPU_AFFINITY')
+ os.sched_setaffinity(0,set(cpus));receipt['affinity_cpus']=cpus
+ blob=sys.stdin.buffer.read(2*1024*1024+1)
+ if len(blob)>2*1024*1024 or sha(blob)!=EXPECTED:raise RuntimeError('PACKET_HASH_MISMATCH')
+ packet=json.loads(zlib.decompress(blob));source=root/'source';source.mkdir(mode=0o700)
+ for relative,encoded in packet['files'].items():
+  path=(source/relative).resolve()
+  if not path.is_relative_to(source) or path==source:raise RuntimeError('UNSAFE_SOURCE_PATH')
+  data=base64.b64decode(encoded,validate=True)
+  if sha(data)!=packet['sha256'][relative]:raise RuntimeError('SOURCE_HASH_MISMATCH')
+  path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+ receipt['packet_sha256']=sha(blob);receipt['raw_source_sha256']=packet['sha256'];receipt['retained05_sha256']=packet['retained05_sha256']
+ go=Path.home()/'.cache/codex-go-1.26.3/go/bin/go';gofmt=go.parent/'gofmt'
+ if not go.is_file() or not gofmt.is_file():raise RuntimeError('CACHED_GO1263_REQUIRED_NO_INSTALL')
+ if file_sha(go)!=GO_SHA or file_sha(gofmt)!=FMT_SHA:raise RuntimeError('PINNED_TOOLCHAIN_HASH_MISMATCH')
+ env=dict(os.environ,GOMAXPROCS='2',GOFLAGS='-p=2',GOTOOLCHAIN='local',GOPROXY='off',GOSUMDB='off',GOWORK='off',PATH=str(go.parent)+':'+os.environ.get('PATH','/usr/bin:/bin'))
+ receipt['environment']={key:env[key] for key in ('GOMAXPROCS','GOFLAGS','GOTOOLCHAIN','GOPROXY','GOSUMDB','GOWORK')};receipt['go_sha256']=file_sha(go);receipt['gofmt_sha256']=file_sha(gofmt)
+ rc,version=command('go-version',[str(go),'version'],source,15)
+ if rc or version.strip()!='go version go1.26.3 linux/amd64':raise RuntimeError('PINNED_GO_VERSION_MISMATCH')
+ main='sentry/cmd/agent/main.go';test='sentry/cmd/agent/initial_heartbeat_connect_test.go'
+ rc,_=command('gofmt',[str(gofmt),'-w',main,test,'replay/old-main.go.txt'],source,30)
+ if rc:raise RuntimeError('GOFMT_FAILED')
+ fixed=(source/main).read_bytes();old=(source/'replay/old-main.go.txt').read_bytes();test_bytes=(source/test).read_bytes()
+ receipt['formatted_main_sha256']=sha(fixed);receipt['formatted_preimage_sha256']=sha(old);receipt['formatted_test_sha256']=sha(test_bytes)
+ (root/'formatted-main.go.txt').write_bytes(fixed);(root/'formatted-test.go.txt').write_bytes(test_bytes)
+ baseline={rel:file_sha(source/rel) for rel in packet['files']};receipt['formatted_source_sha256']=baseline
+ pattern='^TestConnectLoop(InitialHeartbeatOrderProperty|RejectsFailedInitialHeartbeatProperty)$'
+ (source/main).write_bytes(old)
+ rc,text=command('old-race',[str(go),'test','-race','-json','-count=1','-timeout=90s','-run',pattern,'./cmd/agent'],source/'sentry',240)
+ old_actions=actions(text);receipt['old_actions']=old_actions
+ expected={'TestConnectLoopInitialHeartbeatOrderProperty','TestConnectLoopRejectsFailedInitialHeartbeatProperty'}
+ if rc!=1 or not expected.issubset({e['test'] for e in old_actions if e['action']=='fail'}) or 'DATA RACE' in text or '[build failed]' in text:raise RuntimeError('OLD_NOT_CAUSAL_BEHAVIORAL_FAILURE')
+ if 'frame 0: got "storage_mount", want "heartbeat"' not in text and 'frame 0: got \\"storage_mount\\", want \\"heartbeat\\"' not in text:
+  # Go test -json escapes messages; inspect decoded Output rather than raw bytes.
+  outputs=''.join(json.loads(line).get('Output','') for line in text.splitlines() if line.startswith('{'))
+  if 'frame 0: got "storage_mount", want "heartbeat"' not in outputs:raise RuntimeError('OLD_STORAGE_ORDER_ASSERTION_NOT_OBSERVED')
+ (source/main).write_bytes(fixed)
+ rc,text=command('fixed-race',[str(go),'test','-race','-json','-count=5','-timeout=120s','-run',pattern,'./cmd/agent'],source/'sentry',240)
+ receipt['fixed_actions']=actions(text)
+ if rc or 'DATA RACE' in text or any(e['action']=='fail' for e in receipt['fixed_actions']):raise RuntimeError('FIXED_PROPERTY_FAILURE')
+ for name in expected:
+  if sum(e['test']==name and e['action']=='pass' for e in receipt['fixed_actions'])!=5:raise RuntimeError('FIXED_PROPERTY_COUNT_MISMATCH')
+ existing='^(TestAgentHeartbeatSampleEnvelope|TestHeartbeatOfferingCapacityProperty|TestHeartbeatOfferingDiscoveryFailureClearsCapacity|TestSendHeartbeatSendsToConn|TestSendHeartbeatWithOffering)$'
+ rc,text=command('existing-heartbeat-race',[str(go),'test','-race','-json','-count=1','-timeout=60s','-run',existing,'./cmd/agent'],source/'sentry',180)
+ receipt['existing_actions']=actions(text)
+ if rc or 'DATA RACE' in text:raise RuntimeError('EXISTING_HEARTBEAT_REGRESSION')
+ if {rel:file_sha(source/rel) for rel in packet['files']}!=baseline:raise RuntimeError('VALIDATION_CHANGED_SOURCE')
+ receipt['status']='CAUSAL_RED_FIXED_RACE5_EXISTING_PASS'
+except Exception as error:
+ receipt.update(status='BLOCKED_OR_FAILED',error_type=type(error).__name__,error=str(error)[:400])
+finally:
+ receipt['finished_unix']=time.time();writej('receipt.json',receipt)
+ files=[p for p in root.iterdir() if p.is_file() and not p.is_symlink() and (p.suffix=='.json' or p.name.endswith('.log') or p.name.startswith('formatted-'))]
+ if sum(p.stat().st_size for p in files)>16*1024*1024:raise RuntimeError('ARTIFACT_EXPORT_BOUND')
+ artifacts={p.name:{'sha256':file_sha(p),'bytes':p.stat().st_size,'base64':base64.b64encode(p.read_bytes()).decode()} for p in files}
+ cur=root.lstat()
+ if root.parent!=Path('/tmp') or not root.name.startswith(RUN+'-') or not stat.S_ISDIR(cur.st_mode) or (cur.st_dev,cur.st_ino)!=(identity.st_dev,identity.st_ino) or not shutil.rmtree.avoids_symlink_attacks:raise RuntimeError('CLEANUP_IDENTITY_MISMATCH')
+ shutil.rmtree(root)
+ print(json.dumps({'schema':1,'run_id':RUN,'node':platform.node(),'status':receipt['status'],'artifacts':artifacts,'peer_temporary_state_removed':not root.exists()}),flush=True)

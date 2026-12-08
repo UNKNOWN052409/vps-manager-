@@ -1,5 +1,5 @@
-// go-mock-audit scans ALL .go files for mock/stub/fake/dummy/placeholder patterns.
-// It's a zero-trust scanner that detects behavioral mock patterns, not just naming.
+// go-mock-audit scans readable, parseable .go files for mock/stub/fake/dummy/placeholder patterns.
+// It reports lexical review candidates; it does not prove mocked behavior.
 // Usage: go run vault/audit/scanner.go [path]
 package main
 
@@ -30,29 +30,64 @@ func main() {
 	if flag.NArg() > 0 {
 		root = flag.Arg(0)
 	}
+	var valid bool
+	root, valid = scanRoot(root)
+	if !valid {
+		finishScan()
+		return
+	}
 
 	fmt.Printf("🔍 Zero-Trust Mock Scanner — scanning %s\n\n", root)
 
-	filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
+	walkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
+		if info.IsDir() {
+			if excludedDirectory(root, path) {
+				excludedDirs++
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		// Do not follow links or silently claim their targets were scanned.
+		if info.Mode()&os.ModeSymlink != 0 {
+			if strings.HasSuffix(path, ".go") {
+				candidateFiles++
+			}
+			scanErrors = append(scanErrors, fmt.Errorf("symbolic link not followed: %s", path))
 			return nil
 		}
 		if !strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		if strings.Contains(path, ".claude") || strings.Contains(path, "node_modules") || strings.Contains(path, ".git") {
+		candidateFiles++
+		if !info.Mode().IsRegular() {
+			scanErrors = append(scanErrors, fmt.Errorf("not a regular Go source file: %s", path))
 			return nil
 		}
-
 		data, err := os.ReadFile(path)
 		if err != nil {
+			scanErrors = append(scanErrors, err)
 			return nil
 		}
-
-		scanFile(path, data)
+		if _, err := parser.ParseFile(token.NewFileSet(), path, data, parser.AllErrors); err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
+		scanFile(rel, data)
+		scannedFiles++
 		return nil
 	})
-
+	if walkErr != nil {
+		scanErrors = append(scanErrors, walkErr)
+	}
 	fmt.Printf("\n📋 REPORT\n")
 	fmt.Printf("Total findings: %d\n\n", len(findings))
 
@@ -72,11 +107,12 @@ func main() {
 		fmt.Printf("  Snippet: %s\n", f.Snippet)
 		fmt.Println()
 	}
+	finishScan()
 }
 
 func scanFile(path string, data []byte) {
 	lines := bytes.Split(data, []byte("\n"))
-	rel, _ := filepath.Rel(".", path)
+	rel := path
 
 	// CAT A: Named mock/stub/fake/dummy types
 	for i, line := range lines {
@@ -111,7 +147,7 @@ func scanFile(path string, data []byte) {
 				// Check if it's inside a test-only function
 				// We still flag it — test or not, rule.md forbids fake success
 				ctx := getContext(lines, i, 2)
-				add(rel, ln, "CAT-C", "unconditional Success:true", ctx)
+				add(rel, ln, "CAT-C", "literal Success:true candidate; control-flow review required", ctx)
 			}
 		}
 
@@ -247,4 +283,51 @@ func init() {
 	// Try parsing each file to catch syntax-level issues
 	_ = token.NewFileSet()
 	_ = parser.ParseFile
+}
+
+// These standalone commands report candidates, not proof of mocked behavior.
+var candidateFiles, scannedFiles, excludedDirs int
+var scanErrors []error
+
+func scanRoot(root string) (string, bool) {
+	absolute, err := filepath.Abs(root)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return root, false
+	}
+	info, err := os.Lstat(absolute)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return absolute, false
+	}
+	if !info.IsDir() {
+		scanErrors = append(scanErrors, fmt.Errorf("scan root must be a directory, not a symlink or file: %s", absolute))
+		return absolute, false
+	}
+	return absolute, true
+}
+
+func excludedDirectory(root, path string) bool {
+	if path == root {
+		return false
+	}
+	base := filepath.Base(path)
+	rel, err := filepath.Rel(root, path)
+	return base == ".git" || base == ".claude" || base == "node_modules" ||
+		(err == nil && filepath.ToSlash(rel) == "vault/audit")
+}
+
+func finishScan() {
+	status := "COMPLETE"
+	if len(scanErrors) != 0 {
+		status = "INCOMPLETE"
+	}
+	fmt.Printf("\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\n", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)
+	fmt.Println("Findings are review candidates; counts do not establish production behavior.")
+	for _, err := range scanErrors {
+		fmt.Fprintf(os.Stderr, "scan error: %v\n", err)
+	}
+	if len(scanErrors) != 0 {
+		os.Exit(2)
+	}
 }

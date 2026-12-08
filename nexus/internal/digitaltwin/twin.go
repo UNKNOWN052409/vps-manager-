@@ -11,9 +11,11 @@ package digitaltwin
 
 import (
 	"fmt"
-	"log/slog"
 	"math"
 	"sync"
+	"time"
+
+	"github.com/omega-vps/protocol"
 )
 
 // Twist: implement evolution.TwinSimulator interface methods
@@ -41,7 +43,14 @@ func (t *Twin) SimulateChange(changeType string, params map[string]interface{}) 
 		totalNodes := 0
 		loadedNodes := 0
 		cpuSum, ramSum := 0.0, 0.0
+		now := t.currentTime()
 		for _, n := range t.nodes {
+			if issue := twinEvidenceIssue(n, now); issue != "" {
+				return false, 0, []string{fmt.Sprintf("node %s: %s", n.ID, issue)}, nil
+			}
+			if cpu, ram, _ := twinResourceTotals(n); cpu <= 0 || ram <= 0 || !validTwinLoad(n.CPULoad) || !validTwinLoad(n.RAMUsed) {
+				return false, 0, []string{fmt.Sprintf("node %s has unknown CPU/RAM capacity or load", n.ID)}, nil
+			}
 			totalNodes++
 			cpuSum += n.CPULoad
 			ramSum += n.RAMUsed
@@ -71,18 +80,21 @@ func (t *Twin) simulatePlacementLocked(workloadID, nodeID string, params map[str
 	cpuReq := 1.0
 	ramReq := 512
 	diskReq := 1024
-	if v, ok := params["cpu_req"].(float64); ok {
-		cpuReq = v
+	if raw, exists := params["cpu_req"]; exists {
+		switch value := raw.(type) {
+		case float64:
+			cpuReq = value
+		case int:
+			cpuReq = float64(value)
+		default:
+			cpuReq = -1
+		}
 	}
-	if v, ok := params["ram_req"].(float64); ok {
-		ramReq = int(v)
-	} else if v, ok := params["ram_req"].(int); ok {
-		ramReq = v
+	if raw, exists := params["ram_req"]; exists {
+		ramReq = twinRequestMB(raw)
 	}
-	if v, ok := params["disk_mb"].(float64); ok {
-		diskReq = int(v)
-	} else if v, ok := params["disk_mb"].(int); ok {
-		diskReq = v
+	if raw, exists := params["disk_mb"]; exists {
+		diskReq = twinRequestMB(raw)
 	}
 
 	if workloadID == "" {
@@ -105,12 +117,45 @@ func (t *Twin) simulatePlacementLocked(workloadID, nodeID string, params map[str
 		}
 	}
 
+	if issue := twinEvidenceIssue(node, t.currentTime()); issue != "" {
+		return &SimulationResult{Score: 0, Issues: []string{issue}}
+	}
 	issues := []string{}
 	warnings := []string{}
 
-	newCPULoad := node.CPULoad + cpuReq/float64(node.CPUCores)
-	newRAMUsed := node.RAMUsed + float64(ramReq)/float64(node.RAMMB)
-	newDiskUsed := node.DiskUsed + float64(diskReq)/float64(node.DiskMB)
+	cpuTotal, ramTotal, diskTotal := twinResourceTotals(node)
+	ramCurrent := node.RAMUsed
+	headroomIssue := ""
+	if node.Capacity != nil {
+		warnings = append(warnings, "Visible ceilings support a best-effort simulation; hidden constraints, contention, sample age and reservations require separate admission checks.")
+		// Host utilization does not measure cgroup headroom. Use the sampled
+		// byte headroom for both the RAM load calculation and the request bound.
+		available, known := node.Capacity.BestEffortMemoryAvailable()
+		if known {
+			ramCurrent = 0
+			if ramTotal > 0 {
+				ramCurrent = 1 - float64(available)/float64(1<<20)/ramTotal
+			}
+		}
+		if ramReq > 0 {
+			if !known {
+				headroomIssue = "RAM headroom is unknown"
+			} else if int64(ramReq) > available/(1<<20) {
+				issues = append(issues, "RAM request exceeds sampled visible headroom")
+			}
+		}
+	}
+	newCPULoad, cpuIssue := twinPlacementLoad(node.CPULoad, cpuReq, cpuTotal, "CPU")
+	newRAMUsed, ramIssue := twinPlacementLoad(ramCurrent, float64(ramReq), ramTotal, "RAM")
+	newDiskUsed, diskIssue := twinPlacementLoad(node.DiskUsed, float64(diskReq), diskTotal, "Disk")
+	if headroomIssue != "" {
+		ramIssue = headroomIssue
+	}
+	for _, issue := range []string{cpuIssue, ramIssue, diskIssue} {
+		if issue != "" {
+			issues = append(issues, issue)
+		}
+	}
 
 	if newCPULoad > 1.0 {
 		issues = append(issues, fmt.Sprintf("CPU would be overloaded: %.0f%%", newCPULoad*100))
@@ -137,6 +182,9 @@ func (t *Twin) simulatePlacementLocked(workloadID, nodeID string, params map[str
 	}
 	if !node.Reliable {
 		score -= 0.2
+	}
+	if cpuIssue != "" || ramIssue != "" || diskIssue != "" {
+		score = 0
 	}
 	if score < 0 {
 		score = 0
@@ -168,22 +216,45 @@ func (t *Twin) simulateFailureLocked(nodeID string) *SimulationResult {
 	if !ok {
 		return &SimulationResult{Feasible: false, Score: 0, Issues: []string{"Node not found"}}
 	}
+	now := t.currentTime()
+	if issue := twinEvidenceIssue(node, now); issue != "" {
+		return &SimulationResult{Score: 0, Issues: []string{issue}}
+	}
+	cpuTotal, _, _ := twinResourceTotals(node)
+	if cpuTotal <= 0 || !validTwinLoad(node.CPULoad) {
+		return &SimulationResult{Score: 0, Issues: []string{"Failed node CPU capacity/load is unknown"}}
+	}
 
 	affectedWorkloads := len(node.Workloads)
 	totalCapacity := 0.0
 	for _, n := range t.nodes {
-		if n.ID != nodeID {
-			totalCapacity += float64(n.CPUCores) * (1 - n.CPULoad)
+		if n.ID != nodeID && twinEvidenceIssue(n, now) == "" {
+			cpu, _, _ := twinResourceTotals(n)
+			if cpu > 0 && validTwinLoad(n.CPULoad) {
+				totalCapacity += cpu * math.Max(0, 1-n.CPULoad)
+			}
 		}
 	}
 
-	neededCapacity := float64(node.CPUCores) * node.CPULoad
+	neededCapacity := cpuTotal * node.CPULoad
+	if !validTwinLoad(neededCapacity) || !validTwinLoad(totalCapacity) {
+		return &SimulationResult{Score: 0, Issues: []string{"CPU absorption calculation exceeds finite range"}}
+	}
 	survivable := totalCapacity >= neededCapacity
+	score, coverage := 0.0, 100.0
+	if neededCapacity > 0 {
+		coverage = math.Min(100, totalCapacity/neededCapacity*100)
+		if totalCapacity > 0 {
+			score = math.Min(1, neededCapacity/totalCapacity)
+		} else {
+			score = 1
+		}
+	}
 
 	result := &SimulationResult{
 		Feasible:   survivable,
-		Score:      neededCapacity / math.Max(totalCapacity, 1),
-		AfterState: fmt.Sprintf("Node %s failed. %d workloads affected. %.0f%% of capacity can absorb.", nodeID, affectedWorkloads, math.Min(100, totalCapacity/neededCapacity*100)),
+		Score:      score,
+		AfterState: fmt.Sprintf("Node %s failed. %d workloads affected. %.0f%% of capacity can absorb.", nodeID, affectedWorkloads, coverage),
 	}
 
 	if !survivable {
@@ -197,15 +268,20 @@ func (t *Twin) simulateFailureLocked(nodeID string) *SimulationResult {
 
 // TwinNode is a simulated compute node in the digital twin.
 type TwinNode struct {
-	ID        string   `json:"id"`
-	CPUCores  int      `json:"cpu_cores"`
-	RAMMB     int      `json:"ram_mb"`
-	DiskMB    int      `json:"disk_mb"`
-	CPULoad   float64  `json:"cpu_load"`  // 0.0-1.0
-	RAMUsed   float64  `json:"ram_used"`  // 0.0-1.0
-	DiskUsed  float64  `json:"disk_used"` // 0.0-1.0
-	Workloads []string `json:"workloads"` // workload IDs running on this node
-	Reliable  bool     `json:"reliable"`  // twin might simulate failure
+	Capacity *protocol.CapacityEnvelope `json:"capacity,omitempty"`
+	// SampleAtUnixMS is the original load observation time, never receipt time.
+	// Ingestion must retain invalid metric sentinels (negative loads). Nodes with
+	// no envelope and no sample metadata are explicit simulation declarations only.
+	SampleAtUnixMS int64    `json:"sample_at_unix_ms,omitempty"`
+	ID             string   `json:"id"`
+	CPUCores       int      `json:"cpu_cores"`
+	RAMMB          int      `json:"ram_mb"`
+	DiskMB         int      `json:"disk_mb"`
+	CPULoad        float64  `json:"cpu_load"`  // 0.0-1.0
+	RAMUsed        float64  `json:"ram_used"`  // 0.0-1.0
+	DiskUsed       float64  `json:"disk_used"` // 0.0-1.0
+	Workloads      []string `json:"workloads"` // workload IDs running on this node
+	Reliable       bool     `json:"reliable"`  // twin might simulate failure
 }
 
 // ── Twin Workload ──
@@ -235,16 +311,27 @@ type SimulationResult struct {
 
 // Twin mirrors the real cluster for safe simulation.
 type Twin struct {
-	mu        sync.RWMutex
-	nodes     map[string]*TwinNode
-	workloads map[string]*TwinWorkload
-	snapshots []string // history of simulation summaries
-	overloadDetected bool // true if any placement simulation detected overload
+	mu               sync.RWMutex
+	now              func() time.Time
+	nodes            map[string]*TwinNode
+	workloads        map[string]*TwinWorkload
+	snapshots        []string // history of simulation summaries
+	overloadDetected bool     // true if any placement simulation detected overload
 }
 
 // NewTwin creates the digital twin.
 func NewTwin() *Twin {
+	return NewTwinWithClock(time.Now)
+}
+
+// NewTwinWithClock injects the consumer clock; nil uses the current time.
+// Observation timestamps must still come from the original measurements.
+func NewTwinWithClock(now func() time.Time) *Twin {
+	if now == nil {
+		now = time.Now
+	}
 	return &Twin{
+		now:       now,
 		nodes:     make(map[string]*TwinNode),
 		workloads: make(map[string]*TwinWorkload),
 	}
@@ -261,15 +348,28 @@ func (t *Twin) SyncFromReal(realNodes map[string]interface{}, realWorkloads map[
 
 	for id, data := range realNodes {
 		if n, ok := data.(map[string]interface{}); ok {
-			t.nodes[id] = &TwinNode{
-				ID:       id,
-				CPUCores: toInt(n["cpu_cores"]),
-				RAMMB:    toInt(n["ram_mb"]),
-				DiskMB:   toInt(n["disk_mb"]),
-				CPULoad:  toFloat(n["cpu_load"]),
-				RAMUsed:  toFloat(n["ram_used"]),
-				DiskUsed: toFloat(n["disk_used"]),
+			capacity, _ := n["capacity"].(*protocol.CapacityEnvelope)
+			if raw := n["capacity"]; raw != nil && capacity == nil {
+				// An unrecognized envelope cannot fall through to legacy capacity.
+				capacity = &protocol.CapacityEnvelope{}
 			}
+			sampleAt := int64(0)
+			if raw, exists := n["sample_at_unix_ms"]; exists {
+				sampleAt = twinSampleTimestamp(raw)
+			}
+			observed := capacity != nil || sampleAt != 0
+			node := normalizeTwinNode(TwinNode{
+				Capacity:       capacity,
+				SampleAtUnixMS: sampleAt,
+				ID:             id,
+				CPUCores:       toInt(n["cpu_cores"]),
+				RAMMB:          toInt(n["ram_mb"]),
+				DiskMB:         toInt(n["disk_mb"]),
+				CPULoad:        twinObservedLoad(n["cpu_load"], observed),
+				RAMUsed:        twinObservedLoad(n["ram_used"], observed),
+				DiskUsed:       twinObservedLoad(n["disk_used"], observed),
+			})
+			t.nodes[id] = &node
 		}
 	}
 
@@ -293,25 +393,7 @@ func (t *Twin) UpdateNodeFromReal(node TwinNode) {
 	if node.ID == "" {
 		return
 	}
-	if node.CPUCores <= 0 {
-		node.CPUCores = 1 // single-core floor keeps load math well-defined
-	}
-	if node.RAMMB <= 0 {
-		node.RAMMB = 1
-	}
-	if node.DiskMB <= 0 {
-		node.DiskMB = 1
-	}
-	if node.CPULoad < 0 {
-		node.CPULoad = 0
-	}
-	if node.RAMUsed < 0 {
-		node.RAMUsed = 0
-	}
-	if node.DiskUsed < 0 {
-		node.DiskUsed = 0
-	}
-
+	node = normalizeTwinNode(node)
 	existing, ok := t.nodes[node.ID]
 	if !ok {
 		existing = &TwinNode{ID: node.ID}
@@ -327,127 +409,40 @@ func (t *Twin) UpdateNodeFromReal(node TwinNode) {
 	existing.Reliable = reliable
 }
 
+// RemoveNode withdraws a disconnected or removed node from future simulations.
+// The fleet lifecycle owner must call this when liveness is revoked.
+func (t *Twin) RemoveNode(nodeID string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.nodes, nodeID)
+}
+
 // SimulatePlacement tests what would happen if a workload is placed on a node.
 func (t *Twin) SimulatePlacement(workloadID, nodeID string) *SimulationResult {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-
 	workload, ok := t.workloads[workloadID]
 	if !ok {
-		return &SimulationResult{
-			Feasible: false,
-			Score:    0,
-			Issues:   []string{fmt.Sprintf("Workload %s not found in twin", workloadID)},
-		}
+		return &SimulationResult{Score: 0, Issues: []string{fmt.Sprintf("Workload %s not found in twin", workloadID)}}
 	}
-
-	node, ok := t.nodes[nodeID]
-	if !ok {
-		return &SimulationResult{
-			Feasible: false,
-			Score:    0,
-			Issues:   []string{fmt.Sprintf("Node %s not found in twin", nodeID)},
-		}
-	}
-
-	issues := []string{}
-	warnings := []string{}
-
-	// Simulate resource allocation
-	newCPULoad := node.CPULoad + workload.CPUReq/float64(node.CPUCores)
-	newRAMUsed := node.RAMUsed + float64(workload.RAMReq)/float64(node.RAMMB)
-	newDiskUsed := node.DiskUsed + float64(workload.DiskReq)/float64(node.DiskMB)
-
-	if newCPULoad > 1.0 {
-		issues = append(issues, fmt.Sprintf("CPU would be overloaded: %.0f%%", newCPULoad*100))
-	}
-	if newRAMUsed > 1.0 {
-		issues = append(issues, fmt.Sprintf("RAM would be overloaded: %.0f%%", newRAMUsed*100))
-	}
-	if newDiskUsed > 1.0 {
-		issues = append(issues, fmt.Sprintf("Disk would be overloaded: %.0f%%", newDiskUsed*100))
-	}
-	if newCPULoad > 0.8 {
-		warnings = append(warnings, fmt.Sprintf("CPU would be high: %.0f%%", newCPULoad*100))
-	}
-
-	// Score: how healthy would the node be after placement?
-	score := 1.0
-	if newCPULoad > 0.8 {
-		score -= 0.3
-	}
-	if newRAMUsed > 0.8 {
-		score -= 0.3
-	}
-	if newDiskUsed > 0.8 {
-		score -= 0.2
-	}
-	// Reliability penalty
-	if !node.Reliable {
-		score -= 0.2
-	}
-	if score < 0 {
-		score = 0
-	}
-
-	feasible := len(issues) == 0
-
-	// Log simulation
-	slog.Info("DigitalTwin simulated placement", "workload", workloadID, "node", nodeID, "feasible", feasible, "score", score)
-
-
-	// Mark overload if any dimension exceeds capacity
-	if newCPULoad > 1.0 || newRAMUsed > 1.0 || newDiskUsed > 1.0 {
-		t.overloadDetected = true
-	}
-
-	return &SimulationResult{
-		Feasible:   feasible,
-		Score:      score,
-		Issues:     issues,
-		Warnings:   warnings,
-		AfterState: fmt.Sprintf("CPU=%.0f%%, RAM=%.0f%%, Disk=%.0f%%", newCPULoad*100, newRAMUsed*100, newDiskUsed*100),
-	}
+	return t.simulatePlacementLocked(workloadID, nodeID, map[string]interface{}{
+		"cpu_req": workload.CPUReq,
+		"ram_req": workload.RAMReq,
+		"disk_mb": workload.DiskReq,
+	})
 }
 
 // SimulateFailure tests what happens if a node fails.
 func (t *Twin) SimulateFailure(nodeID string) *SimulationResult {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-
-	node, ok := t.nodes[nodeID]
-	if !ok {
-		return &SimulationResult{Feasible: false, Score: 0, Issues: []string{"Node not found"}}
-	}
-
-	affectedWorkloads := len(node.Workloads)
-	totalCapacity := 0.0
-	for _, n := range t.nodes {
-		if n.ID != nodeID {
-			totalCapacity += float64(n.CPUCores) * (1 - n.CPULoad)
-		}
-	}
-
-	neededCapacity := float64(node.CPUCores) * node.CPULoad
-	survivable := totalCapacity >= neededCapacity
-
-	result := &SimulationResult{
-		Feasible:   survivable,
-		Score:      neededCapacity / math.Max(totalCapacity, 1),
-		AfterState: fmt.Sprintf("Node %s failed. %d workloads affected. %.0f%% of capacity can absorb.", nodeID, affectedWorkloads, math.Min(100, totalCapacity/neededCapacity*100)),
-	}
-
-	if !survivable {
-		result.Issues = []string{fmt.Sprintf("Insufficient capacity to absorb %s failure: need %.1f cores, have %.1f free", nodeID, neededCapacity, totalCapacity)}
-	}
-
-	return result
+	return t.simulateFailureLocked(nodeID)
 }
 
 // Snapshot saves the current twin state for comparison.
 func (t *Twin) Snapshot() string {
-	t.mu.RLock()
-	defer t.mu.RUnlock()
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	summary := fmt.Sprintf("%d nodes, %d workloads", len(t.nodes), len(t.workloads))
 	t.snapshots = append(t.snapshots, summary)
 	if len(t.snapshots) > 10 {
@@ -462,8 +457,12 @@ func (t *Twin) Stats() map[string]interface{} {
 	defer t.mu.RUnlock()
 
 	healthyNodes := 0
+	now := t.currentTime()
 	for _, n := range t.nodes {
-		if n.CPULoad < 0.8 && n.RAMUsed < 0.8 {
+		if twinEvidenceIssue(n, now) != "" {
+			continue
+		}
+		if cpu, ram, _ := twinResourceTotals(n); cpu > 0 && ram > 0 && validTwinLoad(n.CPULoad) && validTwinLoad(n.RAMUsed) && n.CPULoad < 0.8 && n.RAMUsed < 0.8 {
 			healthyNodes++
 		}
 	}
@@ -478,11 +477,69 @@ func (t *Twin) Stats() map[string]interface{} {
 
 // ── Helpers ──
 
+func (t *Twin) currentTime() time.Time {
+	if t.now != nil {
+		return t.now()
+	}
+	return time.Now()
+}
+
+// Match the fleet consumer policy without treating recent receipt as evidence.
+func twinObservationCurrent(atUnixMS int64, now time.Time) bool {
+	if atUnixMS <= 0 || now.UnixMilli() <= 0 {
+		return false
+	}
+	age := now.Sub(time.UnixMilli(atUnixMS))
+	return age >= -5*time.Second && age <= 2*time.Minute
+}
+
+func twinEvidenceIssue(node *TwinNode, now time.Time) string {
+	if node.Capacity != nil && !twinObservationCurrent(node.Capacity.AtUnixMS, now) {
+		return "CPU/RAM capacity is unknown: sample timestamp is missing, stale, or too far in the future"
+	}
+	if (node.Capacity != nil || node.SampleAtUnixMS != 0) && !twinObservationCurrent(node.SampleAtUnixMS, now) {
+		return "CPU/RAM/Disk load is unknown: sample timestamp is missing, stale, or too far in the future"
+	}
+	return ""
+}
+
+func twinSampleTimestamp(raw interface{}) int64 {
+	switch value := raw.(type) {
+	case int64:
+		if value > 0 {
+			return value
+		}
+	case int:
+		if value > 0 {
+			return int64(value)
+		}
+	case float64:
+		if value > 0 && validTwinLoad(value) && value < float64(math.MaxInt64) && value == math.Trunc(value) {
+			return int64(value)
+		}
+	}
+	return -1 // present but unrecognized metadata must not become a fixture
+}
+
+func twinObservedLoad(raw interface{}, observed bool) float64 {
+	if observed {
+		switch raw.(type) {
+		case int, float64:
+		default:
+			return -1
+		}
+	}
+	return toFloat(raw)
+}
+
 func toInt(v interface{}) int {
 	switch val := v.(type) {
 	case int:
 		return val
 	case float64:
+		if !validTwinLoad(val) || val >= float64(^uint(0)>>1) {
+			return 0
+		}
 		return int(val)
 	default:
 		return 0
@@ -503,4 +560,82 @@ func toFloat(v interface{}) float64 {
 func toString(v interface{}) string {
 	s, _ := v.(string)
 	return s
+}
+
+func normalizeTwinNode(node TwinNode) TwinNode {
+	if node.CPUCores < 0 {
+		node.CPUCores = 0
+	}
+	if node.RAMMB < 0 {
+		node.RAMMB = 0
+	}
+	if node.DiskMB < 0 {
+		node.DiskMB = 0
+	}
+	node.Capacity = protocol.CloneCapacityEnvelope(node.Capacity)
+	if node.Capacity != nil {
+		// The typed envelope is authoritative; unknown effective legacy fields
+		// stay zero, including when a visible bound is useful for best effort.
+		node.CPUCores, node.RAMMB = 0, 0
+		if cpu, ok := node.Capacity.BestEffortCPU(); ok && node.Capacity.CPUMillicores.State == protocol.CapacityMeasured && cpu/1000 <= int64(^uint(0)>>1) {
+			node.CPUCores = int(cpu / 1000)
+		}
+		if ram, ok := node.Capacity.BestEffortMemory(); ok && node.Capacity.MemoryTotalBytes.State == protocol.CapacityMeasured && ram/(1<<20) <= int64(^uint(0)>>1) {
+			node.RAMMB = int(ram / (1 << 20))
+		}
+	}
+	return node
+}
+
+// twinResourceTotals uses fractional millicores/bytes when a typed envelope is
+// present. Legacy positive declarations remain compatible only without one.
+func twinResourceTotals(node *TwinNode) (cpu, ramMB, diskMB float64) {
+	cpu = math.Max(0, float64(node.CPUCores))
+	ramMB = math.Max(0, float64(node.RAMMB))
+	diskMB = math.Max(0, float64(node.DiskMB))
+	if node.Capacity != nil {
+		cpu, ramMB = 0, 0
+		if value, ok := node.Capacity.BestEffortCPU(); ok {
+			cpu = float64(value) / 1000
+		}
+		if value, ok := node.Capacity.BestEffortMemory(); ok {
+			ramMB = float64(value) / float64(1<<20)
+		}
+	}
+	return
+}
+
+func validTwinLoad(value float64) bool {
+	return value >= 0 && !math.IsNaN(value) && !math.IsInf(value, 0)
+}
+
+func twinRequestMB(raw interface{}) int {
+	switch value := raw.(type) {
+	case int:
+		return value
+	case float64:
+		if !validTwinLoad(value) || math.Ceil(value) >= float64(^uint(0)>>1) {
+			return -1
+		}
+		return int(math.Ceil(value))
+	default:
+		return -1
+	}
+}
+
+func twinPlacementLoad(current, request, total float64, resource string) (float64, string) {
+	if !validTwinLoad(current) || !validTwinLoad(request) {
+		return 0, resource + " load/request is unknown or invalid"
+	}
+	if request == 0 {
+		return current, ""
+	}
+	if total <= 0 || math.IsNaN(total) || math.IsInf(total, 0) {
+		return current, resource + " capacity is unknown or zero"
+	}
+	load := current + request/total
+	if math.IsNaN(load) || math.IsInf(load, 0) || load > math.MaxFloat64/100 {
+		return current, resource + " load calculation exceeds finite range"
+	}
+	return load, ""
 }

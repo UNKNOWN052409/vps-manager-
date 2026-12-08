@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "files_only_read_only_names": {
+      "exception": "FileNotFoundError",
+      "reason": "[Errno 2] No such file or directory: '/etc/hosts'",
+      "status": "FAIL"
+    },
+    "http_error_reporting": {
+      "exception": "JSONDecodeError",
+      "reason": "Expecting value: line 1 column 1 (char 0)",
+      "status": "FAIL"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532549]",
+        "pidns": "pid:[4026532548]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "localhost_resolution": {
+      "exception": "AssertionError",
+      "reason": "isolated localhost resolution failed: [Errno -3] Temporary failure in name resolution",
+      "status": "FAIL"
+    },
+    "no_outward_route": {
+      "observed": {
+        "attempts": [
+          {
+            "errno": 101,
+            "family": 2
+          },
+          {
+            "errno": 101,
+            "family": 10
+          }
+        ],
+        "listeners": 0,
+        "packets_sent": 0
+      },
+      "status": "PASS"
+    }
+  },
+  "exit_code": 1,
+  "status": "FAIL"
+}

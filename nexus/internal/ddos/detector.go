@@ -118,10 +118,10 @@ func (d *SYNFloodDetector) Reset(ip string) {
 // VolumeAnomalyDetector uses an EWMA (exponentially weighted moving average)
 // plus a 3-sigma band to detect sudden traffic spikes or drops.
 type VolumeAnomalyDetector struct {
-	mu         sync.Mutex
-	ewma       map[string]*volumeState
-	sigma      float64
-	alpha      float64 // EWMA smoothing factor
+	mu    sync.Mutex
+	ewma  map[string]*volumeState
+	sigma float64
+	alpha float64 // EWMA smoothing factor
 }
 
 type volumeState struct {
@@ -175,7 +175,7 @@ func (d *VolumeAnomalyDetector) RecordObservation(ip string, volume float64) (bo
 	if oldStddev < 0.001 {
 		oldStddev = 0.001
 	}
-	deviation := math.Abs(diff) / oldStddev
+	deviation := math.Max(diff, 0) / oldStddev
 
 	// Update EWMA mean and variance AFTER computing deviation
 	s.mean += d.alpha * diff
@@ -203,7 +203,7 @@ type RequestRateTracker struct {
 }
 
 type rateBucket struct {
-	count     float64
+	count       float64
 	windowStart time.Time
 }
 
@@ -259,9 +259,34 @@ func (t *RequestRateTracker) CurrentRate(ip string) float64 {
 // ConnectionTable tracks concurrent connections per source IP and enforces
 // a per-IP cap.
 type ConnectionTable struct {
-	mu    sync.Mutex
-	conns map[string]int64
-	cap   int
+	mu     sync.Mutex
+	conns  map[string]int64
+	legacy map[string]int64
+	cap    int
+}
+
+// ConnectionLease owns one admitted slot. Copies share the same release guard.
+// A nil or zero lease owns nothing and is safe to release.
+type ConnectionLease struct {
+	once  *sync.Once
+	table *ConnectionTable
+	ip    string
+}
+
+// Release returns this lease's slot exactly once, including concurrent calls.
+func (l *ConnectionLease) Release() {
+	if l == nil || l.once == nil || l.table == nil {
+		return
+	}
+	l.once.Do(func() {
+		l.table.mu.Lock()
+		defer l.table.mu.Unlock()
+		if l.table.conns[l.ip] > 1 {
+			l.table.conns[l.ip]--
+		} else {
+			delete(l.table.conns, l.ip)
+		}
+	})
 }
 
 // NewConnectionTable creates a table with the given per-IP connection cap.
@@ -270,13 +295,26 @@ func NewConnectionTable(cap int) *ConnectionTable {
 		cap = DefaultConnectionCap
 	}
 	return &ConnectionTable{
-		conns: make(map[string]int64),
-		cap:   cap,
+		conns:  make(map[string]int64),
+		legacy: make(map[string]int64),
+		cap:    cap,
 	}
 }
 
+// Acquire returns ownership of one slot, or nil when the cap is reached.
+// Only the returned lease can release an acquired slot.
+func (t *ConnectionTable) Acquire(ip string) *ConnectionLease {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.conns[ip] >= int64(t.cap) {
+		return nil
+	}
+	t.conns[ip]++
+	return &ConnectionLease{once: &sync.Once{}, table: t, ip: ip}
+}
+
 // Connect increments the connection counter for the given IP. Returns true
-// if the connection is allowed (under cap).
+// if the connection is allowed (under cap). Prefer Acquire for owned slots.
 func (t *ConnectionTable) Connect(ip string) bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -285,16 +323,24 @@ func (t *ConnectionTable) Connect(ip string) bool {
 		return false
 	}
 	t.conns[ip]++
+	t.legacy[ip]++
 	return true
 }
 
-// Disconnect decrements the connection counter.
+// Disconnect releases a legacy Connect slot. It cannot release a lease.
 func (t *ConnectionTable) Disconnect(ip string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
-	if t.conns[ip] > 0 {
+	if t.legacy[ip] > 0 {
+		t.legacy[ip]--
+		if t.legacy[ip] == 0 {
+			delete(t.legacy, ip)
+		}
 		t.conns[ip]--
+		if t.conns[ip] == 0 {
+			delete(t.conns, ip)
+		}
 	}
 }
 
@@ -318,10 +364,10 @@ type ConnectionTracker interface {
 
 // Challenge represents a proof-of-work challenge for suspicious clients.
 type Challenge struct {
-	Prefix    string    // hex prefix the solution must hash to
-	Difficulty int      // number of leading zero bits
-	CreatedAt time.Time
-	ExpiresAt time.Time
+	Prefix     string // hex prefix the solution must hash to
+	Difficulty int    // number of leading zero bits
+	CreatedAt  time.Time
+	ExpiresAt  time.Time
 }
 
 // ChallengeGate issues and verifies proof-of-work challenges to rate-limit

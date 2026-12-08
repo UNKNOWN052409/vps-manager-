@@ -1,0 +1,124 @@
+{
+  "source": "audit/reality/workers/source-audit-r17.json",
+  "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42",
+  "findings": [
+    {
+      "id": "R17-03",
+      "status": "VERIFIED_CONDITIONAL_INTEGRITY_ENFORCEMENT",
+      "priority": "P1",
+      "title": "Bridge/transfer SHA verification can be bypassed by cache or missing checksum",
+      "evidence": [
+        {
+          "path": "bridge-pkg/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              3,
+              9
+            ],
+            [
+              56,
+              68
+            ],
+            [
+              94,
+              115
+            ],
+            [
+              120,
+              154
+            ],
+            [
+              177,
+              199
+            ]
+          ]
+        },
+        {
+          "path": "transfer/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              56,
+              68
+            ],
+            [
+              120,
+              154
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "A cache larger than 100000 bytes returns before checksum validation. An unavailable, malformed, non-200 or errored checksum fetch returns null and download proceeds to executable launch with only a warning. A supplied mismatching checksum is correctly rejected.",
+      "impact": "The unconditional validates SHA256 description is false for reachable source branches. No malicious content or deployed compromise is claimed.",
+      "proposed_master_action": "Use a trusted immutable digest bound to platform/version and validate caches and newly downloaded content before execution; define fail-closed checksum failure behavior."
+    },
+    {
+      "id": "R17-04",
+      "status": "VERIFIED_NONATOMIC_UNVERSIONED_CACHE",
+      "priority": "P2",
+      "title": "Bridge/transfer downloads directly into a shared unversioned executable path",
+      "evidence": [
+        {
+          "path": "bridge-pkg/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              49,
+              63
+            ],
+            [
+              72,
+              89
+            ],
+            [
+              133,
+              137
+            ]
+          ]
+        },
+        {
+          "path": "transfer/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              49,
+              63
+            ],
+            [
+              72,
+              89
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "The cache filename omits package version, platform and architecture. The downloader streams into that final filename, while isCached accepts any size over 100000. Non-200 rejection leaves output-stream cleanup unspecified and no file-stream error handler/request timeout is installed.",
+      "impact": "Another invocation can see an incomplete sufficiently large file as cached; version or architecture reuse is possible with a reused home directory. These are source-enabled conditions, not observed runtime races.",
+      "proposed_master_action": "Stage downloads to unique files, fully verify and atomically rename, and key caches by source version/platform/architecture with bounded request handling."
+    }
+  ],
+  "sourceBinding": [
+    {
+      "path": "bridge-pkg/bin/download-and-run.js",
+      "bytes": 8793,
+      "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+      "preimage": {
+        "path": "bridge-pkg/bin/download-and-run.js",
+        "preimage": "audit/reality/raw/download35/preimages/bridge-pkg__bin__download-and-run.js",
+        "bytes": 6050,
+        "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7"
+      }
+    },
+    {
+      "path": "transfer/bin/download-and-run.js",
+      "bytes": 8793,
+      "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+      "preimage": {
+        "path": "transfer/bin/download-and-run.js",
+        "preimage": "audit/reality/raw/download35/preimages/transfer__bin__download-and-run.js",
+        "bytes": 6050,
+        "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7"
+      }
+    }
+  ]
+}

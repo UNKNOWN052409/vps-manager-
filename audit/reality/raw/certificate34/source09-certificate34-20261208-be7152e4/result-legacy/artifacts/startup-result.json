@@ -1,0 +1,243 @@
+{
+  "certificate_wait_seconds": 20.0753,
+  "checks": {
+    "binary_identity": {
+      "observed": {
+        "exe": "/packet/nexus",
+        "exe_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+        "pid": 3,
+        "pid_scope": "private PID namespace",
+        "start_ticks": "70501309",
+        "state": "S"
+      },
+      "status": "PASS"
+    },
+    "cleanup": {
+      "observed": {
+        "all_groups_gone": true,
+        "count": 1
+      },
+      "status": "PASS"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532437]",
+        "pidns": "pid:[4026532436]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "legacy_certificate_wait": {
+      "reason": "deadline waiting for Nexus public certificate",
+      "status": "FAIL",
+      "type": "AssertionError"
+    },
+    "untrusted_tls_rejected": {
+      "observed": {
+        "untrusted_certificate_rejected": true
+      },
+      "status": "PASS"
+    },
+    "verified_tls_health": {
+      "observed": {
+        "certificate_sha256": "396cbc7caeab9c322e2b50ca0c5733467ffb7f4c5934a5f8bcbf6b517488e3b7",
+        "hostname_verification": true,
+        "http_status": 200,
+        "nexus_id": "probe-17f1b23ad195",
+        "verify_mode": 2
+      },
+      "status": "PASS"
+    }
+  },
+  "counts": {
+    "FAIL": 1,
+    "PASS": 5
+  },
+  "denominator": 6,
+  "events": [
+    {
+      "event": "process_started",
+      "monotonic": 705013.274741572,
+      "name": "nexus",
+      "pgid": 3,
+      "pid": 3
+    },
+    {
+      "body_sha256": "61f08b1c6bafa3dbb796d3f5867dfade4426bf78913b00155e124f5942a3eb4e",
+      "bytes": 115,
+      "ddos_status": "",
+      "elapsed_seconds": 0.0259,
+      "event": "http",
+      "monotonic": 705033.539390184,
+      "route": "/health",
+      "status": 200
+    },
+    {
+      "event": "process_logs_persisted",
+      "monotonic": 705033.557634374,
+      "name": "nexus",
+      "phase": "startup_deadline_before_cleanup",
+      "streams": {
+        "stderr": {
+          "bytes": 9287,
+          "path": "nexus.stderr.log",
+          "raw_bytes": 9287,
+          "raw_sha256": "0d0552619980107e444197f252d309949603c2da9d0923f1d2751ce377f82933",
+          "sanitized": true,
+          "sha256": "0d0552619980107e444197f252d309949603c2da9d0923f1d2751ce377f82933",
+          "truncated": false
+        },
+        "stdout": {
+          "bytes": 75,
+          "path": "nexus.stdout.log",
+          "raw_bytes": 75,
+          "raw_sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "sanitized": true,
+          "sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "event": "process_logs_persisted",
+      "monotonic": 705033.565850247,
+      "name": "nexus",
+      "phase": "before_process_cleanup",
+      "streams": {
+        "stderr": {
+          "bytes": 9287,
+          "path": "nexus.stderr.log",
+          "raw_bytes": 9287,
+          "raw_sha256": "0d0552619980107e444197f252d309949603c2da9d0923f1d2751ce377f82933",
+          "sanitized": true,
+          "sha256": "0d0552619980107e444197f252d309949603c2da9d0923f1d2751ce377f82933",
+          "truncated": false
+        },
+        "stdout": {
+          "bytes": 75,
+          "path": "nexus.stdout.log",
+          "raw_bytes": 75,
+          "raw_sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "sanitized": true,
+          "sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "event": "process_logs_persisted",
+      "monotonic": 705036.611525008,
+      "name": "nexus",
+      "phase": "after_process_reap",
+      "streams": {
+        "stderr": {
+          "bytes": 9818,
+          "path": "nexus.stderr.log",
+          "raw_bytes": 9818,
+          "raw_sha256": "e51f9ed571e02e2c92a4694d2d64dafbe876b1dfde522b9c0eb0038fd56265ba",
+          "sanitized": true,
+          "sha256": "e51f9ed571e02e2c92a4694d2d64dafbe876b1dfde522b9c0eb0038fd56265ba",
+          "truncated": false
+        },
+        "stdout": {
+          "bytes": 75,
+          "path": "nexus.stdout.log",
+          "raw_bytes": 75,
+          "raw_sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "sanitized": true,
+          "sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "truncated": false
+        }
+      }
+    },
+    {
+      "event": "process_reaped",
+      "group_gone": true,
+      "monotonic": 705036.662235509,
+      "name": "nexus",
+      "pid": 3,
+      "returncode": -9
+    }
+  ],
+  "exit_code": 1,
+  "finished_unix": 1796674398.220395,
+  "mode": "legacy",
+  "nexus_alive_before_cleanup": true,
+  "paths": {
+    "FABRIC_STATE_DIR": "/work/nexus/state",
+    "NEXUS_DATA_DIR": "/work/nexus/data",
+    "certificate_paths": [
+      "/work/nexus/state/data/probe-17f1b23ad195/nexus-cert.pem"
+    ],
+    "configured_exists": true,
+    "legacy": "/work/nexus/data_probe-17f1b23ad195/nexus-cert.pem",
+    "legacy_exists": false,
+    "source09_configured": "/work/nexus/state/data/probe-17f1b23ad195/nexus-cert.pem",
+    "source09_rule": "filepath.Join(fabricStateBase(), \"data\", nexusID, \"nexus-cert.pem\")"
+  },
+  "processes": [
+    {
+      "exe": "/packet/nexus",
+      "exe_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+      "expected_binary_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+      "group_gone": true,
+      "log_bytes": 9893,
+      "log_marker_scope": "retained last 8192 bytes; booleans only",
+      "log_markers": {
+        "heartbeat_write_failed": false,
+        "tls_name_mismatch": false,
+        "tls_unknown_authority": false,
+        "ws_connected": false,
+        "ws_connection_lost": false,
+        "ws_dial_failed": false
+      },
+      "log_overflow": false,
+      "log_sha256": "df823ca4ab277cfeae590b7f362a46784e561f6093a4b9b0319cbda89ccc9b2b",
+      "logs": {
+        "stderr": {
+          "bytes": 9818,
+          "path": "nexus.stderr.log",
+          "raw_bytes": 9818,
+          "raw_sha256": "e51f9ed571e02e2c92a4694d2d64dafbe876b1dfde522b9c0eb0038fd56265ba",
+          "sanitized": true,
+          "sha256": "e51f9ed571e02e2c92a4694d2d64dafbe876b1dfde522b9c0eb0038fd56265ba",
+          "truncated": false
+        },
+        "stdout": {
+          "bytes": 75,
+          "path": "nexus.stdout.log",
+          "raw_bytes": 75,
+          "raw_sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "sanitized": true,
+          "sha256": "92b9062f7c2ef69af689ab838ad12144c0fb395c38e356e8afa28aa1edec751f",
+          "truncated": false
+        }
+      },
+      "name": "nexus",
+      "pgid": 3,
+      "pid": 3,
+      "pid_scope": "private PID namespace",
+      "returncode": -9,
+      "start_ticks": "70501309",
+      "startup_fatal": false,
+      "startup_panic": false,
+      "state": "R"
+    }
+  ],
+  "rootless": {
+    "CapEff": 0,
+    "CapPrm": 0,
+    "euid": 65534,
+    "gid": 65534,
+    "groups": [],
+    "uid": 65534
+  },
+  "schema": 1,
+  "scope": "minimal real SOURCE09 Nexus startup; Sentry deliberately not started",
+  "sentry_started": false,
+  "started_unix": 1796674374.651368
+}

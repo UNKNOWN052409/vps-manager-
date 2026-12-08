@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "state": "SOURCE_BOUND_CAUSAL_ACCEPTED_STAGED_NOT_INTEGRATED",
+  "recorded_at_utc": "2026-12-07T18:39:52.994Z",
+  "defect_id": "LEGACY-CLIENT-CREDENTIAL-TRANSPORT-09",
+  "source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "source_preimage": {
+    "path": "sentry/cmd/client/main.go",
+    "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a"
+  },
+  "candidate": {
+    "staged_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-legacy-client09-causal-20261208\\legacy-client-after.go",
+    "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+  },
+  "property": {
+    "path": "sentry/cmd/client/credential_transport_property_test.go",
+    "staged_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-legacy-client09-causal-20261208\\credential_transport_property_test.go",
+    "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+    "type": "deterministic generated actual CLI handshake property",
+    "generated_cases_per_condition": 24
+  },
+  "finding": "Legacy laptop client transmitted its token in the URL query and sent no bearer header; Nexus client-session registration requires an administrator bearer header. Existing URL token state could also reach the peer.",
+  "change": "Remove token query state, set the Authorization bearer header and pass it through the typed runClient API. Use DialContext to bind the handshake to the existing client context. Preserve client metadata and unrelated query state.",
+  "causal_conditions": {
+    "red": {
+      "archive_sha256": "b8c9a9cbe87a8f5da7b0cbad35dd09c09f75c7c7afc4816f37303b9d2d65a2ad",
+      "source_files": 762
+    },
+    "green": {
+      "archive_sha256": "eef095da01f09e8108d9ca4e760813c2dca666bb1d88b0b60a5cf2912f13119e",
+      "source_files": 762
+    }
+  },
+  "results": [
+    {
+      "condition": "red",
+      "receipt": "node-15--LEGACY-CLIENT09-RED-126624-1796668657959976031.json.z",
+      "receipt_sha256": "a2504f6dfd4f7a89bf9a2f5e19711f2cc1ed4c18efd2c5c9973039b64b08228d",
+      "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "source_count": 762,
+      "initial_map_valid": true,
+      "final_map_valid": true,
+      "binding_valid": true,
+      "command_valid": true,
+      "all_expected": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "counts": {
+        "root": 1,
+        "named": 25,
+        "passed": 0,
+        "failed": 25,
+        "skipped": 0
+      },
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      }
+    },
+    {
+      "condition": "green",
+      "receipt": "node-13--LEGACY-CLIENT09-GREEN-437138-1796668658294452972.json.z",
+      "receipt_sha256": "7ecd572b08f27958ed7892cfd9bca08e5851ba8398892e31c8db88856b928b35",
+      "node": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "source_count": 762,
+      "initial_map_valid": true,
+      "final_map_valid": true,
+      "binding_valid": true,
+      "command_valid": true,
+      "all_expected": true,
+      "exit_code": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "counts": {
+        "root": 1,
+        "named": 25,
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      }
+    }
+  ],
+  "automated_acceptance": {
+    "red_compiled": true,
+    "red_generated_cases_failed": 24,
+    "green_generated_cases_passed": 24,
+    "green_named_tests_passed": 25,
+    "skipped": 0,
+    "races": 0,
+    "source_and_job_bindings_verified": true
+  },
+  "limitations": [
+    "The loopback HTTP peer intentionally refuses upgrade after observing the handshake; it is a real CLI transport boundary property, not complete Nexus client-session execution acceptance.",
+    "Properties cover 24 seeded valid header token strings, not all possible strings.",
+    "The previous system08 legacy source check remains failed on source08. Only a later composed source with this change can supersede it.",
+    "Candidate remains staged pending independent review and composed formatting/source closure."
+  ],
+  "raw": {
+    "path": "audit/reality/raw/legacy-client09-causal",
+    "files": 23,
+    "bytes": 5870117,
+    "manifest_sha256": "63bcb4d5ecc9dd803e0eb9c9c87b0a30c1c8a1698097bbed2f4c20d2d35d7ce9"
+  }
+}

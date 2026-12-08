@@ -1,0 +1,1117 @@
+{
+  "schema_version": 1,
+  "review_id": "repairs-independent-review-01",
+  "reviewer_lane": "independent adversarial sidecar",
+  "repo": "D:/all project/vps manager-latest",
+  "started_at_utc": "2026-12-07T09:01:50.768Z",
+  "completed_at_utc": "2026-12-07T09:26:16.988Z",
+  "status": "checkpoint_frozen_pending_integration_review",
+  "is_permission_gate": false,
+  "scope": {
+    "requested_sources": [
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/manager_reality_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/reality_test.go"
+    ],
+    "verification_artifacts": [
+      "audit/reality/manager-verification-01.json",
+      "audit/reality/resource-verification-01.json",
+      "audit/reality/checks-verification-01.json"
+    ],
+    "method": "Static local source inspection, production-call tracing, SHA-256 comparison, and in-memory decoding/hashing of supplied final-source payloads. Counterexamples below are reasoned traces, not executed tests.",
+    "shell_commands_executed": 0,
+    "tests_executed_by_this_reviewer": [],
+    "production_or_test_files_edited": [],
+    "only_output": "audit/reality/workers/repairs-independent-review.json",
+    "test_result_attribution": "All recorded go/gofmt/Python results belong to the supplied verification artifacts; this reviewer did not execute or rerun them."
+  },
+  "summary": {
+    "finding_count": 6,
+    "priorities": {
+      "P1": 1,
+      "P2": 5
+    },
+    "assessment": "Frozen baseline: six source-supported findings (one P1, five P2). At checkpoint, producer-related files have changed, making RIR-01 stale as a current end-to-end assessment; it is not closed. The five P2 findings retain their cited source hashes. The reviewed manager/resource files and supplied verification artifacts still match the reviewed hashes. Final integrated producer/envelope/fleet review is pending.",
+    "claim_limit": "In-process coordination only. No durable or remote exactly-once property is asserted."
+  },
+  "source_freshness": {
+    "stale": true,
+    "checked_at_utc": "2026-12-07T09:43:43.056Z",
+    "checked_file_count": 32,
+    "changed_files": [
+      {
+        "path": "sentry/internal/bootstrap/heartbeat.go",
+        "reviewed_sha256": "6115bb47494733b7d0aef95385bc38d863d247ffe0caec392fa6861424ece5b5",
+        "current_sha256": "642eeb81f6f8004ff71d0c3bdd3978a380d1f00a50eeca2c9472513500f11e87",
+        "current_bytes": 3257,
+        "observed_at_utc": "2026-12-07T09:43:43.055Z",
+        "stable_during_read": true,
+        "changed": true
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "reviewed_sha256": "01a80e2dc269afde2cf6960d57ffc5b39be82593bb1c2a68598fac4f086989a1",
+        "current_sha256": "5fc77cb9e5cceeee0864ee1a6a0626a5c02b9898c1ae72c84812d068a5542bc8",
+        "current_bytes": 95119,
+        "observed_at_utc": "2026-12-07T09:43:43.056Z",
+        "stable_during_read": true,
+        "changed": true
+      },
+      {
+        "path": "sentry/internal/platform/stats.go",
+        "reviewed_sha256": "b31fc1112eb321a298cb7db863c9ceae721fd56e8bd1e8adad1b5f410d27296b",
+        "current_sha256": "4ff8531a3e1e0f7552722e568e68b0af12ee1c250f1f37ba14c0b112401e3894",
+        "current_bytes": 22261,
+        "observed_at_utc": "2026-12-07T09:43:43.056Z",
+        "stable_during_read": true,
+        "changed": true
+      }
+    ],
+    "read_errors": [],
+    "superseded_snapshot_events": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "superseded_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+        "replacement_reviewed_sha256": "f43cff16386c3a710a71a571261ec305cd1ddff7435bad9a4d8ef61568fa787d",
+        "old_snapshot_declared_stale": true,
+        "resolution": "Re-read the current hypervisor initialization/provision/cleanup snippets. Provision block content is identical, relocated by one line. No finding cites this supporting file; all primary sources, cited consumers, tests, and verification artifacts stayed unchanged."
+      }
+    ],
+    "policy": "Findings remain bound to reviewed_sources SHA-256 values. Changed producer hashes are observations only, not a substantive review or proof of repair. Affected findings are stale until independently re-reviewed; future changes invalidate affected conclusions.",
+    "checked_started_at_utc": "2026-12-07T09:43:43.050Z",
+    "baseline_checked_at_utc": "2026-12-07T09:26:16.988Z"
+  },
+  "reviewed_sources": [
+    {
+      "path": "nexus/internal/hypervisor/hypervisor.go",
+      "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+      "bytes": 19860,
+      "line_count": 668,
+      "observed_at_utc": "2026-12-07T09:01:50.771Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "nexus/internal/hypervisor/reality_test.go",
+      "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f",
+      "bytes": 26293,
+      "line_count": 705,
+      "observed_at_utc": "2026-12-07T09:01:50.771Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "sentry/internal/resource/engine.go",
+      "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09",
+      "bytes": 21964,
+      "line_count": 682,
+      "observed_at_utc": "2026-12-07T09:01:50.772Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "sentry/internal/resource/limits.go",
+      "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9",
+      "bytes": 19587,
+      "line_count": 581,
+      "observed_at_utc": "2026-12-07T09:01:50.772Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "audit/reality/manager-verification-01.json",
+      "sha256": "2e28317af8b377251edb4e7473dcf2d1f63590e99ba98b2796196069dd0c148e",
+      "bytes": 5712,
+      "line_count": 163,
+      "observed_at_utc": "2026-12-07T09:01:50.772Z",
+      "read_stable": true,
+      "inspection": "parsed evidence and manifests; returned payloads hashed in memory"
+    },
+    {
+      "path": "nexus/internal/hypervisor/manager_reality_test.go",
+      "sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703",
+      "bytes": 6019,
+      "line_count": 183,
+      "observed_at_utc": "2026-12-07T09:01:50.772Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "audit/reality/checks-verification-01.json",
+      "sha256": "20061aad9041b7b56cb2ef10dd6edcba503987bf99877f3ab14a08262037d740",
+      "bytes": 90314,
+      "line_count": 188,
+      "observed_at_utc": "2026-12-07T09:01:50.772Z",
+      "read_stable": true,
+      "inspection": "parsed evidence and manifests; returned payloads hashed in memory"
+    },
+    {
+      "path": "audit/reality/resource-verification-01.json",
+      "sha256": "690f18ef89c6168afcee434d0d19b5abff4c76841cedbc54f1722c16330a19b2",
+      "bytes": 124476,
+      "line_count": 243,
+      "observed_at_utc": "2026-12-07T09:01:50.773Z",
+      "read_stable": true,
+      "inspection": "parsed evidence and manifests; returned payloads hashed in memory"
+    },
+    {
+      "path": "sentry/internal/resource/reality_test.go",
+      "sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938",
+      "bytes": 28800,
+      "line_count": 644,
+      "observed_at_utc": "2026-12-07T09:02:07.140Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "nexus/go.mod",
+      "sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719",
+      "bytes": 2583,
+      "line_count": 61,
+      "observed_at_utc": "2026-12-07T09:02:07.140Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "nexus/internal/hypervisor/hypervisor_test.go",
+      "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+      "bytes": 4408,
+      "line_count": 164,
+      "observed_at_utc": "2026-12-07T09:02:07.140Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/resource/engine_test.go",
+      "sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+      "bytes": 13464,
+      "line_count": 454,
+      "observed_at_utc": "2026-12-07T09:02:07.140Z",
+      "read_stable": true,
+      "inspection": "full source/test review"
+    },
+    {
+      "path": "sentry/go.mod",
+      "sha256": "07b1a86c507f11c4ecef55413cbee24c151fb1383a22e4264685436976cbab4b",
+      "bytes": 850,
+      "line_count": 27,
+      "observed_at_utc": "2026-12-07T09:02:07.140Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "go.work",
+      "sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+      "bytes": 91,
+      "line_count": 11,
+      "observed_at_utc": "2026-12-07T09:06:43.419Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "scripts/audit/cluster_bootstrap.py",
+      "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6",
+      "bytes": 3648,
+      "line_count": 84,
+      "observed_at_utc": "2026-12-07T09:06:43.419Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/fabric/fabric.go",
+      "sha256": "da170b716b70f3938851fef605d7aed6a8c0e70e9a7022784c73d47278265dac",
+      "bytes": 15999,
+      "line_count": 435,
+      "observed_at_utc": "2026-12-07T09:06:43.419Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "f43cff16386c3a710a71a571261ec305cd1ddff7435bad9a4d8ef61568fa787d",
+      "bytes": 265151,
+      "line_count": 7195,
+      "observed_at_utc": "2026-12-07T09:20:23.447Z",
+      "read_stable": true,
+      "inspection": "supporting hypervisor initialization/provision/cleanup snippets re-read after concurrent change; provision block unchanged"
+    },
+    {
+      "path": "sentry/internal/cli/phase2_commands.go",
+      "sha256": "082ca4eacf14977d5e96d6dc5a18edf66e616891de24ca70518c42414d362dc4",
+      "bytes": 13918,
+      "line_count": 460,
+      "observed_at_utc": "2026-12-07T09:08:50.311Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/bootstrap/heartbeat.go",
+      "sha256": "6115bb47494733b7d0aef95385bc38d863d247ffe0caec392fa6861424ece5b5",
+      "bytes": 3562,
+      "line_count": 122,
+      "observed_at_utc": "2026-12-07T09:08:50.311Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "01a80e2dc269afde2cf6960d57ffc5b39be82593bb1c2a68598fac4f086989a1",
+      "bytes": 95061,
+      "line_count": 2953,
+      "observed_at_utc": "2026-12-07T09:08:50.311Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/env/detector.go",
+      "sha256": "e9067cdd1d2a4b44f00761ca8a56d12633b3e193720f196e6363bc404c5725be",
+      "bytes": 2905,
+      "line_count": 131,
+      "observed_at_utc": "2026-12-07T09:08:50.311Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/linux/interfaces.go",
+      "sha256": "a2cef7eb816163d8b875a88225b6886095ca02be4757a2c0a491f75321f28639",
+      "bytes": 24715,
+      "line_count": 771,
+      "observed_at_utc": "2026-12-07T09:14:26.580Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/go.sum",
+      "sha256": "4479b5dff24ae37debe7fb043d1d0d657746397451eae61481278d1fbaaea86e",
+      "bytes": 4292,
+      "line_count": 49,
+      "observed_at_utc": "2026-12-07T09:14:26.580Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "protocol/go.mod",
+      "sha256": "0282e36a94642e09c58e5ad105a7f27fcb947fee83d321770e4ae7259f4f9694",
+      "bytes": 46,
+      "line_count": 4,
+      "observed_at_utc": "2026-12-07T09:14:26.580Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "sentry/internal/linux/linux.go",
+      "sha256": "685f9eb34e2095ee3f59eb735cfc8edf0ac9e22d96b6c1af21309b8a8546cea8",
+      "bytes": 18210,
+      "line_count": 618,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/internal/linux/linux_linux_test.go",
+      "sha256": "14f09f8ac7330c07d63778b917abd80226314625d9561d7f310c8916c40cc867",
+      "bytes": 8565,
+      "line_count": 311,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/internal/linux/linux_linux.go",
+      "sha256": "1953838c8919e3b9b4296d2dd6c5f8f9df7fa27501392bd949101e29cc3f9db7",
+      "bytes": 36378,
+      "line_count": 1142,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/internal/linux/linux_other.go",
+      "sha256": "e82a673dc0646132fa69799f530d93230d573eb5ca85ecb2d5bb1cfb43d0103f",
+      "bytes": 4128,
+      "line_count": 47,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/internal/linux/linux_test.go",
+      "sha256": "b2be73486e793b7758178cb7396f78488fa4e928a0aad16b475b2c3596407448",
+      "bytes": 3602,
+      "line_count": 150,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "dependency hash binding only"
+    },
+    {
+      "path": "sentry/internal/platform/stats.go",
+      "sha256": "b31fc1112eb321a298cb7db863c9ceae721fd56e8bd1e8adad1b5f410d27296b",
+      "bytes": 19858,
+      "line_count": 681,
+      "observed_at_utc": "2026-12-07T09:14:26.581Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "sha256": "9c8bc75124a4926891cbd6995e760d603ddc73824085db28b152bf0156f43374",
+      "bytes": 28707,
+      "line_count": 981,
+      "observed_at_utc": "2026-12-07T09:14:49.768Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26",
+      "bytes": 21991,
+      "line_count": 641,
+      "observed_at_utc": "2026-12-07T09:14:49.768Z",
+      "read_stable": true,
+      "inspection": "supporting source or module inspection"
+    }
+  ],
+  "verification_binding": {
+    "manager": {
+      "references": [
+        {
+          "path": "audit/reality/manager-verification-01.json",
+          "start_line": 73,
+          "end_line": 159,
+          "sha256": "2e28317af8b377251edb4e7473dcf2d1f63590e99ba98b2796196069dd0c148e"
+        },
+        {
+          "path": "audit/reality/checks-verification-01.json",
+          "start_line": 6,
+          "end_line": 118,
+          "sha256": "20061aad9041b7b56cb2ef10dd6edcba503987bf99877f3ab14a08262037d740"
+        }
+      ],
+      "negative_control": {
+        "id": "HYP-manager-counterexample-01",
+        "exit_code": 1,
+        "expected_failure": true,
+        "interpretation": "all_expected=true describes the expected snapshot-isolation failure of the earlier input, not a passing test of the current source."
+      },
+      "fixed_run": {
+        "id": "HYP-manager-fixed-01",
+        "recorded_commands": [
+          "gofmt -w internal/hypervisor",
+          "go test -race -count=1 -timeout=90s ./...",
+          "gofmt -d internal/hypervisor"
+        ],
+        "recorded_test_exit_code": 0,
+        "recorded_test_output": "ok github.com/omega-vps/nexus/internal/hypervisor 1.182s",
+        "input_hypervisor_sha256": "ec4a1d872743014308a2e89cd1ca54e1cd04b90af389871e2fc5aa9b1a211035",
+        "final_source_manifest_in_this_run": false
+      },
+      "format_export": {
+        "id": "HYP-format-export-01",
+        "input_vector_identical_to_fixed_run": true,
+        "records_test_execution": false,
+        "exported_files": [
+          {
+            "path": "nexus/internal/hypervisor/hypervisor.go",
+            "decoded_bytes": 19860,
+            "decoded_sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+            "declared_final_sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+            "payload_matches_final": true,
+            "current_review_sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+            "payload_matches_review": true
+          },
+          {
+            "path": "nexus/internal/hypervisor/hypervisor_test.go",
+            "decoded_bytes": 4408,
+            "decoded_sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+            "declared_final_sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+            "payload_matches_final": true,
+            "current_review_sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+            "payload_matches_review": true
+          },
+          {
+            "path": "nexus/internal/hypervisor/reality_test.go",
+            "decoded_bytes": 26293,
+            "decoded_sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f",
+            "declared_final_sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f",
+            "payload_matches_final": true,
+            "current_review_sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f",
+            "payload_matches_review": true
+          },
+          {
+            "path": "nexus/internal/hypervisor/manager_reality_test.go",
+            "decoded_bytes": 6019,
+            "decoded_sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703",
+            "declared_final_sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703",
+            "payload_matches_final": true,
+            "current_review_sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703",
+            "payload_matches_review": true
+          }
+        ]
+      },
+      "conclusion": "The race run formats its inputs before testing. The later export uses an identical recorded input vector and exports current matching formatted bytes. This is a consistent formatting chain; it is not an unexplained stale-source mismatch. The race record itself lacks a post-format manifest, so the final-byte linkage is derived across the two records.",
+      "harness_boundary": {
+        "recorded_nexus_go_mod_sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201",
+        "current_nexus_go_mod_sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719",
+        "recorded_go_work_sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a",
+        "current_go_work_sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+        "interpretation": "Recorded module/workspace inputs differ from the production workspace, and test output names only the hypervisor package. The result supports that scoped package harness; it does not validate current cmd/server integration."
+      },
+      "small_evidence_improvement": "For the next master-run record, capture final_source after formatting in the same task that runs the race check."
+    },
+    "resource": {
+      "references": [
+        {
+          "path": "audit/reality/resource-verification-01.json",
+          "start_line": 89,
+          "end_line": 156,
+          "sha256": "690f18ef89c6168afcee434d0d19b5abff4c76841cedbc54f1722c16330a19b2"
+        },
+        {
+          "path": "audit/reality/resource-verification-01.json",
+          "start_line": 157,
+          "end_line": 238,
+          "sha256": "690f18ef89c6168afcee434d0d19b5abff4c76841cedbc54f1722c16330a19b2"
+        }
+      ],
+      "id": "RESOURCE-quota-properties-live-01",
+      "recorded_race_exit_code": 0,
+      "recorded_live_exit_code": 0,
+      "recorded_format_diff_empty": true,
+      "exported_files": [
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "decoded_bytes": 21964,
+          "decoded_sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09",
+          "declared_final_sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09",
+          "payload_matches_final": true,
+          "current_review_sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09",
+          "payload_matches_review": true
+        },
+        {
+          "path": "sentry/internal/resource/engine_test.go",
+          "decoded_bytes": 13464,
+          "decoded_sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+          "declared_final_sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+          "payload_matches_final": true,
+          "current_review_sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+          "payload_matches_review": true
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "decoded_bytes": 19587,
+          "decoded_sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9",
+          "declared_final_sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9",
+          "payload_matches_final": true,
+          "current_review_sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9",
+          "payload_matches_review": true
+        },
+        {
+          "path": "sentry/internal/resource/reality_test.go",
+          "decoded_bytes": 28800,
+          "decoded_sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938",
+          "declared_final_sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938",
+          "payload_matches_final": true,
+          "current_review_sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938",
+          "payload_matches_review": true
+        }
+      ],
+      "final_manifest_matches_local_except": [
+        "go.work"
+      ],
+      "final_manifest_match_count": 14,
+      "final_manifest_entry_count": 15,
+      "workspace_boundary": {
+        "recorded_go_work_sha256": "a0d0f2f5fcc631c82b838810cd3b2a08018b55cdb1b4081f93a1766426688beb",
+        "current_go_work_sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+        "interpretation": "The resource and listed Linux dependency bytes bind to current files; the recorded workspace is narrower than the current production workspace."
+      },
+      "live_scope": {
+        "peer_count": 1,
+        "expected_effective_state": "unknown",
+        "logged_observed_cpu_count": 2,
+        "logged_cpu_bound": 2000,
+        "logged_cpu_state": "unknown",
+        "logged_legacy_cpu_count": 0,
+        "logged_legacy_memory_total_bytes": 0,
+        "logged_legacy_memory_available_bytes": 0,
+        "conclusion": "The supplied one-peer run corroborates retained numeric bounds with unknown effective CPU/memory state and zero legacy capacity. It is not a measured complete hierarchy or dedicated-resource proof. Independent expected quota/state values are supplied in argv; this lane did not independently probe that peer."
+      }
+    },
+    "checks_artifact_boundary": {
+      "reference": {
+        "path": "audit/reality/checks-verification-01.json",
+        "start_line": 124,
+        "end_line": 166,
+        "sha256": "20061aad9041b7b56cb2ef10dd6edcba503987bf99877f3ab14a08262037d740"
+      },
+      "id": "ARCH-local-reference-01",
+      "all_expected": false,
+      "exit_code": 1,
+      "interpretation": "This separate architecture unittest result failed in the supplied checks artifact. It is outside this repairs review and must not be folded into a blanket all-checks-pass claim."
+    }
+  },
+  "findings": [
+    {
+      "id": "RIR-01",
+      "priority": "P1",
+      "severity": "high",
+      "confidence": "high",
+      "basis": "source-supported integration counterexample; no heartbeat execution performed",
+      "title": "Fleet capacity paths bypass effective quota evidence and inflate zero/unknown capacity",
+      "locations": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "start_line": 2433,
+          "end_line": 2469,
+          "sha256": "01a80e2dc269afde2cf6960d57ffc5b39be82593bb1c2a68598fac4f086989a1"
+        },
+        {
+          "path": "sentry/internal/platform/stats.go",
+          "start_line": 347,
+          "end_line": 351,
+          "sha256": "b31fc1112eb321a298cb7db863c9ceae721fd56e8bd1e8adad1b5f410d27296b"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 220,
+          "end_line": 240,
+          "sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26"
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "start_line": 811,
+          "end_line": 835,
+          "sha256": "9c8bc75124a4926891cbd6995e760d603ddc73824085db28b152bf0156f43374"
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "start_line": 200,
+          "end_line": 215,
+          "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09"
+        }
+      ],
+      "counterexample": "For the supplied live peer, the repaired inventory logs observed CPU count 2, a 2000-millicore upper bound with state unknown, and legacy CPU/memory capacity 0. Under the legacy agent default-offering branch, the same observations instead become runtime.NumCPU() cores and host RAM in the heartbeat; the fleet copies them without effective-state evidence. Independently, even feeding legacy zero fields into the virtual aggregate would contribute its fallback 2 cores and 1 GB. A measured sub-core quota also yields CPUCount=0 and would be inflated by that fallback.",
+      "impact": "The repaired package can correctly report unknown/fractional capacity while production available-resource totals still advertise whole host/default capacity. Package PASS does not establish quota-correct fleet reporting.",
+      "checks_do_not_cover": [
+        {
+          "path": "sentry/internal/resource/reality_test.go",
+          "start_line": 541,
+          "end_line": 629,
+          "sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938"
+        }
+      ],
+      "minimal_repair": "Carry effective evidence state and millicore ceilings into heartbeat/capacity consumers, retaining host observations separately. Make aggregation preserve unknown and fractional/zero capacity instead of substituting 2 cores or 1 GB.",
+      "suggested_master_check": "Trace a fixture with unknown CPU/memory and a separate 750-millicore sample through heartbeat ingestion and aggregate totals; verify neither becomes invented schedulable whole capacity.",
+      "scope_note": "An existing integration residual outside the repaired resource package, not a claim that its conservative parser result is wrong.",
+      "checkpoint_disposition": {
+        "stale": true,
+        "status": "baseline_stale_pending_integration_review",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    },
+    {
+      "id": "RIR-02",
+      "priority": "P2",
+      "severity": "medium",
+      "confidence": "high",
+      "basis": "source-supported ownership/recovery trace",
+      "title": "Uncertain VPS provisions retain provider ownership but cannot be recovered through the manager",
+      "locations": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 141,
+          "end_line": 175,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 177,
+          "end_line": 182,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 511,
+          "end_line": 521,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 564,
+          "end_line": 579,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 587,
+          "end_line": 594,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 36,
+          "end_line": 70,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        }
+      ],
+      "counterexample": "Use NewHypervisor() with its built-in VPS provider. A launch error, cancellation after a remote effect, or failed running-state verification returns nil instance while retaining p.instances[id]. Hypervisor.Provision returns before installing a manager entry. ListInstances omits that ID and Hypervisor.Destroy(ctx,id) rejects it as not found, even though the error contains the recovery ID. Repeating failed attempts consumes the provider registry until its 1024-entry cap rejects all further provisioning.",
+      "impact": "Provider-local retention is safe against forgetting uncertain remote effects, but the public manager has no way to discover/clean those retained entries. Callers retaining their own VPSProvider pointer can recover directly; the built-in provider is private to the manager.",
+      "checks_do_not_cover": [
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 49,
+          "end_line": 66,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        }
+      ],
+      "test_gap": "The current recovery test explicitly calls p.Destroy on the retained test provider; it never demonstrates recovery through h.Destroy.",
+      "minimal_repair": "Expose a typed, provider-bound pending/recovery identity through the manager and a cleanup/reconciliation path for that identity, without treating an unverified instance as running or discarding uncertain ownership.",
+      "suggested_master_check": "Make a launch fail after ownership registration, then recover using only the public Hypervisor surface and the returned recovery identity; show the pending slot is released on confirmed cleanup.",
+      "checkpoint_disposition": {
+        "stale": false,
+        "status": "open_source_unchanged",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    },
+    {
+      "id": "RIR-03",
+      "priority": "P2",
+      "severity": "medium",
+      "confidence": "high",
+      "basis": "source-supported ambiguous-delete retry trace; no real LXC retry observed",
+      "title": "A remotely completed delete followed by cancellation has no absent-target reconciliation path",
+      "locations": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 189,
+          "end_line": 205,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 294,
+          "end_line": 308,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 608,
+          "end_line": 615,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 217,
+          "end_line": 230,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 199,
+          "end_line": 226,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        }
+      ],
+      "counterexample": "On the first Destroy, let the remote delete take effect, then cancel ctx before ssh returns; ssh replaces even a nil transport error with ctx.Err(), so both ownership maps retain the ID. On a fresh-context retry, let the transport report the now-missing target as an error. Destroy returns before clearing ownership again, and GetStatus also treats an exact empty result as an error. Repeated retries cannot converge through any existing explicit absent-state success path.",
+      "impact": "This is an in-process retry convergence gap: a container can be gone while its ownership slot remains indefinitely. It is not an assertion about durable exactly-once deletion.",
+      "test_gap": "The retry test covers a failed first call followed by a successful second delete; it does not model effect-before-error followed by a missing target.",
+      "minimal_repair": "For a retained owned ID, reconcile a delete error against an authoritative exact-container absence check on the pinned host. Clear ownership only when absence is established; preserve it on transport or parse uncertainty.",
+      "suggested_master_check": "Use a stateful transport fixture: delete the remote entry and cancel on call one, report exact absence on retry, then verify provider and manager entries converge without issuing effects against any other ID.",
+      "checkpoint_disposition": {
+        "stale": false,
+        "status": "open_source_unchanged",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    },
+    {
+      "id": "RIR-04",
+      "priority": "P2",
+      "severity": "medium",
+      "confidence": "high",
+      "basis": "source-supported Linux process-tree counterexample; not executed",
+      "title": "Local execution cancellation kills the shell without containing descendants",
+      "locations": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 403,
+          "end_line": 418,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 630,
+          "end_line": 642,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 481,
+          "end_line": 523,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 653,
+          "end_line": 667,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        }
+      ],
+      "counterexample": "A Linux local command starts a background subshell that sleeps and later writes a marker, redirects all its descriptors away from the capture pipes, and keeps the parent shell waiting. Cancelling ctx kills the exec.Cmd shell, while no process group/cgroup/job ownership is established for that background descendant. Exec can return context.Canceled and release the manager operation token while the descendant remains able to write the marker.",
+      "impact": "A canceled local operation can still produce later side effects and overlap the next managed operation. WaitDelay bounds an inherited-pipe wait; it does not establish descendant termination.",
+      "test_gap": "The local side-effect test cancels before start. The running CommandContext test uses one Go helper process and proves direct-child termination only.",
+      "minimal_repair": "Run local commands inside an owned process group/cgroup or Windows job boundary, cancel that owned tree, and bound/observe cleanup before reporting the operation finished.",
+      "suggested_master_check": "In an isolated offloaded fixture, cancel after a descendant startup acknowledgement and verify both termination and absence of a delayed marker. Do not infer this property from the pre-canceled test.",
+      "checkpoint_disposition": {
+        "stale": false,
+        "status": "open_source_unchanged",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    },
+    {
+      "id": "RIR-05",
+      "priority": "P2",
+      "severity": "medium",
+      "confidence": "high",
+      "basis": "source-supported unbounded output capture",
+      "title": "Both execution paths buffer command output without a byte limit",
+      "locations": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 250,
+          "end_line": 255,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 294,
+          "end_line": 327,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 407,
+          "end_line": 418,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        }
+      ],
+      "counterexample": "A managed local or VPS command emits a very large finite stream, or continuously emits data under a background/long-deadline context. Each production path uses CombinedOutput and materializes the result again as a string, with no capture byte budget or streaming sink. The 1024-instance registry cap and one-second WaitDelay do not bound this memory consumption.",
+      "impact": "A single command can consume memory in proportion to its output and exhaust the manager process before a time deadline. ConnectTimeout controls the SSH connection phase, not output volume or total command duration.",
+      "test_gap": "The supplied tests use small outputs and do not exercise capture saturation or explicit truncation/error behavior.",
+      "minimal_repair": "Use bounded capture or a bounded streaming sink with an explicit overflow/truncation result; define an operation budget for contexts that otherwise have no deadline.",
+      "suggested_master_check": "Use a harmless isolated producer beyond the selected byte cap and verify memory remains bounded, the overflow is explicit, and owned process cleanup completes.",
+      "checkpoint_disposition": {
+        "stale": false,
+        "status": "open_source_unchanged",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    },
+    {
+      "id": "RIR-06",
+      "priority": "P2",
+      "severity": "medium",
+      "confidence": "high",
+      "basis": "source-supported cancellation/lock interleaving",
+      "title": "Resource discovery can outlive its context while waiting for the inventory lock or refreshing",
+      "locations": [
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "start_line": 114,
+          "end_line": 137,
+          "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09"
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "start_line": 145,
+          "end_line": 176,
+          "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09"
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "start_line": 218,
+          "end_line": 220,
+          "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09"
+        },
+        {
+          "path": "sentry/internal/fabric/fabric.go",
+          "start_line": 216,
+          "end_line": 218,
+          "sha256": "da170b716b70f3938851fef605d7aed6a8c0e70e9a7022784c73d47278265dac"
+        }
+      ],
+      "counterexample": "One refresh holds ri.mu.Lock while performing synchronous CPU/memory/disk reads. A second Discover passes its initial ctx.Err check and blocks in RLock. Its deadline can expire without releasing that wait; after the first refresh unlocks, it can return the fresh cached inventory with nil error because the cache-hit branch never checks ctx again. The refresh itself uses non-context calls and has no final cancellation check before publishing/returning.",
+      "impact": "The public context does not bound discovery wait or I/O duration, and a canceled request can report success after blocking behind another refresh.",
+      "test_gap": "Current inventory tests cover clone isolation and cache/race behavior but not cancellation during lock contention or slow refresh.",
+      "minimal_repair": "Make refresh admission/waiting cancel-aware, avoid holding the shared cache lock across sampling, propagate bounded/context-aware reads where supported, and check cancellation before returning a cache hit or completed refresh.",
+      "suggested_master_check": "Hold a deterministic refresh gate, start a second Discover, cancel its context, and verify prompt context error without waiting for release; separately cover cancellation during refresh.",
+      "checkpoint_disposition": {
+        "stale": false,
+        "status": "open_source_unchanged",
+        "checked_at_utc": "2026-12-07T09:43:43.056Z"
+      }
+    }
+  ],
+  "supported_repairs": [
+    {
+      "subject": "Manager identity ownership and provider binding",
+      "references": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 496,
+          "end_line": 507,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 573,
+          "end_line": 579,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 608,
+          "end_line": 642,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/manager_reality_test.go",
+          "start_line": 53,
+          "end_line": 80,
+          "sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703"
+        }
+      ],
+      "assessment": "Stored and returned tag maps are detached; entries pin a Provider object, so replacing a provider registration does not redirect existing entries."
+    },
+    {
+      "subject": "Manager serialization scope",
+      "references": [
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 596,
+          "end_line": 614,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 630,
+          "end_line": 642,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/manager_reality_test.go",
+          "start_line": 99,
+          "end_line": 139,
+          "sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703"
+        }
+      ],
+      "assessment": "A per-entry token serializes Exec/Destroy, checks cancellation after acquisition, and prevents a waiting stale entry from destroying again after a successful deletion. The one-effect assertion covers a successful provider call within one process, not ambiguous failures or restarts."
+    },
+    {
+      "subject": "Quota parser and unknown semantics",
+      "references": [
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "start_line": 16,
+          "end_line": 47,
+          "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9"
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "start_line": 122,
+          "end_line": 166,
+          "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9"
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "start_line": 450,
+          "end_line": 558,
+          "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9"
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "start_line": 200,
+          "end_line": 215,
+          "sha256": "d791630f3e688f4c0a23464f608f905109f1e9ea96e3c03a01b5ed231930dc09"
+        }
+      ],
+      "assessment": "Partial/hidden visible hierarchy evidence remains unknown; numeric upper bounds can be retained without becoming legacy schedulable capacity. Missing usage leaves headroom unknown, v1 hierarchy accounting is checked, and migration/remount observations invalidate mixed bounds."
+    },
+    {
+      "subject": "Independent arithmetic oracle and inventory ownership",
+      "references": [
+        {
+          "path": "sentry/internal/resource/reality_test.go",
+          "start_line": 90,
+          "end_line": 108,
+          "sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938"
+        },
+        {
+          "path": "sentry/internal/resource/reality_test.go",
+          "start_line": 483,
+          "end_line": 539,
+          "sha256": "e2b3f7d44e9e56c574e5c3ed1a547e59740ffa41613ddfd798774251367da938"
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "start_line": 561,
+          "end_line": 579,
+          "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9"
+        }
+      ],
+      "assessment": "Quota boundary expectations use math/big independently of the production bits.Mul64/Div64 path. Snapshot cloning detaches numeric pointers, source/issue slices, limitation slices, and inventory maps. These are substantive checks, not a full integration or hidden-ancestor oracle."
+    }
+  ],
+  "additional_observations": [
+    {
+      "subject": "Log secret sink",
+      "reference": {
+        "path": "nexus/internal/hypervisor/hypervisor.go",
+        "start_line": 248,
+        "end_line": 248,
+        "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+      },
+      "classification": "source-supported conditional exposure; no credential-bearing execution observed",
+      "assessment": "VPS Exec logs the full supplied command at Info. A command containing credentials would copy them into logs; this review did not find or reproduce an actual secret disclosure.",
+      "minimal_repair": "Log operation/instance identifiers and safe command metadata instead of raw command text."
+    },
+    {
+      "subject": "SSH and remote cleanup evidence boundary",
+      "references": [
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 420,
+          "end_line": 462,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "start_line": 465,
+          "end_line": 523,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "start_line": 316,
+          "end_line": 328,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+        }
+      ],
+      "classification": "coverage limit",
+      "assessment": "The cancellation seam waits on ctx, and the real exec test substitutes the Go test executable for ssh. They support local context plumbing/direct-child cancellation; remote LXC effect cessation, SSH server child cleanup, and physical host behavior remain unproven by these records."
+    },
+    {
+      "subject": "Visible namespace and cache limits",
+      "reference": {
+        "path": "sentry/internal/resource/limits.go",
+        "start_line": 89,
+        "end_line": 94,
+        "sha256": "2bcaa61e0d7e5f5cd8e01f74de5fb0c3c8c2b70e9644d04a8659c94ee25f57d9"
+      },
+      "classification": "documented limitation, not a new parser defect",
+      "assessment": "Even a mount root of / can hide host ancestors. Measured samples are explicitly scoped to the visible hierarchy and sampled affinity, not dedicated capacity or reservations. Cached/sample-time ceilings can change; these disclosed limits should remain visible to consumers."
+    }
+  ],
+  "handoff": {
+    "recipient": "master / repair owner",
+    "top_actions": [
+      "Preserve unknown/fractional capacity through production heartbeat and fleet totals; remove capacity-inflating fallback semantics.",
+      "Close the manager recovery route for pending VPS attempts and reconcile confirmed absence after an ambiguous delete.",
+      "Have master add targeted offloaded counterexamples for descendant cleanup, output caps, and cancellation during inventory contention."
+    ],
+    "review_lane_did_not_run_checks": true,
+    "source_and_test_changes_left_to_owner": true,
+    "permission_gate": false,
+    "checkpoint": "Frozen baseline with current hash comparison. RIR-01 is stale pending James/Ram integration; RIR-02 through RIR-06 retain reviewed source hashes. Final independent integrated review remains pending, advisory only."
+  },
+  "updated_at_utc": "2026-12-07T09:43:43.056Z",
+  "checkpoint": {
+    "frozen_at_utc": "2026-12-07T09:43:43.056Z",
+    "baseline_report_sha256": "2308078721c9c5fe05323f8bb128ed388a81623fbc505acc332d000a4e3a752c",
+    "baseline_review_completed_at_utc": "2026-12-07T09:26:16.988Z",
+    "status": "frozen_pending_final_independent_review",
+    "is_permission_gate": false,
+    "findings": [
+      {
+        "id": "RIR-01",
+        "priority": "P1",
+        "status": "baseline_stale_pending_integration_review",
+        "finding": "Host-advertised heartbeat capacity and positive fleet fallbacks bypass effective quota evidence.",
+        "minimal_repair": "Typed effective state and units through producer/envelope/fleet; preserve unknown, zero and fractional capacity and remove invented capacity defaults."
+      },
+      {
+        "id": "RIR-02",
+        "priority": "P2",
+        "status": "open_source_unchanged",
+        "finding": "Uncertain VPS provision retains private provider ownership but is unreachable through manager recovery.",
+        "minimal_repair": "Expose a provider-bound pending identity/recovery route."
+      },
+      {
+        "id": "RIR-03",
+        "priority": "P2",
+        "status": "open_source_unchanged",
+        "finding": "Delete effect followed by cancellation can leave ownership permanently retained after target absence.",
+        "minimal_repair": "Reconcile authoritative exact-target absence on the pinned provider before clearing ownership."
+      },
+      {
+        "id": "RIR-04",
+        "priority": "P2",
+        "status": "open_source_unchanged",
+        "finding": "Shell cancellation does not contain descendants.",
+        "minimal_repair": "Contain and terminate the owned process tree with bounded cleanup acknowledgement."
+      },
+      {
+        "id": "RIR-05",
+        "priority": "P2",
+        "status": "open_source_unchanged",
+        "finding": "Combined command output has no byte cap.",
+        "minimal_repair": "Bound output capture with explicit overflow and cleanup behavior."
+      },
+      {
+        "id": "RIR-06",
+        "priority": "P2",
+        "status": "open_source_unchanged",
+        "finding": "Inventory lock contention/refresh can outlive context and return success after cancellation.",
+        "minimal_repair": "Use cancel-aware refresh coordination, bounded reads, and a final context check."
+      }
+    ],
+    "hash_summary": {
+      "algorithm": "SHA-256 over raw local file bytes",
+      "baseline_manifest": "reviewed_sources",
+      "unchanged_file_count": 29,
+      "changed_file_count": 3,
+      "changed_hashes_location": "source_freshness.changed_files",
+      "hash_only_since_baseline": true,
+      "reviewed_source_line_refs": "findings[*].locations; changed files retain baseline line refs and are explicitly stale"
+    },
+    "coordination": {
+      "provenance": "User status update; not independently verified completion",
+      "resource_live": "User reports resource live passed. Supplied resource-verification-01.json records scoped discovery/live checks; producer-to-fleet correctness is a separate unresolved claim.",
+      "approved_design": "User reports Erdos approved a typed envelope and removal of fake capacity fallbacks.",
+      "owners": {
+        "producer": "James",
+        "fleet": "Ram"
+      },
+      "integration_completion_verified": false
+    },
+    "final_independent_review": {
+      "status": "pending integrated source and master-produced evidence",
+      "role": "Independent source/evidence reviewer after integration; advisory sidecar, not permission gate or feature implementation owner.",
+      "scope": [
+        "Trace effective CPU millicores, memory bytes, completeness/unknown state, host observations and provenance from discovery through all heartbeat producers and typed protocol envelope to fleet totals/production consumers.",
+        "Challenge missing/legacy/unknown/zero/subcore/malformed/stale evidence handling and repeated heartbeat updates; no positive fake fallbacks or host observations promoted to effective capacity.",
+        "Bind final formatted source/tests and protocol changes to exact raw SHA-256 manifests, exported payloads and master-recorded checks; distinguish supplied run results from tests executed by this lane.",
+        "Re-evaluate RIR-02 through RIR-06 against final source and any targeted cancellation/retry/ownership/output evidence. Limit idempotency claims to supported process scope."
+      ],
+      "closure_requires": "Independent re-read of integrated source and source-bound evidence; approval, a scoped resource live pass, or a changed source hash alone does not close RIR-01."
+    },
+    "lane_actions": {
+      "shell_executed": false,
+      "tests_executed": false,
+      "source_or_test_edits": false,
+      "only_output": "audit/reality/workers/repairs-independent-review.json"
+    }
+  }
+}

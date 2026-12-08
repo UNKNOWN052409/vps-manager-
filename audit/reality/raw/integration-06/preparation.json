@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "state": "WAITING_FOR_OWNED_SOURCE_FREEZES",
+  "created_utc": "2026-12-07T16:57:28.502Z",
+  "prior_archive": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "purpose": "Disjoint execution of all current reality unittest modules through the real authenticated elastic SSH adapter; no duplicate full-suite run.",
+  "modules": [
+    "test_architecture_experiment.py",
+    "test_benchmark_evidence_contracts.py",
+    "test_browser_smoke_contracts.py",
+    "test_collect_source_results.py",
+    "test_elastic_scheduler.py",
+    "test_elastic_ssh.py",
+    "test_infrastructure_probe.py",
+    "test_packet_worker.py",
+    "test_probe_isolation_capabilities.py",
+    "test_reconcile_source_results.py",
+    "test_release_contracts.py",
+    "test_run_source_job.py",
+    "test_seal_source_jobs.py"
+  ],
+  "planned": {
+    "parallel": 13,
+    "cpu_millis": 13000,
+    "memory_bytes": 3489660928,
+    "per_task_cpu_millis": 1000,
+    "per_task_memory_bytes": 268435456,
+    "command_deadline_seconds": 90,
+    "task_deadline_seconds": 120,
+    "max_attempts": 1,
+    "retry_safe": false
+  },
+  "limits": [
+    "Actual discovered eligible workers may be fewer than requested parallelism.",
+    "Source05 Go evidence reused only if every Go source hash equals the independent final format oracle.",
+    "No CPU utilization, physical independence, dedicated entitlement or application integration claim from task count."
+  ],
+  "separate_non_unittest_checkers": [
+    "test_infrastructure_localhost.py"
+  ]
+}

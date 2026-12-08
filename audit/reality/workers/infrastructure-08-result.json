@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "state": "ACTUAL_SOURCE08_APPLICATION_PROBE_PASS_PENDING_INDEPENDENT_REVIEW",
+  "recorded_at_utc": "2026-12-07T18:39:53.493Z",
+  "source": {
+    "files": 761,
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "all_source_hashes_verified": true
+  },
+  "run_id": "application08-recovery02-20261208-79e85ff1",
+  "original_attempt": {
+    "status": "BUILD_EXPORTED_TRANSFER_FAILED_NO_PROBE",
+    "raw": "audit/reality/raw/application08-build-transfer-attempt01",
+    "retained_partial_bytes": 3916800,
+    "expected_complete_bytes": 26879707,
+    "inspection": "audit/reality/raw/application08-transfer-inspection"
+  },
+  "build": {
+    "status": "BUILD_PASS_SOURCE_BOUND",
+    "node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "commands": [
+      {
+        "label": "go-version",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.023101910017430782
+      },
+      {
+        "label": "gofmt",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.04802834801375866
+      },
+      {
+        "label": "nexus-build",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 2.5041806009830907
+      },
+      {
+        "label": "sentry-build",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 1.1018480949569494
+      },
+      {
+        "label": "prepare-manifest",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.4219517599558458
+      }
+    ],
+    "receipt": {
+      "path": "audit/reality/raw/application08-recovery02/application08-recovery02-20261208-79e85ff1-build-receipt.json",
+      "bytes": 91663,
+      "sha256": "0664da1e53b10d0e51316874dda6047f7758af2b0b5e00ec300affb3bd9d7d7d"
+    },
+    "all_compiler_exits_observed": true,
+    "binaries": {
+      "nexus": {
+        "bytes": 31518994,
+        "sha256": "2890d1a4713084d172c7ac2130aca3834f1d69484475a5958a1d4cce6f269e66"
+      },
+      "sentry": {
+        "bytes": 12454785,
+        "sha256": "e93a935c0d14ab9bb242c0a2a6a08d4e961b0c86287773db70ca69873aebcbe0"
+      }
+    },
+    "manifest_sha256": "cc55844b6c17434eb7d74d999037f5b1e0f49c258e58e68c7bedd4f108ea0250"
+  },
+  "transfer": {
+    "bundle_bytes": 26880152,
+    "bundle_sha256": "4500769ba8a10c4afc53e6bc51323c360518648a031e0d53163031b17e2f25a9",
+    "verified": true,
+    "failed_chunk_attempts": 4,
+    "successful_chunks": 4,
+    "early_build_receipt_verified": true
+  },
+  "focused": {
+    "checks": {
+      "files_only_read_only_names": "PASS",
+      "http_error_reporting": "PASS",
+      "isolation": "PASS",
+      "localhost_resolution": "PASS",
+      "no_outward_route": "PASS"
+    },
+    "evidence_sha256": "00ee7c407650c4f0f9406918d37cf646009a724bb7cc5d0453d3716a8c055156",
+    "exit_code": 0,
+    "status": "PASS",
+    "temporary_state_removed": true
+  },
+  "probe": {
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 7.003060603048652,
+    "required_checks_passed": true,
+    "counts": {
+      "pass": 21,
+      "fail": 0
+    },
+    "checks": {
+      "cleanup": {
+        "elapsed_seconds": 3.0532,
+        "observed": {
+          "all_groups_gone": true,
+          "count": 3
+        },
+        "status": "PASS"
+      },
+      "device_admin_denied": {
+        "elapsed_seconds": 0.006,
+        "observed": {
+          "http_status": 401
+        },
+        "status": "PASS"
+      },
+      "disconnect": {
+        "elapsed_seconds": 0.326,
+        "observed": {
+          "command_pid": 125,
+          "elapsed_seconds": 0.32598607905674726,
+          "http_status": 502,
+          "node_status": "RECOVERING",
+          "registry_nodes": 1,
+          "sentry_alive": true
+        },
+        "status": "PASS"
+      },
+      "disconnect_process_stopped": {
+        "elapsed_seconds": 0.0007,
+        "observed": {
+          "alive": false,
+          "pid": 125,
+          "started": true
+        },
+        "status": "PASS"
+      },
+      "enrollment": {
+        "elapsed_seconds": 0.015,
+        "observed": {
+          "devices": 2,
+          "distinct_credentials": true,
+          "group": "probe-26083e8eef0c",
+          "node_ids": [
+            "probe-peer-1-704f719f",
+            "probe-peer-2-924fee44"
+          ]
+        },
+        "status": "PASS"
+      },
+      "enrollment_replay": {
+        "elapsed_seconds": 0.0047,
+        "observed": {
+          "http_status": 409
+        },
+        "status": "PASS"
+      },
+      "exec_false": {
+        "elapsed_seconds": 0.1068,
+        "observed": {
+          "cluster_http_status": 502,
+          "command_success": false,
+          "node_http_status": 200
+        },
+        "status": "PASS"
+      },
+      "exec_timeout": {
+        "elapsed_seconds": 0.3592,
+        "observed": {
+          "alive": true,
+          "http_status": 502,
+          "pid": 123,
+          "seconds": 0.3583460160298273,
+          "started": true
+        },
+        "status": "PASS"
+      },
+      "exec_true": {
+        "elapsed_seconds": 0.0755,
+        "observed": [
+          {
+            "cmd_id": "api-probe-peer-1-704f719f-1796668641831350216",
+            "http_status": 200,
+            "node_id": "probe-peer-1-704f719f"
+          },
+          {
+            "cmd_id": "api-probe-peer-2-924fee44-1796668641878301442",
+            "http_status": 200,
+            "node_id": "probe-peer-2-924fee44"
+          }
+        ],
+        "status": "PASS"
+      },
+      "health": {
+        "elapsed_seconds": 0.0095,
+        "observed": {
+          "groups": {},
+          "is_primary": false,
+          "nexus_id": "probe-7c1fcdaf367c",
+          "node_max": 5000,
+          "nodes": 0,
+          "peers": 0,
+          "status": "ok"
+        },
+        "status": "PASS"
+      },
+      "heartbeats": {
+        "elapsed_seconds": 1.3183,
+        "observed": {
+          "probe-peer-1-704f719f": {
+            "first_seen": "2026-12-07T18:37:20Z",
+            "last_seen": "2026-12-07T18:37:21Z",
+            "status": "ALIVE"
+          },
+          "probe-peer-2-924fee44": {
+            "first_seen": "2026-12-07T18:37:20Z",
+            "last_seen": "2026-12-07T18:37:21Z",
+            "status": "ALIVE"
+          }
+        },
+        "status": "PASS"
+      },
+      "http_admin_auth": {
+        "elapsed_seconds": 0.0051,
+        "observed": {
+          "http_status": 200,
+          "nexus_id": "probe-7c1fcdaf367c"
+        },
+        "status": "PASS"
+      },
+      "http_no_auth": {
+        "elapsed_seconds": 0.0063,
+        "observed": {
+          "http_status": 401
+        },
+        "status": "PASS"
+      },
+      "http_wrong_auth": {
+        "elapsed_seconds": 0.0077,
+        "observed": {
+          "http_status": 401
+        },
+        "status": "PASS"
+      },
+      "isolation": {
+        "elapsed_seconds": 0.0011,
+        "observed": {
+          "effective_capabilities": 0,
+          "interfaces": [
+            "lo"
+          ],
+          "netns": "net:[4026532437]",
+          "pidns": "pid:[4026532436]",
+          "read_only_packet": true
+        },
+        "status": "PASS"
+      },
+      "manifest": {
+        "observed": "outer validated hashes and staged immutable copies",
+        "status": "PASS"
+      },
+      "multi_peer_exec": {
+        "elapsed_seconds": 0.0188,
+        "observed": {
+          "http_status": 200,
+          "peer_ids": [
+            "probe-peer-1-704f719f",
+            "probe-peer-2-924fee44"
+          ],
+          "real_sentry_processes": 2
+        },
+        "status": "PASS"
+      },
+      "nexus_process": {
+        "elapsed_seconds": 0.0814,
+        "observed": {
+          "exe": "/packet/nexus",
+          "exe_sha256": "2890d1a4713084d172c7ac2130aca3834f1d69484475a5958a1d4cce6f269e66",
+          "pid": 3,
+          "pid_scope": "private PID namespace",
+          "start_ticks": "69927846",
+          "state": "S"
+        },
+        "status": "PASS"
+      },
+      "sentry_processes": {
+        "elapsed_seconds": 0.2146,
+        "observed": [
+          {
+            "exe": "/packet/sentry",
+            "exe_sha256": "e93a935c0d14ab9bb242c0a2a6a08d4e961b0c86287773db70ca69873aebcbe0",
+            "pid": 12,
+            "pid_scope": "private PID namespace",
+            "start_ticks": "69927873",
+            "state": "S"
+          },
+          {
+            "exe": "/packet/sentry",
+            "exe_sha256": "e93a935c0d14ab9bb242c0a2a6a08d4e961b0c86287773db70ca69873aebcbe0",
+            "pid": 24,
+            "pid_scope": "private PID namespace",
+            "start_ticks": "69927877",
+            "state": "S"
+          }
+        ],
+        "status": "PASS"
+      },
+      "timeout_process_stopped": {
+        "elapsed_seconds": 0.1517,
+        "observed": {
+          "alive": false,
+          "pid": 123,
+          "started": true
+        },
+        "status": "PASS"
+      },
+      "tls_verification": {
+        "elapsed_seconds": 0.0039,
+        "observed": {
+          "trusted_cert_sha256": "8ba2c9ed5eba85c956d134daf4c4fb313362fffb8e9a53d0122f44a1d181c73e",
+          "untrusted_cert_rejected": true
+        },
+        "status": "PASS"
+      }
+    },
+    "evidence": {
+      "path": "audit/reality/raw/application08-recovery02/application08-recovery02-20261208-79e85ff1-evidence.json",
+      "bytes": 102565,
+      "sha256": "ffe4239e6b42d9b4734bf350c800751cc75e919d2df56179a40f91251cfa580a"
+    }
+  },
+  "identity": {
+    "CapEff": 0,
+    "CapPrm": 0,
+    "gid": 65534,
+    "name": "nobody",
+    "supplementary_groups": [],
+    "uid": 65534
+  },
+  "cleanup": {
+    "probe_parent_reaped": true,
+    "head_temporary_state_removed": true,
+    "peer_temporary_state_removed": true,
+    "application_temporary_state_removed": true,
+    "all_groups_gone": true,
+    "nexus_exit_code": -9
+  },
+  "raw": {
+    "path": "audit/reality/raw/application08-recovery02",
+    "files": 77,
+    "bytes": 75595527,
+    "manifest_sha256": "a0afbe0a26720f7d34d9ae7da743cb2c1dd2e3055f04ea6a2ddc32bf11a96904"
+  },
+  "limitations": [
+    "One actual Nexus and two actual Sentry processes on one authenticated host under private PID/network namespaces, not physical multi-host acceptance.",
+    "Nexus was killed during harness cleanup (exit -9), so graceful Nexus shutdown is not proved.",
+    "Client-certificate mTLS, privileged LXC/storage, long soak and rollback remain unexercised.",
+    "The separate source08 system-tagged cohort has three passing and eight failing unique roots. This positive application probe does not erase them.",
+    "This frozen 761-file source08 archive does not attest later staged cancellation, state-path or legacy-client candidates."
+  ]
+}

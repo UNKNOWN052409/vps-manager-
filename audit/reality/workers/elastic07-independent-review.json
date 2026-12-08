@@ -1,0 +1,1710 @@
+{
+  "schema": 1,
+  "review_id": "ELASTIC07-INDEPENDENT-FROZEN-REPAIR-REVIEW",
+  "created_at_utc": "2026-12-07T18:26:07.759Z",
+  "status": "FROZEN_REVIEW_COMPLETE_FIXTURE_SCOPE_ACCEPTED_WITH_LIMITS",
+  "verdict": {
+    "fixture_evidence": "ACCEPTED_82_DISTINCT_PASS_0_SKIP",
+    "source_repair": "BOUNDED_IDENTITY_AND_DIAGNOSTIC_REPAIR_SUPPORTED",
+    "new_blocking_safety_bypass_demonstrated": false,
+    "nonblocking_diagnostic_findings": 1,
+    "broader_execution_safety": "NOT_CERTIFIED",
+    "live_elastic07": "OWNER_REPORTED_UPDATE_ONLY_RAW_NOT_REVIEWED",
+    "source06_zero_admission": "FAIL",
+    "application07_regressions": "FAIL_PRESERVED",
+    "application08": "AWAIT_ACTUAL_FROZEN_COHORT_EVIDENCE"
+  },
+  "scope": {
+    "workspace": "D:/all project/vps manager-latest",
+    "only_authored_path": "audit/reality/workers/elastic07-independent-review.json",
+    "reviewed_cohort": "ELASTIC-SSH-07-REPAIR",
+    "method": "Independent local source/receipt/hash review; no fixture or application rerun.",
+    "source_and_test_pins": {
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "product_edits": 0,
+    "raw_evidence_edits": 0,
+    "prior_review_edits": 0,
+    "fixture_reruns": 0,
+    "application_reruns": 0,
+    "shell_commands": 0,
+    "live_pilot_operations": 0,
+    "commits": 0,
+    "pushes": 0,
+    "deploys": 0
+  },
+  "input_reports": {
+    "repair": {
+      "path": "audit/reality/workers/elastic-ssh-07-repair.json",
+      "sha256": "c363473263c412955f2e1eb8473bb4b3609d2ce25301d1a27583fca82e82efc9",
+      "bytes": 14554,
+      "source_report_status": "REPAIR_FROZEN_FIXTURES_PASS_LIVE_PILOT_NOT_STARTED"
+    },
+    "progress_snapshots": [
+      {
+        "path": "audit/reality/workers/elastic07-progress.json",
+        "sha256": "b355ff249647d4ef12cff705433a0d66696e6ed12158c1546b9cd175effaefa2",
+        "bytes": 5253,
+        "reported_updated_at_utc": "2026-12-07T18:14:52.429Z",
+        "reported_status": "EXCLUSIVE_LIVE_CANDIDATE_FROZEN_READY",
+        "raw_base64": "ewogICJzY2hlbWEiOiAxLAogICJ1cGRhdGVkX2F0X3V0YyI6ICIyMDI2LTEyLTA3VDE4OjE0OjUyLjQyOVoiLAogICJzdGF0dXMiOiAiRVhDTFVTSVZFX0xJVkVfQ0FORElEQVRFX0ZST1pFTl9SRUFEWSIsCiAgIm93bmVkX3NvdXJjZSI6IFsKICAgIHsKICAgICAgInBhdGgiOiAic2NyaXB0cy9yZWFsaXR5L2VsYXN0aWNfc3NoLnB5IiwKICAgICAgImJ5dGVzIjogNTg5MTksCiAgICAgICJzaGEyNTYiOiAiOGFhYjcyODA3N2NlNDQ5Zjg5MWJmMThkOWMzYThjNmE2NGQ2ZmI3OTk4YzAzYzliMDVlY2NlMThlNjgyNzgyMiIKICAgIH0sCiAgICB7CiAgICAgICJwYXRoIjogInNjcmlwdHMvcmVhbGl0eS90ZXN0X2VsYXN0aWNfc3NoLnB5IiwKICAgICAgImJ5dGVzIjogNzUzODYsCiAgICAgICJzaGEyNTYiOiAiNzdhNjlmZWE2ZTAzOWQyYzNiMzY3MTdlMTRlZTc1MjdiMmQwODhjODViZDNhZmEyNDQ2OWJlMWY4ZDdmYjZkMyIKICAgIH0KICBdLAogICJyZXBvcnRlZF9tYXN0ZXJfb2JzZXJ2YXRpb24iOiB7CiAgICAic2hhMjU2X3ByZWZpeCI6ICJiNjE4ODEiLAogICAgInRpbWVfYXNfcmVwb3J0ZWQiOiAiMTc6NTUiLAogICAgIm1hdGNoZXNfY3VycmVudF9zb3VyY2UiOiBmYWxzZSwKICAgICJub3RlIjogIk1hc3RlciBzdXBwbGllZCBhIGhhc2ggcHJlZml4IG9ubHk7IHRoaXMgY2hlY2twb2ludCByZWNvcmRzIGFjdHVhbCBjdXJyZW50IGJ5dGVzLiBFYXJsaWVyIHJlcGFpciBmcmVlemUgaGFzIGEgY29tcGxldGUgc291cmNlIGJpbmRpbmcuIgogIH0sCiAgInJlcGFpcl9yZXBvcnQiOiB7CiAgICAicGF0aCI6ICJhdWRpdC9yZWFsaXR5L3dvcmtlcnMvZWxhc3RpYy1zc2gtMDctcmVwYWlyLmpzb24iLAogICAgInNoYTI1NiI6ICJjMzYzNDczMjYzYzQxMjk1NWYyZTFlYjg0NzNiYjRiMzYwOWQyY2UyNTMwMWQxYTI3NTgzZmNhODJlODJlZmM5IgogIH0sCiAgImZpeHR1cmVfc3RhdHVzIjogewogICAgImNhdXNhbF9wcmVpbWFnZSI6IHsKICAgICAgInRlc3RzX3J1biI6IDMsCiAgICAgICJlcnJvcnMiOiAzLAogICAgICAicmVzdWx0IjogIkVYUEVDVEVEX1BFUk1JU1NJT05FUlJPUl9SRUQiCiAgICB9LAogICAgImZpeGVkX2F1Z21lbnRlZF9zdWl0ZSI6IHsKICAgICAgImNvbW1hbmQiOiAibXMtb2ZmbG9hZCAncHl0aG9uMyAtQiBydW4tZml4dHVyZXMwNy5weSBncmVlbiBncmVlbi1hdHRlbXB0MDInIiwKICAgICAgInJlZ2lzdHJ5X25vZGUiOiAibm9kZS0xNSIsCiAgICAgICJob3N0bmFtZSI6ICJzdHVkaW8tdW5rbm93bjE5MjctdW5rbi1ub2RlLTI4MTYyOC00Zjk5LTg2NjVmNjY4NTYtd3pkZjYiLAogICAgICAicGlkIjogMTIyMjYwLAogICAgICAicHl0aG9uIjogIjMuMTIuMTMgKG1haW4sIEFwciAxNCAyMDI2LCAxNjowNjo0NykgW0dDQyAxMS40LjBdIiwKICAgICAgInN0YXJ0ZWRfdXRjIjogIjIwMjYtMTItMDdUMTg6MDc6MjkuNTgyOTU1KzAwOjAwIiwKICAgICAgImZpbmlzaGVkX3V0YyI6ICIyMDI2LTEyLTA3VDE4OjA3OjM0LjY3NDM3NCswMDowMCIsCiAgICAgICJ0ZXN0c19ydW4iOiA4MiwKICAgICAgImZhaWx1cmVzIjogMCwKICAgICAgImVycm9ycyI6IDAsCiAgICAgICJza2lwcGVkIjogMCwKICAgICAgImV4aXRfY29kZSI6IDAsCiAgICAgICJhbGxfcGFzc2VkIjogdHJ1ZSwKICAgICAgInJlY2VpcHQiOiAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2ZpeHR1cmUtcGFja2V0L2NvbGxlY3RlZC9ncmVlbi1hdHRlbXB0MDIvZ3JlZW4tYXR0ZW1wdDAyLXJlY2VpcHQuanNvbiIsCiAgICAgICJyZWNlaXB0X3NoYTI1NiI6ICJkMzdkZmM2ODUzY2NmZjA1ZTY1MWJhMjRiNjAyZDhhZDRhMWE4YTZhY2ExM2FjNzBiMjQ0NWUyZjMzYmYxYTdmIiwKICAgICAgImxvZyI6ICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZml4dHVyZS1wYWNrZXQvY29sbGVjdGVkL2dyZWVuLWF0dGVtcHQwMi9ncmVlbi1hdHRlbXB0MDItdW5pdHRlc3QubG9nIiwKICAgICAgImxvZ19zaGEyNTYiOiAiNDIwOGMyY2VmMzVhMmExYjViMzY5YzM4OWI0NDFjYTdkNTQ2Y2FjYjkyZTYxNWU4Y2EyMjI0ZTc3MjIzNzE3OSIsCiAgICAgICJpbnB1dHMiOiB7CiAgICAgICAgInNjcmlwdHMvcmVhbGl0eS9kaXN0cmlidXRlX3NuYXBzaG90LnB5IjogImQ4NjE4YWQ1ZGNjNDc0MDUxYzcxNGYyMjNlMGMzMWVjM2ExMTM2ODg4ZTUyNjFkNWI1ZWM3YTRiYmMzYWRkNjgiLAogICAgICAgICJzY3JpcHRzL3JlYWxpdHkvZWxhc3RpY19zY2hlZHVsZXIucHkiOiAiNDk2MDBlNjRmZDIzNzFkNDZiNmZkNDY3YmQ5NjlkMmEwM2QwMWY2YmI4MTg4NGY5YmRlOTEwZDQ5N2RkMWU3YiIsCiAgICAgICAgInNjcmlwdHMvcmVhbGl0eS9lbGFzdGljX3NzaC5weSI6ICI4YWFiNzI4MDc3Y2U0NDlmODkxYmYxOGQ5YzNhOGM2YTY0ZDZmYjc5OThjMDNjOWIwNWVjY2UxOGU2ODI3ODIyIiwKICAgICAgICAic2NyaXB0cy9yZWFsaXR5L3BhY2tldF93b3JrZXIucHkiOiAiMGYwMTdhNDY4YWM5ZDViNTNkMThmOGRiYzIxMTU4OWUzZGIwMzhlYzM1ODE3ZmRhNGNiNDk5M2U2MThlYTJkYSIsCiAgICAgICAgInNjcmlwdHMvcmVhbGl0eS9ydW5fc291cmNlX2pvYi5weSI6ICIyNDdhMDM1YjY2M2ZlM2E2ODQ3MTQ2NTIyZDI2MTk2ZmU2NjQyNjBlMDBiMjZkY2U3M2IyMzRmNDQyODM4YzE4IiwKICAgICAgICAic2NyaXB0cy9yZWFsaXR5L3Rlc3RfZWxhc3RpY19zc2gucHkiOiAiNzdhNjlmZWE2ZTAzOWQyYzNiMzY3MTdlMTRlZTc1MjdiMmQwODhjODViZDNhZmEyNDQ2OWJlMWY4ZDdmYjZkMyIKICAgICAgfSwKICAgICAgImFsbF9pbnB1dHNfbWF0Y2hfY3VycmVudF9sb2NhbF9ieXRlcyI6IHRydWUKICAgIH0sCiAgICAiY29tcGxldGVkNzFfYmFzZWxpbmVfcmVydW5fcmVxdWVzdGVkIjogZmFsc2UsCiAgICAibmV3X2ZpeHR1cmVfcnVuc190aGlzX3R1cm4iOiAwCiAgfSwKICAiZXhjbHVzaXZlX2NhbmRpZGF0ZSI6IHsKICAgICJhcmNoaXZlIjogImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9mcmVlemUwNy9lbGFzdGljLXNzaC0wNy1yZXBhaXItc291cmNlLmpzb24ueiIsCiAgICAiYXJjaGl2ZV9zaGEyNTYiOiAiN2NlYTM5YTEwZDgxODg4YzU0NTQ0NDBjZGZmMjU5ZDBhZWU3Zjg2MDY5ODk0M2EyY2Y1NmY4MDE2NzRkYTM5MCIsCiAgICAiYXJjaGl2ZV9ieXRlcyI6IDgyMTk4LAogICAgIm1hbmlmZXN0IjogImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9mcmVlemUwNy9zb3VyY2UtbWFuaWZlc3QuanNvbiIsCiAgICAiZmlsZV9jb3VudCI6IDgsCiAgICAic2NvcGUiOiAiQm91bmRlZCByZXBhaXIgYW5kIGZpeHR1cmUgcmVwbGF5IHBhY2tldDsgbWFzdGVyIG11c3QgaW50ZWdyYXRlIHRoZSB0d28gb3duZWQgUHl0aG9uIGZpbGVzIGludG8gYSBuZXcgY29tcGxldGUgbGl2ZSBzb3VyY2UgY29ob3J0LiIsCiAgICAiZGlzdGluY3RfZnJvbV9zb3VyY2UwNiI6IHRydWUsCiAgICAidGVzdGVkX21vZHVsZV9oYXNoZXNfbWF0Y2hfYXJjaGl2ZSI6IHRydWUsCiAgICAiZXZpZGVuY2VfbWFuaWZlc3QiOiAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2V2aWRlbmNlLW1hbmlmZXN0Lmpzb24iLAogICAgImV2aWRlbmNlX21hbmlmZXN0X3NoYTI1NiI6ICIyZDQ2MmQ1NWNlOTRmYjY4NTI5YTNmYjkzOTZlMjUwMmRhOThkOTk1M2EwMTM0MjBmOTQ4Y2UyYmIzMmU2NGRjIgogIH0sCiAgInN0YWdlZF9hcnRpZmFjdHMiOiBbCiAgICAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL3ByZWltYWdlIiwKICAgICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvYXR0ZW1wdDAxIiwKICAgICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZml4dHVyZS1wYWNrZXQvY29sbGVjdGVkL3JlZCIsCiAgICAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2ZpeHR1cmUtcGFja2V0L2NvbGxlY3RlZC9ncmVlbi1hdHRlbXB0MDEiLAogICAgImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9maXh0dXJlLXBhY2tldC9jb2xsZWN0ZWQvZ3JlZW4tYXR0ZW1wdDAyIiwKICAgICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZnJlZXplMDciLAogICAgImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9saXZlLXBvc2l0aXZlLTAxL2VsYXN0aWMwNy1saXZlLXBvc2l0aXZlLXN0YWdlIgogIF0sCiAgImxpdmVfZXhlY3V0aW9uIjogewogICAgInN0YXR1cyI6ICJSRUFEWV9OT1RfU1RBUlRFRCIsCiAgICAicG9zaXRpdmVfbGl2ZV9leGVjdXRpb25fcmVjZWlwdHMiOiAwLAogICAgInNvdXJjZTA2X3plcm9fYWRtaXNzaW9uIjogIkZBSUxVUkUiLAogICAgImNvaG9ydF9pZCI6ICJFTEFTVElDMDctTElWRS1QT1NJVElWRS0wMSIsCiAgICAic3RhZ2VfcGF0aCI6ICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvbGl2ZS1wb3NpdGl2ZS0wMS9lbGFzdGljMDctbGl2ZS1wb3NpdGl2ZS1zdGFnZSIsCiAgICAiZXhjbHVzaXZlX2NhbmRpZGF0ZV9zaGEyNTYiOiAiMWEyN2VlYjA1YTcwMTJjNTk5MTEyOWM3ZWFmMGZkNzk3MjE1NzgzYTNjNDkxZjg2ZDIyYmM5Mzk5YzczMzdjYiIsCiAgICAiZXhjbHVzaXZlX2NhbmRpZGF0ZV9wYXRoIjogImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9saXZlLXBvc2l0aXZlLTAxL2VsYXN0aWMwNy1saXZlLXBvc2l0aXZlLXN0YWdlL2V4Y2x1c2l2ZS1jYW5kaWRhdGUuanNvbiIsCiAgICAidGFza3Nfc2hhMjU2IjogImY3MmZkZmViZDIyZTMwYWNkZTI3MmU4NDhmYzk3ZjFjZmI1NzkxMGJmNTJlNGRkOTA5MGQxZDlhZWQ0ZDViOGIiLAogICAgInRhc2tfY291bnQiOiAyLAogICAgInRhcmdldGVkX25ld190ZXN0X21ldGhvZHMiOiAxMSwKICAgICJjb21wbGV0ZWQ3MV90ZXN0c19pbmNsdWRlZCI6IGZhbHNlCiAgfSwKICAiYm91bmRhcmllcyI6IHsKICAgICJzb3VyY2UwNl91bnRvdWNoZWQiOiB0cnVlLAogICAgIm5vX2NvbW1pdF9wdXNoX2RlcGxveSI6IHRydWUsCiAgICAiYXBwMDhfZGVwZW5kZW5jeSI6IGZhbHNlLAogICAgImRldGFjaGVkX2Rlc2NlbmRhbnRfY29udGFpbm1lbnQiOiAiTk9UX0VTVEFCTElTSEVEIiwKICAgICJkZWRpY2F0ZWRfY3B1X2NsYWltIjogZmFsc2UsCiAgICAiZXhhY3RseV9vbmNlX2NsYWltIjogZmFsc2UKICB9Cn0K",
+        "independently_certifies_live_execution": false
+      },
+      {
+        "path": "audit/reality/workers/elastic07-progress.json",
+        "sha256": "f7474322351cb5836d5e1a959f8efbdc81501324eedfc20b94e6392322404e89",
+        "bytes": 6176,
+        "reported_updated_at_utc": "2026-12-07T18:20:38.602Z",
+        "reported_status": "REPAIR07_LIVE_POSITIVE_PASS_SOURCE08_CLOSURE_VALIDATING",
+        "reported_live_status": "COMPLETED_PASS",
+        "reported_live_receipts": 2,
+        "raw_base64": "ewogICJzY2hlbWEiOiAxLAogICJ1cGRhdGVkX2F0X3V0YyI6ICIyMDI2LTEyLTA3VDE4OjIwOjM4LjYwMloiLAogICJzdGF0dXMiOiAiUkVQQUlSMDdfTElWRV9QT1NJVElWRV9QQVNTX1NPVVJDRTA4X0NMT1NVUkVfVkFMSURBVElORyIsCiAgIm93bmVkX3NvdXJjZSI6IFsKICAgIHsKICAgICAgInBhdGgiOiAic2NyaXB0cy9yZWFsaXR5L2VsYXN0aWNfc3NoLnB5IiwKICAgICAgImJ5dGVzIjogNTg5MTksCiAgICAgICJzaGEyNTYiOiAiOGFhYjcyODA3N2NlNDQ5Zjg5MWJmMThkOWMzYThjNmE2NGQ2ZmI3OTk4YzAzYzliMDVlY2NlMThlNjgyNzgyMiIKICAgIH0sCiAgICB7CiAgICAgICJwYXRoIjogInNjcmlwdHMvcmVhbGl0eS90ZXN0X2VsYXN0aWNfc3NoLnB5IiwKICAgICAgImJ5dGVzIjogNzUzODYsCiAgICAgICJzaGEyNTYiOiAiNzdhNjlmZWE2ZTAzOWQyYzNiMzY3MTdlMTRlZTc1MjdiMmQwODhjODViZDNhZmEyNDQ2OWJlMWY4ZDdmYjZkMyIKICAgIH0KICBdLAogICJyZXBvcnRlZF9tYXN0ZXJfb2JzZXJ2YXRpb24iOiB7CiAgICAic2hhMjU2X3ByZWZpeCI6ICJiNjE4ODEiLAogICAgInRpbWVfYXNfcmVwb3J0ZWQiOiAiMTc6NTUiLAogICAgIm1hdGNoZXNfY3VycmVudF9zb3VyY2UiOiBmYWxzZSwKICAgICJub3RlIjogIk1hc3RlciBzdXBwbGllZCBhIGhhc2ggcHJlZml4IG9ubHk7IHRoaXMgY2hlY2twb2ludCByZWNvcmRzIGFjdHVhbCBjdXJyZW50IGJ5dGVzLiBFYXJsaWVyIHJlcGFpciBmcmVlemUgaGFzIGEgY29tcGxldGUgc291cmNlIGJpbmRpbmcuIiwKICAgICJyZXNvbHZlZF9ieV9sYXRlc3RfZnVsbF9oYXNoX2NvbmZpcm1hdGlvbiI6IHRydWUKICB9LAogICJyZXBhaXJfcmVwb3J0IjogewogICAgInBhdGgiOiAiYXVkaXQvcmVhbGl0eS93b3JrZXJzL2VsYXN0aWMtc3NoLTA3LXJlcGFpci5qc29uIiwKICAgICJzaGEyNTYiOiAiYzM2MzQ3MzI2M2M0MTI5NTVmMmUxZWI4NDczYmI0YjM2MDlkMmNlMjUzMDFkMWEyNzU4M2ZjYTgyZTgyZWZjOSIKICB9LAogICJmaXh0dXJlX3N0YXR1cyI6IHsKICAgICJjYXVzYWxfcHJlaW1hZ2UiOiB7CiAgICAgICJ0ZXN0c19ydW4iOiAzLAogICAgICAiZXJyb3JzIjogMywKICAgICAgInJlc3VsdCI6ICJFWFBFQ1RFRF9QRVJNSVNTSU9ORVJST1JfUkVEIgogICAgfSwKICAgICJmaXhlZF9hdWdtZW50ZWRfc3VpdGUiOiB7CiAgICAgICJjb21tYW5kIjogIm1zLW9mZmxvYWQgJ3B5dGhvbjMgLUIgcnVuLWZpeHR1cmVzMDcucHkgZ3JlZW4gZ3JlZW4tYXR0ZW1wdDAyJyIsCiAgICAgICJyZWdpc3RyeV9ub2RlIjogIm5vZGUtMTUiLAogICAgICAiaG9zdG5hbWUiOiAic3R1ZGlvLXVua25vd24xOTI3LXVua24tbm9kZS0yODE2MjgtNGY5OS04NjY1ZjY2ODU2LXd6ZGY2IiwKICAgICAgInBpZCI6IDEyMjI2MCwKICAgICAgInB5dGhvbiI6ICIzLjEyLjEzIChtYWluLCBBcHIgMTQgMjAyNiwgMTY6MDY6NDcpIFtHQ0MgMTEuNC4wXSIsCiAgICAgICJzdGFydGVkX3V0YyI6ICIyMDI2LTEyLTA3VDE4OjA3OjI5LjU4Mjk1NSswMDowMCIsCiAgICAgICJmaW5pc2hlZF91dGMiOiAiMjAyNi0xMi0wN1QxODowNzozNC42NzQzNzQrMDA6MDAiLAogICAgICAidGVzdHNfcnVuIjogODIsCiAgICAgICJmYWlsdXJlcyI6IDAsCiAgICAgICJlcnJvcnMiOiAwLAogICAgICAic2tpcHBlZCI6IDAsCiAgICAgICJleGl0X2NvZGUiOiAwLAogICAgICAiYWxsX3Bhc3NlZCI6IHRydWUsCiAgICAgICJyZWNlaXB0IjogImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9maXh0dXJlLXBhY2tldC9jb2xsZWN0ZWQvZ3JlZW4tYXR0ZW1wdDAyL2dyZWVuLWF0dGVtcHQwMi1yZWNlaXB0Lmpzb24iLAogICAgICAicmVjZWlwdF9zaGEyNTYiOiAiZDM3ZGZjNjg1M2NjZmYwNWU2NTFiYTI0YjYwMmQ4YWQ0YTFhOGE2YWNhMTNhYzcwYjI0NDVlMmYzM2JmMWE3ZiIsCiAgICAgICJsb2ciOiAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2ZpeHR1cmUtcGFja2V0L2NvbGxlY3RlZC9ncmVlbi1hdHRlbXB0MDIvZ3JlZW4tYXR0ZW1wdDAyLXVuaXR0ZXN0LmxvZyIsCiAgICAgICJsb2dfc2hhMjU2IjogIjQyMDhjMmNlZjM1YTJhMWI1YjM2OWMzODliNDQxY2E3ZDU0NmNhY2I5MmU2MTVlOGNhMjIyNGU3NzIyMzcxNzkiLAogICAgICAiaW5wdXRzIjogewogICAgICAgICJzY3JpcHRzL3JlYWxpdHkvZGlzdHJpYnV0ZV9zbmFwc2hvdC5weSI6ICJkODYxOGFkNWRjYzQ3NDA1MWM3MTRmMjIzZTBjMzFlYzNhMTEzNjg4OGU1MjYxZDViNWVjN2E0YmJjM2FkZDY4IiwKICAgICAgICAic2NyaXB0cy9yZWFsaXR5L2VsYXN0aWNfc2NoZWR1bGVyLnB5IjogIjQ5NjAwZTY0ZmQyMzcxZDQ2YjZmZDQ2N2JkOTY5ZDJhMDNkMDFmNmJiODE4ODRmOWJkZTkxMGQ0OTdkZDFlN2IiLAogICAgICAgICJzY3JpcHRzL3JlYWxpdHkvZWxhc3RpY19zc2gucHkiOiAiOGFhYjcyODA3N2NlNDQ5Zjg5MWJmMThkOWMzYThjNmE2NGQ2ZmI3OTk4YzAzYzliMDVlY2NlMThlNjgyNzgyMiIsCiAgICAgICAgInNjcmlwdHMvcmVhbGl0eS9wYWNrZXRfd29ya2VyLnB5IjogIjBmMDE3YTQ2OGFjOWQ1YjUzZDE4ZjhkYmMyMTE1ODllM2RiMDM4ZWMzNTgxN2ZkYTRjYjQ5OTNlNjE4ZWEyZGEiLAogICAgICAgICJzY3JpcHRzL3JlYWxpdHkvcnVuX3NvdXJjZV9qb2IucHkiOiAiMjQ3YTAzNWI2NjNmZTNhNjg0NzE0NjUyMmQyNjE5NmZlNjY0MjYwZTAwYjI2ZGNlNzNiMjM0ZjQ0MjgzOGMxOCIsCiAgICAgICAgInNjcmlwdHMvcmVhbGl0eS90ZXN0X2VsYXN0aWNfc3NoLnB5IjogIjc3YTY5ZmVhNmUwMzlkMmMzYjM2NzE3ZTE0ZWU3NTI3YjJkMDg4Yzg1YmQzYWZhMjQ0NjliZTFmOGQ3ZmI2ZDMiCiAgICAgIH0sCiAgICAgICJhbGxfaW5wdXRzX21hdGNoX2N1cnJlbnRfbG9jYWxfYnl0ZXMiOiB0cnVlCiAgICB9LAogICAgImNvbXBsZXRlZDcxX2Jhc2VsaW5lX3JlcnVuX3JlcXVlc3RlZCI6IGZhbHNlLAogICAgIm5ld19maXh0dXJlX3J1bnNfdGhpc190dXJuIjogMAogIH0sCiAgImV4Y2x1c2l2ZV9jYW5kaWRhdGUiOiB7CiAgICAiYXJjaGl2ZSI6ICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZnJlZXplMDcvZWxhc3RpYy1zc2gtMDctcmVwYWlyLXNvdXJjZS5qc29uLnoiLAogICAgImFyY2hpdmVfc2hhMjU2IjogIjdjZWEzOWExMGQ4MTg4OGM1NDU0NDQwY2RmZjI1OWQwYWVlN2Y4NjA2OTg5NDNhMmNmNTZmODAxNjc0ZGEzOTAiLAogICAgImFyY2hpdmVfYnl0ZXMiOiA4MjE5OCwKICAgICJtYW5pZmVzdCI6ICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZnJlZXplMDcvc291cmNlLW1hbmlmZXN0Lmpzb24iLAogICAgImZpbGVfY291bnQiOiA4LAogICAgInNjb3BlIjogIkJvdW5kZWQgcmVwYWlyIGFuZCBmaXh0dXJlIHJlcGxheSBwYWNrZXQ7IG1hc3RlciBtdXN0IGludGVncmF0ZSB0aGUgdHdvIG93bmVkIFB5dGhvbiBmaWxlcyBpbnRvIGEgbmV3IGNvbXBsZXRlIGxpdmUgc291cmNlIGNvaG9ydC4iLAogICAgImRpc3RpbmN0X2Zyb21fc291cmNlMDYiOiB0cnVlLAogICAgInRlc3RlZF9tb2R1bGVfaGFzaGVzX21hdGNoX2FyY2hpdmUiOiB0cnVlLAogICAgImV2aWRlbmNlX21hbmlmZXN0IjogImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9ldmlkZW5jZS1tYW5pZmVzdC5qc29uIiwKICAgICJldmlkZW5jZV9tYW5pZmVzdF9zaGEyNTYiOiAiMmQ0NjJkNTVjZTk0ZmI2ODUyOWEzZmI5Mzk2ZTI1MDJkYTk4ZDk5NTNhMDEzNDIwZjk0OGNlMmJiMzJlNjRkYyIKICB9LAogICJzdGFnZWRfYXJ0aWZhY3RzIjogWwogICAgImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9wcmVpbWFnZSIsCiAgICAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2F0dGVtcHQwMSIsCiAgICAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2ZpeHR1cmUtcGFja2V0L2NvbGxlY3RlZC9yZWQiLAogICAgImF1ZGl0L3JlYWxpdHkvcmF3L2VsYXN0aWMtc3NoLTA3LXJlcGFpci9maXh0dXJlLXBhY2tldC9jb2xsZWN0ZWQvZ3JlZW4tYXR0ZW1wdDAxIiwKICAgICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvZml4dHVyZS1wYWNrZXQvY29sbGVjdGVkL2dyZWVuLWF0dGVtcHQwMiIsCiAgICAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2ZyZWV6ZTA3IiwKICAgICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvbGl2ZS1wb3NpdGl2ZS0wMS9lbGFzdGljMDctbGl2ZS1wb3NpdGl2ZS1zdGFnZSIKICBdLAogICJsaXZlX2V4ZWN1dGlvbiI6IHsKICAgICJzdGF0dXMiOiAiQ09NUExFVEVEX1BBU1MiLAogICAgInBvc2l0aXZlX2xpdmVfZXhlY3V0aW9uX3JlY2VpcHRzIjogMiwKICAgICJzb3VyY2UwNl96ZXJvX2FkbWlzc2lvbiI6ICJGQUlMVVJFIiwKICAgICJjb2hvcnRfaWQiOiAiRUxBU1RJQzA3LUxJVkUtUE9TSVRJVkUtMDEiLAogICAgInN0YWdlX3BhdGgiOiAiYXVkaXQvcmVhbGl0eS9yYXcvZWxhc3RpYy1zc2gtMDctcmVwYWlyL2xpdmUtcG9zaXRpdmUtMDEvZWxhc3RpYzA3LWxpdmUtcG9zaXRpdmUtc3RhZ2UiLAogICAgImV4Y2x1c2l2ZV9jYW5kaWRhdGVfc2hhMjU2IjogIjFhMjdlZWIwNWE3MDEyYzU5OTExMjljN2VhZjBmZDc5NzIxNTc4M2EzYzQ5MWY4NmQyMmJjOTM5OWM3MzM3Y2IiLAogICAgImV4Y2x1c2l2ZV9jYW5kaWRhdGVfcGF0aCI6ICJhdWRpdC9yZWFsaXR5L3Jhdy9lbGFzdGljLXNzaC0wNy1yZXBhaXIvbGl2ZS1wb3NpdGl2ZS0wMS9lbGFzdGljMDctbGl2ZS1wb3NpdGl2ZS1zdGFnZS9leGNsdXNpdmUtY2FuZGlkYXRlLmpzb24iLAogICAgInRhc2tzX3NoYTI1NiI6ICJmNzJmZGZlYmQyMmUzMGFjZGUyNzJlODQ4ZmM5N2YxY2ZiNTc5MTBiZjUyZTRkZDkwOTBkMWQ5YWVkNGQ1YjhiIiwKICAgICJ0YXNrX2NvdW50IjogMiwKICAgICJ0YXJnZXRlZF9uZXdfdGVzdF9tZXRob2RzIjogMTEsCiAgICAiY29tcGxldGVkNzFfdGVzdHNfaW5jbHVkZWQiOiBmYWxzZSwKICAgICJleGVjdXRlZF93b3JrZXJzIjogWwogICAgICAibm9kZS0xOSIKICAgIF0sCiAgICAiZXhlY3V0ZWRfdGFza19jb3VudCI6IDIsCiAgICAiYXR0ZW1wdHMiOiAyLAogICAgInRlc3RzX2V4ZWN1dGVkIjogMTEsCiAgICAicmVwb3J0X3BhdGgiOiAiYXVkaXQvcmVhbGl0eS93b3JrZXJzL2VsYXN0aWMwNy1saXZlLXBvc2l0aXZlLmpzb24iLAogICAgInJlcG9ydF9zaGEyNTYiOiAiOTk3ZjcwNzFiMzc3MmNmODk4MjI0YjViMzQ3Y2EwODllOTg5YzU3NTJmYmY4NDk5YWE5YWIzOTkxODA1ZmVhZCIKICB9LAogICJib3VuZGFyaWVzIjogewogICAgInNvdXJjZTA2X3VudG91Y2hlZCI6IHRydWUsCiAgICAibm9fY29tbWl0X3B1c2hfZGVwbG95IjogdHJ1ZSwKICAgICJhcHAwOF9kZXBlbmRlbmN5IjogZmFsc2UsCiAgICAiZGV0YWNoZWRfZGVzY2VuZGFudF9jb250YWlubWVudCI6ICJOT1RfRVNUQUJMSVNIRUQiLAogICAgImRlZGljYXRlZF9jcHVfY2xhaW0iOiBmYWxzZSwKICAgICJleGFjdGx5X29uY2VfY2xhaW0iOiBmYWxzZQogIH0sCiAgImhpc3RvcnkiOiBbCiAgICB7CiAgICAgICJhdF91dGMiOiAiMjAyNi0xMi0wN1QxODoxNDo1Mi40MjlaIiwKICAgICAgInN0YXR1cyI6ICJFWENMVVNJVkVfTElWRV9DQU5ESURBVEVfRlJPWkVOX1JFQURZIiwKICAgICAgImxpdmVfZXhlY3V0aW9uX3N0YXR1cyI6ICJSRUFEWV9OT1RfU1RBUlRFRCIKICAgIH0KICBdLAogICJtYXN0ZXJfY2xvc2VkX3NvdXJjZTA4IjogewogICAgInN0YXR1cyI6ICJSRUNFSVZFRF9DTE9TVVJFX1ZBTElEQVRJT05fUEVORElORyIsCiAgICAiYXJjaGl2ZV9zaGEyNTYiOiAiNzllODVmZjExOGI1OWYwYTc3NTJiYWJlMTcwMjFmODE0NzE1Yzk4YzUyN2QwOTUxOWY3OGY0NTQxZGYwOTAyMiIsCiAgICAiZmlsZV9jb3VudCI6IDc2MSwKICAgICJzdGFnZSI6ICJDOi9Vc2Vycy9Vbmtuby8uY29kZXgvd29ya3RyZWVzL3Byb2plY3QtcmVhbGl0eS9yZWFsaXR5LWFwcGxpY2F0aW9uMDgtMjAyNjEyMDctNzllODVmZjEiLAogICAgIm93bmVkX3B5dGhvbl9oYXNoZXNfYWNjZXB0ZWQiOiB0cnVlLAogICAgIm5vX2Z1cnRoZXJfcHl0aG9uX2VkaXRzIjogdHJ1ZQogIH0KfQo=",
+        "independently_certifies_live_execution": false
+      }
+    ],
+    "progress_change_interpretation": "The live owner updated this mutable progress file during review. Both observed raw snapshots are retained inside this review; the source/test pins and fixture evidence are unchanged. The later COMPLETED_PASS live claim and SOURCE08 pending closure are owner reports only and are not certified by this repair/82-fixture review."
+  },
+  "freeze": {
+    "manifest_path": "audit/reality/raw/elastic-ssh-07-repair/freeze07/source-manifest.json",
+    "manifest_sha256": "9c62af1201f4c8d63c12cdd5de53e8ea8848fba5bf25cb6d32defd4adfe91923",
+    "archive_path": "audit/reality/raw/elastic-ssh-07-repair/freeze07/elastic-ssh-07-repair-source.json.z",
+    "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+    "archive_bytes": 82198,
+    "archive_content_entries": 8,
+    "files": {
+      "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+      "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "manifest_files": {
+      "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+      "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "archive_embedded_sha256": {
+      "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+      "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "all_three_maps_match": true,
+    "tested_module_files": {
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "base_source06_archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+    "complete_application_source": false,
+    "distinct_from_source06": true
+  },
+  "raw_integrity": {
+    "manifest_path": "audit/reality/raw/elastic-ssh-07-repair/evidence-manifest.json",
+    "manifest_sha256": "2d462d55ce94fb68529a3fb9396e2502da98d9953a013420f948ce2bb32e64dc",
+    "artifact_count": 16,
+    "matching_hashes": 16,
+    "matching_sizes": 16,
+    "artifacts": [
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/preimage/elastic_ssh.py",
+        "bytes": 49806,
+        "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/preimage/test_elastic_ssh.py",
+        "bytes": 59288,
+        "sha256": "052e26a199a2d934d0b8f33c6af2aa76fbcf67a0e0835ec627d19e0b55db27de",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/attempt01/elastic_ssh.py",
+        "bytes": 58920,
+        "sha256": "ba3bfc9d6e171f2c460c115f8ab0dc54467a6d90c2b57a0c8991bf4cc721a1f4",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/attempt01/test_elastic_ssh.py",
+        "bytes": 75386,
+        "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-receipt.json",
+        "bytes": 4966,
+        "sha256": "31f34914103be49494f0182eb504df4eb91b3ef83f29bbab66c24e7a167bef7b",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-unittest.log",
+        "bytes": 4648,
+        "sha256": "642203a08fd53508d2bd5f0894c7bbe3bac8b12ddc06a35807d999f74f9d7ec7",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/elastic_ssh.py",
+        "bytes": 49806,
+        "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/test_elastic_ssh.py",
+        "bytes": 66297,
+        "sha256": "3d2f61003598d44b0417d0a4e5c7d5115b38b281a302a169544304b04cb9280b",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-receipt.json",
+        "bytes": 17318,
+        "sha256": "ea454c9cb7773f971000d7659a5888770133e7e4169b260605055984972488f5",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-unittest.log",
+        "bytes": 32517,
+        "sha256": "86a58cba9d9bd95c74e328584ff67c0bbd1785f891909462153e12ac08dd1afb",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-receipt.json",
+        "bytes": 1254,
+        "sha256": "d37dfc6853ccff05e651ba24b602d8ad4a1a8a6aca13ac70b2445e2f33bf1a7f",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-unittest.log",
+        "bytes": 12578,
+        "sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/run-fixtures07.py",
+        "bytes": 2107,
+        "sha256": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collect-fixture07.py",
+        "bytes": 2070,
+        "sha256": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/freeze07/elastic-ssh-07-repair-source.json.z",
+        "bytes": 82198,
+        "sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      },
+      {
+        "path": "audit/reality/raw/elastic-ssh-07-repair/freeze07/source-manifest.json",
+        "bytes": 2098,
+        "sha256": "9c62af1201f4c8d63c12cdd5de53e8ea8848fba5bf25cb6d32defd4adfe91923",
+        "bytes_match": true,
+        "sha256_match": true,
+        "checked_at_utc": "2026-12-07T18:26:07.755Z"
+      }
+    ],
+    "scope": "Only the 16 manifest-listed frozen repair artifacts plus the evidence manifest were reconciled. Live-positive and source08 directories are separate and were not recursively scanned or accepted."
+  },
+  "source_checks": {
+    "source_before_after": [
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "bytes": 58919,
+        "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "before_sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "after_sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "unchanged_during_review": true,
+        "equals_frozen_archive_content": true
+      },
+      {
+        "path": "scripts/reality/test_elastic_ssh.py",
+        "bytes": 75386,
+        "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+        "before_sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+        "after_sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+        "unchanged_during_review": true,
+        "equals_frozen_archive_content": true
+      }
+    ],
+    "inspection": [
+      {
+        "check": "trusted_controller_fingerprint_and_peer_fence",
+        "result": "SUPPORTED_WITH_TRUST_LIMIT",
+        "source_lines": [
+          151,
+          158,
+          179,
+          595,
+          616,
+          624
+        ],
+        "test_names": [
+          "test_repair_adapter_requires_fingerprint_and_binds_refresh_runtime",
+          "test_repair_controller_runtime_change_never_connects",
+          "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+          "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write"
+        ],
+        "detail": "Exact schema, valid nonzero boot UUID, seven positive namespace IDs, digest verification and two samples; controller rechecked before each call. Different boot required and peer boot/namespaces/node pinned. This is a trusted-observation fence, not attestation."
+      },
+      {
+        "check": "permission_denied_marker_is_indeterminate",
+        "result": "SUPPORTED",
+        "source_lines": [
+          174,
+          188,
+          633
+        ],
+        "test_names": [
+          "test_repair_permission_denied_inspect_retains_indeterminate_and_measures",
+          "test_repair_permission_denied_stage_installs_with_indeterminate_marker",
+          "test_repair_permission_denied_execute_passes_identity_before_first_write",
+          "test_repair_present_marker_rejects_all_programs_even_with_distinct_boot",
+          "test_repair_actual_kernel_eacces_inspect_stage_and_execute"
+        ],
+        "detail": "A denied stat retains PermissionError/errno and on_head=null. A peer requires valid distinct runtime. A present marker rejects. Permission EXECUTE fixtures deliberately stop at the first-write barrier."
+      },
+      {
+        "check": "stage_execute_recheck_before_first_write",
+        "result": "SUPPORTED_BY_SOURCE_AND_BOUNDED_FIXTURES",
+        "source_lines": [
+          363,
+          374,
+          383,
+          389,
+          390
+        ],
+        "test_names": [
+          "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+          "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write",
+          "test_repair_permission_denied_execute_passes_identity_before_first_write"
+        ],
+        "detail": "Initial identity checks precede source work, then second checks immediately precede installer/slot write boundaries. The fixtures do not establish an atomic sandbox against a malicious peer or arbitrary identity changes after a sample."
+      },
+      {
+        "check": "registry_authorization_and_strict_host_keys",
+        "result": "SUPPORTED_UNCHANGED",
+        "source_lines": [
+          573,
+          606,
+          616,
+          646,
+          729
+        ],
+        "authorize_sha256": "4b96a7ec4ffa1f1e648a57d497a47abc42ac898b5705fd215488b42df6d21ec9",
+        "authorize_body_equals_preimage": true,
+        "detail": "Authorization runs before each connection; pinning includes registry host, node and runtime. SSH retains StrictHostKeyChecking=yes and argv/shlex construction."
+      },
+      {
+        "check": "visible_capacity_admission_unchanged",
+        "result": "SUPPORTED_UNCHANGED_WITH_RESOURCE_LIMITS",
+        "source_lines": [
+          219,
+          659,
+          693
+        ],
+        "capacity_probe_sha256": "52383cd3bfcddaac7406fca1a962d56d5a9d7a21005b78a9cb6bfce081bb8c62",
+        "probe_bytes_equal_preimage": true,
+        "detail": "No edit of quota/cgroup probe was found. Missing/incomplete provenance is rejected and effective/ancestor capacity stays UNKNOWN. No aggregate entitlement is certified."
+      },
+      {
+        "check": "no_automatic_retry_of_started_work",
+        "result": "SUPPORTED_BY_FROZEN_SOURCE",
+        "source_lines": [
+          701,
+          894,
+          900,
+          941
+        ],
+        "detail": "Task validation requires max_attempts=1 and retry_safe=false. Driver execution/receipt failures become uncertain and stop further scheduling. Scheduler.finish acceptance is distinct from SUCCEEDED versus FAILED."
+      },
+      {
+        "check": "nonvacuous_receipt_contract",
+        "result": "SUPPORTED_BY_FROZEN_SOURCE",
+        "source_lines": [
+          695,
+          713,
+          761,
+          768
+        ],
+        "dependency_lines": {
+          "scripts/reality/elastic_scheduler.py": [
+            671,
+            695,
+            703,
+            713,
+            728,
+            734,
+            754
+          ],
+          "scripts/reality/packet_worker.py": [
+            327,
+            336
+          ]
+        },
+        "detail": "Bound job/cohort/attempt, exact source/final maps, command identities and recomputed test counts are validated. Empty, invalid and missing command evidence cannot become success. Individual skip policy remains a job expectation; final reviewed 82-fixture result has zero skips."
+      },
+      {
+        "check": "bounded_stderr_and_original_error_propagation",
+        "result": "SUPPORTED_FOR_FINITE_NONZERO_EXIT_WITH_E07_N1_EXCEPTION",
+        "source_lines": [
+          467,
+          475,
+          489,
+          518,
+          545,
+          850,
+          871
+        ],
+        "test_names": [
+          "test_repair_actual_stderr_is_bounded_drained_and_retained",
+          "test_repair_discovery_retains_actual_python_stderr_instead_of_cache_valueerror"
+        ],
+        "detail": "Finite nonzero stderr is drained with a 65536-byte cap, retained with exit code in SSHOperationError, and rethrown through discovery. Timeout and overflow have the diagnostic loss described in E07-N1."
+      },
+      {
+        "check": "original_71_method_names_preserved",
+        "result": "SUPPORTED",
+        "old_methods": 71,
+        "new_methods": 11,
+        "total_methods": 82,
+        "unchanged_old_method_bodies": 70,
+        "updated_existing_method": "test_actual_stage_legitimate_node_invokes_installer_and_verifies_source",
+        "detail": "The changed existing method preserves prior node/on_head/archive/source/installer/content assertions and adds runtime identity. Fixture helpers necessarily supply the new identity contract. No original method was removed."
+      }
+    ],
+    "attempt01_to_final": {
+      "changed_lines": 1,
+      "line": 374,
+      "before": "   guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')",
+      "after": "  guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')",
+      "detail": "Only one extra leading space in embedded STAGE was removed; final test bytes equal attempt01 test bytes.",
+      "all_other_source_lines_equal": true
+    }
+  },
+  "fixture_reconciliation": {
+    "partitions": [
+      {
+        "partition": "CAUSAL_PREIMAGE_RED",
+        "receipt_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-receipt.json",
+        "receipt_sha256": "31f34914103be49494f0182eb504df4eb91b3ef83f29bbab66c24e7a167bef7b",
+        "log_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-unittest.log",
+        "log_sha256": "642203a08fd53508d2bd5f0894c7bbe3bac8b12ddc06a35807d999f74f9d7ec7",
+        "recorded": {
+          "schema": 1,
+          "phase": "red",
+          "started_utc": "2026-12-07T17:53:40.428240+00:00",
+          "finished_utc": "2026-12-07T17:53:40.465923+00:00",
+          "hostname": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+          "pid": 547581,
+          "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+          "tests_run": 3,
+          "failures": 0,
+          "errors": 3,
+          "skipped": 0,
+          "all_passed": false,
+          "test_failures": [
+            {
+              "test": "test_repair_permission_denied_inspect_retains_indeterminate_and_measures (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_inspect_retains_indeterminate_and_measures)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 918, in test_repair_permission_denied_inspect_retains_indeterminate_and_measures\n    row = self.inspect()\n          ^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 734, in inspect\n    return self.program(adapter_module.INSPECT, ['/snapshot', base64.b64encode(b'{}').decode(),\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpj8d5kqm_/root/mscompute/gradio-terminal/studios.json'\n"
+            },
+            {
+              "test": "test_repair_permission_denied_stage_installs_with_indeterminate_marker (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 931, in test_repair_permission_denied_stage_installs_with_indeterminate_marker\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 25, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpo29f5t2w/root/mscompute/gradio-terminal/studios.json'\n"
+            },
+            {
+              "test": "test_repair_permission_denied_execute_passes_identity_before_first_write (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 945, in test_repair_permission_denied_execute_passes_identity_before_first_write\n    self.program(adapter_module.EXECUTE, execute)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 26, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpjb7gfafb/root/mscompute/gradio-terminal/studios.json'\n"
+            }
+          ],
+          "inputs": {
+            "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "scripts/reality/elastic_ssh.py": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+            "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "scripts/reality/test_elastic_ssh.py": "3d2f61003598d44b0417d0a4e5c7d5115b38b281a302a169544304b04cb9280b"
+          },
+          "log_sha256": "642203a08fd53508d2bd5f0894c7bbe3bac8b12ddc06a35807d999f74f9d7ec7",
+          "live_pilot": false,
+          "ssh_connections": 0
+        },
+        "input_hash_checks": [
+          {
+            "path": "scripts/reality/distribute_snapshot.py",
+            "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "bytes": 4901,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_scheduler.py",
+            "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "bytes": 41228,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_ssh.py",
+            "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+            "bytes": 49806,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/packet_worker.py",
+            "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "bytes": 17289,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/run_source_job.py",
+            "sha256": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "bytes": 3497,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/test_elastic_ssh.py",
+            "sha256": "3d2f61003598d44b0417d0a4e5c7d5115b38b281a302a169544304b04cb9280b",
+            "bytes": 66297,
+            "match": true
+          }
+        ],
+        "log_summary_matches": true,
+        "raw_receipt_exit_code_present": false,
+        "exit_code_reported_by_repair": 1,
+        "exit_code_inferred_from_runner_contract": 1,
+        "not_pooled_with_other_attempts": true
+      },
+      {
+        "partition": "FAILED_REPAIR_ATTEMPT_01",
+        "receipt_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-receipt.json",
+        "receipt_sha256": "ea454c9cb7773f971000d7659a5888770133e7e4169b260605055984972488f5",
+        "log_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-unittest.log",
+        "log_sha256": "86a58cba9d9bd95c74e328584ff67c0bbd1785f891909462153e12ac08dd1afb",
+        "recorded": {
+          "schema": 1,
+          "phase": "green",
+          "started_utc": "2026-12-07T18:03:10.235526+00:00",
+          "finished_utc": "2026-12-07T18:03:15.263840+00:00",
+          "hostname": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+          "pid": 486630,
+          "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+          "tests_run": 82,
+          "failures": 2,
+          "errors": 15,
+          "skipped": 0,
+          "all_passed": false,
+          "test_failures": [
+            {
+              "test": "test_repair_actual_kernel_eacces_inspect_stage_and_execute (test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute) (program='STAGE')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1155, in test_repair_actual_kernel_eacces_inspect_stage_and_execute\n    self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 19, in <module>\n  File \"<actual-permission-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n\n"
+            },
+            {
+              "test": "test_repair_actual_kernel_eacces_inspect_stage_and_execute (test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute) (program='EXECUTE')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1155, in test_repair_actual_kernel_eacces_inspect_stage_and_execute\n    self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 19, in <module>\n  File \"<actual-permission-program>\", line 71, in <module>\n  File \"<actual-permission-program>\", line 58, in verify\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp3z9ge87n/snapshot/snapshot-manifest.json'\n\n"
+            },
+            {
+              "test": "test_actual_stage_bad_digest_never_invokes_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_bad_digest_never_invokes_installer)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1091, in test_actual_stage_bad_digest_never_invokes_installer\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_actual_stage_changed_identity_rejects_before_read_or_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_changed_identity_rejects_before_read_or_installer)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1064, in test_actual_stage_changed_identity_rejects_before_read_or_installer\n    self.program(adapter_module.STAGE, args, b'not even a valid archive', node='node-B')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_actual_stage_head_marker_rejects_before_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_head_marker_rejects_before_installer)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1072, in test_actual_stage_head_marker_rejects_before_installer\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_actual_stage_legitimate_node_invokes_installer_and_verifies_source (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_legitimate_node_invokes_installer_and_verifies_source)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1077, in test_actual_stage_legitimate_node_invokes_installer_and_verifies_source\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_permission_denied_execute_passes_identity_before_first_write (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 984, in test_repair_permission_denied_execute_passes_identity_before_first_write\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_permission_denied_stage_installs_with_indeterminate_marker (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker)",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 976, in test_repair_permission_denied_stage_installs_with_indeterminate_marker\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_present_marker_rejects_all_programs_even_with_distinct_boot (test_elastic_ssh.EmbeddedPrograms.test_repair_present_marker_rejects_all_programs_even_with_distinct_boot) (program='STAGE')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1053, in test_repair_present_marker_rejects_all_programs_even_with_distinct_boot\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='same-head')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='same-boot-other-namespace')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='unknown')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='changed-boot')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='changed-namespace')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write (test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write) (program='STAGE', missing='proc/sys/kernel/random/boot_id')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1037, in test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write (test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write) (program='STAGE', missing='proc/self/ns/pid')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1037, in test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            },
+            {
+              "test": "test_remote_programs_are_python_syntax_valid (test_elastic_ssh.Fixture.test_remote_programs_are_python_syntax_valid) (program='STAGE')",
+              "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 688, in test_remote_programs_are_python_syntax_valid\n    compile(getattr(adapter_module, name), '<remote-' + name + '>', 'exec')\n  File \"<remote-STAGE>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+            }
+          ],
+          "inputs": {
+            "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "scripts/reality/elastic_ssh.py": "ba3bfc9d6e171f2c460c115f8ab0dc54467a6d90c2b57a0c8991bf4cc721a1f4",
+            "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+          },
+          "log_sha256": "86a58cba9d9bd95c74e328584ff67c0bbd1785f891909462153e12ac08dd1afb",
+          "live_pilot": false,
+          "ssh_connections": 0
+        },
+        "input_hash_checks": [
+          {
+            "path": "scripts/reality/distribute_snapshot.py",
+            "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "bytes": 4901,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_scheduler.py",
+            "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "bytes": 41228,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_ssh.py",
+            "sha256": "ba3bfc9d6e171f2c460c115f8ab0dc54467a6d90c2b57a0c8991bf4cc721a1f4",
+            "bytes": 58920,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/packet_worker.py",
+            "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "bytes": 17289,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/run_source_job.py",
+            "sha256": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "bytes": 3497,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/test_elastic_ssh.py",
+            "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+            "bytes": 75386,
+            "match": true
+          }
+        ],
+        "log_summary_matches": true,
+        "raw_receipt_exit_code_present": false,
+        "exit_code_reported_by_repair": 1,
+        "exit_code_inferred_from_runner_contract": 1,
+        "not_pooled_with_other_attempts": true
+      },
+      {
+        "partition": "FINAL_FROZEN_FIXTURE_PASS",
+        "receipt_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-receipt.json",
+        "receipt_sha256": "d37dfc6853ccff05e651ba24b602d8ad4a1a8a6aca13ac70b2445e2f33bf1a7f",
+        "log_path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-unittest.log",
+        "log_sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+        "recorded": {
+          "schema": 1,
+          "phase": "green",
+          "label": "green-attempt02",
+          "started_utc": "2026-12-07T18:07:29.582955+00:00",
+          "finished_utc": "2026-12-07T18:07:34.674374+00:00",
+          "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+          "pid": 122260,
+          "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+          "tests_run": 82,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "all_passed": true,
+          "test_failures": [],
+          "inputs": {
+            "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+            "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+          },
+          "log_sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+          "live_pilot": false,
+          "ssh_connections": 0
+        },
+        "input_hash_checks": [
+          {
+            "path": "scripts/reality/distribute_snapshot.py",
+            "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "bytes": 4901,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_scheduler.py",
+            "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "bytes": 41228,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/elastic_ssh.py",
+            "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+            "bytes": 58919,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/packet_worker.py",
+            "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "bytes": 17289,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/run_source_job.py",
+            "sha256": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "bytes": 3497,
+            "match": true
+          },
+          {
+            "path": "scripts/reality/test_elastic_ssh.py",
+            "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+            "bytes": 75386,
+            "match": true
+          }
+        ],
+        "log_summary_matches": true,
+        "raw_receipt_exit_code_present": false,
+        "exit_code_reported_by_repair": 0,
+        "exit_code_inferred_from_runner_contract": 0,
+        "not_pooled_with_other_attempts": true
+      }
+    ],
+    "final": {
+      "receipt_sha256": "d37dfc6853ccff05e651ba24b602d8ad4a1a8a6aca13ac70b2445e2f33bf1a7f",
+      "log_sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+      "tests_run": 82,
+      "executed_method_outcomes": 82,
+      "pass": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "missing": 0,
+      "duplicate_methods": 0,
+      "extra_methods": 0,
+      "all_declared_methods_have_one_pass_log_line": true,
+      "log_summary": "Ran 82 tests in 5.091s; OK",
+      "inventory": {
+        "log_named_count": 82,
+        "source_declared_count": 82,
+        "missing": [],
+        "duplicate": [],
+        "unexpected": [],
+        "skipped": 0,
+        "new_test_methods": 11,
+        "prior_method_names_retained": 71,
+        "unchanged_prior_test_bodies": 70,
+        "updated_prior_test_bodies": 1,
+        "updated_prior_assertions_preserve_old_checks_and_add_runtime": true
+      },
+      "ledger": [
+        {
+          "id": "test_elastic_ssh.BoundedPipePrograms.test_actual_duplex_pipe_drains_before_large_stdin_write_finishes",
+          "name": "test_actual_duplex_pipe_drains_before_large_stdin_write_finishes",
+          "status": "PASS",
+          "line": 1,
+          "source_line": 1182,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.BoundedPipePrograms.test_actual_excess_output_is_stopped_at_capture_bound_and_joined",
+          "name": "test_actual_excess_output_is_stopped_at_capture_bound_and_joined",
+          "status": "PASS",
+          "line": 2,
+          "source_line": 1189,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.BoundedPipePrograms.test_actual_pipe_deadline_kills_and_joins_owned_process",
+          "name": "test_actual_pipe_deadline_kills_and_joins_owned_process",
+          "status": "PASS",
+          "line": 3,
+          "source_line": 1194,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.BoundedPipePrograms.test_actual_valid_json_with_nonzero_exit_cannot_pass",
+          "name": "test_actual_valid_json_with_nonzero_exit_cannot_pass",
+          "status": "PASS",
+          "line": 4,
+          "source_line": 1200,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.BoundedPipePrograms.test_repair_actual_stderr_is_bounded_drained_and_retained",
+          "name": "test_repair_actual_stderr_is_bounded_drained_and_retained",
+          "status": "PASS",
+          "line": 5,
+          "source_line": 1205,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_broadest_mount_exposes_parent_limits",
+          "name": "test_actual_inspect_broadest_mount_exposes_parent_limits",
+          "status": "PASS",
+          "line": 6,
+          "source_line": 913,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_decodes_mountinfo_spaces_and_backslashes",
+          "name": "test_actual_inspect_decodes_mountinfo_spaces_and_backslashes",
+          "status": "PASS",
+          "line": 7,
+          "source_line": 836,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_invalid_period_or_empty_affinity_cannot_admit",
+          "name": "test_actual_inspect_invalid_period_or_empty_affinity_cannot_admit",
+          "status": "PASS",
+          "line": 8,
+          "source_line": 924,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_memavailable_and_affinity_reduce_policy_caps",
+          "name": "test_actual_inspect_memavailable_and_affinity_reduce_policy_caps",
+          "status": "PASS",
+          "line": 9,
+          "source_line": 906,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_missing_quota_or_period_is_unknown_not_zero",
+          "name": "test_actual_inspect_missing_quota_or_period_is_unknown_not_zero",
+          "status": "PASS",
+          "line": 10,
+          "source_line": 843,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_slash_mapping_requires_membership_witness",
+          "name": "test_actual_inspect_slash_mapping_requires_membership_witness",
+          "status": "PASS",
+          "line": 11,
+          "source_line": 809,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_slash_without_membership_witness_is_unknown",
+          "name": "test_actual_inspect_slash_without_membership_witness_is_unknown",
+          "status": "PASS",
+          "line": 12,
+          "source_line": 821,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_unlimited_leaf_keeps_finite_parent_limit",
+          "name": "test_actual_inspect_unlimited_leaf_keeps_finite_parent_limit",
+          "status": "PASS",
+          "line": 13,
+          "source_line": 897,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_unlimited_memory_does_not_manufacture_entitlement",
+          "name": "test_actual_inspect_unlimited_memory_does_not_manufacture_entitlement",
+          "status": "PASS",
+          "line": 14,
+          "source_line": 880,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_unreadable_memory_usage_is_unknown",
+          "name": "test_actual_inspect_unreadable_memory_usage_is_unknown",
+          "status": "PASS",
+          "line": 15,
+          "source_line": 853,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_unreadable_visible_ancestor_retains_incomplete_provenance",
+          "name": "test_actual_inspect_unreadable_visible_ancestor_retains_incomplete_provenance",
+          "status": "PASS",
+          "line": 16,
+          "source_line": 861,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_unrelated_mount_does_not_fall_back_to_root",
+          "name": "test_actual_inspect_unrelated_mount_does_not_fall_back_to_root",
+          "status": "PASS",
+          "line": 17,
+          "source_line": 828,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_v1_kubernetes_exact_mount_root",
+          "name": "test_actual_inspect_v1_kubernetes_exact_mount_root",
+          "status": "PASS",
+          "line": 18,
+          "source_line": 782,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_v1_uses_lower_visible_ancestor_bounds",
+          "name": "test_actual_inspect_v1_uses_lower_visible_ancestor_bounds",
+          "status": "PASS",
+          "line": 19,
+          "source_line": 792,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_v2_uses_lower_visible_ancestor_bounds",
+          "name": "test_actual_inspect_v2_uses_lower_visible_ancestor_bounds",
+          "status": "PASS",
+          "line": 20,
+          "source_line": 801,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_inspect_zero_remaining_and_zero_quota_are_measured_zero",
+          "name": "test_actual_inspect_zero_remaining_and_zero_quota_are_measured_zero",
+          "status": "PASS",
+          "line": 21,
+          "source_line": 871,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_stage_bad_digest_never_invokes_installer",
+          "name": "test_actual_stage_bad_digest_never_invokes_installer",
+          "status": "PASS",
+          "line": 22,
+          "source_line": 1086,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_stage_changed_identity_rejects_before_read_or_installer",
+          "name": "test_actual_stage_changed_identity_rejects_before_read_or_installer",
+          "status": "PASS",
+          "line": 23,
+          "source_line": 1060,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_stage_head_marker_rejects_before_installer",
+          "name": "test_actual_stage_head_marker_rejects_before_installer",
+          "status": "PASS",
+          "line": 24,
+          "source_line": 1067,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_actual_stage_legitimate_node_invokes_installer_and_verifies_source",
+          "name": "test_actual_stage_legitimate_node_invokes_installer_and_verifies_source",
+          "status": "PASS",
+          "line": 25,
+          "source_line": 1075,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write",
+          "name": "test_repair_permission_denied_execute_passes_identity_before_first_write",
+          "status": "PASS",
+          "line": 26,
+          "source_line": 982,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_inspect_retains_indeterminate_and_measures",
+          "name": "test_repair_permission_denied_inspect_retains_indeterminate_and_measures",
+          "status": "PASS",
+          "line": 27,
+          "source_line": 960,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker",
+          "name": "test_repair_permission_denied_stage_installs_with_indeterminate_marker",
+          "status": "PASS",
+          "line": 28,
+          "source_line": 973,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_present_marker_rejects_all_programs_even_with_distinct_boot",
+          "name": "test_repair_present_marker_rejects_all_programs_even_with_distinct_boot",
+          "status": "PASS",
+          "line": 29,
+          "source_line": 1045,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+          "name": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+          "status": "PASS",
+          "line": 30,
+          "source_line": 994,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write",
+          "name": "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write",
+          "status": "PASS",
+          "line": 31,
+          "source_line": 1024,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_actual_cli_constructs_checkpoint_with_core_uncertainty_policy",
+          "name": "test_actual_cli_constructs_checkpoint_with_core_uncertainty_policy",
+          "status": "PASS",
+          "line": 32,
+          "source_line": 645,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_actual_cli_recovers_same_bound_policy_and_preserves_one_task",
+          "name": "test_actual_cli_recovers_same_bound_policy_and_preserves_one_task",
+          "status": "PASS",
+          "line": 33,
+          "source_line": 653,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_actual_cli_rejects_permissive_checkpoint_before_recovery_write",
+          "name": "test_actual_cli_rejects_permissive_checkpoint_before_recovery_write",
+          "status": "PASS",
+          "line": 34,
+          "source_line": 663,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_all_skipped_tests_are_known_failure_never_pass",
+          "name": "test_all_skipped_tests_are_known_failure_never_pass",
+          "status": "PASS",
+          "line": 35,
+          "source_line": 546,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_archive_and_job_use_canonical_binding",
+          "name": "test_archive_and_job_use_canonical_binding",
+          "status": "PASS",
+          "line": 36,
+          "source_line": 174,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_authorization_revoked_between_inspection_and_stage",
+          "name": "test_authorization_revoked_between_inspection_and_stage",
+          "status": "PASS",
+          "line": 37,
+          "source_line": 343,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_changed_command_contract_rejects_old_job_digest",
+          "name": "test_changed_command_contract_rejects_old_job_digest",
+          "status": "PASS",
+          "line": 38,
+          "source_line": 511,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_cleanup_scope_cannot_be_omitted_or_upgraded_to_full_containment",
+          "name": "test_cleanup_scope_cannot_be_omitted_or_upgraded_to_full_containment",
+          "status": "PASS",
+          "line": 39,
+          "source_line": 466,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_discovery_width_never_exceeds_one_available_parallel_slot",
+          "name": "test_discovery_width_never_exceeds_one_available_parallel_slot",
+          "status": "PASS",
+          "line": 40,
+          "source_line": 225,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_durable_fixture_receipt_completes_and_is_retained",
+          "name": "test_durable_fixture_receipt_completes_and_is_retained",
+          "status": "PASS",
+          "line": 41,
+          "source_line": 414,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_dynamic_duplicate_namespace_is_blocked",
+          "name": "test_dynamic_duplicate_namespace_is_blocked",
+          "status": "PASS",
+          "line": 42,
+          "source_line": 407,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_empty_suite_cannot_be_reported_as_success",
+          "name": "test_empty_suite_cannot_be_reported_as_success",
+          "status": "PASS",
+          "line": 43,
+          "source_line": 537,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_forged_test_count_is_recomputed",
+          "name": "test_forged_test_count_is_recomputed",
+          "status": "PASS",
+          "line": 44,
+          "source_line": 570,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_format_difference_requires_unchanged_source",
+          "name": "test_format_difference_requires_unchanged_source",
+          "status": "PASS",
+          "line": 45,
+          "source_line": 578,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_head_is_not_eligible_or_implicit_relay",
+          "name": "test_head_is_not_eligible_or_implicit_relay",
+          "status": "PASS",
+          "line": 46,
+          "source_line": 354,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_implicit_relay_event_is_rejected_by_core",
+          "name": "test_implicit_relay_event_is_rejected_by_core",
+          "status": "PASS",
+          "line": 47,
+          "source_line": 493,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_initial_discovery_warms_fourteen_peers_concurrently_then_rotates_two",
+          "name": "test_initial_discovery_warms_fourteen_peers_concurrently_then_rotates_two",
+          "status": "PASS",
+          "line": 48,
+          "source_line": 189,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_known_test_failure_is_terminal_without_retry",
+          "name": "test_known_test_failure_is_terminal_without_retry",
+          "status": "PASS",
+          "line": 49,
+          "source_line": 563,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_larger_than_two_cpu_worker_task_rejected",
+          "name": "test_larger_than_two_cpu_worker_task_rejected",
+          "status": "PASS",
+          "line": 50,
+          "source_line": 612,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_memory_reservation_cannot_fit_smaller_peer",
+          "name": "test_memory_reservation_cannot_fit_smaller_peer",
+          "status": "PASS",
+          "line": 51,
+          "source_line": 332,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_min_tests_zero_or_missing_blocks_adapter",
+          "name": "test_min_tests_zero_or_missing_blocks_adapter",
+          "status": "PASS",
+          "line": 52,
+          "source_line": 517,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_missing_cleanup_confirmation_cannot_complete",
+          "name": "test_missing_cleanup_confirmation_cannot_complete",
+          "status": "PASS",
+          "line": 53,
+          "source_line": 452,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_new_registered_worker_arrives_while_queued",
+          "name": "test_new_registered_worker_arrives_while_queued",
+          "status": "PASS",
+          "line": 54,
+          "source_line": 178,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_new_worker_can_execute_while_original_worker_is_still_busy",
+          "name": "test_new_worker_can_execute_while_original_worker_is_still_busy",
+          "status": "PASS",
+          "line": 55,
+          "source_line": 250,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_per_peer_cpu_and_single_slot_prevent_oversubscription",
+          "name": "test_per_peer_cpu_and_single_slot_prevent_oversubscription",
+          "status": "PASS",
+          "line": 56,
+          "source_line": 323,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_positive_numbers_without_complete_visible_provenance_never_stage",
+          "name": "test_positive_numbers_without_complete_visible_provenance_never_stage",
+          "status": "PASS",
+          "line": 57,
+          "source_line": 398,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_registry_is_rechecked_after_concurrent_warm_discovery",
+          "name": "test_registry_is_rechecked_after_concurrent_warm_discovery",
+          "status": "PASS",
+          "line": 58,
+          "source_line": 235,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_remote_programs_are_python_syntax_valid",
+          "name": "test_remote_programs_are_python_syntax_valid",
+          "status": "PASS",
+          "line": 59,
+          "source_line": 685,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_repair_adapter_requires_fingerprint_and_binds_refresh_runtime",
+          "name": "test_repair_adapter_requires_fingerprint_and_binds_refresh_runtime",
+          "status": "PASS",
+          "line": 60,
+          "source_line": 360,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_repair_controller_runtime_change_never_connects",
+          "name": "test_repair_controller_runtime_change_never_connects",
+          "status": "PASS",
+          "line": 61,
+          "source_line": 373,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_repair_discovery_retains_actual_python_stderr_instead_of_cache_valueerror",
+          "name": "test_repair_discovery_retains_actual_python_stderr_instead_of_cache_valueerror",
+          "status": "PASS",
+          "line": 62,
+          "source_line": 379,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_reported_ok_below_minimum_is_rejected",
+          "name": "test_reported_ok_below_minimum_is_rejected",
+          "status": "PASS",
+          "line": 63,
+          "source_line": 553,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_retry_safe_or_multiple_attempts_rejected",
+          "name": "test_retry_safe_or_multiple_attempts_rejected",
+          "status": "PASS",
+          "line": 64,
+          "source_line": 607,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_same_completion_is_idempotent_conflicting_duplicate_rejected",
+          "name": "test_same_completion_is_idempotent_conflicting_duplicate_rejected",
+          "status": "PASS",
+          "line": 65,
+          "source_line": 674,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_second_head_cannot_own_same_checkpoint",
+          "name": "test_second_head_cannot_own_same_checkpoint",
+          "status": "PASS",
+          "line": 66,
+          "source_line": 616,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_slow_inspection_does_not_hold_scheduler_lock",
+          "name": "test_slow_inspection_does_not_hold_scheduler_lock",
+          "status": "PASS",
+          "line": 67,
+          "source_line": 273,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_stage_digest_mismatch_cannot_admit_worker",
+          "name": "test_stage_digest_mismatch_cannot_admit_worker",
+          "status": "PASS",
+          "line": 68,
+          "source_line": 427,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_staging_wrong_node_or_head_reply_never_admits",
+          "name": "test_staging_wrong_node_or_head_reply_never_admits",
+          "status": "PASS",
+          "line": 69,
+          "source_line": 439,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_started_recovery_never_reexecutes_mutational_task",
+          "name": "test_started_recovery_never_reexecutes_mutational_task",
+          "status": "PASS",
+          "line": 70,
+          "source_line": 599,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_task_deadline_reserves_remote_runner_and_collection_headroom",
+          "name": "test_task_deadline_reserves_remote_runner_and_collection_headroom",
+          "status": "PASS",
+          "line": 71,
+          "source_line": 529,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_timeout_remains_uncertain_and_never_starts_duplicate",
+          "name": "test_timeout_remains_uncertain_and_never_starts_duplicate",
+          "status": "PASS",
+          "line": 72,
+          "source_line": 586,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_unknown_cpu_fails_closed",
+          "name": "test_unknown_cpu_fails_closed",
+          "status": "PASS",
+          "line": 73,
+          "source_line": 305,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_unknown_memory_fails_closed",
+          "name": "test_unknown_memory_fails_closed",
+          "status": "PASS",
+          "line": 74,
+          "source_line": 317,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_unregistered_target_is_never_connected",
+          "name": "test_unregistered_target_is_never_connected",
+          "status": "PASS",
+          "line": 75,
+          "source_line": 338,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_wrong_cohort_attempt_and_job_digest_each_rejected",
+          "name": "test_wrong_cohort_attempt_and_job_digest_each_rejected",
+          "status": "PASS",
+          "line": 76,
+          "source_line": 501,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_wrong_node_receipt_is_rejected",
+          "name": "test_wrong_node_receipt_is_rejected",
+          "status": "PASS",
+          "line": 77,
+          "source_line": 483,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_zero_cpu_never_stages_or_admits",
+          "name": "test_zero_cpu_never_stages_or_admits",
+          "status": "PASS",
+          "line": 78,
+          "source_line": 298,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.Fixture.test_zero_memory_never_admits",
+          "name": "test_zero_memory_never_admits",
+          "status": "PASS",
+          "line": 79,
+          "source_line": 311,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute",
+          "name": "test_repair_actual_kernel_eacces_inspect_stage_and_execute",
+          "status": "PASS",
+          "line": 80,
+          "source_line": 1097,
+          "new_in_repair": true
+        },
+        {
+          "id": "test_elastic_ssh.RemoteLifecyclePrograms.test_actual_normal_group_lifecycle_and_slot_contention",
+          "name": "test_actual_normal_group_lifecycle_and_slot_contention",
+          "status": "PASS",
+          "line": 81,
+          "source_line": 1366,
+          "new_in_repair": false
+        },
+        {
+          "id": "test_elastic_ssh.RemoteLifecyclePrograms.test_actual_timeout_is_uncertain_and_slot_released_without_terminal_success",
+          "name": "test_actual_timeout_is_uncertain_and_slot_released_without_terminal_success",
+          "status": "PASS",
+          "line": 82,
+          "source_line": 1394,
+          "new_in_repair": false
+        }
+      ]
+    },
+    "causal_red": {
+      "tests": 3,
+      "errors": 3,
+      "permission_error_errno13_tracebacks": 3,
+      "source_matches_preimage": true,
+      "test_source_differs_from_final": true,
+      "detail": "The retained red harness is a distinct early test revision. Each selected permission regression reaches the original Path.exists stat and raises PermissionError. This supports the causal marker-denial fix; it is not all 82 tests run against preimage."
+    },
+    "failed_attempt01": {
+      "tests": 82,
+      "failures": 2,
+      "errors": 15,
+      "skipped": 0,
+      "accepted_as_pass": false,
+      "detail": "Failed attempt is retained as failure. Its exact source differs from the final source by the single embedded-STAGE indentation correction. The final pass is not aggregated with this attempt."
+    },
+    "receipt_limits": [
+      "Raw fixture receipts do not contain an exit_code field. Repair reports record 1/1/0; the archived runner exits according to result.wasSuccessful(). This review distinguishes report/inference from a directly recorded raw OS exit code.",
+      "The final archived runner binds label green-attempt02. Older red/first-attempt raw receipts omit label and no full earlier runner version was retained; their exact input modules and logs are retained and independently hash-bound.",
+      "Input module hashes are recorded after the suite. The fixture evidence has no complete before/after source maps or application canonical job/cohort/attempt receipt contract. It establishes the stated six-module fixture run, not an immutable application validation cohort.",
+      "All 82 final named methods pass. Subtests are coverage cases within those methods, not extra executed methods. There are 15 controlled runtime-denial, six missing-procfs and three present-marker subcases described by source.",
+      "No live SSH connections or network admission were performed by the fixture runner according to its static harness and raw receipts; synthetic transport/procfs fixtures coexist with real disposable local process/kernel-permission probes."
+    ]
+  },
+  "findings": [
+    {
+      "id": "E07-N1",
+      "classification": "DIAGNOSTIC_DEFECT",
+      "priority": "P3",
+      "blocks_bounded_fixture_acceptance": false,
+      "title": "Timeout and capture-overflow paths discard already captured stderr",
+      "source": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 515
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 527
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 543
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 549
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 475
+        }
+      ],
+      "trigger": "A peer emits useful stderr before remaining alive past its SSH deadline, or exceeds the capture cap.",
+      "reason": "The two explicit TimeoutExpired constructions carry stdout only; the overflow guard raises a plain ValueError. The cleanup path waits and rethrows without attaching the retained stderr prefix or final local return code. exception_evidence preserves stderr/returncode only for SSHOperationError.",
+      "impact": "Admission/execution still rejects or becomes uncertain. Original diagnostic text may be lost precisely on bounded timeout/overflow failures; this is not a demonstrated false-PASS or head-admission bypass.",
+      "basis": "Independent static source tracing; these combined diagnostic cases were not exercised in this review. Existing fixtures separately exercise timeout, overflow and a finite nonzero stderr failure.",
+      "recommendation": "Retain a bounded stderr prefix, truncation indicator and final owned-process status on deadline/overflow exceptions while keeping the same rejection and size limits. No source edit made."
+    }
+  ],
+  "residual_safety_boundaries": [
+    {
+      "id": "E07-L1",
+      "classification": "RESIDUAL_SAFETY_BOUNDARY",
+      "title": "Runner-process-group cleanup is not containment of all descendants",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 406
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 410
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 441
+        },
+        {
+          "path": "scripts/reality/packet_worker.py",
+          "line": 134
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "line": 1216
+        }
+      ],
+      "concrete_failure_mode": "The packet worker launches command groups with start_new_session=True. If its runner is externally killed before the command cleanup finally-block completes, that command group is outside the wrapper runner PGID. A descendant using setsid can likewise escape group cleanup. The wrapper original group can be gone without establishing that escaped work stopped.",
+      "scope": "Acknowledged pre-existing residual safety gap, not a newly introduced identity-repair regression. Ordinary original-group success/timeout fixtures cannot close it.",
+      "certified": false
+    },
+    {
+      "id": "E07-L2",
+      "classification": "RESOURCE_SCOPE_LIMIT",
+      "title": "Visible quota admission and per-process RLIMITs do not reserve aggregate resources",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 392
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 393
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 659
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 1000
+        }
+      ],
+      "concrete_failure_mode": "Each process inherits its own RLIMIT_AS and RLIMIT_CPU; multiple children can consume more in aggregate than one process cap. CPU affinity constrains eligible CPUs but does not dedicate or reserve CPU time. Hidden cgroup ancestors/effective spare capacity remain unknown.",
+      "scope": "The frozen report already bounds this as visible cgroup sampling, one slot per peer and per-process limits. Do not certify aggregate cgroup enforcement or dedicated capacity.",
+      "certified": false
+    },
+    {
+      "id": "E07-L3",
+      "classification": "IDENTITY_TRUST_LIMIT",
+      "title": "Runtime fingerprint fences honest observations and conservatively rejects same-boot peers",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 151
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 158
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 182
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "line": 624
+        }
+      ],
+      "concrete_failure_mode": "The digest authenticates consistency of boot/namespace values, not a malicious remote host. Forged procfs or a malicious authorized peer is outside the proof. Same controller boot is rejected even with different namespace IDs, so a repair can remain unavailable in a shared-kernel deployment.",
+      "scope": "No physical-machine count, independent hardware, malicious-peer attestation or positive live admission can be derived from the fixture pass.",
+      "certified": false
+    },
+    {
+      "id": "E07-L4",
+      "classification": "EVIDENCE_SCOPE_LIMIT",
+      "title": "The repair freeze and fixture runner do not prove a complete application cohort",
+      "evidence": [
+        {
+          "path": "audit/reality/raw/elastic-ssh-07-repair/freeze07/source-manifest.json"
+        },
+        {
+          "path": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/run-fixtures07.py",
+          "line": 25
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "line": 982
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "line": 1097
+        }
+      ],
+      "scope": "Eight archived files, six fixture input hashes, synthetic procfs/SSH responses plus real local kernel permission and process fixtures. Permission EXECUTE probes stop at the first os.open write boundary. Fixture inputs are hashed after the suite; no raw before/after source maps, canonical application job/attempt binding, live SSH transport, Go runtime execution or application08 receipt set are present in this fixture partition.",
+      "certified": false
+    }
+  ],
+  "partition_preservation": {
+    "source06": {
+      "verdict": "FAIL",
+      "reason": "Zero admitted live tasks/zero started attempts is not repaired retroactively by fixture acceptance or an owner-reported later live result.",
+      "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738"
+    },
+    "source06_msc": {
+      "original_10": "9 PASS with 162 executed plus 1 REJECT with 14 skipped",
+      "browser_correction": "Separate accepted 14 executed/0 skipped partition; prior review unchanged."
+    },
+    "application07": {
+      "verdict": "FAIL",
+      "root_pass": 528,
+      "root_skip": 7,
+      "root_missing_or_incomplete": 41,
+      "reason": "Shard12 crash/incomplete Go events and system-tag exclusions remain failed/incomplete; elastic07 fixtures do not certify Go changes."
+    },
+    "elastic07_live": {
+      "owner": "Agent1",
+      "status": "NOT_INDEPENDENTLY_REVIEWED_HERE",
+      "observed_owner_report": "COMPLETED_PASS",
+      "detail": "The later progress snapshot reports two receipts and eleven targeted tests. No live raw/receipt set was read or accepted for this review."
+    },
+    "application08": {
+      "status": "AWAIT_ACTUAL_FROZEN_COHORT_RAW",
+      "product_repair_certification": false,
+      "detail": "Progress reports a received 761-file source08 closure pending validation. No source08 cohort, Go red/green job, tagged-system run or integration result is certified here."
+    },
+    "prior_reports_and_source06_references_hash_checks": [
+      {
+        "path": "audit/reality/workers/elastic06-independent-review.json",
+        "sha256": "1e643ab0d29c313c3901ddf65256737cb1e10785a957630778b7e58beca14e4c",
+        "bytes": 28339,
+        "match": true
+      },
+      {
+        "path": "audit/reality/workers/integration-06-msc-independent-review.json",
+        "sha256": "82dac31dfdfd4caeac183753ee3791a6fab13581de454421a7e4f016f07c3fb3",
+        "bytes": 206095,
+        "match": true
+      },
+      {
+        "path": "audit/reality/workers/application07-regressions-independent-review.json",
+        "sha256": "07606371ad19c8941ea9e5ecb9a724323f21cf6e9bfbf6a17c6faa69a5841783",
+        "bytes": 7186040,
+        "match": true
+      },
+      {
+        "path": "audit/reality/workers/elastic06-inspection-diagnostic.json",
+        "sha256": "2e5a38550e66691fe2c612e523005cd5127b16595e2d27c6469f2366359c810d",
+        "bytes": 25609,
+        "match": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+        "sha256": "8fe5da175df73a04d29ccd11bd36bcda71677415dd4430dc944da1bdb63be51f",
+        "bytes": 6444,
+        "match": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+        "sha256": "c07fa87ca20656cc7df719e73814b61e008943397ce832ee89a5c47516ef7831",
+        "bytes": 824090,
+        "match": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+        "sha256": "8ebc4772d6d442b401dd6f1e1090b52fb676a6aefda39c750b26251b605f20eb",
+        "bytes": 1115,
+        "match": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/source-manifest.json",
+        "sha256": "21eb08d4761d4f603fe28a986e6de0696dbc4b4513d0fbfe1783701025f888b3",
+        "bytes": 86293,
+        "match": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/focused-summary.json",
+        "sha256": "d68e78a2761bb944207db7f2e68620fbdb56ed68501b7207cf86d4907280a2a5",
+        "bytes": 1315,
+        "match": true
+      }
+    ]
+  },
+  "tools_used": [
+    {
+      "tool": "functions.mcp__node_repl__js",
+      "operations": [
+        "node:fs/promises local readFile for exact sources, receipts and raw artifacts",
+        "node:crypto SHA-256 for raw bytes and source block hashes",
+        "node:zlib inflateSync of the frozen eight-file archive",
+        "strict JSON parsing and node:assert/strict checks",
+        "Static Python source/test inspection without executing imported code",
+        "Exclusive local review JSON write and fresh readback verification"
+      ],
+      "shell_started": false,
+      "tests_started": false,
+      "offload_invoked": false,
+      "policy": "All requested work here was local source/evidence read and report authoring. No shell command was needed; the ms-offload-only shell restriction was preserved."
+    }
+  ],
+  "verification": {
+    "checked_at_utc": "2026-12-07T18:26:07.755Z",
+    "source_pins_match_fresh_local_reads": true,
+    "all_frozen_artifact_hashes_match_fresh_reads": true,
+    "prior_report_hashes_match": true,
+    "final_82_method_reconciliation_pass": true,
+    "report_readback_required": true
+  }
+}

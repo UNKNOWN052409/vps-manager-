@@ -22,11 +22,13 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"math"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/omega-vps/nexus/internal/capability"
 	"github.com/omega-vps/nexus/internal/cognitive"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/optimizer"
@@ -354,6 +356,14 @@ func (e *Engine) insertCheckpoints(g *ExecutionGraph) {
 
 // validateGraph ensures the DAG is acyclic and all deps are satisfiable.
 func (e *Engine) validateGraph(g *ExecutionGraph) error {
+	if g == nil {
+		return fmt.Errorf("execution graph is nil")
+	}
+	for _, node := range g.Nodes {
+		if node == nil || node.ID == "" {
+			return fmt.Errorf("execution graph has missing node identity")
+		}
+	}
 	ids := make(map[string]bool, len(g.Nodes))
 	for _, n := range g.Nodes {
 		if ids[n.ID] {
@@ -425,6 +435,9 @@ func (e *Engine) validateGraph(g *ExecutionGraph) error {
 // ReasonCapabilities matches each execution node against available Cells.
 // Returns a []CellMatch per node, sorted by score descending.
 func (e *Engine) ReasonCapabilities(graph *ExecutionGraph) (map[string][]CellMatch, error) {
+	if graph == nil {
+		return nil, fmt.Errorf("execution graph is nil")
+	}
 	if e.capabilityGraph == nil {
 		return nil, fmt.Errorf("capability source not available")
 	}
@@ -440,7 +453,7 @@ func (e *Engine) ReasonCapabilities(graph *ExecutionGraph) (map[string][]CellMat
 			// No special requirements — any cell works
 			var all []CellMatch
 			for _, cell := range cells {
-				if cell.Status == fleet.StatusAlive {
+				if checkCellRequirements(cell, nil, time.Now()) == nil {
 					all = append(all, CellMatch{
 						CellID:     cell.ID,
 						NodeID:     node.ID,
@@ -458,7 +471,7 @@ func (e *Engine) ReasonCapabilities(graph *ExecutionGraph) (map[string][]CellMat
 		reqs := node.Requirements
 
 		for _, cell := range cells {
-			if cell.Status != fleet.StatusAlive {
+			if cell == nil || cell.Status != fleet.StatusAlive {
 				continue
 			}
 			score, reasons, risks := e.scoreCellForReqs(cell, reqs)
@@ -485,64 +498,76 @@ func (e *Engine) ReasonCapabilities(graph *ExecutionGraph) (map[string][]CellMat
 }
 
 // scoreCellForReqs scores a single cell against resource requirements.
+// checkCellRequirements is a veto, independent of ranking or provider history.
+func checkCellRequirements(cell *fleet.Node, reqs *ResourceReqs, now time.Time) error {
+	if cell == nil || cell.Status != fleet.StatusAlive || !capability.ObservationFresh(cell.LastSeen, now) {
+		return fmt.Errorf("Cell is absent, inactive, or its liveness observation expired")
+	}
+	if reqs == nil {
+		return nil
+	}
+	for _, value := range []float64{float64(reqs.MinCPUCores), reqs.MinRAMGB, reqs.MinVRAMGB, reqs.MaxLatencyMs, reqs.BandwidthMbps} {
+		if math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
+			return fmt.Errorf("resource requirement must be finite and nonnegative")
+		}
+	}
+	if err := capability.CheckResourceRequirements(cell.Offering.Capacity, float64(reqs.MinCPUCores), reqs.MinRAMGB, now); err != nil {
+		return err
+	}
+	if reqs.RequiresGPU || reqs.MinVRAMGB > 0 || reqs.GPUModel != "" {
+		if (cell.Offering.Type != fleet.OfferingGPU && cell.Offering.Type != fleet.OfferingFull) || cell.Offering.GPUs <= 0 {
+			return fmt.Errorf("positive GPU requirement has no offered GPU")
+		}
+		if math.IsNaN(cell.Offering.VRAMGB) || math.IsInf(cell.Offering.VRAMGB, 0) || cell.Offering.VRAMGB < reqs.MinVRAMGB {
+			return fmt.Errorf("VRAM unknown or below positive minimum")
+		}
+		if reqs.GPUModel != "" && !strings.EqualFold(reqs.GPUModel, cell.Offering.GPUModel) {
+			return fmt.Errorf("required GPU model unavailable")
+		}
+	}
+	if reqs.MinDiskGB > 0 && (!cell.MetricAvailable("disk", now) || cell.DiskFree/1024 < reqs.MinDiskGB) {
+		return fmt.Errorf("disk headroom unknown or below positive minimum")
+	}
+	return nil
+}
+
 func (e *Engine) scoreCellForReqs(cell *fleet.Node, reqs *ResourceReqs) (float64, []string, []string) {
+	now := time.Now()
+	if err := checkCellRequirements(cell, reqs, now); err != nil {
+		return 0, nil, []string{err.Error()}
+	}
+	if reqs == nil {
+		return .5, []string{"No special requirements"}, nil
+	}
 	score := 1.0
-	var reasons []string
-	var risks []string
-
-	// CPU check
-	availCPU := 1.0 - cell.CPUUsage
-	if reqs.MinCPUCores > 0 && availCPU < 0.2 {
-		risks = append(risks, fmt.Sprintf("CPU pressure high (%.0f%% used)", cell.CPUUsage*100))
-		score -= 0.3
+	var reasons, risks []string
+	// Host CPU is a percentage; host RAM is used/total MiB. Neither is capacity.
+	if reqs.MinCPUCores > 0 && cell.MetricAvailable("cpu", now) && cell.CPUUsage > 80 {
+		risks = append(risks, fmt.Sprintf("CPU pressure high (%.0f%% used)", cell.CPUUsage))
+		score -= .3
 	}
-
-	// RAM check
-	if reqs.MinRAMGB > 0 {
-		availRAM := cell.RAMTotal * (1 - cell.RAMUsage/100) / 1024 // approx GB
-		_ = availRAM
-		if cell.RAMUsage > 85 {
-			risks = append(risks, "High RAM pressure")
-			score -= 0.3
+	if reqs.MinRAMGB > 0 && cell.MetricAvailable("ram", now) && cell.RAMUsage/cell.RAMTotal > .85 {
+		risks = append(risks, "High RAM pressure")
+		score -= .3
+	}
+	if reqs.RequiresGPU || reqs.MinVRAMGB > 0 || reqs.GPUModel != "" {
+		reasons = append(reasons, fmt.Sprintf("GPU available: %s", cell.Offering.GPUModel))
+		if reqs.MinVRAMGB > 0 {
+			reasons = append(reasons, fmt.Sprintf("VRAM sufficient: %.0fGB >= %.0fGB", cell.Offering.VRAMGB, reqs.MinVRAMGB))
 		}
 	}
-
-	// GPU check
-	if reqs.RequiresGPU {
-		if cell.Offering.Type == fleet.OfferingGPU || cell.Offering.Type == fleet.OfferingFull {
-			reasons = append(reasons, fmt.Sprintf("GPU available: %s", cell.Offering.GPUModel))
-			score += 0.3
-			if reqs.MinVRAMGB > 0 && cell.Offering.VRAMGB >= reqs.MinVRAMGB {
-				reasons = append(reasons, fmt.Sprintf("VRAM sufficient: %.0fGB >= %.0fGB", cell.Offering.VRAMGB, reqs.MinVRAMGB))
-			} else if reqs.MinVRAMGB > 0 {
-				risks = append(risks, fmt.Sprintf("VRAM insufficient: %.0fGB < %.0fGB", cell.Offering.VRAMGB, reqs.MinVRAMGB))
-				score -= 0.4
-			}
-		} else {
-			risks = append(risks, "No GPU available on this Cell")
-			score -= 0.5
-		}
+	if reqs.BandwidthMbps > 0 {
+		risks = append(risks, "Bandwidth throughput unknown; offered GB is not a rate")
 	}
-
-	// Bandwidth preference
-	if reqs.BandwidthMbps > 0 && cell.Offering.BWGB > 0 {
-		bwMbps := float64(cell.Offering.BWGB) * 100
-		if bwMbps >= reqs.BandwidthMbps {
-			reasons = append(reasons, fmt.Sprintf("Bandwidth sufficient: %.0f Mbps", bwMbps))
-		}
-	}
-
-	// Provider reliability from Genome
 	if e.genome != nil {
 		rel := e.genome.ProviderReliability(cell.Offering.Type)
-		if rel > 0 {
-			score = score*0.7 + rel*0.3
-			if rel < 0.3 {
+		if !math.IsNaN(rel) && !math.IsInf(rel, 0) && rel > 0 && rel <= 1 {
+			score = score*.7 + rel*.3
+			if rel < .3 {
 				risks = append(risks, fmt.Sprintf("Low provider reliability: %.0f%%", rel*100))
 			}
 		}
 	}
-
 	return clamp(score, 0, 1), reasons, risks
 }
 
@@ -551,6 +576,12 @@ func (e *Engine) scoreCellForReqs(cell *fleet.Node, reqs *ResourceReqs) (float64
 // PlanExecution takes a compiled graph and capability matches, and produces
 // an optimized execution plan with topological ordering and Cell assignments.
 func (e *Engine) PlanExecution(graph *ExecutionGraph, matches map[string][]CellMatch) (*ExecutionPlan, error) {
+	if graph == nil {
+		return nil, fmt.Errorf("execution graph is nil")
+	}
+	if err := e.validateGraph(graph); err != nil {
+		return nil, err
+	}
 	start := time.Now()
 
 	// Topological sort of nodes
@@ -565,26 +596,25 @@ func (e *Engine) PlanExecution(graph *ExecutionGraph, matches map[string][]CellM
 
 	for seq, node := range sorted {
 		cellMatches := matches[node.ID]
-		if len(cellMatches) == 0 && node.Requirements != nil {
-			// Try with reduced requirements for "execute" steps
-			if node.Action == "execute" {
-				// Fall back to any available Cell
-				for _, m := range matches {
-					if len(m) > 0 {
-						cellMatches = m
-						break
-					}
-				}
-			}
-		}
-
+		// Matches belong to this step only; another step cannot relax its minima.
 		bestCell := ""
-		bestScore := -1.0
+		bestScore := 0.0
 		for _, m := range cellMatches {
+			if m.NodeID != node.ID || m.CellID == "" || math.IsNaN(m.Score) || math.IsInf(m.Score, 0) || m.Score <= 0 || m.Score > 1 || e.capabilityGraph == nil {
+				continue
+			}
+			// Re-read the current snapshot at assignment time, not just reasoning time.
+			current := e.capabilityGraph.GetNode(m.CellID)
+			if err := checkCellRequirements(current, node.Requirements, time.Now()); err != nil {
+				continue
+			}
 			if m.Score > bestScore {
 				bestScore = m.Score
 				bestCell = m.CellID
 			}
+		}
+		if bestCell == "" && (node.Action != "" || node.Requirements != nil) {
+			return nil, fmt.Errorf("no hard-eligible Cell for step %s; resource fallback forbidden", node.ID)
 		}
 
 		step := AssignedStep{

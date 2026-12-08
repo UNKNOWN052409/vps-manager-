@@ -2,13 +2,13 @@
 //
 // Architecture:
 //
-//	CPU Monitor → Thermal Monitor → Battery Monitor → Memory Monitor → Storage Monitor
-//	    ↓              ↓                ↓                ↓                ↓
-//	                           Budget Engine
-//                                ↓
-//                      Progressive Degradation
-//                                ↓
-//                      Progressive Recovery
+//		CPU Monitor → Thermal Monitor → Battery Monitor → Memory Monitor → Storage Monitor
+//		    ↓              ↓                ↓                ↓                ↓
+//		                           Budget Engine
+//	                               ↓
+//	                     Progressive Degradation
+//	                               ↓
+//	                     Progressive Recovery
 //
 // Design rules:
 //   - Never chase peak speed, chase sustainable speed.
@@ -39,10 +39,10 @@ const (
 	CPUCriticalThreshold = 80.0
 
 	// Thermal thresholds in °C (example values, platform-dependent).
-	ThermalCoolThreshold    = 35.0
-	ThermalNormalThreshold  = 42.0
-	ThermalWarmThreshold    = 55.0
-	ThermalHotThreshold     = 65.0
+	ThermalCoolThreshold     = 35.0
+	ThermalNormalThreshold   = 42.0
+	ThermalWarmThreshold     = 55.0
+	ThermalHotThreshold      = 65.0
 	ThermalCriticalThreshold = 75.0
 
 	// Hysteresis gap in °C — prevents oscillation between zones.
@@ -70,11 +70,11 @@ const (
 type CapLevel int
 
 const (
-	CapUltraLow  CapLevel = 0
-	CapLow       CapLevel = 1
-	CapMedium    CapLevel = 2
-	CapHigh      CapLevel = 3
-	CapExtreme   CapLevel = 4
+	CapUltraLow CapLevel = 0
+	CapLow      CapLevel = 1
+	CapMedium   CapLevel = 2
+	CapHigh     CapLevel = 3
+	CapExtreme  CapLevel = 4
 )
 
 func (c CapLevel) String() string {
@@ -157,12 +157,12 @@ func (z ThermalZone) String() string {
 type RecoveryState int
 
 const (
-	RecoveryNormal   RecoveryState = 0
-	RecoveryWarm     RecoveryState = 1
-	RecoveryHot      RecoveryState = 2
-	RecoveryLimited  RecoveryState = 3
-	RecoveryCooling  RecoveryState = 4
-	RecoveryRecover  RecoveryState = 5
+	RecoveryNormal  RecoveryState = 0
+	RecoveryWarm    RecoveryState = 1
+	RecoveryHot     RecoveryState = 2
+	RecoveryLimited RecoveryState = 3
+	RecoveryCooling RecoveryState = 4
+	RecoveryRecover RecoveryState = 5
 )
 
 func (r RecoveryState) String() string {
@@ -211,14 +211,14 @@ func (m *SystemMetrics) Valid() bool {
 
 // Hysteresis prevents oscillation by requiring confirmation across samples.
 type Hysteresis struct {
-	mu              sync.Mutex
-	threshold       float64
-	gap             float64
-	minSamples      int
-	current         float64
-	samples         []float64
-	lastDirection   int // -1 down, 0 stable, 1 up
-	stabilityCount  int
+	mu             sync.Mutex
+	threshold      float64
+	gap            float64
+	minSamples     int
+	current        float64
+	samples        []float64
+	lastDirection  int // -1 down, 0 stable, 1 up
+	stabilityCount int
 }
 
 // NewHysteresis creates a hysteresis tracker.
@@ -305,29 +305,29 @@ func (e *EWMA) Value() float64 {
 
 // CPUMonitor reads CPU metrics from the system.
 type CPUMonitor interface {
-	Usage() float64          // 0–100
-	Frequency() float64      // MHz
-	Load() float64           // load average
-	Temperature() float64    // °C
+	Usage() float64       // 0–100
+	Frequency() float64   // MHz
+	Load() float64        // load average
+	Temperature() float64 // °C
 	Name() string
 }
 
 // GPUMonitor reads GPU metrics (optional).
 type GPUMonitor interface {
-	Temperature() float64    // °C
+	Temperature() float64 // °C
 	Name() string
 }
 
 // BatteryMonitor reads battery/power metrics.
 type BatteryMonitor interface {
-	Level() float64          // 0–100
+	Level() float64 // 0–100
 	Charging() bool
 	Name() string
 }
 
 // MemoryMonitor reads memory metrics.
 type MemoryMonitor interface {
-	Usage() float64          // 0–100
+	Usage() float64 // 0–100
 	Name() string
 }
 
@@ -355,9 +355,9 @@ func (n *nullCPUMonitor) Name() string         { return "null_cpu" }
 
 type nullBatteryMonitor struct{}
 
-func (n *nullBatteryMonitor) Level() float64   { return 100.0 }
-func (n *nullBatteryMonitor) Charging() bool   { return true }
-func (n *nullBatteryMonitor) Name() string     { return "null_battery" }
+func (n *nullBatteryMonitor) Level() float64 { return 100.0 }
+func (n *nullBatteryMonitor) Charging() bool { return true }
+func (n *nullBatteryMonitor) Name() string   { return "null_battery" }
 
 type nullMemoryMonitor struct{}
 
@@ -420,37 +420,37 @@ type Engine struct {
 	storage StorageMonitor
 
 	// EWMA smoothers for each metric.
-	cpuUsageEWMA  *EWMA
-	cpuFreqEWMA   *EWMA
-	cpuTempEWMA   *EWMA
-	batteryEWMA   *EWMA
-	memoryEWMA    *EWMA
-	storageEWMA   *EWMA
+	cpuUsageEWMA *EWMA
+	cpuFreqEWMA  *EWMA
+	cpuTempEWMA  *EWMA
+	batteryEWMA  *EWMA
+	memoryEWMA   *EWMA
+	storageEWMA  *EWMA
 
 	// Hysteresis for zone transitions.
 	thermalHysteresis *Hysteresis
 	cpuHysteresis     *Hysteresis
 
 	// Current state.
-	thermalZone    ThermalZone
-	recoveryState  RecoveryState
-	degradation    DegradationLevel
-	cpuBudget      float64 // 0–100
-	thermalBudget  float64 // 0–100
+	thermalZone       ThermalZone
+	recoveryState     RecoveryState
+	degradation       DegradationLevel
+	cpuBudget         float64 // 0–100
+	thermalBudget     float64 // 0–100
 	performanceBudget float64 // 0–100
-	emergencyMode  bool
+	emergencyMode     bool
 
 	// Smooth transitions — roadmap rule: smooth changes only.
-	targetCPUUsage     float64
-	targetTemp         float64
-	transitionStep     float64
+	targetCPUUsage float64
+	targetTemp     float64
+	transitionStep float64
 
 	// Session learning.
-	avgCPU    float64
-	peakCPU   float64
-	avgTemp   float64
-	peakTemp  float64
-	bestBudget float64
+	avgCPU      float64
+	peakCPU     float64
+	avgTemp     float64
+	peakTemp    float64
+	bestBudget  float64
 	sampleCount int64
 
 	// Callbacks.
@@ -458,7 +458,8 @@ type Engine struct {
 	onDegrade func(level DegradationLevel)
 	onRecover func(level DegradationLevel)
 
-	stopCh chan struct{}
+	stopCh  chan struct{}
+	doneCh  chan struct{}
 	stopped bool
 
 	log func(format string, v ...interface{})
@@ -506,23 +507,23 @@ func New(opts ...Option) *Engine {
 		memory:  &nullMemoryMonitor{},
 		storage: &nullStorageMonitor{},
 
-		cpuUsageEWMA:  NewEWMA(EWMAAlpha),
-		cpuFreqEWMA:   NewEWMA(EWMAAlpha),
-		cpuTempEWMA:   NewEWMA(EWMAAlpha),
-		batteryEWMA:   NewEWMA(EWMAAlpha),
-		memoryEWMA:    NewEWMA(EWMAAlpha),
-		storageEWMA:   NewEWMA(EWMAAlpha),
+		cpuUsageEWMA: NewEWMA(EWMAAlpha),
+		cpuFreqEWMA:  NewEWMA(EWMAAlpha),
+		cpuTempEWMA:  NewEWMA(EWMAAlpha),
+		batteryEWMA:  NewEWMA(EWMAAlpha),
+		memoryEWMA:   NewEWMA(EWMAAlpha),
+		storageEWMA:  NewEWMA(EWMAAlpha),
 
 		thermalHysteresis: NewHysteresis(ThermalNormalThreshold, ThermalHysteresisGap, MinStableSamples),
 		cpuHysteresis:     NewHysteresis(CPUWarningThreshold, 5.0, MinStableSamples),
 
-		thermalZone:    ZoneNormal,
-		recoveryState:  RecoveryNormal,
-		degradation:    DegNone,
-		cpuBudget:      BudgetMax,
-		thermalBudget:  BudgetMax,
+		thermalZone:       ZoneNormal,
+		recoveryState:     RecoveryNormal,
+		degradation:       DegNone,
+		cpuBudget:         BudgetMax,
+		thermalBudget:     BudgetMax,
 		performanceBudget: BudgetMax,
-		transitionStep: 2.0, // smooth: 2% per check
+		transitionStep:    2.0, // smooth: 2% per check
 
 		stopCh: make(chan struct{}),
 		log:    func(format string, v ...interface{}) {},
@@ -570,39 +571,44 @@ func (e *Engine) SetStorageMonitor(m StorageMonitor) {
 	e.storage = m
 }
 
-// Start begins the monitoring loop.
+// Start begins the monitoring loop. Repeated starts share one generation.
 func (e *Engine) Start() {
 	e.mu.Lock()
-	if e.stopped {
-		e.stopCh = make(chan struct{})
+	defer e.mu.Unlock()
+	if e.doneCh != nil && !e.stopped {
+		return
 	}
+	e.stopCh = make(chan struct{})
+	e.doneCh = make(chan struct{})
 	e.stopped = false
-	e.mu.Unlock()
-
-	go e.loop()
+	go e.loop(e.stopCh, e.doneCh)
 }
 
-// Stop stops the monitoring loop.
+// Stop stops and joins the current monitoring generation.
 func (e *Engine) Stop() {
 	e.mu.Lock()
-	defer e.mu.Unlock()
 	if !e.stopped {
 		close(e.stopCh)
 		e.stopped = true
 	}
+	done := e.doneCh
+	e.mu.Unlock()
+	if done != nil {
+		<-done
+	}
 }
 
-// loop is the main engine goroutine.
-func (e *Engine) loop() {
+// Each worker owns its channels even if Start creates a later generation.
+func (e *Engine) loop(stop <-chan struct{}, done chan<- struct{}) {
+	defer close(done)
 	ticker := time.NewTicker(CheckInterval)
 	defer ticker.Stop()
-
 	for {
 		select {
+		case <-stop:
+			return
 		case <-ticker.C:
 			e.tick()
-		case <-e.stopCh:
-			return
 		}
 	}
 }
@@ -916,17 +922,17 @@ func (e *Engine) Stats() map[string]interface{} {
 	defer e.mu.Unlock()
 
 	return map[string]interface{}{
-		"cpu_budget":        math.Round(e.cpuBudget*10) / 10,
-		"thermal_budget":    math.Round(e.thermalBudget*10) / 10,
-		"perf_budget":       math.Round(e.performanceBudget*10) / 10,
-		"degradation":       e.degradation.String(),
-		"thermal_zone":      e.thermalZone.String(),
-		"recovery_state":    e.recoveryState.String(),
-		"emergency":         e.emergencyMode,
-		"avg_cpu":           math.Round(e.avgCPU*10) / 10,
-		"peak_cpu":          math.Round(e.peakCPU*10) / 10,
-		"avg_temp":          math.Round(e.avgTemp*10) / 10,
-		"peak_temp":         math.Round(e.peakTemp*10) / 10,
+		"cpu_budget":     math.Round(e.cpuBudget*10) / 10,
+		"thermal_budget": math.Round(e.thermalBudget*10) / 10,
+		"perf_budget":    math.Round(e.performanceBudget*10) / 10,
+		"degradation":    e.degradation.String(),
+		"thermal_zone":   e.thermalZone.String(),
+		"recovery_state": e.recoveryState.String(),
+		"emergency":      e.emergencyMode,
+		"avg_cpu":        math.Round(e.avgCPU*10) / 10,
+		"peak_cpu":       math.Round(e.peakCPU*10) / 10,
+		"avg_temp":       math.Round(e.avgTemp*10) / 10,
+		"peak_temp":      math.Round(e.peakTemp*10) / 10,
 	}
 }
 

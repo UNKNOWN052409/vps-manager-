@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-07",
+  "historical_ledger": "audit/context/history-properties.json",
+  "ledger_scope": "240 first-parent commit messages; no complete-DAG or every-historical-diff audit.",
+  "static_snapshot_preserved": true,
+  "observed_execution": {
+    "core": "audit/context/results/final-core.json",
+    "properties": "audit/context/results/final-contracts-initial.json",
+    "additional": "audit/context/additional-properties.json",
+    "repairs": "audit/context/results/final-repairs-initial.json",
+    "initial_full_races": "audit/context/results/final-races-initial.json",
+    "final_acceptance": "audit/context/results/final-acceptance-repairs.json",
+    "shutdown_delta": "audit/context/results/final-delta.json"
+  },
+  "covered_families": [
+    {
+      "family": "raw permission maps fail closed; clone/export isolation",
+      "cases": 5120,
+      "path": "nexus/internal/auth/permissions_property_test.go"
+    },
+    {
+      "family": "registry identity, duplicate registration and list isolation",
+      "cases": 2048,
+      "path": "nexus/internal/adapter/registry_property_test.go"
+    },
+    {
+      "family": "LB admission/completion event histories",
+      "cases": 2048,
+      "path": "nexus/internal/lb/balancer_property_test.go"
+    },
+    {
+      "family": "independent PoW outstanding-nonce oracle",
+      "max_verifications": 5376,
+      "path": "nexus/internal/ddos/challenge_nonce_property_test.go"
+    },
+    {
+      "family": "independent numeric CUDA ordering",
+      "comparisons": 51076,
+      "path": "nexus/internal/gpumanager/cuda_version_property_test.go"
+    }
+  ],
+  "new_findings": [
+    {
+      "family": "atomic LB admission and exactly-once completion",
+      "evidence": "audit/context/results/admission-red-green.json",
+      "validation": "Race properties passed, focused stress count=20 passed, exact pre-fix regression assertion fails."
+    },
+    {
+      "family": "terminal channel buffer ownership",
+      "evidence": "audit/context/results/terminal-red-green.json",
+      "validation": "Updated empty-reader semantics preserve nonempty byte-ownership assertions. Both properties pass race count=20 and exact old source fails both assertion names."
+    },
+    {
+      "family": "terminal Reader partition conservation and n-before-error delivery",
+      "evidence": "audit/context/results/terminal-reader-red-green.json",
+      "validation": "Five properties passed race count=20; exact pre-fix source failed both selected behavioral properties while fixed source passed."
+    },
+    {
+      "family": "deployment API/config and Actor callback snapshot ownership",
+      "evidence": "audit/context/results/deployment-red-green.json",
+      "validation": "Three properties passed race count=20; exact old source failed the ownership property and fixed source passed."
+    },
+    {
+      "family": "thermal Start/Stop worker-generation ownership",
+      "evidence": "audit/context/results/final-acceptance-initial.json",
+      "validation": "Two lifecycle properties passed race count=20. Original full-race warnings are retained; no end-to-end formal lifecycle proof claimed."
+    },
+    {
+      "family": "executor process/metadata snapshot ownership",
+      "evidence": "audit/context/results/final-acceptance-repairs.json",
+      "validation": "All five properties pass race count=20. Exact saved old metadata/process source fails focused ownership assertions; fixed source passes. Full Sentry build/vet/race passed before the separate shutdown fix; the new delta is recorded separately."
+    },
+    {
+      "family": "SQLite pooled-connection initialization",
+      "evidence": "audit/context/sqlite-fix.json",
+      "validation": "Connection settings property and four lifecycle chaos/migration scenarios pass race count=20. Exact old manager fails settings assertions on all eight checked connections; fixed source passes."
+    },
+    {
+      "family": "runtime Stop progress with concurrent metadata writers",
+      "evidence": "audit/context/results/shutdown-red-green.json",
+      "validation": "New property passes race count=20. Exact saved old source fails its external two-second assertion watchdog in wave zero; fixed source passes. Final full Sentry build/vet/race passes."
+    }
+  ],
+  "limitations": [
+    "Generated finite corpora are not universal proofs.",
+    "Original ledger test statuses are static worker observations; this overlay records later executions without rewriting the original review.",
+    "At least 40 scoped claims were uncovered in the original ledger; the added properties narrow selected gaps, not every historical bug.",
+    "Deleted or replaced features are not claimed covered by unrelated current tests."
+  ]
+}

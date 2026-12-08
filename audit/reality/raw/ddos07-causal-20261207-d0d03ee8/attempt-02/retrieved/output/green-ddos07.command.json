@@ -1,0 +1,39 @@
+{
+  "label": "green-ddos07",
+  "argv": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-json",
+    "-race",
+    "-mod=readonly",
+    "-count=1",
+    "-p=2",
+    "-timeout=120s",
+    "./internal/ddos",
+    "./cmd/server/middleware"
+  ],
+  "cwd": "/tmp/mscompute/omegavps-ddos07-causal-20261207-d0d03ee8-attempt02/source/nexus",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "GOWORK": "off",
+    "GOENV": "off",
+    "GOTOOLCHAIN": "local"
+  },
+  "timeout_seconds": 300,
+  "started_unix": 1796664804.94206,
+  "finished_unix": 1796664811.087986,
+  "exit_code": 0,
+  "problem": null,
+  "logs": {
+    "stdout": {
+      "file": "green-ddos07.stdout.jsonl",
+      "bytes": 115204,
+      "sha256": "af526f55f9efe58e6be9d8616bf5487c272b9fdcd2135829ec77d68edb016ce2"
+    },
+    "stderr": {
+      "file": "green-ddos07.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

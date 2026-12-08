@@ -1,0 +1,23 @@
+{
+  "case": "terminal",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "0621f894276402187c6d53d6e8494cbf0624b752111b7acdf612586085651367",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestSessionWriteOwnsOutputProperty|TestAttachOwnsInputProperty)$",
+    "./internal/terminal"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/terminal\t0.025s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "--- FAIL: TestSessionWriteOwnsOutputProperty (0.01s)\n    ownership_property_test.go:42: output chunk 2 changed after caller buffer reuse: got length 1 (nil=false), want length 1 (nil=false)\n--- FAIL: TestAttachOwnsInputProperty (0.01s)\n    ownership_property_test.go:76: input chunk 2 (length 1) changed after reader buffer reuse\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/internal/terminal\t0.015s\nFAIL\n"
+    }
+  }
+}

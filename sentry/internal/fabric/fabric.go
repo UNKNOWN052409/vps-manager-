@@ -13,6 +13,7 @@ package fabric
 import (
 	"context"
 
+	"github.com/omega-vps/protocol"
 	"github.com/omega-vps/sentry/internal/executor"
 	"github.com/omega-vps/sentry/internal/filesystem"
 	"github.com/omega-vps/sentry/internal/linux"
@@ -216,6 +217,12 @@ type ResourceAPI struct {
 // Inventory returns the current system resource inventory.
 func (api *ResourceAPI) Inventory(ctx context.Context) (*resource.Inventory, error) {
 	return api.rm.Inventory.Discover(ctx)
+}
+
+// Capacity exposes sampled visible ceilings, preserving unknown effective
+// capacity and provenance. Best-effort bounds never establish a reservation.
+func (api *ResourceAPI) Capacity(ctx context.Context) (*protocol.CapacityEnvelope, error) {
+	return api.rm.Inventory.Capacity(ctx)
 }
 
 // CPUUsage returns the current CPU usage percent.

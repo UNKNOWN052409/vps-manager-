@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-07T08:33:00.731Z",
+  "scope": "Primary sources; conceptual precedents, not performance evidence for this repository",
+  "items": [
+    {
+      "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+      "retrieval": "HTTP200 via cluster plus web tool",
+      "sha256": "3ebf8683f1364030a1223c5d53ab1efa99d70000762e1f4bf43f5357d15b62ec",
+      "observations": [
+        "Hierarchical limits constrain descendants; visible unlimited leaf is insufficient for reserved physical capacity.",
+        "CPU quota is bandwidth ceiling per period."
+      ]
+    },
+    {
+      "url": "https://distributed.dask.org/en/stable/work-stealing.html",
+      "retrieval": "Cluster HTTP403; web tool retrieved text",
+      "observations": [
+        "Transfer-to-compute cost controls migration decisions.",
+        "Steal has coordination and movement overhead; not every small task benefits."
+      ]
+    },
+    {
+      "url": "https://github.com/dask/distributed/blob/main/distributed/stealing.py",
+      "retrieval": "web tool retrieved source",
+      "observations": [
+        "Uses unique request IDs to reject stale steal responses.",
+        "Accounts for bandwidth and latency in transfer cost."
+      ]
+    },
+    {
+      "url": "https://docs.ray.io/en/latest/ray-core/scheduling/index.html",
+      "retrieval": "Cluster HTTP429; web tool retrieved text",
+      "observations": [
+        "Explicit logical resource requests and locality-aware scheduling are existing approaches.",
+        "Scheduling resources are not physical dedicated ownership."
+      ]
+    }
+  ],
+  "design_impact": "Compare bounded central RPC, leased batching, and locality-aware stealing. Do not claim a new distributed-computing model from existing mechanisms."
+}

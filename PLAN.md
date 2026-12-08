@@ -114,7 +114,7 @@ safe migration is planned, but product-facing language should use Fabric vocabul
 - Role-based permissions data model for Weaves
 - Signed release local build script creates binaries and checksums (`scripts/release.sh`)
 
-### Partial / Not Done Under `rule.md`
+### Partial / Not Done
 
 - Command policy per role exists; guest deny precedence is fixed; session bearer-token requests bind to user labels/roles; role/cell policy edits persist. Remaining gap: full non-admin API E2E.
 - Per-Cell command allowlists exist in the enforcer and persist in SQLite; still need running-Core E2E before production claims.

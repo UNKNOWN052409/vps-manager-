@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "task": "SAIR03-01 queued WebSocket command cancellation and terminal ownership gate",
+  "status": "REGISTRY_FROZEN_CALLER_ADAPTER_REQUIRED_MASTER05_VALIDATION_PENDING",
+  "date": "2026-12-07",
+  "workspace": "D:/all project/vps manager-latest",
+  "scope": {
+    "production_written": [
+      "nexus/internal/fleet/registry.go"
+    ],
+    "new_tests_written": [
+      "nexus/internal/fleet/queued_cancel_property_test.go"
+    ],
+    "manifest": "audit/reality/workers/queued-cancel-repair.json",
+    "other_writes": [],
+    "commands_run": [],
+    "tests_run": [],
+    "formatting_run": false
+  },
+  "finding_basis": {
+    "path": "audit/reality/workers/server-admission-independent-review.json",
+    "sha256": "121b102aa7cef562373632c80a609b1a7a0ca9ec00f0af059df7713676a6fff6",
+    "id": "SAIR03-01",
+    "root_cause": "SendCommandMultiplexed has no caller context and its asynchronous writer only rechecks connection identity after waiting for entry.mu. It can still write when its pending record was already completed/removed, or after an executor collector has returned cancellation. The original 60-second registry timer is independent of the executor task context.",
+    "source_evidence": [
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "before_sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+        "lines": [
+          269,
+          286,
+          295,
+          296,
+          309,
+          311,
+          318,
+          319,
+          329,
+          338
+        ]
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+        "lines": [
+          285,
+          312,
+          315,
+          332,
+          333
+        ]
+      }
+    ]
+  },
+  "changes": [
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "before": {
+        "bytes": 13956,
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a"
+      },
+      "after": {
+        "bytes": 15732,
+        "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03"
+      },
+      "details": [
+        "Add SendCommandMultiplexedContext(ctx context.Context, nodeID string, cmd protocol.Command) <-chan protocol.CommandResult.",
+        "Retain the exact SendCommandMultiplexed signature as a context.Background compatibility wrapper. It gains terminal-pending gating but cannot infer caller cancellation.",
+        "Register a context.AfterFunc cancellation handler for cancellable contexts. It completes/removes only the exact pending pointer through finishPending.",
+        "Stop that context handler on timeout/other completion, connection replacement/disconnect, and bound result delivery. stopCancel is immutable after registration and is accessed under pendingMu.",
+        "Extract the existing synchronous writer into writePendingCommand, called asynchronously by the public send path. After entry.mu, it checks current connection identity, exact pending pointer, and ctx.Err before committing to socket I/O.",
+        "Rejecting a queued writer produces no socket write or transport observation. Existing pointer-identity terminal completion prevents stale cancellation or write errors from removing newer same-ID work.",
+        "Preserve origin binding, encoding selection, result channel buffering, duplicate-ID behavior, 60-second pending timer and 10-second write deadline."
+      ]
+    },
+    {
+      "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+      "before": null,
+      "after": {
+        "bytes": 9682,
+        "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7"
+      },
+      "details": [
+        "New deterministic blocked-writer gate property for cancellation, completed pending records, and newer pending records reusing the same command ID, each with text and binary command encoding.",
+        "New context API tests for queued cancellation completion and already-cancelled dispatch with no observer effects.",
+        "New live context API positive controls for exact text/binary command bytes, origin-bound exactly-once result delivery, observer count, and no global registry lock during actual socket writes."
+      ]
+    }
+  ],
+  "api_handoff": {
+    "new_signature": "func (r *ConnRegistry) SendCommandMultiplexedContext(ctx context.Context, nodeID string, cmd protocol.Command) <-chan protocol.CommandResult",
+    "compatibility": "Existing production and test callers compile against the unchanged SendCommandMultiplexed signature. Existing callers do not gain cancellation awareness until they pass their context through the new API.",
+    "required_master_adapter": {
+      "status": "NOT_APPLIED_OUTSIDE_OWNED_SCOPE",
+      "path": "nexus/internal/executor/distributed.go",
+      "current_line": 315,
+      "current_sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+      "preimage": "\tresultCh := de.registry.SendCommandMultiplexed(task.NodeID, cmd)",
+      "proposed_replacement": "\tvar resultCh <-chan protocol.CommandResult\n\tif registry, ok := de.registry.(interface {\n\t\tSendCommandMultiplexedContext(context.Context, string, protocol.Command) <-chan protocol.CommandResult\n\t}); ok {\n\t\tresultCh = registry.SendCommandMultiplexedContext(taskCtx, task.NodeID, cmd)\n\t} else {\n\t\tresultCh = de.registry.SendCommandMultiplexed(task.NodeID, cmd)\n\t}",
+      "rationale": "Dynamic registry type is the concrete fleet registry in production New. An optional context-capable interface passes taskCtx for production while preserving existing commandRegistry test doubles and cancellation-result tests. Master may choose equivalent explicit wiring and tests. No executor source was edited here."
+    },
+    "closure_limit": "The registry fix is ready for integration05, but SAIR03-01 entrypoint-to-write caller-cancellation closure must not be marked complete until the executor adapter and source-bound integration test are included."
+  },
+  "lock_and_atomicity_audit": {
+    "orders": [
+      "Public dispatch registration and bound delivery: r.mu.RLock -> r.pendingMu.",
+      "Final writer gate: entry.mu -> r.mu.RLock -> r.pendingMu.",
+      "Replacement/disconnect cleanup: r.mu.Lock -> r.pendingMu; it never acquires entry.mu.",
+      "finishPending/context cancellation/timeout: r.pendingMu only; no registry lock acquisition."
+    ],
+    "linearization": "After acquiring entry.mu, the final ctx.Err read while mu and pendingMu protect current connection/pending-pointer checks is the local write commitment point. Terminal completion that won pendingMu before this point, or context cancellation observable at this point, rejects the queued dispatch. A terminal transition/cancellation after the gate is an in-flight race; no guarantee of recalling a committed write or stopping remote work is made.",
+    "network_boundary": "Both global registry locks are released before SetWriteDeadline or WriteMessage. Only the socket-specific entry.mu spans network I/O.",
+    "callbacks": "The cancellation handler invokes finishPending only. context.AfterFunc stop functions do not wait for an already-running handler; an in-flight handler later sees pointer mismatch and has no effects. Transport observation remains outside global registry locks in DeliverResultFrom; rejected queued writes and rejected late results do not invoke it.",
+    "origin_logic_check": "After removing the added stopCancel cleanup block, DeliverResultFrom and the legacy origin-free rejection function match their exact prior source text. UnregisterCurrent, registration identity logic and stream binding source are untouched.",
+    "cycles_reviewed": "No added pendingMu -> r.mu or global registry lock -> entry.mu acquisition. Existing UnregisterCurrent cleanup callback restrictions remain unchanged; no new cleanup callbacks are introduced."
+  },
+  "tests": [
+    {
+      "name": "TestQueuedCommandCancellationBeforeWriteProperty",
+      "line": 98,
+      "cases": 6,
+      "design": "A same-package test seeds an exact pending pointer and holds entry.mu before launching the same synchronous production writer used by dispatch. A started channel proves launch; cancellation/completion/new-pointer installation occurs while dequeue is blocked. After releasing entry.mu, the test joins the writer via done before asserting zero underlying net.Conn.Write calls. It also asserts one exact failure result, pending cleanup/new-pointer preservation and zero observer calls after late-result rejection.",
+      "determinism": "No sleep, retry, negative-read timeout or guessed scheduler delay. The two-second select is only an external liveness watchdog. Handshake writes are reset before dispatch. The cancelled manual pending case deliberately has no installed cancellation handler, proving the final gate itself checks ctx.Err."
+    },
+    {
+      "name": "TestSendCommandMultiplexedContextCancelsQueuedPending",
+      "line": 188,
+      "design": "Holds entry.mu across API enqueue, cancellation and waiter assertion. The result must retire immediately through the cancellation handler without waiting to dequeue. PendingCount becomes zero and late bound delivery is rejected with no observer call. The joined writer property separately covers post-dequeue zero writes."
+    },
+    {
+      "name": "TestSendCommandMultiplexedContextAlreadyCancelledHasNoEffects",
+      "line": 214,
+      "design": "A pre-cancelled context returns cancellation before even the offline transport-failure observer path or pending registration."
+    },
+    {
+      "name": "TestSendCommandMultiplexedContextWritesLiveCommandWithoutGlobalLocks",
+      "line": 226,
+      "cases": 2,
+      "design": "Positive text/binary dispatch through the public API. Underlying Write probes both global mutexes with TryLock, and the peer checks exact protocol bytes. A real origin-bound result is delivered once; duplicate delivery and cancellation after completion cannot generate another result or observation."
+    }
+  ],
+  "preservation": {
+    "existing_cancellation_result_tests_unchanged": true,
+    "existing_origin_tests_unchanged": true,
+    "no_deadline_increases": true,
+    "no_arbitrary_sleeps_or_retries": true,
+    "no_main_ws_executor_or_stream_source_writes": true,
+    "exact_planned_write_readbacks": true
+  },
+  "source_freeze": [
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 15732,
+      "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03"
+    },
+    {
+      "path": "nexus/internal/fleet/queued_cancel_property_test.go",
+      "bytes": 9682,
+      "sha256": "7f53b80c20164edcc8ba2f06debff3bb45579cdc6783ffbeeb1fdd9aa88bd8c7"
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "bytes": 11936,
+      "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9"
+    },
+    {
+      "path": "nexus/internal/executor/distributed_property_test.go",
+      "bytes": 8026,
+      "sha256": "57f7b1cfcda7f87a800dffab8423ecec71c4c478fd6e54a43ab5d6a1461e7ee8"
+    },
+    {
+      "path": "nexus/internal/fleet/result_origin_test.go",
+      "bytes": 6680,
+      "sha256": "7b70fa76e27ad0add90d32bffc923a259fcfe758fc2636e01537b40ffbff154f"
+    },
+    {
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "bytes": 4528,
+      "sha256": "65f15eac63d826264f39bd62ef3315d5f9b045aad088aa9f849771b2ddabad4a"
+    },
+    {
+      "path": "nexus/internal/fleet/unregister_current_property_test.go",
+      "bytes": 6888,
+      "sha256": "b86dadf1720cd85b3662c0654de695c601bf2a673b36a26a346b0135bf451652"
+    }
+  ],
+  "validation": {
+    "local_shell_commands": 0,
+    "offload_commands": 0,
+    "build_or_test_execution": false,
+    "gofmt_execution": false,
+    "source_review_only": true,
+    "required_master05_checks": [
+      "Wire taskCtx into the new context API at the executor production call boundary before claiming caller-cancellation closure.",
+      "Run targeted fleet queued cancellation/context API tests under race, plus existing result-origin, unregister-current and transport-observer regressions.",
+      "Retain/run existing executor cancellation result properties and real-WebSocket/intent fixture regressions against the composed source.",
+      "Record post-gofmt source hashes and immutable integration05 receipts."
+    ],
+    "old_source_replay_limit": "Tests call the additive context API and extracted writer method. Saved old registry.go lacks these declarations; an unadapted old-source replay is a compile failure, not behavioral red evidence. No old/fixed execution or repaired pass is claimed here.",
+    "remaining_limits": [
+      "No remote-stop acknowledgement or recall guarantee after the final write commitment point.",
+      "No socket-time resource admission/freshness lease or capacity reservation was added.",
+      "No local commands, builds, tests, race runs or formatting were executed.",
+      "Nil contexts are unsupported, following the usual context API contract."
+    ]
+  }
+}

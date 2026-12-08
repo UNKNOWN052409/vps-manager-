@@ -1,0 +1,22 @@
+{
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "8630bd91a6dabd68a40e8e6bafd6540888bfa54fabbe96182b6a1e3eca96f43f",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^TestAdmissionConcurrentCompletionReleasesOnce$",
+    "./internal/lb"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/lb\t0.003s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\n2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\n2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\n--- FAIL: TestAdmissionConcurrentCompletionReleasesOnce (0.00s)\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/responses (0.00s)\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=0, want faults=0\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=0, want faults=0\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/errors (0.00s)\n        admission_property_test.go:217: mode=errors: terminal faults=2\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=2, want faults=2\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=3, want faults=2\n        admission_property_test.go:223: ActiveConns=0, unfinished=0, limit=2, faults=3, want faults=2\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/mixed (0.00s)\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=1, want faults=1\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=2, want faults=1\n        admission_property_test.go:223: ActiveConns=0, unfinished=0, limit=2, faults=2, want faults=1\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/lb\t0.004s\nFAIL\n"
+    }
+  }
+}

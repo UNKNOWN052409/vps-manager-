@@ -1,0 +1,106 @@
+[
+  {
+    "schema": 1,
+    "id": "RELEASE-offline-behavior-01",
+    "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+    "started_unix": 1796634199.1386535,
+    "scope": "27 behavioral tests of release/smoke failure propagation with offline command/HTTP/browser fixtures; no actual publish/signing/live-browser claim",
+    "source": [
+      {
+        "path": "scripts/release.sh",
+        "bytes": 8275,
+        "sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5"
+      },
+      {
+        "path": "browser-test-real.js",
+        "bytes": 8136,
+        "sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec"
+      },
+      {
+        "path": "scripts/reality/test_release_contracts.py",
+        "bytes": 12699,
+        "sha256": "0caf7790d3a59691553a7fec360103698217580c0b1924958a1cc8e618e57039"
+      },
+      {
+        "path": "scripts/reality/test_browser_smoke_contracts.py",
+        "bytes": 15094,
+        "sha256": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b"
+      },
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_release_contracts.py",
+          "-v"
+        ],
+        "cwd": ".",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_build_failure_propagates (test_release_contracts.ReleaseContracts.test_build_failure_propagates) ... ok\ntest_commit_change_during_build_never_pushes (test_release_contracts.ReleaseContracts.test_commit_change_during_build_never_pushes) ... ok\ntest_empty_or_incorrect_checksum_is_failure (test_release_contracts.ReleaseContracts.test_empty_or_incorrect_checksum_is_failure) ... ok\ntest_existing_tag_at_other_commit_never_pushes (test_release_contracts.ReleaseContracts.test_existing_tag_at_other_commit_never_pushes) ... ok\ntest_nonrelease_versions_never_publish (test_release_contracts.ReleaseContracts.test_nonrelease_versions_never_publish) ... ok\ntest_publish_normalizes_tag_and_verifies_remote_object (test_release_contracts.ReleaseContracts.test_publish_normalizes_tag_and_verifies_remote_object) ... ok\ntest_signed_checksum_uses_workflow_filename (test_release_contracts.ReleaseContracts.test_signed_checksum_uses_workflow_filename) ... ok\ntest_signing_and_publishing_require_key_before_build (test_release_contracts.ReleaseContracts.test_signing_and_publishing_require_key_before_build) ... ok\ntest_signing_missing_empty_and_verification_failures_propagate (test_release_contracts.ReleaseContracts.test_signing_missing_empty_and_verification_failures_propagate) ... ok\ntest_successful_go_without_valid_output_is_failure (test_release_contracts.ReleaseContracts.test_successful_go_without_valid_output_is_failure) ... ok\ntest_tag_creation_lookup_push_and_remote_verification_fail_closed (test_release_contracts.ReleaseContracts.test_tag_creation_lookup_push_and_remote_verification_fail_closed) ... ok\ntest_unknown_mode_fails_before_build (test_release_contracts.ReleaseContracts.test_unknown_mode_fails_before_build) ... ok\ntest_unsigned_build_validates_all_nine_artifacts (test_release_contracts.ReleaseContracts.test_unsigned_build_validates_all_nine_artifacts) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 24.475s\n\nOK\n",
+        "seconds": 24.611507986992365,
+        "matches_expectation": true
+      },
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_browser_smoke_contracts.py",
+          "-v"
+        ],
+        "cwd": ".",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_all_failures_are_retained_in_structured_report (test_browser_smoke_contracts.BrowserSmokeContracts.test_all_failures_are_retained_in_structured_report) ... skipped 'Master packet needs a Node runtime'\ntest_cleanup_failure_makes_cli_fail_after_six_successes (test_browser_smoke_contracts.BrowserSmokeContracts.test_cleanup_failure_makes_cli_fail_after_six_successes) ... skipped 'Master packet needs a Node runtime'\ntest_each_required_check_can_fail_the_real_cli (test_browser_smoke_contracts.BrowserSmokeContracts.test_each_required_check_can_fail_the_real_cli) ... skipped 'Master packet needs a Node runtime'\ntest_import_exposes_runner_without_starting_work (test_browser_smoke_contracts.BrowserSmokeContracts.test_import_exposes_runner_without_starting_work) ... skipped 'Master packet needs a Node runtime'\ntest_malformed_and_non_200_health_responses_fail (test_browser_smoke_contracts.BrowserSmokeContracts.test_malformed_and_non_200_health_responses_fail) ... skipped 'Master packet needs a Node runtime'\ntest_missing_browser_dependency_is_aggregated (test_browser_smoke_contracts.BrowserSmokeContracts.test_missing_browser_dependency_is_aggregated) ... skipped 'Master packet needs a Node runtime'\ntest_navigation_status_null_response_invalid_json_and_node_count (test_browser_smoke_contracts.BrowserSmokeContracts.test_navigation_status_null_response_invalid_json_and_node_count) ... skipped 'Master packet needs a Node runtime'\ntest_oversized_health_response_is_failed_and_destroyed (test_browser_smoke_contracts.BrowserSmokeContracts.test_oversized_health_response_is_failed_and_destroyed) ... skipped 'Master packet needs a Node runtime'\ntest_request_response_abort_and_timeout_failures_are_aggregated (test_browser_smoke_contracts.BrowserSmokeContracts.test_request_response_abort_and_timeout_failures_are_aggregated) ... skipped 'Master packet needs a Node runtime'\ntest_screenshot_failure_missing_or_empty_artifact_fails_check (test_browser_smoke_contracts.BrowserSmokeContracts.test_screenshot_failure_missing_or_empty_artifact_fails_check) ... skipped 'Master packet needs a Node runtime'\ntest_setup_failure_keeps_other_required_checks_and_cleans_up (test_browser_smoke_contracts.BrowserSmokeContracts.test_setup_failure_keeps_other_required_checks_and_cleans_up) ... skipped 'Master packet needs a Node runtime'\ntest_stale_screenshot_cannot_satisfy_missing_current_artifact (test_browser_smoke_contracts.BrowserSmokeContracts.test_stale_screenshot_cannot_satisfy_missing_current_artifact) ... skipped 'Master packet needs a Node runtime'\ntest_successful_cli_exits_zero_and_closes_browser (test_browser_smoke_contracts.BrowserSmokeContracts.test_successful_cli_exits_zero_and_closes_browser) ... skipped 'Master packet needs a Node runtime'\ntest_tarball_status_and_strict_size_boundary (test_browser_smoke_contracts.BrowserSmokeContracts.test_tarball_status_and_strict_size_boundary) ... skipped 'Master packet needs a Node runtime'\n\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK (skipped=14)\n",
+        "seconds": 0.11792383999272715,
+        "matches_expectation": true
+      }
+    ],
+    "all_expected": true,
+    "final_source": [
+      {
+        "path": "scripts/release.sh",
+        "bytes": 8275,
+        "sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5"
+      },
+      {
+        "path": "browser-test-real.js",
+        "bytes": 8136,
+        "sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec"
+      },
+      {
+        "path": "scripts/reality/test_release_contracts.py",
+        "bytes": 12699,
+        "sha256": "0caf7790d3a59691553a7fec360103698217580c0b1924958a1cc8e618e57039"
+      },
+      {
+        "path": "scripts/reality/test_browser_smoke_contracts.py",
+        "bytes": 15094,
+        "sha256": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b"
+      },
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      }
+    ],
+    "returned_files": {},
+    "finished_unix": 1796634223.8717427
+  }
+]

@@ -1,0 +1,555 @@
+{
+  "schema": 1,
+  "worker": "R07",
+  "lane": "architecture-reference-prototypes",
+  "date": "2026-12-07",
+  "status": "SOURCE_READY_VERIFICATION_PENDING",
+  "pending": true,
+  "execution_flags_scope": "Actions performed by this implementation worker only. Master-owned prior local failure and real SSH01 identity anomaly are preserved separately; revised instrumentation has not been executed.",
+  "tests_executed": false,
+  "benchmarks_executed": false,
+  "ssh_workers_launched": false,
+  "local_workers_launched": false,
+  "shell_commands_executed": false,
+  "source_bound_verification_owner": "master",
+  "owned_files": [
+    "scripts/reality/architecture_experiment.py",
+    "scripts/reality/test_architecture_experiment.py",
+    "audit/reality/workers/architecture-design.json"
+  ],
+  "preservation": {
+    "these_three_paths_were_absent_before_this_lane": true,
+    "hypervisor_files_edited_in_this_lane": false,
+    "preregistration_modified": false,
+    "other_workers_changes_modified": false,
+    "local_operations": "Filesystem reads, scoped apply_patch edits, JSON readback and artifact hashing only; no Python import, syntax compilation, shell, test, worker or benchmark execution."
+  },
+  "artifacts": [
+    {
+      "path": "scripts/reality/architecture_experiment.py",
+      "bytes": 79886,
+      "sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034",
+      "role": "Stdlib controller, JSONL worker, deterministic workloads, independent sequential oracle, bounded scheduler, evidence recorder and exact registered pruning."
+    },
+    {
+      "path": "scripts/reality/test_architecture_experiment.py",
+      "bytes": 53503,
+      "sha256": "96f9462f2a7ced17d569c5f6aa9d7380767ef62a97e5ec30712f7b000889e95e",
+      "role": "53 declared unittest methods covering protocol/selection, bounded typed execution identity, cloned machine IDs, namespace aliases, modeled confirmations and actual local subprocess transport/retry/blocked stdout. Current revision is unexecuted."
+    }
+  ],
+  "registration": {
+    "path": "audit/reality/experiments.json",
+    "id": "architecture-01",
+    "registered_utc": "2026-12-07T08:27:21.885Z",
+    "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+    "checked_before_any_timings": true,
+    "prune_rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+    "both_qualify": "Report both candidates and no preferred candidate because the registration provides no tie-break rule.",
+    "local_selection": "Local subprocess samples cannot satisfy the four-peer SSH pruning eligibility requirement."
+  },
+  "implementation_choices_fixed_before_timing": {
+    "replicates": 3,
+    "workload_order": [
+      "cpu",
+      "rpc",
+      "locality"
+    ],
+    "condition_orders_by_replicate": [
+      [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      [
+        "H2",
+        "H3",
+        "H1"
+      ],
+      [
+        "H3",
+        "H1",
+        "H2"
+      ]
+    ],
+    "samples": 27,
+    "workloads": [
+      {
+        "id": "cpu",
+        "tasks": 96,
+        "payload_bytes": 2048,
+        "rounds": 30000,
+        "seed": 104729
+      },
+      {
+        "id": "rpc",
+        "tasks": 256,
+        "payload_bytes": 512,
+        "rounds": 1,
+        "seed": 130363
+      },
+      {
+        "id": "locality",
+        "tasks": 128,
+        "payload_bytes": 65536,
+        "rounds": 512,
+        "seed": 155921,
+        "partitions": 8,
+        "hot_partition_tasks": 96
+      }
+    ],
+    "payload_generation": "SHAKE-256 of ASCII workload ID, fixed seed and partition, expanded to the fixed payload size; input key is payload SHA-256.",
+    "task_function": "SHA-256(payload || nonce_u64_big_endian), then rounds iterations of SHA-256(previous_digest || iteration_u32_big_endian). Each task ID, nonce, rounds and partition is fixed before timing.",
+    "independent_oracle": "Separate sequential incremental-hash implementation; does not call task_digest or WorkerState. Oracle generation occurs outside condition makespan and is separately logged.",
+    "fresh_processes": "Four fresh subprocess/SSH worker sessions per condition; no payload or result cache survives a condition.",
+    "source_and_plan_binding": "Plan hashes source, preregistration, targets, workload parameters, limits and order. Execution rechecks source, plan and current registered targets. Worker bootstrap and hello also bind the exact source hash."
+  },
+  "conditions": {
+    "H1": "Central task queue, one task per request, one outstanding RPC per worker over persistent pipes/SSH.",
+    "H2": "Central task queue, chunks of at most eight, unique bounded leases, at most three attempts per chunk. A retry first confirms old worker cleanup and restarts the same pinned peer.",
+    "H3": "Per-owner queued chunks; locality partition owner is partition modulo four. Missing deterministic inputs are lazily placed into an eight-MiB worker cache and counted. Idle workers centrally steal only queued, unleased chunks, favoring cached input availability, then queue length, then owner index. Missing stolen inputs pass through the controller. Running chunks do not migrate."
+  },
+  "api": {
+    "plan": "python3 scripts/reality/architecture_experiment.py plan --transport ssh --targets NAME10,NAME11,NAME12,NAME13 --output plan.json",
+    "run": "python3 scripts/reality/architecture_experiment.py run --plan plan.json --events samples.jsonl --summary samples.json",
+    "stress": "python3 scripts/reality/architecture_experiment.py stress --plan plan.json --events stress.jsonl --summary stress.json",
+    "registration_override": "Optional global --registration PATH must precede the subcommand; bytes must still match the preregistered hash.",
+    "local_transport": "plan --transport local --output local-plan.json uses four real workers in the controller execution namespace. Missing Linux measurements are explicit and cannot satisfy SSH selection.",
+    "direct_python": [
+      "build_plan",
+      "validate_plan",
+      "make_workload",
+      "oracle_outputs",
+      "run_condition",
+      "workload_evidence",
+      "run_plan",
+      "run_stress",
+      "record_is_eligible",
+      "prune",
+      "measured_execution_identity",
+      "execution_identity",
+      "validate_execution_identity",
+      "validate_worker_identity",
+      "validate_namespace_peers"
+    ],
+    "prune_contract": "prune(records, plan, expected_workloads, expected_hosts) retains its signature, but expected_hosts now maps each pinned target name to the full validated execution identity record, not a machine-ID hash. It checks all 27 records against the source-bound schema-2 plan, fixed workload/oracle descriptors, exact identity observations and registered order. run_plan returns pinned_execution_identities, replacing pinned_hostids. Old SSH01 plans/summaries are preserved historical evidence, not translated into eligible samples.",
+    "record_schema_changes": "Schema-2 plans pin identity_kind=linux_execution_namespace_v1 and physical_ownership=UNKNOWN. Worker hello identity.execution is bounded and typed; PID/Python/quota are separate metadata. Records replace hostids/observed_machine_identity_count/host_identity_scope with execution_identities, execution_namespace_ids, machine_id_hashes, observed_execution_namespace_count, observed_machine_id_count, identity_scope and physical_ownership. Cleanup binds namespace ID, machine hash and full observation fingerprint. Existing sample_index and exact-target worker event contract remain.",
+    "runtime_outputs": "Plan, JSONL events and summary use exclusive creation. Run/stress require distinct fresh event and summary paths.",
+    "run_exit_status": "Zero requires complete samples with no rejected condition and no interruption; retained H1 is a valid outcome. Two indicates invalid/incomplete execution, validation or pruning eligibility. Local runs deliberately cannot claim SSH selection eligibility.",
+    "stress_exit_status": "Zero requires all 14 stress-case check maps to be true and no interruption; two otherwise."
+  },
+  "targets_and_transport": {
+    "target_count": 4,
+    "target_selection_status": "SSH01 used fixed registered names node-10 through node-13. Fresh source-bound plan must retain those four authorized targets; this worker did not contact registry or SSH.",
+    "reserved_nodes": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "reserved_names": "node-10, node-11, node-12, node-13 as pinned in the preserved SSH01 plan. Master rechecks unchanged registered endpoint mapping when creating the fresh plan.",
+    "avoid_overlap": "Master requested nodes 10-13 so concurrent Go relay peers do not overlap.",
+    "registry_path": "/root/mscompute/gradio-terminal/studios.json",
+    "allowlisted_fields": [
+      "name",
+      "ts_host"
+    ],
+    "registry_output": "Only selected names and validated ts_host-derived targets; no registry rows or unrelated fields.",
+    "ssh_user": "ms-terminal",
+    "ssh_port": 2222,
+    "ssh_host_mapping": "<ts_host>.tail42abc9.ts.net; an already suffixed registered ts_host is normalized once.",
+    "ssh_identity": "Installed identity and known-hosts configuration; BatchMode=yes and StrictHostKeyChecking=yes. No password, key contents, environment values, identity inventory or raw SSH stderr is emitted.",
+    "worker_launch": "Persistent exec python3 -u -c with a fixed bootstrap. One bounded stdin source frame is hash checked and compiled in memory; subsequent traffic is JSONL RPC. No remote installation or source tree sync.",
+    "python_compatibility_target": "Head Python 3.14; peer Python 3.12. Asyncio subprocess workers avoid multiprocessing forkserver/pickling behavior.",
+    "resource_observations_from_master": "All 20 host-id probes succeeded; 19 peers showed two-CPU quota. Head showed 12 affinity CPUs and unlimited visible quota with shared ownership unknown. This implementation does not treat that observation as exclusive capacity.",
+    "execution_namespace_eligibility": "SSH requires complete measured namespace observations and typed CPU quota, four distinct boot-plus-namespace keys excluding the controller, and the exact pinned target-to-execution-observation map across conditions and worker retries. A shared machine-id hash alone does not reject distinct namespaces. Matching namespace keys reject endpoint aliases even when hostname/cgroup/machine fingerprints differ. Physical ownership UNKNOWN."
+  },
+  "bounds": {
+    "worker_processes_per_node": 1,
+    "concurrent_worker_processes": 4,
+    "one_pending_rpc_per_worker": true,
+    "worker_input_queue_frames": 2,
+    "chunk_tasks_max": 8,
+    "actual_leased_tasks_max": 32,
+    "registered_inflight_tasks_max": 64,
+    "tasks_per_workload_max": 256,
+    "input_bytes_per_task_max": 1048576,
+    "input_cache_bytes_per_worker_max": 8388608,
+    "result_cache_entries_per_worker_max": 256,
+    "rpc_frame_bytes_max": 12582912,
+    "bootstrap_source_and_frame_bytes_max": 262144,
+    "attempts_per_chunk_max": 3,
+    "lease_seconds": 15,
+    "startup_seconds": 12,
+    "condition_seconds": 90,
+    "reserved_final_cleanup_seconds": 5,
+    "worker_idle_input_threshold_seconds": 20,
+    "worker_stdout_frame_deadline_seconds": 5,
+    "worker_stdout_timeout_exit_code": 76,
+    "worker_stdout_backpressure": "Each stdout frame uses os.set_blocking(False), a monotonic deadline and cancellation-aware waits. A persistently non-reading consumer causes worker exit 76 after the frame deadline. That exit is ineligible and does not confirm remote cleanup. The idle limit is not a proof of a blocked write bound.",
+    "stderr_bytes_before_local_child_termination": 65536,
+    "structured_events_max": 50000,
+    "cleanup": "Startup tasks and actors are canceled and awaited before concurrent final cleanup. Shutdown/cancel is followed by exit observation, then bounded TERM/KILL for local children. SSH cleanup is confirmed only by an observed normal exit plus worker bye, or observed intentional worker exit 75. Unknown SSH loss is unconfirmed and rejects that sample. No replacement is started while old cleanup is unconfirmed.",
+    "hard_timeout_scope": "The 90-second controller deadline reserves cleanup time and rejects any late sample. OS process creation, kernel stalls and external forced termination cannot be proven bounded by source inspection; master must observe actual cleanup independently.",
+    "execution_identity_bytes_max": 4096,
+    "cgroup_probe_bytes_max": 16384,
+    "cgroup_probe_rows_max": 64,
+    "fixed_namespace_probes": [
+      "cgroup",
+      "ipc",
+      "mnt",
+      "net",
+      "pid",
+      "user",
+      "uts"
+    ]
+  },
+  "measurements": {
+    "events": [
+      "experiment_start",
+      "oracle_prepared",
+      "condition_start",
+      "worker_hello",
+      "rpc_tx",
+      "rpc_rx",
+      "lease_granted",
+      "task_observed",
+      "queued_chunk_stolen",
+      "worker_interrupted",
+      "stale_confirmation_rejected",
+      "worker_cleanup",
+      "condition_result",
+      "experiment_result",
+      "stress_start",
+      "stress_result",
+      "replay_observed"
+    ],
+    "timestamps": [
+      "monotonic_ns",
+      "wall_time_ns"
+    ],
+    "source_binding": [
+      "registration_sha256",
+      "source_sha256",
+      "plan_sha256",
+      "taskset_sha256",
+      "inputs_sha256"
+    ],
+    "results": [
+      "task digest",
+      "independent oracle digest",
+      "oracle mismatch count",
+      "missing task IDs",
+      "completed unique tasks",
+      "output_sha256",
+      "oracle_output_sha256"
+    ],
+    "time_and_work": [
+      "makespan_seconds",
+      "verified_tasks_per_second",
+      "per-worker accepted and executed counts",
+      "per-worker CPU nanoseconds",
+      "per-worker SHA rounds",
+      "retries",
+      "duplicates suppressed",
+      "attempts",
+      "peak inflight tasks"
+    ],
+    "cleanup": [
+      "execution_identities",
+      "execution_namespace_ids",
+      "machine_id_hashes",
+      "observed_execution_namespace_count",
+      "observed_machine_id_count",
+      "identity_scope",
+      "physical_ownership",
+      "worker slot",
+      "child PID",
+      "child exit codes",
+      "bye observed",
+      "TERM/KILL flags",
+      "local exit observed",
+      "remote exit confirmation",
+      "stderr byte count and digest"
+    ],
+    "bytes": [
+      "stdin_bytes_queued",
+      "stdout_bytes_read",
+      "input_payload_bytes"
+    ],
+    "byte_limitations": "Counts are observed application pipe writes/reads and decoded input bytes queued, including source bootstrap and retries where relevant. They do not measure successful remote delivery, SSH framing, retransmissions, Ethernet/IP bytes or total network traffic.",
+    "makespan_scope": "Worker startup, source/input placement, task execution, retries and cleanup; independent oracle preparation excluded and separately timed.",
+    "worker_event_contract": "All controller event rows with worker_id must include target equal to the plan target for that slot. task_observed, lease_granted and worker_interrupted now use PeerRPC.event like RPC, hello and cleanup rows; the retry test checks every worker-scoped row and exact pinned target.",
+    "eligibility": "record_is_eligible recomputes correctness, time/retry/window bounds and cleanup plus typed namespace observations and all derived identity maps/counts. Every cleanup row binds the same slot observation. prune preserves the exact registered thresholds and 27-row source/plan/task/order checks, now using complete pinned execution identity records. Neither a PASS flag nor cloned machine IDs substitute for namespace uniqueness.",
+    "selection_trust_boundary": "Plan, sequential-oracle descriptors and measured execution observations are reference inputs, not remote attestation. Master must preserve and independently check raw events, outputs, namespace probes and eligibility. Boot IDs, namespace device/inode tuples and hostname/cgroup/machine fingerprints do not prove separate physical hosts, ownership or exclusive resources. A consistently forged observation is outside this trusted-worker prototype."
+  },
+  "stress": {
+    "case_count": 14,
+    "condition_cases": [
+      "interrupt_once",
+      "duplicate_results",
+      "interrupt_always",
+      "cancel_after_result"
+    ],
+    "condition_cases_repeated_for": [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    "additional_cases": [
+      "invalid_and_oversized_input",
+      "idempotent_replay"
+    ],
+    "task_parameters": {
+      "tasks": 24,
+      "payload_bytes": 256,
+      "rounds": 2048,
+      "seed": 196613
+    },
+    "interruption": "Actual worker os._exit(75) after emitting a partial leased chunk; replacement uses the same target only after cleanup, with unique retry lease IDs. Repeated interruption must exhaust exactly three attempts.",
+    "duplicates": "Actual repeated result frames are suppressed at the controller's pure-result acceptance map. A separate actual same-worker RPC replay checks identical digests and no recomputation.",
+    "cancellation": "Actual controller cancellation after receiving task output, with incomplete samples ineligible and cleanup independently recorded. External SIGINT/SIGTERM event handling also stops new conditions/cases and triggers cleanup.",
+    "invalid_inputs": "Actual RPC sends oversized payload and excessive rounds; both must return request_error, remain within frame bounds and clean up the child.",
+    "real_scope_when_invoked": "Master ran SSH01: 27 conditions stopped before tasks due to cloned machine IDs; 12 condition-dependent stress cases did no work and failed checks. Only invalid_and_oversized_input and idempotent_replay passed their own check maps. These are historical observations, not revised-source outcomes. Current 53-method revision and fresh 27-sample/14-case execution remain pending.",
+    "modeled_scope": "Unit tests inject stale lease and out-of-scope messages and startup failure timing. Those tests do not constitute an observed WAN partition, SSH daemon restart, host crash or external-side-effect transaction test.",
+    "excluded_from_performance_selection": true
+  },
+  "prior_art": {
+    "basis": "Primary-source findings supplied by master in chat; this worker did not independently fetch them or run research shells.",
+    "Dask": "Existing distributed/stealing.py uses transfer_time = dependent_bytes / bandwidth + latency, cost_multiplier = transfer_time / compute_time, and unique stimulus IDs to reject stale confirmations.",
+    "Ray": "Existing scheduling documentation prioritizes large-argument locality while allowing movement when the preferred node is unavailable.",
+    "prototype_relationship": "Chunk amortization, locality preferences, finite retries and stale-attempt rejection are existing mechanisms. H3 records missing input bytes and uses cache presence plus queue length; it does not implement Dask's bandwidth/compute score or Ray's full scheduler.",
+    "novelty_claim": false
+  },
+  "unsupported": [
+    "Decentralized peer-to-peer work stealing or peer-to-peer input transfer.",
+    "Migration or revocation of a running leased chunk.",
+    "Bandwidth/latency/compute prediction or Dask-style transfer cost scoring.",
+    "Elastic capacity, fallback peer replacement, whole-cluster scaling or artificial agent counts.",
+    "Durable checkpoints after controller death; in-memory acceptance and worker caches end with the run/process.",
+    "Exactly-once external side effects, general transaction commits or replay of non-idempotent tasks.",
+    "Proof of independent physical hardware, provider ownership or exclusive capacity from execution namespace observations or any machine-ID fingerprint.",
+    "Observed SSH/WAN backpressure, lease-expiry cleanup or host-crash behavior; new pipe tests exercise real local POSIX descriptors, while SSH cleanup-loss tests model client exits. Runtime verification remains pending.",
+    "Network byte or SSH encryption overhead accounting.",
+    "Whole-product correctness, transparent SMP, production deployment or an unmeasured speedup.",
+    "Stable identity after container/namespace recreation, reboot, hostname/cgroup migration or other pinned observation changes; these fail closed and require a new independently preserved plan/run. Worker process retries in unchanged namespaces exclude PID and remain stable.",
+    "Hardware/global uniqueness or cryptographic attestation of boot ID and namespace inode observations; cloned or spoofed complete observations remain a fail-closed collision or trusted-worker limitation."
+  ],
+  "preserved_failure": {
+    "id": "ARCH-local-reference-01",
+    "executed_by": "master",
+    "scope": "Actual local subprocess and unit tests on one registered peer; no four-peer SSH performance evidence.",
+    "node": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+    "command": "python3 -m unittest discover -s scripts/reality -p test_architecture_experiment.py -v",
+    "exit_code": 1,
+    "unittest_methods_run": 33,
+    "subcase_errors": 3,
+    "conditions": [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    "test": "test_real_interruption_retries_same_target_and_suppresses_duplicates",
+    "exception": "KeyError: target at the old test line 442",
+    "pinned_source_sha256": "a06653b9301237ec4457661d5be546678b6d3b1a37834db9e90553fbb6419147",
+    "pinned_tests_sha256": "97c3e30de6d2ee88d1dca12b5285f58ead1fdd5da8bc7adce363d6752b56d618",
+    "evidence": [
+      {
+        "path": "audit/reality/checks-verification-01.json",
+        "sha256": "20061aad9041b7b56cb2ef10dd6edcba503987bf99877f3ab14a08262037d740"
+      },
+      {
+        "path": "audit/reality/raw/checks-01.txt",
+        "sha256": "29b0e0ce0100292f4fc0764da077c080be49e58df9bda732ca102925b45bd134"
+      }
+    ],
+    "evidence_modified": false,
+    "root_cause": "task_observed, lease_granted and worker_interrupted emitted worker_id directly through Events.emit and omitted target. PeerRPC.event already supplied target for RPC, hello and cleanup events. The assertion correctly exposed an inconsistent event producer contract.",
+    "repair": "Route those three events through PeerRPC.event. Keep the one-retry, duplicate suppression, exit-75, oracle-complete and cleanup-before-restart assertions. Require every worker-scoped event across all four slots to name the exact pinned target; slot zero must have one exact expected target, with two hellos surrounding cleanup.",
+    "current_source_rerun": "PENDING_NEW_IMMUTABLE_PACKET; static repair is not passing-test evidence."
+  },
+  "independent_review_followup": {
+    "path": "audit/reality/workers/architecture-independent-review.json",
+    "sha256": "31d1853a787b7d255fd3ad9057974f958c54e71311ddd4a338e91bd6f5ec2ec7",
+    "review_modified": false,
+    "review_scope": "Original pinned source snapshot, static review only; that snapshot is superseded by these edits. The review is preserved and does not certify the revised code.",
+    "status": "SOURCE_REPAIRS_READY_RUNTIME_REVERIFICATION_PENDING",
+    "AIR-001": "prune requires the pinned plan, independent workload descriptors and measured target OS map; rejects all comparison candidates for any missing/mismatched workload, count, source, registration, plan, slot identity, sample position or unique run ID across all 27 records.",
+    "AIR-002": "Nonblocking deadline-aware worker stdout replaces blocking writes; blocked output times out with exit 76. Added real full-pipe writer/cancellation and unchanged-source subprocess termination tests, plus explicitly modeled SSH client-loss cleanup rejection. No WAN partition or real SSH backpressure outcome is claimed.",
+    "AIR-003": "Historical OS-identity terminology repair is superseded by execution_namespace_identity after observed cloned-machine-ID anomaly. Physical ownership remains UNKNOWN; original independent review file is preserved unchanged.",
+    "added_test_methods": 8,
+    "same_target_invariant_weakened": false,
+    "preregistration_modified": false
+  },
+  "verification": {
+    "status": "PENDING_MASTER_NAMESPACE_IDENTITY_IMMUTABLE_PACKET",
+    "pending": true,
+    "syntax_checked": false,
+    "execution_scope": "Current namespace-instrumentation source only. Original local failure and SSH01 zero-candidate-work anomaly are preserved, not superseded by source edits.",
+    "unittest_methods": 53,
+    "tests_run": 0,
+    "comparable_samples_run": 0,
+    "stress_cases_run": 0,
+    "unit_command_inside_staged_packet": "python3 -m unittest discover -s scripts/reality -p test_architecture_experiment.py -v",
+    "master_head_launcher": "ms-offload \"msc rs status && python3 run_head.py\"",
+    "launcher_owner": "Master creates run_head.py and the immutable packet; this worker did not add or invoke a launcher.",
+    "procedure": [
+      "Freeze these three owned paths; stage immutable source, tests, this manifest and unchanged preregistration. Compare exact source/report SHA-256 hashes. Preserve every SSH01 and earlier failure artifact unchanged.",
+      "Master runs syntax/unit/local-subprocess verification through ms-offload on the immutable packet. Expected source declaration count is 53 unittest methods, including nine ExecutionIdentityTests and three added selection contracts. Preserve exact command, Python version, output, skips and exit status. No revised tests were run by this worker.",
+      "Route frozen hashes and the identity contract to existing Planck independent reviewer. Preserve a separate source-bound review; original Planck review remains historical and stale for this revision.",
+      "After unit verification create a fresh schema-2 SSH plan for existing registered node-10 through node-13 endpoints. No target replacements or workload/order/prune tuning. Master independently observes all bounded identity components, four execution namespace keys, clone-visible machine ID hashes, quotas and physical_ownership UNKNOWN.",
+      "Run all 27 unchanged samples into fresh exclusive event/summary files. Cross-check exact execution_identities and pinned_execution_identities records, output/oracle, cleanup and source/plan/workload/order provenance; SSH01 samples are never reused.",
+      "Run all 14 unchanged stress cases in separate fresh outputs. Observe exact-target worker restart with equal execution observation but changed PID; changed namespace/boot or pinned observation fails closed. Keep modeled tests distinct from actual SSH observations.",
+      "Independently recompute sample eligibility and exact registered medians/prune thresholds using preserved plan, oracle descriptors and full pinned execution identities. Keep pending until master records true outcomes; no physical-host or deployment claim follows from namespace uniqueness."
+    ],
+    "test_groups": {
+      "RegistrationAndPlanTests": [
+        "test_import_has_no_worker_or_cli_side_effects",
+        "test_preregistration_bytes_are_pinned",
+        "test_registry_selection_drops_unselected_and_secret_fields",
+        "test_registry_rejects_alias_missing_duplicate_and_unsafe_targets",
+        "test_plan_rejects_rehashed_budget_workload_or_source_changes",
+        "test_schedule_is_exactly_three_rotations_of_fixed_workloads",
+        "test_ssh_argv_uses_installed_identity_fixed_user_port_and_host"
+      ],
+      "ExecutionIdentityTests": [
+        "test_cloned_machine_ids_allow_distinct_execution_namespaces",
+        "test_same_namespace_aliases_reject_despite_other_fingerprint_differences",
+        "test_typed_identity_rejects_tampering_unknown_fields_and_oversized_values",
+        "test_missing_measurements_are_explicit_and_ssh_fails_closed",
+        "test_process_restarts_do_not_change_execution_identity",
+        "test_namespace_recreation_or_boot_change_requires_new_pinning",
+        "test_bounded_measurement_probes_hash_only_fixed_paths",
+        "test_unreadable_oversized_or_malformed_probes_report_unavailable",
+        "test_worker_metadata_is_typed_before_hello_is_logged"
+      ],
+      "TaskAndProtocolTests": [
+        "test_real_blocked_output_times_out_and_observes_cancellation",
+        "test_independent_oracle_agrees_over_seeded_payload_nonce_round_cases",
+        "test_one_round_vector_and_deterministic_workload_identity",
+        "test_validation_rejects_bool_wrong_hash_invalid_integer_and_payload",
+        "test_workload_bounds_reject_before_unbounded_allocation",
+        "test_whole_chunk_validated_before_any_computation",
+        "test_live_state_replay_suppresses_compute_and_conflicting_ids",
+        "test_cache_evicts_within_bound_and_requires_real_matching_data",
+        "test_cancelled_cpu_task_stops_before_finishing",
+        "test_chunk_queues_cover_every_task_once_under_seeded_worker_orders",
+        "test_locality_steal_moves_only_unleased_chunks"
+      ],
+      "SelectionTests": [
+        "test_cloned_machine_ids_do_not_change_registered_prune_thresholds",
+        "test_prune_rejects_same_namespace_aliases_with_different_fingerprints",
+        "test_prune_rejects_changed_observation_even_when_namespace_key_is_stable",
+        "test_exact_fifteen_percent_and_ten_percent_boundaries_qualify",
+        "test_one_improved_workload_or_excess_regression_retains_H1",
+        "test_median_ignores_single_speed_outlier",
+        "test_false_success_flags_cannot_override_missing_or_bad_evidence",
+        "test_missing_replicate_local_transport_and_alias_hosts_are_rejected",
+        "test_both_qualify_without_inventing_a_tiebreak",
+        "test_prune_rejects_missing_or_mixed_source_plan_and_registration",
+        "test_prune_rejects_consistent_rates_for_changed_tasks_or_workload_hashes",
+        "test_prune_rejects_changed_or_swapped_target_execution_identity_map",
+        "test_prune_rejects_reordered_or_reused_sample_evidence",
+        "test_prune_validates_expected_contract_against_pinned_plan"
+      ],
+      "ModeledConfirmationTests": [
+        "test_ssh_client_exit_without_worker_bye_cannot_confirm_cleanup",
+        "test_stale_lease_and_out_of_scope_result_rejected_before_acceptance"
+      ],
+      "LocalTransportTests": [
+        "test_all_conditions_verify_outputs_raw_evidence_and_child_exits",
+        "test_h3_real_queued_steals_reduce_repeated_input_transfers",
+        "test_real_interruption_retries_same_target_and_suppresses_duplicates",
+        "test_real_repeated_interruption_stops_after_three_attempts",
+        "test_real_cancellation_after_output_cleans_all_children",
+        "test_real_duplicate_frames_are_not_accepted_twice",
+        "test_real_rpc_replay_and_invalid_inputs",
+        "test_real_worker_exits_when_stdout_consumer_stops_reading",
+        "test_partial_start_failure_cancels_pending_starts_and_reaps_children",
+        "test_pre_cancelled_condition_launches_no_child"
+      ]
+    }
+  },
+  "execution_namespace_identity": {
+    "kind": "linux_execution_namespace_v1",
+    "schema": 1,
+    "hostname": "ASCII [A-Za-z0-9_.-], 1..253 characters, retained with a SHA-256; no target label or endpoint is used as measurement.",
+    "machine_id": "Read at most 256 bytes from /etc/machine-id, normalize valid 32-hex bytes, hash separately with the existing algorithm. Preserved to expose cloned images, never used alone as the execution key.",
+    "boot_id": "Read at most 256 bytes from /proc/sys/kernel/random/boot_id; require UUID syntax and retain only normalized SHA-256.",
+    "cgroup": "Read at most 16384 bytes /proc/self/cgroup and at most 64 typed membership rows. Hash canonical sorted membership; raw cgroup paths are never emitted.",
+    "namespaces": "For fixed cgroup/ipc/mnt/net/pid/user/uts names only, stat /proc/self/ns/<name> and retain typed device/inode integers. Namespace links are followed; worker PID and endpoint labels are excluded.",
+    "execution_namespace_id": "Canonical SHA-256 of kind, boot_id_sha256 and the complete namespace device/inode tuple. Matching keys reject aliases even if hostname, machine or cgroup fingerprints differ.",
+    "fingerprint_sha256": "Canonical SHA-256 of the whole typed execution observation except fingerprint_sha256 itself. Preserves hostname, machine ID, boot ID, cgroup membership and namespace provenance.",
+    "missing_probes": "Explicit null values and a deterministic unavailable list. Incomplete measurements can be represented for local evidence but reject SSH before tasks; no hostname-only synthetic fallback.",
+    "validation": "Exact field allowlist, schema/kind, byte bound, scalar types/ranges, hash formats and recomputed derived hashes. Worker metadata is validated before logging hello; unknown fields are rejected.",
+    "pinning": "Full execution observation is pinned for each exact registered target across worker retries and all 27 records. PID remains separate, so process restarts do not change identity in an unchanged execution namespace. Changed observations are not silently accepted or re-pinned.",
+    "physical_ownership": "UNKNOWN",
+    "fresh_plan_required": true,
+    "preregistration_modified": false,
+    "workloads_and_thresholds_modified": false
+  },
+  "evidence_anomalies": [
+    {
+      "id": "ARCH-SSH01-CLONED-MACHINE-ID",
+      "executed_by": "master",
+      "status": "NO_PERFORMANCE01",
+      "classification": "Instrumented identity alias rejection before any candidate task; no eligible architecture throughput result.",
+      "source_sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8",
+      "tests_sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c",
+      "plan_sha256": "d50f3476a4cc903eb4d14c70b022bb8afd0f46ff274203834d5d66c01e10eb5e",
+      "targets": [
+        "node-10",
+        "node-11",
+        "node-12",
+        "node-13"
+      ],
+      "reported_machine_id_sha256": "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f",
+      "distinct_registry_endpoints": 4,
+      "distinct_reported_hostnames": 4,
+      "distinct_machine_id_hashes": 1,
+      "completed_candidate_tasks": 0,
+      "candidate_worker_executions": 0,
+      "condition_records": 27,
+      "eligible_condition_records": 0,
+      "condition_cleanup_confirmed": 27,
+      "selection_decision": "incomparable_samples",
+      "qualified_candidates": [],
+      "stress_cases": 14,
+      "stress_all_check_maps_true": 2,
+      "stress_passed_cases": [
+        "invalid_and_oversized_input",
+        "idempotent_replay"
+      ],
+      "condition_dependent_stress_failed_without_task_work": 12,
+      "evidence": [
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+          "bytes": 412748,
+          "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-summary.json",
+          "bytes": 250397,
+          "sha256": "f7d6ab7c2f32bd455c6aba51fb851a6dac7261ec30df4dfd48da3ad1fc432f3e"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-stress-summary.json",
+          "bytes": 11080,
+          "sha256": "8bc823ab5c6be08f53b3876888c7f58f2e9715989fd2d6d13a4a848a8f214e47"
+        }
+      ],
+      "evidence_modified": false,
+      "root_cause": "Old SSH eligibility equated distinct /etc/machine-id hashes with distinct peers. Four registered endpoints/hostnames share the cloned image machine ID, so all candidate conditions rejected before dispatch. SSH01 raw evidence contains no namespace inode/boot/cgroup fingerprint and cannot be upgraded retrospectively.",
+      "repair_scope": "Execution namespace instrumentation and contract tests only; no task, workload, ordering, quota, retry, timeout, stress definition or registered prune threshold tuning.",
+      "fresh_execution_required": "Re-unit the frozen current packet, then create a fresh plan for the same four authorized peers and run all 27 unchanged samples plus all 14 stress cases into new files. Keep SSH01 excluded from performance medians."
+    }
+  ],
+  "independent_review_coordination": {
+    "reviewer": "Planck (existing independent lane)",
+    "status": "PENDING_MASTER_ROUTE_AND_FRESH_SOURCE_REVIEW",
+    "no_subagent_created": true,
+    "delivery_limitation": "Existing chat inventory exposed the master chat but not a separately addressable Planck chat. send_message_to_thread refused delivery to the native ancestor; no message was delivered and no new agent was created.",
+    "request": "Please review the exact current artifact hashes in this manifest. Challenge cloned machine IDs versus namespace aliases, device/inode+boot key, full observation pinning/restart semantics, incomplete/forged fields, cleanup/source provenance, and unchanged workload/prune thresholds. Preserve independent review evidence separately; no physical ownership or passing-test certification is requested.",
+    "reviewed_current_revision": false
+  }
+}

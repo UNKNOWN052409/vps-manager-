@@ -1,0 +1,70 @@
+{
+  "task": "R42-NPM-NATIVE-DESTINATION",
+  "max_concurrent_jobs": 2,
+  "actual_max_concurrent_test_jobs": 1,
+  "cpus_per_test_job": 2,
+  "phases": [
+    {
+      "phase": "red",
+      "host": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "archive_sha256": "918f5db294d4ac0f4e7ac89505c7f2bf821b69842de7a87424d031f01815bf31",
+      "started_unix": 1796675209.290918,
+      "finished_unix": 1796675213.9244392,
+      "npm42": {
+        "tests": 61,
+        "pass": 3,
+        "fail": 58,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "phase": "green",
+      "host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "archive_sha256": "71eb957632f7d573be46d0eae78c8aa8188c4931b500c15be240f1c092738ca0",
+      "started_unix": 1796675320.193737,
+      "finished_unix": 1796675325.0651846,
+      "npm42": {
+        "tests": 61,
+        "pass": 61,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "npm33": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ],
+  "metadata_packing": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "pack_threads": 2,
+    "initial_metadata_packer_deviation": "Initial bundle output advertised up to 12 threads; test workers were pinned to two CPUs throughout. Initial bundle retained. Subsequent driver and finalizer pin metadata processing to two CPUs.",
+    "initial_bundle_sha256": "1655bae18d8318d263ce4f2e9fa3d7e1cccd96c948fb6ab7a107b34bfc85c10d",
+    "bounded_bundle_sha256": "1655bae18d8318d263ce4f2e9fa3d7e1cccd96c948fb6ab7a107b34bfc85c10d",
+    "bundle_exit": 0,
+    "bundle_stdout": "",
+    "bundle_stderr": "",
+    "verify_exit": 0,
+    "verify_stdout": "The bundle contains these 2 refs:\n39cf76ee5210e49e804687c6f451407e4754b533 refs/heads/codex/npm42-evidence\n39cf76ee5210e49e804687c6f451407e4754b533 HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\n",
+    "verify_stderr": "/root/projects/reality-npm42-20261208-6c9e42a1/evidence/red-green.bundle is okay\n"
+  }
+}

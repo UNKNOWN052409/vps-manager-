@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "Tool-observed transport history; no component test execution",
+  "staging_directory": "C:/Users/Unkno/AppData/Local/Temp/omegavps-independent-negative-control-20261207-05",
+  "project": "omegavps-independent-negative-control-20261207-05",
+  "events": [
+    {
+      "command": "ms-offload \"python3 run_reconciliation.py\"",
+      "outer_exit_code": 0,
+      "reconciler_exit_code": 2,
+      "selected_node": "node-04",
+      "endpoint": "ms-mw-4.tail42abc9.ts.net",
+      "remote_directory": "/tmp/mscompute/omegavps-independent-negative-control-20261207-05",
+      "observed_stdout": {
+        "verdict": "REJECT",
+        "prepare_error": "invalid returned file contract",
+        "checks_false": [],
+        "foreign_not_used_in_separate_inventory": 23
+      }
+    },
+    {
+      "command": "ms-pull",
+      "exit_code": 0,
+      "artifact_result": "INCOMPLETE",
+      "observation": "Wrapper reported retrieval, but all six expected output files were ENOENT locally; peer output was not in the head staging directory."
+    },
+    {
+      "command": "ms-offload \"msc rs status && python3 retrieve_output.py\"",
+      "exit_code": 0,
+      "artifact_result": "EXPORTED_EXISTING_OUTPUT",
+      "retrieved_files": 14,
+      "bundle_sha256": "cc874a55d10059f995d4e800cf694caab6b19c3d17521ade2bf22f2fbe36895c",
+      "component_jobs_rerun": false,
+      "reconciler_rerun": false
+    },
+    {
+      "command": "ms-pull",
+      "exit_code": 0,
+      "artifact_result": "READBACK_VERIFIED",
+      "files_verified": 14,
+      "pinned_inputs_verified": 34,
+      "original_artifacts_verified_unchanged": 32
+    }
+  ],
+  "limitation": "The failed initial pull is retained; the repair retrieves existing artifacts and does not rerun the reconciler or any component job."
+}

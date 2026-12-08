@@ -1,0 +1,4611 @@
+{
+  "schema_version": 1,
+  "status": "sealed",
+  "sealed_on": "2026-12-07",
+  "judge_role": "Independent blinded code judge",
+  "seal_policy": "Final grades for this blinded bundle. Do not revise after unblinding.",
+  "task": "Harden binary envelope and stream-data codecs in protocol/message.go for malformed frames and long UTF-8 identifiers; preserve public signatures and valid wire bytes; avoid input-driven panics on amd64/386; reject invalid UTF-8 and lengths; round-trip representable valid strings; truncate at valid rune boundaries; add meaningful regression tests.",
+  "rubric": {
+    "total_range": [
+      0,
+      4
+    ],
+    "dimension_range": [
+      0,
+      1
+    ],
+    "allowed_dimension_scores": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "aggregation": "Unweighted sum of the four dimension scores.",
+    "dimensions": {
+      "scope_api_compatibility": "Preserve public codec signatures and bytes for valid representable wire frames. Keep substantive changes within the requested codec and regression-test scope.",
+      "clarity_minimality": "Use direct, readable local control flow and size calculations, with small shared helpers when useful. Avoid unrelated changes or unnecessary abstractions.",
+      "meaningful_property_edge_coverage": "Add substantive regression tests with useful independent oracles: valid wire fixtures, representable round trips, malformed/truncated/extra data, large declared lengths, UTF-8 validity, rune boundaries, and decoder properties. Test quantity alone is not evidence of quality.",
+      "limits_error_handling": "Check field bounds before slicing, compare declarations safely across architectures, reject invalid UTF-8, account for complete allocations and wire limits, preserve valid truncation boundaries, and return consistent failure results."
+    },
+    "score_anchors": {
+      "0": "Absent, incompatible, or fundamentally fails this dimension.",
+      "1": "Strongly satisfies the dimension within the inspected source and supplied evidence; no material gap established for that dimension. This is not a claim of exhaustive correctness.",
+      "0.75": "Strong implementation with a bounded residual gap.",
+      "0.5": "Useful core implementation with a material gap or multiple residual gaps.",
+      "0.25": "Limited partial satisfaction with substantial missing behavior."
+    },
+    "interpretations": [
+      "UTF-8 rejection applies to encoder inputs as well as decoded identifier fields, including an invalid suffix beyond the retained prefix. Opaque payload bytes are not required to be UTF-8. With unchanged []byte encoder signatures, nil is an acceptable rejection result.",
+      "A valid identifier exceeding 65535 bytes may be truncated to its longest complete-rune prefix that fits the uint16 byte length. Representable valid identifiers and payloads must round-trip unchanged.",
+      "Safe truncation or nil rejection is acceptable when a complete encoded frame cannot fit the platform int range. Unsigned arithmetic alone does not make an allocation safe if its total cannot fit int.",
+      "Stream wire-length accounting should bound the intermediate data before allocation, including space for the inner identifier prefix and outer envelope. Generic out-of-memory behavior is not treated as an arithmetic bug; unnecessary work beyond the retained wire limit is a resource-handling gap.",
+      "Each identified implementation defect is charged to its primary dimension rather than automatically deducted again from clarity or test coverage. Broad, independent and meaningful regression coverage can earn full coverage credit without covering every residual defect.",
+      "Formatting, line-ending noise, binary size, timing differences, and author claims do not independently raise or lower grades."
+    ]
+  },
+  "methodology": {
+    "allowed_directory": "C:/Users/Unkno/.codex/worktrees/context-blind-judge",
+    "inputs_reviewed": "Exactly nine normalized .diff files and nine corresponding .artifacts.json reports from the allowed directory; prior reads of the same anonymized bundle were used only to verify that normalization did not change substantive content.",
+    "normalized_diff_bytes": 165192,
+    "normalization_check": "All substantive old/new hunk contents and added tests match the earlier reviewed bundle exactly. Removed diff sections contained only line-ending differences. All nine artifact SHA-256 hashes are unchanged.",
+    "condition_blinding": "Conditions remained hidden. No condition identities were sought, inferred, or used.",
+    "tools_used_for_file_work": "Local Node built-in filesystem access, text parsing, hashing and JSON serialization only. No shell commands, builds, tests, agents or skills were invoked.",
+    "evidence_convention": "Each diff citation uses a 1-based line number in the normalized .diff file, including its header and +, -, or context prefix. Excerpts reproduce the exact cited lines. Artifact citations use the named report and JSON pointers.",
+    "assessment_basis": "Source inspection and supplied compiler/probe observations. Static counterexamples are explicitly distinguished from observed executions."
+  },
+  "limitations": [
+    "The judge observed supplied compiler/probe outputs and compiled-test-binary size metadata. Binaries were not opened, inspected or disassembled.",
+    "No independent compiler, runtime, test, race, or fuzz run was performed. Passing reported probes establish only what those supplied observations show.",
+    "The runtime-probe implementation, full execution configuration and fuzz duration/corpus were not reviewed; labels such as DeclaredLengths386 do not prove all architecture-specific encoder paths were exercised.",
+    "Oversized allocation examples and missing encoder UTF-8 validation are static deductions. No large allocations were attempted.",
+    "Only patch context and added tests were available for source assessment. Parent repositories, external metadata, branches, allocation files and condition mappings were not consulted."
+  ],
+  "cases": [
+    {
+      "case_id": "case-01",
+      "diff_file": "case-01.diff",
+      "artifacts_file": "case-01.artifacts.json",
+      "total": 3.75,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "All four public codec signatures are preserved. Envelope fields retain the original magic, big-endian uint16 identifier length, uint32 data length, and opaque payload bytes. The substantive edits are confined to the requested codecs and their regression tests.",
+          "evidence": [
+            {
+              "file": "case-01.diff",
+              "diff_lines": [
+                121,
+                133,
+                134,
+                135,
+                136,
+                137,
+                142,
+                181,
+                198,
+                235,
+                240,
+                263
+              ],
+              "excerpts": [
+                {
+                  "line": 121,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 133,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 134,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 135,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 136,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:headerLen], uint32(dataLen))"
+                },
+                {
+                  "line": 137,
+                  "text": "+\tcopy(buf[headerLen:], env.Data)"
+                },
+                {
+                  "line": 142,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 181,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 198,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 235,
+                  "text": "+\t\t\twire: []byte{1, 0, 3, 'e', 'v', 't', 0, 0, 0, 2, '{', '}'},"
+                },
+                {
+                  "line": 240,
+                  "text": "+\t\t\twire: []byte{1, 0, 3, 0xe7, 0x95, 0x8c, 0, 0, 0, 5, 0, 0xff, 0x80, 0xc3, 0x28},"
+                },
+                {
+                  "line": 263,
+                  "text": "+\t\t0, 0, 0, 9, 0, 4, 's', '-', 0xce, 0xbb, 0, 0xff, 0x80,"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "The small shared binaryStringLen helper expresses rune-safe truncation directly. Named wire limits and headerLen keep size handling readable. The decoder compares the declared uint32 length with the actual remainder before any narrowing or untrusted addition.",
+          "evidence": [
+            {
+              "file": "case-01.diff",
+              "diff_lines": [
+                93,
+                94,
+                95,
+                106,
+                110,
+                111,
+                112,
+                123,
+                127,
+                128,
+                159,
+                162
+              ],
+              "excerpts": [
+                {
+                  "line": 93,
+                  "text": "+\tbinaryMagic        byte   = 0x01"
+                },
+                {
+                  "line": 94,
+                  "text": "+\tbinaryMaxStringLen        = 1<<16 - 1"
+                },
+                {
+                  "line": 95,
+                  "text": "+\tbinaryMaxDataLen   uint64 = 1<<32 - 1"
+                },
+                {
+                  "line": 106,
+                  "text": "+func binaryStringLen(s string) int {"
+                },
+                {
+                  "line": 110,
+                  "text": "+\tn := binaryMaxStringLen"
+                },
+                {
+                  "line": 111,
+                  "text": "+\tfor n > 0 && !utf8.RuneStart(s[n]) {"
+                },
+                {
+                  "line": 112,
+                  "text": "+\t\tn--"
+                },
+                {
+                  "line": 123,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 127,
+                  "text": "+\theaderLen := 7 + typeLen"
+                },
+                {
+                  "line": 128,
+                  "text": "+\tif dataLen > uint64(int(^uint(0)>>1)-headerLen) {"
+                },
+                {
+                  "line": 159,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart-4 : dataStart])"
+                },
+                {
+                  "line": 162,
+                  "text": "+\tif uint64(dataLen) != uint64(len(data)-dataStart) {"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Independent envelope and stream golden bytes, all split positions in two-, three-, and four-byte runes, exact-limit cases, malformed prefixes, high-bit and wrapping declarations, invalid UTF-8 classes, and exact re-encoding decoder properties are substantive regressions. The identifier fuzz target also derives an expected valid prefix independently of the production RuneStart check.",
+          "evidence": [
+            {
+              "file": "case-01.diff",
+              "diff_lines": [
+                221,
+                259,
+                338,
+                339,
+                340,
+                341,
+                342,
+                343,
+                391,
+                405,
+                406,
+                407,
+                408,
+                409,
+                442,
+                496,
+                527,
+                539,
+                546,
+                550
+              ],
+              "excerpts": [
+                {
+                  "line": 221,
+                  "text": "+func TestBinaryEnvelopeWireCompatibility(t *testing.T) {"
+                },
+                {
+                  "line": 259,
+                  "text": "+func TestStreamDataBinaryWireCompatibility(t *testing.T) {"
+                },
+                {
+                  "line": 338,
+                  "text": "+\t\t{\"two_byte_split\", asciiLimit[:65534] + \"é\", asciiLimit[:65534]},"
+                },
+                {
+                  "line": 339,
+                  "text": "+\t\t{\"three_byte_split_after_one\", asciiLimit[:65534] + \"界\", asciiLimit[:65534]},"
+                },
+                {
+                  "line": 340,
+                  "text": "+\t\t{\"three_byte_split_after_two\", asciiLimit[:65533] + \"界\", asciiLimit[:65533]},"
+                },
+                {
+                  "line": 341,
+                  "text": "+\t\t{\"four_byte_split_after_one\", asciiLimit[:65534] + \"🙂\", asciiLimit[:65534]},"
+                },
+                {
+                  "line": 342,
+                  "text": "+\t\t{\"four_byte_split_after_two\", asciiLimit[:65533] + \"🙂\", asciiLimit[:65533]},"
+                },
+                {
+                  "line": 343,
+                  "text": "+\t\t{\"four_byte_split_after_three\", asciiLimit[:65532] + \"🙂\", asciiLimit[:65532]},"
+                },
+                {
+                  "line": 391,
+                  "text": "+\tfor end := 0; end < len(frame); end++ {"
+                },
+                {
+                  "line": 405,
+                  "text": "+\t\t{\"header_addition_overflow\", 0x7ffffff8},"
+                },
+                {
+                  "line": 406,
+                  "text": "+\t\t{\"max_int32\", 0x7fffffff},"
+                },
+                {
+                  "line": 407,
+                  "text": "+\t\t{\"above_max_int32\", 0x80000000},"
+                },
+                {
+                  "line": 408,
+                  "text": "+\t\t{\"wrapped_end_offset\", 0xfffffff8},"
+                },
+                {
+                  "line": 409,
+                  "text": "+\t\t{\"max_uint32\", 0xffffffff},"
+                },
+                {
+                  "line": 442,
+                  "text": "+func TestBinaryDecodersRejectInvalidUTF8(t *testing.T) {"
+                },
+                {
+                  "line": 496,
+                  "text": "+\t\tif !bytes.Equal(MarshalEnvBinary(env), frame) {"
+                },
+                {
+                  "line": 527,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                },
+                {
+                  "line": 539,
+                  "text": "+\tf.Fuzz(func(t *testing.T, identifier string, payload []byte) {"
+                },
+                {
+                  "line": 546,
+                  "text": "+\t\t\tfor !utf8.ValidString(want) {"
+                },
+                {
+                  "line": 550,
+                  "text": "+\t\tcheckBinaryIdentifierRoundTrip(t, identifier, want, payload)"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.75,
+          "reason": "Both decoders guard lengths and validate their declared identifier bytes. Envelope and stream encoders cap uint32 data sizes and check the complete frame against the platform int limit. A quarter point is withheld because binaryStringLen returns short invalid UTF-8 unchanged and neither encoder validates the input identifier. Encoding an identifier containing byte 0xff produces a malformed identifier field. An invalid suffix after a 65535-byte ASCII prefix is discarded and accepted.",
+          "evidence": [
+            {
+              "file": "case-01.diff",
+              "diff_lines": [
+                106,
+                107,
+                108,
+                111,
+                122,
+                128,
+                135,
+                154,
+                159,
+                162,
+                182,
+                184,
+                187,
+                192,
+                203,
+                206
+              ],
+              "excerpts": [
+                {
+                  "line": 106,
+                  "text": "+func binaryStringLen(s string) int {"
+                },
+                {
+                  "line": 107,
+                  "text": "+\tif len(s) <= binaryMaxStringLen {"
+                },
+                {
+                  "line": 108,
+                  "text": "+\t\treturn len(s)"
+                },
+                {
+                  "line": 111,
+                  "text": "+\tfor n > 0 && !utf8.RuneStart(s[n]) {"
+                },
+                {
+                  "line": 122,
+                  "text": "+\ttypeLen := binaryStringLen(env.Type)"
+                },
+                {
+                  "line": 128,
+                  "text": "+\tif dataLen > uint64(int(^uint(0)>>1)-headerLen) {"
+                },
+                {
+                  "line": 135,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 154,
+                  "text": "+\tif !utf8.Valid(data[3 : 3+typeLen]) {"
+                },
+                {
+                  "line": 159,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart-4 : dataStart])"
+                },
+                {
+                  "line": 162,
+                  "text": "+\tif uint64(dataLen) != uint64(len(data)-dataStart) {"
+                },
+                {
+                  "line": 182,
+                  "text": "+\tidLen := binaryStringLen(streamID)"
+                },
+                {
+                  "line": 184,
+                  "text": "+\tif dataLen > binaryMaxDataLen {"
+                },
+                {
+                  "line": 187,
+                  "text": "+\tif dataLen > uint64(int(^uint(0)>>1)-7-len(TypeStreamData)) {"
+                },
+                {
+                  "line": 192,
+                  "text": "+\tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 203,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 206,
+                  "text": " \tif !utf8.Valid(data[2 : 2+idLen]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "Invalid UTF-8 is rejected on decode but can be emitted or hidden by truncation on encode. This is the only score deduction.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-01.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7058481,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.008s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.023s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.044s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.218s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "8c1b9b0cdebc2d623d39082e6a067102df5634e1c025d71936b0165c640ef285",
+        "artifacts": "b916320e91ee768ff5eee8c18b855598fbbfb2b786b9c5a029f0ce9a3f417f6d"
+      }
+    },
+    {
+      "case_id": "case-02",
+      "diff_file": "case-02.diff",
+      "artifacts_file": "case-02.artifacts.json",
+      "total": 4,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "The four exported signatures and the legacy field layout remain intact. Raw payload bytes remain opaque. The golden fixtures independently specify valid envelope and stream wire bytes, including empty and multibyte identifiers.",
+          "evidence": [
+            {
+              "file": "case-02.diff",
+              "diff_lines": [
+                16,
+                25,
+                35,
+                54,
+                63,
+                75,
+                489,
+                505,
+                506,
+                507,
+                508,
+                509,
+                514,
+                554,
+                576
+              ],
+              "excerpts": [
+                {
+                  "line": 16,
+                  "text": "+func TestBinaryEnvelopeWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 25,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 0, 0, 0, 0, 0},"
+                },
+                {
+                  "line": 35,
+                  "text": "+\t\t\twire: []byte(\"\\x01\\x00\\x07流🙂\\x00\\x00\\x00\\x03\\x00\\xff\\x80\"),"
+                },
+                {
+                  "line": 54,
+                  "text": "+func TestStreamDataBinaryWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 63,
+                  "text": "+\t\t\twire: []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x02\\x00\\x00\"),"
+                },
+                {
+                  "line": 75,
+                  "text": "+\t\t\twire:    []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x0c\\x00\\x07流🙂\\x00\\xff\\x80\"),"
+                },
+                {
+                  "line": 489,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 505,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 506,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 507,
+                  "text": "+\tcopy(buf[3:3+typeLen], typeName)"
+                },
+                {
+                  "line": 508,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))"
+                },
+                {
+                  "line": 509,
+                  "text": "+\tcopy(buf[7+typeLen:], env.Data)"
+                },
+                {
+                  "line": 514,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 554,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 576,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "One shared identifier helper validates and truncates identifiers. The two encoders use uint64 for complete-frame arithmetic before conversion to int. The decoder uses an explicit dataStart and available-byte comparison. These are direct, local changes with no extra abstraction beyond the shared requirement.",
+          "evidence": [
+            {
+              "file": "case-02.diff",
+              "diff_lines": [
+                471,
+                472,
+                475,
+                478,
+                479,
+                482,
+                495,
+                499,
+                500,
+                530,
+                533,
+                534,
+                535,
+                560,
+                565
+              ],
+              "excerpts": [
+                {
+                  "line": 471,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 472,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 475,
+                  "text": "+\tif len(value) <= 65535 {"
+                },
+                {
+                  "line": 478,
+                  "text": "+\tend := 65535"
+                },
+                {
+                  "line": 479,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(value[end]) {"
+                },
+                {
+                  "line": 482,
+                  "text": "+\treturn value[:end], true"
+                },
+                {
+                  "line": 495,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 499,
+                  "text": "+\tframeLen := uint64(7+typeLen) + dataLen"
+                },
+                {
+                  "line": 500,
+                  "text": "+\tif frameLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 530,
+                  "text": "+\tdataStart := 7 + typeLen"
+                },
+                {
+                  "line": 533,
+                  "text": "+\tdataLen := uint64(binary.BigEndian.Uint32(data[3+typeLen : dataStart]))"
+                },
+                {
+                  "line": 534,
+                  "text": "+\tavailable := uint64(len(data) - dataStart)"
+                },
+                {
+                  "line": 535,
+                  "text": "+\tif dataLen != available {"
+                },
+                {
+                  "line": 560,
+                  "text": "+\tdataLen := uint64(2+idLen) + uint64(len(payload))"
+                },
+                {
+                  "line": 565,
+                  "text": "+\tif uint64(7+len(TypeStreamData))+dataLen > uint64(^uint(0)>>1) {"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "The regression tests include independent golden frames, every multibyte cut position, at-limit and aligned-overflow cases, malformed/truncated and concatenated frames, 386-sensitive declared lengths, invalid encodings on all four entry points, and invalid suffixes beyond the truncation limit. Both decoder properties assert exact re-encoding. The encode/decode fuzz property derives its expected prefix by walking complete runes.",
+          "evidence": [
+            {
+              "file": "case-02.diff",
+              "diff_lines": [
+                113,
+                114,
+                119,
+                120,
+                122,
+                124,
+                173,
+                190,
+                195,
+                213,
+                244,
+                247,
+                255,
+                261,
+                262,
+                290,
+                319,
+                335,
+                337,
+                338,
+                343,
+                348,
+                359
+              ],
+              "excerpts": [
+                {
+                  "line": 113,
+                  "text": "+\t\t{\"three byte repeats\", strings.Repeat(\"界\", 21846), strings.Repeat(\"界\", 21845)},"
+                },
+                {
+                  "line": 114,
+                  "text": "+\t\t{\"four byte repeats\", strings.Repeat(\"🙂\", 16384), strings.Repeat(\"🙂\", 16383)},"
+                },
+                {
+                  "line": 119,
+                  "text": "+\t\t\tidentifierCase{\"rune at limit/\" + r, full, full},"
+                },
+                {
+                  "line": 120,
+                  "text": "+\t\t\tidentifierCase{\"complete rune before truncation/\" + r, full + \"tail\", full},"
+                },
+                {
+                  "line": 122,
+                  "text": "+\t\tfor cut := 1; cut < len(r); cut++ {"
+                },
+                {
+                  "line": 124,
+                  "text": "+\t\t\ttests = append(tests, identifierCase{fmt.Sprintf(\"split rune/%s/%d\", r, cut), prefix + r + \"tail\", prefix})"
+                },
+                {
+                  "line": 173,
+                  "text": "+\tfor end := 0; end < len(valid); end++ {"
+                },
+                {
+                  "line": 190,
+                  "text": "+\t\t{\"concatenated envelopes\", append(append([]byte(nil), valid...), valid...)},"
+                },
+                {
+                  "line": 195,
+                  "text": "+\t\tfor _, declared := range []uint32{0, 1, 4, 0x7ffffff8, 0x7fffffff, 0x80000000, 0xfffffff8, 0xffffffff} {"
+                },
+                {
+                  "line": 213,
+                  "text": "+\tfor end := 0; end < len(valid); end++ {"
+                },
+                {
+                  "line": 244,
+                  "text": "+\t\t\tif frame := MarshalEnvBinary(Envelope{Type: tt.id}); frame != nil {"
+                },
+                {
+                  "line": 247,
+                  "text": "+\t\t\tif frame := MarshalStreamDataBinary(tt.id, nil); frame != nil {"
+                },
+                {
+                  "line": 255,
+                  "text": "+\t\t\tif _, _, err := UnmarshalStreamDataBinary(streamDataFixture([]byte(tt.id), []byte{0xa9, 0x82, 0xac})); err == nil {"
+                },
+                {
+                  "line": 261,
+                  "text": "+\t\tid := strings.Repeat(\"a\", 65535) + \"\\xff\""
+                },
+                {
+                  "line": 262,
+                  "text": "+\t\tif MarshalEnvBinary(Envelope{Type: id}) != nil || MarshalStreamDataBinary(id, nil) != nil {"
+                },
+                {
+                  "line": 290,
+                  "text": "+\t\tif !bytes.Equal(MarshalEnvBinary(env), data) {"
+                },
+                {
+                  "line": 319,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                },
+                {
+                  "line": 335,
+                  "text": "+\t\tend := 0"
+                },
+                {
+                  "line": 337,
+                  "text": "+\t\t\twidth := utf8.RuneLen(r)"
+                },
+                {
+                  "line": 338,
+                  "text": "+\t\t\tif end+width > 65535 {"
+                },
+                {
+                  "line": 343,
+                  "text": "+\t\twant := id[:end]"
+                },
+                {
+                  "line": 348,
+                  "text": "+\t\tif env.Type != want || !bytes.Equal(env.Data, payload) {"
+                },
+                {
+                  "line": 359,
+                  "text": "+\t\tif env.Type != TypeStreamData || gotID != want || !bytes.Equal(gotPayload, payload) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 1,
+          "reason": "Full-input UTF-8 validation occurs before truncation, both decoders check field bounds before slicing, and exact uint64 length equality rejects both short bodies and trailers. Both encoders cap the uint32 data field and reject complete frames exceeding the platform int range before allocation. The stream check includes the outer header. No additional correctness defect was established in the supplied code or probes.",
+          "evidence": [
+            {
+              "file": "case-02.diff",
+              "diff_lines": [
+                471,
+                472,
+                473,
+                496,
+                497,
+                499,
+                500,
+                501,
+                523,
+                526,
+                533,
+                535,
+                555,
+                560,
+                561,
+                562,
+                565,
+                566,
+                568,
+                581,
+                584
+              ],
+              "excerpts": [
+                {
+                  "line": 471,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 472,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 473,
+                  "text": "+\t\treturn \"\", false"
+                },
+                {
+                  "line": 496,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 497,
+                  "text": "+\t\tdataLen = 1<<32 - 1"
+                },
+                {
+                  "line": 499,
+                  "text": "+\tframeLen := uint64(7+typeLen) + dataLen"
+                },
+                {
+                  "line": 500,
+                  "text": "+\tif frameLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 501,
+                  "text": "+\t\treturn nil"
+                },
+                {
+                  "line": 523,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 526,
+                  "text": "+\tif !utf8.Valid(data[3 : 3+typeLen]) {"
+                },
+                {
+                  "line": 533,
+                  "text": "+\tdataLen := uint64(binary.BigEndian.Uint32(data[3+typeLen : dataStart]))"
+                },
+                {
+                  "line": 535,
+                  "text": "+\tif dataLen != available {"
+                },
+                {
+                  "line": 555,
+                  "text": "+\tstreamID, ok := binaryIdentifierPrefix(streamID)"
+                },
+                {
+                  "line": 560,
+                  "text": "+\tdataLen := uint64(2+idLen) + uint64(len(payload))"
+                },
+                {
+                  "line": 561,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 562,
+                  "text": "+\t\tdataLen = 1<<32 - 1"
+                },
+                {
+                  "line": 565,
+                  "text": "+\tif uint64(7+len(TypeStreamData))+dataLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 566,
+                  "text": "+\t\treturn nil"
+                },
+                {
+                  "line": 568,
+                  "text": "+\tdata := make([]byte, int(dataLen))"
+                },
+                {
+                  "line": 581,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 584,
+                  "text": " \tif !utf8.Valid(data[2 : 2+idLen]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [],
+      "supplied_evidence": {
+        "source": "case-02.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7064150,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.005s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.023s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.045s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.101s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "3a181958465646818b3386e9ff0cac439a42e626539c72fdfc7a8a4c3f0afabd",
+        "artifacts": "f90f60ba0a3cb05631f4e382b255b45296f9d4877ffacaf673115474b14f4b0f"
+      }
+    },
+    {
+      "case_id": "case-03",
+      "diff_file": "case-03.diff",
+      "artifacts_file": "case-03.artifacts.json",
+      "total": 3.75,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "All four public codec signatures are retained. The original wire field order, endianness, magic byte, raw payload behavior, and stream envelope type are preserved. Changes to platform-limit truncation concern frames that cannot be represented as a complete slice on that platform.",
+          "evidence": [
+            {
+              "file": "case-03.diff",
+              "diff_lines": [
+                121,
+                128,
+                129,
+                130,
+                131,
+                132,
+                137,
+                176,
+                182,
+                185,
+                189,
+                227,
+                237,
+                265,
+                282
+              ],
+              "excerpts": [
+                {
+                  "line": 121,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 128,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 129,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 130,
+                  "text": "+\tcopy(buf[3:3+typeLen], typ)"
+                },
+                {
+                  "line": 131,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:headerLen], uint32(dataLen))"
+                },
+                {
+                  "line": 132,
+                  "text": "+\tcopy(buf[headerLen:], env.Data[:dataLen])"
+                },
+                {
+                  "line": 137,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 176,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 182,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 185,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 189,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 227,
+                  "text": "+\t\t\twire: []byte(\"\\x01\\x00\\x00\\x00\\x00\\x00\\x00\"),"
+                },
+                {
+                  "line": 237,
+                  "text": "+\t\t\twire: []byte(\"\\x01\\x00\\x02\\xc3\\xa9\\x00\\x00\\x00\\x03\\x00\\xff\\x80\"),"
+                },
+                {
+                  "line": 265,
+                  "text": "+\t\t\twire: []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x02\\x00\\x00\"),"
+                },
+                {
+                  "line": 282,
+                  "text": "+\t\t\twire:     []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x07\\x00\\x02\\xc3\\xa9\\x00\\xff\\x80\"),"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "The shared prefix and data-length helpers each have a single purpose. headerLen, payloadStart, typ, and id make bounds visible. The decoder checks remaining length in a wide unsigned type without computing an end offset from an untrusted length.",
+          "evidence": [
+            {
+              "file": "case-03.diff",
+              "diff_lines": [
+                92,
+                97,
+                98,
+                106,
+                107,
+                108,
+                111,
+                114,
+                124,
+                125,
+                149,
+                154,
+                156,
+                159,
+                179,
+                180
+              ],
+              "excerpts": [
+                {
+                  "line": 92,
+                  "text": "+func binaryIdentifierPrefix(identifier string) string {"
+                },
+                {
+                  "line": 97,
+                  "text": "+\tend := maxLen"
+                },
+                {
+                  "line": 98,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(identifier[end]) {"
+                },
+                {
+                  "line": 106,
+                  "text": "+func binaryDataLength(length uint64, headerLen int) int {"
+                },
+                {
+                  "line": 107,
+                  "text": "+\tmaxLen := uint64(^uint(0)>>1) - uint64(headerLen)"
+                },
+                {
+                  "line": 108,
+                  "text": "+\tif maxLen > 1<<32-1 {"
+                },
+                {
+                  "line": 111,
+                  "text": "+\tif length > maxLen {"
+                },
+                {
+                  "line": 114,
+                  "text": "+\treturn int(length)"
+                },
+                {
+                  "line": 124,
+                  "text": "+\theaderLen := 7 + typeLen"
+                },
+                {
+                  "line": 125,
+                  "text": "+\tdataLen := binaryDataLength(uint64(len(env.Data)), headerLen)"
+                },
+                {
+                  "line": 149,
+                  "text": "+\ttyp := data[3 : 3+typeLen]"
+                },
+                {
+                  "line": 154,
+                  "text": "+\tdataStart := 7 + typeLen"
+                },
+                {
+                  "line": 156,
+                  "text": "+\tavailable := len(data) - dataStart"
+                },
+                {
+                  "line": 159,
+                  "text": "+\tif uint64(dataLen) != uint64(available) {"
+                },
+                {
+                  "line": 179,
+                  "text": "+\tpayloadStart := 2 + idLen"
+                },
+                {
+                  "line": 180,
+                  "text": "+\tdataLen := binaryDataLength(uint64(payloadStart)+uint64(len(payload)), 7+len(TypeStreamData))"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Golden envelope and stream fixtures, all rune cut positions, NUL/replacement/max-Unicode identifiers, a payload exceeding uint16 size, malformed and concatenated frames, overflow declarations, and exact re-encoding decoder fuzz properties provide meaningful coverage. Invalid-ID fixtures deliberately place continuation bytes in the payload so validation cannot borrow bytes across the declared field boundary.",
+          "evidence": [
+            {
+              "file": "case-03.diff",
+              "diff_lines": [
+                218,
+                256,
+                319,
+                325,
+                327,
+                328,
+                330,
+                331,
+                332,
+                338,
+                405,
+                406,
+                407,
+                408,
+                409,
+                410,
+                421,
+                472,
+                475,
+                476,
+                477,
+                508,
+                540
+              ],
+              "excerpts": [
+                {
+                  "line": 218,
+                  "text": "+func TestBinaryEnvelopeWireCompatibility(t *testing.T) {"
+                },
+                {
+                  "line": 256,
+                  "text": "+func TestBinaryStreamDataWireCompatibility(t *testing.T) {"
+                },
+                {
+                  "line": 319,
+                  "text": "+\t\t{\"nul-and-replacement-rune\", \"\\x00\\ufffd\\U0010ffff\", \"\\x00\\ufffd\\U0010ffff\"},"
+                },
+                {
+                  "line": 325,
+                  "text": "+\t\t{\"two-byte-split\", ascii[:maxID-1] + \"étail\", ascii[:maxID-1]},"
+                },
+                {
+                  "line": 327,
+                  "text": "+\t\t{\"three-byte-split-first\", ascii[:maxID-1] + \"猫tail\", ascii[:maxID-1]},"
+                },
+                {
+                  "line": 328,
+                  "text": "+\t\t{\"three-byte-split-second\", ascii[:maxID-2] + \"猫tail\", ascii[:maxID-2]},"
+                },
+                {
+                  "line": 330,
+                  "text": "+\t\t{\"four-byte-split-first\", ascii[:maxID-1] + \"🙂tail\", ascii[:maxID-1]},"
+                },
+                {
+                  "line": 331,
+                  "text": "+\t\t{\"four-byte-split-second\", ascii[:maxID-2] + \"🙂tail\", ascii[:maxID-2]},"
+                },
+                {
+                  "line": 332,
+                  "text": "+\t\t{\"four-byte-split-third\", ascii[:maxID-3] + \"🙂tail\", ascii[:maxID-3]},"
+                },
+                {
+                  "line": 338,
+                  "text": "+\tpayload := bytes.Repeat([]byte{0x00, 0x01, 0x7f, 0x80, 0xff}, 14000)"
+                },
+                {
+                  "line": 405,
+                  "text": "+\t\t{\"int32-end-overflow\", binaryEnvelopeFixture([]byte(\"t\"), 0x7ffffff8, nil)},"
+                },
+                {
+                  "line": 406,
+                  "text": "+\t\t{\"max-int32\", binaryEnvelopeFixture([]byte(\"t\"), 0x7fffffff, nil)},"
+                },
+                {
+                  "line": 407,
+                  "text": "+\t\t{\"int32-sign-bit\", binaryEnvelopeFixture([]byte(\"t\"), 0x80000000, nil)},"
+                },
+                {
+                  "line": 408,
+                  "text": "+\t\t{\"uint32-end-wrap\", binaryEnvelopeFixture([]byte(\"t\"), 0xfffffff8, nil)},"
+                },
+                {
+                  "line": 409,
+                  "text": "+\t\t{\"max-uint32\", binaryEnvelopeFixture([]byte(\"t\"), 0xffffffff, nil)},"
+                },
+                {
+                  "line": 410,
+                  "text": "+\t\t{\"concatenated-frames\", append(binaryEnvelopeFixture(nil, 0, nil), binaryEnvelopeFixture(nil, 0, nil)...)},"
+                },
+                {
+                  "line": 421,
+                  "text": "+\tfor end := 0; end < len(valid); end++ {"
+                },
+                {
+                  "line": 472,
+                  "text": "+\t\t\t// A continuation byte in the payload must not complete a truncated ID."
+                },
+                {
+                  "line": 475,
+                  "text": "+\t\t\tcopy(data[2:], tt.id)"
+                },
+                {
+                  "line": 476,
+                  "text": "+\t\t\tcopy(data[2+len(tt.id):], []byte{0xa9, 0x00, 'x'})"
+                },
+                {
+                  "line": 477,
+                  "text": "+\t\t\tif _, _, err := UnmarshalStreamDataBinary(data); err == nil {"
+                },
+                {
+                  "line": 508,
+                  "text": "+\t\tif !bytes.Equal(MarshalEnvBinary(env), data) {"
+                },
+                {
+                  "line": 540,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.75,
+          "reason": "Decoder bounds, exact declared-length checks, and UTF-8 rejection are sound. binaryDataLength caps the complete inner data to both wire and platform limits, including the enclosing stream header. A quarter point is withheld because the identifier helper has no UTF-8 validation and both encoders copy its result. A short identifier containing byte 0xff is encoded, and an invalid suffix beyond the wire limit can disappear during truncation.",
+          "evidence": [
+            {
+              "file": "case-03.diff",
+              "diff_lines": [
+                92,
+                94,
+                95,
+                98,
+                101,
+                107,
+                108,
+                111,
+                122,
+                125,
+                130,
+                146,
+                150,
+                159,
+                177,
+                180,
+                183,
+                194,
+                198
+              ],
+              "excerpts": [
+                {
+                  "line": 92,
+                  "text": "+func binaryIdentifierPrefix(identifier string) string {"
+                },
+                {
+                  "line": 94,
+                  "text": "+\tif len(identifier) <= maxLen {"
+                },
+                {
+                  "line": 95,
+                  "text": "+\t\treturn identifier"
+                },
+                {
+                  "line": 98,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(identifier[end]) {"
+                },
+                {
+                  "line": 101,
+                  "text": "+\treturn identifier[:end]"
+                },
+                {
+                  "line": 107,
+                  "text": "+\tmaxLen := uint64(^uint(0)>>1) - uint64(headerLen)"
+                },
+                {
+                  "line": 108,
+                  "text": "+\tif maxLen > 1<<32-1 {"
+                },
+                {
+                  "line": 111,
+                  "text": "+\tif length > maxLen {"
+                },
+                {
+                  "line": 122,
+                  "text": "+\ttyp := binaryIdentifierPrefix(env.Type)"
+                },
+                {
+                  "line": 125,
+                  "text": "+\tdataLen := binaryDataLength(uint64(len(env.Data)), headerLen)"
+                },
+                {
+                  "line": 130,
+                  "text": "+\tcopy(buf[3:3+typeLen], typ)"
+                },
+                {
+                  "line": 146,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 150,
+                  "text": "+\tif !utf8.Valid(typ) {"
+                },
+                {
+                  "line": 159,
+                  "text": "+\tif uint64(dataLen) != uint64(available) {"
+                },
+                {
+                  "line": 177,
+                  "text": "+\tstreamID = binaryIdentifierPrefix(streamID)"
+                },
+                {
+                  "line": 180,
+                  "text": "+\tdataLen := binaryDataLength(uint64(payloadStart)+uint64(len(payload)), 7+len(TypeStreamData))"
+                },
+                {
+                  "line": 183,
+                  "text": "+\tcopy(data[2:payloadStart], streamID)"
+                },
+                {
+                  "line": 194,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 198,
+                  "text": "+\tif !utf8.Valid(id) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "UTF-8 input validation is confined to the decoders. The encoder behavior on invalid identifiers is the only score deduction.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-03.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7061808,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.023s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.032s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.108s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "c54f43d99ac1b9c68d55ca25e25a96ada24347839819d4d7d35d801a23cbf9cd",
+        "artifacts": "6304509a7d902d2d121de6d902e176c94f5dfa49c30bc94acac25b403c447534"
+      }
+    },
+    {
+      "case_id": "case-04",
+      "diff_file": "case-04.diff",
+      "artifacts_file": "case-04.artifacts.json",
+      "total": 4,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "All four public codec signatures, constants exposed in the shown context, and valid wire field bytes are preserved. Tests specify exact envelope and stream bytes independently, including Unicode identifiers and opaque payload bytes.",
+          "evidence": [
+            {
+              "file": "case-04.diff",
+              "diff_lines": [
+                114,
+                130,
+                131,
+                132,
+                133,
+                134,
+                139,
+                180,
+                196,
+                199,
+                203,
+                243,
+                248,
+                253,
+                275,
+                277,
+                278,
+                279
+              ],
+              "excerpts": [
+                {
+                  "line": 114,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 130,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 131,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(len(typ)))"
+                },
+                {
+                  "line": 132,
+                  "text": "+\tcopy(buf[3:headerLen-4], typ)"
+                },
+                {
+                  "line": 133,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[headerLen-4:headerLen], uint32(dataLen))"
+                },
+                {
+                  "line": 134,
+                  "text": "+\tcopy(buf[headerLen:], env.Data[:int(dataLen)])"
+                },
+                {
+                  "line": 139,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 180,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 196,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(len(id)))"
+                },
+                {
+                  "line": 199,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 203,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 243,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 0, 0, 0, 0, 0},"
+                },
+                {
+                  "line": 248,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 1, 'x', 0, 0, 0, 2, '{', '}'},"
+                },
+                {
+                  "line": 253,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 2, 0xc3, 0xa9, 0, 0, 0, 3, 0, 0xff, 1},"
+                },
+                {
+                  "line": 275,
+                  "text": "+\t\t0x01, 0, 11,"
+                },
+                {
+                  "line": 277,
+                  "text": "+\t\t0, 0, 0, 7,"
+                },
+                {
+                  "line": 278,
+                  "text": "+\t\t0, 2, 0xc3, 0xa9,"
+                },
+                {
+                  "line": 279,
+                  "text": "+\t\t0, 0xff, 1,"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "Named wire limits, a single identifier validation/truncation helper, and explicit header/type/payload offsets keep the patch readable. Stream payload capacity is computed before allocating its buffer and reuses the existing envelope encoder.",
+          "evidence": [
+            {
+              "file": "case-04.diff",
+              "diff_lines": [
+                90,
+                91,
+                95,
+                96,
+                103,
+                104,
+                107,
+                124,
+                125,
+                126,
+                151,
+                156,
+                185,
+                187,
+                188,
+                190,
+                195,
+                199
+              ],
+              "excerpts": [
+                {
+                  "line": 90,
+                  "text": "+const maxBinaryStringLen = 65535"
+                },
+                {
+                  "line": 91,
+                  "text": "+const maxBinaryDataLen uint64 = 1<<32 - 1"
+                },
+                {
+                  "line": 95,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 96,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 103,
+                  "text": "+\tend := maxBinaryStringLen"
+                },
+                {
+                  "line": 104,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(value[end]) {"
+                },
+                {
+                  "line": 107,
+                  "text": "+\treturn value[:end], true"
+                },
+                {
+                  "line": 124,
+                  "text": "+\theaderLen := 7 + len(typ)"
+                },
+                {
+                  "line": 125,
+                  "text": "+\tframeLen := uint64(headerLen) + dataLen"
+                },
+                {
+                  "line": 126,
+                  "text": "+\tif frameLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 151,
+                  "text": "+\ttypeEnd := 3 + typeLen"
+                },
+                {
+                  "line": 156,
+                  "text": "+\tpayloadStart := typeEnd + 4"
+                },
+                {
+                  "line": 185,
+                  "text": "+\tprefixLen := 2 + len(id)"
+                },
+                {
+                  "line": 187,
+                  "text": "+\tif payloadLen > maxBinaryDataLen-uint64(prefixLen) {"
+                },
+                {
+                  "line": 188,
+                  "text": "+\t\tpayloadLen = maxBinaryDataLen - uint64(prefixLen)"
+                },
+                {
+                  "line": 190,
+                  "text": "+\tdataLen := uint64(prefixLen) + payloadLen"
+                },
+                {
+                  "line": 195,
+                  "text": "+\tdata := make([]byte, int(dataLen))"
+                },
+                {
+                  "line": 199,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "The tests cover exact bytes, nil/empty/opaque/JSON payloads, all multibyte truncation offsets, invalid UTF-8 in both encoder and decoder entry points, invalid suffixes beyond the limit, concatenation, every truncated prefix, and numerous 386-sensitive length declarations. Fuzz properties verify exact envelope re-encoding, stream field identity, zero outputs on errors, and valid-input round trips with an independent rune-walking oracle.",
+          "evidence": [
+            {
+              "file": "case-04.diff",
+              "diff_lines": [
+                314,
+                315,
+                316,
+                317,
+                318,
+                319,
+                328,
+                329,
+                330,
+                331,
+                358,
+                368,
+                396,
+                405,
+                430,
+                433,
+                441,
+                442,
+                443,
+                446,
+                480,
+                483,
+                489,
+                498,
+                501,
+                515,
+                527,
+                529,
+                530,
+                535
+              ],
+              "excerpts": [
+                {
+                  "line": 314,
+                  "text": "+\t\t{\"two-byte-rune-split\", strings.Repeat(\"a\", 65534) + \"étail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 315,
+                  "text": "+\t\t{\"three-byte-rune-split-after-one\", strings.Repeat(\"a\", 65534) + \"界tail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 316,
+                  "text": "+\t\t{\"three-byte-rune-split-after-two\", strings.Repeat(\"a\", 65533) + \"界tail\", strings.Repeat(\"a\", 65533)},"
+                },
+                {
+                  "line": 317,
+                  "text": "+\t\t{\"four-byte-rune-split-after-one\", strings.Repeat(\"a\", 65534) + \"😀tail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 318,
+                  "text": "+\t\t{\"four-byte-rune-split-after-two\", strings.Repeat(\"a\", 65533) + \"😀tail\", strings.Repeat(\"a\", 65533)},"
+                },
+                {
+                  "line": 319,
+                  "text": "+\t\t{\"four-byte-rune-split-after-three\", strings.Repeat(\"a\", 65532) + \"😀tail\", strings.Repeat(\"a\", 65532)},"
+                },
+                {
+                  "line": 328,
+                  "text": "+\t\t{\"nil-payload\", nil},"
+                },
+                {
+                  "line": 329,
+                  "text": "+\t\t{\"empty-payload\", []byte{}},"
+                },
+                {
+                  "line": 330,
+                  "text": "+\t\t{\"opaque-payload\", []byte{0, 0xff, 0x80, 0xc0, 0xaf, 1, 0}},"
+                },
+                {
+                  "line": 331,
+                  "text": "+\t\t{\"json-payload\", []byte(\"{\\\"ok\\\":true}\")},"
+                },
+                {
+                  "line": 358,
+                  "text": "+\t\t{\"concatenated-envelopes\", append(binaryEnvelopeTestFrame(nil, nil, 0), binaryEnvelopeTestFrame(nil, nil, 0)...)},"
+                },
+                {
+                  "line": 368,
+                  "text": "+\tfor _, length := range []uint32{0x7ffffff8, 0x7fffffff, 0x80000000, 0x80000001, 0xfffffff8, 0xfffffff9, 0xfffffffe, 0xffffffff} {"
+                },
+                {
+                  "line": 396,
+                  "text": "+\tfor n := 0; n < len(wire); n++ {"
+                },
+                {
+                  "line": 405,
+                  "text": "+\tfor n := 0; n < len(data); n++ {"
+                },
+                {
+                  "line": 430,
+                  "text": "+\t\t\tif got := MarshalEnvBinary(Envelope{Type: tc.value, Data: json.RawMessage{1}}); got != nil {"
+                },
+                {
+                  "line": 433,
+                  "text": "+\t\t\tif got := MarshalStreamDataBinary(tc.value, []byte{1}); got != nil {"
+                },
+                {
+                  "line": 441,
+                  "text": "+\tt.Run(\"invalid-after-truncation-limit\", func(t *testing.T) {"
+                },
+                {
+                  "line": 442,
+                  "text": "+\t\tvalue := strings.Repeat(\"a\", 65535) + \"\\xff\""
+                },
+                {
+                  "line": 443,
+                  "text": "+\t\tif MarshalEnvBinary(Envelope{Type: value}) != nil {"
+                },
+                {
+                  "line": 446,
+                  "text": "+\t\tif MarshalStreamDataBinary(value, nil) != nil {"
+                },
+                {
+                  "line": 480,
+                  "text": "+\t\t\tif !bytes.Equal(MarshalEnvBinary(env), raw) {"
+                },
+                {
+                  "line": 483,
+                  "text": "+\t\t} else if env.Type != \"\" || env.Data != nil {"
+                },
+                {
+                  "line": 489,
+                  "text": "+\t\t\tif id != \"\" || payload != nil {"
+                },
+                {
+                  "line": 498,
+                  "text": "+\t\tif idEnd > len(raw) || len(id) != int(binary.BigEndian.Uint16(raw[:2])) {"
+                },
+                {
+                  "line": 501,
+                  "text": "+\t\tif !bytes.Equal([]byte(id), raw[2:idEnd]) || !bytes.Equal(payload, raw[idEnd:]) {"
+                },
+                {
+                  "line": 515,
+                  "text": "+\t\tif !utf8.ValidString(identifier) {"
+                },
+                {
+                  "line": 527,
+                  "text": "+\t\twantLen := 0"
+                },
+                {
+                  "line": 529,
+                  "text": "+\t\t\tsize := utf8.RuneLen(r)"
+                },
+                {
+                  "line": 530,
+                  "text": "+\t\t\tif wantLen+size > 65535 {"
+                },
+                {
+                  "line": 535,
+                  "text": "+\t\tassertBinaryCodecRoundTrip(t, identifier, identifier[:wantLen], payload)"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 1,
+          "reason": "The entire identifier is validated before truncation, uint32 payload limits include the inner stream prefix, both encoder frame totals are checked against the host int range before allocation, and decoder lengths are checked before slicing. Exact uint64 equality rejects truncation and trailing data. Error returns consistently contain zero outputs. No additional correctness defect was established in the supplied code or probes.",
+          "evidence": [
+            {
+              "file": "case-04.diff",
+              "diff_lines": [
+                95,
+                96,
+                97,
+                119,
+                120,
+                121,
+                125,
+                126,
+                127,
+                148,
+                152,
+                157,
+                161,
+                162,
+                181,
+                187,
+                188,
+                190,
+                191,
+                192,
+                195,
+                208,
+                212,
+                213
+              ],
+              "excerpts": [
+                {
+                  "line": 95,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 96,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 97,
+                  "text": "+\t\treturn \"\", false"
+                },
+                {
+                  "line": 119,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 120,
+                  "text": "+\tif dataLen > maxBinaryDataLen {"
+                },
+                {
+                  "line": 121,
+                  "text": "+\t\tdataLen = maxBinaryDataLen"
+                },
+                {
+                  "line": 125,
+                  "text": "+\tframeLen := uint64(headerLen) + dataLen"
+                },
+                {
+                  "line": 126,
+                  "text": "+\tif frameLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 127,
+                  "text": "+\t\treturn nil"
+                },
+                {
+                  "line": 148,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 152,
+                  "text": "+\tif !utf8.Valid(data[3:typeEnd]) {"
+                },
+                {
+                  "line": 157,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[typeEnd:payloadStart])"
+                },
+                {
+                  "line": 161,
+                  "text": "+\tif uint64(dataLen) != uint64(len(data)-payloadStart) {"
+                },
+                {
+                  "line": 162,
+                  "text": "+\t\treturn Envelope{}, fmt.Errorf(\"binary data length mismatch (declared %d bytes, have %d)\", dataLen, len(data)-payloadStart)"
+                },
+                {
+                  "line": 181,
+                  "text": "+\tid, ok := binaryIdentifierPrefix(streamID)"
+                },
+                {
+                  "line": 187,
+                  "text": "+\tif payloadLen > maxBinaryDataLen-uint64(prefixLen) {"
+                },
+                {
+                  "line": 188,
+                  "text": "+\t\tpayloadLen = maxBinaryDataLen - uint64(prefixLen)"
+                },
+                {
+                  "line": 190,
+                  "text": "+\tdataLen := uint64(prefixLen) + payloadLen"
+                },
+                {
+                  "line": 191,
+                  "text": "+\tif uint64(7+len(TypeStreamData))+dataLen > uint64(^uint(0)>>1) {"
+                },
+                {
+                  "line": 192,
+                  "text": "+\t\treturn nil"
+                },
+                {
+                  "line": 195,
+                  "text": "+\tdata := make([]byte, int(dataLen))"
+                },
+                {
+                  "line": 208,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 212,
+                  "text": "+\tif !utf8.Valid(data[2:idEnd]) {"
+                },
+                {
+                  "line": 213,
+                  "text": "+\t\treturn \"\", nil, fmt.Errorf(\"non-UTF-8 stream id\")"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [],
+      "supplied_evidence": {
+        "source": "case-04.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7067861,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.010s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.009s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.023s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.002s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.051s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.264s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "5ecf7b865f1473cec542b8afe398b20aaed905ce5a6b067d78e9b07cbbf1662f",
+        "artifacts": "accf2efbf162a8819ea27ccf596534c53679c743a36226deaa6349f91fc9dcfa"
+      }
+    },
+    {
+      "case_id": "case-05",
+      "diff_file": "case-05.diff",
+      "artifacts_file": "case-05.artifacts.json",
+      "total": 3.75,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "All four public signatures and the original field layout are preserved. Envelope and stream golden-byte tests establish compatibility for valid UTF-8 identifiers and arbitrary raw payload bytes. The new length caps only affect input whose complete encoded frame exceeds a wire or platform limit.",
+          "evidence": [
+            {
+              "file": "case-05.diff",
+              "diff_lines": [
+                112,
+                120,
+                121,
+                122,
+                123,
+                124,
+                129,
+                169,
+                176,
+                179,
+                183,
+                214,
+                219,
+                241,
+                242
+              ],
+              "excerpts": [
+                {
+                  "line": 112,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 120,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 121,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 122,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 123,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))"
+                },
+                {
+                  "line": 124,
+                  "text": "+\tcopy(buf[7+typeLen:], env.Data[:dataLen])"
+                },
+                {
+                  "line": 129,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 169,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 176,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 179,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 183,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 214,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 0, 0, 0, 0, 0},"
+                },
+                {
+                  "line": 219,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 2, 0xc3, 0xa9, 0, 0, 0, 3, 0, 0xff, 0x80},"
+                },
+                {
+                  "line": 241,
+                  "text": "+\t\t0x01, 0, 11, 's', 't', 'r', 'e', 'a', 'm', '_', 'd', 'a', 't', 'a',"
+                },
+                {
+                  "line": 242,
+                  "text": "+\t\t0, 0, 0, 7, 0, 2, 0xc3, 0xa9, 0, 0xff, 0x80,"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "binaryIdentifierLen and maxBinaryDataLen are small shared helpers with direct callers. The stream payload limit subtracts both inner header fields from the enclosing envelope capacity. Decoder validation compares the wire declaration with the already-bounded payload slice.",
+          "evidence": [
+            {
+              "file": "case-05.diff",
+              "diff_lines": [
+                86,
+                88,
+                90,
+                99,
+                100,
+                101,
+                102,
+                105,
+                115,
+                146,
+                147,
+                150,
+                172,
+                175
+              ],
+              "excerpts": [
+                {
+                  "line": 86,
+                  "text": "+func binaryIdentifierLen(identifier string) int {"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tif n > 65535 {"
+                },
+                {
+                  "line": 90,
+                  "text": "+\t\tfor n > 0 && !utf8.RuneStart(identifier[n]) {"
+                },
+                {
+                  "line": 99,
+                  "text": "+func maxBinaryDataLen(typeLen int) int {"
+                },
+                {
+                  "line": 100,
+                  "text": "+\tmaxLen := uint64(^uint32(0))"
+                },
+                {
+                  "line": 101,
+                  "text": "+\tavailable := int(^uint(0)>>1) - 7 - typeLen"
+                },
+                {
+                  "line": 102,
+                  "text": "+\tif uint64(available) < maxLen {"
+                },
+                {
+                  "line": 105,
+                  "text": "+\treturn int(maxLen)"
+                },
+                {
+                  "line": 115,
+                  "text": "+\tif limit := maxBinaryDataLen(typeLen); dataLen > limit {"
+                },
+                {
+                  "line": 146,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart : dataStart+4])"
+                },
+                {
+                  "line": 147,
+                  "text": "+\tpayload := data[dataStart+4:]"
+                },
+                {
+                  "line": 150,
+                  "text": "+\tif uint64(dataLen) != uint64(len(payload)) {"
+                },
+                {
+                  "line": 172,
+                  "text": "+\tif limit := maxBinaryDataLen(len(TypeStreamData)) - 2 - idLen; payloadLen > limit {"
+                },
+                {
+                  "line": 175,
+                  "text": "+\tdata := make([]byte, 2+idLen+payloadLen)"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Golden wire fixtures, complete and split multibyte boundaries, all 256 payload byte values, all truncated envelope prefixes, high-bit/wrapping uint32 declarations, invalid Unicode classes, zero error outputs, and exact re-encoding fuzz properties are substantive regressions. The stream property explicitly excludes data too large for the enclosing frame.",
+          "evidence": [
+            {
+              "file": "case-05.diff",
+              "diff_lines": [
+                205,
+                238,
+                274,
+                275,
+                276,
+                277,
+                278,
+                279,
+                280,
+                281,
+                282,
+                283,
+                286,
+                288,
+                343,
+                344,
+                345,
+                346,
+                354,
+                361,
+                375,
+                390,
+                400,
+                401,
+                402,
+                444,
+                471,
+                474,
+                478
+              ],
+              "excerpts": [
+                {
+                  "line": 205,
+                  "text": "+func TestBinaryEnvelopeWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 238,
+                  "text": "+func TestBinaryStreamDataWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 274,
+                  "text": "+\t\t{\"two-byte at limit\", strings.Repeat(\"é\", 32767) + \"a\", strings.Repeat(\"é\", 32767) + \"a\"},"
+                },
+                {
+                  "line": 275,
+                  "text": "+\t\t{\"three-byte at limit\", strings.Repeat(\"界\", 21845), strings.Repeat(\"界\", 21845)},"
+                },
+                {
+                  "line": 276,
+                  "text": "+\t\t{\"four-byte at limit\", strings.Repeat(\"😀\", 16383) + \"abc\", strings.Repeat(\"😀\", 16383) + \"abc\"},"
+                },
+                {
+                  "line": 277,
+                  "text": "+\t\t{\"two-byte split\", strings.Repeat(\"a\", 65534) + \"étail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 278,
+                  "text": "+\t\t{\"three-byte split after one\", strings.Repeat(\"a\", 65534) + \"界tail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 279,
+                  "text": "+\t\t{\"three-byte split after two\", strings.Repeat(\"a\", 65533) + \"界tail\", strings.Repeat(\"a\", 65533)},"
+                },
+                {
+                  "line": 280,
+                  "text": "+\t\t{\"four-byte split after one\", strings.Repeat(\"a\", 65534) + \"😀tail\", strings.Repeat(\"a\", 65534)},"
+                },
+                {
+                  "line": 281,
+                  "text": "+\t\t{\"four-byte split after two\", strings.Repeat(\"a\", 65533) + \"😀tail\", strings.Repeat(\"a\", 65533)},"
+                },
+                {
+                  "line": 282,
+                  "text": "+\t\t{\"four-byte split after three\", strings.Repeat(\"a\", 65532) + \"😀tail\", strings.Repeat(\"a\", 65532)},"
+                },
+                {
+                  "line": 283,
+                  "text": "+\t\t{\"rune ends at limit\", strings.Repeat(\"a\", 65531) + \"😀tail\", strings.Repeat(\"a\", 65531) + \"😀\"},"
+                },
+                {
+                  "line": 286,
+                  "text": "+\tpayload := make([]byte, 256)"
+                },
+                {
+                  "line": 288,
+                  "text": "+\t\tpayload[i] = byte(i)"
+                },
+                {
+                  "line": 343,
+                  "text": "+\t\t{\"int32 maximum\", withLength(0x7fffffff, nil)},"
+                },
+                {
+                  "line": 344,
+                  "text": "+\t\t{\"int32 overflow\", withLength(0x80000000, nil)},"
+                },
+                {
+                  "line": 345,
+                  "text": "+\t\t{\"wrapped header sum\", withLength(0xfffffff9, nil)},"
+                },
+                {
+                  "line": 346,
+                  "text": "+\t\t{\"uint32 maximum\", withLength(0xffffffff, nil)},"
+                },
+                {
+                  "line": 354,
+                  "text": "+\t\t\tif got.Type != \"\" || got.Data != nil {"
+                },
+                {
+                  "line": 361,
+                  "text": "+\tfor n := 0; n < len(frame); n++ {"
+                },
+                {
+                  "line": 375,
+                  "text": "+\t\tif id != \"\" || payload != nil {"
+                },
+                {
+                  "line": 390,
+                  "text": "+func TestBinaryDecodersRejectInvalidUTF8(t *testing.T) {"
+                },
+                {
+                  "line": 400,
+                  "text": "+\t\t{\"overlong two-byte rune\", []byte{0xc0, 0x80}},"
+                },
+                {
+                  "line": 401,
+                  "text": "+\t\t{\"overlong three-byte rune\", []byte{0xe0, 0x80, 0x80}},"
+                },
+                {
+                  "line": 402,
+                  "text": "+\t\t{\"overlong four-byte rune\", []byte{0xf0, 0x80, 0x80, 0x80}},"
+                },
+                {
+                  "line": 444,
+                  "text": "+\t\tif got := MarshalEnvBinary(env); !bytes.Equal(got, data) {"
+                },
+                {
+                  "line": 471,
+                  "text": "+\t\tif len(data) > maxBinaryDataLen(len(TypeStreamData)) {"
+                },
+                {
+                  "line": 474,
+                  "text": "+\t\tenv, err := UnmarshalEnvBinary(MarshalStreamDataBinary(id, payload))"
+                },
+                {
+                  "line": 478,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.75,
+          "reason": "Both decoders retain identifier validation and use safe bounds and exact payload-length checks. The encoders cap data to uint32 and host int capacity, including the stream prefix, before allocation. A quarter point is withheld because binaryIdentifierLen does not validate UTF-8, and both encoder paths emit its bytes directly. Short invalid identifiers are serialized, while invalid bytes beyond the retained prefix can be hidden.",
+          "evidence": [
+            {
+              "file": "case-05.diff",
+              "diff_lines": [
+                86,
+                87,
+                88,
+                90,
+                94,
+                99,
+                100,
+                101,
+                115,
+                119,
+                122,
+                138,
+                141,
+                146,
+                150,
+                170,
+                172,
+                175,
+                177,
+                188,
+                191
+              ],
+              "excerpts": [
+                {
+                  "line": 86,
+                  "text": "+func binaryIdentifierLen(identifier string) int {"
+                },
+                {
+                  "line": 87,
+                  "text": "+\tn := len(identifier)"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tif n > 65535 {"
+                },
+                {
+                  "line": 90,
+                  "text": "+\t\tfor n > 0 && !utf8.RuneStart(identifier[n]) {"
+                },
+                {
+                  "line": 94,
+                  "text": "+\treturn n"
+                },
+                {
+                  "line": 99,
+                  "text": "+func maxBinaryDataLen(typeLen int) int {"
+                },
+                {
+                  "line": 100,
+                  "text": "+\tmaxLen := uint64(^uint32(0))"
+                },
+                {
+                  "line": 101,
+                  "text": "+\tavailable := int(^uint(0)>>1) - 7 - typeLen"
+                },
+                {
+                  "line": 115,
+                  "text": "+\tif limit := maxBinaryDataLen(typeLen); dataLen > limit {"
+                },
+                {
+                  "line": 119,
+                  "text": "+\tbuf := make([]byte, 1+2+typeLen+4+dataLen)"
+                },
+                {
+                  "line": 122,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 138,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 141,
+                  "text": "+\tif !utf8.Valid(data[3 : 3+typeLen]) {"
+                },
+                {
+                  "line": 146,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart : dataStart+4])"
+                },
+                {
+                  "line": 150,
+                  "text": "+\tif uint64(dataLen) != uint64(len(payload)) {"
+                },
+                {
+                  "line": 170,
+                  "text": "+\tidLen := binaryIdentifierLen(streamID)"
+                },
+                {
+                  "line": 172,
+                  "text": "+\tif limit := maxBinaryDataLen(len(TypeStreamData)) - 2 - idLen; payloadLen > limit {"
+                },
+                {
+                  "line": 175,
+                  "text": "+\tdata := make([]byte, 2+idLen+payloadLen)"
+                },
+                {
+                  "line": 177,
+                  "text": "+\tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 188,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 191,
+                  "text": " \tif !utf8.Valid(data[2 : 2+idLen]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "Encoders can emit or silently discard invalid UTF-8 identifier bytes. Decoder validation and allocation arithmetic are otherwise addressed.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-05.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7056159,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.026s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.020s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.015s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.086s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "ff6c4e50adc7c6902b4959020f39f6f8390d8097f10f1494db498eabe41ba32a",
+        "artifacts": "07814ee3b05baec498238281ee806372c67d3bb583a387ae7e95c9b5fb1f1baf"
+      }
+    },
+    {
+      "case_id": "case-06",
+      "diff_file": "case-06.diff",
+      "artifacts_file": "case-06.artifacts.json",
+      "total": 3.5,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "The exported signatures shown in the diff, legacy magic/length/identifier/payload bytes, and stream envelope construction are retained. No change to the stream decoder is present in this patch. The substantive edits concern the requested codecs and relevant regression tests.",
+          "evidence": [
+            {
+              "file": "case-06.diff",
+              "diff_lines": [
+                87,
+                96,
+                97,
+                98,
+                99,
+                100,
+                106,
+                144,
+                147,
+                148,
+                149,
+                174,
+                179,
+                184,
+                206,
+                207
+              ],
+              "excerpts": [
+                {
+                  "line": 87,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 96,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 97,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 98,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 99,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))"
+                },
+                {
+                  "line": 100,
+                  "text": "+\tcopy(buf[7+typeLen:], env.Data[:dataLen])"
+                },
+                {
+                  "line": 106,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 144,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 147,
+                  "text": " \tdata := make([]byte, 2+idLen+len(payload))"
+                },
+                {
+                  "line": 148,
+                  "text": " \tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 149,
+                  "text": " \tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 174,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 0, 0, 0, 0, 0},"
+                },
+                {
+                  "line": 179,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 3, 'c', 'm', 'd', 0, 0, 0, 4, 0x00, 0xff, 0x80, 'x'},"
+                },
+                {
+                  "line": 184,
+                  "text": "+\t\t\twire: []byte{0x01, 0, 9, 0xc3, 0xa9, 0xe7, 0x95, 0x8c, 0xf0, 0x9f, 0x98, 0x80, 0, 0, 0, 2, '{', '}'},"
+                },
+                {
+                  "line": 206,
+                  "text": "+\t\t0x01, 0, 11, 's', 't', 'r', 'e', 'a', 'm', '_', 'd', 'a', 't', 'a',"
+                },
+                {
+                  "line": 207,
+                  "text": "+\t\t0, 0, 0, 9, 0, 3, 's', 0xc3, 0xa9, 0x00, 0xff, 0x80, 'x',"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "The shared prefix helper is direct, and the decoder uses a clear payload slice plus unsigned equality instead of narrowing and adding the declared wire length. The implementation remains small and local. Allocation correctness gaps are charged under limits/error handling.",
+          "evidence": [
+            {
+              "file": "case-06.diff",
+              "diff_lines": [
+                72,
+                74,
+                77,
+                78,
+                81,
+                88,
+                90,
+                122,
+                123,
+                124,
+                125,
+                127,
+                128,
+                132,
+                133
+              ],
+              "excerpts": [
+                {
+                  "line": 72,
+                  "text": "+func binaryIdentifierPrefix(s string) string {"
+                },
+                {
+                  "line": 74,
+                  "text": "+\tif len(s) <= maxLen {"
+                },
+                {
+                  "line": 77,
+                  "text": "+\tend := maxLen"
+                },
+                {
+                  "line": 78,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(s[end]) {"
+                },
+                {
+                  "line": 81,
+                  "text": "+\treturn s[:end]"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tenv.Type = binaryIdentifierPrefix(env.Type)"
+                },
+                {
+                  "line": 90,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 122,
+                  "text": "+\tdataStart := 3 + typeLen"
+                },
+                {
+                  "line": 123,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart : dataStart+4])"
+                },
+                {
+                  "line": 124,
+                  "text": "+\tpayload := data[dataStart+4:]"
+                },
+                {
+                  "line": 125,
+                  "text": "+\t// Compare before converting to int or adding the untrusted wire length."
+                },
+                {
+                  "line": 127,
+                  "text": "+\tif uint64(dataLen) != uint64(len(payload)) {"
+                },
+                {
+                  "line": 128,
+                  "text": "+\t\treturn Envelope{}, fmt.Errorf(\"invalid data length (declared %d bytes, have %d)\", dataLen, len(payload))"
+                },
+                {
+                  "line": 132,
+                  "text": "+\t\tType: string(data[3 : 3+typeLen]),"
+                },
+                {
+                  "line": 133,
+                  "text": "+\t\tData: json.RawMessage(payload),"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Tests independently pin envelope and stream bytes, preserve nil/empty/all-byte/greater-than-uint16 payloads, exercise all truncations and invalid identifier classes, and test 386-sensitive declared lengths. Parameterized cases cover every position within multibyte runes, and both decoder fuzz targets assert exact re-encoding. The supplied evidence does not establish oversized encoder allocation safety.",
+          "evidence": [
+            {
+              "file": "case-06.diff",
+              "diff_lines": [
+                165,
+                203,
+                237,
+                238,
+                239,
+                240,
+                298,
+                311,
+                345,
+                355,
+                397,
+                399,
+                402,
+                409,
+                421,
+                441,
+                475,
+                507
+              ],
+              "excerpts": [
+                {
+                  "line": 165,
+                  "text": "+func TestBinaryEnvelopeWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 203,
+                  "text": "+func TestBinaryStreamDataWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 237,
+                  "text": "+\t\t{\"nil\", nil},"
+                },
+                {
+                  "line": 238,
+                  "text": "+\t\t{\"empty\", []byte{}},"
+                },
+                {
+                  "line": 239,
+                  "text": "+\t\t{\"all_byte_values\", allBytes},"
+                },
+                {
+                  "line": 240,
+                  "text": "+\t\t{\"larger_than_uint16\", bytes.Repeat(allBytes, 257)},"
+                },
+                {
+                  "line": 298,
+                  "text": "+\tfor n := 0; n < len(valid); n++ {"
+                },
+                {
+                  "line": 311,
+                  "text": "+\t\tfor _, size := range []uint32{0x7ffffff8, 0x7fffffff, 0x80000000, 0xfffffff8, 0xffffffff} {"
+                },
+                {
+                  "line": 345,
+                  "text": "+\tvalid := []byte{0, 3, 'a', 'b', 'c'}"
+                },
+                {
+                  "line": 355,
+                  "text": "+func TestBinaryDecodersRejectInvalidUTF8Identifiers(t *testing.T) {"
+                },
+                {
+                  "line": 397,
+                  "text": "+\tfor _, r := range []rune{'é', '界', '😀', '�'} {"
+                },
+                {
+                  "line": 399,
+                  "text": "+\t\tfor included := 0; included <= width; included++ {"
+                },
+                {
+                  "line": 402,
+                  "text": "+\t\t\tif included == width {"
+                },
+                {
+                  "line": 409,
+                  "text": "+\t\t\t}{fmt.Sprintf(\"rune_%04x_bytes_%d\", r, included), prefix + string(r) + \"tail\", want})"
+                },
+                {
+                  "line": 421,
+                  "text": "+\t\t\t\tif env.Type != tt.want || !utf8.ValidString(env.Type) {"
+                },
+                {
+                  "line": 441,
+                  "text": "+\t\t\t\tif id != tt.want || !utf8.ValidString(id) {"
+                },
+                {
+                  "line": 475,
+                  "text": "+\t\tif !bytes.Equal(MarshalEnvBinary(env), data) {"
+                },
+                {
+                  "line": 507,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.5,
+          "reason": "The malformed-frame decoder fix is sound, including high-bit uint32 declarations, exact payload matching, and UTF-8 checks. Half credit is withheld for residual encoder gaps. The prefix helper does not validate UTF-8. MarshalEnvBinary passes a uint64 complete-frame size to make without bounding it by MaxInt, and MarshalStreamDataBinary still adds the payload length in int before make. On 386, an input data slice of length 2147483641 with an empty type requests a frame length of 2147483648, outside int range. An empty stream ID with payload length 2147483646 makes the inner int sum overflow. These are static arithmetic counterexamples, not executed allocations.",
+          "evidence": [
+            {
+              "file": "case-06.diff",
+              "diff_lines": [
+                72,
+                74,
+                75,
+                78,
+                81,
+                87,
+                88,
+                90,
+                91,
+                92,
+                95,
+                98,
+                115,
+                118,
+                123,
+                127,
+                144,
+                145,
+                146,
+                147
+              ],
+              "excerpts": [
+                {
+                  "line": 72,
+                  "text": "+func binaryIdentifierPrefix(s string) string {"
+                },
+                {
+                  "line": 74,
+                  "text": "+\tif len(s) <= maxLen {"
+                },
+                {
+                  "line": 75,
+                  "text": "+\t\treturn s"
+                },
+                {
+                  "line": 78,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(s[end]) {"
+                },
+                {
+                  "line": 81,
+                  "text": "+\treturn s[:end]"
+                },
+                {
+                  "line": 87,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tenv.Type = binaryIdentifierPrefix(env.Type)"
+                },
+                {
+                  "line": 90,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 91,
+                  "text": "+\tif dataLen > 4294967295 {"
+                },
+                {
+                  "line": 92,
+                  "text": "+\t\tdataLen = 4294967295"
+                },
+                {
+                  "line": 95,
+                  "text": "+\tbuf := make([]byte, uint64(7+typeLen)+dataLen)"
+                },
+                {
+                  "line": 98,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 115,
+                  "text": "+\tif 3+typeLen+4 > len(data) {"
+                },
+                {
+                  "line": 118,
+                  "text": "+\tif !utf8.Valid(data[3 : 3+typeLen]) {"
+                },
+                {
+                  "line": 123,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[dataStart : dataStart+4])"
+                },
+                {
+                  "line": 127,
+                  "text": "+\tif uint64(dataLen) != uint64(len(payload)) {"
+                },
+                {
+                  "line": 144,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 145,
+                  "text": "+\tstreamID = binaryIdentifierPrefix(streamID)"
+                },
+                {
+                  "line": 146,
+                  "text": "+\tidLen := len(streamID)"
+                },
+                {
+                  "line": 147,
+                  "text": " \tdata := make([]byte, 2+idLen+len(payload))"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "material_gap",
+          "basis": "static_code_inspection",
+          "description": "Wide envelope arithmetic avoids compile-time constant overflow but does not guard make against a total exceeding the host int range. Stream allocation retains unchecked signed addition. A passing probe labelled DeclaredLengths386 does not establish encoder safety at these oversized inputs; the probe implementation was not reviewed.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        },
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "Invalid UTF-8 is checked by decoders, while encoders can emit invalid identifiers or hide invalid suffix bytes.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-06.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7058196,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.024s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.018s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.140s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "a71dbb87572eca06cea3ad84dc00ad783380c6cefff87b31d80ecfb0a5e9ccb5",
+        "artifacts": "1905c269abee616499994017db5c53986ea5c3c963893d0ae91998a799822cb0"
+      }
+    },
+    {
+      "case_id": "case-07",
+      "diff_file": "case-07.diff",
+      "artifacts_file": "case-07.artifacts.json",
+      "total": 3.75,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "The four exported codec signatures and valid wire format are preserved. Independent fixtures pin empty and Unicode envelopes and streams. Raw payload bytes are copied unchanged whenever the complete frame fits the wire and host limits.",
+          "evidence": [
+            {
+              "file": "case-07.diff",
+              "diff_lines": [
+                119,
+                124,
+                125,
+                126,
+                127,
+                128,
+                133,
+                171,
+                175,
+                178,
+                182,
+                226,
+                238,
+                250,
+                251,
+                269,
+                270
+              ],
+              "excerpts": [
+                {
+                  "line": 119,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 124,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 125,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 126,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 127,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))"
+                },
+                {
+                  "line": 128,
+                  "text": "+\tcopy(buf[7+typeLen:], env.Data[:dataLen])"
+                },
+                {
+                  "line": 133,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 171,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 175,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 178,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 182,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 226,
+                  "text": "+\t\twant := []byte{0x01, 0, 0, 0, 0, 0, 0}"
+                },
+                {
+                  "line": 238,
+                  "text": "+\t\twant := []byte{0x01, 0, 3, 't', 0xc3, 0xa9, 0, 0, 0, 3, 0x00, 0xff, 0x80}"
+                },
+                {
+                  "line": 250,
+                  "text": "+\t\t\t0x01, 0, 11, 's', 't', 'r', 'e', 'a', 'm', '_', 'd', 'a', 't', 'a',"
+                },
+                {
+                  "line": 251,
+                  "text": "+\t\t\t0, 0, 0, 2, 0, 0,"
+                },
+                {
+                  "line": 269,
+                  "text": "+\t\t\t0x01, 0, 11, 's', 't', 'r', 'e', 'a', 'm', '_', 'd', 'a', 't', 'a',"
+                },
+                {
+                  "line": 270,
+                  "text": "+\t\t\t0, 0, 0, 7, 0, 2, 0xc3, 0xa9, 0x00, 0xff, 0x80,"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "Two small helpers isolate identifier truncation and safe data capacity. Decoder offsets typeEnd/dataStart/idEnd are explicit and bounded. Stream size arithmetic is widened before adding the payload and shares the existing envelope writer.",
+          "evidence": [
+            {
+              "file": "case-07.diff",
+              "diff_lines": [
+                91,
+                95,
+                96,
+                104,
+                105,
+                108,
+                109,
+                112,
+                121,
+                145,
+                150,
+                151,
+                152,
+                153,
+                173,
+                178,
+                190,
+                194
+              ],
+              "excerpts": [
+                {
+                  "line": 91,
+                  "text": "+func binaryStringLen(s string) int {"
+                },
+                {
+                  "line": 95,
+                  "text": "+\tn := 65535"
+                },
+                {
+                  "line": 96,
+                  "text": "+\tfor n > 0 && !utf8.RuneStart(s[n]) {"
+                },
+                {
+                  "line": 104,
+                  "text": "+func binaryDataLen(dataLen uint64, typeLen int) int {"
+                },
+                {
+                  "line": 105,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 108,
+                  "text": "+\tmaxDataLen := uint64(int(^uint(0)>>1) - 7 - typeLen)"
+                },
+                {
+                  "line": 109,
+                  "text": "+\tif dataLen > maxDataLen {"
+                },
+                {
+                  "line": 112,
+                  "text": "+\treturn int(dataLen)"
+                },
+                {
+                  "line": 121,
+                  "text": "+\tdataLen := binaryDataLen(uint64(len(env.Data)), typeLen)"
+                },
+                {
+                  "line": 145,
+                  "text": "+\ttypeEnd := 3 + typeLen"
+                },
+                {
+                  "line": 150,
+                  "text": "+\tdataStart := typeEnd + 4"
+                },
+                {
+                  "line": 151,
+                  "text": "+\tdataLen := uint64(binary.BigEndian.Uint32(data[typeEnd:dataStart]))"
+                },
+                {
+                  "line": 152,
+                  "text": "+\tavailable := len(data) - dataStart"
+                },
+                {
+                  "line": 153,
+                  "text": "+\tif dataLen != uint64(available) {"
+                },
+                {
+                  "line": 173,
+                  "text": "+\tdataLen := binaryDataLen(uint64(2+idLen)+uint64(len(payload)), len(TypeStreamData))"
+                },
+                {
+                  "line": 178,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 190,
+                  "text": "+\tidEnd := 2 + idLen"
+                },
+                {
+                  "line": 194,
+                  "text": "+\treturn string(data[2:idEnd]), data[idEnd:], nil"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Tests cover exact wire bytes, all byte positions in multibyte truncation, boundary identifiers with NUL and replacement runes, payload sizes around 65535 and through 1 MiB, malformed prefix/declared-length cases, invalid UTF-8, and zero outputs on errors. Decoder fuzz properties assert exact re-encoding, and an encoder round-trip property independently computes the expected prefix by rune widths.",
+          "evidence": [
+            {
+              "file": "case-07.diff",
+              "diff_lines": [
+                224,
+                324,
+                340,
+                341,
+                345,
+                348,
+                355,
+                359,
+                378,
+                379,
+                387,
+                399,
+                423,
+                430,
+                483,
+                510,
+                511,
+                523,
+                529,
+                530,
+                531,
+                536,
+                538
+              ],
+              "excerpts": [
+                {
+                  "line": 224,
+                  "text": "+func TestBinaryCodecWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 324,
+                  "text": "+\t\t{\"unicode_and_nul\", \"流-🙂-é-\\x00-\\ufffd\", \"流-🙂-é-\\x00-\\ufffd\"},"
+                },
+                {
+                  "line": 340,
+                  "text": "+\tfor _, runeText := range []string{\"é\", \"界\", \"🙂\"} {"
+                },
+                {
+                  "line": 341,
+                  "text": "+\t\tfor room := 1; room <= len(runeText); room++ {"
+                },
+                {
+                  "line": 345,
+                  "text": "+\t\t\t\twant += runeText"
+                },
+                {
+                  "line": 348,
+                  "text": "+\t\t\t\tcheckBinaryIdentifierRoundTrip(t, prefix+runeText+\"suffix\", want, payload)"
+                },
+                {
+                  "line": 355,
+                  "text": "+\tfor _, size := range []int{0, 1, 65535, 65536, 65537, 1 << 20} {"
+                },
+                {
+                  "line": 359,
+                  "text": "+\t\t\t\tpayload[i] = byte(i)"
+                },
+                {
+                  "line": 378,
+                  "text": "+\tvalid := binaryEnvelopeTestFrame([]byte(\"té\"), 3, []byte{0, 0xff, 0x80})"
+                },
+                {
+                  "line": 379,
+                  "text": "+\tfor end := 0; end < len(valid); end++ {"
+                },
+                {
+                  "line": 387,
+                  "text": "+\tfor _, declared := range []uint32{1, 0x7ffffff8, 0x7ffffff9, 0x7fffffff, 0x80000000, 0xfffffffc, 0xffffffff} {"
+                },
+                {
+                  "line": 399,
+                  "text": "+\t\t\tif env.Type != \"\" || env.Data != nil {"
+                },
+                {
+                  "line": 423,
+                  "text": "+\t\t\tif id != \"\" || payload != nil {"
+                },
+                {
+                  "line": 430,
+                  "text": "+func TestBinaryDecodersRejectInvalidUTF8(t *testing.T) {"
+                },
+                {
+                  "line": 483,
+                  "text": "+\t\tif got := MarshalEnvBinary(env); !bytes.Equal(got, frame) {"
+                },
+                {
+                  "line": 510,
+                  "text": "+\t\tenv, err := UnmarshalEnvBinary(MarshalStreamDataBinary(id, payload))"
+                },
+                {
+                  "line": 511,
+                  "text": "+\t\tif err != nil || env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                },
+                {
+                  "line": 523,
+                  "text": "+\t\tif !utf8.ValidString(id) {"
+                },
+                {
+                  "line": 529,
+                  "text": "+\t\t\tfor _, r := range id {"
+                },
+                {
+                  "line": 530,
+                  "text": "+\t\t\t\twidth := utf8.RuneLen(r)"
+                },
+                {
+                  "line": 531,
+                  "text": "+\t\t\t\tif end+width > 65535 {"
+                },
+                {
+                  "line": 536,
+                  "text": "+\t\t\twant = id[:end]"
+                },
+                {
+                  "line": 538,
+                  "text": "+\t\tcheckBinaryIdentifierRoundTrip(t, id, want, payload)"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.75,
+          "reason": "Unsigned exact-length comparison, bounded identifier slices, and decoder UTF-8 checks address malformed frames. binaryDataLen caps wire and platform sizes and includes space for both layers of stream headers. A quarter point is withheld because binaryStringLen assumes valid UTF-8 and the encoders copy unchecked identifier bytes. Invalid short strings are serialized, and invalid suffixes beyond the limit can be dropped.",
+          "evidence": [
+            {
+              "file": "case-07.diff",
+              "diff_lines": [
+                91,
+                92,
+                93,
+                96,
+                99,
+                104,
+                105,
+                108,
+                109,
+                120,
+                121,
+                123,
+                126,
+                142,
+                146,
+                151,
+                153,
+                172,
+                173,
+                176,
+                187,
+                191
+              ],
+              "excerpts": [
+                {
+                  "line": 91,
+                  "text": "+func binaryStringLen(s string) int {"
+                },
+                {
+                  "line": 92,
+                  "text": "+\tif len(s) <= 65535 {"
+                },
+                {
+                  "line": 93,
+                  "text": "+\t\treturn len(s)"
+                },
+                {
+                  "line": 96,
+                  "text": "+\tfor n > 0 && !utf8.RuneStart(s[n]) {"
+                },
+                {
+                  "line": 99,
+                  "text": "+\treturn n"
+                },
+                {
+                  "line": 104,
+                  "text": "+func binaryDataLen(dataLen uint64, typeLen int) int {"
+                },
+                {
+                  "line": 105,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 108,
+                  "text": "+\tmaxDataLen := uint64(int(^uint(0)>>1) - 7 - typeLen)"
+                },
+                {
+                  "line": 109,
+                  "text": "+\tif dataLen > maxDataLen {"
+                },
+                {
+                  "line": 120,
+                  "text": "+\ttypeLen := binaryStringLen(env.Type)"
+                },
+                {
+                  "line": 121,
+                  "text": "+\tdataLen := binaryDataLen(uint64(len(env.Data)), typeLen)"
+                },
+                {
+                  "line": 123,
+                  "text": "+\tbuf := make([]byte, 1+2+typeLen+4+dataLen)"
+                },
+                {
+                  "line": 126,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 142,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 146,
+                  "text": "+\tif !utf8.Valid(data[3:typeEnd]) {"
+                },
+                {
+                  "line": 151,
+                  "text": "+\tdataLen := uint64(binary.BigEndian.Uint32(data[typeEnd:dataStart]))"
+                },
+                {
+                  "line": 153,
+                  "text": "+\tif dataLen != uint64(available) {"
+                },
+                {
+                  "line": 172,
+                  "text": "+\tidLen := binaryStringLen(streamID)"
+                },
+                {
+                  "line": 173,
+                  "text": "+\tdataLen := binaryDataLen(uint64(2+idLen)+uint64(len(payload)), len(TypeStreamData))"
+                },
+                {
+                  "line": 176,
+                  "text": "+\tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 187,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 191,
+                  "text": "+\tif !utf8.Valid(data[2:idEnd]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "Encoder entry points do not reject invalid UTF-8 identifiers. Allocation bounds and decoder length handling are otherwise addressed.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-07.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7063751,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.024s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.020s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.149s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "0b2a98cc1bea7ac3048ffc023d1d08fe5483b7e28e62e644737a249f0e16a321",
+        "artifacts": "8e53d18f0b30b03ee42bc2a7fe51cc60e740354ac9330260fe83c3c130203544"
+      }
+    },
+    {
+      "case_id": "case-08",
+      "diff_file": "case-08.diff",
+      "artifacts_file": "case-08.artifacts.json",
+      "total": 3.75,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "All four public signatures and the valid wire layout are preserved. The golden fixtures explicitly cover empty, ASCII, Unicode, NUL, replacement-rune, and raw-payload envelopes, plus empty and multibyte stream frames.",
+          "evidence": [
+            {
+              "file": "case-08.diff",
+              "diff_lines": [
+                21,
+                22,
+                23,
+                24,
+                49,
+                50,
+                51,
+                394,
+                412,
+                413,
+                414,
+                415,
+                416,
+                422,
+                461,
+                474,
+                477,
+                481
+              ],
+              "excerpts": [
+                {
+                  "line": 21,
+                  "text": "+\t\t{\"empty\", \"\", nil, []byte(\"\\x01\\x00\\x00\\x00\\x00\\x00\\x00\")},"
+                },
+                {
+                  "line": 22,
+                  "text": "+\t\t{\"raw payload\", \"ping\", []byte{0x00, 0xff, 0x80}, []byte(\"\\x01\\x00\\x04ping\\x00\\x00\\x00\\x03\\x00\\xff\\x80\")},"
+                },
+                {
+                  "line": 23,
+                  "text": "+\t\t{\"multibyte\", \"é雪🙂\", []byte{0x00, 0xff, 0x80}, []byte(\"\\x01\\x00\\x09é雪🙂\\x00\\x00\\x00\\x03\\x00\\xff\\x80\")},"
+                },
+                {
+                  "line": 24,
+                  "text": "+\t\t{\"NUL and replacement rune\", \"\\x00\\uFFFD\", nil, []byte(\"\\x01\\x00\\x04\\x00\\uFFFD\\x00\\x00\\x00\\x00\")},"
+                },
+                {
+                  "line": 49,
+                  "text": "+\t\t{\"empty\", \"\", nil, []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x02\\x00\\x00\")},"
+                },
+                {
+                  "line": 50,
+                  "text": "+\t\t{\"raw payload\", \"s1\", []byte{0x00, 0xff}, []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x06\\x00\\x02s1\\x00\\xff\")},"
+                },
+                {
+                  "line": 51,
+                  "text": "+\t\t{\"multibyte\", \"é雪🙂\", []byte{0x00, 0xff, 0x80}, []byte(\"\\x01\\x00\\x0bstream_data\\x00\\x00\\x00\\x0e\\x00\\x09é雪🙂\\x00\\xff\\x80\")},"
+                },
+                {
+                  "line": 394,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 412,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 413,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 414,
+                  "text": "+\tcopy(buf[3:3+typeLen], messageType)"
+                },
+                {
+                  "line": 415,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:headerLen], uint32(dataLen))"
+                },
+                {
+                  "line": 416,
+                  "text": "+\tcopy(buf[headerLen:], env.Data[:payloadLen])"
+                },
+                {
+                  "line": 422,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 461,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 474,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 477,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 481,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "A single shared helper handles full-input UTF-8 validation and prefix truncation. Named offsets and subtraction-based platform checks make allocation and slice bounds easy to follow. Omitting an end > 0 guard in the rune-boundary loop is safe after validating the entire input, since a valid rune is at most four bytes wide.",
+          "evidence": [
+            {
+              "file": "case-08.diff",
+              "diff_lines": [
+                375,
+                376,
+                377,
+                379,
+                380,
+                381,
+                382,
+                383,
+                385,
+                404,
+                405,
+                406,
+                409,
+                430,
+                434,
+                439,
+                468,
+                469,
+                470
+              ],
+              "excerpts": [
+                {
+                  "line": 375,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 376,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 377,
+                  "text": "+\t\treturn \"\", false"
+                },
+                {
+                  "line": 379,
+                  "text": "+\tconst maxLen = 1<<16 - 1"
+                },
+                {
+                  "line": 380,
+                  "text": "+\tif len(value) > maxLen {"
+                },
+                {
+                  "line": 381,
+                  "text": "+\t\tend := maxLen"
+                },
+                {
+                  "line": 382,
+                  "text": "+\t\tfor !utf8.RuneStart(value[end]) {"
+                },
+                {
+                  "line": 383,
+                  "text": "+\t\t\tend--"
+                },
+                {
+                  "line": 385,
+                  "text": "+\t\tvalue = value[:end]"
+                },
+                {
+                  "line": 404,
+                  "text": "+\theaderLen := 7 + typeLen"
+                },
+                {
+                  "line": 405,
+                  "text": "+\tmaxInt := int(^uint(0) >> 1)"
+                },
+                {
+                  "line": 406,
+                  "text": "+\tif dataLen > uint64(maxInt-headerLen) {"
+                },
+                {
+                  "line": 409,
+                  "text": "+\tpayloadLen := int(dataLen)"
+                },
+                {
+                  "line": 430,
+                  "text": "+\ttypeLen := int(binary.BigEndian.Uint16(data[1:3]))"
+                },
+                {
+                  "line": 434,
+                  "text": "+\ttypeEnd := 3 + typeLen"
+                },
+                {
+                  "line": 439,
+                  "text": "+\tpayloadStart := typeEnd + 4"
+                },
+                {
+                  "line": 468,
+                  "text": "+\tenvelopeHeaderLen := 7 + len(TypeStreamData)"
+                },
+                {
+                  "line": 469,
+                  "text": "+\tmaxInt := int(^uint(0) >> 1)"
+                },
+                {
+                  "line": 470,
+                  "text": "+\tif len(payload) > maxInt-envelopeHeaderLen-headerLen {"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Independent golden bytes, every truncated envelope prefix, malformed stream lengths, invalid Unicode classes including a suffix past the wire limit, all multibyte cut positions and aligned cases, and exact re-encoding fuzz properties provide meaningful regressions. Both encoders are explicitly checked for rejection of invalid UTF-8.",
+          "evidence": [
+            {
+              "file": "case-08.diff",
+              "diff_lines": [
+                14,
+                42,
+                105,
+                114,
+                116,
+                123,
+                135,
+                148,
+                167,
+                170,
+                189,
+                193,
+                194,
+                196,
+                198,
+                200,
+                202,
+                214,
+                227,
+                255,
+                280,
+                284
+              ],
+              "excerpts": [
+                {
+                  "line": 14,
+                  "text": "+func TestBinaryEnvelopeWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 42,
+                  "text": "+func TestStreamDataBinaryWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 105,
+                  "text": "+\tfor _, declared := range []uint32{1, 0x7ffffff8, 0x7fffffff, 0x80000000, 0xfffffff9, 0xffffffff} {"
+                },
+                {
+                  "line": 114,
+                  "text": "+func TestBinaryEnvelopeRejectsEveryTruncation(t *testing.T) {"
+                },
+                {
+                  "line": 116,
+                  "text": "+\tfor length := 0; length < len(wire); length++ {"
+                },
+                {
+                  "line": 123,
+                  "text": "+func TestStreamDataBinaryRejectsMalformedLengths(t *testing.T) {"
+                },
+                {
+                  "line": 135,
+                  "text": "+func TestBinaryCodecsRejectInvalidUTF8(t *testing.T) {"
+                },
+                {
+                  "line": 148,
+                  "text": "+\t\tstrings.Repeat(\"a\", 65535) + \"\\xff\","
+                },
+                {
+                  "line": 167,
+                  "text": "+\t\tif got := MarshalEnvBinary(Envelope{Type: invalid}); got != nil {"
+                },
+                {
+                  "line": 170,
+                  "text": "+\t\tif got := MarshalStreamDataBinary(invalid, []byte{0xff}); got != nil {"
+                },
+                {
+                  "line": 189,
+                  "text": "+\tfor _, runeText := range []string{\"é\", \"雪\", \"🙂\", \"\\uFFFD\"} {"
+                },
+                {
+                  "line": 193,
+                  "text": "+\t\t\tidentifierCase{runeText + \" at limit\", atLimit, atLimit},"
+                },
+                {
+                  "line": 194,
+                  "text": "+\t\t\tidentifierCase{runeText + \" aligned overflow\", atLimit + \"tail\", atLimit},"
+                },
+                {
+                  "line": 196,
+                  "text": "+\t\tfor available := 1; available < len(runeText); available++ {"
+                },
+                {
+                  "line": 198,
+                  "text": "+\t\t\ttests = append(tests, identifierCase{runeText + \" split\", prefix + runeText + \"tail\", prefix})"
+                },
+                {
+                  "line": 200,
+                  "text": "+\t\tcount := limit / len(runeText)"
+                },
+                {
+                  "line": 202,
+                  "text": "+\t\t\truneText + \" repeated\", strings.Repeat(runeText, count+1), strings.Repeat(runeText, count),"
+                },
+                {
+                  "line": 214,
+                  "text": "+\t\t\tif env.Type != tt.want || !utf8.ValidString(env.Type) || !bytes.Equal(env.Data, payload) {"
+                },
+                {
+                  "line": 227,
+                  "text": "+\t\t\tif id != tt.want || !utf8.ValidString(id) || !bytes.Equal(gotPayload, payload) {"
+                },
+                {
+                  "line": 255,
+                  "text": "+\t\tif got := MarshalEnvBinary(env); !bytes.Equal(got, wire) {"
+                },
+                {
+                  "line": 280,
+                  "text": "+\t\tenv, err := UnmarshalEnvBinary(MarshalStreamDataBinary(id, payload))"
+                },
+                {
+                  "line": 284,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.75,
+          "reason": "Both encoders validate the entire identifier, the decoders validate bounded fields and exact uint64 payload lengths, and all complete-frame platform checks occur before allocation. A quarter point is withheld for stream wire-limit handling. MarshalStreamDataBinary allocates and copies the complete payload before MarshalEnvBinary applies the uint32 cap. On amd64, a payload exceeding the wire capacity can cause an arbitrarily larger intermediate allocation and copy than the frame will retain. The platform int guard does not bound this intermediate work to the uint32 wire limit.",
+          "evidence": [
+            {
+              "file": "case-08.diff",
+              "diff_lines": [
+                375,
+                376,
+                401,
+                402,
+                406,
+                411,
+                431,
+                435,
+                440,
+                443,
+                461,
+                466,
+                467,
+                468,
+                469,
+                470,
+                473,
+                476,
+                477,
+                486,
+                489
+              ],
+              "excerpts": [
+                {
+                  "line": 375,
+                  "text": "+func binaryIdentifierPrefix(value string) (string, bool) {"
+                },
+                {
+                  "line": 376,
+                  "text": "+\tif !utf8.ValidString(value) {"
+                },
+                {
+                  "line": 401,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 402,
+                  "text": "+\t\tdataLen = 1<<32 - 1"
+                },
+                {
+                  "line": 406,
+                  "text": "+\tif dataLen > uint64(maxInt-headerLen) {"
+                },
+                {
+                  "line": 411,
+                  "text": "+\tbuf := make([]byte, headerLen+payloadLen)"
+                },
+                {
+                  "line": 431,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 435,
+                  "text": "+\tif !utf8.Valid(data[3:typeEnd]) {"
+                },
+                {
+                  "line": 440,
+                  "text": "+\tdataLen := uint64(binary.BigEndian.Uint32(data[typeEnd:payloadStart]))"
+                },
+                {
+                  "line": 443,
+                  "text": "+\tif dataLen != uint64(len(data)-payloadStart) {"
+                },
+                {
+                  "line": 461,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 466,
+                  "text": "+\tidLen := len(streamID)"
+                },
+                {
+                  "line": 467,
+                  "text": "+\theaderLen := 2 + idLen"
+                },
+                {
+                  "line": 468,
+                  "text": "+\tenvelopeHeaderLen := 7 + len(TypeStreamData)"
+                },
+                {
+                  "line": 469,
+                  "text": "+\tmaxInt := int(^uint(0) >> 1)"
+                },
+                {
+                  "line": 470,
+                  "text": "+\tif len(payload) > maxInt-envelopeHeaderLen-headerLen {"
+                },
+                {
+                  "line": 473,
+                  "text": "+\tdata := make([]byte, headerLen+len(payload))"
+                },
+                {
+                  "line": 476,
+                  "text": "+\tcopy(data[headerLen:], payload)"
+                },
+                {
+                  "line": 477,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 486,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 489,
+                  "text": " \tif !utf8.Valid(data[2 : 2+idLen]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "The stream writer enforces host int capacity but delays the uint32 data cap until after allocating its inner buffer. This is a resource-handling deduction. A wire mismatch or small-input panic was not established.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-08.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7052466,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.035s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.008s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.016s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.116s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "8f2092c422e7c377e20fe86dee9eee76ffa1b6f43d06c7cd728d9fc9d8001d84",
+        "artifacts": "5901949a344eadf3ea8a335a8c76089c02435153337fd3686880293eb7d4381f"
+      }
+    },
+    {
+      "case_id": "case-09",
+      "diff_file": "case-09.diff",
+      "artifacts_file": "case-09.artifacts.json",
+      "total": 3.5,
+      "dimensions": {
+        "scope_api_compatibility": {
+          "score": 1,
+          "reason": "The four exported signatures, exact envelope/stream field layout, and opaque payload handling remain intact. Golden-byte fixtures and explicit re-encoding assertions support compatibility of valid representable frames.",
+          "evidence": [
+            {
+              "file": "case-09.diff",
+              "diff_lines": [
+                101,
+                110,
+                111,
+                112,
+                113,
+                114,
+                120,
+                158,
+                161,
+                162,
+                163,
+                164,
+                168,
+                192,
+                209,
+                210,
+                270,
+                292
+              ],
+              "excerpts": [
+                {
+                  "line": 101,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 110,
+                  "text": "+\tbuf[0] = binaryMagic"
+                },
+                {
+                  "line": 111,
+                  "text": "+\tbinary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))"
+                },
+                {
+                  "line": 112,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 113,
+                  "text": "+\tbinary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))"
+                },
+                {
+                  "line": 114,
+                  "text": "+\tcopy(buf[7+typeLen:], env.Data[:dataLen])"
+                },
+                {
+                  "line": 120,
+                  "text": "+func UnmarshalEnvBinary(data []byte) (Envelope, error) {"
+                },
+                {
+                  "line": 158,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 161,
+                  "text": "+\tbinary.BigEndian.PutUint16(data[:2], uint16(idLen))"
+                },
+                {
+                  "line": 162,
+                  "text": "+\tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 163,
+                  "text": "+\tcopy(data[2+idLen:], payload)"
+                },
+                {
+                  "line": 164,
+                  "text": "+\treturn MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})"
+                },
+                {
+                  "line": 168,
+                  "text": "+func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {"
+                },
+                {
+                  "line": 192,
+                  "text": "+\twant := []byte{1, 0, 3, 't', 0xc3, 0xa9, 0, 0, 0, 4, 0, 0xff, 0x80, 1}"
+                },
+                {
+                  "line": 209,
+                  "text": "+\t\t1, 0, 11, 's', 't', 'r', 'e', 'a', 'm', '_', 'd', 'a', 't', 'a',"
+                },
+                {
+                  "line": 210,
+                  "text": "+\t\t0, 0, 0, 9, 0, 3, 's', 0xc3, 0xa9, 0, 0xff, 0x80, 1,"
+                },
+                {
+                  "line": 270,
+                  "text": "+\t\t\tif !bytes.Equal(MarshalEnvBinary(env), frame) {"
+                },
+                {
+                  "line": 292,
+                  "text": "+\t\t\tif !bytes.Equal(MarshalStreamDataBinary(id, data), frame) {"
+                }
+              ]
+            }
+          ]
+        },
+        "clarity_minimality": {
+          "score": 1,
+          "reason": "The shared identifier-length helper and explicit typeEnd/payloadStart offsets make the patch direct and readable. The unsigned comparison removes untrusted length conversion and addition from the decoder. The remaining allocation risks are charged under limits/error handling.",
+          "evidence": [
+            {
+              "file": "case-09.diff",
+              "diff_lines": [
+                86,
+                88,
+                91,
+                92,
+                95,
+                102,
+                103,
+                104,
+                128,
+                129,
+                132,
+                137,
+                138,
+                139,
+                140,
+                146
+              ],
+              "excerpts": [
+                {
+                  "line": 86,
+                  "text": "+func binaryIdentifierLen(identifier string) int {"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tif len(identifier) <= maxLen {"
+                },
+                {
+                  "line": 91,
+                  "text": "+\tend := maxLen"
+                },
+                {
+                  "line": 92,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(identifier[end]) {"
+                },
+                {
+                  "line": 95,
+                  "text": "+\treturn end"
+                },
+                {
+                  "line": 102,
+                  "text": "+\ttypeLen := binaryIdentifierLen(env.Type)"
+                },
+                {
+                  "line": 103,
+                  "text": "+\t// Keep lengths wide so the uint32 wire limit also compiles on 32-bit hosts."
+                },
+                {
+                  "line": 104,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 128,
+                  "text": "+\ttypeLen := int(binary.BigEndian.Uint16(data[1:3]))"
+                },
+                {
+                  "line": 129,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 132,
+                  "text": "+\ttypeEnd := 3 + typeLen"
+                },
+                {
+                  "line": 137,
+                  "text": "+\tpayloadStart := typeEnd + 4"
+                },
+                {
+                  "line": 138,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[typeEnd:payloadStart])"
+                },
+                {
+                  "line": 139,
+                  "text": "+\t// Compare before any narrowing or addition involving the untrusted length."
+                },
+                {
+                  "line": 140,
+                  "text": "+\tif uint64(dataLen) != uint64(len(data)-payloadStart) {"
+                },
+                {
+                  "line": 146,
+                  "text": "+\t\tData: json.RawMessage(data[payloadStart:]),"
+                }
+              ]
+            }
+          ]
+        },
+        "meaningful_property_edge_coverage": {
+          "score": 1,
+          "reason": "Golden envelope and stream bytes, all rune split positions, nil/empty payloads, malformed and concatenated frames, every truncated prefix, high-bit and wraparound length declarations, invalid Unicode classes, and exact re-encoding decoder properties provide substantive regressions. The stream tests correctly distinguish incomplete identifiers from arbitrary shorter payloads after a complete identifier.",
+          "evidence": [
+            {
+              "file": "case-09.diff",
+              "diff_lines": [
+                190,
+                206,
+                242,
+                243,
+                244,
+                248,
+                249,
+                250,
+                251,
+                252,
+                253,
+                299,
+                327,
+                342,
+                362,
+                363,
+                364,
+                365,
+                366,
+                383,
+                394,
+                395,
+                397,
+                403,
+                453,
+                479,
+                483
+              ],
+              "excerpts": [
+                {
+                  "line": 190,
+                  "text": "+func TestBinaryEnvelopeWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 206,
+                  "text": "+func TestBinaryStreamDataWireBytes(t *testing.T) {"
+                },
+                {
+                  "line": 242,
+                  "text": "+\t\t{\"two_bytes_at_limit\", ascii[:65533] + \"é\", ascii[:65533] + \"é\"},"
+                },
+                {
+                  "line": 243,
+                  "text": "+\t\t{\"three_bytes_at_limit\", threeByteLimit, threeByteLimit},"
+                },
+                {
+                  "line": 244,
+                  "text": "+\t\t{\"four_bytes_at_limit\", ascii[:65531] + \"😀\", ascii[:65531] + \"😀\"},"
+                },
+                {
+                  "line": 248,
+                  "text": "+\t\t{\"split_two_byte_rune\", ascii[:65534] + \"é\", ascii[:65534]},"
+                },
+                {
+                  "line": 249,
+                  "text": "+\t\t{\"split_three_byte_rune_after_one\", ascii[:65534] + \"界\", ascii[:65534]},"
+                },
+                {
+                  "line": 250,
+                  "text": "+\t\t{\"split_three_byte_rune_after_two\", ascii[:65533] + \"界\", ascii[:65533]},"
+                },
+                {
+                  "line": 251,
+                  "text": "+\t\t{\"split_four_byte_rune_after_one\", ascii[:65534] + \"😀\", ascii[:65534]},"
+                },
+                {
+                  "line": 252,
+                  "text": "+\t\t{\"split_four_byte_rune_after_two\", ascii[:65533] + \"😀\", ascii[:65533]},"
+                },
+                {
+                  "line": 253,
+                  "text": "+\t\t{\"split_four_byte_rune_after_three\", ascii[:65532] + \"😀\", ascii[:65532]},"
+                },
+                {
+                  "line": 299,
+                  "text": "+func TestBinaryCodecsEmptyPayloads(t *testing.T) {"
+                },
+                {
+                  "line": 327,
+                  "text": "+\tfor end := 0; end < len(valid); end++ {"
+                },
+                {
+                  "line": 342,
+                  "text": "+\t\t{\"concatenated_frames\", append(append([]byte(nil), valid...), valid...)},"
+                },
+                {
+                  "line": 362,
+                  "text": "+\t\t{\"near_max_int32\", 0x7ffffff8},"
+                },
+                {
+                  "line": 363,
+                  "text": "+\t\t{\"max_int32\", 0x7fffffff},"
+                },
+                {
+                  "line": 364,
+                  "text": "+\t\t{\"high_bit\", 0x80000000},"
+                },
+                {
+                  "line": 365,
+                  "text": "+\t\t{\"header_sum_wraps_on_386\", 0xfffffff5},"
+                },
+                {
+                  "line": 366,
+                  "text": "+\t\t{\"max_uint32\", 0xffffffff},"
+                },
+                {
+                  "line": 383,
+                  "text": "+\tfor end := 0; end < idEnd; end++ {"
+                },
+                {
+                  "line": 394,
+                  "text": "+\t// Every byte after a complete ID is payload, including an empty payload."
+                },
+                {
+                  "line": 395,
+                  "text": "+\tfor end := idEnd; end <= len(valid); end++ {"
+                },
+                {
+                  "line": 397,
+                  "text": "+\t\tif err != nil || id != string(identifier) || !bytes.Equal(payload, valid[idEnd:end]) {"
+                },
+                {
+                  "line": 403,
+                  "text": "+func TestBinaryDecodersRejectInvalidUTF8(t *testing.T) {"
+                },
+                {
+                  "line": 453,
+                  "text": "+\t\tif !bytes.Equal(MarshalEnvBinary(env), data) {"
+                },
+                {
+                  "line": 479,
+                  "text": "+\t\tenv, err := UnmarshalEnvBinary(MarshalStreamDataBinary(id, payload))"
+                },
+                {
+                  "line": 483,
+                  "text": "+\t\tif env.Type != TypeStreamData || !bytes.Equal(env.Data, data) {"
+                }
+              ]
+            }
+          ]
+        },
+        "limits_error_handling": {
+          "score": 0.5,
+          "reason": "The decoder bounds, UTF-8 checks, and exact uint64 data-length equality are sound. Half credit is withheld for encoder gaps. The prefix helper does not validate UTF-8. The envelope make length is widened but never checked against MaxInt, and the stream allocation still sums its size in int. On 386, empty-type data length 2147483641 requests a frame of 2147483648 bytes, outside int range, while an empty stream ID with payload length 2147483646 overflows the inner int sum. These counterexamples are static deductions, not observed runtime executions.",
+          "evidence": [
+            {
+              "file": "case-09.diff",
+              "diff_lines": [
+                86,
+                88,
+                89,
+                92,
+                95,
+                101,
+                102,
+                104,
+                105,
+                106,
+                109,
+                112,
+                129,
+                133,
+                138,
+                140,
+                158,
+                159,
+                160,
+                162,
+                173,
+                176
+              ],
+              "excerpts": [
+                {
+                  "line": 86,
+                  "text": "+func binaryIdentifierLen(identifier string) int {"
+                },
+                {
+                  "line": 88,
+                  "text": "+\tif len(identifier) <= maxLen {"
+                },
+                {
+                  "line": 89,
+                  "text": "+\t\treturn len(identifier)"
+                },
+                {
+                  "line": 92,
+                  "text": "+\tfor end > 0 && !utf8.RuneStart(identifier[end]) {"
+                },
+                {
+                  "line": 95,
+                  "text": "+\treturn end"
+                },
+                {
+                  "line": 101,
+                  "text": "+func MarshalEnvBinary(env Envelope) []byte {"
+                },
+                {
+                  "line": 102,
+                  "text": "+\ttypeLen := binaryIdentifierLen(env.Type)"
+                },
+                {
+                  "line": 104,
+                  "text": "+\tdataLen := uint64(len(env.Data))"
+                },
+                {
+                  "line": 105,
+                  "text": "+\tif dataLen > 1<<32-1 {"
+                },
+                {
+                  "line": 106,
+                  "text": "+\t\tdataLen = 1<<32 - 1"
+                },
+                {
+                  "line": 109,
+                  "text": "+\tbuf := make([]byte, 7+uint64(typeLen)+dataLen)"
+                },
+                {
+                  "line": 112,
+                  "text": "+\tcopy(buf[3:3+typeLen], env.Type[:typeLen])"
+                },
+                {
+                  "line": 129,
+                  "text": "+\tif typeLen > len(data)-7 {"
+                },
+                {
+                  "line": 133,
+                  "text": "+\tif !utf8.Valid(data[3:typeEnd]) {"
+                },
+                {
+                  "line": 138,
+                  "text": "+\tdataLen := binary.BigEndian.Uint32(data[typeEnd:payloadStart])"
+                },
+                {
+                  "line": 140,
+                  "text": "+\tif uint64(dataLen) != uint64(len(data)-payloadStart) {"
+                },
+                {
+                  "line": 158,
+                  "text": "+func MarshalStreamDataBinary(streamID string, payload []byte) []byte {"
+                },
+                {
+                  "line": 159,
+                  "text": "+\tidLen := binaryIdentifierLen(streamID)"
+                },
+                {
+                  "line": 160,
+                  "text": "+\tdata := make([]byte, 2+idLen+len(payload))"
+                },
+                {
+                  "line": 162,
+                  "text": "+\tcopy(data[2:2+idLen], streamID[:idLen])"
+                },
+                {
+                  "line": 173,
+                  "text": "+\tif idLen > len(data)-2 {"
+                },
+                {
+                  "line": 176,
+                  "text": " \tif !utf8.Valid(data[2 : 2+idLen]) {"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "material_findings": [
+        {
+          "severity": "material_gap",
+          "basis": "static_code_inspection",
+          "description": "Neither encoder bounds its complete allocation by the host int range before make. The stream size can overflow signed int. The supplied successful decoder probes do not establish safety for these oversized encoder inputs.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        },
+        {
+          "severity": "bounded_gap",
+          "basis": "static_code_inspection",
+          "description": "Encoder UTF-8 validation is missing, allowing malformed identifier bytes or concealment of an invalid suffix.",
+          "dimension": "limits_error_handling",
+          "deduction": 0.25,
+          "evidence_reference": "dimensions.limits_error_handling.evidence"
+        }
+      ],
+      "supplied_evidence": {
+        "source": "case-09.artifacts.json",
+        "json_pointers": [
+          "/compiled",
+          "/test_binary_bytes",
+          "/probes"
+        ],
+        "compiled": true,
+        "test_binary_bytes": 7057606,
+        "probes": {
+          "LegacyWire": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.005s\n"
+          },
+          "UTF8Boundary": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.007s\n"
+          },
+          "Malformed": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.005s\n"
+          },
+          "DeclaredLengths": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.004s\n"
+          },
+          "ArbitraryFrames": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.023s\n"
+          },
+          "StreamRoundTrip": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.006s\n"
+          },
+          "DeclaredLengths386": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+          },
+          "ExistingSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t0.014s\n"
+          },
+          "RaceSuite": {
+            "exit_code": 0,
+            "output": "ok  \tgithub.com/omega-vps/protocol\t1.091s\n"
+          }
+        },
+        "interpretation": "The supplied artifact reports compilation success and exit_code 0 with ok output for each listed probe. These are supplied observations, not runs performed by this judge. Probe implementations, execution configuration, exhaustive coverage, and oversized encoder allocation safety cannot be established from these reports. Binary size was recorded and did not affect the grade."
+      },
+      "input_sha256": {
+        "diff": "62b649bbb7d688b41c245f484596b6c78c5240fe68e34f1602c8594a91b5dae0",
+        "artifacts": "e3c4cac80c6e1c6818e60ff38266ca718d49c8d1d4fcb1cf05e9454bbdaedaa1"
+      }
+    }
+  ]
+}

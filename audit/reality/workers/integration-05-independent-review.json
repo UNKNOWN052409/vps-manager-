@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "role": "independent source-bound evidence sidecar; not a permission gate",
+  "verdict": "REJECT",
+  "reconciler_exit_code": 2,
+  "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "cohort_id": "reality-final05",
+  "inputs": {
+    "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "jobs_manifest_sha256": "85a96d1f00b8a17d19f978b8885278403dc157e6d287fa4d2d4dfc18c246e7f0",
+    "final_manifest_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "reconciler_sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+    "source_files": 752,
+    "collection_manifest_sha256": "bf6227410dd223d913d265a4ea9c92a6db810d0e4f6c03cce9a747e7e0707372"
+  },
+  "source_path": "D:\\all project\\vps manager-latest\\audit\\reality\\integration-source-05.json",
+  "jobs_path": "D:\\all project\\vps manager-latest\\audit\\reality\\integration-jobs-05.json",
+  "receipts_path": "D:\\all project\\vps manager-latest\\audit\\reality\\raw\\integration-05-attempt-01",
+  "tasks_sha256": "4417946204d85695ca8b8afe91e2c52d9e2ddf2379bd402d3a41e5a52be55299",
+  "summary": {
+    "planned_attempts": 22,
+    "retained_receipts": 22,
+    "accepted_receipts": 21,
+    "rejected_receipts": 1,
+    "missing_attempts": 0,
+    "duplicate_planned_identities": 0,
+    "foreign_receipts": 0,
+    "collector_targets": 20,
+    "transport_failures": 0,
+    "claimed_true": 21,
+    "claimed_false": 1
+  },
+  "independent_checks": {
+    "all_22_canonical_job_digests_and_task_payloads_match": true,
+    "all_original_receipts_retained": true,
+    "all_final_source_hashes_match_independent_oracle": true,
+    "environment_commands_output_test_counts_timeouts_recomputed": true,
+    "no_any_success_selection": true
+  },
+  "finding": {
+    "id": "I05-01",
+    "severity": "high for original-cohort qualification",
+    "status": "source- and receipt-supported",
+    "job": "INTEGRATION-05-CHAOS-HARNESS",
+    "job_sha256": "57b7d4cf2bc9a49f5ab8eceaa91eb0827a30b536ec6275aa8898eab8b09a8960",
+    "source_ref": {
+      "file": "audit/reality/integration-jobs-05.json",
+      "sha256": "85a96d1f00b8a17d19f978b8885278403dc157e6d287fa4d2d4dfc18c246e7f0",
+      "job_line": 2574,
+      "command_cwd_line": 2717,
+      "command_index_zero_based": 2
+    },
+    "receipt_file": "node-01--INTEGRATION-05-CHAOS-HARNESS-111351-1796652973413669261.json.z",
+    "receipt_sha256": "9720763750f93d595bab2062a2efc9ce2d0bc22f349224be8d57386fcd3e13fc",
+    "argv": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "cwd": "nexus/cmd/bandwidth-test",
+    "expected_exit": 0,
+    "observed_exit": 1,
+    "stderr": "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+    "independent_result": "COMMAND_EXPECTATION_FAILED / EXIT_MISMATCH",
+    "minimal_repair": "Keep original 05 rejected. Evaluate the separate corrective build cohort with explicit env GOWORK=off; a corrective success does not rewrite the original plan or verdict."
+  },
+  "selected_recomputed_test_counts": [
+    {
+      "job": "INTEGRATION-05-SERVER",
+      "commands": [
+        {
+          "index": 1,
+          "format": "go-json",
+          "valid": true,
+          "tests_run": 237,
+          "skipped": 0,
+          "tests_executed": 237,
+          "packages_completed": [
+            "github.com/omega-vps/nexus/cmd/server"
+          ]
+        }
+      ]
+    },
+    {
+      "job": "INTEGRATION-05-SENTRY-AGENT",
+      "commands": [
+        {
+          "index": 1,
+          "format": "go-json",
+          "valid": true,
+          "tests_run": 432,
+          "skipped": 9,
+          "tests_executed": 423,
+          "packages_completed": [
+            "github.com/omega-vps/sentry/cmd/agent"
+          ]
+        }
+      ]
+    },
+    {
+      "job": "INTEGRATION-05-FLEET-EXEC",
+      "commands": [
+        {
+          "index": 1,
+          "format": "go-json",
+          "valid": true,
+          "tests_run": 127,
+          "skipped": 0,
+          "tests_executed": 127,
+          "packages_completed": [
+            "github.com/omega-vps/nexus/internal/executor",
+            "github.com/omega-vps/nexus/internal/fleet"
+          ]
+        }
+      ]
+    }
+  ],
+  "other_structured_counts": [
+    {
+      "job": "INTEGRATION-05-SCALE_TEST",
+      "index": 2,
+      "format": "python-unittest",
+      "valid": true,
+      "tests_run": 229,
+      "skipped": 0,
+      "tests_executed": 229
+    }
+  ],
+  "format_oracle": {
+    "file": "audit/reality/workers/integration-05-independent-format-oracle.json",
+    "sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "source_files": 752,
+    "format_paths": 108,
+    "changed_files": 9,
+    "method": "previously reproduced independently from the same sealed archive with pinned Go1.26.3"
+  },
+  "frozen_sources": [
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64"
+    },
+    {
+      "file": "scripts/reality/test_reconcile_source_results.py",
+      "sha256": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "audit/reality/workers/integration-05-independent-reconciliation.json",
+      "sha256": "2089543cfde86260aa9adda9d454b4e797bbe7bd253869e67a2e718b097d7c97",
+      "bytes": 39456
+    },
+    {
+      "file": "audit/reality/workers/integration-05-independent-execution.json",
+      "sha256": "ab470eae29383a8cf62643e5cb7df5769d14f538eda5152ef7e68bfcc9ec897b",
+      "bytes": 946
+    }
+  ],
+  "preservation": "No source/tests/reconciler/archives/plans/raw receipts changed. No component tests rerun.",
+  "scope_limits": [
+    "The separately collected corrective build is excluded from this original-cohort verdict.",
+    "Evidence validation is not live production integration, physical-host independence, authentication proof, or exactly-once execution.",
+    "Changed pinned inputs or reviewer source require a new review; this result binds only the recorded bytes."
+  ]
+}

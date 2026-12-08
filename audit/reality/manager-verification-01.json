@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "results": [
+    {
+      "schema": 1,
+      "id": "HYP-manager-counterexample-01",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "started_unix": 1796633259.0055752,
+      "scope": "Manager identity isolation, provider binding, context-aware serialization and concurrent registration; provider package race tests. No LXC cloud provisioning claim.",
+      "source": [
+        {
+          "path": "go.work",
+          "bytes": 23,
+          "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+        },
+        {
+          "path": "nexus/go.mod",
+          "bytes": 45,
+          "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "bytes": 3648,
+          "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "bytes": 18193,
+          "sha256": "dc2d7a740d4b8c9299b3998ad0d6910a096a8e60739803e65095cd263d77d9df"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor_test.go",
+          "bytes": 4408,
+          "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "bytes": 26278,
+          "sha256": "2e62f721b3e63f271ec9936305ec0baf187176825e41bdfb4f42279995719b96"
+        },
+        {
+          "path": "nexus/internal/hypervisor/manager_reality_test.go",
+          "bytes": 5953,
+          "sha256": "f75b31c0aa0f281451bc2eb8c5b361599b9be40eaf522dfd1a74ad5172c003c4"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=30s",
+            "-run",
+            "^TestRealityManagerSnapshotsAndProviderBinding$",
+            "./..."
+          ],
+          "cwd": "nexus",
+          "exit_code": 1,
+          "stdout": "2026/12/07 16:47:40 INFO Hypervisor registered provider name=vps\n2026/12/07 16:47:40 INFO Hypervisor registered provider name=local\n2026/12/07 16:47:40 INFO Hypervisor registered provider name=owned\n2026/12/07 16:47:40 INFO Hypervisor provisioned instance=one provider=owned\n--- FAIL: TestRealityManagerSnapshotsAndProviderBinding (0.00s)\n    manager_reality_test.go:61: managed identity escaped: [0xc0000963c0]\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/hypervisor\t0.017s\nFAIL\n",
+          "stderr": "",
+          "seconds": 1.2798031429992989,
+          "matches_expectation": true
+        }
+      ],
+      "go": "go version go1.26.3 linux/amd64",
+      "all_expected": true,
+      "finished_unix": 1796633260.3226395
+    },
+    {
+      "schema": 1,
+      "id": "HYP-manager-fixed-01",
+      "node": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+      "started_unix": 1796633257.9855828,
+      "scope": "Manager identity isolation, provider binding, context-aware serialization and concurrent registration; provider package race tests. No LXC cloud provisioning claim.",
+      "source": [
+        {
+          "path": "go.work",
+          "bytes": 23,
+          "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+        },
+        {
+          "path": "nexus/go.mod",
+          "bytes": 45,
+          "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "bytes": 3648,
+          "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "bytes": 19856,
+          "sha256": "ec4a1d872743014308a2e89cd1ca54e1cd04b90af389871e2fc5aa9b1a211035"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor_test.go",
+          "bytes": 4408,
+          "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "bytes": 26278,
+          "sha256": "2e62f721b3e63f271ec9936305ec0baf187176825e41bdfb4f42279995719b96"
+        },
+        {
+          "path": "nexus/internal/hypervisor/manager_reality_test.go",
+          "bytes": 5953,
+          "sha256": "f75b31c0aa0f281451bc2eb8c5b361599b9be40eaf522dfd1a74ad5172c003c4"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "gofmt",
+            "-w",
+            "internal/hypervisor"
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.02944907103665173,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "./..."
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "ok  \tgithub.com/omega-vps/nexus/internal/hypervisor\t1.182s\n",
+          "stderr": "",
+          "seconds": 3.0898462870391086,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "gofmt",
+            "-d",
+            "internal/hypervisor"
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.0358230269048363,
+          "matches_expectation": true
+        }
+      ],
+      "go": "go version go1.26.3 linux/amd64",
+      "all_expected": true,
+      "finished_unix": 1796633261.1831858
+    }
+  ]
+}

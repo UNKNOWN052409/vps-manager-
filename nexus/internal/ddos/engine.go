@@ -1,8 +1,8 @@
 package ddos
 
 import (
-		"github.com/omega-vps/nexus/internal/mlbridge"
-"log/slog"
+	"github.com/omega-vps/nexus/internal/mlbridge"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -26,13 +26,13 @@ type Metrics struct {
 // MiddlewareState is the per-request evaluation result used by HTTP middleware
 // to decide whether to allow, challenge, rate-limit, or block a request.
 type MiddlewareState struct {
-	mu   sync.RWMutex
+	mu sync.RWMutex
 
 	// Detectors
-	synFlood      *SYNFloodDetector
-	volume        *VolumeAnomalyDetector
-	reqTracker    *RequestRateTracker
-	connTable     *ConnectionTable
+	synFlood   *SYNFloodDetector
+	volume     *VolumeAnomalyDetector
+	reqTracker *RequestRateTracker
+	connTable  *ConnectionTable
 
 	// Mitigators
 	blacklist     *AutoBlacklist
@@ -40,10 +40,10 @@ type MiddlewareState struct {
 	challengeGate *ChallengeGate
 
 	// State
-	metrics       Metrics
-	isRunning     bool
-	stopCh        chan struct{}
-	mlClient *mlbridge.Client
+	metrics   Metrics
+	isRunning bool
+	stopCh    chan struct{}
+	mlClient  *mlbridge.Client
 }
 
 // NewMiddlewareState creates a fully wired DDoS protection state.
@@ -107,8 +107,17 @@ func (s *MiddlewareState) Stop() {
 }
 
 // EvaluateRequest checks an incoming request against all DDoS protection
-// layers and returns the mitigation action.
+// layers without retaining a concurrent-request slot. HTTP handlers must use
+// BeginRequest and release the returned lease when their work finishes.
 func (s *MiddlewareState) EvaluateRequest(ip string) MitigationResult {
+	result, lease := s.BeginRequest(ip)
+	lease.Release()
+	return result
+}
+
+// BeginRequest evaluates a request and returns its owned slot when allowed.
+// Rejected requests return no lease and retain no slot of their own.
+func (s *MiddlewareState) BeginRequest(ip string) (MitigationResult, *ConnectionLease) {
 	atomic.AddInt64(&s.metrics.TotalRequests, 1)
 
 	// 1. Check blacklist first (fast path)
@@ -118,36 +127,38 @@ func (s *MiddlewareState) EvaluateRequest(ip string) MitigationResult {
 		return MitigationResult{
 			Action: ActionBlock,
 			Reason: "IP is blacklisted",
-		}
+		}, nil
 	}
 
 	// 2. Check connection cap
-	if !s.connTable.Connect(ip) {
+	lease := s.connTable.Acquire(ip)
+	if lease == nil {
 		atomic.AddInt64(&s.metrics.BlockedRequests, 1)
 		return MitigationResult{
 			Action: ActionBlock,
 			Reason: "Connection limit exceeded",
-		}
+		}, nil
 	}
-	// Note: caller must call Disconnect when the connection closes
 
 	// 3. Check request rate
 	if allowed, rate := s.reqTracker.RecordRequest(ip); !allowed {
 		atomic.AddInt64(&s.metrics.RateLimited, 1)
 		_ = rate
+		lease.Release()
 		return MitigationResult{
 			Action: ActionRateLimit,
 			Reason: "Request rate exceeded",
-		}
+		}, nil
 	}
 
 	// 4. Check rate limiter (token bucket)
 	if !s.rateLimiter.Allow(ip) {
 		atomic.AddInt64(&s.metrics.RateLimited, 1)
+		lease.Release()
 		return MitigationResult{
 			Action: ActionRateLimit,
 			Reason: "Token bucket exhausted",
-		}
+		}, nil
 	}
 
 	// 5. Check SYN flood state (if caller reports SYN packets)
@@ -156,7 +167,7 @@ func (s *MiddlewareState) EvaluateRequest(ip string) MitigationResult {
 	return MitigationResult{
 		Action: ActionAllow,
 		Reason: "OK",
-	}
+	}, lease
 }
 
 // RecordSYN reports a SYN packet from the given IP. Returns the mitigation
@@ -203,7 +214,7 @@ func (s *MiddlewareState) VerifyChallenge(ip, nonce string) bool {
 	return s.challengeGate.VerifyChallenge(ip, nonce)
 }
 
-// Disconnect decrements the connection counter for the given IP.
+// Disconnect releases a legacy Connect slot, never a BeginRequest lease.
 func (s *MiddlewareState) Disconnect(ip string) {
 	s.connTable.Disconnect(ip)
 }
@@ -247,8 +258,8 @@ type Config struct {
 	RateLimitBurst int     `json:"rate_limit_burst"`
 
 	// Blacklist
-	BlacklistTTL   time.Duration `json:"blacklist_ttl"`
-	BlacklistPath  string        `json:"blacklist_path"`
+	BlacklistTTL  time.Duration `json:"blacklist_ttl"`
+	BlacklistPath string        `json:"blacklist_path"`
 
 	// Challenge gate
 	ChallengeDifficulty int           `json:"challenge_difficulty"`

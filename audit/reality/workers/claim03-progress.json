@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "artifact": "claim03-progress",
+  "updated_at_utc": "2026-12-07T18:30:03.977Z",
+  "status": "COMPLETE_BOUNDED_CLAIM03_SOURCE08_PROVENANCE_VALIDATED",
+  "ownership": [
+    "audit/reality/claim-adjudication-03.json",
+    "audit/reality/claim-adjudication-03-validator.mjs",
+    "audit/reality/claim-adjudication-03-validator.test.mjs",
+    "audit/reality/claim-adjudication-03-validation-report.json",
+    "audit/reality/workers/claim03-progress.json"
+  ],
+  "immutable_parent": {
+    "path": "audit/reality/claim-adjudication-02.json",
+    "sha256": "03f117c6f80e38b5d485712d1589c9ce2c88202565b9c107add4823744f92250",
+    "last_local_hash_confirmed": true,
+    "modified_by_claim03": false
+  },
+  "report": {
+    "path": "audit/reality/claim-adjudication-03.json",
+    "sha256": "2a6a40a3a788de56889a1e7612a7f583bfd10022f918e6364bf44115329cf3bf",
+    "bytes": 12529467,
+    "validation_status": "PASS_OFFLOADED_45_TESTS_AND_CLI",
+    "acceptance_counts_provisional_until_validation": false
+  },
+  "frozen_toolchain": [
+    {
+      "path": "audit/reality/claim-adjudication-03-validator.mjs",
+      "sha256": "a0ce4f50de6b2c2a585a865cd58056dd90cf4059029f4d45ca856b9d6cdd25b8",
+      "bytes": 33436,
+      "role": "FROZEN_READ_ONLY_PROVENANCE_VALIDATOR"
+    },
+    {
+      "path": "audit/reality/claim-adjudication-03-validator.test.mjs",
+      "sha256": "90c7358a4520e1ce6770e11ef2bf6beccfb6f0bf4bfbfa88dc798bcce3b7d644",
+      "bytes": 12310,
+      "role": "FROZEN_POSITIVE_AND_ADVERSARIAL_VALIDATOR_TESTS"
+    }
+  ],
+  "counts": {
+    "lexical_candidates": 933,
+    "reported_finalized": 933,
+    "inherited_02_strict_accepted": 851,
+    "historical_02_provenance_rejected": 82,
+    "original70_rebound_and_reaffirmed": 70,
+    "post07_drift_rebound_and_reaffirmed": 0,
+    "newly_accepted_bounded_provenance": 82,
+    "aggregate_accepted_provenance": 933,
+    "remaining_provenance_rejected": 0,
+    "unreviewed": 0,
+    "reported_status_counts": {
+      "NONASSERTIVE": 362,
+      "HISTORICAL_NOT_REPRODUCED": 291,
+      "CONTRADICTED_BY_SOURCE": 78,
+      "TEST_SUPPORTED_WITHIN_SCOPE": 0,
+      "UNKNOWN": 202
+    },
+    "current_evidence_records_rebound": 225,
+    "current_anchor_proofs": 82,
+    "context_heading_proofs": 168,
+    "current_range_bindings": 313,
+    "current_source_paths": 51,
+    "explicit_eof_phantom_line_corrections": 11,
+    "explicit_post07_relocations": 0,
+    "post08_drift_rebound_and_reaffirmed": 12,
+    "source08_affected_records_reread": 15,
+    "blocked_drift12": 0,
+    "explicit_post08_relocations": 11
+  },
+  "original70": {
+    "reread": "COMPLETE_67_UNCHANGED_PLUS3_SOURCE08_EXACT_RANGE_REREADS",
+    "authored_reaffirmations": 70,
+    "affected_candidate_ids": [
+      "candidate-000781",
+      "candidate-000801",
+      "candidate-000813"
+    ],
+    "semantic_autoaccept": false,
+    "legacy_hashes_reinterpreted": false
+  },
+  "drift12": {
+    "reread": "COMPLETE_POST08_FROZEN_BOUNDED_REREAD",
+    "candidate_ids": [
+      "candidate-000427",
+      "candidate-000428",
+      "candidate-000429",
+      "candidate-000433",
+      "candidate-000434",
+      "candidate-000436",
+      "candidate-000438",
+      "candidate-000618",
+      "candidate-000619",
+      "candidate-000621",
+      "candidate-000623",
+      "candidate-000627"
+    ],
+    "genuinely_blocked_candidate_ids": [],
+    "record_blocker_count": 0,
+    "pending_validator_result": false,
+    "sentry_frozen_source": {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+      "bytes": 97554
+    },
+    "freeze_confirmation_id": "onlynilguardfrom07",
+    "receipt": {
+      "path": "audit/reality/application-source-08.json",
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+      "bytes": 1355,
+      "validation_at_capture": {
+        "state": "PENDING_ACTUAL_EXECUTION",
+        "application_probe": null,
+        "elastic_pilot": null,
+        "tagged_system_roots": 11
+      }
+    },
+    "blocker": null,
+    "current_receipt": {
+      "path": "audit/reality/application-source-08.json",
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+      "bytes": 1355,
+      "validation_at_capture": {
+        "state": "PENDING_ACTUAL_EXECUTION",
+        "application_probe": null,
+        "elastic_pilot": null,
+        "tagged_system_roots": 11
+      }
+    },
+    "source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "source08_sentry_source": {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+      "bytes": 97554
+    },
+    "prior07_receipt": {
+      "path": "audit/reality/application-source-07.json",
+      "sha256": "bca7ee17bd543361cfb0cce1908c3e8ce453f608b98946c2b13035e9f24ab205",
+      "bytes": 1455
+    },
+    "validation_status": "PASS_POST08_EXACT_FROZEN_REREAD_AND_BINDINGS"
+  },
+  "source07_user_reported_live_execution": {
+    "pass": 14,
+    "fail": 7,
+    "heartbeat": "PASS",
+    "full_proof": false,
+    "independently_verified_by_claim03": false
+  },
+  "master08": {
+    "state": "USER_CONFIRMED_APPLIED_FROZEN08_EXACT_ARTIFACT_CHECKED",
+    "candidate_paths": [
+      "nexus/internal/ddos/detector.go",
+      "sentry/cmd/agent/main.go"
+    ],
+    "source_changes_performed_by_claim03": false,
+    "source08_receipt": "audit/reality/application-source-08.json",
+    "runtime_validation": "EXECUTING_PER_USER_NOT_VERIFIED_BY_CLAIM03"
+  },
+  "elastic_python_lane": {
+    "owner": "EXISTING_ELASTIC07_AGENT",
+    "state": "FROZEN_PAIR_INCLUDED_IN_SOURCE08_PER_USER_AND_RECEIPT",
+    "claim03_python_evidence_dependencies": [],
+    "accepted_by_claim03": false,
+    "runtime_proof_inferred": false
+  },
+  "validation": {
+    "transport": "ms-offload",
+    "command": "node --test audit/reality/claim-adjudication-03-validator.test.mjs && node audit/reality/claim-adjudication-03-validator.mjs",
+    "staging_root": "C:\\Users\\Unkno\\AppData\\Local\\Temp\\claim03-verify-a02da5a1-eeca-403e-809b-67f053df40b5",
+    "staged_exact_inputs": 68,
+    "staging_preserves_all_recorded_bytes": true,
+    "root_sync_session": 72197,
+    "root_sync_result": "CANCELLED_BEFORE_ANY_TEST_OUTPUT",
+    "last_observed_state": "45_PASS_0_FAIL_AND_CLI_VALID_TRUE",
+    "shell_commands_run_locally": false,
+    "session_id": 4495,
+    "attempts": [
+      {
+        "session_id": 41553,
+        "exit_code": 1,
+        "worker": "node-06",
+        "outcome": "NODE_NOT_FOUND_NO_TESTS_EXECUTED"
+      },
+      {
+        "session_id": 58886,
+        "exit_code": 1,
+        "worker": "node-18",
+        "outcome": "RUNTIME_LOCATION_CHECK_NO_NODE_FOUND_CURL_AND_PYTHON_AVAILABLE"
+      },
+      {
+        "session_id": 4495,
+        "outcome": "MS_OFFLOAD_SYNCING_THEN_EPHEMERAL_PINNED_NODE24_WITH_OFFICIAL_CHECKSUM_AND_TESTS"
+      }
+    ],
+    "runtime": "Node.js24.11.0 Linuxx64 ephemeral /tmp, download verified against official SHASUMS256",
+    "worker": "node-13",
+    "exit_code": 0,
+    "tests": {
+      "total": 45,
+      "passed": 45,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 10190.858653,
+      "actual_report_positive": 1,
+      "explicit_encoding_fixtures": 4,
+      "negative_rejection_cases": 40
+    },
+    "receipt": {
+      "path": "audit/reality/claim-adjudication-03-validation-report.json",
+      "sha256": "746e01d346949bf2f7615cd9455709d51404b64eb1b1a41ab702c15df2f2cb0e",
+      "bytes": 9693
+    }
+  },
+  "snapshot_limits": {
+    "cited_current_source_paths": 51,
+    "last_hash_only_check_mismatches": [],
+    "non_atomic_reads": true,
+    "report_certifies_changing_production_bytes": false,
+    "source_change_policy": "Validator requires exact current source byte hashes and ranges. An applied source change invalidates the affected snapshot binding; claim03 never carries acceptance forward to new bytes automatically.",
+    "whole_source_audit_complete": false,
+    "product_runtime_tests_run": false,
+    "other_851_semantically_rereviewed": false,
+    "last_post_execution_inputs_checked": 68,
+    "source08_artifacts_matched_post_execution": 3
+  },
+  "next_work": [],
+  "history": [
+    {
+      "status": "LIVE_SENTRY_DRIFT_TEMPORARILY_BLOCKED12",
+      "candidate_ids": [
+        "candidate-000427",
+        "candidate-000428",
+        "candidate-000429",
+        "candidate-000433",
+        "candidate-000434",
+        "candidate-000436",
+        "candidate-000438",
+        "candidate-000618",
+        "candidate-000619",
+        "candidate-000621",
+        "candidate-000623",
+        "candidate-000627"
+      ],
+      "observed_source_sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+      "resolved_by": "CONFIRMED_SOURCE08_AND_BOUNDED15_REREAD"
+    }
+  ],
+  "source08": {
+    "receipt_sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "packet_source_count": 761,
+    "packet_per_file_hashes_locally_checked": 761,
+    "artifact_hash_mismatches": [],
+    "affected15_rereads_complete": true,
+    "product_runtime_result_inferred": false,
+    "validation_state_at_capture": {
+      "state": "PENDING_ACTUAL_EXECUTION",
+      "application_probe": null,
+      "elastic_pilot": null,
+      "tagged_system_roots": 11
+    }
+  }
+}

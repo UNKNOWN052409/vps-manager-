@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "files_only_read_only_names": {
+      "observed": {
+        "hosts_read_only": true,
+        "nss_files_only": true,
+        "resolver_supplied": false,
+        "unknown_name_rejected": true
+      },
+      "status": "PASS"
+    },
+    "http_error_reporting": {
+      "observed": {
+        "cases": 4,
+        "error_status_preserved": true,
+        "real_http_requests": 0,
+        "success_json_still_required": true
+      },
+      "status": "PASS"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532549]",
+        "pidns": "pid:[4026532548]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "localhost_resolution": {
+      "observed": {
+        "addresses": [
+          "127.0.0.1",
+          "::1"
+        ],
+        "cases": 18
+      },
+      "status": "PASS"
+    },
+    "no_outward_route": {
+      "observed": {
+        "attempts": [
+          {
+            "errno": 101,
+            "family": 2
+          },
+          {
+            "errno": 101,
+            "family": 10
+          }
+        ],
+        "listeners": 0,
+        "packets_sent": 0
+      },
+      "status": "PASS"
+    }
+  },
+  "exit_code": 0,
+  "status": "PASS"
+}

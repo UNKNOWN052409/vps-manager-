@@ -8,17 +8,21 @@
 //   - GetMetrics: pull telemetry
 //   - Exec: run a command on the instance
 //
-// Built-in providers: VPS (SSH), Docker, Local (direct exec).
+// Built-in providers: VPS (SSH/LXC) and Local (direct exec).
 // Third-party providers (AWS, GCP, Azure, etc.) can be added via ProviderPlugin.
 package hypervisor
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"os"
 	"os/exec"
 	"runtime"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -79,24 +83,48 @@ type ProvisionRequest struct {
 
 // ── VPS Provider ──
 
-// VPSProvider manages VPS instances over SSH.
+// VPSProvider manages LXC containers created by this provider instance over SSH.
 type VPSProvider struct {
-	name string
-	mu   sync.Mutex
+	name      string
+	mu        sync.Mutex
+	instances map[string]vpsInstance
+	runSSH    func(context.Context, string, string, string) ([]byte, error)
 }
+
+type vpsInstance struct {
+	host string
+	key  string
+}
+
+// Bound the in-memory ownership registry, including uncertain provision attempts.
+const maxVPSInstances = 1024
 
 // NewVPSProvider creates a VPS provider.
 func NewVPSProvider(name string) *VPSProvider {
-	return &VPSProvider{name: name}
+	return &VPSProvider{name: name, instances: make(map[string]vpsInstance)}
 }
 
 func (p *VPSProvider) Name() string { return p.name }
 
 func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Instance, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	host := strings.TrimSpace(os.Getenv("VPS_SSH_HOST"))
+	if host == "" {
+		return nil, fmt.Errorf("VPS_SSH_HOST not set; use LocalProvider for local execution or configure a real VPS SSH host")
+	}
+	if req.CPUCores < 0 || req.RAMMB < 0 || req.DiskMB < 0 {
+		return nil, fmt.Errorf("VPS resource requests must be non-negative")
+	}
+	var token [16]byte
+	if _, err := rand.Read(token[:]); err != nil {
+		return nil, fmt.Errorf("generate VPS instance ID: %w", err)
+	}
 	slog.Info("Hypervisor provision", "hypervisor", p.name, "label", req.Label, "cores", req.CPUCores, "ram_mb", req.RAMMB)
 
 	inst := &Instance{
-		ID:        fmt.Sprintf("vps-%x", time.Now().UnixNano()),
+		ID:        fmt.Sprintf("vps-%x", token),
 		Provider:  p.name,
 		Label:     req.Label,
 		Status:    "provisioning",
@@ -106,30 +134,52 @@ func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Ins
 		CreatedAt: time.Now(),
 	}
 
-	// Attempt real provisioning via SSH if host env is set
-	host := os.Getenv("VPS_SSH_HOST")
-	if host != "" {
-		// Create a simple container/lxc on the remote host
-		sshKey := os.Getenv("VPS_SSH_KEY")
-		script := fmt.Sprintf(`
-			id=$(sudo lxc list --format json 2>/dev/null | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo 0)
-			name="fabric-vps-%s"
-			sudo lxc launch ubuntu:24.04 $name 2>/dev/null || echo "already exists"
-			sleep 2
-			sudo lxc exec $name -- apt-get update -qq 2>/dev/null
-			echo "provisioned"
-		`, inst.ID[:8])
+	name, err := vpsInstanceName(inst.ID)
+	if err != nil {
+		return nil, err
+	}
+	target := vpsInstance{host: host, key: os.Getenv("VPS_SSH_KEY")}
+	p.mu.Lock()
+	if len(p.instances) >= maxVPSInstances {
+		p.mu.Unlock()
+		return nil, fmt.Errorf("VPS managed instance limit (%d) reached", maxVPSInstances)
+	}
+	if p.instances == nil {
+		p.instances = make(map[string]vpsInstance)
+	}
+	if _, exists := p.instances[inst.ID]; exists {
+		p.mu.Unlock()
+		return nil, fmt.Errorf("VPS instance ID collision")
+	}
+	p.instances[inst.ID] = target
+	p.mu.Unlock()
 
-		sshCmd := buildSSHCommand(host, sshKey, script)
-		out, err := sshCmd.CombinedOutput()
-		if err != nil {
-			slog.Error("SSH provision failed (non-fatal)", "hypervisor", p.name, "err", err, "output", string(out))
-		} else {
-			slog.Info("SSH provision output", "hypervisor", p.name, "output", strings.TrimSpace(string(out)))
-			inst.IP = host
-		}
-	} else {
-		return nil, fmt.Errorf("VPS_SSH_HOST not set; use LocalProvider for local execution or configure a real VPS SSH host")
+	image := req.Image
+	if image == "" {
+		image = "ubuntu:24.04"
+	}
+	limits := ""
+	if req.CPUCores > 0 {
+		limits += fmt.Sprintf(" -c limits.cpu=%d", req.CPUCores)
+	}
+	if req.RAMMB > 0 {
+		limits += fmt.Sprintf(" -c limits.memory=%dMiB", req.RAMMB)
+	}
+	if req.DiskMB > 0 {
+		limits += fmt.Sprintf(" -d root,size=%dMiB", req.DiskMB)
+	}
+	script := fmt.Sprintf("sudo -n lxc launch%s -- %s %s", limits, shellEscape(image), shellEscape(name))
+	if out, err := p.ssh(ctx, target, script); err != nil {
+		// A failed or canceled SSH request may still have created the container.
+		// Retain ownership so the ID in the error can be inspected or destroyed.
+		return nil, fmt.Errorf("provision VPS %s (remote outcome may be uncertain): %w: %s", inst.ID, err, strings.TrimSpace(string(out)))
+	}
+	status, err := p.GetStatus(ctx, inst.ID)
+	if err != nil {
+		return nil, fmt.Errorf("verify provisioned VPS %s: %w", inst.ID, err)
+	}
+	if status != "running" {
+		return nil, fmt.Errorf("provisioned VPS %s is %s, not running", inst.ID, status)
 	}
 
 	inst.Status = "running"
@@ -137,81 +187,145 @@ func (p *VPSProvider) Provision(ctx context.Context, req ProvisionRequest) (*Ins
 }
 
 func (p *VPSProvider) Destroy(ctx context.Context, instanceID string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	target, name, err := p.instance(instanceID)
+	if err != nil {
+		return err
+	}
 	slog.Info("Hypervisor destroy", "hypervisor", p.name, "instance", instanceID)
 
-	host := os.Getenv("VPS_SSH_HOST")
-	if host != "" {
-		sshKey := os.Getenv("VPS_SSH_KEY")
-		script := fmt.Sprintf(`sudo lxc delete -f fabric-vps-%s 2>/dev/null || true`, instanceID[:8])
-		cmd := buildSSHCommand(host, sshKey, script)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			slog.Error("SSH destroy", "hypervisor", p.name, "err", err, "output", string(out))
-		}
+	script := "sudo -n lxc delete -f -- " + shellEscape(name)
+	if out, err := p.ssh(ctx, target, script); err != nil {
+		return fmt.Errorf("destroy VPS %s: %w: %s", instanceID, err, strings.TrimSpace(string(out)))
 	}
+	p.mu.Lock()
+	delete(p.instances, instanceID)
+	p.mu.Unlock()
 	return nil
 }
 
 func (p *VPSProvider) GetStatus(ctx context.Context, instanceID string) (string, error) {
-	// Try to SSH-check if instance is alive
-	host := os.Getenv("VPS_SSH_HOST")
-	if host != "" {
-		sshKey := os.Getenv("VPS_SSH_KEY")
-		cmd := buildSSHCommand(host, sshKey, "uptime")
-		if err := cmd.Run(); err == nil {
-			return "running", nil
-		}
-		return "stopped", nil
+	if err := ctx.Err(); err != nil {
+		return "unknown", err
 	}
-	return "unknown", fmt.Errorf("VPS_SSH_HOST not set; cannot determine VPS status")
+	target, name, err := p.instance(instanceID)
+	if err != nil {
+		return "unknown", err
+	}
+	script := "sudo -n lxc list --format=json -- " + shellEscape("^"+name+"$")
+	out, err := p.ssh(ctx, target, script)
+	if err != nil {
+		return "unknown", fmt.Errorf("get VPS %s status: %w: %s", instanceID, err, strings.TrimSpace(string(out)))
+	}
+	var instances []struct {
+		Name   string `json:"name"`
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal(out, &instances); err != nil {
+		return "unknown", fmt.Errorf("decode VPS %s status: %w", instanceID, err)
+	}
+	if len(instances) != 1 || instances[0].Name != name {
+		return "unknown", fmt.Errorf("VPS %s not uniquely found on its managed host", instanceID)
+	}
+	switch status := strings.ToLower(instances[0].Status); status {
+	case "running", "stopped":
+		return status, nil
+	default:
+		return "unknown", fmt.Errorf("VPS %s reported unsupported status %q", instanceID, instances[0].Status)
+	}
 }
 
 func (p *VPSProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	target, name, err := p.instance(instanceID)
+	if err != nil {
+		return "", err
+	}
 	slog.Info("Hypervisor exec", "hypervisor", p.name, "instance", instanceID, "command", command)
 
-	// If SSH host is configured, exec remotely
-	host := os.Getenv("VPS_SSH_HOST")
-	if host != "" {
-		sshKey := os.Getenv("VPS_SSH_KEY")
-		// Wrap in lxc exec if using LXC
-		fullCmd := fmt.Sprintf(`sudo lxc exec fabric-vps-%s -- /bin/sh -c %s`, instanceID[:8], shellEscape(command))
-		cmd := buildSSHCommand(host, sshKey, fullCmd)
-		out, err := cmd.CombinedOutput()
-		return string(out), err
+	script := fmt.Sprintf("sudo -n lxc exec %s -- /bin/sh -c %s", shellEscape(name), shellEscape(command))
+	out, err := p.ssh(ctx, target, script)
+	if err != nil {
+		return string(out), fmt.Errorf("exec VPS %s: %w", instanceID, err)
 	}
-
-	return "", fmt.Errorf("VPS_SSH_HOST not set; cannot execute on VPS instance")
+	return string(out), nil
 }
 
 func (p *VPSProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
-	// Try to fetch real metrics via SSH
-	host := os.Getenv("VPS_SSH_HOST")
-	if host != "" {
-		sshKey := os.Getenv("VPS_SSH_KEY")
-		cmd := buildSSHCommand(host, sshKey, `
-			echo "cpu:"$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d. -f1)
-			echo "ram:"$(free | grep Mem | awk '{print $3/$2 * 100.0}' | cut -d. -f1)
-			echo "disk:"$(df / | tail -1 | awk '{print $5}' | tr -d '%')
-		`)
-		out, err := cmd.CombinedOutput()
-		if err == nil {
-			return parseMetrics(string(out)), nil
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if _, _, err := p.instance(instanceID); err != nil {
+		return nil, err
+	}
+	return nil, fmt.Errorf("VPS instance metrics are unsupported; SSH host telemetry does not measure the managed container")
+}
+
+func vpsInstanceName(instanceID string) (string, error) {
+	if len(instanceID) != len("vps-")+32 || !strings.HasPrefix(instanceID, "vps-") {
+		return "", fmt.Errorf("invalid VPS instance ID %q", instanceID)
+	}
+	for _, ch := range instanceID[len("vps-"):] {
+		if !(ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f') {
+			return "", fmt.Errorf("invalid VPS instance ID %q", instanceID)
 		}
 	}
+	return "fabric-" + instanceID, nil
+}
 
-	return nil, fmt.Errorf("VPS_SSH_HOST not set; cannot collect VPS metrics")
+func (p *VPSProvider) instance(instanceID string) (vpsInstance, string, error) {
+	name, err := vpsInstanceName(instanceID)
+	if err != nil {
+		return vpsInstance{}, "", err
+	}
+	p.mu.Lock()
+	target, ok := p.instances[instanceID]
+	p.mu.Unlock()
+	if !ok {
+		return vpsInstance{}, "", fmt.Errorf("VPS instance %s is not managed by this provider", instanceID)
+	}
+	return target, name, nil
+}
+
+func (p *VPSProvider) ssh(ctx context.Context, target vpsInstance, script string) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	var out []byte
+	var err error
+	if p.runSSH != nil {
+		out, err = p.runSSH(ctx, target.host, target.key, script)
+	} else {
+		out, err = buildSSHCommandContext(ctx, target.host, target.key, script).CombinedOutput()
+	}
+	if ctx.Err() != nil {
+		return out, ctx.Err()
+	}
+	return out, err
 }
 
 // buildSSHCommand creates an exec.Cmd for SSH with the given host, key, and script.
 func buildSSHCommand(host, key, script string) *exec.Cmd {
+	return buildSSHCommandContext(context.Background(), host, key, script)
+}
+
+func buildSSHCommandContext(ctx context.Context, host, key, script string) *exec.Cmd {
 	args := []string{
+		"-o", "BatchMode=yes",
 		"-o", "StrictHostKeyChecking=accept-new",
 		"-o", "ConnectTimeout=10",
 	}
 	if key != "" {
 		args = append(args, "-i", key)
 	}
-	args = append(args, host, script)
-	return exec.Command("ssh", args...)
+	args = append(args, "--", host, script)
+	cmd := exec.CommandContext(ctx, "ssh", args...)
+	cmd.WaitDelay = time.Second
+	return cmd
 }
 
 // shellEscape wraps a string in single quotes with proper escaping for Bourne shells.
@@ -257,6 +371,9 @@ func NewLocalProvider(name string) *LocalProvider {
 func (p *LocalProvider) Name() string { return p.name }
 
 func (p *LocalProvider) Provision(ctx context.Context, req ProvisionRequest) (*Instance, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return &Instance{
 		ID:        "local-host",
 		Provider:  p.name,
@@ -270,66 +387,94 @@ func (p *LocalProvider) Provision(ctx context.Context, req ProvisionRequest) (*I
 }
 
 func (p *LocalProvider) Destroy(ctx context.Context, instanceID string) error {
-	return nil
+	if err := validateLocalInstance(ctx, instanceID); err != nil {
+		return err
+	}
+	return fmt.Errorf("destroying the local host is unsupported")
 }
 
 func (p *LocalProvider) GetStatus(ctx context.Context, instanceID string) (string, error) {
+	if err := validateLocalInstance(ctx, instanceID); err != nil {
+		return "unknown", err
+	}
 	return "running", nil
 }
 
 func (p *LocalProvider) Exec(ctx context.Context, instanceID, command string) (string, error) {
-	// REAL local exec
-	if runtime.GOOS == "windows" {
-		cmd := exec.CommandContext(ctx, "cmd", "/C", command)
-		out, err := cmd.CombinedOutput()
-		return string(out), err
+	if err := validateLocalInstance(ctx, instanceID); err != nil {
+		return "", err
 	}
-	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	var cmd *exec.Cmd
+	if runtime.GOOS == "windows" {
+		cmd = exec.CommandContext(ctx, "cmd", "/C", command)
+	} else {
+		cmd = exec.CommandContext(ctx, "sh", "-c", command)
+	}
+	cmd.WaitDelay = time.Second
 	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		return string(out), ctx.Err()
+	}
 	return string(out), err
 }
 
+// GetMetrics reports measured host RAM only. CPU utilization requires sampling;
+// load averages are not percentages and unsupported metrics are omitted.
 func (p *LocalProvider) GetMetrics(ctx context.Context, instanceID string) (map[string]float64, error) {
-	m := map[string]float64{"cpu_percent": 10, "ram_percent": 30}
-
-	if runtime.GOOS != "windows" {
-		// Try real CPU usage from /proc
-		if data, err := os.ReadFile("/proc/loadavg"); err == nil {
-			fields := strings.Fields(string(data))
-			if len(fields) > 0 {
-				var loadVal float64
-				if _, err := fmt.Sscanf(fields[0], "%f", &loadVal); err == nil {
-					m["cpu_percent"] = loadVal * 10.0 // loadavg is not percent but good proxy
-				}
-			}
-		}
-
-		// Try real RAM from /proc/meminfo
-		if data, err := os.ReadFile("/proc/meminfo"); err == nil {
-			for _, line := range strings.Split(string(data), "\n") {
-				if strings.HasPrefix(line, "MemTotal:") {
-					fields := strings.Fields(line)
-					if len(fields) > 1 {
-						var total int64
-						fmt.Sscanf(fields[1], "%d", &total)
-						m["ram_mb"] = float64(total / 1024)
-					}
-				}
-				if strings.HasPrefix(line, "MemAvailable:") {
-					fields := strings.Fields(line)
-					if len(fields) > 1 {
-						var avail int64
-						fmt.Sscanf(fields[1], "%d", &avail)
-						if total, ok := m["ram_mb"]; ok && total > 0 {
-							m["ram_percent"] = (1 - float64(avail)/float64(total*1024)) * 100
-						}
-					}
-				}
-			}
-		}
+	if err := validateLocalInstance(ctx, instanceID); err != nil {
+		return nil, err
 	}
+	if runtime.GOOS != "linux" {
+		return nil, fmt.Errorf("local host RAM metrics are unsupported on %s", runtime.GOOS)
+	}
+	data, err := os.ReadFile("/proc/meminfo")
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	if err != nil {
+		return nil, fmt.Errorf("local host RAM metrics unavailable: %w", err)
+	}
+	return parseLocalMemoryMetrics(data)
+}
 
-	return m, nil
+func validateLocalInstance(ctx context.Context, instanceID string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if instanceID != "local-host" {
+		return fmt.Errorf("unknown local instance %q; only local-host is supported", instanceID)
+	}
+	return nil
+}
+
+func parseLocalMemoryMetrics(data []byte) (map[string]float64, error) {
+	values := make(map[string]uint64)
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || fields[0] != "MemTotal:" && fields[0] != "MemAvailable:" {
+			continue
+		}
+		if len(fields) != 3 || fields[2] != "kB" {
+			return nil, fmt.Errorf("local host RAM metrics unavailable: invalid %s", fields[0])
+		}
+		if _, exists := values[fields[0]]; exists {
+			return nil, fmt.Errorf("local host RAM metrics unavailable: duplicate %s", fields[0])
+		}
+		value, err := strconv.ParseUint(fields[1], 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("local host RAM metrics unavailable: invalid %s: %w", fields[0], err)
+		}
+		values[fields[0]] = value
+	}
+	total, hasTotal := values["MemTotal:"]
+	available, hasAvailable := values["MemAvailable:"]
+	if !hasTotal || !hasAvailable || total == 0 || available > total {
+		return nil, fmt.Errorf("local host RAM metrics unavailable: missing or inconsistent memory totals")
+	}
+	return map[string]float64{
+		"ram_mb":      float64(total) / 1024,
+		"ram_percent": float64(total-available) / float64(total) * 100,
+	}, nil
 }
 
 // ── Hypervisor ──
@@ -338,14 +483,35 @@ func (p *LocalProvider) GetMetrics(ctx context.Context, instanceID string) (map[
 type Hypervisor struct {
 	mu        sync.RWMutex
 	providers map[string]Provider
-	instances map[string]*Instance
+	instances map[string]*managedInstance
+}
+
+type managedInstance struct {
+	instance  *Instance
+	provider  Provider
+	operation chan struct{}
+	deleted   bool
+}
+
+func copyInstance(inst *Instance) *Instance {
+	if inst == nil {
+		return nil
+	}
+	copy := *inst
+	if inst.Tags != nil {
+		copy.Tags = make(map[string]string, len(inst.Tags))
+		for key, value := range inst.Tags {
+			copy.Tags[key] = value
+		}
+	}
+	return &copy
 }
 
 // NewHypervisor creates the cross-provider hypervisor.
 func NewHypervisor() *Hypervisor {
 	h := &Hypervisor{
 		providers: make(map[string]Provider),
-		instances: make(map[string]*Instance),
+		instances: make(map[string]*managedInstance),
 	}
 
 	// Register built-in providers
@@ -357,6 +523,9 @@ func NewHypervisor() *Hypervisor {
 
 // RegisterProvider adds a compute provider.
 func (h *Hypervisor) RegisterProvider(p Provider) {
+	if p == nil || p.Name() == "" {
+		return
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.providers[p.Name()] = p
@@ -365,16 +534,27 @@ func (h *Hypervisor) RegisterProvider(p Provider) {
 
 // Provision creates an instance on the specified (or best) provider.
 func (h *Hypervisor) Provision(ctx context.Context, req ProvisionRequest) (*Instance, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	h.mu.RLock()
 	provider, ok := h.providers[req.Provider]
-	h.mu.RUnlock()
-
-	if !ok {
-		// Auto-select: use first available provider
-		for _, p := range h.providers {
-			provider = p
-			break
+	if req.Provider == "" {
+		provider = h.providers["local"]
+		if provider == nil {
+			var names []string
+			for name := range h.providers {
+				names = append(names, name)
+			}
+			sort.Strings(names)
+			if len(names) != 0 {
+				provider = h.providers[names[0]]
+			}
 		}
+	}
+	h.mu.RUnlock()
+	if req.Provider != "" && !ok {
+		return nil, fmt.Errorf("provider %s not found", req.Provider)
 	}
 
 	if provider == nil {
@@ -383,41 +563,55 @@ func (h *Hypervisor) Provision(ctx context.Context, req ProvisionRequest) (*Inst
 
 	inst, err := provider.Provision(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("provision on %s: %w", provider.Name(), err)
+		return copyInstance(inst), fmt.Errorf("provision on %s: %w", provider.Name(), err)
+	}
+	if inst == nil || inst.ID == "" || inst.Provider != provider.Name() {
+		return copyInstance(inst), fmt.Errorf("provider %s returned an invalid instance identity", provider.Name())
 	}
 
 	h.mu.Lock()
-	h.instances[inst.ID] = inst
+	if _, exists := h.instances[inst.ID]; exists {
+		h.mu.Unlock()
+		return copyInstance(inst), fmt.Errorf("instance %s already managed; provider result requires reconciliation", inst.ID)
+	}
+	entry := &managedInstance{instance: copyInstance(inst), provider: provider, operation: make(chan struct{}, 1)}
+	entry.operation <- struct{}{}
+	h.instances[inst.ID] = entry
 	h.mu.Unlock()
 
 	slog.Info("Hypervisor provisioned", "instance", inst.ID, "provider", provider.Name())
-	return inst, nil
+	return copyInstance(inst), nil
 }
 
 // Destroy deallocates an instance on its provider.
 func (h *Hypervisor) Destroy(ctx context.Context, instanceID string) error {
 	h.mu.RLock()
-	inst, ok := h.instances[instanceID]
+	entry, ok := h.instances[instanceID]
 	h.mu.RUnlock()
 
 	if !ok {
 		return fmt.Errorf("instance %s not found", instanceID)
 	}
 
-	h.mu.RLock()
-	provider, ok := h.providers[inst.Provider]
-	h.mu.RUnlock()
-
-	if !ok {
-		return fmt.Errorf("provider %s not found", inst.Provider)
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-entry.operation:
 	}
-
-	if err := provider.Destroy(ctx, instanceID); err != nil {
+	defer func() { entry.operation <- struct{}{} }()
+	if entry.deleted {
+		return fmt.Errorf("instance %s not found", instanceID)
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := entry.provider.Destroy(ctx, instanceID); err != nil {
 		return err
 	}
 
 	h.mu.Lock()
 	delete(h.instances, instanceID)
+	entry.deleted = true
 	h.mu.Unlock()
 
 	return nil
@@ -426,22 +620,26 @@ func (h *Hypervisor) Destroy(ctx context.Context, instanceID string) error {
 // Exec runs a command on an instance.
 func (h *Hypervisor) Exec(ctx context.Context, instanceID, command string) (string, error) {
 	h.mu.RLock()
-	inst, ok := h.instances[instanceID]
+	entry, ok := h.instances[instanceID]
 	h.mu.RUnlock()
 
 	if !ok {
 		return "", fmt.Errorf("instance %s not found", instanceID)
 	}
 
-	h.mu.RLock()
-	provider, ok := h.providers[inst.Provider]
-	h.mu.RUnlock()
-
-	if !ok {
-		return "", fmt.Errorf("provider %s not found", inst.Provider)
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case <-entry.operation:
 	}
-
-	return provider.Exec(ctx, instanceID, command)
+	defer func() { entry.operation <- struct{}{} }()
+	if entry.deleted {
+		return "", fmt.Errorf("instance %s not found", instanceID)
+	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	return entry.provider.Exec(ctx, instanceID, command)
 }
 
 // ListInstances returns all managed instances.
@@ -449,9 +647,10 @@ func (h *Hypervisor) ListInstances() []*Instance {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	out := make([]*Instance, 0, len(h.instances))
-	for _, inst := range h.instances {
-		out = append(out, inst)
+	for _, entry := range h.instances {
+		out = append(out, copyInstance(entry.instance))
 	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
 }
 
@@ -463,5 +662,6 @@ func (h *Hypervisor) ListProviders() []string {
 	for name := range h.providers {
 		out = append(out, name)
 	}
+	sort.Strings(out)
 	return out
 }

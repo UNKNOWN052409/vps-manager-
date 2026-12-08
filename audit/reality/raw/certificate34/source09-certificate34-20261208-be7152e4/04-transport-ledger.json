@@ -1,0 +1,35 @@
+[
+  {
+    "operation": "NoSync fresh cwd discovery",
+    "exit": 1,
+    "gap": "remote cwd did not yet exist"
+  },
+  {
+    "operation": "NoSync read-only from existing stage",
+    "exit": 0,
+    "active_source09": 0,
+    "bundle_verified": true
+  },
+  {
+    "operation": "sync stage; msc status && python driver legacy",
+    "exit": 1,
+    "status_stderr": "KeyError: 'studio'",
+    "driver_started": true,
+    "probe_exit": 1,
+    "receipt": "legacy-receipt.json"
+  },
+  {
+    "operation": "ms-pull",
+    "exit": 0
+  },
+  {
+    "operation": "msc rs batch --help",
+    "exit": 1,
+    "stderr": "unknown flag: --help"
+  },
+  {
+    "operation": "msc rs",
+    "exit": 1,
+    "stdout": "Usage: mscompute-rs <status|run|all|batch> [--project <id>] [--exec <cmd>] [--tasks-file <file>] [--count N] [--per-node 1] [--retries 3] [--min-mem-mb 384] [--json]"
+  }
+]

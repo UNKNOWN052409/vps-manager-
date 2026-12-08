@@ -1,0 +1,31 @@
+{
+  "case": "executor_stop",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "aeaaf6a4968271cc7206220757b0c5b45bb54f3d42e4d49b607899f6a2188b89",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestProcessRuntimeStopAllowsConcurrentMetadataProperty)$",
+    "./internal/executor"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/executor\t0.015s\n",
+      "output_sha256": "19561c7ced3b116c4f1bea0f2bb4854ad140d52053ffb0229cd1314bf9739146",
+      "observed_test_failures": [],
+      "compile_failure": false
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "--- FAIL: TestProcessRuntimeStopAllowsConcurrentMetadataProperty (2.00s)\n    stop_property_test.go:72: wave 0: Stop blocked past its caller deadline (context deadline exceeded); possible nested runtime read lock\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/internal/executor\t2.004s\nFAIL\n",
+      "output_sha256": "9b463e7f8ccb27e58f7c74e96ee9f44d4486f12172b3a286aef1b8d2a425135f",
+      "observed_test_failures": [
+        "TestProcessRuntimeStopAllowsConcurrentMetadataProperty"
+      ],
+      "compile_failure": false
+    }
+  }
+}

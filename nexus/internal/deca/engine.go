@@ -12,6 +12,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -21,16 +24,16 @@ import (
 type EngineType string
 
 const (
-	EngineSSH       EngineType = "ssh"       // #1  SSH key/password
-	EngineWSAgent   EngineType = "wsagent"   // #2  WebSocket sentry agent
-	EngineLightning EngineType = "lightning" // #3  Lightning AI account
-	EngineColab     EngineType = "colab"     // #4  Google Colab
-	EngineRender    EngineType = "render"    // #5  Render farm (Blender etc.)
-	EngineCustom    EngineType = "custom"    // #6  User-provided script
-	EngineAPI       EngineType = "api"       // #7  Generic GPU cloud API
-	EngineDocker    EngineType = "docker"    // #8  Remote Docker daemon
-	EngineSandbox   EngineType = "sandbox"   // #9  gVisor sandbox
-	EngineTunnel    EngineType = "tunnel"    // #10 Proxy/tunnel (WireGuard, FRP, ngrok)
+	EngineSSH       EngineType = "ssh"        // #1  SSH key/password
+	EngineWSAgent   EngineType = "wsagent"    // #2  WebSocket sentry agent
+	EngineLightning EngineType = "lightning"  // #3  Lightning AI account
+	EngineColab     EngineType = "colab"      // #4  Google Colab
+	EngineRender    EngineType = "render"     // #5  Render farm (Blender etc.)
+	EngineCustom    EngineType = "custom"     // #6  User-provided script
+	EngineAPI       EngineType = "api"        // #7  Generic GPU cloud API
+	EngineDocker    EngineType = "docker"     // #8  Remote Docker daemon
+	EngineSandbox   EngineType = "sandbox"    // #9  gVisor sandbox
+	EngineTunnel    EngineType = "tunnel"     // #10 Proxy/tunnel (WireGuard, FRP, ngrok)
 	EngineVPSBridge EngineType = "vps_bridge" // #11 VPS Bridge via APK/tunnel connector
 )
 
@@ -44,12 +47,54 @@ var AllEngines = []EngineType{
 type EngineStatus string
 
 const (
+	StatusUnknown      EngineStatus = "unknown"
 	StatusDisconnected EngineStatus = "disconnected"
 	StatusConnecting   EngineStatus = "connecting"
 	StatusConnected    EngineStatus = "connected"
 	StatusError        EngineStatus = "error"
 	StatusClosed       EngineStatus = "closed"
 )
+
+// CapabilityUnavailableError means that the adapter cannot establish an
+// observed provider effect. It must not be presented as a connected resource.
+type CapabilityUnavailableError struct {
+	Engine    EngineType   `json:"engine"`
+	Operation string       `json:"operation"`
+	Status    EngineStatus `json:"status"`
+	Reason    string       `json:"reason"`
+}
+
+func (e *CapabilityUnavailableError) Error() string {
+	return fmt.Sprintf("%s %s unavailable (%s): %s", e.Engine, e.Operation, e.Status, e.Reason)
+}
+
+// NodeEnumeration preserves partial data and makes failed coverage explicit.
+// ObservedEngines counts successful ListNodes calls, not live connections.
+type NodeEnumeration struct {
+	Nodes               []*NodeInfo              `json:"nodes"`
+	Errors              []EngineEnumerationError `json:"engine_errors"`
+	RegisteredEngines   int                      `json:"registered_engines"`
+	ObservedEngines     int                      `json:"observed_engines"`
+	UnregisteredEngines []EngineType             `json:"unregistered_engines"`
+}
+
+type EngineEnumerationError struct {
+	Engine EngineType `json:"engine"`
+	Error  string     `json:"error"`
+}
+
+// EnumerationError distinguishes an incomplete search from an empty result.
+type EnumerationError struct {
+	Failures []EngineEnumerationError
+}
+
+func (e *EnumerationError) Error() string {
+	parts := make([]string, 0, len(e.Failures))
+	for _, failure := range e.Failures {
+		parts = append(parts, fmt.Sprintf("%s: %s", failure.Engine, failure.Error))
+	}
+	return "incomplete node enumeration: " + strings.Join(parts, "; ")
+}
 
 // NodeInfo describes a connected compute resource.
 type NodeInfo struct {
@@ -122,7 +167,7 @@ type Credentials struct {
 	// Tunnel
 	TunnelType   string `json:"tunnel_type,omitempty"` // "wireguard", "frp", "ngrok"
 	TunnelConfig string `json:"tunnel_config,omitempty"`
-	TunnelURL    string `json:"tunnel_url,omitempty"`   // VPS Bridge tunnel endpoint
+	TunnelURL    string `json:"tunnel_url,omitempty"` // VPS Bridge tunnel endpoint
 }
 
 // ExecResult holds the output of a command execution.
@@ -182,6 +227,7 @@ type EngineCaps struct {
 
 // Executor manages all 10 engines and provides a unified API.
 type Executor struct {
+	mu          sync.RWMutex
 	engines     map[EngineType]Engine
 	slotManager *SlotManager
 	pool        *BandwidthPool
@@ -198,11 +244,15 @@ func NewExecutor(slotMgr *SlotManager, pool *BandwidthPool) *Executor {
 
 // RegisterEngine adds an engine to the executor.
 func (e *Executor) RegisterEngine(eng Engine) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	e.engines[eng.Type()] = eng
 }
 
 // GetEngine returns an engine by type.
 func (e *Executor) GetEngine(et EngineType) (Engine, error) {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
 	eng, ok := e.engines[et]
 	if !ok {
 		return nil, fmt.Errorf("engine %s not registered", et)
@@ -227,6 +277,13 @@ func (e *Executor) Connect(ctx context.Context, et EngineType, creds Credentials
 		e.slotManager.Release(et, creds.ProviderName)
 		return nil, err
 	}
+	if node == nil || node.ID == "" || node.Engine != et || node.Status != StatusConnected {
+		e.slotManager.Release(et, creds.ProviderName)
+		return nil, &CapabilityUnavailableError{
+			Engine: et, Operation: "connect", Status: StatusUnknown,
+			Reason: "engine did not return an identified connected node",
+		}
+	}
 
 	return node, nil
 }
@@ -246,32 +303,86 @@ func (e *Executor) Disconnect(ctx context.Context, et EngineType, provider strin
 
 // Exec executes a command on a node through the appropriate engine.
 func (e *Executor) Exec(ctx context.Context, nodeID string, command string, timeout time.Duration) (*ExecResult, error) {
-	// Find which engine owns this node
-	for _, eng := range e.engines {
-		nodes, err := eng.ListNodes(ctx)
-		if err != nil {
-			continue
-		}
-		for _, n := range nodes {
-			if n.ID == nodeID {
-				return eng.Exec(ctx, nodeID, command, timeout)
+	report := e.EnumerateNodes(ctx)
+	for _, n := range report.Nodes {
+		if n.ID == nodeID {
+			if n.Status != StatusConnected {
+				return nil, fmt.Errorf("node %s is not observed connected", nodeID)
 			}
+			for _, failure := range report.Errors {
+				if failure.Engine == n.Engine {
+					return nil, &EnumerationError{Failures: report.Errors}
+				}
+			}
+			eng, err := e.GetEngine(n.Engine)
+			if err != nil {
+				return nil, err
+			}
+			return eng.Exec(ctx, nodeID, command, timeout)
 		}
+	}
+	if len(report.Errors) != 0 {
+		return nil, &EnumerationError{Failures: report.Errors}
 	}
 	return nil, fmt.Errorf("node %s not found in any engine", nodeID)
 }
 
-// ListAllNodes returns all nodes from all engines.
-func (e *Executor) ListAllNodes(ctx context.Context) []*NodeInfo {
-	var all []*NodeInfo
-	for _, eng := range e.engines {
-		nodes, err := eng.ListNodes(ctx)
-		if err != nil {
+// EnumerateNodes snapshots registered adapters before making provider calls.
+// A returned node plus an error is retained as partial data, never full coverage.
+func (e *Executor) EnumerateNodes(ctx context.Context) NodeEnumeration {
+	e.mu.RLock()
+	engines := make(map[EngineType]Engine, len(e.engines))
+	types := make([]EngineType, 0, len(e.engines))
+	for et, eng := range e.engines {
+		engines[et] = eng
+		types = append(types, et)
+	}
+	e.mu.RUnlock()
+	sort.Slice(types, func(i, j int) bool { return types[i] < types[j] })
+	report := NodeEnumeration{
+		Nodes: make([]*NodeInfo, 0), Errors: make([]EngineEnumerationError, 0),
+		RegisteredEngines: len(types), UnregisteredEngines: make([]EngineType, 0),
+	}
+	for _, et := range AllEngines {
+		if _, ok := engines[et]; !ok {
+			report.UnregisteredEngines = append(report.UnregisteredEngines, et)
+		}
+	}
+	for _, et := range types {
+		eng := engines[et]
+		if err := ctx.Err(); err != nil {
+			report.Errors = append(report.Errors, EngineEnumerationError{Engine: et, Error: err.Error()})
 			continue
 		}
-		all = append(all, nodes...)
+		nodes, err := eng.ListNodes(ctx)
+		invalid := false
+		seen := make(map[string]bool)
+		for _, n := range nodes {
+			if n == nil || n.ID == "" || n.Engine != et || seen[n.ID] {
+				invalid = true
+				continue
+			}
+			seen[n.ID] = true
+			report.Nodes = append(report.Nodes, n)
+		}
+		if err != nil {
+			report.Errors = append(report.Errors, EngineEnumerationError{Engine: et, Error: err.Error()})
+		} else if invalid {
+			report.Errors = append(report.Errors, EngineEnumerationError{Engine: et, Error: "invalid, mismatched, or duplicate node inventory"})
+		} else {
+			report.ObservedEngines++
+		}
 	}
-	return all
+	return report
+}
+
+// ListAllNodes returns known nodes and an explicit partial-enumeration error.
+func (e *Executor) ListAllNodes(ctx context.Context) ([]*NodeInfo, error) {
+	report := e.EnumerateNodes(ctx)
+	if len(report.Errors) != 0 {
+		return report.Nodes, &EnumerationError{Failures: report.Errors}
+	}
+	return report.Nodes, nil
 }
 
 // SlotManager returns the slot manager.

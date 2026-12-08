@@ -1,0 +1,131 @@
+{
+  "phase": "repairs",
+  "source_manifest_sha256": "d0ba1751f9db89ef0a82c46fe93e602b126be69090d8e9b4818d90a62ea101f8",
+  "files_checked": 1071,
+  "seconds": 313.575,
+  "results": [
+    {
+      "name": "python",
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.52,
+      "output": "test_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts.test_a_failing_module_cannot_be_hidden_by_successful_siblings) ... ok\ntest_dependency_and_nested_checkout_instructions_are_not_local_policy (test_checks.RepositoryContracts.test_dependency_and_nested_checkout_instructions_are_not_local_policy) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts.test_duplicate_and_empty_module_sets_are_rejected) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts.test_fresh_race_mode_reaches_every_test_process) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts.test_generated_workspaces_run_each_declared_module_once) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts.test_instruction_growth_and_retired_contract_copies_are_rejected) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts.test_missing_tool_is_a_failure) ... ok\ntest_nested_rules_and_skills_cannot_bypass_context_budget (test_checks.RepositoryContracts.test_nested_rules_and_skills_cannot_bypass_context_budget) ... ok\ntest_retired_packages_cannot_return_unchecked (test_checks.RepositoryContracts.test_retired_packages_cannot_return_unchecked) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts.test_source_directory_names_do_not_skip_builds) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts.test_swallowed_gate_failures_are_rejected) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts.test_workspace_cannot_execute_outside_its_root) ... ok\ntest_cli_check_reports_staleness_without_writing (test_inventory.InventoryContracts.test_cli_check_reports_staleness_without_writing) ... ok\ntest_cli_reports_parse_decode_and_read_errors (test_inventory.InventoryContracts.test_cli_reports_parse_decode_and_read_errors) ... ok\ntest_nested_checkouts_are_separate_from_active_instruction_totals (test_inventory.InventoryContracts.test_nested_checkouts_are_separate_from_active_instruction_totals) ... ok\ntest_nonempty_lines_and_assertive_headings_are_retained (test_inventory.InventoryContracts.test_nonempty_lines_and_assertive_headings_are_retained) ... ok\ntest_reviews_require_matching_document_and_fresh_source_bytes (test_inventory.InventoryContracts.test_reviews_require_matching_document_and_fresh_source_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.303s\n\nOK\n",
+      "output_sha256": "98ecf283db4bfeff3874fb9beae01bb193d5b273225bada5ce57b2066f881b1e",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "policy",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.111,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "sentry_build",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 22.544,
+      "output": "go: downloading github.com/gorilla/websocket v1.5.3\ngo: downloading github.com/quic-go/quic-go v0.60.0\ngo: downloading github.com/shirou/gopsutil/v3 v3.24.5\ngo: downloading golang.org/x/sys v0.47.0\ngo: downloading golang.org/x/net v0.57.0\ngo: downloading github.com/tklauser/go-sysconf v0.3.12\ngo: downloading golang.org/x/crypto v0.54.0\ngo: downloading github.com/tklauser/numcpus v0.6.1\n",
+      "output_sha256": "81438438e6734d5faee8a15748f017a99046ccfc6b201de8ce16a7d4e606f64e",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "sentry_vet",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 11.046,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "sentry_tests",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-count=1",
+        "-timeout=300s",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 73.209,
+      "output": "ok  \tgithub.com/omega-vps/sentry/cmd/agent\t66.159s\n?   \tgithub.com/omega-vps/sentry/cmd/client\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/fabric-agent\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/watchdog\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/api\t0.281s\n?   \tgithub.com/omega-vps/sentry/internal/api/config\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/rest\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/ws\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/audit\t0.053s\nok  \tgithub.com/omega-vps/sentry/internal/auth\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/authz\t0.008s\nok  \tgithub.com/omega-vps/sentry/internal/bootstrap\t0.107s\nok  \tgithub.com/omega-vps/sentry/internal/capability\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/certs\t0.011s\nok  \tgithub.com/omega-vps/sentry/internal/cli\t0.006s\nok  \tgithub.com/omega-vps/sentry/internal/command\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/compat\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/config\t0.004s\nok  \tgithub.com/omega-vps/sentry/internal/di\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/env\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/events\t0.099s\nok  \tgithub.com/omega-vps/sentry/internal/executor\t0.535s\nok  \tgithub.com/omega-vps/sentry/internal/ext\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/fabric\t0.004s\nok  \tgithub.com/omega-vps/sentry/internal/fflag\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/filesystem\t0.319s\nok  \tgithub.com/omega-vps/sentry/internal/health\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/identity\t0.007s\nok  \tgithub.com/omega-vps/sentry/internal/lifecycle\t0.103s\nok  \tgithub.com/omega-vps/sentry/internal/linux\t0.054s\nok  \tgithub.com/omega-vps/sentry/internal/logging\t0.004s\nok  \tgithub.com/omega-vps/sentry/internal/metrics\t0.267s\nok  \tgithub.com/omega-vps/sentry/internal/platform\t0.245s\nok  \tgithub.com/omega-vps/sentry/internal/plugin\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/recovery\t0.006s\nok  \tgithub.com/omega-vps/sentry/internal/resource\t0.005s\nok  \tgithub.com/omega-vps/sentry/internal/rpc\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/rpc/ipc\t0.122s\nok  \tgithub.com/omega-vps/sentry/internal/runtime\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/sdk\t1.005s\nok  \tgithub.com/omega-vps/sentry/internal/secrets\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/session\t0.013s\nok  \tgithub.com/omega-vps/sentry/internal/state\t0.009s\nok  \tgithub.com/omega-vps/sentry/internal/storage\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/task\t3.218s\nok  \tgithub.com/omega-vps/sentry/internal/terminal\t0.977s\nok  \tgithub.com/omega-vps/sentry/internal/transport\t3.515s\n?   \tgithub.com/omega-vps/sentry/internal/transport/connmgr\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/watchdog\t0.165s\nok  \tgithub.com/omega-vps/sentry/internal/workload\t0.032s\n",
+      "output_sha256": "f93e7a55456263304a715e202493148ea372b6546fbcde42792725a1520bcdf1",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "sendloop_stress",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=180s",
+        "-run",
+        "^TestSendLoop",
+        "./cmd/agent"
+      ],
+      "exit_code": 1,
+      "seconds": 204.052,
+      "output": "2026/12/07 08:46:20 INFO Distro detected name=Ubuntu version=22.04 family=debian init=systemd pkg=apt shell=/usr/bin/bash\n2026/12/07 08:46:30 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:43322->127.0.0.1:41355: use of closed network connection\"\n2026/12/07 08:46:40 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:45668->127.0.0.1:32857: use of closed network connection\"\n2026/12/07 08:46:50 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:43386->127.0.0.1:37999: use of closed network connection\"\n2026/12/07 08:47:00 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:39894->127.0.0.1:33797: use of closed network connection\"\n2026/12/07 08:47:10 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:56114->127.0.0.1:33763: use of closed network connection\"\n2026/12/07 08:47:20 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:55592->127.0.0.1:44869: use of closed network connection\"\n2026/12/07 08:47:30 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:33308->127.0.0.1:43403: use of closed network connection\"\n2026/12/07 08:47:40 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:40170->127.0.0.1:36847: use of closed network connection\"\n2026/12/07 08:47:50 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:52032->127.0.0.1:37105: use of closed network connection\"\n2026/12/07 08:48:00 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:33280->127.0.0.1:37935: use of closed network connection\"\n2026/12/07 08:48:10 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:40214->127.0.0.1:33577: use of closed network connection\"\n2026/12/07 08:48:20 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:39828->127.0.0.1:40273: use of closed network connection\"\n2026/12/07 08:48:30 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:50104->127.0.0.1:40681: use of closed network connection\"\n2026/12/07 08:48:40 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:57336->127.0.0.1:45467: use of closed network connection\"\n2026/12/07 08:48:50 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:43788->127.0.0.1:40985: use of closed network connection\"\n2026/12/07 08:49:00 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:60504->127.0.0.1:37419: use of closed network connection\"\n2026/12/07 08:49:10 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:50638->127.0.0.1:38375: use of closed network connection\"\npanic: test timed out after 3m0s\n\trunning tests:\n\t\tTestSendLoopHeartbeat (10s)\n\ngoroutine 522 [running]:\ntesting.(*M).startAlarm.func1()\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2802 +0x605\ncreated by time.goFunc\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/time/sleep.go:215 +0x45\n\ngoroutine 1 [chan receive]:\ntesting.(*T).Run(0xc000225d48, {0xd48995, 0x15}, 0xd77430)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2109 +0xb3e\ntesting.runTests.func1(0xc000225d48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2585 +0x85\ntesting.tRunner(0xc000225d48, 0xc000105ad0)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21d\ntesting.runTests({0xd4ec17, 0x1b}, {0xd59c85, 0x25}, 0xc0000ae0f0, {0x1245ba0, 0x186, 0x186}, {0xc2bd9e841d6fed8a, 0x29e8fbbc41, ...})\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2583 +0x9ea\ntesting.(*M).Run(0xc0000a0a00)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2443 +0xf4c\nmain.main()\n\t_testmain.go:824 +0x165\n\ngoroutine 557 [chan receive]:\ngithub.com/omega-vps/sentry/cmd/agent.TestSendLoopHeartbeat(0xc000264248)\n\t/tmp/mscompute/vps-manager-repair-20261207/sentry/cmd/agent/linux_ceiling_test.go:185 +0xa1f\ntesting.tRunner(0xc000264248, 0xd77430)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21d\ncreated by testing.(*T).Run in goroutine 1\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0xb13\n\ngoroutine 558 [IO wait]:\ninternal/poll.runtime_pollWait(0x7f0c49935000, 0x72)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/runtime/netpoll.go:351 +0x85\ninternal/poll.(*pollDesc).wait(0xc0000fee20, 0x72, 0x0)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_poll_runtime.go:84 +0xb1\ninternal/poll.(*pollDesc).waitRead(...)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_poll_runtime.go:89\ninternal/poll.(*FD).Accept(0xc0000fee00)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:613 +0x4ea\nnet.(*netFD).accept(0xc0000fee00)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/fd_unix.go:150 +0x45\nnet.(*TCPListener).accept(0xc0000b1200)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/tcpsock_posix.go:159 +0x4e\nnet.(*TCPListener).Accept(0xc0000b1200)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/tcpsock.go:387 +0x65\nnet/http.(*Server).Serve(0xc0000aab00, {0xd85230, 0xc0000b1200})\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3434 +0x610\nnet/http/httptest.(*Server).goServe.func1()\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/httptest/server.go:341 +0xb3\ncreated by net/http/httptest.(*Server).goServe in goroutine 557\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/httptest/server.go:339 +0xa5\n\ngoroutine 561 [select]:\ngithub.com/omega-vps/sentry/cmd/agent.(*agent).sendLoop(0xc000203500, {0xd85c30, 0x126ba40}, 0xc00025a580, 0xc0002458f0)\n\t/tmp/mscompute/vps-manager-repair-20261207/sentry/cmd/agent/main.go:2063 +0x346\ngithub.com/omega-vps/sentry/cmd/agent.TestSendLoopHeartbeat.func3()\n\t/tmp/mscompute/vps-manager-repair-20261207/sentry/cmd/agent/linux_ceiling_test.go:180 +0x91\ncreated by github.com/omega-vps/sentry/cmd/agent.TestSendLoopHeartbeat in goroutine 557\n\t/tmp/mscompute/vps-manager-repair-20261207/sentry/cmd/agent/linux_ceiling_test.go:179 +0x9eb\nFAIL\tgithub.com/omega-vps/sentry/cmd/agent\t180.033s\nFAIL\n",
+      "output_sha256": "77eee5bc2be7b5b25888066befeb149f8605c366b1410e30eec800ae8a6f31b7",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "terminal_red_green",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "terminal"
+      ],
+      "exit_code": 0,
+      "seconds": 1.595,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"terminal\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"0621f894276402187c6d53d6e8494cbf0624b752111b7acdf612586085651367\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestSessionWriteOwnsOutputProperty|TestAttachOwnsInputProperty)$\",\"./internal/terminal\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/terminal\\t0.025s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestSessionWriteOwnsOutputProperty (0.01s)\\n    ownership_property_test.go:42: output chunk 2 changed after caller buffer reuse: got length 1 (nil=false), want length 1 (nil=false)\\n--- FAIL: TestAttachOwnsInputProperty (0.01s)\\n    ownership_property_test.go:76: input chunk 2 (length 1) changed after reader buffer reuse\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/terminal\\t0.015s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "9cfabbf47b944438e0c550f564a808a2b1bee033aad71ade0a9bf35c400ff8be",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    {
+      "name": "package_graph",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/graph_verify.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.496,
+      "output": "AUDIT_GRAPH_JSON {\"exit_code\":0,\"method\":\"Go AST imports across workspace source and tests, including all build-tag files; not dynamic or external operational reachability.\",\"packages\":161,\"files\":624,\"source_hash_manifest_sha256\":\"49c97934256c8147bcbc60e4218e9329f5565226ecb8c0f30e1251142567fa35\",\"retired_package_import_paths\":{\"nexus/internal/bandwidth_merger/knowledge\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/knowledge\",\"nexus/internal/bandwidth_merger/performance\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/performance\",\"nexus/internal/bandwidth_merger/platform\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/platform\",\"nexus/internal/bandwidth_merger/reliability\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/reliability\",\"nexus/internal/bandwidth_merger/security\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/security\",\"nexus/internal/bandwidth_merger/telemetry\":\"github.com/omega-vps/nexus/internal/bandwidth_merger/telemetry\",\"nexus/internal/hermes\":\"github.com/omega-vps/nexus/internal/hermes\",\"nexus/internal/rfc\":\"github.com/omega-vps/nexus/internal/rfc\",\"sentry/internal/fflags\":\"github.com/omega-vps/sentry/internal/fflags\",\"sentry/internal/observability\":\"github.com/omega-vps/sentry/internal/observability\",\"sentry/internal/perform\":\"github.com/omega-vps/sentry/internal/perform\",\"sentry/internal/security\":\"github.com/omega-vps/sentry/internal/security\"},\"retired_references\":[],\"remaining_unimported_internal_packages\":[{\"directory\":\"nexus/internal/adapter\",\"bytes\":33825,\"files\":14},{\"directory\":\"nexus/internal/bandwidth_merger/gpb\",\"bytes\":18117,\"files\":5},{\"directory\":\"nexus/internal/evolution\",\"bytes\":99717,\"files\":11},{\"directory\":\"nexus/internal/monitor\",\"bytes\":23712,\"files\":4},{\"directory\":\"nexus/internal/overlay\",\"bytes\":7064,\"files\":2},{\"directory\":\"nexus/internal/tracing\",\"bytes\":11108,\"files\":2}]}\n",
+      "output_sha256": "f4b84628ae6e79a08c5acfdb1fa6355e03e3dfde89c9ab23ee7bbaf2cfb6a981",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    }
+  ]
+}

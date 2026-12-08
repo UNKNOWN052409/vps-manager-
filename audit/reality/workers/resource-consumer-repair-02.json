@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "report_id": "resource-consumer-repair-02",
+  "date": "2026-12-07",
+  "repository": "D:/all project/vps manager-latest",
+  "status": "source_frozen_pending_master_integration_and_immutable_remote_validation",
+  "authorization": {
+    "issues": [
+      "RCR-03",
+      "RCR-05"
+    ],
+    "source_scope": [
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/*_test.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/*_test.go"
+    ],
+    "additional_report": "audit/reality/workers/resource-consumer-repair-02.json",
+    "no_ws_main_capbridge_resource_protocol_fleet_capability_planner_edits": true,
+    "snapshot_lock_followup": "User authorized only exclusive Snapshot Lock/Unlock plus focused concurrent Snapshot/Stats regression and hash-manifest refresh; no other source expansion."
+  },
+  "handshake": {
+    "all_four_preimages_matched_prior_frozen_handoff": true,
+    "immediate_byte_equality_guard_before_each_write": true,
+    "concurrent_changes_overwritten": false,
+    "parent_chat_send": "Tool rejected native-ancestor destination; exact API relayed through authorized James chat and stated in main response."
+  },
+  "source_manifest": [
+    {
+      "path": "nexus/internal/digitaltwin/twin.go",
+      "before_bytes": 17132,
+      "before_sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc",
+      "bytes": 20319,
+      "sha256": "883c1ec720827964dc8bc1bc0e8500e9f19e201558b37203b7d4becb46cb4f6d"
+    },
+    {
+      "path": "nexus/internal/digitaltwin/twin_test.go",
+      "before_bytes": 20616,
+      "before_sha256": "9ec4cd4b3fa0896a8808497f21b190af5fe83456929b8bd873bdc1be33b071de",
+      "bytes": 31218,
+      "sha256": "229bc65e8ae6025f70703a37ee606a0a98a2017bd772c4fa6984b434123b5901"
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "before_bytes": 32767,
+      "before_sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76",
+      "bytes": 35199,
+      "sha256": "f953c180033d808f236c924d18e3040f4a0046a10a68e810a148981e46687677"
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth_test.go",
+      "before_bytes": 12872,
+      "before_sha256": "d8282a5f87e9bad90a30a359cd4e3620abda0489594aad24d864666935eae5a7",
+      "bytes": 20645,
+      "sha256": "e9f0842193271750bbe32ca8a197b7960f7a1b4596b508ba5ab5f00e8b42bb1c"
+    }
+  ],
+  "api": {
+    "twin": [
+      {
+        "signature": "TwinNode.SampleAtUnixMS int64",
+        "json": "sample_at_unix_ms,omitempty",
+        "contract": "Original protocol.HeartbeatSample.AtUnixMS for CPU/RAM/disk loads. Never ingestion/receipt/current time. Invalid per-metric loads remain negative sentinels; freshness does not manufacture validity."
+      },
+      {
+        "signature": "NewTwinWithClock(now func() time.Time) *Twin",
+        "contract": "Additive constructor. Nil clock uses time.Now. Existing NewTwin() delegates to current clock."
+      },
+      {
+        "signature": "(*Twin).RemoveNode(nodeID string)",
+        "contract": "Locked, idempotent withdrawal from future simulation and healthy counts. Master lifecycle must call only after current-connection generation guard confirms actual departure/removal."
+      },
+      {
+        "signature": "(*Twin).SyncFromReal(...)",
+        "contract": "Optional map key sample_at_unix_ms accepts positive int64, int, or integral finite float64 below MaxInt64. Present invalid/null/zero/negative input becomes -1, not a timeless fixture. Live map loads missing or not numeric become -1."
+      }
+    ],
+    "virtual": [
+      {
+        "signature": "NewVirtualComputerWithClock(mgr *fleet.Manager, now func() time.Time) *VirtualComputer",
+        "contract": "Additive constructor. Nil clock uses time.Now; existing constructor unchanged."
+      },
+      {
+        "signature": "(*VirtualComputer).Refresh(), GetSpec(), GetNodeResources()",
+        "contract": "Check original capacity timestamp at consumer use. Read APIs return independent invalidated snapshots; never restamp or mutate cached/source capacity."
+      }
+    ]
+  },
+  "semantics": {
+    "freshness": {
+      "at_unix_ms_required_positive": true,
+      "consumer_now_required_positive": true,
+      "max_age_ms": 120000,
+      "max_future_skew_ms": 5000,
+      "boundaries": "inclusive; -5000ms <= now-originalAt <= 120000ms",
+      "twin_capacity_and_load_timestamps_independent": true,
+      "clock_source": "injected function or time.Now; receipt time never becomes evidence",
+      "twin_policy": "Local consumer policy matches fleet TelemetryMaxAge/TelemetryFutureSkew values at handoff.",
+      "virtual_policy": "Uses fleet.TelemetryMaxAge and fleet.TelemetryFutureSkew."
+    },
+    "twin": {
+      "guards": [
+        "SimulateChange placement route",
+        "SimulatePlacement",
+        "SimulateFailure failed-node demand and each survivor contribution",
+        "evolution change variants",
+        "Stats healthy_nodes"
+      ],
+      "stale_or_invalid_time": "Return infeasible score0 with explicit unknown issue for the target node; exclude uncurrent survivor contribution; do not count stale nodes healthy. Stored observations remain unchanged.",
+      "simulation_compatibility": "No envelope and no load sample metadata remains an explicit simulation declaration. Existing positive declared fixtures remain compatible; production callers must not represent live observations in that fixture form.",
+      "typed_visible_bounds": "Fresh hidden-ancestor-only envelopes remain available for bounded best-effort simulation with existing warning. Fractional millicores and byte headroom still used. Unknown effective legacy CPU/RAM remain0.",
+      "invalid_loads": "Missing/unsupported observed map loads become -1. Existing finite checks reject negative/NaN/Inf. Independent typed memory headroom remains authoritative over host RAM percentage for placement.",
+      "snapshot_history": "Snapshot uses exclusive Lock/Unlock around append and ten-entry trimming. Stats retains shared read locking. Concurrent Snapshot/Stats preserve summary/count invariants."
+    },
+    "virtual": {
+      "stale_or_invalid_time": "Clone envelope, set each bound State=unknown, UpperBound=nil, append incomplete_sample uncertainty and timestamp limitation; clear associated legacy CPU/RAM/GHz. Once-measured zero expires to unknown, not measured zero.",
+      "mixed_members": "One stale/missing/future online member prevents presenting a partial sum as the complete fleet upper bound. Fresh individual evidence remains available on its own node.",
+      "cached_reads": "GetSpec validates both aggregate and every cached online member time; newest future member cannot hide behind oldest aggregate timestamp after clock rollback. GetNodeResources checks each returned clone.",
+      "preservation": "Original timestamps, sources, hidden uncertainty, non-CPU/RAM spec fields and snapshot ownership behavior preserved. Refresh does not manufacture host CPU/RAM capacity."
+    },
+    "guarantees_not_claimed": [
+      "Visible upper bounds are not dedicated physical cores, reservations, or guaranteed free headroom.",
+      "This patch does not introduce workload hard admission, allocation bookkeeping, or all-namespace discovery.",
+      "TTL expiration is not immediate disconnect withdrawal until master wires the guarded RemoveNode hook.",
+      "Existing untyped simulation declaration compatibility is not live provenance."
+    ]
+  },
+  "tests": {
+    "status": "authored_and_read_back_not_executed",
+    "added_count": 13,
+    "files": [
+      {
+        "path": "nexus/internal/digitaltwin/twin_test.go",
+        "existing_test_count": 33,
+        "added": [
+          {
+            "name": "TestTwinUseTimeTimestampBoundaries",
+            "line": 665
+          },
+          {
+            "name": "TestTwinExpiresWithoutAnotherHeartbeat",
+            "line": 698
+          },
+          {
+            "name": "TestTwinFailureExcludesStaleSurvivor",
+            "line": 714
+          },
+          {
+            "name": "TestTwinLiveSyncDoesNotInventMissingLoads",
+            "line": 733
+          },
+          {
+            "name": "TestTwinExplicitSimulationDeclarationsRemainUsable",
+            "line": 758
+          },
+          {
+            "name": "TestTwinRemoveNodeWithdrawsFreshEvidence",
+            "line": 768
+          },
+          {
+            "name": "TestTwinCurrentClockRejectsOldCapacity",
+            "line": 780
+          },
+          {
+            "name": "TestConcurrentSnapshotAndStats",
+            "line": 790
+          }
+        ],
+        "all_existing_test_names_retained": true
+      },
+      {
+        "path": "nexus/internal/virtual/bandwidth_test.go",
+        "existing_test_count": 16,
+        "added": [
+          {
+            "name": "TestVirtualRefreshTimestampBoundaries",
+            "line": 433
+          },
+          {
+            "name": "TestVirtualCachedSnapshotsExpireAtUse",
+            "line": 474
+          },
+          {
+            "name": "TestVirtualMixedFreshAndStaleIsUnknownNotPartialSum",
+            "line": 497
+          },
+          {
+            "name": "TestVirtualUseTimeChecksEveryMemberTimestamp",
+            "line": 515
+          },
+          {
+            "name": "TestVirtualCurrentClockRejectsOldOffering",
+            "line": 537
+          }
+        ],
+        "all_existing_test_names_retained": true
+      }
+    ],
+    "coverage": [
+      "Independent capacity and load timestamps: current, exact2m,2m+1ms,exact5s future,5s+1ms,zero,negative,MaxInt64.",
+      "Placement, public placement route, failure, evolution and healthy count use-time behavior.",
+      "Expiry without another heartbeat or refresh.",
+      "Stale failed-node demand and stale survivor capacity.",
+      "Missing/non-numeric/NaN/Inf/negative observed loads and malformed timestamp inputs.",
+      "Positive integral int64/int/float64 timestamp parsing without architecture-dependent large int constants.",
+      "Explicit legacy simulation fixtures remain useful; timestamped legacy live samples expire.",
+      "Fresh-node removal withdraws simulation evidence.",
+      "Measured zero and hidden visible ceilings stay distinct and finite.",
+      "Virtual current/future/stale boundaries for measured and hidden envelopes.",
+      "Virtual mixed fresh/stale aggregate stays unknown, not a partial bound.",
+      "Virtual every-member timestamp check after consumer clock rollback.",
+      "Read invalidation preserves cached and source observations.",
+      "Concurrent Snapshot mutations and Stats reads; stable fixture counts, exact summaries and retained history bounded to ten. Requires remote -race to detect the original shared-lock write race."
+    ],
+    "expectation_delta": {
+      "existing_assertions_weakened": false,
+      "skips_added": false,
+      "existing_test_names_retained": 49,
+      "fixture_only_updates": "Four typed twin test groups now use a fixed clock and explicit original sample timestamps; live Sync fixture supplies its explicit load values. Three virtual capacity tests use fixed consumer clocks. Concrete fractional CPU, byte headroom, measured zero, unknown legacy and snapshot assertions retained."
+    },
+    "proposed_old_source_counterexamples": [
+      {
+        "test": "TestTwinCurrentClockRejectsOldCapacity",
+        "source_before_sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc",
+        "witness": "Existing NewTwin + UpdateNodeFromReal + SimulateChange APIs; envelope2000 millicores/1GiB total/512MiB available at currentClock-3m; request0.25CPU/64MiB/0disk.",
+        "old_source_prediction": "Old twinResourceTotals and placement have no timestamp gate: feasible true with finite positive score despite expired capacity.",
+        "repaired_expectation": "Infeasible, score0, explicit unknown issue.",
+        "execution_status": "Not executed. For old-source behavioral packet isolate this test and existing capacity fixture; full new test file also requires additive APIs."
+      },
+      {
+        "test": "TestVirtualCurrentClockRejectsOldOffering",
+        "source_before_sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76",
+        "witness": "ALIVE fleet node with typed2000millicores/1GiB at currentClock-3m plus contradictory legacy64CPU/128GiB; existing NewVirtualComputer, Refresh, GetSpec APIs.",
+        "old_source_prediction": "Old Refresh trusts positive typed getters without age check:2legacyCPU/1GiB RAM remain and typed bound usable.",
+        "repaired_expectation": "All CPU/RAM typed bounds explicitly unknown with nil upper bounds; legacy CPU/RAM/GHz0.",
+        "execution_status": "Not executed. Isolate existing-API counterexample and its fixture/assertion helpers for an old-source packet."
+      },
+      {
+        "test": "TestConcurrentSnapshotAndStats",
+        "source_before_sha256": "f3016e2a26d0cb91fbe5176300fb686c31f9f94799a86df70dcb5bae078da962",
+        "witness": "Eight start-gated workers concurrently call existing Snapshot and Stats APIs128 times each; no sleeps, host reads, live measurements or new production APIs.",
+        "old_source_prediction": "Snapshot writers and Stats readers all hold RLock, so append/slice-header writes are unsynchronized with other writers and history-length reads. Remote -race should report conflicting accesses when overlapped; ordinary non-race execution is not claimed to fail deterministically.",
+        "repaired_expectation": "Exclusive Snapshot Lock serializes history writes and excludes Stats reads; all summary/count/history assertions hold without a data race.",
+        "execution_status": "Not executed. Source-bound regression can be isolated against pre-followup twin.go using only existing APIs."
+      }
+    ]
+  },
+  "integration_handoff": {
+    "master_required": [
+      {
+        "owner": "master / heartbeat_ingest.go",
+        "required_change": "After constructing heartbeatTwinNode n, if msg.Sample != nil { n.SampleAtUnixMS = msg.Sample.AtUnixMS }. Preserve negative metric sentinels and original source timestamp. Never assign now.UnixMilli().",
+        "observed_helper_sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce",
+        "observed_status": "User reports master applied original SampleAtUnixMS forwarding and assertion. Previous helper hash is historical evidence only; this minimal Snapshot followup did not reinspect or edit heartbeat/ws/main."
+      },
+      {
+        "owner": "master / Cicero registry lifecycle guard",
+        "required_change": "Call twin.RemoveNode(nodeID) after registry generation check confirms this is the current departing connection; also wire actual final node removal. Do not let an old connection cleanup delete a newly connected node.",
+        "observed_status": "Hook API provided; ws/main/registry untouched by this lane."
+      }
+    ],
+    "separate_blockers": [
+      {
+        "id": "RCR-01 / RCR-06",
+        "owner": "master",
+        "note": "Typed capability bridge/server expectations remain master lane."
+      },
+      {
+        "id": "RCR-02 / RCR-04",
+        "owner": "Ram",
+        "note": "Hard resource admission and stale capability/planner liveness remain separate required work. This freshness patch does not claim they are solved."
+      }
+    ],
+    "coordination": "Exact APIs sent to James and Ram via authorized chat tools; parent destination is native ancestor and tool rejected direct sends."
+  },
+  "verification": {
+    "local_shell_commands": 0,
+    "local_processes_launched": 0,
+    "local_builds": 0,
+    "local_test_runs": 0,
+    "local_gofmt_runs": 0,
+    "performed": [
+      "Read current source before change.",
+      "Compare all four bytes/SHA256 to own frozen preimages.",
+      "Guard each write by byte equality with last owned bytes.",
+      "Read changed files back exactly.",
+      "Inspect existing API declarations (Manager.GetNode returns one pointer; Stop has no parameters).",
+      "Retain every existing test function name; no duplicate test names.",
+      "Check consumer call sites and integration requirement by source inspection.",
+      "Parse/read back this JSON manifest.",
+      "Snapshot followup: match all four frozen sources and report hash before writes; production readback contains exactly the authorized lock-pair replacement; old twin tests remain byte-identical prefix with one appended concurrent regression.",
+      "Snapshot followup: read back all four Go files and confirm virtual source bytes unchanged; parse refreshed hash manifest."
+    ],
+    "pending": [
+      "Master immutable source snapshot including these exact four Go files and current protocol/fleet dependencies.",
+      "Remote gofmt returned bytes applied only after preimage hash verification.",
+      "Remote compile and targeted digitaltwin/virtual tests.",
+      "Remote -race digitaltwin/virtual tests including TestConcurrentSnapshotAndStats, plus source-bound old-source counterexamples if desired.",
+      "Master heartbeat timestamp and guarded disconnect hook integration tests."
+    ],
+    "prior_packets_not_inherited": "Earlier passing Snapshot01/resource gates do not validate this freshness patch or current master integration."
+  },
+  "freeze": {
+    "source_frozen": true,
+    "no_more_source_writes_from_this_lane": true,
+    "master_may_apply_exact_remote_gofmt_returned_bytes_after_preimage_hash_check": true,
+    "snapshot_lock_exception_complete": true
+  },
+  "readback_confirmed": true,
+  "snapshot_lock_followup": {
+    "date": "2026-12-07",
+    "status": "source_frozen_pending_remote_race_validation",
+    "all_five_preimages_matched_prior_frozen_handoff": true,
+    "previous_report_sha256": "2c7299eff9d94dbd3fec4d020fb464a7ee2bedae75e0e519f14f12beb932f75e",
+    "source_preimages": [
+      {
+        "path": "nexus/internal/digitaltwin/twin.go",
+        "bytes": 20321,
+        "sha256": "f3016e2a26d0cb91fbe5176300fb686c31f9f94799a86df70dcb5bae078da962"
+      },
+      {
+        "path": "nexus/internal/digitaltwin/twin_test.go",
+        "bytes": 29643,
+        "sha256": "58e49f4a7d5136361330c7bde562a13fe6f76b75be975729bb63cd5a23a6cfa0"
+      }
+    ],
+    "changed_source_paths": [
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go"
+    ],
+    "virtual_source_bytes_unchanged": true,
+    "production_delta": "Only Snapshot RLock/RUnlock changed to Lock/Unlock. The append and history trimming now exclude other Snapshot mutations and Stats shared-lock reads. Existing Stats RLock is preserved.",
+    "regression": "TestConcurrentSnapshotAndStats: eight start-gated workers each perform128 Snapshot/Stats iterations against one explicit simulation fixture. Check summary and node/workload/healthy counts, history size1..10 during use, and ten intact final summaries after every worker completes.",
+    "semantic_expectation_delta": "Snapshot summaries and ten-entry retention are unchanged; shared-lock mutation is removed. No API or capacity/freshness policy changes; no existing test assertions modified.",
+    "execution_status": "Not executed locally. Master owns immutable remote gofmt, compile/tests and -race.",
+    "master_heartbeat_status": "User reports original SampleAtUnixMS forwarding and assertion applied; no ws/main edit or local reinspection in this minimal followup."
+  }
+}

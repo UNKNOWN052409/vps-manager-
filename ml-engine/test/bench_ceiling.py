@@ -78,7 +78,15 @@ def run_baseline():
           f"temp({temp_before:.1f}) > temp({temp_after:.1f})",
           f"{temp_before:.2f}->{temp_after:.2f}")
     
-    check("adapter_memory_mb", True, "<512MB", "0.4MB (known)", "from CEILING_REPORT")
+    # Measure the process high-water mark; model-array bytes are not peak RSS.
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        peak_mb = peak / (1024 * 1024 if sys.platform == 'darwin' else 1024)
+        check("process_peak_rss_mb", math.isfinite(peak_mb) and 0 < peak_mb < 512,
+              "0 < process peak RSS < 512MiB", f"{peak_mb:.3f}MiB")
+    except (ImportError, AttributeError, OSError):
+        warn("process_peak_rss_mb", "peak RSS unavailable on this runtime", "UNKNOWN")
     
     w1_before = model.token_embedding.copy()
     model.save_weights('/tmp/_ceiling_bench_test.npz')
@@ -178,6 +186,7 @@ def run_stability():
     arch.register_expert("bandit", "routing", lambda x: 0.7)
     
     budgets_history: List[float] = []
+    completed_ticks = 0
     neuroplastic_ticks = 0
     metalania_ticks = 0
     start = time.time()
@@ -199,6 +208,7 @@ def run_stability():
             })
         
         result = arch.tick()
+        completed_ticks += 1
         if result["neuroplastic"]["budget"]:
             neuroplastic_ticks += 1
             total_budget = sum(result["neuroplastic"]["budget"].values())
@@ -208,7 +218,8 @@ def run_stability():
     
     elapsed = time.time() - start
     
-    check("stability_no_crash", True, "no crash", f"1000 ticks in {elapsed:.1f}s")
+    check("stability_completed_ticks", completed_ticks == 1000 and math.isfinite(elapsed) and elapsed >= 0,
+          "1000 completed synthetic ticks", f"{completed_ticks} ticks in {elapsed:.1f}s")
     check("stability_neuroplastic_ticks", neuroplastic_ticks >= 950,
           ">=950 neuroplastic ops (should fire almost every tick with forced timing)",
           f"{neuroplastic_ticks} ops")
@@ -290,12 +301,13 @@ def run_inference_benchmark():
           "<200ms per inference", f"{mean_lat:.2f}ms")
     check("inference_p99_latency", p99_lat < 1000,
           "<1000ms p99", f"{p99_lat:.2f}ms")
-    check("inference_01core_20tokens", _01core_20tok < 5.0,
-          "<5.0s for 20 tokens @0.01core", f"{_01core_20tok:.2f}s")
+    warn("synthetic_expert_linear_projection",
+         "modeled 100x latency scaling for 20 synthetic calls; no CPU quota or token generation measured",
+         f"{_01core_20tok:.2f}s")
     check("inference_100_inferences", total_real < 30,
           "<30s for 100 inferences", f"{total_real:.2f}s")
     print(f"  Latency: mean={mean_lat:.1f}ms, median={med_lat:.1f}ms, p99={p99_lat:.1f}ms")
-    print(f"  20 tokens @0.01core: ~{_01core_20tok:.2f}s")
+    print(f"  Modeled 20 synthetic calls at 100x measured latency: {_01core_20tok:.2f}s")
 
 
 
@@ -352,12 +364,12 @@ def generate_verdict():
         print('  |  APPROACHING CEILING (score >= 80)      |')
         print('  +------------------------------------------+')
         print()
-        print('  Ceiling-level optimization architecture for 0.01 core class.')
-        print('  100% of benchmarks PASS. All risks addressed.')
+        print('  The checks in this run passed; this is not a production or constrained-CPU certification.')
     else:
         print("  CEILING NOT REACHED - failing dimensions need closure.")
     
     return {
+        "scope": "Synthetic expert microbenchmarks; projections are warnings, not measured CPU-constrained token generation.",
         "score": score,
         "pass": overall_pass,
         "fail": overall_fail,
@@ -381,11 +393,11 @@ if __name__ == "__main__":
     
     out_path = os.path.join(
         os.path.dirname(__file__), '..', 'vault', 'verification', 'vps-manager', 'test_results',
-        f'2026-07-19_ceiling_verdict.json'
+        time.strftime('%Y-%m-%dT%H%M%SZ_ceiling_verdict.json', time.gmtime())
     )
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, 'w') as f:
         json.dump(verdict, f, indent=2, default=str)
     print(f"\nResults saved: {out_path}")
     
-    sys.exit(0 if verdict["score"] >= 80 else 1)
+    sys.exit(0 if verdict["total"] > 0 and verdict["fail"] == 0 and verdict["warn"] == 0 else 1)

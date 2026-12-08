@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:49:04.855Z",
+  "status": "MASTER_BOUNDED_SOURCE_REVIEW_ACCEPTED_ACTUAL32_TESTS",
+  "evidence": {
+    "path": "audit/reality/workers/handoff-index-validator19.json",
+    "bytes": 5086,
+    "sha256": "12b1840b349c44aa01d0bd23c917209af7fee4e785327dbbc459ee12774dd646"
+  },
+  "source": [
+    {
+      "path": "scripts/reality/verify_handoff.py",
+      "bytes": 6283,
+      "sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97"
+    },
+    {
+      "path": "scripts/reality/test_verify_handoff.py",
+      "bytes": 14424,
+      "sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34"
+    }
+  ],
+  "ci": {
+    "existing_job": "reality-contracts",
+    "existing_command": "python3 -m unittest discover -s scripts/reality -p 'test_*.py' -v",
+    "new_suite_automatically_in_discovery": true,
+    "whole_ci_executed": false
+  },
+  "hook": {
+    "path": "Makefile",
+    "target": "handoff",
+    "index": "audit/reality/HANDOFF-index.json",
+    "before_sha256": "fcce1ade11e81da5a888da3bb13ae792b4a5fe0ed2572c541d9fe4f135ae6c94",
+    "after": {
+      "path": "Makefile",
+      "bytes": 1005,
+      "sha256": "c6b96d972f06c4bd254e08018e6a48cc7a6c81d527565150a7d4f278661f9a57"
+    }
+  },
+  "index_state": "PENDING_FINAL_ACTIVE_REPORT_REFRESH",
+  "limits": [
+    "Valid integrity may accompany consistent FAIL acceptance. This tool verifies bytes and optional tally consistency, not semantic correctness or deployment readiness.",
+    "Historical citations are opaque and not recursively reclassified as active assertions."
+  ]
+}

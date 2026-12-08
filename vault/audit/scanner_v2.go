@@ -31,38 +31,61 @@ func main() {
 	if flag.NArg() > 0 {
 		root = flag.Arg(0)
 	}
-
-	excludeDirs := map[string]bool{
-		".claude": true, ".git": true, "node_modules": true,
-		"vault/audit": true,
+	var valid bool
+	root, valid = scanRoot(root)
+	if !valid {
+		finishScan()
+		return
 	}
 
 	fmt.Printf("🔍 AST Mock Scanner v2 — scanning %s\n\n", root)
 
-	filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
+	walkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
+		if info.IsDir() {
+			if excludedDirectory(root, path) {
+				excludedDirs++
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		// Do not follow links or silently claim their targets were scanned.
+		if info.Mode()&os.ModeSymlink != 0 {
+			if strings.HasSuffix(path, ".go") {
+				candidateFiles++
+			}
+			scanErrors = append(scanErrors, fmt.Errorf("symbolic link not followed: %s", path))
 			return nil
 		}
 		if !strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		rel, _ := filepath.Rel(root, path)
-		for d := range excludeDirs {
-			if strings.Contains(rel, d) {
-				return nil
-			}
+		candidateFiles++
+		if !info.Mode().IsRegular() {
+			scanErrors = append(scanErrors, fmt.Errorf("not a regular Go source file: %s", path))
+			return nil
 		}
-
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
 		fset := token.NewFileSet()
 		f, err := parser.ParseFile(fset, path, nil, parser.ParseComments)
 		if err != nil {
+			scanErrors = append(scanErrors, err)
 			return nil
 		}
-
 		scanAST(fset, f, rel)
+		scannedFiles++
 		return nil
 	})
-
+	if walkErr != nil {
+		scanErrors = append(scanErrors, walkErr)
+	}
 	// Summary
 	fmt.Printf("\n📋 FINAL REPORT\n")
 	fmt.Printf("Total findings: %d\n\n", len(findings))
@@ -96,6 +119,7 @@ func main() {
 			fmt.Printf("  Function: %s\n", f.FuncName)
 		}
 	}
+	finishScan()
 }
 
 func scanAST(fset *token.FileSet, f *ast.File, filename string) {
@@ -241,8 +265,7 @@ func scanAST(fset *token.FileSet, f *ast.File, filename string) {
 				if _, ok := v.(*ast.FuncLit); ok {
 					for _, name := range vs.Names {
 						// Check if type is func
-						if vs.Type != nil {
-							_ = vs.Type.(*ast.FuncType)
+						if _, ok := vs.Type.(*ast.FuncType); ok {
 							pos := fset.Position(vs.Pos())
 							if isTest {
 								add(filename, pos.Line, "MOCK-GLOBAL-FUNCVAR", fmt.Sprintf("global func var '%s' = func literal (overridable)", name), "")
@@ -437,4 +460,51 @@ func init() {
 	// Prevent unused import
 	_ = flag.Bool
 	_ = os.Args
+}
+
+// These standalone commands report candidates, not proof of mocked behavior.
+var candidateFiles, scannedFiles, excludedDirs int
+var scanErrors []error
+
+func scanRoot(root string) (string, bool) {
+	absolute, err := filepath.Abs(root)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return root, false
+	}
+	info, err := os.Lstat(absolute)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return absolute, false
+	}
+	if !info.IsDir() {
+		scanErrors = append(scanErrors, fmt.Errorf("scan root must be a directory, not a symlink or file: %s", absolute))
+		return absolute, false
+	}
+	return absolute, true
+}
+
+func excludedDirectory(root, path string) bool {
+	if path == root {
+		return false
+	}
+	base := filepath.Base(path)
+	rel, err := filepath.Rel(root, path)
+	return base == ".git" || base == ".claude" || base == "node_modules" ||
+		(err == nil && filepath.ToSlash(rel) == "vault/audit")
+}
+
+func finishScan() {
+	status := "COMPLETE"
+	if len(scanErrors) != 0 {
+		status = "INCOMPLETE"
+	}
+	fmt.Printf("\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\n", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)
+	fmt.Println("Findings are review candidates; counts do not establish production behavior.")
+	for _, err := range scanErrors {
+		fmt.Fprintf(os.Stderr, "scan error: %v\n", err)
+	}
+	if len(scanErrors) != 0 {
+		os.Exit(2)
+	}
 }

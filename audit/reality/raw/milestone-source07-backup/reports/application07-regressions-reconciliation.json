@@ -1,0 +1,1029 @@
+{
+  "schema": 1,
+  "status": "MASTER_RECONCILED_PENDING_INDEPENDENT_REVIEW",
+  "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+  "tally": {
+    "jobs": 20,
+    "distinct_executor_names": 19,
+    "selected_roots": 576,
+    "root_pass": 528,
+    "root_skipped": 7,
+    "roots_missing": 41,
+    "named_pass": 757,
+    "named_skip": 7,
+    "named_fail": 0,
+    "maps_all_match": true,
+    "bound_all_match": true,
+    "all_expected": false,
+    "race_warning": false
+  },
+  "raw": "audit/reality/raw/application07-regressions-20",
+  "receipts": [
+    {
+      "receipt": "node-01--APPLICATION-07-REGRESSION-17-127860-1796666357748814144.json.z",
+      "receipt_sha256": "26cbbe68a1a79d0269f182be07ec9006d904750f9a9d2a7d545c3b31ff0ad6c9",
+      "id": "APPLICATION-07-REGRESSION-17",
+      "node": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 37,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 44,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 44,
+            "skipped": 0,
+            "tests_executed": 44,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-02--APPLICATION-07-REGRESSION-18-1336612-1796666328397368961.json.z",
+      "receipt_sha256": "c0e80337f06b87bcbae7a6c48821f23afa1512ea0bd8e3b576e27371fad8b182",
+      "id": "APPLICATION-07-REGRESSION-18",
+      "node": "studio-meowghost-web-terminal-2-281308-9fb1-7659886c66-bwdgq",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 37,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 37,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 37,
+            "skipped": 0,
+            "tests_executed": 37,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-03--APPLICATION-07-REGRESSION-20-137648-1796666316851912258.json.z",
+      "receipt_sha256": "ced5ae54dc91f62ae3edff9df49875459ada4e13fbac21841f0df4117a8a1f76",
+      "id": "APPLICATION-07-REGRESSION-20",
+      "node": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 36,
+      "root_pass": 34,
+      "root_skip": [
+        "TestDoOptimizeOnNonLinux",
+        "TestDeployWatchdogCustomURL"
+      ],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 34,
+      "terminal_skip": [
+        "TestDoOptimizeOnNonLinux",
+        "TestDeployWatchdogCustomURL"
+      ],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 36,
+            "skipped": 2,
+            "tests_executed": 34,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-04--APPLICATION-07-REGRESSION-03-548113-1796666311512267219.json.z",
+      "receipt_sha256": "51004fe3ce01883c27064970644624db57f5230f40ff9bec2ddcc9dcab5f06d8",
+      "id": "APPLICATION-07-REGRESSION-03",
+      "node": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 19,
+      "root_pass": 19,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 23,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 23,
+            "skipped": 0,
+            "tests_executed": 23,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server/middleware"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-05--APPLICATION-07-REGRESSION-13-462269-1796666322811515506.json.z",
+      "receipt_sha256": "44675d5477062e7070032028ce49be31a7d5962b8d2a6d03c77c4446f9105144",
+      "id": "APPLICATION-07-REGRESSION-13",
+      "node": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 37,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 39,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 39,
+            "skipped": 0,
+            "tests_executed": 39,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-06--APPLICATION-07-REGRESSION-06-485510-1796666329064851878.json.z",
+      "receipt_sha256": "c77122b0f10fda3fce78bf936f255aa553762b562f958d79cb1039dc09fb7c7f",
+      "id": "APPLICATION-07-REGRESSION-06",
+      "node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 22,
+      "root_pass": 19,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [
+        "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_WSAuthRejectsBadToken"
+      ],
+      "terminal_pass": 62,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 62,
+            "skipped": 0,
+            "tests_executed": 62,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-07--APPLICATION-07-REGRESSION-14-457174-1796666328264983740.json.z",
+      "receipt_sha256": "fb5565f6e6279e451482fe06aa78cbdc1625dfd94c6f6470a47fc7d73ee74455",
+      "id": "APPLICATION-07-REGRESSION-14",
+      "node": "studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 37,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 37,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 37,
+            "skipped": 0,
+            "tests_executed": 37,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-08--APPLICATION-07-REGRESSION-09-457333-1796666350542550213.json.z",
+      "receipt_sha256": "fc3f77ed8fc6c82eb89eb08eead51656cb58b8f1b4ee0d807850fb7568b8b443",
+      "id": "APPLICATION-07-REGRESSION-09",
+      "node": "studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 21,
+      "root_pass": 18,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [
+        "TestRealProcess_APIAuthzBearerRequired",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_TwoCoresIsolatedDataDirs"
+      ],
+      "terminal_pass": 37,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 37,
+            "skipped": 0,
+            "tests_executed": 37,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-09--APPLICATION-07-REGRESSION-12-460382-1796666322949300285.json.z",
+      "receipt_sha256": "8e2e2b953d8baafe4eca08df701eeb27d2484b9a1255aa7d0e2924bd1121193f",
+      "id": "APPLICATION-07-REGRESSION-12",
+      "node": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": false,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 7,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [
+        "TestConnectLoopConnectsDirectly",
+        "TestDoDeployWorkloadMissingType",
+        "TestDoOpenDataChannelInvalidPort",
+        "TestDoQuarantinePeerInvalidIP",
+        "TestDoReadFileRejectsRelative",
+        "TestDoSelfUpdate404Response",
+        "TestDoUpdateConfig",
+        "TestEdgeParseSingleRangeInvalid",
+        "TestEdgeValidateOriginEmptyHost",
+        "TestExecCancellationAfterStartProperty",
+        "TestExecuteEdgeCacheStartWithHook",
+        "TestExecuteRoutesOptimize",
+        "TestFirstParam",
+        "TestHandleDownloadRangeRequest",
+        "TestHandleProxyClientHTTPForward",
+        "TestHandleStorageDirectoryTraversalPrevention",
+        "TestNewAgentEmptyServices",
+        "TestOriginMeta_HEAD_Success",
+        "TestParseBytes",
+        "TestParseOfferingCPUGHz",
+        "TestParseOfferingGPUWithRealValues",
+        "TestPruneOverLimit",
+        "TestReadLoopProcessesCommand",
+        "TestRuntimeExecPropertyHelper",
+        "TestSendLoopKeepalive",
+        "TestServeRangeFullMiss",
+        "TestStartEdgeCacheFromCommandStartsAndStops",
+        "TestStreamFull_OriginFetchesWithMultiWriter",
+        "TestUnmarshalDataChannelOffer",
+        "TestWSTransportDialWithTLSConfig"
+      ],
+      "terminal_pass": 12,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 1,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": false,
+            "error": "incomplete Go test events"
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-10--APPLICATION-07-REGRESSION-07-446348-1796666329555517221.json.z",
+      "receipt_sha256": "c9fa7e4a62da5fead793bd9cea24d2633d4f1b5727fc0ac360c58acd807fb3f8",
+      "id": "APPLICATION-07-REGRESSION-07",
+      "node": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 22,
+      "root_pass": 20,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [
+        "TestRealProcess_DefaultDataRootNotCWD",
+        "TestRealProcess_MemberSessionMatrix"
+      ],
+      "terminal_pass": 70,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 70,
+            "skipped": 0,
+            "tests_executed": 70,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-11--APPLICATION-07-REGRESSION-10-436063-1796666317614224868.json.z",
+      "receipt_sha256": "a759b4777a84479fbfc4d7ad91c808a4c28b01714661763a576f7ce69e1cd02b",
+      "id": "APPLICATION-07-REGRESSION-10",
+      "node": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 35,
+      "root_skip": [
+        "TestConnectAndReadLoopIntegration",
+        "TestSendLoopDeliversResults"
+      ],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 35,
+      "terminal_skip": [
+        "TestConnectAndReadLoopIntegration",
+        "TestSendLoopDeliversResults"
+      ],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 37,
+            "skipped": 2,
+            "tests_executed": 35,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-12--APPLICATION-07-REGRESSION-08-450917-1796666330595652185.json.z",
+      "receipt_sha256": "827fb81d6bf572b20396fceadc3c64615281b84cfbfef3aa06b4ca3b469acc94",
+      "id": "APPLICATION-07-REGRESSION-08",
+      "node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 22,
+      "root_pass": 19,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [
+        "TestClientSource_NoAuthTokenInQuery",
+        "TestRealProcess_GuestCommandPolicyCheck",
+        "TestRealProcess_StatePathsUnderDataDir"
+      ],
+      "terminal_pass": 68,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 68,
+            "skipped": 0,
+            "tests_executed": 68,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-13--APPLICATION-07-REGRESSION-16-433653-1796666329290462409.json.z",
+      "receipt_sha256": "2dcc9a8aaaa1f36170cdf847e8d292b9e23010a65746e6e93402bd647bbbb0c3",
+      "id": "APPLICATION-07-REGRESSION-16",
+      "node": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 36,
+      "root_skip": [
+        "TestDoSelfUpdateMirrorEnv"
+      ],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 42,
+      "terminal_skip": [
+        "TestDoSelfUpdateMirrorEnv"
+      ],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 43,
+            "skipped": 1,
+            "tests_executed": 42,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-14--APPLICATION-07-REGRESSION-15-455689-1796666329746411268.json.z",
+      "receipt_sha256": "08fedad92c0562bb9d74973bbdea9646ad057db52b315ee90f69513092b0d9dc",
+      "id": "APPLICATION-07-REGRESSION-15",
+      "node": "studio-meowghost-fastghost-281276-a297-99848dc9b-2r9l2",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 36,
+      "root_skip": [
+        "TestSendLoopSendsResultNew"
+      ],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 39,
+      "terminal_skip": [
+        "TestSendLoopSendsResultNew"
+      ],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 40,
+            "skipped": 1,
+            "tests_executed": 39,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 1
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-15--APPLICATION-07-REGRESSION-19-121540-1796666319455430565.json.z",
+      "receipt_sha256": "96e9273bd21a0289d7f68f98d166376126ed9c575ecc57f453bf0a5551dd80b7",
+      "id": "APPLICATION-07-REGRESSION-19",
+      "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 37,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 44,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 44,
+            "skipped": 0,
+            "tests_executed": 44,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-16--APPLICATION-07-REGRESSION-04-139234-1796666310489885146.json.z",
+      "receipt_sha256": "085d3fd8dcf1bec2cac7ba1de8b8ae36ec965d7e3407d9db1b95a1c8a3739f23",
+      "id": "APPLICATION-07-REGRESSION-04",
+      "node": "studio-unknown1927-unkn-node-2-281629-885a-79d5c6f559-28h2d",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 19,
+      "root_pass": 19,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 27,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 27,
+            "skipped": 0,
+            "tests_executed": 27,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server/middleware"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-17--APPLICATION-07-REGRESSION-02-133185-1796666314267934743.json.z",
+      "receipt_sha256": "2593677711d5a96e583a9ef0f6a2487ac7c5330bcaea736a7140b916988e926e",
+      "id": "APPLICATION-07-REGRESSION-02",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 13,
+      "root_pass": 13,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 19,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 19,
+            "skipped": 0,
+            "tests_executed": 19,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/internal/ddos"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-17--APPLICATION-07-REGRESSION-11-133127-1796666332198970928.json.z",
+      "receipt_sha256": "741d537119f33673a3a6c3013445375d731487a63ad5edaa9d735903ffa12422",
+      "id": "APPLICATION-07-REGRESSION-11",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 37,
+      "root_pass": 36,
+      "root_skip": [
+        "TestReadLoopHandlesBinaryFrame"
+      ],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 36,
+      "terminal_skip": [
+        "TestReadLoopHandlesBinaryFrame"
+      ],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 37,
+            "skipped": 1,
+            "tests_executed": 36,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-18--APPLICATION-07-REGRESSION-01-125190-1796666310635154387.json.z",
+      "receipt_sha256": "0ae98b6cfa49b667887a943e100907ddcbc3d222746f7f51ab788168edffe387",
+      "id": "APPLICATION-07-REGRESSION-01",
+      "node": "studio-unknown1927-unkn-node-4-281631-2399-6dc7dcd567-2hd5n",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 13,
+      "root_pass": 13,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 17,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 17,
+            "skipped": 0,
+            "tests_executed": 17,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/internal/ddos"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    },
+    {
+      "receipt": "node-19--APPLICATION-07-REGRESSION-05-120453-1796666311782747286.json.z",
+      "receipt_sha256": "d0fb7384bf3cdec768c660467bb1086c8ce643b0d78bf52b55d83560c23aa58b",
+      "id": "APPLICATION-07-REGRESSION-05",
+      "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "all_expected": true,
+      "bound_job_matches": true,
+      "source_matches": true,
+      "final_matches": true,
+      "selected_roots": 19,
+      "root_pass": 19,
+      "root_skip": [],
+      "root_fail": [],
+      "missing_selected_roots": [],
+      "terminal_pass": 35,
+      "terminal_skip": [],
+      "terminal_fail": [],
+      "commands": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 35,
+            "skipped": 0,
+            "tests_executed": 35,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server/middleware"
+            ]
+          },
+          "cleanup": {
+            "scope": "linux-owned-process-group",
+            "leader_reaped": true,
+            "group_gone": true,
+            "adopted_reaped": 0
+          },
+          "complete": true,
+          "race_warning": false
+        }
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      }
+    }
+  ],
+  "scope": "Four affected Go packages on immutable application07. Distinct executor hostnames are not proof of physical hosts. Actual skips remain skips."
+}

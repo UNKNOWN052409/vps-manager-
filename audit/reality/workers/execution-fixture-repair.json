@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "task": "INTEGRATION03 execution result fixture ownership repair",
+  "status": "FROZEN_TEST_READY_MASTER_INTEGRATION04_VALIDATION_PENDING",
+  "workspace": "D:/all project/vps manager-latest",
+  "write_scope": {
+    "source_tests": [
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/intent/e2e_pipeline_test.go"
+    ],
+    "manifest": "audit/reality/workers/execution-fixture-repair.json",
+    "production_files_written": [],
+    "other_files_written": []
+  },
+  "root_cause": {
+    "confidence": "confirmed deterministic source mismatch, consistent with source-bound acceptance failures; repaired tests not executed in this lane",
+    "description": "Both WebSocket fixture result pumps still called legacy ConnRegistry.DeliverResult(result). That compatibility API always returns false, so a real received command reply never completes the pending dispatch. SendCommandMultiplexed binds each waiter to node ID and the exact registered connection. The executor therefore reaches its existing 1-second or 5-second task deadline while the rejected-origin registry waiter remains pending (registry timeout is 60 seconds unless cleanup removes it).",
+    "entrypoint_to_sink": [
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "before_lines": [
+          249,
+          269,
+          286,
+          291,
+          293,
+          295
+        ],
+        "flow": "Register test-node with wsConn; RunDistributed dispatches over that socket; simulated agent echoes result; wsConn reader formerly invoked origin-free DeliverResult; task deadline produces failure."
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "before_lines": [
+          102,
+          114,
+          131,
+          143,
+          149,
+          152,
+          158
+        ],
+        "flow": "Register cell-test with wsConn; distributed executor sends a validated command over that socket; fixture replies; wsConn reader formerly invoked origin-free DeliverResult; task deadline produces failure."
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "lines": [
+          286,
+          295,
+          296,
+          349,
+          354,
+          355,
+          361,
+          362,
+          388
+        ],
+        "flow": "Dispatch stores nodeID+entry.Conn; DeliverResultFrom requires the current forward/reverse registry mapping and matching pending nodeID+conn; DeliverResult always rejects."
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "lines": [
+          285,
+          315,
+          316,
+          332,
+          333
+        ],
+        "flow": "Task-scoped timeout wraps dispatch result collection and surfaces context deadline exceeded."
+      }
+    ],
+    "receipt_binding_note": "Both changed-file preimages and the reviewed registry raw-file hash exactly match final_source in both inspected integration03 receipts, after remote formatting. Receipt source (pre-format) differs for executor test and registry; no equivalence of those raw byte hashes is claimed."
+  },
+  "changes": [
+    {
+      "path": "nexus/internal/executor/distributed_test.go",
+      "before": {
+        "bytes": 11215,
+        "sha256": "d165293ccf148996e05f99851750df755a77a6bc587520ccb97a823b43882b58"
+      },
+      "after": {
+        "bytes": 11240,
+        "sha256": "28d0d7543b9274500b76fbd7a6c63ea763d96edb348d5ee72d44ced1f6570e88"
+      },
+      "replacements": [
+        {
+          "preimage": "\t\t\treg.DeliverResult(result)",
+          "replacement": "\t\t\treg.DeliverResultFrom(\"test-node\", wsConn, result)"
+        }
+      ],
+      "review": "The pump reads results from the same wsConn successfully registered as test-node; forwards that identity and socket without using identity from the untrusted result payload."
+    },
+    {
+      "path": "nexus/internal/intent/e2e_pipeline_test.go",
+      "before": {
+        "bytes": 15627,
+        "sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9"
+      },
+      "after": {
+        "bytes": 15695,
+        "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26"
+      },
+      "replacements": [
+        {
+          "preimage": "\treg.Register(\"cell-test\", wsConn)",
+          "replacement": "\tif !reg.Register(\"cell-test\", wsConn) {\r\n\t\tt.Fatal(\"register test cell\")\r\n\t}"
+        },
+        {
+          "preimage": "\t\t\t\treg.DeliverResult(result)",
+          "replacement": "\t\t\t\treg.DeliverResultFrom(\"cell-test\", wsConn, result)"
+        }
+      ],
+      "review": "The pump reads results from the same wsConn registered as cell-test; forwards that identity and socket. Added fatal setup assertion for failed registration."
+    }
+  ],
+  "current_source_evidence": [
+    {
+      "path": "nexus/internal/executor/distributed_test.go",
+      "registration_lines": [
+        248,
+        249,
+        250,
+        251,
+        252
+      ],
+      "result_handoff_line": 269,
+      "unchanged_assertion_lines": [
+        292,
+        293,
+        294,
+        295,
+        296,
+        297
+      ],
+      "unchanged_deadlines": {
+        "outer_context": "5*time.Second at line 289",
+        "task": "time.Second at line 291",
+        "socket_and_cleanup": "5-second deadlines/watchdogs unchanged"
+      },
+      "cleanup_lines": [
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282
+      ]
+    },
+    {
+      "path": "nexus/internal/intent/e2e_pipeline_test.go",
+      "registration_lines": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "result_handoff_line": 133,
+      "unchanged_assertion_lines": [
+        153,
+        154,
+        155,
+        160,
+        161,
+        162
+      ],
+      "unchanged_deadlines": {
+        "outer_context": "10*time.Second at line 142",
+        "task": "5*time.Second at line 151"
+      },
+      "parallel_line": 40,
+      "cleanup_lines": [
+        90,
+        98,
+        110
+      ]
+    }
+  ],
+  "analogous_api_evidence": [
+    {
+      "path": "nexus/internal/fleet/transport_observe_test.go",
+      "lines": [
+        72,
+        81,
+        96
+      ],
+      "description": "Existing real-WebSocket transport fixture registers its Nexus-side wsConn and uses DeliverResultFrom with that exact socket and node ID."
+    },
+    {
+      "path": "nexus/internal/fleet/result_origin_test.go",
+      "lines": [
+        57,
+        60,
+        63,
+        66,
+        69,
+        72
+      ],
+      "description": "Existing production-dispatch regression rejects origin-free, cross-node and mismatched-connection results, preserves pending waiter, then accepts exactly one matching-origin result."
+    }
+  ],
+  "failure_receipts": [
+    {
+      "path": "audit/reality/raw/integration-03/node-13--INTEGRATION-03-FLEET-EXEC-408760-1796645274714543638.json.z",
+      "bytes": 96468,
+      "sha256": "a23a25aa86c5dffb7b4b3bdd93b92bdbec0b512c5d2e96f7ec3de71a22e05fb3",
+      "id": "INTEGRATION-03-FLEET-EXEC",
+      "attempt_id": "integration-03-fleet-exec-attempt-01",
+      "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "binding_status": "bound",
+      "matching_pre_fix_final_source": [
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "bytes": 11215,
+          "sha256": "d165293ccf148996e05f99851750df755a77a6bc587520ccb97a823b43882b58"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "bytes": 13956,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a"
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "bytes": 15627,
+          "sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-timeout",
+            "120s",
+            "./internal/fleet",
+            "./internal/executor"
+          ],
+          "exit_code": 1,
+          "events": [
+            {
+              "stdout_line": 1190,
+              "Time": "2026-12-07T20:07:53.930540233+08:00",
+              "Action": "output",
+              "Package": "github.com/omega-vps/nexus/internal/executor",
+              "Test": "TestDispatchOne_WithRealWS",
+              "Output": "    distributed_test.go:293: RunDistributed: distributed execution failed (1/1 chunks): node test-node chunk 0: context deadline exceeded\n"
+            },
+            {
+              "stdout_line": 1192,
+              "Time": "2026-12-07T20:07:53.930560725+08:00",
+              "Action": "fail",
+              "Package": "github.com/omega-vps/nexus/internal/executor",
+              "Test": "TestDispatchOne_WithRealWS",
+              "Elapsed": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "audit/reality/raw/integration-03/node-01--INTEGRATION-03-NEXUS-OTHER-0-101896-1796645344287596295.json.z",
+      "bytes": 173798,
+      "sha256": "92c426d58c3fd92fcf251e8c85081032becf889db744c9c2479b6ae6842db10c",
+      "id": "INTEGRATION-03-NEXUS-OTHER-0",
+      "attempt_id": "integration-03-nexus-other-0-attempt-01",
+      "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "binding_status": "bound",
+      "matching_pre_fix_final_source": [
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "bytes": 11215,
+          "sha256": "d165293ccf148996e05f99851750df755a77a6bc587520ccb97a823b43882b58"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "bytes": 13956,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a"
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "bytes": 15627,
+          "sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-timeout",
+            "120s",
+            "./cmd/gateway",
+            "./cmd/server/handlers",
+            "./cmd/studio-router",
+            "./internal/adapter",
+            "./internal/autonomy",
+            "./internal/bandwidth_merger/bond",
+            "./internal/bot",
+            "./internal/controller",
+            "./internal/deploy",
+            "./internal/execgraph",
+            "./internal/federated",
+            "./internal/graceful",
+            "./internal/intent",
+            "./internal/lb",
+            "./internal/market",
+            "./internal/mount",
+            "./internal/objectfabric",
+            "./internal/overlay",
+            "./internal/predictor",
+            "./internal/secegn",
+            "./internal/supervisor",
+            "./internal/turbo",
+            "./internal/wireguard"
+          ],
+          "exit_code": 1,
+          "events": [
+            {
+              "stdout_line": 8383,
+              "Time": "2026-12-07T20:08:31.961840318+08:00",
+              "Action": "output",
+              "Package": "github.com/omega-vps/nexus/internal/intent",
+              "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+              "Output": "    e2e_pipeline_test.go:152: RunDistributed failed: distributed execution failed (1/1 chunks): node cell-test chunk 0: context deadline exceeded\n"
+            },
+            {
+              "stdout_line": 8385,
+              "Time": "2026-12-07T20:08:31.96811297+08:00",
+              "Action": "fail",
+              "Package": "github.com/omega-vps/nexus/internal/intent",
+              "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+              "Elapsed": 5.09
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "compact_failure_receipt": {
+    "path": "audit/reality/integration-failure-details-03.json",
+    "bytes": 62413,
+    "sha256": "be9065b4d61b923ae59574f5c05646f38282c97f7a2a0fc06a2445bb6e2280a3",
+    "observed_failures": [
+      {
+        "test": "TestDispatchOne_WithRealWS",
+        "elapsed_seconds": 1,
+        "error": "distributed execution failed (1/1 chunks): node test-node chunk 0: context deadline exceeded"
+      },
+      {
+        "test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "elapsed_seconds": 5.09,
+        "error": "distributed execution failed (1/1 chunks): node cell-test chunk 0: context deadline exceeded"
+      }
+    ]
+  },
+  "static_verification": {
+    "read_back_changed_files": true,
+    "exact_inverse_of_planned_replacements_restores_preimages": true,
+    "preexisting_line_endings_preserved": true,
+    "no_origin_free_DeliverResult_calls_remaining_in_changed_files": true,
+    "original_task_deadlines_unchanged": true,
+    "original_output_and_protocol_assertions_unchanged": true,
+    "original_cleanup_unchanged": true,
+    "parallelism_unchanged": true,
+    "no_sleeps_or_retries_added": true,
+    "reviewed_source_freeze_hashes": [
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "bytes": 11240,
+        "sha256": "28d0d7543b9274500b76fbd7a6c63ea763d96edb348d5ee72d44ced1f6570e88"
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "bytes": 15695,
+        "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26"
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "bytes": 13956,
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a"
+      },
+      {
+        "path": "nexus/internal/fleet/transport_observe_test.go",
+        "bytes": 5636,
+        "sha256": "45c9f50721dd6a26bd9ec80ba6623a1e453dc902a4e42a1b526449357d9bde66"
+      },
+      {
+        "path": "nexus/internal/fleet/result_origin_test.go",
+        "bytes": 6680,
+        "sha256": "7b70fa76e27ad0add90d32bffc923a259fcfe758fc2636e01537b40ffbff154f"
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "bytes": 11936,
+        "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9"
+      },
+      {
+        "path": "nexus/internal/executor/distributed_property_test.go",
+        "bytes": 8026,
+        "sha256": "57f7b1cfcda7f87a800dffab8423ecec71c4c478fd6e54a43ab5d6a1461e7ee8"
+      }
+    ]
+  },
+  "validation": {
+    "commands_run": [],
+    "tests_executed": false,
+    "build_executed": false,
+    "race_executed": false,
+    "gofmt_executed": false,
+    "master_next": "Run source-bound integration04 with the unchanged named tests and task deadlines; record formatted source hashes and results.",
+    "expected_regressions": [
+      "TestDispatchOne_WithRealWS should collect exact [test-node] executed: my command through the current registered origin.",
+      "TestIntentPipeline_E2E_ExecuteOnCell should collect the accepted/command output via the current registered origin."
+    ],
+    "limits": [
+      "Static source and existing receipt review only; no repaired pass claimed.",
+      "These transport fixtures register a trusted fixture identity directly. This repair does not add or claim credential enrollment/HTTP-WebSocket handshake coverage.",
+      "No production result-origin checks, APIs, fleet sources, lifecycle fixtures, released main/ws files, or unrelated tests were edited."
+    ],
+    "known_blockers": []
+  }
+}

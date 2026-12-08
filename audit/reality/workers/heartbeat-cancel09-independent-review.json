@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "worker": "heartbeat-cancel09-independent-review",
+  "recorded_at": "2026-12-07T18:52:56.998Z",
+  "state": "ACCEPTED_FOR_BOUNDED_MASTER_SOURCE09_COMPOSITION",
+  "decision": {
+    "accepted": true,
+    "scope": "Exact two-hunk cancellation change against the staged nil-guard baseline, new deterministic cancellation fixture, and three retained focused execution receipts.",
+    "blocking_findings": [],
+    "production_or_full_source09_acceptance": false,
+    "reason": "Independent byte/hash, canonical job, source-map and paired Go-event reconciliation agrees with the bounded causal claims. The nil collector guard and failed-initial-write barrier remain intact."
+  },
+  "review_actions": {
+    "local_read_only_input_review": true,
+    "test_reruns": 0,
+    "shell_commands": 0,
+    "production_writes": 0,
+    "source_edits": 0,
+    "sole_output": "audit/reality/workers/heartbeat-cancel09-independent-review.json",
+    "completed_elastic_pilot_touched": false,
+    "optional_registry_discovery_resumed": false
+  },
+  "inputs": {
+    "root": "audit/reality/raw/heartbeat-cancel08-causal-20261207",
+    "manifest": {
+      "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/sha256-manifest.json",
+      "sha256": "a9d40ef23a99823d4b9720bcb951bbc3735296fc3c574434f97ef7f8db77d6ef",
+      "listed_files": 20,
+      "all_listed_bytes_and_hashes_verified": true
+    },
+    "artifacts": [
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/compatibility-offload-stdout.log",
+        "bytes": 38330,
+        "sha256": "f5e58487b9e1438e81f3e43694de982bfed12a6452774976a7cc916cd799f914",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/compatibility-plan.json",
+        "bytes": 928,
+        "sha256": "1c05b4b58bc4a83e145c909d0717bd87315afbfb199278a938736e77d5862d39",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/compatibility-receipt.json.z",
+        "bytes": 28651,
+        "sha256": "392d91607c2e7f57d76afb82d66e1c6be6b9c0aad7047227f73bca6d6da415b3",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/format-receipt.json",
+        "bytes": 1109,
+        "sha256": "e657bad9d97cdacb3b23d3965064383dcf374b606d0884c86afb1b1a295c09c4",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/green-receipt.json.z",
+        "bytes": 28408,
+        "sha256": "aa2387a2c6ca90bd0071efdb4fcb6d74efe7cddc3382742fed22b3120c05c3a6",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat_telemetry_property_test.go",
+        "bytes": 544,
+        "sha256": "4b33717c410fa489b09db8d465310806bb069b3841575c98e0ff8f64992c533a",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-cancel08.patch",
+        "bytes": 902,
+        "sha256": "49b8069a151e932c4233800b0060caf18b2ed4fdd18229dd0cb5db9ed43f93ec",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-main-after.go",
+        "bytes": 97809,
+        "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/heartbeat-main-before.go",
+        "bytes": 97554,
+        "sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/initial_heartbeat_cancel_property_test.formatted.go",
+        "bytes": 7044,
+        "sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/initial_heartbeat_cancel_property_test.raw.go",
+        "bytes": 6939,
+        "sha256": "9c9cb8b5c978333f6e028d9784de678da9286e751ea84f7ca36f2120d872a1cb",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/offload-stdout.log",
+        "bytes": 82653,
+        "sha256": "5747b5ca33b2f65f3d1b6f63bd993b51a8fb90025e478b9e01ae7bd887493779",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/packet_worker.py",
+        "bytes": 17289,
+        "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/plan.json",
+        "bytes": 2540,
+        "sha256": "87117491d0bf9b4def6a98344b191e39592255cd9fd6d2442366c10e217ee128",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/red-receipt.json.z",
+        "bytes": 27900,
+        "sha256": "3f52f0bcb81f11501c1124a95db6ccc740ce96e097af1fb95750a9cc9914c2b2",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/report.json",
+        "bytes": 18801,
+        "sha256": "7bcdf995c211e4222f62c0744b97e583f168fe06f2eea710ad71dce78295bf6d",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/result.json.z",
+        "bytes": 61632,
+        "sha256": "a130b60cc4d2cc2fb193388c9800abcf7efbf846925c14af79431f2b5d96ab08",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/run_cancel08.py",
+        "bytes": 6440,
+        "sha256": "2cdf3a393a4601a95db1517d9e08bcf7098af8df00339874721cd6c5d7b37793",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/run_compatibility08.py",
+        "bytes": 2743,
+        "sha256": "aba9cbaf632565820ac432a3acf564b24f25d17026a78b68c8a37c149a3cca91",
+        "verified": true
+      },
+      {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/source-packet.json.z",
+        "bytes": 615539,
+        "sha256": "e2d0579d58f9871d86043c78c1f154f0552a17e182bd5fbdd52c53b8858d3aa3",
+        "verified": true
+      }
+    ]
+  },
+  "source_proof": {
+    "baseline_main_sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+    "candidate_main_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+    "patch_sha256": "49b8069a151e932c4233800b0060caf18b2ed4fdd18229dd0cb5db9ed43f93ec",
+    "exact_unified_patch_applied_in_memory_reproduced_candidate": true,
+    "hunks": [
+      {
+        "before_line": 1921,
+        "before_lines": 7,
+        "after_line": 1921,
+        "after_lines": 11
+      },
+      {
+        "before_line": 1971,
+        "before_lines": 6,
+        "after_line": 1975,
+        "after_lines": 11
+      }
+    ],
+    "source_packet_sha256": "e2d0579d58f9871d86043c78c1f154f0552a17e182bd5fbdd52c53b8858d3aa3",
+    "packet_members": 231,
+    "all_decoded_packet_bytes_match_packet_sha256_map": true,
+    "packet_raw_map_sha256": "923c15ba4cfe7dd6e65c177983d865c051780af05bf3890f44e4dd90d86ba413",
+    "raw_fixture_sha256": "9c9cb8b5c978333f6e028d9784de678da9286e751ea84f7ca36f2120d872a1cb",
+    "formatted_fixture_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+    "normalization": {
+      "raw_fixture_matches_packet_and_plan": true,
+      "formatted_fixture_matches_retained_format_receipt_and_result": true,
+      "both_causal_conditions_use_identical_formatted_bytes": true,
+      "performed_before_both_causal_conditions": true,
+      "retained_gofmt_exit": 0,
+      "pinned_gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+      "rerun_by_reviewer": false
+    },
+    "causal_members_each": 231,
+    "only_red_to_green_member_delta": [
+      "sentry/cmd/agent/main.go"
+    ],
+    "all_other_red_green_member_bytes_identical": true,
+    "compatibility_members": 232,
+    "only_green_to_compatibility_addition": [
+      "sentry/cmd/agent/heartbeat_telemetry_property_test.go"
+    ],
+    "all_shared_green_compatibility_member_bytes_identical": true,
+    "all_three_initial_input_and_final_maps_verified": true,
+    "source07_archive_reference": {
+      "sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+      "authority": "Retained plan reference only; the wider source07 archive was not reopened or independently re-certified in this review."
+    }
+  },
+  "execution_evidence": {
+    "method": "Parse each complete retained stdout JSON stream; pair every named run with a pass/fail/skip terminal event, count repetitions without deduplicating them, enforce selected-root membership and package terminal state. Independently reconstruct each canonical job contract from the inspected driver and plans.",
+    "canonical_job_hashes_verified": {
+      "red": {
+        "canonical_job_sha256": "fdab0e53a5c30aa68893035835587c520c3ed113788cf00a01ee179b28ddcc29",
+        "matched": true
+      },
+      "green": {
+        "canonical_job_sha256": "eda23601975bf68a8300a6bb548a811b94e6e270a21ff2353cc396600aff9fc7",
+        "matched": true
+      },
+      "compatibility": {
+        "canonical_job_sha256": "ecdee29489248833daa288ce999886acaef5b5a0531ef1545254aab494c3529c",
+        "matched": true
+      }
+    },
+    "red": {
+      "id": "HEARTBEAT-CANCEL08-RED",
+      "node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "attempt_id": "red-attempt01",
+      "job_sha256": "fdab0e53a5c30aa68893035835587c520c3ed113788cf00a01ee179b28ddcc29",
+      "source_members": 231,
+      "source_map_sha256": "8624e81d8dc54bbfd02f2e836dd23ca7df254039a9f73fe0f41ff4f1e4b424c0",
+      "initial_final_map_verified": true,
+      "go_version": "go version go1.26.3 linux/amd64",
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=45s",
+        "-run",
+        "^(TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty|TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty)$",
+        "./cmd/agent"
+      ],
+      "exit_code": 1,
+      "seconds": 9.577122054994106,
+      "root_events": {
+        "pass": 0,
+        "fail": 2,
+        "skip": 0
+      },
+      "named_events": {
+        "pass": 0,
+        "fail": 2,
+        "skip": 0
+      },
+      "unique_roots": 2,
+      "per_test_counts": {
+        "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty": {
+          "pass": 0,
+          "fail": 1,
+          "skip": 0
+        },
+        "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty": {
+          "pass": 0,
+          "fail": 1,
+          "skip": 0
+        }
+      },
+      "package_terminal_events": [
+        {
+          "package": "github.com/omega-vps/sentry/cmd/agent",
+          "action": "fail"
+        }
+      ],
+      "failure_messages": [
+        "initial_heartbeat_cancel_property_test.go:206: cancellation did not close the unpublished transport while its initial Write was blocked",
+        "initial_heartbeat_cancel_property_test.go:240: successful initial Write was followed by publication/startup traffic after cancellation"
+      ],
+      "output_complete": true,
+      "stdout_sha256": "ef2735bac26ead42eed2038a18d072011f6b4f6d7b2ceedb8c7dfd406ebeea52",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "paired_run_terminal_events_verified": true,
+      "compiled_assertion_failures_verified": true,
+      "failure_locations_match_formatted_fixture": true,
+      "receipt_sha256": "3f52f0bcb81f11501c1124a95db6ccc740ce96e097af1fb95750a9cc9914c2b2"
+    },
+    "green": {
+      "id": "HEARTBEAT-CANCEL08-GREEN",
+      "node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "attempt_id": "green-attempt01",
+      "job_sha256": "eda23601975bf68a8300a6bb548a811b94e6e270a21ff2353cc396600aff9fc7",
+      "source_members": 231,
+      "source_map_sha256": "cfbae66e6c56b3fe3f9fcb08bf57e2d9f10408e68774788750ce01128e9c9602",
+      "initial_final_map_verified": true,
+      "go_version": "go version go1.26.3 linux/amd64",
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-json",
+        "-race",
+        "-count=5",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=45s",
+        "-run",
+        "^(TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty|TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty)$",
+        "./cmd/agent"
+      ],
+      "exit_code": 0,
+      "seconds": 9.772894331952557,
+      "root_events": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      },
+      "named_events": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      },
+      "unique_roots": 2,
+      "per_test_counts": {
+        "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty": {
+          "pass": 5,
+          "fail": 0,
+          "skip": 0
+        },
+        "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty": {
+          "pass": 5,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "package_terminal_events": [
+        {
+          "package": "github.com/omega-vps/sentry/cmd/agent",
+          "action": "pass"
+        }
+      ],
+      "failure_messages": [],
+      "output_complete": true,
+      "stdout_sha256": "1b6efc7a4d5ab089354c29eaaa9874c378e6ccb264ff96d2d485130317bba88a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "paired_run_terminal_events_verified": true,
+      "repetitions_per_root": 5,
+      "receipt_sha256": "aa2387a2c6ca90bd0071efdb4fcb6d74efe7cddc3382742fed22b3120c05c3a6"
+    },
+    "compatibility": {
+      "id": "HEARTBEAT-CANCEL08-COMPATIBILITY",
+      "node": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+      "attempt_id": "compatibility-attempt01",
+      "job_sha256": "ecdee29489248833daa288ce999886acaef5b5a0531ef1545254aab494c3529c",
+      "source_members": 232,
+      "source_map_sha256": "d6fe59b32421e95e82d6ab4dc60d6674b8cfb383d1668fc53aa2aa290be154e2",
+      "initial_final_map_verified": true,
+      "go_version": "go version go1.26.3 linux/amd64",
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=60s",
+        "-run",
+        "^(TestConnectLoopInitialHeartbeatOrderProperty|TestConnectLoopRejectsFailedInitialHeartbeatProperty|TestInitialHeartbeatUnavailableTelemetryFailsClosed)$",
+        "./cmd/agent"
+      ],
+      "exit_code": 0,
+      "seconds": 15.317413745971862,
+      "root_events": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "named_events": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "unique_roots": 3,
+      "per_test_counts": {
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "TestConnectLoopInitialHeartbeatOrderProperty/storage-enabled-binary": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "TestConnectLoopInitialHeartbeatOrderProperty/storage-disabled-text": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "TestConnectLoopInitialHeartbeatOrderProperty": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "TestConnectLoopRejectsFailedInitialHeartbeatProperty": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "package_terminal_events": [
+        {
+          "package": "github.com/omega-vps/sentry/cmd/agent",
+          "action": "pass"
+        }
+      ],
+      "failure_messages": [],
+      "output_complete": true,
+      "stdout_sha256": "4987bc5c2fc68793082061fb223e7500554286baf292fc1a88e5f0c823c4f445",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "paired_run_terminal_events_verified": true,
+      "receipt_sha256": "392d91607c2e7f57d76afb82d66e1c6be6b9c0aad7047227f73bca6d6da415b3",
+      "note": "Five named pass events include three top-level roots and two order-property subtests; this is not five roots."
+    },
+    "all_command_capture_byte_counts_reconciled": true,
+    "all_stdout_lines_valid_go_json": true,
+    "no_unpaired_named_events": true,
+    "no_skips": true,
+    "no_setup_compile_panic_or_data_race_diagnostic": true,
+    "retained_receipt_cleanup_fields": {
+      "scope": "linux-owned-process-group",
+      "leader_reaped": true,
+      "group_gone": true,
+      "authority": "Verified as retained command receipt fields; no new process or host observation performed by reviewer."
+    },
+    "log_and_wrapper_binding": {
+      "offload_result_envelope_matches_result_blob": true,
+      "result_plan_driver_packet_hashes_verified": true,
+      "result_embedded_red_green_blobs_match_standalone_compressed_receipts": true,
+      "compatibility_offload_envelope_matches_standalone_compressed_receipt": true,
+      "compatibility_plan_and_driver_hashes_verified": true
+    },
+    "tool_provenance": {
+      "causal_pinned_go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "causal_pinned_gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+      "compatibility": "Receipt records go1.26.3 linux/amd64 and PATH-based go argv; it does not separately record a compatibility executable byte digest. No stronger binary-identity claim is made."
+    }
+  },
+  "code_review": {
+    "only_causal_main_delta": true,
+    "private_transport_cancellation": {
+      "candidate_lines": [
+        1925,
+        1926,
+        1927
+      ],
+      "finding": "context.AfterFunc is registered after successful dial and before sendHeartbeatTo. Its callback closes the local unpublished transport without taking wsMu. stopInitialCancel is called after the initial heartbeat returns."
+    },
+    "failed_write_barrier": {
+      "candidate_lines": [
+        1928,
+        1929,
+        1930,
+        1933,
+        1955
+      ],
+      "finding": "The existing close, wrapped initial-heartbeat error, cancellation-aware retry path and continue barrier remain. A failed initial heartbeat cannot reach the assignment through this control flow."
+    },
+    "publication_checkpoint": {
+      "candidate_lines": [
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983
+      ],
+      "finding": "A context already cancelled when checked under connMu closes the candidate and returns before assigning a.conn. Storage advertisement and readLoop startup remain after publication."
+    },
+    "nil_guard": {
+      "candidate_lines": [
+        2513,
+        2514,
+        2515,
+        2517
+      ],
+      "entire_sendHeartbeatTo_function_byte_identical": true,
+      "guard_preserved": true,
+      "finding": "The nil statsCol error is still returned before Sample or any websocket use; the compatibility receipt includes the real nil-collector regression root."
+    },
+    "test_validity": {
+      "production_entry": "Actual agent.connectLoop invoked over an httptest websocket upgrade; no substitute connectLoop or production test hook.",
+      "blocked_write": "Transport wrapper gates the first application Write until Close. Test verifies privacy before cancel, observes Close, waits for connectLoop and checks one write attempt plus no final published connection.",
+      "successful_write": "Wrapper performs a real successful net.Conn.Write, cancels synchronously before returning to production, then checks closure, loop completion, one write and no observed post-cancel startup publication writer.",
+      "fixture_dependency": "initialHeartbeatInventory in the packet is a fixed inventory fixture. The production platform collector is real; the resource inventory is supplied by the fixture. No fresh-resource-discovery claim follows from these tests.",
+      "non_vacuity": "Both old-main conditions reach the corresponding formatted-fixture assertions at lines 206 and 240. Green uses the same formatted fixture, all other source bytes and focused run filter.",
+      "observation_bound": "SetWriteDeadline checks a.conn under connMu after cancellation; the fixture therefore observes startup writer activity under these arranged schedules. It is not a universal history of every transient publication.",
+      "cleanup": "Fixture cancels, closes owned transports, waits for connectLoop with an assertion deadline and restores the dialer; no parallel roots. Passing retained runs have no join-failure or race diagnostics."
+    }
+  },
+  "explicit_limits": [
+    {
+      "id": "PUBLICATION_CHECK_RACE",
+      "blocking_for_bounded_acceptance": false,
+      "source_lines": [
+        1978,
+        1983
+      ],
+      "limit": "ctx.Err() and a.conn assignment do not synchronize atomically with arbitrary concurrent cancellation. Cancellation just after the checkpoint can still be followed by publication and startup traffic; the callback has already been stopped. No absolute no-postcancel-publication contract is proved."
+    },
+    {
+      "id": "TELEMETRY_AND_INVENTORY",
+      "blocking_for_bounded_acceptance": false,
+      "source_lines": [
+        1926,
+        2517,
+        2519
+      ],
+      "limit": "Closing the transport does not interrupt synchronous Sample, offering/inventory work or serialization. These tests do not establish connectLoop return or a cancellation deadline while those operations are stalled."
+    },
+    {
+      "id": "LOCK_WAIT",
+      "blocking_for_bounded_acceptance": false,
+      "source_lines": [
+        1977,
+        2034
+      ],
+      "limit": "connMu and wsMu acquisition remain non-context-aware. The callback can close the candidate socket without wsMu, but cannot wake a goroutine waiting for either mutex. No bounded mutex-wait termination claim is supported."
+    },
+    {
+      "id": "AFTERFUNC_CALLBACK",
+      "blocking_for_bounded_acceptance": false,
+      "source_lines": [
+        1925,
+        1927
+      ],
+      "limit": "Stopping AfterFunc does not join an already-started callback. Duplicate transport Close is tolerated by this path; these fixtures do not prove all callback goroutines have returned at connectLoop exit."
+    },
+    {
+      "id": "DETERMINISTIC_AND_FOCUSED",
+      "blocking_for_bounded_acceptance": false,
+      "limit": "The transport gate proves the two arranged schedules with real production control flow. Ten green passes are two roots repeated five times, with no skips; this is not arbitrary network timing, server acknowledgement, broad integration or live source09 acceptance."
+    },
+    {
+      "id": "COMPOSITION_BOUNDARY",
+      "blocking_for_bounded_acceptance": false,
+      "limit": "Only the staged before/after main, dedicated fixture and focused 231/232-member packets are accepted here. A master composition including state-path/client fixes is a new source closure and has no execution proof from these receipts."
+    }
+  ],
+  "handoff": {
+    "status": "READY_FOR_MASTER_BOUNDED_SOURCE09_COMPOSITION",
+    "candidate_main_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+    "new_test_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+    "patch_sha256": "49b8069a151e932c4233800b0060caf18b2ed4fdd18229dd0cb5db9ed43f93ec",
+    "apply_scope": "Use the two reviewed hunks and retain the exact formatted cancellation test while preserving the nil collector guard. Do not treat this staged main as authority to overwrite unrelated master work.",
+    "next_owner": "Master owns source09 composition, immutable closure and any newly composed validation.",
+    "review_blockers": [],
+    "new_runs_started": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "case": "executor_process",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "361a4fc83357344bff36213883984599b21b3af296109b7397ccf8717fbe69c6",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestManagerProcessSnapshotsDoNotAlias)$",
+    "./internal/executor"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/executor\t0.002s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "--- FAIL: TestManagerProcessSnapshotsDoNotAlias (0.00s)\n    snapshot_property_test.go:188: GetProcess and List share a process\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/internal/executor\t0.003s\nFAIL\n"
+    }
+  }
+}

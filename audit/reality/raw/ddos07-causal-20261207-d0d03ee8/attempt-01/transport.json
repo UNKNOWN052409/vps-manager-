@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "command": "ms-offload \"msc rs status && python3 run_ddos07.py\" from small isolated staging directory",
+  "outer_exit_code": 1,
+  "component_tests_executed": 0,
+  "observed_cluster_eligible": "20/20",
+  "reported_remote_directory": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8",
+  "attempt": "01",
+  "source_restored": true,
+  "red": {
+    "label": "red-source05-preimage",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-mod=readonly",
+      "-count=1",
+      "-p=2",
+      "-timeout=90s",
+      "-run=^(TestDDoSSequentialRequestsBeyondConnectionCap|TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing|TestDDoSDownstreamReturnsAndPanicsReleaseSlot|TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns|TestDDoSHijackedConnectionOwnsSlotUntilClose|TestDDoSHijackedCloseErrorReturnsSlot)$",
+      "./cmd/server/middleware"
+    ],
+    "cwd": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus",
+    "environment_overrides": {
+      "GOMAXPROCS": "2",
+      "GOWORK": "off",
+      "GOENV": "off"
+    },
+    "timeout_seconds": 300,
+    "started_unix": 1796664589.2599905,
+    "finished_unix": 1796664589.2618258,
+    "exit_code": null,
+    "problem": "FileNotFoundError: [Errno 2] No such file or directory: 'go'",
+    "logs": {
+      "stdout": {
+        "file": "red-source05-preimage.stdout.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "red-source05-preimage.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "green": {
+    "label": "green-ddos07",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-mod=readonly",
+      "-count=1",
+      "-p=2",
+      "-timeout=120s",
+      "./internal/ddos",
+      "./cmd/server/middleware"
+    ],
+    "cwd": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus",
+    "environment_overrides": {
+      "GOMAXPROCS": "2",
+      "GOWORK": "off",
+      "GOENV": "off"
+    },
+    "timeout_seconds": 300,
+    "started_unix": 1796664589.3212132,
+    "finished_unix": 1796664589.3222494,
+    "exit_code": null,
+    "problem": "FileNotFoundError: [Errno 2] No such file or directory: 'go'",
+    "logs": {
+      "stdout": {
+        "file": "green-ddos07.stdout.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "green-ddos07.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "conclusion": "Toolchain command lookup failed before Go execution; not a causal red/green result."
+}

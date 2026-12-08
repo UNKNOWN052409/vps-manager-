@@ -1,39 +1,17 @@
-// Package universalcomputefabric implements the Universal Compute Fabric —
-// the top-level orchestration layer that makes every compute resource (VPS,
-// bare metal, edge, container, notebook) act as a single, unified execution
-// platform.
-//
-// This is NOT a hypervisor. A hypervisor manages VMs. The UCF manages
-// capability-aware cell pools, autonomous lifecycle, multi-cell workloads,
-// adaptive placement, and execution contracts across all providers.
-//
-// Architecture:
-//
-//	┌──────────────────────────────────────────┐
-//	│           Universal Compute Fabric        │
-//	│  ┌──────────┐ ┌──────────┐ ┌──────────┐  │
-//	│  │ Cell Pool │ │ Placement│ │Lifecycle │  │
-//	│  │ Manager   │ │ Planner  │ │ Manager  │  │
-//	│  └────┬─────┘ └────┬─────┘ └────┬─────┘  │
-//	│       │             │            │         │
-//	│  ┌────┴─────────────┴────────────┴─────┐  │
-//	│  │          Execution Router           │  │
-//	│  └────────────────┬────────────────────┘  │
-//	└───────────────────┼───────────────────────┘
-//	                    │
-//	       ┌────────────┼────────────┐
-//	    VPS Cells   Edge Cells   Container Cells
+// Package universalcomputefabric provides local cell inventory, placement proposals,
+// and admission reservations. Command dispatch belongs to the caller; a route or
+// reservation is not evidence of remote execution, quota enforcement, or completion.
 package universalcomputefabric
 
 import (
 	"context"
 	"log/slog"
 	"math"
-	"sort"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/omega-vps/nexus/internal/cognitive"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/hypervisor"
 	"github.com/omega-vps/nexus/internal/optimizer"
@@ -56,7 +34,15 @@ type CellPool struct {
 	byRegion   map[string]map[string]bool // region → set of cell IDs
 	byOffering map[string]map[string]bool // offering type → set of cell IDs
 
-	maxPoolSize int
+	maxPoolSize           int
+	freshnessTTL          time.Duration
+	clock                 func() time.Time
+	generation            uint64
+	reservations          map[string]*workloadReservation
+	cellLeases            map[string]cognitive.Reservation
+	maxLeaseRecords       int
+	reservationEntries    int
+	maxReservationEntries int
 }
 
 // PooledCell is a cell in the compute pool.
@@ -85,11 +71,17 @@ type PooledCell struct {
 // NewCellPool creates a compute cell pool.
 func NewCellPool() *CellPool {
 	return &CellPool{
-		cells:       make(map[string]*PooledCell),
-		byProvider:  make(map[string]map[string]bool),
-		byRegion:    make(map[string]map[string]bool),
-		byOffering:  make(map[string]map[string]bool),
-		maxPoolSize: 10000,
+		cells:                 make(map[string]*PooledCell),
+		byProvider:            make(map[string]map[string]bool),
+		byRegion:              make(map[string]map[string]bool),
+		byOffering:            make(map[string]map[string]bool),
+		maxPoolSize:           10000,
+		freshnessTTL:          DefaultCellFreshnessTTL,
+		clock:                 time.Now,
+		reservations:          make(map[string]*workloadReservation),
+		cellLeases:            make(map[string]cognitive.Reservation),
+		maxLeaseRecords:       DefaultMaxLeaseRecords,
+		maxReservationEntries: DefaultMaxReservationEntries,
 	}
 }
 
@@ -98,54 +90,27 @@ func (cp *CellPool) AddOrUpdate(cellID, provider, region string, offering fleet.
 	cp.mu.Lock()
 	defer cp.mu.Unlock()
 
-	existing, ok := cp.cells[cellID]
+	now := cp.nowLocked()
+	cell, ok := cp.cells[cellID]
 	if ok {
-		existing.Provider = provider
-		existing.Region = region
-		existing.CPUCores = cpuCores
-		existing.RAMGB = ramGB
-		existing.DiskGB = diskGB
-		existing.Bandwidth = bw
-		existing.CostPerHour = cost
-		existing.LastSeen = time.Now()
-		existing.Status = fleet.StatusAlive
-		return
+		cp.unindexLocked(cell)
+	} else {
+		cell = &PooledCell{ID: cellID, JoinedAt: now, Score: 1.0}
+		cp.cells[cellID] = cell
 	}
+	cell.Provider = provider
+	cell.Region = region
+	cell.Offering = offering
+	cell.CPUCores = cpuCores
+	cell.RAMGB = ramGB
+	cell.DiskGB = diskGB
+	cell.Bandwidth = bw
+	cell.CostPerHour = cost
+	cell.LastSeen = now
+	cell.Status = fleet.StatusAlive
+	cp.indexLocked(cell)
+	cp.generation++
 
-	cp.cells[cellID] = &PooledCell{
-		ID:          cellID,
-		Provider:    provider,
-		Region:      region,
-		Offering:    offering,
-		Status:      fleet.StatusAlive,
-		CPUCores:    cpuCores,
-		RAMGB:       ramGB,
-		DiskGB:      diskGB,
-		Bandwidth:   bw,
-		CostPerHour: cost,
-		Score:       1.0,
-		LastSeen:    time.Now(),
-		JoinedAt:    time.Now(),
-	}
-
-	// Indexes
-	if cp.byProvider[provider] == nil {
-		cp.byProvider[provider] = make(map[string]bool)
-	}
-	cp.byProvider[provider][cellID] = true
-
-	if cp.byRegion[region] == nil {
-		cp.byRegion[region] = make(map[string]bool)
-	}
-	cp.byRegion[region][cellID] = true
-
-	offKey := string(offering)
-	if cp.byOffering[offKey] == nil {
-		cp.byOffering[offKey] = make(map[string]bool)
-	}
-	cp.byOffering[offKey][cellID] = true
-
-	// Prune if over limit
 	if len(cp.cells) > cp.maxPoolSize {
 		cp.pruneOldest()
 	}
@@ -155,30 +120,26 @@ func (cp *CellPool) AddOrUpdate(cellID, provider, region string, offering fleet.
 func (cp *CellPool) Remove(cellID string) {
 	cp.mu.Lock()
 	defer cp.mu.Unlock()
-
-	if cell, ok := cp.cells[cellID]; ok {
-		delete(cp.byProvider[cell.Provider], cellID)
-		delete(cp.byRegion[cell.Region], cellID)
-		delete(cp.byOffering[string(cell.Offering)], cellID)
-		delete(cp.cells, cellID)
-	}
+	cp.removeLocked(cellID)
 }
 
-// Get returns a cell by ID.
+// Get returns an independent snapshot of a cell, or nil if absent.
 func (cp *CellPool) Get(cellID string) *PooledCell {
 	cp.mu.RLock()
 	defer cp.mu.RUnlock()
-	return cp.cells[cellID]
+	return cloneCell(cp.cells[cellID])
 }
 
-// List returns all cells matching optional filters.
+// List returns independent snapshots matching optional filters. aliveOnly also
+// requires LastSeen to be within the observation freshness window.
 func (cp *CellPool) List(provider, region, offering string, aliveOnly bool) []*PooledCell {
 	cp.mu.RLock()
 	defer cp.mu.RUnlock()
 
+	now := cp.nowLocked()
 	var result []*PooledCell
 	for _, cell := range cp.cells {
-		if aliveOnly && cell.Status != fleet.StatusAlive {
+		if aliveOnly && !cp.eligibleLocked(cell, now) {
 			continue
 		}
 		if provider != "" && cell.Provider != provider {
@@ -190,33 +151,22 @@ func (cp *CellPool) List(provider, region, offering string, aliveOnly bool) []*P
 		if offering != "" && string(cell.Offering) != offering {
 			continue
 		}
-		result = append(result, cell)
+		result = append(result, cloneCell(cell))
 	}
 
-	// Sort by score descending
-	sort.Slice(result, func(i, j int) bool {
-		return result[i].Score > result[j].Score
-	})
+	sortCandidates(result, "any")
 	return result
 }
 
-// AggregateResources returns total resources across all alive cells.
+// AggregateResources returns advertised resources across fresh Alive cells.
+// These totals do not measure cgroup quotas or subtract active reservations.
 func (cp *CellPool) AggregateResources() (cores int, ramGB float64, diskGB uint64, cells int) {
-	cp.mu.RLock()
-	defer cp.mu.RUnlock()
-
-	for _, cell := range cp.cells {
-		if cell.Status == fleet.StatusAlive {
-			cores += cell.CPUCores
-			ramGB += cell.RAMGB
-			diskGB += cell.DiskGB
-			cells++
-		}
-	}
-	return
+	snapshot := cp.Snapshot()
+	return snapshot.TotalCores, snapshot.TotalRAMGB, snapshot.TotalDiskGB, snapshot.AliveCells
 }
 
-// UpdateMetrics updates measured metrics for a cell.
+// UpdateMetrics records a new observation. CPUUsage is a fraction of capacity.
+// Callers must not pass cached metrics merely to keep LastSeen fresh.
 func (cp *CellPool) UpdateMetrics(cellID string, cpuUsage, ramUsage, loadAvg1 float64) {
 	cp.mu.Lock()
 	defer cp.mu.Unlock()
@@ -225,7 +175,8 @@ func (cp *CellPool) UpdateMetrics(cellID string, cpuUsage, ramUsage, loadAvg1 fl
 		cell.CPUUsage = cpuUsage
 		cell.RAMUsage = ramUsage
 		cell.LoadAvg1 = loadAvg1
-		cell.LastSeen = time.Now()
+		cell.LastSeen = cp.nowLocked()
+		cp.generation++
 	}
 }
 
@@ -240,15 +191,16 @@ func (cp *CellPool) RecomputeScores() {
 		relWeight = 0.2
 	}
 
+	now := cp.nowLocked()
 	for _, cell := range cp.cells {
 		// Score components (0-1 each)
 		reliability := 1.0 - math.Min(cell.CPUUsage, 1.0)*0.5
 		capability := math.Min(float64(cell.CPUCores)/16.0+cell.RAMGB/32.0, 1.0)
 		freshness := 1.0
-		if time.Since(cell.LastSeen) > 5*time.Minute {
+		if now.Sub(cell.LastSeen) > 5*time.Minute {
 			freshness = 0.5
 		}
-		if time.Since(cell.LastSeen) > 15*time.Minute {
+		if now.Sub(cell.LastSeen) > 15*time.Minute {
 			freshness = 0.2
 		}
 
@@ -259,57 +211,31 @@ func (cp *CellPool) RecomputeScores() {
 			freshness*0.25 +
 			cost*(1-relWeight-0.25-0.25)
 	}
+	cp.generation++
 }
 
-// pruneOldest removes the least-recently-seen cell.
+// pruneOldest removes the least-recently-seen unreserved cell. The pool lock
+// must be held. An active lease keeps its cell ID owned even if inventory is removed.
 func (cp *CellPool) pruneOldest() {
-	var oldestID string
-	var oldestTime time.Time
-	first := true
-	for id, cell := range cp.cells {
-		if first || cell.LastSeen.Before(oldestTime) {
-			oldestTime = cell.LastSeen
-			oldestID = id
-			first = false
+	var oldest *PooledCell
+	now := cp.nowLocked()
+	for _, cell := range cp.cells {
+		if cp.reservedLocked(cell.ID, now) {
+			continue
+		}
+		if oldest == nil || cell.LastSeen.Before(oldest.LastSeen) ||
+			(cell.LastSeen.Equal(oldest.LastSeen) && cell.ID < oldest.ID) {
+			oldest = cell
 		}
 	}
-	if oldestID != "" {
-		// Direct deletion — lock is already held by AddOrUpdate.
-		if cell, ok := cp.cells[oldestID]; ok {
-			delete(cp.byProvider[cell.Provider], oldestID)
-			delete(cp.byRegion[cell.Region], oldestID)
-			delete(cp.byOffering[string(cell.Offering)], oldestID)
-		}
-		delete(cp.cells, oldestID)
+	if oldest != nil {
+		cp.removeLocked(oldest.ID)
 	}
 }
 
 // Stats returns cell pool statistics.
 func (cp *CellPool) Stats() map[string]interface{} {
-	cp.mu.RLock()
-	defer cp.mu.RUnlock()
-
-	providerBreakdown := make(map[string]int)
-	aliveCount := 0
-	totalCores := 0
-	totalRAM := 0.0
-
-	for _, cell := range cp.cells {
-		providerBreakdown[cell.Provider]++
-		if cell.Status == fleet.StatusAlive {
-			aliveCount++
-			totalCores += cell.CPUCores
-			totalRAM += cell.RAMGB
-		}
-	}
-
-	return map[string]interface{}{
-		"total_cells":  len(cp.cells),
-		"alive_cells":  aliveCount,
-		"total_cores":  totalCores,
-		"total_ram_gb": totalRAM,
-		"by_provider":  providerBreakdown,
-	}
+	return cp.Snapshot().Stats()
 }
 
 // ── Placement Planner ──
@@ -322,9 +248,12 @@ type PlacementPlan struct {
 	Strategy     string            `json:"strategy"`     // "single", "spread", "pack", "any"
 	Replicas     int               `json:"replicas"`
 	Constraints  map[string]string `json:"constraints,omitempty"`
+	Status       string            `json:"status"` // always "proposed"
+	Reason       string            `json:"reason,omitempty"`
+	provider     string
 }
 
-// PlacementPlanner devises optimal placement strategies for workloads.
+// PlacementPlanner produces deterministic local placement proposals.
 type PlacementPlanner struct {
 	pool *CellPool
 	mu   sync.Mutex
@@ -340,76 +269,45 @@ func NewPlacementPlanner(pool *CellPool) *PlacementPlanner {
 
 // Plan creates a placement plan for a workload.
 func (pp *PlacementPlanner) Plan(workloadID, workloadType string, requirements *WorkloadRequirements) *PlacementPlan {
-	pp.mu.Lock()
-	defer pp.mu.Unlock()
-
+	reqs, reason := normalizeRequirements(requirements)
 	plan := &PlacementPlan{
 		WorkloadID:   workloadID,
 		WorkloadType: workloadType,
-		Strategy:     requirements.Strategy,
-		Replicas:     requirements.Replicas,
-		Constraints:  requirements.Constraints,
+		Status:       "proposed",
+		Reason:       reason,
 	}
-
-	candidates := pp.pool.List("", "", "", true)
-
-	// Filter by constraints
-	if len(requirements.Constraints) > 0 {
-		var filtered []*PooledCell
-		for _, cell := range candidates {
-			if matchesConstraints(cell, requirements.Constraints) {
-				filtered = append(filtered, cell)
-			}
-		}
-		candidates = filtered
-	}
-
-	// Filter by resource requirements
-	if requirements.MinCPUCores > 0 || requirements.MinRAMGB > 0 {
-		var filtered []*PooledCell
-		for _, cell := range candidates {
-			if cell.CPUCores >= requirements.MinCPUCores &&
-				cell.RAMGB >= requirements.MinRAMGB &&
-				cell.CPUUsage < requirements.MaxCPUUsage {
-				filtered = append(filtered, cell)
-			}
-		}
-		candidates = filtered
-	}
-
-	if len(candidates) == 0 {
-		pp.totalRejected++
+	if reason != "" {
+		pp.recordPlan(false)
 		return plan
 	}
+	plan.Strategy = reqs.Strategy
+	plan.Replicas = reqs.Replicas
+	plan.Constraints = copyConstraints(reqs.Constraints)
 
-	// Sort by score descending
-	sort.Slice(candidates, func(i, j int) bool {
-		return candidates[i].Score > candidates[j].Score
-	})
-
-	switch requirements.Strategy {
-	case "single":
-		plan.TargetCells = []string{candidates[0].ID}
-	case "spread":
-		for i := 0; i < requirements.Replicas && i < len(candidates); i++ {
-			plan.TargetCells = append(plan.TargetCells, candidates[i].ID)
+	pp.pool.mu.RLock()
+	now := pp.pool.nowLocked()
+	candidates := pp.pool.candidatesLocked(reqs, now)
+	if len(candidates) >= reqs.Replicas {
+		plan.provider = candidates[0].Provider
+		for _, cell := range candidates[:reqs.Replicas] {
+			plan.TargetCells = append(plan.TargetCells, cell.ID)
 		}
-	case "pack":
-		// Pack onto most capable cells
-		sort.Slice(candidates, func(i, j int) bool {
-			return candidates[i].CPUCores > candidates[j].CPUCores
-		})
-		for i := 0; i < requirements.Replicas && i < len(candidates); i++ {
-			plan.TargetCells = append(plan.TargetCells, candidates[i].ID)
-		}
-	default: // "any"
-		plan.TargetCells = []string{candidates[0].ID}
+	} else {
+		plan.Reason = "insufficient_capacity"
 	}
-
-	pp.totalPlans++
-	slog.Info("UCF placement planned", "workload", workloadID, "cells", len(plan.TargetCells), "strategy", plan.Strategy, "requirements", requirements)
-
+	pp.pool.mu.RUnlock()
+	pp.recordPlan(len(plan.TargetCells) > 0)
 	return plan
+}
+
+func (pp *PlacementPlanner) recordPlan(accepted bool) {
+	pp.mu.Lock()
+	defer pp.mu.Unlock()
+	if accepted {
+		pp.totalPlans++
+	} else {
+		pp.totalRejected++
+	}
 }
 
 // Stats returns planner statistics.
@@ -426,7 +324,7 @@ func (pp *PlacementPlanner) Stats() map[string]interface{} {
 type WorkloadRequirements struct {
 	MinCPUCores int               `json:"min_cpu_cores"`
 	MinRAMGB    float64           `json:"min_ram_gb"`
-	MaxCPUUsage float64           `json:"max_cpu_usage"`
+	MaxCPUUsage float64           `json:"max_cpu_usage"` // fraction; zero defaults to 1.0
 	Replicas    int               `json:"replicas"`
 	Strategy    string            `json:"strategy"` // "single", "spread", "pack", "any"
 	Constraints map[string]string `json:"constraints,omitempty"`
@@ -493,7 +391,7 @@ func parseInt(s string, defaultVal int) int {
 
 // ── Lifecycle Manager ──
 
-// LifecycleManager manages autonomous cell lifecycle (register, health check, retire).
+// LifecycleManager evaluates cached observations and recomputes placement scores.
 type LifecycleManager struct {
 	pool              *CellPool
 	hv                *hypervisor.Hypervisor
@@ -519,44 +417,43 @@ func NewLifecycleManager(pool *CellPool, hv *hypervisor.Hypervisor) *LifecycleMa
 
 // SetAutoProvision enables/disables automatic provisioning.
 func (lm *LifecycleManager) SetAutoProvision(enabled bool) {
+	lm.mu.Lock()
 	lm.autoProvision = enabled
+	lm.mu.Unlock()
 	if enabled {
 		slog.Info("UCF auto-provision enabled")
 	}
 }
 
-// HealthCheck runs a health check cycle on all cells.
+// HealthCheck evaluates cached observations and retires stale entries. It does
+// not probe providers or manufacture a new LastSeen timestamp.
 func (lm *LifecycleManager) HealthCheck(ctx context.Context) (healthy, unhealthy, retired int) {
-	cells := lm.pool.List("", "", "", true)
-
-	for _, cell := range cells {
-		if time.Since(cell.LastSeen) > lm.retireAfter {
-			lm.pool.Remove(cell.ID)
-			retired++
-			slog.Info("UCF retired cell (unseen)", "cell", cell.ID, "unseen_seconds", time.Since(cell.LastSeen).Seconds())
-			continue
-		}
-		if cell.CPUUsage > 0.95 {
-			unhealthy++
-			lm.pool.UpdateMetrics(cell.ID, cell.CPUUsage, cell.RAMUsage, cell.LoadAvg1)
-		} else {
-			healthy++
-		}
+	if ctx == nil {
+		ctx = context.Background()
 	}
-
-	return
+	lm.mu.Lock()
+	retireAfter := lm.retireAfter
+	lm.mu.Unlock()
+	return lm.pool.healthCheck(ctx, retireAfter)
 }
 
 // Rebalance triggers a score-based rebalance of cells.
 func (lm *LifecycleManager) Rebalance() {
 	lm.pool.RecomputeScores()
+	lm.mu.Lock()
 	lm.lastRebalance = time.Now()
+	lm.mu.Unlock()
 	slog.Info("UCF rebalance complete", "cells", len(lm.pool.List("", "", "", true)))
 }
 
 // Stats returns lifecycle manager statistics.
 func (lm *LifecycleManager) Stats() map[string]interface{} {
-	poolStats := lm.pool.Stats()
+	return lm.statsWithPool(lm.pool.Stats())
+}
+
+func (lm *LifecycleManager) statsWithPool(poolStats map[string]interface{}) map[string]interface{} {
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
 	return map[string]interface{}{
 		"pool":                 poolStats,
 		"auto_provision":       lm.autoProvision,
@@ -569,15 +466,22 @@ func (lm *LifecycleManager) Stats() map[string]interface{} {
 
 // ── Execution Router ──
 
-// ExecutionRoute describes how to route an execution request.
+// ExecutionRoute is a local proposal, optionally backed by an admission lease.
+// Route returns proposed CellIDs. ExecuteWorkload returns dispatch targets only
+// on first admission; replays carry no targets. No command is executed here.
 type ExecutionRoute struct {
-	WorkloadID string   `json:"workload_id"`
-	CellIDs    []string `json:"cell_ids"`
-	Provider   string   `json:"provider,omitempty"`
-	Parallel   bool     `json:"parallel"`
+	WorkloadID string          `json:"workload_id"`
+	CellIDs    []string        `json:"cell_ids"`
+	Provider   string          `json:"provider,omitempty"`
+	Parallel   bool            `json:"parallel"`
+	Status     string          `json:"status"` // always "proposed"
+	Admission  AdmissionStatus `json:"admission,omitempty"`
+	Reason     string          `json:"reason,omitempty"`
+	Replayed   bool            `json:"replayed,omitempty"`
+	Lease      *WorkloadLease  `json:"lease,omitempty"`
 }
 
-// ExecutionRouter routes execution requests to the best cells.
+// ExecutionRouter reports local placement and admission outcomes.
 type ExecutionRouter struct {
 	pool    *CellPool
 	planner *PlacementPlanner
@@ -595,31 +499,29 @@ func NewExecutionRouter(pool *CellPool, planner *PlacementPlanner) *ExecutionRou
 	}
 }
 
-// Route finds the best cells for an execution.
+// Route proposes cells without reserving them. Use Fabric.ExecuteWorkload for
+// atomic admission; a static route must not be treated as an admitted execution.
 func (er *ExecutionRouter) Route(workloadID string, reqs *WorkloadRequirements) *ExecutionRoute {
 	plan := er.planner.Plan(workloadID, "generic", reqs)
-
 	route := &ExecutionRoute{
 		WorkloadID: workloadID,
-		CellIDs:    plan.TargetCells,
-		Parallel:   reqs.Replicas > 1,
+		CellIDs:    append([]string(nil), plan.TargetCells...),
+		Provider:   plan.provider,
+		Parallel:   plan.Replicas > 1,
+		Status:     "proposed",
+		Reason:     plan.Reason,
 	}
+	er.recordRoute(len(route.CellIDs) > 0)
+	return route
+}
 
-	if len(route.CellIDs) > 0 {
-		cell := er.pool.Get(route.CellIDs[0])
-		if cell != nil {
-			route.Provider = cell.Provider
-		}
-	}
-
+func (er *ExecutionRouter) recordRoute(accepted bool) {
 	er.mu.Lock()
+	defer er.mu.Unlock()
 	er.totalRouted++
-	if len(route.CellIDs) == 0 {
+	if !accepted {
 		er.totalFailures++
 	}
-	er.mu.Unlock()
-
-	return route
 }
 
 // RecordFailure records a routing failure.
@@ -679,46 +581,45 @@ func (f *Fabric) RegisterCell(cellID, provider, region string, offering fleet.Of
 	f.Pool.RecomputeScores()
 }
 
-// ExecuteWorkload deploys a workload on the fabric.
-// Returns the execution route (which cells handle it).
+// ExecuteWorkload atomically admits a local route with a bounded TTL lease.
+// The caller owns dispatch and must release the lease after execution stops.
 func (f *Fabric) ExecuteWorkload(workloadID string, reqs *WorkloadRequirements) *ExecutionRoute {
-	return f.Router.Route(workloadID, reqs)
+	return f.ExecuteWorkloadContext(context.Background(), workloadID, reqs)
 }
 
-// HealthCheck runs a full health check on all cells.
+// HealthCheck evaluates cached observations; it does not probe remote cells.
 func (f *Fabric) HealthCheck(ctx context.Context) (healthy, unhealthy, retired int) {
 	return f.Lifecycle.HealthCheck(ctx)
 }
 
-// Rebalance recomputes all cell scores and balances placement.
+// Rebalance recomputes placement scores; it does not migrate workloads.
 func (f *Fabric) Rebalance() {
 	f.Lifecycle.Rebalance()
 }
 
-// AggregateResources returns the total compute resources available.
+// AggregateResources returns advertised resources across fresh Alive inventory.
 func (f *Fabric) AggregateResources() (int, float64, uint64, int) {
 	return f.Pool.AggregateResources()
 }
 
 // Status returns comprehensive fabric status.
 func (f *Fabric) Status() map[string]interface{} {
-	cores, ram, disk, cells := f.AggregateResources()
-	poolStats := f.Pool.Stats()
-
+	snapshot := f.Pool.Snapshot()
+	poolStats := snapshot.Stats()
 	return map[string]interface{}{
-		"started_at":     f.startedAt.Format(time.RFC3339),
-		"uptime_seconds": int(time.Since(f.startedAt).Seconds()),
-		"total_cells":    poolStats["total_cells"],
-		"alive_cells":    poolStats["alive_cells"],
-		"total_cores":    cores,
-		"total_ram_gb":   ram,
-		"total_disk_gb":  disk,
-		"cells":          cells,
-		"pool":           poolStats,
-		"planner":        f.Planner.Stats(),
-		"router":         f.Router.Stats(),
-		"lifecycle":      f.Lifecycle.Stats(),
+		"started_at":       f.startedAt.Format(time.RFC3339),
+		"uptime_seconds":   int(time.Since(f.startedAt).Seconds()),
+		"total_cells":      snapshot.TotalCells,
+		"alive_cells":      snapshot.AliveCells,
+		"total_cores":      snapshot.TotalCores,
+		"total_ram_gb":     snapshot.TotalRAMGB,
+		"total_disk_gb":    snapshot.TotalDiskGB,
+		"cells":            snapshot.AliveCells,
+		"capacity_basis":   snapshot.CapacityBasis,
+		"execution_status": "proposed",
+		"pool":             poolStats,
+		"planner":          f.Planner.Stats(),
+		"router":           f.Router.Stats(),
+		"lifecycle":        f.Lifecycle.statsWithPool(poolStats),
 	}
 }
-
-var _ = context.Context(nil)

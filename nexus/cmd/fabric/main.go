@@ -109,6 +109,10 @@ func doRequest(cfg Config, method, path string, body interface{}) (*http.Respons
 }
 
 func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {
+	// Negative retry depth must not expand the one-retry budget.
+	if depth < 0 {
+		depth = 0
+	}
 	client := httpClient()
 	var reqBody io.Reader
 	if body != nil {
@@ -127,8 +131,14 @@ func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth
 	if cfg.Token != "" {
 		req.Header.Set("Authorization", "Bearer "+cfg.Token)
 	}
+	// Only read methods have a replay-safe contract here. Even PUT/DELETE
+	// callers have no endpoint-level guarantee of duplicate-safe side effects.
+	retrySafe := req.Method == http.MethodGet || req.Method == http.MethodHead
 	resp, err := client.Do(req)
 	if err != nil {
+		if !retrySafe {
+			return nil, fmt.Errorf("%w (not retried; remote completion uncertain)", err)
+		}
 		return nil, err
 	}
 
@@ -144,11 +154,11 @@ func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth
 		return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, snippet)
 
 	case resp.StatusCode == 429:
-		// Rate-limited — read retry-after header, backoff, retry once.
+		// Rate-limited — only replay safe reads, at most once.
 		bodyBytes, _ := io.ReadAll(resp.Body)
 		closeRespBody(resp)
 		retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
-		if depth < 1 {
+		if retrySafe && depth < 1 {
 			slog.Warn("rate limited, retrying", "path", path, "retry_after", retryAfter)
 			time.Sleep(retryAfter)
 			return doRequestWithRetry(cfg, method, path, body, depth+1)
@@ -157,20 +167,30 @@ func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth
 		if len(snippet) > 512 {
 			snippet = snippet[:512]
 		}
+		if !retrySafe {
+			return nil, fmt.Errorf("API error 429 (not retried; remote completion uncertain): %s", snippet)
+		}
 		return nil, fmt.Errorf("API error 429 (retry exhausted): %s", snippet)
 
 	case resp.StatusCode >= 500:
-		// Server error — retry once with backoff.
+		// A server error does not prove that a remote side effect failed.
 		bodyBytes, _ := io.ReadAll(resp.Body)
 		closeRespBody(resp)
-		if depth < 1 {
+		if retrySafe && depth < 1 {
 			slog.Warn("server error, retrying", "path", path, "status", resp.StatusCode)
-			time.Sleep(1 * time.Second)
+			retryAfter := time.Second
+			if value := resp.Header.Get("Retry-After"); value != "" {
+				retryAfter = parseRetryAfter(value)
+			}
+			time.Sleep(retryAfter)
 			return doRequestWithRetry(cfg, method, path, body, depth+1)
 		}
 		snippet := redactSensitive(string(bodyBytes))
 		if len(snippet) > 512 {
 			snippet = snippet[:512]
+		}
+		if !retrySafe {
+			return nil, fmt.Errorf("API error %d (not retried; remote completion uncertain): %s", resp.StatusCode, snippet)
 		}
 		return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, snippet)
 
@@ -192,17 +212,42 @@ func redactSensitive(s string) string {
 
 // parseRetryAfter parses Retry-After header (seconds or HTTP-date).
 func parseRetryAfter(val string) time.Duration {
+	const fallback = 500 * time.Millisecond
+	const maximum = 30 * time.Second
+	val = strings.TrimSpace(val)
 	if val == "" {
-		return 500 * time.Millisecond
+		return fallback
 	}
-	if secs, err := strconv.Atoi(val); err == nil {
+	// Delta-seconds must contain only digits. Reject signs and overflow before
+	// converting to a duration, then clamp to avoid excessive or negative waits.
+	digits := true
+	for _, c := range val {
+		if c < '0' || c > '9' {
+			digits = false
+			break
+		}
+	}
+	if digits {
+		secs, err := strconv.ParseUint(val, 10, 64)
+		if err != nil {
+			return fallback
+		}
 		if secs > 30 {
-			secs = 30
+			return maximum
 		}
 		return time.Duration(secs) * time.Second
 	}
-	// HTTP-date fallback: use 500ms if we can't parse
-	return 500 * time.Millisecond
+	if when, err := http.ParseTime(val); err == nil {
+		delay := time.Until(when)
+		if delay < 0 {
+			return 0
+		}
+		if delay > maximum {
+			return maximum
+		}
+		return delay
+	}
+	return fallback
 }
 
 func main() {

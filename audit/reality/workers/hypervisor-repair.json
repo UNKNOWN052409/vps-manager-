@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "worker": "R08-HYP",
+  "mission": "OMEGAVPS",
+  "date": "2026-12-07",
+  "status": "ready_for_source_bound_verification_unexecuted",
+  "workspace": "D:/all project/vps manager-latest",
+  "scope": {
+    "owned_files": [
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "audit/reality/workers/hypervisor-repair.json"
+    ],
+    "expansion": "User explicitly authorized hypervisor_test.go only for replacing assertions of false-success behavior.",
+    "preservation": "Edits are confined to the four authorized files. Provider API shapes and constructors are preserved; the Hypervisor orchestration section was not rewritten."
+  },
+  "execution": {
+    "shell_commands": [],
+    "offload_commands": [],
+    "subagents": 0,
+    "root_source_sync": false,
+    "local_operations": "Filesystem reads, apply_patch edits, source SHA-256 computation, audit JSON write/read only.",
+    "cluster_status": "User reports controller reachable and 20/20 eligible nodes, 50 total nproc. Worker did not independently probe cluster.",
+    "verification_owner": "Master: immutable staged source dispatch and batched cluster verification.",
+    "gofmt": "not_run",
+    "compile": "not_run",
+    "unit_tests": "not_run",
+    "race_tests": "not_run",
+    "fuzz_campaign": "not_run",
+    "integration_tests": "not_run",
+    "success_claims": "No compilation, formatting, test-pass, SSH, or LXC integration success is claimed."
+  },
+  "changes": [
+    {
+      "file": "nexus/internal/hypervisor/hypervisor.go",
+      "areas": [
+        "VPSProvider.Provision",
+        "VPSProvider.Destroy",
+        "VPSProvider.GetStatus",
+        "VPSProvider.Exec",
+        "VPSProvider.GetMetrics",
+        "SSH command construction",
+        "LocalProvider methods and RAM parsing"
+      ],
+      "edits": [
+        "VPS launch and subsequent exact-container status query must succeed and observe RUNNING before an instance is returned as running. Failure returns nil instance and a wrapped error with recovery ID; SSH diagnostics are preserved.",
+        "Replace truncated timestamp-derived container names with full vps- plus 32 lowercase hexadecimal random IDs; map names to fabric- plus the entire ID.",
+        "Validate instance IDs and require membership in a mutex-protected per-provider ownership registry capped at 1024 entries. Capture host and key at provisioning so later environment changes cannot retarget an owned ID.",
+        "Retain ownership after uncertain provision and failed destruction; delete ownership only after successful remote destruction. Reject malformed, short, unknown, and foreign-provider IDs before transport.",
+        "Use lxc list JSON filtered to the exact full container name. Require exactly one matching record. Return unknown plus an error for transport/parse/missing/ambiguous/unsupported-state results; accept observed RUNNING and STOPPED.",
+        "Use context-aware SSH commands, noninteractive SSH/sudo, an SSH destination delimiter, context error normalization, and a one-second exec.WaitDelay. Preserve command output and wrapped error identity.",
+        "VPS metrics return nil and an explicit unsupported error rather than treating SSH host measurements as container telemetry. Leave container IP empty instead of copying the SSH host address.",
+        "Local operations accept only local-host, honor cancellation, and reject host destruction as unsupported. Local Exec uses context and bounded pipe wait.",
+        "Remove hardcoded CPU/RAM defaults and load-average percentages. Local metrics return only measured Linux RAM from MemTotal and MemAvailable, or explicit unavailable/unsupported errors; validate units, duplicates, missing totals, range and overflow without rounding total MB before calculating usage."
+      ],
+      "compatibility": "Provider interface, Instance and ProvisionRequest field shapes, NewVPSProvider, NewLocalProvider, buildSSHCommand wrapper, and existing parseMetrics helper remain available. Only standard-library imports added."
+    },
+    {
+      "file": "nexus/internal/hypervisor/hypervisor_test.go",
+      "areas": [
+        "TestVPSProviderDestroy"
+      ],
+      "edits": [
+        "Replace nil-success expectation for nonexistent instances with error assertions for empty, short, legacy malformed, and valid-but-unowned IDs. Assert no SSH calls occur. All other existing tests in this file are unchanged."
+      ]
+    },
+    {
+      "file": "nexus/internal/hypervisor/reality_test.go",
+      "areas": [
+        "Regression tests",
+        "Properties",
+        "Fuzz target"
+      ],
+      "edits": [
+        "Add deterministic private SSH transport fixtures, failure/status/ownership/quoting/cancellation/telemetry regressions, 64 concurrent provisions, two quick.Check properties with 1000 samples each, actual exec.Cmd cancellation using a harmless Go test subprocess, and unmanaged-ID fuzzing."
+      ],
+      "test_count_excluding_subprocess_helper": 22,
+      "subprocess_helper": "TestRealitySSHCommandProcessHelper",
+      "fuzz_target": "FuzzRealityVPSRejectsUnmanagedIDs"
+    }
+  ],
+  "source_snapshot": [
+    {
+      "path": "nexus/internal/hypervisor/hypervisor.go",
+      "sha256": "dc2d7a740d4b8c9299b3998ad0d6910a096a8e60739803e65095cd263d77d9df",
+      "bytes": 18193,
+      "lines": 611
+    },
+    {
+      "path": "nexus/internal/hypervisor/hypervisor_test.go",
+      "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+      "bytes": 4408,
+      "lines": 163
+    },
+    {
+      "path": "nexus/internal/hypervisor/reality_test.go",
+      "sha256": "2e62f721b3e63f271ec9936305ec0baf187176825e41bdfb4f42279995719b96",
+      "bytes": 26278,
+      "lines": 698
+    }
+  ],
+  "test_inventory": {
+    "execution": "not_run",
+    "new_functions": [
+      "TestRealityVPSProvisionFailureNotRegisteredByHypervisor",
+      "TestRealityVPSProvisionRequiresObservedRunningState",
+      "TestRealityVPSProvisionLaunchArgumentsAndValidation",
+      "TestRealityVPSGetStatusChecksExactInstance",
+      "TestRealityVPSDestroyPropagatesFailureAndRetainsOwnership",
+      "TestRealityVPSOwnershipPinsHostKeyAndContainer",
+      "TestRealityVPSMetricsAreExplicitlyUnsupported",
+      "TestRealityVPSExecPreservesOutputAndFailure",
+      "TestRealityVPSInstanceNamesUseEntireID",
+      "TestRealityVPSConcurrentProvisionHasDistinctOwnership",
+      "TestRealityVPSOwnershipRegistryIsBounded",
+      "TestRealityProvidersRejectCanceledContexts",
+      "TestRealityVPSCommandsCancelInFlight",
+      "TestRealitySSHCommandContextCancelsBeforeStart",
+      "TestRealitySSHCommandContextCancelsRunningProcess",
+      "TestRealitySSHCommandProcessHelper",
+      "TestRealitySSHCommandDelimitsHostAndDisablesPrompts",
+      "TestRealityLocalProviderRejectsUnknownScopeAndDestroy",
+      "TestRealityLocalMetricsReportOnlyObservedMemory",
+      "TestRealityLocalMemoryMetricsParseWithoutRoundingOrOrderAssumptions",
+      "TestRealityLocalMemoryMetricsRejectUnavailableOrMalformedData",
+      "TestRealityLocalMemoryMetricsProperties",
+      "TestRealityLocalExecCancellationPreventsSideEffect",
+      "FuzzRealityVPSRejectsUnmanagedIDs"
+    ],
+    "replaced_legacy_test": "TestVPSProviderDestroy",
+    "fuzz_seed_count": 8,
+    "properties": [
+      {
+        "name": "TestRealityVPSInstanceNamesUseEntireID",
+        "samples": 1000,
+        "assertions": "Full-ID mapping is injective and two IDs sharing the former 8-character prefix do not collide."
+      },
+      {
+        "name": "TestRealityLocalMemoryMetricsProperties",
+        "samples": 1000,
+        "assertions": "Reported memory percentage is finite, in [0,100], and derived from unrounded valid totals; RAM MB preserves fractional units."
+      }
+    ]
+  },
+  "compatibility_review": {
+    "method": "Static local source inspection only; no compilation.",
+    "files": [
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/fabric_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/go.mod"
+    ],
+    "module_go_version": "1.25.0",
+    "findings": [
+      "Known call sites use the preserved exported API shapes.",
+      "The server registers returned instances only after Provision succeeds; new VPS IDs and local-host remain longer than its 8-character display slice.",
+      "The old Destroy false-success assertion has been replaced within the newly authorized scope."
+    ],
+    "limits": "Static compatibility review is not evidence of a successful build or test run."
+  },
+  "verification_handoff": {
+    "source_requirement": "Verify the three Go file SHA-256 values against source_snapshot before running source-bound checks. Audit JSON is excluded from its own source hash to avoid recursion.",
+    "dispatch": "Master should use its existing immutable staged-source dispatch and ms-offload/msc rs batch flow. Do not sync repository root or include large binaries/data. No commands below were executed by this worker.",
+    "working_directory": "The nexus directory in the source snapshot prepared by the master, with existing module dependencies available.",
+    "checks": [
+      {
+        "name": "Formatting inspection",
+        "command": "gofmt -d internal/hypervisor/hypervisor.go internal/hypervisor/hypervisor_test.go internal/hypervisor/reality_test.go",
+        "execution": "not_run",
+        "note": "Inspect output. If formatting is applied in a writable derivative, refresh source hashes and create a new immutable verification snapshot."
+      },
+      {
+        "name": "Hypervisor package tests and fuzz seeds",
+        "command": "go test ./internal/hypervisor -count=1 -timeout=60s",
+        "execution": "not_run"
+      },
+      {
+        "name": "Hypervisor race check",
+        "command": "go test -race ./internal/hypervisor -count=1 -timeout=120s",
+        "execution": "not_run",
+        "note": "Use a cluster image that supports the Go race detector."
+      },
+      {
+        "name": "Unmanaged-ID fuzz campaign",
+        "command": "go test ./internal/hypervisor -run=^$ -fuzz=^FuzzRealityVPSRejectsUnmanagedIDs$ -fuzztime=30s -parallel=4 -timeout=90s",
+        "execution": "not_run",
+        "note": "Use a writable cache/scratch area from the same verified source snapshot for any fuzz artifacts."
+      },
+      {
+        "name": "Existing fabric caller compatibility",
+        "command": "go test ./internal/universalcomputefabric -count=1 -timeout=120s",
+        "execution": "not_run"
+      }
+    ],
+    "offload_template": "ms-offload \"<master-configured command in the staged nexus directory>\"; independent batches via ms-offload \"msc rs batch --tasks-file <master-prepared tasks file>\"."
+  },
+  "limitations": [
+    "Ownership is in-memory and scoped to a provider object. Restart/adoption of existing or legacy truncated-ID containers is unsupported.",
+    "Uncertain failed or canceled provisioning retains an ownership slot and reports the recovery ID in the error; it does not perform automatic remote rollback. The same provider object is required for inspection or cleanup.",
+    "Retained attempts count against the 1024-entry cap. Ownership is released only on a successful remote delete, so an absent remote container after an uncertain failure may leave an entry requiring operator handling.",
+    "Canceling local SSH cannot guarantee that a remote operation was rolled back or stopped.",
+    "VPS container telemetry is explicitly unsupported; LocalProvider exposes Linux host RAM only and omits CPU/disk percentages. Other platforms return unsupported.",
+    "LocalProvider still represents the directly executing local host and does not create an isolated instance or reserve the requested resources.",
+    "LXC flags, storage support for root size, image availability, sudo policy, actual SSH transport, real container status and destruction require an authorized integration smoke test; none was run.",
+    "Container network addresses are not queried; Instance.IP remains empty for VPS instances.",
+    "Preexisting Hypervisor auto-selection and orchestration behavior are outside this narrow provider repair."
+  ]
+}

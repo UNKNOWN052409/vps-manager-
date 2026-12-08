@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "run_id": "source09-certificate34-20261208-be7152e4",
+  "frozen_run_id": "application09-20261208-0302e2af",
+  "archive": {
+    "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af/source09-packet.json.z",
+    "sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+    "bytes": 2708201
+  },
+  "oracle": {
+    "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af/format-oracle-09.json",
+    "sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+    "formatted_closure_file_count": 766
+  },
+  "compiled_bundle": {
+    "origin_path": "/root/projects/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-compiled-bundle.tar.gz",
+    "sha256": "37e8e19d004e502fb25d9c5e997567897473e986d87a9a76ad3f22ef58431b0f",
+    "bytes": 26894091
+  },
+  "compiled_manifest": {
+    "sha256": "7c1c28809acda04e3d67bcf1a7090560b18852a50e20f7cdc0cc1680392d68bc",
+    "source_file_count": 703,
+    "all_manifest_files_match_formatted_oracle": true
+  },
+  "binding_explanation": "The source archive identifies the sealed packet. The compile receipt binds its accepted gofmt result to all 766 oracle files. The embedded infrastructure manifest covers a 703-file subset, all matching that oracle. Every R34 application driver verified all 766 accepted source hashes and both compiled binary hashes before and after execution. The repaired harness is an explicitly separate overlay; no frozen source was rewritten.",
+  "critical_frozen_sources": {
+    "nexus/cmd/server/main.go": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+    "sentry/cmd/agent/main.go": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+    "sentry/cmd/client/main.go": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+  },
+  "binaries": {
+    "nexus": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+    "sentry": "23851882881b5b827774bd702f5d4b9bbe3cff5fa92e4b124b2fecf76a3bc4f4"
+  },
+  "frozen_probe_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+  "repaired_probe_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+  "new_test_sha256": "35792129a1806c4f483be8e88d3188df7e8b12260df70cb3411774cfd95291c0",
+  "original_driver_sha256": "9beef05a48e9428dedd1e4c5f08a7774ec1b6116f359d7ab248bda386c01a8c3",
+  "original_build_receipt": {
+    "path": "audit/reality/raw/source09-resume-20261208/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-build-receipt.json",
+    "sha256": "91283c66e67010b3bc8fa2ad168acd5f5340c85937d975910aa2175f6efcf13e",
+    "status": "BUILD_PASS_SOURCE_BOUND",
+    "node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "commands": [
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/tmp/application09-20261208-0302e2af-n01zyjec/source/bin/nexus",
+          "./cmd/server"
+        ],
+        "exit_code": 0,
+        "label": "nexus-build",
+        "seconds": 5.625695296912454,
+        "stderr": "nexus-build.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "nexus-build.stdout.log",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/tmp/application09-20261208-0302e2af-n01zyjec/source/bin/sentry",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "sentry-build",
+        "seconds": 2.1639972570119426,
+        "stderr": "sentry-build.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "sentry-build.stdout.log",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      }
+    ]
+  },
+  "new_builds": 0,
+  "expected_authenticated_head": "vps-5a8c6940",
+  "head_gate": "Existing authenticated ms-offload route; head orchestration requires hostname vps-5a8c6940 and effective UID 0 before accessing inventory. Application processes drop groups and run UID/GID 65534 with zero effective/permitted capabilities, private PID/network namespaces and a read-only packet.",
+  "current_or_release09_equivalence_claimed": false
+}

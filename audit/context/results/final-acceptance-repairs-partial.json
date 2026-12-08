@@ -1,0 +1,193 @@
+{
+  "status": "running",
+  "source_manifest_sha256": "3b2f67b8ef40579f909d5bd0e77852bfd9af0f6eb50ce32e0d344bfd86f60073",
+  "checks": {
+    "python": {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.421,
+      "output": "test_all_repository_check_and_audit_scripts_compile (test_audit_scripts.AuditScriptSyntax) ... ok\ntest_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts) ... ok\ntest_dependency_and_nested_checkout_instructions_are_not_local_policy (test_checks.RepositoryContracts) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts) ... ok\ntest_nested_rules_and_skills_cannot_bypass_context_budget (test_checks.RepositoryContracts) ... ok\ntest_retired_packages_cannot_return_unchecked (test_checks.RepositoryContracts) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts) ... ok\ntest_cli_check_reports_staleness_without_writing (test_inventory.InventoryContracts) ... ok\ntest_cli_reports_parse_decode_and_read_errors (test_inventory.InventoryContracts) ... ok\ntest_nested_checkouts_are_separate_from_active_instruction_totals (test_inventory.InventoryContracts) ... ok\ntest_nonempty_lines_and_assertive_headings_are_retained (test_inventory.InventoryContracts) ... ok\ntest_reviews_require_matching_document_and_fresh_source_bytes (test_inventory.InventoryContracts) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.283s\n\nOK\n",
+      "output_sha256": "42c809c08c064985067931b90cd99e19abed14ad460206bf7957cc4296482337",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "policy": {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.079,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "snapshot_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^Test(ProcessRuntimeMetadataSnapshotsDoNotAlias|ProcessRuntimeMetadataSnapshotStableDuringReaping|ManagerProcessSnapshotsDoNotAlias|ManagerExecuteAsyncReturnsLaunchSnapshot|ProcessRuntimeLaunchMetadataIsCallerOwned)$",
+        "./internal/executor"
+      ],
+      "exit_code": 0,
+      "seconds": 63.455,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/executor\t62.245s\n",
+      "output_sha256": "f2375d0b2d21925202f5b82fd3941c43908e50b6bf1935653562861981ccb8c5",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "terminal_ownership_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^Test(SessionWriteOwnsOutputProperty|AttachOwnsInputProperty)$",
+        "./internal/terminal"
+      ],
+      "exit_code": 0,
+      "seconds": 5.961,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/terminal\t5.024s\n",
+      "output_sha256": "b6b1772ee9ecd6084bec05bc1079de0a9ecd4ebe37b21834162e258f0818f17e",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "terminal_ownership_red_green": {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "terminal"
+      ],
+      "exit_code": 0,
+      "seconds": 1.517,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"terminal\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"0621f894276402187c6d53d6e8494cbf0624b752111b7acdf612586085651367\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestSessionWriteOwnsOutputProperty|TestAttachOwnsInputProperty)$\",\"./internal/terminal\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/terminal\\t0.015s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestSessionWriteOwnsOutputProperty (0.01s)\\n    ownership_property_test.go:42: output chunk 2 changed after caller buffer reuse: got length 1 (nil=false), want length 1 (nil=false)\\n--- FAIL: TestAttachOwnsInputProperty (0.00s)\\n    ownership_property_test.go:83: input chunk 0 (length 1) changed after reader buffer reuse\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/terminal\\t0.014s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "fbf33e78480a3f9bd893b0c4e81af3a76376461d0c36f76d3625d0ac75eedd72",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "readloop_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=150s",
+        "-run",
+        "^TestReadLoopReceivesCmd$",
+        "./cmd/agent"
+      ],
+      "exit_code": 0,
+      "seconds": 6.353,
+      "output": "ok  \tgithub.com/omega-vps/sentry/cmd/agent\t1.135s\n",
+      "output_sha256": "011136ceb31eef348c5677b512d811a3c4c2fa2343abdc72bbef72e7069924cf",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "lifecycle_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=150s",
+        "-run",
+        "^Test(KillCellMigratesWorkload|TTLPreDrain|KillMultiCellIntentCompletes|ConcurrentCrashStormHeals)$",
+        "./internal/lifecycle"
+      ],
+      "exit_code": 0,
+      "seconds": 14.926,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/lifecycle\t11.829s\n",
+      "output_sha256": "d0dc0dae6792fa5864d2635942890cb20c7f2eb2d1e238a4105599ff47f7ac99",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "workload_pragma_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^TestWorkloadSQLiteConnectionPragmasProperty$",
+        "./internal/workload"
+      ],
+      "exit_code": 0,
+      "seconds": 4.013,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/workload\t2.218s\n",
+      "output_sha256": "96dab4c2d263da1b9610636a604364771c933a3415cdfe719f08df564cf71ad2",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "workload_pragma_red_green": {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "workload_pragma"
+      ],
+      "exit_code": 0,
+      "seconds": 3.525,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"workload_pragma\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"1763e33c67648f1c891a007587ecda939da4ea86a3a50ac9aa7685fb1793a5b3\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestWorkloadSQLiteConnectionPragmasProperty)$\",\"./internal/workload\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/nexus/internal/workload\\t0.020s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"2026/12/07 09:54:01 INFO Loaded workloads from DB count=0\\n2026/12/07 09:54:01 INFO Loaded cache entries from DB count=0\\n2026/12/07 09:54:01 INFO Loaded workloads from DB count=0\\n2026/12/07 09:54:01 INFO Loaded cache entries from DB count=0\\n--- FAIL: TestWorkloadSQLiteConnectionPragmasProperty (0.00s)\\n    --- FAIL: TestWorkloadSQLiteConnectionPragmasProperty/preexisting_query (0.01s)\\n        sqlite_pragma_property_test.go:64: connection 0 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 0 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 1 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 1 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 2 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 2 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 3 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 3 journal_mode = \\\"delete\\\", want wal\\n    --- FAIL: TestWorkloadSQLiteConnectionPragmasProperty/plain_file (0.02s)\\n        sqlite_pragma_property_test.go:64: connection 0 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 0 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 1 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 1 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 2 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 2 journal_mode = \\\"delete\\\", want wal\\n        sqlite_pragma_property_test.go:64: connection 3 busy_timeout = 0, want 5000\\n        sqlite_pragma_property_test.go:72: connection 3 journal_mode = \\\"delete\\\", want wal\\nFAIL\\nFAIL\\tgithub.com/omega-vps/nexus/internal/workload\\t0.020s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "2186012a49cf8a26f4befcfe67112ec6018968404e6b821eb6ec203d5e750dad",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "executor_meta_red_green": {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_meta"
+      ],
+      "exit_code": 0,
+      "seconds": 1.734,
+      "output": "n\",\"^(TestProcessRuntimeMetadataSnapshotsDoNotAlias)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/executor\\t0.003s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"me.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}}}\\n    --- FAIL: TestProcessRuntimeMetadataSnapshotsDoNotAlias/size=5 (0.00s)\\n        snapshot_property_test.go:111: SetMeta retained caller-owned data: got &executor.ProcessMeta{ID:42, Command:\\\"changed\\\", Args:[]string{\\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"appended\\\"}, Env:map[string]string{\\\"added\\\":\\\"environment\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"added\\\":\\\"label\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\"}, Restart:executor.RestartStrategy{Policy:2, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:3, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}}}\\n    --- FAIL: TestProcessRuntimeMetadataSnapshotsDoNotAlias/size=6 (0.00s)\\n        snapshot_property_test.go:111: SetMeta retained caller-owned data: got &executor.ProcessMeta{ID:42, Command:\\\"changed\\\", Args:[]string{\\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"appended\\\"}, Env:map[string]string{\\\"added\\\":\\\"environment\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"added\\\":\\\"label\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\"}, Restart:executor.RestartStrategy{Policy:2, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:3, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\", \\\"key-5\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\", \\\"key-5\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\", \\\"key-5\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:5, Reason:\\\"key-5\\\"}}}\\n    --- FAIL: TestProcessRuntimeMetadataSnapshotsDoNotAlias/size=7 (0.00s)\\n        snapshot_property_test.go:111: SetMeta retained caller-owned data: got &executor.ProcessMeta{ID:42, Command:\\\"changed\\\", Args:[]string{\\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"appended\\\"}, Env:map[string]string{\\\"added\\\":\\\"environment\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"added\\\":\\\"label\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\"}, Restart:executor.RestartStrategy{Policy:2, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:3, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\", \\\"key-5\\\", \\\"key-6\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\", \\\"key-5\\\":\\\"environment\\\", \\\"key-6\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\", \\\"key-5\\\":\\\"label\\\", \\\"key-6\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:5, Reason:\\\"key-5\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:6, Reason:\\\"key-6\\\"}}}\\n    --- FAIL: TestProcessRuntimeMetadataSnapshotsDoNotAlias/size=8 (0.00s)\\n        snapshot_property_test.go:111: SetMeta retained caller-owned data: got &executor.ProcessMeta{ID:42, Command:\\\"changed\\\", Args:[]string{\\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"appended\\\"}, Env:map[string]string{\\\"added\\\":\\\"environment\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\", \\\"key-7\\\":\\\"changed\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"added\\\":\\\"label\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\", \\\"key-7\\\":\\\"changed\\\"}, Restart:executor.RestartStrategy{Policy:2, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:3, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\", \\\"key-5\\\", \\\"key-6\\\", \\\"key-7\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\", \\\"key-5\\\":\\\"environment\\\", \\\"key-6\\\":\\\"environment\\\", \\\"key-7\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\", \\\"key-5\\\":\\\"label\\\", \\\"key-6\\\":\\\"label\\\", \\\"key-7\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:5, Reason:\\\"key-5\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:6, Reason:\\\"key-6\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:7, Reason:\\\"key-7\\\"}}}\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor\\t0.004s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "924d23e66691d91bc07f96974068a25b601557fe839f21782ea1d71e7e7cf96c",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "executor_process_red_green": {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_process"
+      ],
+      "exit_code": 0,
+      "seconds": 1.98,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"executor_process\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"361a4fc83357344bff36213883984599b21b3af296109b7397ccf8717fbe69c6\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestManagerProcessSnapshotsDoNotAlias)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/executor\\t0.002s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestManagerProcessSnapshotsDoNotAlias (0.00s)\\n    snapshot_property_test.go:188: GetProcess and List share a process\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor\\t0.003s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "036ada2906c22c471db588d805070b66592f1d1c7e70fb39862a3168e4fa1ec5",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    }
+  }
+}

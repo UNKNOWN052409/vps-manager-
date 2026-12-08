@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "task": "R47-DOWNLOAD-INDEPENDENT",
+  "recorded_at_utc": "2026-12-07T20:34:51.598Z",
+  "status": "ACCEPT_BOUNDED_SOURCE_AND_VM_FIXTURE_CONTRACT",
+  "reviewer": "master",
+  "input_report": "workers/download35-repair.json",
+  "source_semantic_review": {
+    "source_files": [
+      {
+        "path": "bridge-pkg/bin/download-and-run.js",
+        "bytes": 8793,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "read_back_matches_verified_receipts": true,
+        "current_sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d"
+      },
+      {
+        "path": "transfer/bin/download-and-run.js",
+        "bytes": 8793,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "read_back_matches_verified_receipts": true,
+        "current_sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d"
+      }
+    ],
+    "reviewed": [
+      "both identical launchers byte equality verified",
+      "full regression fixture",
+      "worker extraction/cleanup and driver source",
+      "all20 raw receipts and136 hash-manifested artifacts"
+    ],
+    "implemented": [
+      "required independent digest before network/cache use",
+      "cache digest rehash before execution",
+      "bounded HTTPS redirect/idle/overall/size contract",
+      "same-filesystem verified staging and atomic rename",
+      "explicit cleanup/error exits"
+    ],
+    "caveats": [
+      "portable path verification has a documented same-user hash-to-spawn window",
+      "cache directory ownership and trusted pin distribution remain operator prerequisites"
+    ]
+  },
+  "verification": {
+    "new_execution_claimed": false,
+    "artifact_manifest_count": 136,
+    "artifact_mismatches": [],
+    "raw_jobs": 20,
+    "unique_job_ids": 20,
+    "all_job_exits_zero": true,
+    "scratch_removed": true,
+    "fixture_expectations": 110,
+    "unique_fixture_identities": 110,
+    "candidate_assertion_pass": 92,
+    "original_assertion_fail": 12,
+    "mutant_assertion_fail": 6,
+    "unexpected": 0,
+    "syntax": [
+      {
+        "path": "bridge-pkg/bin/download-and-run.js",
+        "returncode": 0,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "path": "transfer/bin/download-and-run.js",
+        "returncode": 0,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "path": "scripts/reality/test_download35.cjs",
+        "returncode": 0,
+        "sha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30",
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "payload_checks": [
+      {
+        "job": 0,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 1,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 2,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 3,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 4,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 5,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 6,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 7,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 8,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 9,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 10,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 11,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 12,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 13,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 14,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 15,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 16,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 17,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 18,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      },
+      {
+        "job": 19,
+        "files": 5,
+        "mismatches": [],
+        "helper_matches": true
+      }
+    ],
+    "source_fixture_binding": true
+  },
+  "limitations": [
+    "No independent release digest was supplied; functional commands now intentionally require the operator pin. The existing mutable artifact URL is only a byte transport, not a trust source.",
+    "Transport and child process behavior were mocked. Real CDN/TLS integration, trusted binary availability, real native startup, and cross-platform rename/spawn behavior remain untested. Windows/ARM64 paths were simulated on Linux.",
+    "Only the recorded Node 22 runtimes were exercised; compatibility with other package runtimes was not established.",
+    "Cache files and their parent directories must remain under operator control. A malicious same-user/administrator mutation after the final hash and before spawn is not eliminated by this portable path-based launcher.",
+    "SIGKILL/power loss can leave a private staging directory; such leftovers are never used as cache entries.",
+    "The Google Drive backup command timed out; successful backup was not verified."
+  ],
+  "conclusion": "R17-03/04 bounded source defects repaired; this is not live release/CDN/native startup/platform verification."
+}

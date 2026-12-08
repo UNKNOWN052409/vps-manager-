@@ -1,0 +1,37 @@
+[
+  {
+    "argv": [
+      "ssh",
+      "-C",
+      "-T",
+      "-p",
+      "2222",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ServerAliveInterval=5",
+      "-o",
+      "ServerAliveCountMax=2",
+      "ms-terminal@ms-mw-01.tail42abc9.ts.net",
+      "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe 0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948 7927296 0 studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6 vps-5a8c6940"
+    ],
+    "attempt": 1,
+    "bytes_after": 7927296,
+    "exit_code": 0,
+    "finished_unix": 1796665707.4256682,
+    "head_hostname": "vps-5a8c6940",
+    "offset": 0,
+    "peer": {
+      "host": "ms-mw-01.tail42abc9.ts.net",
+      "name": "node-01"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "started_unix": 1796665541.912173,
+    "stderr": "{\"release04_source\": true, \"hostname\": \"studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe\", \"sha256\": \"0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948\", \"bytes\": 7927296, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+    "stderr_sha256": "8585cc3083f6f60f65a9b66ebb812d0fffc8d35ccdb95e240f9dc3b8c5678227"
+  }
+]

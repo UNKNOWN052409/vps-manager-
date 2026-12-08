@@ -1,0 +1,116 @@
+[
+  {
+    "variant": "red",
+    "archive_sha256": "dfece3ecea05ecf9bc4bcdad26adbff04fd51fbadb39341947ea954f081c2243",
+    "job": {
+      "id": "SYSTEM08-STATEPATH-RED-01",
+      "go": true,
+      "scope": "New independent real-process state/audit ownership and legacy migration safety properties; staged only; no completed master system root reruns.",
+      "cohort_id": "system08-statepath-investigation",
+      "attempt_id": "red-attempt01",
+      "selected_root_tests": [
+        "TestStatePath08ExplicitRootOwnsAudit",
+        "TestStatePath08DefaultRootOwnsAudit",
+        "TestStatePath08SameIDSeparateRoots",
+        "TestStatePath08LegacyStateCannotBeSilentlyReplaced"
+      ],
+      "baseline_source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "expected_source_overrides": {
+        "nexus/cmd/server/statepath08_independent_property_test.go": "1475e83afc3ae1a286b44c186dfc26d4ba35a0d91c8ca95c2b8dd4d3f409c432"
+      },
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 240,
+          "min_tests": 4,
+          "expected_exit": 1,
+          "required_output": [
+            "\"Action\":\"fail\"[^\n]*\"Test\":\"TestStatePath08ExplicitRootOwnsAudit\"",
+            "\"Action\":\"fail\"[^\n]*\"Test\":\"TestStatePath08DefaultRootOwnsAudit\"",
+            "\"Action\":\"fail\"[^\n]*\"Test\":\"TestStatePath08SameIDSeparateRoots\"",
+            "\"Action\":\"fail\"[^\n]*\"Test\":\"TestStatePath08LegacyStateCannotBeSilentlyReplaced\"",
+            "STATEPATH08_CWD_LEAK",
+            "STATEPATH08_AUDIT_NOT_UNDER_ROOT",
+            "STATEPATH08_LEGACY_SILENT_REPLACEMENT"
+          ],
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\"",
+            "server did not become healthy"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "variant": "green",
+    "archive_sha256": "1dece41a966e5687ee73fb646cf19483f897a5e3e980ed4281110cf0521c718f",
+    "job": {
+      "id": "SYSTEM08-STATEPATH-GREEN-01",
+      "go": true,
+      "scope": "New independent real-process state/audit ownership and legacy migration safety properties; staged only; no completed master system root reruns.",
+      "cohort_id": "system08-statepath-investigation",
+      "attempt_id": "green-attempt01",
+      "selected_root_tests": [
+        "TestStatePath08ExplicitRootOwnsAudit",
+        "TestStatePath08DefaultRootOwnsAudit",
+        "TestStatePath08SameIDSeparateRoots",
+        "TestStatePath08LegacyStateCannotBeSilentlyReplaced"
+      ],
+      "baseline_source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "expected_source_overrides": {
+        "nexus/cmd/server/main.go": "0b3adba6d5511798b15a969dfd5c736e655c2ab0a9d647d5401592cc53fad2a3",
+        "nexus/cmd/server/statepath08_independent_property_test.go": "1475e83afc3ae1a286b44c186dfc26d4ba35a0d91c8ca95c2b8dd4d3f409c432"
+      },
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 240,
+          "min_tests": 4,
+          "expected_exit": 0,
+          "required_output": [
+            "\"Action\":\"pass\"[^\n]*\"Test\":\"TestStatePath08ExplicitRootOwnsAudit\"",
+            "\"Action\":\"pass\"[^\n]*\"Test\":\"TestStatePath08DefaultRootOwnsAudit\"",
+            "\"Action\":\"pass\"[^\n]*\"Test\":\"TestStatePath08SameIDSeparateRoots\"",
+            "\"Action\":\"pass\"[^\n]*\"Test\":\"TestStatePath08LegacyStateCannotBeSilentlyReplaced\""
+          ],
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\"",
+            "server did not become healthy"
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1174 @@
+{
+  "schema": 1,
+  "task": "R26-SOURCE09-VALIDATION",
+  "worker": "source09-resume26",
+  "recorded_at": "2026-12-07T19:59:08.905Z",
+  "status": "RECOVERED_COMPLETED_RUNS_VALIDATION_FAILED",
+  "recovery_complete": true,
+  "validation_pass": false,
+  "run_id": "application09-20261208-0302e2af",
+  "new_validation_runs": 0,
+  "source_binding": {
+    "archive_sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+    "changed_production_hashes": {
+      "nexus/cmd/server/main.go": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+      "sentry/cmd/agent/main.go": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "sentry/cmd/client/main.go": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+    },
+    "format_oracle_sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+    "run_id": "application09-20261208-0302e2af",
+    "source_count": 766,
+    "archive_bytes": 2708201,
+    "required_files": 766,
+    "packet_oracle_mismatches": 0,
+    "application_bundle_source_mismatches": 0,
+    "regression_receipts_source_maps_verified": 27,
+    "regression_receipts_final_source_maps_verified": 27,
+    "changed_and_added_paths": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "packet_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+        "final_oracle_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31"
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "packet_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+        "final_oracle_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2"
+      },
+      {
+        "path": "sentry/cmd/client/main.go",
+        "packet_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+        "final_oracle_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+      },
+      {
+        "path": "nexus/cmd/server/statepath08_independent_property_test.go",
+        "packet_sha256": "26b6643d6536beecd49af772a08caa79cac430918547d093fb1bddb81309756b",
+        "final_oracle_sha256": "26b6643d6536beecd49af772a08caa79cac430918547d093fb1bddb81309756b"
+      },
+      {
+        "path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+        "packet_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+        "final_oracle_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c"
+      },
+      {
+        "path": "sentry/cmd/client/credential_transport_property_test.go",
+        "packet_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+        "final_oracle_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae"
+      },
+      {
+        "path": "scripts/reality/verify_handoff.py",
+        "packet_sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97",
+        "final_oracle_sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97"
+      },
+      {
+        "path": "scripts/reality/test_verify_handoff.py",
+        "packet_sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34",
+        "final_oracle_sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34"
+      }
+    ],
+    "descriptor_hashes": [
+      {
+        "path": "D:/all project/vps manager-latest/audit/reality/application-source-09.json",
+        "bytes": 1759,
+        "sha256": "b1409771eb51ebce8a26c56ed01b327fd56f6bdf8537b9a6c304b089e7b8c7ee"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/audit/reality/application09-integration-journal.json",
+        "bytes": 4933,
+        "sha256": "ded7fae30e697fea538bef0430666458c116ef8ad2cfbf4eae355135a310d34f"
+      }
+    ],
+    "frozen_driver_sha256": {
+      "application": "9beef05a48e9428dedd1e4c5f08a7774ec1b6116f359d7ab248bda386c01a8c3",
+      "regressions": "4bf74ac538bea12c1db254f0281b31ff78787b269e3187048763ec1193bb4585"
+    },
+    "full_source_map_evidence": "audit/reality/raw/source09-resume-20261208/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-build-receipt.json"
+  },
+  "recovery": {
+    "authenticated_expected_head": "vps-5a8c6940",
+    "observed_head": "vps-5a8c6940",
+    "active_matching_processes_at_discovery": 0,
+    "completed_remote_receipts_found": true,
+    "original_stages": [
+      "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af",
+      "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af-regressions"
+    ],
+    "original_remote_stages": [
+      "/root/projects/reality-application09-20261208-0302e2af",
+      "/root/projects/reality-application09-20261208-0302e2af-regressions"
+    ],
+    "recovery_local": "audit/reality/raw/source09-resume-20261208/source09-r26-recovery-20261208-a550ca72",
+    "original_files": 125,
+    "original_bytes": 62703706,
+    "recovery_manifest_sha256": "1a2c056d091275eb64c85f546b066b8f7bd3e66e34b1dbc6b7a92ecf84e94d8a",
+    "local_original_hash_mismatches": 0,
+    "reconciled_files": 55,
+    "reconciled_bytes": 1381534,
+    "reconciled_manifest_sha256": "61a9d8bced2ef07904dc9fffc68d6b81067ea72d5ffa30e3c4384ef01d0a836b",
+    "local_reconciled_hash_mismatches": 0,
+    "remote_reconciliation_exit": 0,
+    "remote_reconciliation_sha256": "35235d0b15f2a83bae7127a2cbf125b4273f680eb8d3809bbfe3dc4e8b5f65fd",
+    "transport_blocked": false,
+    "transport_strategy": "ms-offload -NoSync with msc status prefix for head dispatch, followed by scoped ms-pull into unique recovery folders"
+  },
+  "application": {
+    "abort": {
+      "reason": "deadline waiting for Nexus public certificate",
+      "type": "AssertionError"
+    },
+    "binaries": {
+      "nexus": {
+        "bytes": 31520261,
+        "sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d"
+      },
+      "sentry": {
+        "bytes": 12455305,
+        "sha256": "23851882881b5b827774bd702f5d4b9bbe3cff5fa92e4b124b2fecf76a3bc4f4"
+      }
+    },
+    "build_receipt_sha256": "91283c66e67010b3bc8fa2ad168acd5f5340c85937d975910aa2175f6efcf13e",
+    "capabilities": {
+      "mtls": {
+        "reason": "client certificate path not exercised",
+        "status": "BLOCKED"
+      },
+      "physical_multi_host": {
+        "reason": "master must orchestrate separate hosts; this runner uses one host",
+        "status": "BLOCKED"
+      },
+      "privileged_lxc_storage": {
+        "reason": "intentionally outside authorized probe scope",
+        "status": "BLOCKED"
+      }
+    },
+    "check_counts": {
+      "BLOCKED": 17,
+      "FAIL": 1,
+      "PASS": 4
+    },
+    "check_statuses": {
+      "cleanup": "PASS",
+      "device_admin_denied": "BLOCKED",
+      "disconnect": "BLOCKED",
+      "disconnect_process_stopped": "BLOCKED",
+      "enrollment": "BLOCKED",
+      "enrollment_replay": "BLOCKED",
+      "exec_false": "BLOCKED",
+      "exec_timeout": "BLOCKED",
+      "exec_true": "BLOCKED",
+      "health": "BLOCKED",
+      "heartbeats": "BLOCKED",
+      "http_admin_auth": "BLOCKED",
+      "http_no_auth": "BLOCKED",
+      "http_wrong_auth": "BLOCKED",
+      "isolation": "PASS",
+      "manifest": "PASS",
+      "multi_peer_exec": "BLOCKED",
+      "nexus_process": "PASS",
+      "probe_execution": "FAIL",
+      "sentry_processes": "BLOCKED",
+      "timeout_process_stopped": "BLOCKED",
+      "tls_verification": "BLOCKED"
+    },
+    "checks_denominator": 22,
+    "compile_exits": {
+      "go-version": 0,
+      "gofmt": 0,
+      "nexus-build": 0,
+      "prepare-manifest": 0,
+      "sentry-build": 0
+    },
+    "compiled_bundle_sha256": "37e8e19d004e502fb25d9c5e997567897473e986d87a9a76ad3f22ef58431b0f",
+    "focused_check_counts": {
+      "PASS": 5
+    },
+    "focused_exit_code": 0,
+    "head_cleanup": true,
+    "integrity_issues": [],
+    "isolation_observation": {
+      "elapsed_seconds": 0.001,
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532496]",
+        "pidns": "pid:[4026532495]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "manifest_sha256": "7c1c28809acda04e3d67bcf1a7090560b18852a50e20f7cdc0cc1680392d68bc",
+    "new_validation_runs": 0,
+    "peer_cleanup": true,
+    "probe_cleanup": true,
+    "probe_evidence_sha256": "8ffb6d793888134c67eae3e547f06a7b3bc81b7e0047c30d047ebc1f4ff1fc4c",
+    "probe_exit_code": 1,
+    "probe_status": "FAIL",
+    "process_evidence": [
+      {
+        "exe": "/packet/nexus",
+        "exe_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+        "expected_binary_sha256": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+        "group_gone": true,
+        "log_bytes": 8688,
+        "log_marker_scope": "retained last 8192 bytes; booleans only",
+        "log_markers": {
+          "heartbeat_write_failed": false,
+          "tls_name_mismatch": false,
+          "tls_unknown_authority": false,
+          "ws_connected": false,
+          "ws_connection_lost": false,
+          "ws_dial_failed": false
+        },
+        "log_overflow": false,
+        "log_sha256": "02c5ecb7778a5cfce17b54ce1a35798c55d622033f7b99c33ab8170b61b97f20",
+        "name": "nexus",
+        "pgid": 3,
+        "pid": 3,
+        "pid_scope": "private PID namespace",
+        "returncode": -9,
+        "start_ticks": "70126179",
+        "startup_fatal": false,
+        "startup_panic": false,
+        "state": "R"
+      }
+    ],
+    "raw_process_logs_retained_in_receipt": false,
+    "root_application_launched_in_this_resume": false,
+    "status": "PROBE_FAIL",
+    "unprivileged_identity": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "gid": 65534,
+      "name": "nobody",
+      "supplementary_groups": [],
+      "uid": 65534
+    },
+    "original_started_at": "2026-12-07T19:07:54.390Z",
+    "original_finished_at": "2026-12-07T19:10:49.457Z",
+    "focused_checks": {
+      "files_only_read_only_names": "PASS",
+      "http_error_reporting": "PASS",
+      "isolation": "PASS",
+      "localhost_resolution": "PASS",
+      "no_outward_route": "PASS"
+    },
+    "original_steps": [
+      {
+        "exit_code": 0,
+        "label": "peer-build",
+        "seconds": 15.315567758050747,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 816,
+        "stdout_sha256": "0f01c91dbaa295c02b728fd535433d8582f3de0c2aa953151e24a1de237617d6"
+      },
+      {
+        "exit_code": 0,
+        "label": "build-metadata",
+        "seconds": 4.319493630086072,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 123353,
+        "stdout_sha256": "b14263a25d072fe91b3ffeebd37ffeffa6d4b86f45ee233d333c1c96c430c9e8"
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-2-attempt-1",
+        "offset": 6723524,
+        "received_bytes": 3361762,
+        "seconds": 54.84678768005688,
+        "sha256": "4b1e3a1828077eda003d19e29f5cd2e092c65581964370add634656ba770f031",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-3-attempt-1",
+        "offset": 10085286,
+        "received_bytes": 3361762,
+        "seconds": 55.66655669698957,
+        "sha256": "bb757652e1012f76da8dd7a0993e48b19dfc953ab3dc775619459096035e298e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-0-attempt-1",
+        "offset": 0,
+        "received_bytes": 3361762,
+        "seconds": 59.89778598106932,
+        "sha256": "de7706ada92ff3991546514097262e55d7067c411429c44b9d3d1d010f821cba",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-4-attempt-1",
+        "offset": 13447048,
+        "received_bytes": 3361762,
+        "seconds": 118.82033611100633,
+        "sha256": "21bf2ebc92bc2dd86f22ba3afd7e1abf7751611d11d8a16ccfd16a13d9d1d1db",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361757,
+        "label": "bundle-chunk-7-attempt-1",
+        "offset": 23532334,
+        "received_bytes": 3361757,
+        "seconds": 119.4039207380265,
+        "sha256": "be91626eea986fe8844661aa485bd0de7bf86d401ea80e593f1a6ba8196da27d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-6-attempt-1",
+        "offset": 20170572,
+        "received_bytes": 3361762,
+        "seconds": 119.66914582299069,
+        "sha256": "8ae4442f3d845520e3d2b2936da50b875f69ce6b039a605d613aeb8c69759c38",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-1-attempt-1",
+        "offset": 3361762,
+        "received_bytes": 3361762,
+        "seconds": 119.69421870505903,
+        "sha256": "f5afa4bb86d72ca5d71038036fe3e147baf169ff70627f3faa12420837e1afee",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "expected_bytes": 3361762,
+        "label": "bundle-chunk-5-attempt-1",
+        "offset": 16808810,
+        "received_bytes": 3361762,
+        "seconds": 126.30349079694133,
+        "sha256": "50a27f6b88fc26e7c8064a2e5c6b45a7616b905a5d6e54da60d848fb34b3b8b1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "exit_code": 0,
+        "label": "peer-cleanup",
+        "seconds": 2.517995808040723,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 23,
+        "stdout_sha256": "28f14e3f1d15de489d50c0a97d1ab621b619957e2dde475b26518051fc5eba44"
+      }
+    ],
+    "source_bound_compile_pass": true,
+    "required_checks_passed": false,
+    "sentry_processes_started": 0
+  },
+  "regressions": {
+    "status": "FAIL",
+    "batch_transport_exit": 0,
+    "batch_timed_out": false,
+    "job_receipts": {
+      "expected": 27,
+      "recovered": 27,
+      "all_expected": 24,
+      "failed": 3,
+      "one_receipt_per_job": true,
+      "binding_issues": 0
+    },
+    "cluster": {
+      "scheduler_slots_used": 20,
+      "scheduler_slots_expected": 20,
+      "scheduler_evidence": "[mscompute-rs] ok=27/27 containers_used=20/20",
+      "scheduler_nodes": [
+        "node-01",
+        "node-02",
+        "node-03",
+        "node-04",
+        "node-05",
+        "node-06",
+        "node-07",
+        "node-08",
+        "node-09",
+        "node-10",
+        "node-11",
+        "node-12",
+        "node-13",
+        "node-14",
+        "node-15",
+        "node-16",
+        "node-17",
+        "node-18",
+        "node-19",
+        "vps-head"
+      ],
+      "distribution_receipts": 20,
+      "registered_peer_targets": 19,
+      "collection_targets": 20,
+      "collection_transport_failures": [],
+      "distinct_execution_hosts": 19,
+      "head_slot_note": "Head orchestration slot relayed Go execution for shard 16 to registered node-17; 20 scheduler slots do not imply 20 distinct test-execution hostnames."
+    },
+    "go_selected_root_job_entries": {
+      "denominator": 599,
+      "counts": {
+        "fail": 3,
+        "missing": 11,
+        "pass": 576,
+        "skip": 9
+      },
+      "definition": "Each selected root in each Go job counts once; 11 build-tag roots are absent in the untagged jobs and remain missing in this denominator."
+    },
+    "go_distinct_package_root_tests": {
+      "denominator": 588,
+      "counts": {
+        "fail": 3,
+        "pass": 576,
+        "skip": 9
+      },
+      "definition": "Union keyed by cwd, package argument, and root test name across tagged and untagged jobs; the 11 absent untagged selections have 8 pass and 3 fail observations in tagged jobs."
+    },
+    "go_named_tests_and_subtests": {
+      "denominator": 863,
+      "counts": {
+        "fail": 3,
+        "pass": 851,
+        "skip": 9
+      },
+      "definition": "Paired go test -json run and terminal events, including subtests; do not add this denominator to the root denominator."
+    },
+    "python_unittest": {
+      "denominator": 32,
+      "pass": 32,
+      "fail": 0,
+      "skip": 0,
+      "exit_code": 0,
+      "named_case_events": 32
+    },
+    "new_property_roots": [
+      {
+        "job": "APPLICATION09-PROPERTIES-NEXUS",
+        "pass": 8,
+        "denominator": 8,
+        "exit_code": 0
+      },
+      {
+        "job": "APPLICATION09-PROPERTIES-SENTRY",
+        "pass": 4,
+        "denominator": 4,
+        "exit_code": 0
+      }
+    ],
+    "failed_jobs": [
+      {
+        "job": "APPLICATION09-SYSTEM-TAGGED-01",
+        "receipt_file": "regressions/receipts/node-11--APPLICATION09-SYSTEM-TAGGED-01-441484-1796670450284803865.json.z",
+        "path_exists": true,
+        "failed_tests": [
+          {
+            "output": "=== RUN   TestRealProcess_GuestSessionExecDenied\n    system_step01_test.go:666: POST http://127.0.0.1:38443/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_GuestSessionExecDenied (2.54s)\n",
+            "test": "TestRealProcess_GuestSessionExecDenied"
+          }
+        ],
+        "failure_output": [
+          "{\"Time\":\"2026-12-08T03:07:30.061113424+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_GuestSessionExecDenied\",\"Output\":\"    system_step01_test.go:666: POST http://127.0.0.1:38443/api/auth/session status=404 body=404 page not found\\n\"}",
+          "{\"Time\":\"2026-12-08T03:07:30.082172524+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_GuestSessionExecDenied\",\"Output\":\"--- FAIL: TestRealProcess_GuestSessionExecDenied (2.54s)\\n\"}",
+          "{\"Time\":\"2026-12-08T03:07:30.082226829+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\n\"}",
+          "{\"Time\":\"2026-12-08T03:07:30.086678734+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\tgithub.com/omega-vps/nexus/cmd/server\\t21.477s\\n\"}"
+        ]
+      },
+      {
+        "job": "APPLICATION09-SYSTEM-TAGGED-02",
+        "receipt_file": "regressions/receipts/node-13--APPLICATION09-SYSTEM-TAGGED-02-441057-1796670497445762832.json.z",
+        "path_exists": true,
+        "failed_tests": [
+          {
+            "output": "=== RUN   TestRealProcess_GuestSessionExecAllowWhoami\n    system_step01_test.go:764: POST http://127.0.0.1:35525/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_GuestSessionExecAllowWhoami (4.18s)\n",
+            "test": "TestRealProcess_GuestSessionExecAllowWhoami"
+          }
+        ],
+        "failure_output": [
+          "{\"Time\":\"2026-12-08T03:08:17.22293166+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_GuestSessionExecAllowWhoami\",\"Output\":\"    system_step01_test.go:764: POST http://127.0.0.1:35525/api/auth/session status=404 body=404 page not found\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:17.235883731+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_GuestSessionExecAllowWhoami\",\"Output\":\"--- FAIL: TestRealProcess_GuestSessionExecAllowWhoami (4.18s)\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:17.236207428+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:17.239210735+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\tgithub.com/omega-vps/nexus/cmd/server\\t82.866s\\n\"}"
+        ]
+      },
+      {
+        "job": "APPLICATION09-SYSTEM-TAGGED-03",
+        "receipt_file": "regressions/receipts/node-07--APPLICATION09-SYSTEM-TAGGED-03-462721-1796670514360166545.json.z",
+        "path_exists": true,
+        "failed_tests": [
+          {
+            "output": "=== RUN   TestRealProcess_MemberSessionMatrix\n    system_step01_test.go:843: POST http://127.0.0.1:35681/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_MemberSessionMatrix (2.75s)\n",
+            "test": "TestRealProcess_MemberSessionMatrix"
+          }
+        ],
+        "failure_output": [
+          "{\"Time\":\"2026-12-08T03:08:34.130990318+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_MemberSessionMatrix\",\"Output\":\"    system_step01_test.go:843: POST http://127.0.0.1:35681/api/auth/session status=404 body=404 page not found\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:34.14050711+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Test\":\"TestRealProcess_MemberSessionMatrix\",\"Output\":\"--- FAIL: TestRealProcess_MemberSessionMatrix (2.75s)\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:34.14087873+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\n\"}",
+          "{\"Time\":\"2026-12-08T03:08:34.144489575+08:00\",\"Action\":\"output\",\"Package\":\"github.com/omega-vps/nexus/cmd/server\",\"Output\":\"FAIL\\tgithub.com/omega-vps/nexus/cmd/server\\t68.843s\\n\"}"
+        ]
+      }
+    ],
+    "missing_untagged_selections": [
+      {
+        "job": "APPLICATION-09-REGRESSION-06",
+        "test": "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-01",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_DataDirUsesNEXUS_DATA_DIR"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-06",
+        "test": "TestRealProcess_GuestSessionExecDenied",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-01",
+            "package_arg": "./cmd/server",
+            "status": "fail",
+            "tagged_system": true,
+            "test": "TestRealProcess_GuestSessionExecDenied"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-06",
+        "test": "TestRealProcess_WSAuthRejectsBadToken",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-02",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_WSAuthRejectsBadToken"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-07",
+        "test": "TestRealProcess_DefaultDataRootNotCWD",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-02",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_DefaultDataRootNotCWD"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-07",
+        "test": "TestRealProcess_MemberSessionMatrix",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-03",
+            "package_arg": "./cmd/server",
+            "status": "fail",
+            "tagged_system": true,
+            "test": "TestRealProcess_MemberSessionMatrix"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-08",
+        "test": "TestClientSource_NoAuthTokenInQuery",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-04",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestClientSource_NoAuthTokenInQuery"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-08",
+        "test": "TestRealProcess_GuestCommandPolicyCheck",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-04",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_GuestCommandPolicyCheck"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-08",
+        "test": "TestRealProcess_StatePathsUnderDataDir",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-01",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_StatePathsUnderDataDir"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-09",
+        "test": "TestRealProcess_APIAuthzBearerRequired",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-03",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_APIAuthzBearerRequired"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-09",
+        "test": "TestRealProcess_GuestSessionExecAllowWhoami",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-02",
+            "package_arg": "./cmd/server",
+            "status": "fail",
+            "tagged_system": true,
+            "test": "TestRealProcess_GuestSessionExecAllowWhoami"
+          }
+        ]
+      },
+      {
+        "job": "APPLICATION-09-REGRESSION-09",
+        "test": "TestRealProcess_TwoCoresIsolatedDataDirs",
+        "later_observations": [
+          {
+            "cwd": "nexus",
+            "job": "APPLICATION09-SYSTEM-TAGGED-03",
+            "package_arg": "./cmd/server",
+            "status": "pass",
+            "tagged_system": true,
+            "test": "TestRealProcess_TwoCoresIsolatedDataDirs"
+          }
+        ]
+      }
+    ],
+    "skipped_distinct_roots": [
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestConnectAndReadLoopIntegration",
+        "job": "APPLICATION-09-REGRESSION-10",
+        "output": "=== RUN   TestConnectAndReadLoopIntegration\n    ws_integration_test.go:65: slow WS test — skipped\n--- SKIP: TestConnectAndReadLoopIntegration (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestDeployWatchdogCustomURL",
+        "job": "APPLICATION-09-REGRESSION-20",
+        "output": "=== RUN   TestDeployWatchdogCustomURL\n    ceiling_test.go:310: intentionally slow — skipped\n--- SKIP: TestDeployWatchdogCustomURL (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestDoOptimizeOnNonLinux",
+        "job": "APPLICATION-09-REGRESSION-20",
+        "output": "=== RUN   TestDoOptimizeOnNonLinux\n    ceiling2_test.go:353: this test is for non-Linux\n--- SKIP: TestDoOptimizeOnNonLinux (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestDoSelfUpdateMirrorEnv",
+        "job": "APPLICATION-09-REGRESSION-16",
+        "output": "=== RUN   TestDoSelfUpdateMirrorEnv\n    headroom_test.go:257: intentionally slow (network timeout) — skipped\n--- SKIP: TestDoSelfUpdateMirrorEnv (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestReadLoopHandlesBinaryFrame",
+        "job": "APPLICATION-09-REGRESSION-11",
+        "output": "=== RUN   TestReadLoopHandlesBinaryFrame\n    ws_integration_test.go:293: slow WS test — skipped\n--- SKIP: TestReadLoopHandlesBinaryFrame (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestReadLoopProcessesCommand",
+        "job": "APPLICATION-09-REGRESSION-12",
+        "output": "=== RUN   TestReadLoopProcessesCommand\n    headroom_test.go:97: slow WS test — skipped\n--- SKIP: TestReadLoopProcessesCommand (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestSendLoopDeliversResults",
+        "job": "APPLICATION-09-REGRESSION-10",
+        "output": "=== RUN   TestSendLoopDeliversResults\n    ws_integration_test.go:152: slow WS test — skipped\n--- SKIP: TestSendLoopDeliversResults (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestSendLoopKeepalive",
+        "job": "APPLICATION-09-REGRESSION-12",
+        "output": "=== RUN   TestSendLoopKeepalive\n    ws_integration_test.go:226: intentionally slow — skipped in CI\n--- SKIP: TestSendLoopKeepalive (0.00s)\n"
+      },
+      {
+        "cwd": "sentry",
+        "package": "./cmd/agent",
+        "test": "TestSendLoopSendsResultNew",
+        "job": "APPLICATION-09-REGRESSION-15",
+        "output": "=== RUN   TestSendLoopSendsResultNew\n    headroom_test.go:145: slow WS test — skipped\n--- SKIP: TestSendLoopSendsResultNew (0.00s)\n"
+      }
+    ],
+    "all_attempts": [
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-1-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-01",
+        "receipt": "regressions/receipts/node-11--APPLICATION-09-REGRESSION-01-441481-1796670395861245617.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-2-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-02",
+        "receipt": "regressions/receipts/node-13--APPLICATION-09-REGRESSION-02-441054-1796670395427734941.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-3-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-03",
+        "receipt": "regressions/receipts/node-19--APPLICATION-09-REGRESSION-03-125503-1796670397111376017.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-4-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-04",
+        "receipt": "regressions/receipts/node-07--APPLICATION-09-REGRESSION-04-462724-1796670397911877089.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-5-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-05",
+        "receipt": "regressions/receipts/node-15--APPLICATION-09-REGRESSION-05-130203-1796670399780664262.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-6-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-06",
+        "receipt": "regressions/receipts/node-08--APPLICATION-09-REGRESSION-06-463832-1796670413838463439.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-7-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-07",
+        "receipt": "regressions/receipts/node-01--APPLICATION-09-REGRESSION-07-133057-1796670429392710478.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-8-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-08",
+        "receipt": "regressions/receipts/node-16--APPLICATION-09-REGRESSION-08-152114-1796670442378680453.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-9-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-09",
+        "receipt": "regressions/receipts/node-12--APPLICATION-09-REGRESSION-09-457145-1796670422355024175.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-10-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-10",
+        "receipt": "regressions/receipts/node-17--APPLICATION-09-REGRESSION-10-143075-1796670404530869596.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-11-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-11",
+        "receipt": "regressions/receipts/node-05--APPLICATION-09-REGRESSION-11-470362-1796670414654545091.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-12-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-12",
+        "receipt": "regressions/receipts/node-04--APPLICATION-09-REGRESSION-12-554715-1796670407048153476.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-13-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-13",
+        "receipt": "regressions/receipts/node-10--APPLICATION-09-REGRESSION-13-453189-1796670405178503211.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-14-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-14",
+        "receipt": "regressions/receipts/node-09--APPLICATION-09-REGRESSION-14-466101-1796670410097597468.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-15-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-15",
+        "receipt": "regressions/receipts/node-14--APPLICATION-09-REGRESSION-15-463394-1796670402041418601.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-16-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-16",
+        "receipt": "regressions/receipts/node-17--APPLICATION-09-REGRESSION-16-143159-1796670407319170270.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-17-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-17",
+        "receipt": "regressions/receipts/node-18--APPLICATION-09-REGRESSION-17-129778-1796670435624594285.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-18-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-18",
+        "receipt": "regressions/receipts/node-03--APPLICATION-09-REGRESSION-18-144029-1796670401452547265.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-19-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-19",
+        "receipt": "regressions/receipts/node-02--APPLICATION-09-REGRESSION-19-1410471-1796670407659276226.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "regression09-shard-20-attempt01",
+        "cohort_id": "application09-affected-regressions",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION-09-REGRESSION-20",
+        "receipt": "regressions/receipts/node-06--APPLICATION-09-REGRESSION-20-491870-1796670400038687877.json.z"
+      },
+      {
+        "all_expected": false,
+        "attempt_id": "system09-shard-1-attempt01",
+        "cohort_id": "application09-affected-system",
+        "command_exits": [
+          1
+        ],
+        "id": "APPLICATION09-SYSTEM-TAGGED-01",
+        "receipt": "regressions/receipts/node-11--APPLICATION09-SYSTEM-TAGGED-01-441484-1796670450284803865.json.z"
+      },
+      {
+        "all_expected": false,
+        "attempt_id": "system09-shard-2-attempt01",
+        "cohort_id": "application09-affected-system",
+        "command_exits": [
+          1
+        ],
+        "id": "APPLICATION09-SYSTEM-TAGGED-02",
+        "receipt": "regressions/receipts/node-13--APPLICATION09-SYSTEM-TAGGED-02-441057-1796670497445762832.json.z"
+      },
+      {
+        "all_expected": false,
+        "attempt_id": "system09-shard-3-attempt01",
+        "cohort_id": "application09-affected-system",
+        "command_exits": [
+          1
+        ],
+        "id": "APPLICATION09-SYSTEM-TAGGED-03",
+        "receipt": "regressions/receipts/node-07--APPLICATION09-SYSTEM-TAGGED-03-462721-1796670514360166545.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "system09-shard-4-attempt01",
+        "cohort_id": "application09-affected-system",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION09-SYSTEM-TAGGED-04",
+        "receipt": "regressions/receipts/node-15--APPLICATION09-SYSTEM-TAGGED-04-130206-1796670433583307565.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "application09-properties-nexus-attempt01",
+        "cohort_id": "application09-new-properties",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION09-PROPERTIES-NEXUS",
+        "receipt": "regressions/receipts/node-16--APPLICATION09-PROPERTIES-NEXUS-152115-1796670455098926067.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "application09-properties-sentry-attempt01",
+        "cohort_id": "application09-new-properties",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION09-PROPERTIES-SENTRY",
+        "receipt": "regressions/receipts/node-12--APPLICATION09-PROPERTIES-SENTRY-457148-1796670409550427211.json.z"
+      },
+      {
+        "all_expected": true,
+        "attempt_id": "handoff09-attempt01",
+        "cohort_id": "application09-handoff-validator",
+        "command_exits": [
+          0
+        ],
+        "id": "APPLICATION09-HANDOFF-VALIDATOR",
+        "receipt": "regressions/receipts/node-05--APPLICATION09-HANDOFF-VALIDATOR-470365-1796670391781596035.json.z"
+      }
+    ]
+  },
+  "precise_gaps": [
+    {
+      "id": "APPLICATION_CERTIFICATE_TIMEOUT",
+      "severity": "validation_failure",
+      "probe_exit": 1,
+      "reason": "deadline waiting for Nexus public certificate",
+      "blocked_required_checks": [
+        "device_admin_denied",
+        "disconnect",
+        "disconnect_process_stopped",
+        "enrollment",
+        "enrollment_replay",
+        "exec_false",
+        "exec_timeout",
+        "exec_true",
+        "health",
+        "heartbeats",
+        "http_admin_auth",
+        "http_no_auth",
+        "http_wrong_auth",
+        "multi_peer_exec",
+        "sentry_processes",
+        "timeout_process_stopped",
+        "tls_verification"
+      ],
+      "blocked_count": 17,
+      "required_check_denominator": 22
+    },
+    {
+      "id": "SYSTEM_SESSION_ENDPOINT_404",
+      "severity": "validation_failure",
+      "reason": "Three system-tagged tests received HTTP 404 from POST /api/auth/session.",
+      "failing_tests": [
+        {
+          "job": "APPLICATION09-SYSTEM-TAGGED-01",
+          "test": "TestRealProcess_GuestSessionExecDenied",
+          "output": "=== RUN   TestRealProcess_GuestSessionExecDenied\n    system_step01_test.go:666: POST http://127.0.0.1:38443/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_GuestSessionExecDenied (2.54s)\n"
+        },
+        {
+          "job": "APPLICATION09-SYSTEM-TAGGED-02",
+          "test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "output": "=== RUN   TestRealProcess_GuestSessionExecAllowWhoami\n    system_step01_test.go:764: POST http://127.0.0.1:35525/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_GuestSessionExecAllowWhoami (4.18s)\n"
+        },
+        {
+          "job": "APPLICATION09-SYSTEM-TAGGED-03",
+          "test": "TestRealProcess_MemberSessionMatrix",
+          "output": "=== RUN   TestRealProcess_MemberSessionMatrix\n    system_step01_test.go:843: POST http://127.0.0.1:35681/api/auth/session status=404 body=404 page not found\n--- FAIL: TestRealProcess_MemberSessionMatrix (2.75s)\n"
+        }
+      ],
+      "command_exits": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "SKIPPED_TESTS",
+      "severity": "coverage_gap",
+      "distinct_go_roots": 9,
+      "details": "Eight intentionally slow/network/WS tests and one non-Linux test skipped; exact reasons retained in skipped_distinct_roots."
+    },
+    {
+      "id": "UNTAGGED_SELECTION_DENOMINATOR",
+      "severity": "denominator_caveat",
+      "missing_entries": 11,
+      "uncovered_distinct_roots_after_tagged_union": 0,
+      "tagged_outcomes": {
+        "pass": 8,
+        "fail": 3
+      },
+      "details": "Do not claim 599 executed roots. The distinct-root denominator is 588, including 9 skips."
+    },
+    {
+      "id": "PROCESS_LOG_BYTES_NOT_RETAINED_BY_FROZEN_PROBE",
+      "severity": "evidence_limit",
+      "log_bytes": 8688,
+      "log_sha256": "02c5ecb7778a5cfce17b54ce1a35798c55d622033f7b99c33ab8170b61b97f20",
+      "retained": "Digest and boolean marker checks over last 8192 bytes only; isolated temporary log removed by original cleanup. Certificate failure root cause cannot be established from absent raw log."
+    },
+    {
+      "id": "CAPABILITIES_NOT_EXERCISED",
+      "severity": "scope_limit",
+      "capabilities": {
+        "mtls": {
+          "reason": "client certificate path not exercised",
+          "status": "BLOCKED"
+        },
+        "physical_multi_host": {
+          "reason": "master must orchestrate separate hosts; this runner uses one host",
+          "status": "BLOCKED"
+        },
+        "privileged_lxc_storage": {
+          "reason": "intentionally outside authorized probe scope",
+          "status": "BLOCKED"
+        }
+      }
+    },
+    {
+      "id": "ATTESTATION_LIMIT",
+      "severity": "evidence_limit",
+      "details": "Exact artifact/source hash agreement and authenticated-head recovery; not a cryptographic build signature or independent build attestation."
+    },
+    {
+      "id": "RAW_TEXT_DECODING_LIMIT",
+      "severity": "evidence_limit",
+      "details": "Original compressed receipts are preserved byte-for-byte. The 54 readable command stream files re-encode the original retained text as UTF-8; legacy replacement decoding cannot be reversed."
+    }
+  ],
+  "preservation": {
+    "production_code_changes": 0,
+    "centralized_reports_modified": false,
+    "old_immutable_packets_modified": false,
+    "previous_remote_receipts_modified": false,
+    "descriptors_and_frozen_helpers_unchanged": true,
+    "local_writes": [
+      "audit/reality/raw/source09-resume-20261208/**",
+      "audit/reality/workers/source09-resume26.json"
+    ],
+    "unique_remote_run_stage_writes": [
+      "/root/projects/source09-r26-recovery-20261208-a550ca72",
+      "/root/projects/source09-r26-reconciled-20261208-9690b583"
+    ],
+    "root_application_execution_by_resume": false,
+    "recovered_application_identity": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "gid": 65534,
+      "name": "nobody",
+      "supplementary_groups": [],
+      "uid": 65534
+    },
+    "deployments": 0,
+    "recursive_agents": 0,
+    "trust_policy_changes": false
+  },
+  "evidence": {
+    "raw_root": "audit/reality/raw/source09-resume-20261208",
+    "analysis": "audit/reality/raw/source09-resume-20261208/source09-r26-reconciled-20261208-9690b583/reconciled-result.json",
+    "analysis_sha256": "35235d0b15f2a83bae7127a2cbf125b4273f680eb8d3809bbfe3dc4e8b5f65fd",
+    "denominators": "audit/reality/raw/source09-resume-20261208/denominator-reconciliation.json",
+    "attempts": "audit/reality/raw/source09-resume-20261208/attempt-ledger.json",
+    "protected_inputs": "audit/reality/raw/source09-resume-20261208/protected-input-checks.json",
+    "raw_output_manifest": "audit/reality/raw/source09-resume-20261208/resume-output-manifest.json",
+    "raw_output_manifest_sha256": "b8249d6c75a524b1eefcc0b5e33c9f501d21d68156b6d5dd317822227ecd9df5",
+    "raw_output_manifest_files": 219,
+    "integrity_issues": []
+  },
+  "limits": [
+    "Reconciliation of existing frozen executions only; source and harness were not changed.",
+    "Scheduler exit 0 is transport completion; three system-tagged command failures remain visible.",
+    "Go selected-root entry and distinct-root denominators are separate; absent build-tag roots are not passes.",
+    "Hash agreement is evidence binding, not a signature or independent build attestation.",
+    "Probe retained per-process digest/markers; original process log was removed with isolated temporary state."
+  ]
+}

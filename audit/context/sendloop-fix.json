@@ -1,0 +1,27 @@
+{
+  "file": "sentry/cmd/agent/sendloop_test.go",
+  "root_cause": "Three handlers assigned a shared receivedMsg byte slice while their tests read it after a sleep, with no synchronization.",
+  "changes": [
+    "Replaced shared slices and sleeps with one-message buffered channel handoffs carrying WebSocket message type, payload, and read/upgrade errors.",
+    "Added bounded receive, handshake, and handler read deadlines; cleanup cancels sendLoop, closes client/server WebSockets, and waits with timeouts for sendLoop and the handler.",
+    "Result assertions decode the result envelope and compare the complete CommandResult.",
+    "State event assertions decode the envelope and compare all fields, including timestamp and JSON event data.",
+    "Stream frame assertions cover JSON fallback and explicitly negotiated binary transport, decode through the appropriate JSON/binary envelope API, and compare the complete StreamFrame."
+  ],
+  "unchanged_tests": [
+    "TestSendLoopKeepaliveCancel",
+    "TestSendHeartbeatWithNoConnection",
+    "TestSendHeartbeatWithNilStats"
+  ],
+  "scope": "Test fixture and assertions only; no production changes, skips, or weakened success assertions.",
+  "validation": {
+    "performed": "Local Node filesystem readback and source inspection only.",
+    "not_executed": [
+      "gofmt",
+      "Go compilation",
+      "Go tests",
+      "Go race detector"
+    ],
+    "suggested_main_owned_command": "ms-offload \"go test -race -count=20 -timeout=180s -run '^TestSendLoop' ./sentry/cmd/agent\""
+  }
+}

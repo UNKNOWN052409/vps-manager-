@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "status": "DIAGNOSTIC_COMPLETE_LIVE_PILOT_BLOCKED",
+  "scope": "Read-only frozen source06 INSPECT on authoritative node-01, node-17, node-10; no source repair, STAGE, task execution, or duplicate pilot.",
+  "finding": {
+    "id": "ELASTIC06-INSPECT-HEAD-MARKER-EACCES",
+    "classification": "EMBEDDED_PROBE_HEAD_IDENTITY_GUARD",
+    "summary": "All three registered SSH peers execute frozen INSPECT under Python 3.12 and terminate with PermissionError checking /root/mscompute/gradio-terminal/studios.json. The row initializer fails before cgroup measurement, tool discovery, source verification, JSON parsing, or capacity admission.",
+    "actual_remote_exception_type": "PermissionError",
+    "errno": 13,
+    "actual_remote_exception_reason": "Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+    "embedded_inspect_line": 149,
+    "sampled_peers": 3,
+    "identical_failures": 3,
+    "entire_registry_same_root_cause_proven": false,
+    "network_timeout_observed": false,
+    "cgroup_parser_failure_observed": false,
+    "permission_indeterminate_is_nonhead": false,
+    "source_anchor": {
+      "path": "scripts/reality/elastic_ssh.py",
+      "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+      "line": 295,
+      "next_line": 296
+    },
+    "failure_chain": [
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "line": 295,
+        "observation": "on_head is computed with Path(...).exists() in the row initializer; actual PermissionError exits before the following measure_capacity call."
+      },
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "line": 421,
+        "observation": "Production bounded_process sends stderr to DEVNULL. The independent diagnostic instead retains bounded stderr; it does not modify production transport."
+      },
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "line": 463,
+        "observation": "A nonzero SSH process return is converted by require into ValueError(\"SSH operation failed/incomplete input\")."
+      },
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "line": 722,
+        "observation": "Driver.discover catches each inspection exception and drops that cache entry without retaining its detail."
+      },
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "line": 739,
+        "observation": "The subsequent empty Cached.inspect raises ValueError(\"fresh quota/source discovery pending\")."
+      },
+      {
+        "path": "scripts/reality/elastic_scheduler.py",
+        "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+        "line": 523,
+        "observation": "Scheduler.rediscover records only the exception class as capacity unavailable: ValueError."
+      }
+    ],
+    "interpretation": "The recorded checkpoint ValueError is a lossy cache/admission wrapper; it does not establish a cgroup parse or quota admission failure. The actual sampled failure precedes both."
+  },
+  "actual_diagnostic": {
+    "schema": 1,
+    "started_at_utc": "2026-12-07T17:28:09.717573+00:00",
+    "finished_at_utc": "2026-12-07T17:28:17.037892+00:00",
+    "head": {
+      "hostname": "vps-5a8c6940",
+      "pid": 2275352,
+      "registry_present": true
+    },
+    "frozen_source": {
+      "root": "/tmp/omegavps-reality-2d79bcfaa9e571b77602",
+      "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+      "manifest_sha256": "590c0c189e39d8bd89b0ac32177c56b72ff53dc4057e4ec6a6dce9563b49f6cf",
+      "source_file_count": 755,
+      "adapter_sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+      "inspect_program_sha256": "42b31c88e9f119a7fee7e423aa281e37b659c1c95f6876edadbb1df3ab8cc4fa",
+      "distribution_sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+    },
+    "registry_targets": 19,
+    "method": "actual frozen SSHAdapter.inspect and embedded INSPECT; injected bounded stdout/stderr capture with identical SSH flags; STAGE and all other programs refused",
+    "peer_limit": 3,
+    "ssh_timeout_seconds": 30,
+    "remote_writes_requested": false,
+    "tasks_started": 0,
+    "results": [
+      {
+        "requested": "node01",
+        "target": {
+          "name": "node-01",
+          "host": "ms-mw-01.tail42abc9.ts.net"
+        },
+        "stage_permitted": false,
+        "execute_permitted": false,
+        "status": "INSPECT_REJECTED",
+        "exception_type": "RuntimeError",
+        "exception_reason": "SSH operation failed exit=1; stderr=Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+        "raw_inspection": null,
+        "transport": [
+          {
+            "local_ssh_pid": 2275489,
+            "exit_code": 1,
+            "elapsed_seconds": 2.471,
+            "deadline_seconds": 30,
+            "capture_error": null,
+            "stdout_bytes": 0,
+            "stderr_bytes": 465,
+            "stdout_safe": "",
+            "stderr_safe": "Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n"
+          }
+        ],
+        "capacity_provenance": {
+          "status": "NOT_REACHED",
+          "reason": "Embedded INSPECT raises while evaluating the head marker before measure_capacity(memory_cap).",
+          "cpu_millis": null,
+          "memory_bytes": null,
+          "ancestor_coverage": "UNKNOWN",
+          "effective_capacity": "UNKNOWN"
+        },
+        "remote_runtime_identity": {
+          "hostname": null,
+          "pid": null,
+          "status": "NOT_EMITTED",
+          "reason": "Frozen INSPECT terminated before emitting its row; no remote identity is invented from registry name or SSH child PID."
+        }
+      },
+      {
+        "requested": "node17",
+        "target": {
+          "name": "node-17",
+          "host": "ms-unkn-node-3.tail42abc9.ts.net"
+        },
+        "stage_permitted": false,
+        "execute_permitted": false,
+        "status": "INSPECT_REJECTED",
+        "exception_type": "RuntimeError",
+        "exception_reason": "SSH operation failed exit=1; stderr=Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+        "raw_inspection": null,
+        "transport": [
+          {
+            "local_ssh_pid": 2275488,
+            "exit_code": 1,
+            "elapsed_seconds": 7.304,
+            "deadline_seconds": 30,
+            "capture_error": null,
+            "stdout_bytes": 0,
+            "stderr_bytes": 465,
+            "stdout_safe": "",
+            "stderr_safe": "Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n"
+          }
+        ],
+        "capacity_provenance": {
+          "status": "NOT_REACHED",
+          "reason": "Embedded INSPECT raises while evaluating the head marker before measure_capacity(memory_cap).",
+          "cpu_millis": null,
+          "memory_bytes": null,
+          "ancestor_coverage": "UNKNOWN",
+          "effective_capacity": "UNKNOWN"
+        },
+        "remote_runtime_identity": {
+          "hostname": null,
+          "pid": null,
+          "status": "NOT_EMITTED",
+          "reason": "Frozen INSPECT terminated before emitting its row; no remote identity is invented from registry name or SSH child PID."
+        }
+      },
+      {
+        "requested": "node10",
+        "target": {
+          "name": "node-10",
+          "host": "ms-yo-node-01.tail42abc9.ts.net"
+        },
+        "stage_permitted": false,
+        "execute_permitted": false,
+        "status": "INSPECT_REJECTED",
+        "exception_type": "RuntimeError",
+        "exception_reason": "SSH operation failed exit=1; stderr=Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+        "raw_inspection": null,
+        "transport": [
+          {
+            "local_ssh_pid": 2275490,
+            "exit_code": 1,
+            "elapsed_seconds": 2.829,
+            "deadline_seconds": 30,
+            "capture_error": null,
+            "stdout_bytes": 0,
+            "stderr_bytes": 465,
+            "stdout_safe": "",
+            "stderr_safe": "Traceback (most recent call last):\n  File \"<string>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n"
+          }
+        ],
+        "capacity_provenance": {
+          "status": "NOT_REACHED",
+          "reason": "Embedded INSPECT raises while evaluating the head marker before measure_capacity(memory_cap).",
+          "cpu_millis": null,
+          "memory_bytes": null,
+          "ancestor_coverage": "UNKNOWN",
+          "effective_capacity": "UNKNOWN"
+        },
+        "remote_runtime_identity": {
+          "hostname": null,
+          "pid": null,
+          "status": "NOT_EMITTED",
+          "reason": "Frozen INSPECT terminated before emitting its row; no remote identity is invented from registry name or SSH child PID."
+        }
+      }
+    ]
+  },
+  "diagnostic_driver": {
+    "source_sha256": "0922ff9775cef6b7bb0273ec9112f7339e84a21602f949408d6688e556f149c7",
+    "bytes": 6558,
+    "source": "import sys\nsys.dont_write_bytecode=True\nimport base64,concurrent.futures,datetime,hashlib,json,os,pathlib,platform,re,selectors,shlex,signal,subprocess,threading,time,types\nWANT='8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687'\nregistry=pathlib.Path('/root/mscompute/gradio-terminal/studios.json')\nif not registry.is_file():raise SystemExit('DIAGNOSTIC_BLOCKED: head registry absent; no fallback')\ncandidates=[]\nfor p in sorted(pathlib.Path('/tmp').glob('omegavps-reality-2d79bc*'))[:9]:\n s=p/'scripts/reality/elastic_ssh.py'; m=p/'snapshot-manifest.json'\n if s.is_file() and m.is_file() and hashlib.sha256(s.read_bytes()).hexdigest()==WANT:candidates.append(p)\nif len(candidates)!=1:raise SystemExit('DIAGNOSTIC_BLOCKED: unique frozen06 snapshot absent')\nroot=candidates[0]; manifest_path=root/'snapshot-manifest.json'; manifest=json.loads(manifest_path.read_text())\nif manifest['files'].get('scripts/reality/elastic_ssh.py')!=WANT:raise SystemExit('DIAGNOSTIC_BLOCKED: manifest adapter differs')\nsys.path.insert(0,str(root/'scripts/reality'))\nimport elastic_ssh as frozen\nrows=frozen.distribution.registered_targets()\nif len(rows)>20:raise SystemExit('DIAGNOSTIC_BLOCKED: registry exceeds frozen pilot limit')\ndef safe(text):\n text=re.sub(r'(?i)(Bearer\\s+)[A-Za-z0-9._~+/=-]+',r'\\1[REDACTED]',text)\n return re.sub(r'(?i)([?&](?:token|key|secret|password|signature)=)[^&\\s]+',r'\\1[REDACTED]',text)\ndef bounded_capture(argv,timeout=30):\n p=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)\n sel=selectors.DefaultSelector(); buffers={'stdout':bytearray(),'stderr':bytearray()}; reason=None; started=time.monotonic()\n try:\n  for stream,key in ((p.stdout,'stdout'),(p.stderr,'stderr')):\n   os.set_blocking(stream.fileno(),False);sel.register(stream,selectors.EVENT_READ,key)\n  until=started+timeout\n  while sel.get_map():\n   remaining=until-time.monotonic()\n   if remaining<=0:raise subprocess.TimeoutExpired('frozen INSPECT ssh',timeout)\n   for entry,_ in sel.select(min(remaining,0.1)):\n    key=entry.data;limit=frozen.MAX_WIRE if key=='stdout' else 65536\n    try:data=os.read(entry.fd,min(65536,limit-len(buffers[key])+1))\n    except BlockingIOError:continue\n    if not data:sel.unregister(entry.fileobj);entry.fileobj.close();continue\n    if len(buffers[key])+len(data)>limit:raise ValueError(key+' diagnostic wire bound exceeded')\n    buffers[key].extend(data)\n  p.wait(timeout=max(0.01,until-time.monotonic()))\n except Exception as error:\n  reason=type(error).__name__+': '+str(error)\n  if p.returncode is None:\n   try:os.killpg(p.pid,signal.SIGKILL)\n   except ProcessLookupError:pass\n  try:p.wait(timeout=5)\n  except subprocess.TimeoutExpired:reason+='; owned SSH join UNKNOWN'\n finally:\n  sel.close()\n  for stream in (p.stdout,p.stderr):\n   if not stream.closed:stream.close()\n return {'local_ssh_pid':p.pid,'exit_code':p.returncode,'elapsed_seconds':round(time.monotonic()-started,3),'deadline_seconds':timeout,'capture_error':reason,'stdout_bytes':len(buffers['stdout']),'stderr_bytes':len(buffers['stderr']),'stdout_safe':safe(buffers['stdout'].decode(errors='replace')),'stderr_safe':safe(buffers['stderr'].decode(errors='replace'))}\nclass StageBoundary(RuntimeError):pass\ndef probe(request):\n matching=[r for r in rows if re.sub(r'[-_]','',r['name']).lower()==request]\n if len(matching)!=1:return {'requested':request,'status':'BLOCKED','exception_type':'RegistrySelectionError','exception_reason':'missing/ambiguous exact normalized registered peer','matches':[r['name'] for r in matching]}\n target=frozen.Target(**matching[0]);transports=[]\n adapter=object.__new__(frozen.SSHAdapter)\n adapter.registry=frozen.distribution.registered_targets;adapter.archive=types.SimpleNamespace(sha256=manifest['archive_sha256'],files=manifest['files'],remote_root=str(root));adapter.memory_cap=536870912;adapter.observed={};adapter.observed_lock=threading.Lock()\n def inspect_only(target,program,args=(),**kwargs):\n  if program!=frozen.INSPECT:raise StageBoundary('read-only diagnostic stops before '+('STAGE' if program==frozen.STAGE else 'non-INSPECT program'))\n  command=shlex.join(['python3','-c',program,*map(str,args)])\n  argv=['ssh','-T','-p','2222','-o','BatchMode=yes','-o','ConnectTimeout=8','-o','StrictHostKeyChecking=yes','-o','ServerAliveInterval=5','-o','ServerAliveCountMax=2',frozen.SSH().user+'@'+target.host,command]\n  wire=bounded_capture(argv,timeout=30);transports.append(wire)\n  if wire['capture_error']:raise RuntimeError(wire['capture_error'])\n  if wire['exit_code']!=0:raise RuntimeError('SSH operation failed exit='+str(wire['exit_code'])+'; stderr='+wire['stderr_safe'][:4096])\n  final=wire['stdout_safe'].rstrip('\\r\\n').rsplit('\\n',1)[-1]\n  if not final:raise ValueError('SSH response missing')\n  return frozen.bounded_json(final.encode(),frozen.MAX_WIRE)\n adapter.ssh=inspect_only\n result={'requested':request,'target':matching[0],'stage_permitted':False,'execute_permitted':False}\n try:\n  capacity=adapter.inspect(target);result.update(status='INSPECT_RETURNED',capacity=capacity.normalized())\n except Exception as error:result.update(status='BLOCKED' if isinstance(error,StageBoundary) else 'INSPECT_REJECTED',exception_type=type(error).__name__,exception_reason=safe(str(error)))\n result.update(raw_inspection=adapter.observations().get(target.name),transport=transports)\n return result\nstart=datetime.datetime.now(datetime.timezone.utc).isoformat()\nwith concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(probe,['node01','node17','node10']))\nprint('ELASTIC06_INSPECTION_DIAGNOSTIC='+json.dumps({'schema':1,'started_at_utc':start,'finished_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'head':{'hostname':platform.node(),'pid':os.getpid(),'registry_present':True},'frozen_source':{'root':str(root),'archive_sha256':manifest['archive_sha256'],'manifest_sha256':hashlib.sha256(manifest_path.read_bytes()).hexdigest(),'source_file_count':len(manifest['files']),'adapter_sha256':WANT,'inspect_program_sha256':hashlib.sha256(frozen.INSPECT.encode()).hexdigest(),'distribution_sha256':hashlib.sha256(pathlib.Path(frozen.distribution.__file__).read_bytes()).hexdigest()},'registry_targets':len(rows),'method':'actual frozen SSHAdapter.inspect and embedded INSPECT; injected bounded stdout/stderr capture with identical SSH flags; STAGE and all other programs refused','peer_limit':3,'ssh_timeout_seconds':30,'remote_writes_requested':False,'tasks_started':0,'results':results},separators=(',',':')))\n",
+    "temporary_local_staging_directory": "C:/Users/Unkno/AppData/Local/Temp/elastic06-inspect-eZvuOp",
+    "invocation": "ms-offload 'msc status && python3 inspect06.py'",
+    "working_directory": "C:/Users/Unkno/AppData/Local/Temp/elastic06-inspect-eZvuOp",
+    "head_guard": "Registry marker must be a readable head-side file; otherwise the driver aborts without fallback. Frozen adapter hash and manifest entry must match before importing it. Each dial uses adapter.authorize against a fresh canonical registry.",
+    "wrapper_exit_code": 0,
+    "tool_session_id": 24824,
+    "capture": "Actual stdout/stderr and result values retained from completed tool output; no hash is claimed for the complete offload wrapper transcript.",
+    "bounds": {
+      "peers": 3,
+      "ssh_concurrency": 3,
+      "ssh_deadline_seconds": 30,
+      "ssh_join_seconds": 5,
+      "stdout_bytes_per_peer": 6291456,
+      "stderr_bytes_per_peer": 65536,
+      "head_registry_target_limit": 20,
+      "worker_memory_cap_bytes": 536870912
+    },
+    "production_transport_difference": "Injected transport drains stderr as well as stdout. Frozen SSHAdapter.inspect, INSPECT source, target authorization, final-line JSON decoder, arguments, SSH flags, user, strict host key checking and admission code are reused. Constructor bypass avoids receipt-directory creation; STAGE and every non-INSPECT program are rejected.",
+    "cleanup": "All three owned local SSH children returned exit 1 normally and were joined. Timeout/overflow would kill and join the owned local SSH process group. No guarantee about escaped descendants or remote containment is claimed."
+  },
+  "prior_pilot_evidence": {
+    "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+    "paths": [
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+        "sha256": "8fe5da175df73a04d29ccd11bd36bcda71677415dd4430dc944da1bdb63be51f"
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+        "sha256": "c07fa87ca20656cc7df719e73814b61e008943397ce832ee89a5c47516ef7831"
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+        "sha256": "8ebc4772d6d442b401dd6f1e1090b52fb676a6aefda39c750b26251b605f20eb"
+      }
+    ],
+    "exit_code": 2,
+    "elapsed_seconds": 302.56055188179016,
+    "tasks": 10,
+    "task_states": {
+      "INTEGRATION-06-ARCHITECTURE-EXPERIMENT": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-BENCHMARK-EVIDENCE-CONTRACTS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-BROWSER-SMOKE-CONTRACTS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-COLLECT-SOURCE-RESULTS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-INFRASTRUCTURE-PROBE": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-PROBE-ISOLATION-CAPABILITIES": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-RECONCILE-SOURCE-RESULTS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-RELEASE-CONTRACTS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-RUN-SOURCE-JOB": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      },
+      "INTEGRATION-06-SEAL-SOURCE-JOBS": {
+        "state": "PENDING",
+        "attempts": 0,
+        "completion": null
+      }
+    },
+    "all_tasks_pending_zero_attempts": true,
+    "registered_workers": 19,
+    "all_workers_capacity_null_valueerror": true,
+    "inspection_count": 0,
+    "discovery_error": null,
+    "receipt_directory": "audit/reality/raw/integration-06/elastic-live-attempt-01/receipts",
+    "receipt_file_count": 0,
+    "all_succeeded": false
+  },
+  "focused_fixture_evidence": {
+    "path": "audit/reality/raw/integration-06/focused-summary.json",
+    "sha256": "d68e78a2761bb944207db7f2e68620fbdb56ed68501b7207cf86d4907280a2a5",
+    "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+    "receipt": "INTEGRATION-06-SSH-ADAPTER-2246385-1796663732459403433.json.z",
+    "receipt_sha256": "8b68cf99747cde987251f445cf6a7402e5556fbf0a0df0452268e9c7474eda70",
+    "runner_exit_code": 0,
+    "all_expected": true,
+    "source_same": null,
+    "tests_run": 71,
+    "tests_executed": 71,
+    "skipped": 0,
+    "scope": "71 focused fixture tests passed; this is not a live SSH pilot success or application integration proof."
+  },
+  "source_binding": {
+    "source_manifest_path": "audit/reality/raw/integration-06/source-manifest.json",
+    "source_manifest_sha256": "21eb08d4761d4f603fe28a986e6de0696dbc4b4513d0fbfe1783701025f888b3",
+    "source_file_count": 755,
+    "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+    "owned_files_unchanged": [
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "bytes": 49806,
+        "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687"
+      },
+      {
+        "path": "scripts/reality/test_elastic_ssh.py",
+        "bytes": 59288,
+        "sha256": "052e26a199a2d934d0b8f33c6af2aa76fbcf67a0e0835ec627d19e0b55db27de"
+      }
+    ],
+    "core_read_only": {
+      "path": "scripts/reality/elastic_scheduler.py",
+      "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "owner": "separate core owner"
+    },
+    "remote_distribution_hash_matches_manifest": true
+  },
+  "boundaries_and_limitations": [
+    "Only the three requested peers were independently probed. The prior live result records all 19 blocked workers but does not preserve their originating exceptions.",
+    "No capacity row or cgroup provenance was emitted. Visible quotas, hidden ancestors, tool availability and source readiness remain unmeasured in these runs.",
+    "An inaccessible head marker is indeterminate; this report does not authorize treating PermissionError as on_head=False or weakening identity checks.",
+    "No remote hostname/PID was emitted by the failed probe. The report distinguishes authoritative registry targets, authenticated SSH paths and local child PIDs from an observed runtime identity.",
+    "STAGE and EXECUTE were deliberately refused and unexercised. No staging mutation, receipt collection, application integration, physical independence, or successful live scheduling claim is made.",
+    "The diagnostic driver uses the same embedded probe and authorization/admission code with a bounded diagnostic transport; it is not a rerun of the production controller.",
+    "An earlier locator attempt was cancelled during whole-workspace offload sync without observed INSPECT execution. The completed diagnostic used a one-file temporary stage."
+  ],
+  "handoff": {
+    "state": "FROZEN_READ_ONLY_DIAGNOSTIC",
+    "adapter_edits": 0,
+    "test_edits": 0,
+    "core_edits": 0,
+    "new_pilots": 0,
+    "next_action": "Master can assign a narrowly scoped repair of permission-aware head identity proof and safe per-peer exception retention, with actual PermissionError fixtures before any further live pilot. Keep indeterminate identity and incomplete quota provenance fail-closed."
+  }
+}

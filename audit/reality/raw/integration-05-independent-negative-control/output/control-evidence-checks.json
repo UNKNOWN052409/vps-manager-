@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "scope": "Independent inspection of retained bytes; not acceptance by frozen reconciler",
+  "checks": {
+    "partition_changes_only_task_count_and_provenance": true,
+    "original_task_count_22_partition_1": true,
+    "canonical_job_digest_matches": true,
+    "task_payload_equals_sealed_job": true,
+    "all_24_receipts_indexed_without_collection_issues": true,
+    "foreign_23_excluded": true,
+    "archive_packet_matches_all_752_source_hashes": true,
+    "initial_receipt_map_matches_manifest": true,
+    "final_receipt_map_matches_independent_oracle": true,
+    "tracked_752_source_hashes_match_independent_oracle": true,
+    "tracked_before_after_maps_and_bytes_equal": true,
+    "restored_bytes_equal_formatted_and_archive_executor": true,
+    "restored_digest_matches_independent_oracle": true,
+    "preimage_matches_source04_manifest_and_embedded_fixture": true,
+    "source04_archive_binding_matches": true,
+    "source05_archive_binding_matches": true,
+    "named_runs_and_failures_match_six_expected_names": true,
+    "four_leaf_assertion_outputs_observed": true,
+    "package_fail_observed": true,
+    "go_exit_1_and_no_inner_timeout": true,
+    "both_frozen_command_checks_pass": true,
+    "captured_go_stdout_matches_command_stdout": true,
+    "captured_DATA_RACE_marker_absent": true,
+    "captured_build_failed_marker_absent": true,
+    "original05_report_remains_REJECT": true
+  },
+  "checks_false": [],
+  "prepare_error": {
+    "type": "ValueError",
+    "message": "invalid returned file contract"
+  },
+  "out_of_source_return_paths": [
+    "negative-control-evidence/formatted-distributed.go.fixture",
+    "negative-control-evidence/old04-distributed.go.fixture",
+    "negative-control-evidence/original-tracked-sha256.json",
+    "negative-control-evidence/restored-tracked-sha256.json",
+    "negative-control-evidence/executor-preimage.stdout.jsonl",
+    "negative-control-evidence/executor-preimage.stderr.txt",
+    "negative-control-evidence/receipt.json"
+  ],
+  "tracked_files": 753,
+  "extra_tracked_paths": [
+    "scripts/audit/__pycache__/cluster_bootstrap.cpython-312.pyc"
+  ],
+  "go_json_rows": 35,
+  "run_tests": [
+    "TestDistributedDispatchContextCancellationProperty",
+    "TestDistributedDispatchContextCancellationProperty/command",
+    "TestDistributedDispatchContextCancellationProperty/input",
+    "TestDistributedDispatchContextReleasedOnResult",
+    "TestDistributedDispatchContextReleasedOnResult/false",
+    "TestDistributedDispatchContextReleasedOnResult/true"
+  ],
+  "failed_tests": [
+    "TestDistributedDispatchContextCancellationProperty",
+    "TestDistributedDispatchContextCancellationProperty/command",
+    "TestDistributedDispatchContextCancellationProperty/input",
+    "TestDistributedDispatchContextReleasedOnResult",
+    "TestDistributedDispatchContextReleasedOnResult/false",
+    "TestDistributedDispatchContextReleasedOnResult/true"
+  ],
+  "assertion_outputs": [
+    {
+      "jsonl_line": 7,
+      "test": "TestDistributedDispatchContextCancellationProperty/command",
+      "output": "    context_dispatch_property_test.go:114: context-capable registry was dispatched through the legacy method\n"
+    },
+    {
+      "jsonl_line": 14,
+      "test": "TestDistributedDispatchContextCancellationProperty/input",
+      "output": "    context_dispatch_property_test.go:114: context-capable registry was dispatched through the legacy method\n"
+    },
+    {
+      "jsonl_line": 23,
+      "test": "TestDistributedDispatchContextReleasedOnResult/false",
+      "output": "    context_dispatch_property_test.go:177: result used legacy dispatch despite context capability\n"
+    },
+    {
+      "jsonl_line": 28,
+      "test": "TestDistributedDispatchContextReleasedOnResult/true",
+      "output": "    context_dispatch_property_test.go:177: result used legacy dispatch despite context capability\n"
+    }
+  ],
+  "frozen_command_checks": [
+    {
+      "index": 0,
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "verdict": "PASS",
+      "errors": []
+    },
+    {
+      "index": 1,
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "test_counts": {
+        "format": "go-json",
+        "valid": true,
+        "tests_run": 6,
+        "skipped": 0,
+        "tests_executed": 6,
+        "packages_completed": [
+          "github.com/omega-vps/nexus/internal/executor"
+        ]
+      },
+      "verdict": "PASS",
+      "errors": []
+    }
+  ],
+  "causal_receipt": {
+    "accepted": true,
+    "causal_control": "executor_04_preimage_05_dependencies",
+    "failed_tests": [
+      "TestDistributedDispatchContextCancellationProperty",
+      "TestDistributedDispatchContextCancellationProperty/command",
+      "TestDistributedDispatchContextCancellationProperty/input",
+      "TestDistributedDispatchContextReleasedOnResult",
+      "TestDistributedDispatchContextReleasedOnResult/false",
+      "TestDistributedDispatchContextReleasedOnResult/true"
+    ],
+    "go_exit_code": 1,
+    "named_assertion_red": true,
+    "original_formatted_sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+    "preimage_bytes": 11936,
+    "preimage_sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+    "problem": null,
+    "restored": true,
+    "restored_formatted_sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+    "run_tests": [
+      "TestDistributedDispatchContextCancellationProperty",
+      "TestDistributedDispatchContextCancellationProperty/command",
+      "TestDistributedDispatchContextCancellationProperty/input",
+      "TestDistributedDispatchContextReleasedOnResult",
+      "TestDistributedDispatchContextReleasedOnResult/false",
+      "TestDistributedDispatchContextReleasedOnResult/true"
+    ],
+    "source04_archive_sha256": "f14640d7a44a48e51fadbb30a1e72c8b3d4f0c1a1967cac3ba36b4c48e37f2df",
+    "source05_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "tracked_files": 753,
+    "tracked_hash_equality": true
+  },
+  "test_source_sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+  "returned_artifacts": [
+    {
+      "file": "returned/nexus/internal/executor/distributed.go",
+      "bytes": 12303,
+      "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f"
+    },
+    {
+      "file": "returned/negative-control-evidence/formatted-distributed.go.fixture",
+      "bytes": 12303,
+      "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f"
+    },
+    {
+      "file": "returned/negative-control-evidence/old04-distributed.go.fixture",
+      "bytes": 11936,
+      "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9"
+    },
+    {
+      "file": "returned/negative-control-evidence/original-tracked-sha256.json",
+      "bytes": 82288,
+      "sha256": "6691cf692b8dd7b4869911b6fc89c8f6fce468a6cb12560130ed919f92eb5613"
+    },
+    {
+      "file": "returned/negative-control-evidence/restored-tracked-sha256.json",
+      "bytes": 82288,
+      "sha256": "6691cf692b8dd7b4869911b6fc89c8f6fce468a6cb12560130ed919f92eb5613"
+    },
+    {
+      "file": "returned/negative-control-evidence/executor-preimage.stdout.jsonl",
+      "bytes": 8084,
+      "sha256": "c796c101a98365cd1ccca9046f23406d755d610a569cf809313e1312916d3433"
+    },
+    {
+      "file": "returned/negative-control-evidence/executor-preimage.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "returned/negative-control-evidence/receipt.json",
+      "bytes": 1375,
+      "sha256": "12444acbb1bab295c8c6550f6fff126d8c3ac21835a2ac1a738a6343eab1d075"
+    }
+  ],
+  "limits": [
+    "Six named failures comprise two parents and four assertion-failing leaf subtests.",
+    "No DATA RACE text in these captured streams is not a race-freedom proof.",
+    "Hash equality is retained evidence, not remote authentication or current filesystem inspection.",
+    "No component jobs rerun; no physical-host, production-integration, or exactly-once claim."
+  ]
+}

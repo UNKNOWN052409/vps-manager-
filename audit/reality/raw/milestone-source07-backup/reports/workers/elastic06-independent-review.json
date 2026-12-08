@@ -1,0 +1,663 @@
+{
+  "schema": 1,
+  "worker": "R03",
+  "mission": "Independent source06 elastic execution review",
+  "recorded_date": "2026-12-07",
+  "recorded_timezone": "Asia/Calcutta",
+  "status": "FROZEN_ACTUAL06_INDEPENDENT_REVIEW_COMPLETE",
+  "acceptance": "FOCUSED_ADAPTER_71_PASS_ACCEPTED_LIVE_NO_ADMISSION_FAILURE_CONFIRMED",
+  "ownership": {
+    "writes": [
+      "audit/reality/workers/elastic06-independent-review.json"
+    ],
+    "source_files_frozen": true,
+    "tesla_authored_files_untouched": true,
+    "independent_report_distinct_from_adapter_author_report": true,
+    "scope": "Independent review of already-executed source06 evidence; no reruns, no source changes, no new remote dispatch.",
+    "independence": "R03 did not author the adapter or its71 fixtures. R03 previously authored the scheduler core repair, so this is not an additional independent acceptance of core46; those prior receipts are not rerun or recounted here."
+  },
+  "executions": {
+    "commands_run": 0,
+    "tests_rerun": 0,
+    "cluster_jobs_dispatched": 0,
+    "transport_or_pilot_started_by_reviewer": false
+  },
+  "source_binding": {
+    "master_manifest": {
+      "path": "audit/reality/integration-source-06.json",
+      "bytes": 89087,
+      "sha256": "d24a94fc0591f64bbd7b2acd2ebf9d6f0e11d3025b9102ca694bb3462fa57ff3",
+      "status": "EXECUTED_FOCUSED_PASS_LIVE_NO_ADMISSION",
+      "source_map_unchanged_from_initial755": true
+    },
+    "archive": {
+      "path": "audit/reality/raw/integration-06/source-packet.json.z",
+      "compressed_bytes": 2670669,
+      "sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+      "matches_master_manifest": true,
+      "decoded_files": 755,
+      "internal_hash_entries": 755,
+      "master_hash_entries": 755,
+      "base64_invalid": 0,
+      "content_hash_mismatches": 0,
+      "extra_master_entries": 0,
+      "verification": "Every decoded file independently hashed with Node SHA256 and compared with both packet hash map and master manifest."
+    },
+    "frozen_relevant_sources": [
+      {
+        "path": "scripts/reality/elastic_scheduler.py",
+        "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b"
+      },
+      {
+        "path": "scripts/reality/test_elastic_scheduler.py",
+        "sha256": "559b8056fcfc94294fcae1c56778252e55a970da3ea943ae95a37571652c6b74"
+      },
+      {
+        "path": "scripts/reality/elastic_ssh.py",
+        "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687"
+      },
+      {
+        "path": "scripts/reality/test_elastic_ssh.py",
+        "sha256": "052e26a199a2d934d0b8f33c6af2aa76fbcf67a0e0835ec627d19e0b55db27de"
+      },
+      {
+        "path": "scripts/reality/packet_worker.py",
+        "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+      },
+      {
+        "path": "scripts/reality/test_packet_worker.py",
+        "sha256": "c7724ffa4f2e267a77a7653ad8f1796d005d4f97fbf78a43e4a1294b3eace428"
+      }
+    ],
+    "limitations": [
+      "All755 source hashes independently match the local packet, raw manifest and latest master ledger; the focused receipt records matching before/after hashes for every file. Hash receipts are not physical-host attestation or an independent build.",
+      "No source07 source/raw validation is implied; source06 retains older Go bytes.",
+      "Live source staging or job execution on peers is not established because no capacity was admitted and no live job receipt exists."
+    ],
+    "retained_manifest": {
+      "path": "audit/reality/raw/integration-06/retained-manifest.json",
+      "bytes": 3314,
+      "sha256": "ea185a3bf55b634731e9e1309df72be9692a4f3cd5c098a01001962ef22b23e5",
+      "files": 20,
+      "total_file_bytes": 4572838,
+      "all_size_and_hash_matches": true,
+      "files_manifest": [
+        {
+          "path": "audit/reality/raw/integration-06/source-manifest.json",
+          "bytes": 86293,
+          "sha256": "21eb08d4761d4f603fe28a986e6de0696dbc4b4513d0fbfe1783701025f888b3",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/source-packet.json.z",
+          "bytes": 2670669,
+          "sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/preparation.json",
+          "bytes": 1536,
+          "sha256": "57e11301975ee9a1852b40a060ff449d3eb5b249f2f514bec5d21482353f3eee",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/run_focus06.py",
+          "bytes": 2233,
+          "sha256": "8bff400132c93f4f20c2ddec6884595481c97d6f57a6fc4b6cf7ed56e2e0c9a0",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/run_live06.py",
+          "bytes": 2904,
+          "sha256": "4adae4145f6bcc894a45625be6d6e0eb3eadccb8374b464b9ee62c7643d20767",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/focused-summary.json",
+          "bytes": 1315,
+          "sha256": "d68e78a2761bb944207db7f2e68620fbdb56ed68501b7207cf86d4907280a2a5",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/focused-run.stdout",
+          "bytes": 471,
+          "sha256": "c4f03c1facbdc79362dfcec00a08a801411bfe5a482190a1485fa52a0cc2f0d1",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/focused-run.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/head-install.json",
+          "bytes": 215,
+          "sha256": "a1fb686f727aec9a620c4454f1eb0e0ed74b6d7994f94915852fbc672437d215",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/jobs.json",
+          "bytes": 851,
+          "sha256": "ddd142472ff4122a622616280de463860e1016d138c13eb52532d99798dee718",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/tasks.txt",
+          "bytes": 842,
+          "sha256": "b9cbac0e2130be83638114dc5bb1dfc391f9563825350ef1608e8dbf16f88367",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/INTEGRATION-06-SSH-ADAPTER-2246385-1796663732459403433.json.z",
+          "bytes": 81627,
+          "sha256": "8b68cf99747cde987251f445cf6a7402e5556fbf0a0df0452268e9c7474eda70",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+          "bytes": 824090,
+          "sha256": "c07fa87ca20656cc7df719e73814b61e008943397ce832ee89a5c47516ef7831",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json.lock",
+          "bytes": 52,
+          "sha256": "14bf4306685c9913692fe07129079ee001b085ff5d4cde579469bd158167e5d1",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/controller.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/controller.stdout",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+          "bytes": 1115,
+          "sha256": "8ebc4772d6d442b401dd6f1e1090b52fb676a6aefda39c750b26251b605f20eb",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/jobs.json",
+          "bytes": 9123,
+          "sha256": "7c518599c72e6e72458dca6704167517d285f9a1b55edf0c817fad7c23f9bf7a",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+          "bytes": 6444,
+          "sha256": "8fe5da175df73a04d29ccd11bd36bcda71677415dd4430dc944da1bdb63be51f",
+          "matches_retained": true
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/tasks.json",
+          "bytes": 883058,
+          "sha256": "360a1f4d72deb19855ddb0a2f4040b77911f176aa063b0279e4f1fc53b3b37a3",
+          "matches_retained": true
+        }
+      ]
+    },
+    "raw_source_manifest": {
+      "path": "audit/reality/raw/integration-06/source-manifest.json",
+      "bytes": 86293,
+      "sha256": "21eb08d4761d4f603fe28a986e6de0696dbc4b4513d0fbfe1783701025f888b3",
+      "source_map_match_master": true,
+      "source_map_match_packet": true,
+      "scope_note": "Raw manifest describes the original focused job with task_count1; the mutable master ledger subsequently adds the separate10-task live cohort. Identical755 source hashes and archive bytes were verified; status/task-count ledger changes are not source drift."
+    },
+    "controller_dependency_hashes": {
+      "reported": {
+        "elastic_ssh.py": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+        "elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+        "distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+        "run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+        "packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+      },
+      "all_five_match_archive": true,
+      "evidence": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json#/controller_source_sha256",
+      "limit": "Self-reported head dependency hashes, corroborated by immutable driver prelaunch checks; not evidence that any peer executed a job."
+    }
+  },
+  "staged_contract": {
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-integration-20261207-reality-06",
+    "driver": {
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-integration-20261207-reality-06/run_live06.py",
+      "bytes": 2904,
+      "sha256": "4adae4145f6bcc894a45625be6d6e0eb3eadccb8374b464b9ee62c7643d20767",
+      "source_anchors": [
+        {
+          "lines": [
+            6,
+            14
+          ],
+          "proof": "Checks compressed archive hash, focused all_expected/zero exit and controller dependency hashes before dispatch."
+        },
+        {
+          "lines": [
+            15,
+            21
+          ],
+          "proof": "Exclusive fresh attempt directory, sealed source-bound jobs; ten tasks with max_attempts1/retry_safeFalse, aggregate 10000 millicores and 2684354560 bytes, parallel10, deadline300."
+        },
+        {
+          "lines": [
+            23,
+            32
+          ],
+          "proof": "Retains controller stdout/stderr, writes execution receipt, exports result summary and preserves actual return code."
+        }
+      ]
+    },
+    "unsealed_jobs": {
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-integration-20261207-reality-06/live-jobs-unsealed.json",
+      "bytes": 8264,
+      "sha256": "9b5ff4d4b10cc2b68677d48439b80f9a0dd4970e437f125f206a2f20eba21f86",
+      "count": 10,
+      "planned_minimum_tests": 176,
+      "tasks": [
+        {
+          "id": "INTEGRATION-06-ARCHITECTURE-EXPERIMENT",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-architecture-experiment-attempt-01",
+          "minimum_tests": 53
+        },
+        {
+          "id": "INTEGRATION-06-BENCHMARK-EVIDENCE-CONTRACTS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-benchmark-evidence-contracts-attempt-01",
+          "minimum_tests": 2
+        },
+        {
+          "id": "INTEGRATION-06-BROWSER-SMOKE-CONTRACTS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-browser-smoke-contracts-attempt-01",
+          "minimum_tests": 14
+        },
+        {
+          "id": "INTEGRATION-06-COLLECT-SOURCE-RESULTS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-collect-source-results-attempt-01",
+          "minimum_tests": 7
+        },
+        {
+          "id": "INTEGRATION-06-INFRASTRUCTURE-PROBE",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-infrastructure-probe-attempt-01",
+          "minimum_tests": 12
+        },
+        {
+          "id": "INTEGRATION-06-PROBE-ISOLATION-CAPABILITIES",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-probe-isolation-capabilities-attempt-01",
+          "minimum_tests": 27
+        },
+        {
+          "id": "INTEGRATION-06-RECONCILE-SOURCE-RESULTS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-reconcile-source-results-attempt-01",
+          "minimum_tests": 39
+        },
+        {
+          "id": "INTEGRATION-06-RELEASE-CONTRACTS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-release-contracts-attempt-01",
+          "minimum_tests": 13
+        },
+        {
+          "id": "INTEGRATION-06-RUN-SOURCE-JOB",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-run-source-job-attempt-01",
+          "minimum_tests": 2
+        },
+        {
+          "id": "INTEGRATION-06-SEAL-SOURCE-JOBS",
+          "cohort_id": "reality-source06-elastic-live",
+          "attempt_id": "integration-06-seal-source-jobs-attempt-01",
+          "minimum_tests": 7
+        }
+      ]
+    },
+    "counts_policy": "Focused adapter71 actual execution is accepted. The live cohort planned176 tests but executed zero tasks; no full-suite or peer execution PASS is claimed. Prior core46/packet-worker29 are separate accepted runs and are not rerun or added to live execution counts."
+  },
+  "source_observations": {
+    "path": "scripts/reality/elastic_ssh.py",
+    "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+    "anchors": [
+      {
+        "lines": [
+          605,
+          632
+        ],
+        "proof": "Lease worker/host/archive and resource inspection checked before execution; collection headroom bounded."
+      },
+      {
+        "lines": [
+          634,
+          648
+        ],
+        "proof": "Collected node, terminal zero exit and runner-process-group cleanup scope are required; compressed receipt transport digest/size checked before bounded decode."
+      },
+      {
+        "lines": [
+          649,
+          673
+        ],
+        "proof": "Actual receipt bytes and separate inspection/terminal transport metadata are retained with conflict rejection, rather than only a checkpoint hash."
+      },
+      {
+        "lines": [
+          744,
+          769
+        ],
+        "proof": "Driver feeds completion to scheduler with lease token and switches to uncertainty on receipt/cleanup failure or UNCERTAIN state."
+      },
+      {
+        "lines": [
+          843,
+          857
+        ],
+        "proof": "HeadFence protects checkpoint ownership; both recovery and fresh scheduler explicitly opt into stop_on_uncertain=True. Recovery limits must match CLI limits."
+      },
+      {
+        "lines": [
+          861,
+          875
+        ],
+        "proof": "Summary explicitly disclaims physical independence, exactly-once external effects and detached descendant containment; reports controller dependency hashes."
+      }
+    ],
+    "limit": "These are bounded frozen-source observations, not proof that the actual source06 run took these paths or retained valid receipts."
+  },
+  "actual_evidence": {
+    "status": "LIVE_CONTROLLER_EXIT2_NO_ADMISSION_VERIFIED",
+    "evidence": {
+      "execution": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+      "result": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+      "checkpoint": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+      "jobs": "audit/reality/raw/integration-06/elastic-live-attempt-01/jobs.json",
+      "tasks": "audit/reality/raw/integration-06/elastic-live-attempt-01/tasks.json"
+    },
+    "controller": {
+      "exit_code": 2,
+      "elapsed_seconds": 302.56055188179016,
+      "head_local_only": true,
+      "all_succeeded": false,
+      "discovery_error": null,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "application_integration_claim": false
+    },
+    "tasks": {
+      "count": 10,
+      "state_counts": {
+        "PENDING": 10
+      },
+      "total_attempts": 0,
+      "completions": 0,
+      "leases": 0,
+      "history_entries": 0,
+      "result_checkpoint_agree": true,
+      "normalized_specs_match_staged_tasks": true,
+      "normalization": "Only documented Task defaults priority0 and depends_on[] are added; no contract difference.",
+      "all_source_maps_match755": true,
+      "sealed_job_hashes_independently_recomputed": true,
+      "cohort_id": "reality-source06-elastic-live",
+      "max_attempts": 1,
+      "retry_safe": false,
+      "planned_minimum_tests": 176,
+      "executed_job_tests": 0
+    },
+    "workers": {
+      "registry_records": 19,
+      "capacity_null": 19,
+      "blocked_reason": "capacity unavailable: ValueError",
+      "blocked_reason_count": 19,
+      "retained_inspections": 0,
+      "result_checkpoint_workers_equal": true,
+      "meaning": "Registry candidates with no accepted capacity; not19 inspected/executing machines."
+    },
+    "receipts": {
+      "focused_receipts_reviewed": 1,
+      "live_receipts_reviewed": 0,
+      "raw_live_receipts_directory_entries": 0,
+      "stage_live_receipts_directory_entries": 0,
+      "transport_sidecars": 0,
+      "meaning": "Empty live receipts agree with zero admitted attempts. No successful EXECUTE/COLLECT transport or terminal cleanup proof exists for a live task."
+    },
+    "checkpoint_integrity": {
+      "schema": 1,
+      "stored_sha256": "de1ba11ae59836fff85155913ff39f463a2e35bc53f97a6c9d96a0fadc5575ce",
+      "recomputed_data_sha256": "de1ba11ae59836fff85155913ff39f463a2e35bc53f97a6c9d96a0fadc5575ce",
+      "checksum_match": true,
+      "method": "Hashed exact compact data object bytes extracted from canonical checkpoint envelope; parsed span equals data object, retaining Python float serialization.",
+      "stop_on_uncertain": true,
+      "policy_bound_in_actual_checkpoint": true,
+      "registry_error": null,
+      "limits": {
+        "cpu_millis": 10000,
+        "max_parallel": 10,
+        "max_tasks": 10000,
+        "max_workers": 20,
+        "memory_bytes": 2684354560
+      },
+      "execution_namespace_recovery_exercised": false,
+      "proof_limit": "Checksum/contents and strict policy are verified. This fresh no-admission run does not exercise recovery after started work, active leases, uncertain process cleanup or deduplication."
+    },
+    "live_run_accepted": false,
+    "live_failure_accepted_as_honest": true
+  },
+  "remaining_review": {
+    "status": "COMPLETE_FOR_RETAINED_ACTUAL06",
+    "additional_reruns_requested": false,
+    "root_cause_followup": "Tesla separate three exact read-only INSPECT diagnostics; not in this retained20-file receipt set and not asserted as reviewed.",
+    "sentry07": "New independent source+raw review assigned after this handoff; requires exact frozen source07 implementation/tests and retained execution evidence, no edits/reruns."
+  },
+  "review_history": [
+    {
+      "status": "SOURCE_BINDINGS_VERIFIED_AWAITING_PULLED_ACTUAL_RECEIPTS",
+      "prior_report_sha256": "caa41b7e0e5b472a0a51668f2e198b95fa1611fc7f990c6b2a3b26eba23b2de3",
+      "prior_bytes": 12208,
+      "note": "Initial checkpoint recorded unavailable returns; superseded by review of actual pulled artifacts below."
+    }
+  ],
+  "focused_actual": {
+    "status": "PASS_ACCEPTED",
+    "evidence": {
+      "summary": "audit/reality/raw/integration-06/focused-summary.json",
+      "receipt": "audit/reality/raw/integration-06/INTEGRATION-06-SSH-ADAPTER-2246385-1796663732459403433.json.z",
+      "receipt_sha256": "8b68cf99747cde987251f445cf6a7402e5556fbf0a0df0452268e9c7474eda70",
+      "driver": "audit/reality/raw/integration-06/run_focus06.py"
+    },
+    "binding": {
+      "id": "INTEGRATION-06-SSH-ADAPTER",
+      "cohort_id": "reality-source06-adapter-fixtures",
+      "attempt_id": "integration-06-ssh-adapter-attempt-01",
+      "job_sha256": "c9bbd52e3d0f2853d5b7ad19ed89e414f878df9a5c37581e5c7c7e23aeb8e168",
+      "job_sha256_independently_recomputed": true,
+      "sealed_job_matches_receipt": true,
+      "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738"
+    },
+    "execution": {
+      "runner_exit_code": 0,
+      "command_exit_code": 0,
+      "process_returncode": 0,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "output_complete": true,
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_elastic_ssh.py",
+        "-v"
+      ],
+      "test_counts": {
+        "format": "python-unittest",
+        "valid": true,
+        "tests_run": 71,
+        "skipped": 0,
+        "tests_executed": 71
+      },
+      "independently_counted_unique_ok_lines": 71,
+      "unittest_summary": "Ran71tests;OK",
+      "raw_stderr_bytes": 10629,
+      "raw_stderr_sha256": "7b1ffd7db060898464041ab8a0290284830bbc1aff77460b2bdc3a52086660a2",
+      "command_process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      }
+    },
+    "source_before_after": {
+      "before_files": 755,
+      "after_files": 755,
+      "both_unique_path_maps_match_archive": true,
+      "both_byte_lengths_match_archive": true,
+      "before_after_identical": true,
+      "mismatches": 0,
+      "pointers": [
+        "/source",
+        "/final_source"
+      ]
+    },
+    "summary_projection_limit": {
+      "pointer": "/source_same",
+      "value": null,
+      "reason": "run_focus06.py line27 reads receipt.get(source_unchanged), but this receipt records source/final_source instead. The null summary field is not a positive unchanged-source assertion; independent755-file before/after comparison supplies that proof."
+    },
+    "proof_scope": "Actual execution of the71 adapter fixture tests by the head source-bound runner. This is neither remote peer execution nor successful live distributed scheduling."
+  },
+  "findings": [
+    {
+      "id": "R03E06001",
+      "classification": "CONFIRMED_LIVE_VALIDATION_FAILURE_NO_ADMISSION",
+      "title": "All ten live tasks remain unexecuted at controller deadline",
+      "anchors": [
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+          "pointer": "/exit_code",
+          "observed": 2
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+          "pointers": [
+            "/all_succeeded",
+            "/tasks",
+            "/workers",
+            "/inspections"
+          ],
+          "proof": "False overall success;10PENDING/attempts0,19capacity-null workers, no retained inspections."
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+          "pointers": [
+            "/data/tasks",
+            "/data/workers",
+            "/data/stop_on_uncertain"
+          ],
+          "proof": "Matching untouched task attempts and no lease/completion/history, with strict policy true and valid checksum."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+          "lines": [
+            785,
+            803
+          ],
+          "proof": "A worker needs eligible capacity, pull and successful start before adapter.execute is submitted."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "lines": [
+            861,
+            889
+          ],
+          "proof": "Summary exports the observed states and returns2 when all_succeeded is false."
+        }
+      ],
+      "consequence": "Do not count planned176 tests as run; do not claim live peer execution, throughput, quota/process-fence enforcement or command effects. Keep focused71 acceptance separate.",
+      "repair_status": "Root cause of failed INSPECT/discovery not established by these artifacts. Tesla owns three read-only diagnostics; no source repair is inferred or made here."
+    },
+    {
+      "id": "R03E06002",
+      "classification": "CONFIRMED_DIAGNOSTIC_EVIDENCE_LIMIT",
+      "title": "Per-peer INSPECT failures collapse into generic cache ValueError without a batch discovery error",
+      "anchors": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+          "lines": [
+            534,
+            551
+          ],
+          "proof": "A dict INSPECT result is retained before later provenance validation. An empty observation map does not retain the actual failure category before that point."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "lines": [
+            714,
+            725
+          ],
+          "proof": "discover catches each peer inspection exception and removes its cache entry without preserving the exception."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "lines": [
+            729,
+            742
+          ],
+          "proof": "Cached.inspect raises ValueError for missing/fresh-unavailable sample; scheduler rediscover receives this generic fallback."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+          "lines": [
+            515,
+            523
+          ],
+          "proof": "Core records capacity unavailable plus the fallback exception class for each registered target."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "lines": [
+            773,
+            778
+          ],
+          "proof": "discovery_error becomes null when the overall batch returns, even when individual inspections failed."
+        }
+      ],
+      "consequence": "Neither discovery_error null nor generic19ValueError proves successful inspection, invalid actual capacity, host authorization failure or SSH transport root cause. Raw receipts contain no original per-peer diagnostic to choose among these causes.",
+      "smallest_concrete_followup": "Use Tesla separate bounded INSPECT diagnostics to attribute the failure before proposing a fix. If source changes are later authorized, retain bounded per-peer phase/error categories without credential/log leakage, while keeping admission fail-closed."
+    }
+  ],
+  "consistency_checks": {
+    "retained_all20_match": true,
+    "focus_source_before_after755_match": true,
+    "focus_71_unique_ok": true,
+    "checkpoint_checksum": true,
+    "normalized_task_contracts": true,
+    "sealed_live_job_bindings": true,
+    "controller_dependency_hashes": true,
+    "latest_master755_map_unchanged": true,
+    "raw_receipts_empty": true,
+    "stage_receipts_empty": true
+  },
+  "infrastructure04_frozen_handoff": {
+    "path": "audit/reality/workers/infrastructure-04-independent-review.json",
+    "bytes": 26604,
+    "sha256": "571764482c15c64ddbe6b980ce2058aa71b9177f56b1eef65ba014d3b3877bc9",
+    "verdict": "13PASS1FAIL7BLOCKED; two retained05 source defects confirmed with first-frame/TLS/DDoS ownership proof limits."
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "schema": "reality.worker.independent-review.v1",
+  "worker": "R48",
+  "recorded_date": "2026-12-08",
+  "status": "COMPLETE_EXISTING_EVIDENCE_ONLY",
+  "task": "Independent review of R30 retry evidence for source-scoped acceptance",
+  "scope": {
+    "repository": "D:/all project/vps manager-latest",
+    "source_revision": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+    "reviewed_report": "audit/reality/workers/cli-retry30-repair.json",
+    "reviewed_raw_directory": "audit/reality/workers/raw/cli-retry30-20de7376/**",
+    "new_execution": false,
+    "shell_commands_executed": 0,
+    "tests_rerun": 0,
+    "source_or_production_writes": 0,
+    "central_index_or_plan_writes": 0
+  },
+  "verdict": {
+    "acceptance": "SOURCE_SCOPED_ACCEPTANCE_SUPPORTED",
+    "supported_scope": "The frozen R30 source packet at revision f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f, covering nexus/cmd/fabric/main.go plus retry_safety30_test.go and the declared ./cmd/fabric verification receipts.",
+    "excluded_scope": [
+      "live deployment or live-user state",
+      "Windows executable/runtime behavior",
+      "unverified endpoint idempotency for unsafe POST/PUT/DELETE",
+      "HTTP redirect or proxy retry behavior",
+      "proof that an unsafe request did not complete remotely after a transport or HTTP error"
+    ],
+    "reason": "The causal red receipt reproduces unsafe replay and negative-depth over-retry; the green package receipt and targeted race receipt pass on the same source-bound packet; current workspace hashes match the R30 repaired hashes and all 20 frozen manifest files match."
+  },
+  "causal_findings": [
+    {
+      "finding": "Unsafe HTTP methods/statuses were replayed by the preimage implementation, allowing duplicate side effects and masking the first error.",
+      "evidence": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-regressions.json",
+      "sha256": "2082c2590dcbec864db910a8bf7f1985ed87b374673926f3067b99f7b2f16824",
+      "result": "exit_code 1; 3 top-level passes, 4 top-level failures, 24 passing subtests; unsafe POST/PUT/PATCH/DELETE/OPTIONS/TRACE cases recorded duplicate execution."
+    },
+    {
+      "finding": "Negative retry depth expanded the attempt budget beyond the intended bound.",
+      "evidence": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-regressions.json",
+      "sha256": "2082c2590dcbec864db910a8bf7f1985ed87b374673926f3067b99f7b2f16824",
+      "result": "The red receipt records the preimage making five attempts for depth -3; the repaired policy bounds the helper to two total attempts."
+    }
+  ],
+  "verification": {
+    "baseline": {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/baseline-existing.json",
+      "sha256": "cb8b6935e73372755b0e543d6001c6e344ddda03b8cb319af309534331328805",
+      "exit_code": 0,
+      "top_level_passes": 74,
+      "top_level_failures": 0
+    },
+    "green_package": {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-existing.json",
+      "sha256": "3cd84a4a687b50f68bb6ed22b1a242a2844efe4ee1a4140a03fe538e611f605f",
+      "exit_code": 0,
+      "top_level_passes": 81,
+      "top_level_failures": 0,
+      "subtest_passes": 45
+    },
+    "green_race": {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-race.json",
+      "sha256": "4436bf549edfdfe3f11d096bebbadf632463ff8a088044e12fc8a0148e024395",
+      "exit_code": 0,
+      "top_level_passes": 7,
+      "top_level_failures": 0,
+      "subtest_passes": 45,
+      "roots": [
+        "TestRetrySafety30UnsafeRequestsAreNotReplayed",
+        "TestRetrySafety30SafeReadsRetryOnce",
+        "TestRetrySafety30RetryDepthIsBounded",
+        "TestRetrySafety30OrdinaryClientErrorsAreNotRetried",
+        "TestRetrySafety30TransportFailureIsUncertain",
+        "TestRetrySafety30TLSVerificationIsPreserved",
+        "TestRetrySafety30ParseRetryAfter"
+      ]
+    },
+    "race_transport": {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/race-direct-transport.json",
+      "sha256": "d0e3749c90d69993b840f9c5d58207ae613c948e104789d49962cc5737b1812b",
+      "exit_code": 0
+    }
+  },
+  "scope_checks": {
+    "unowned_main_content_byte_identical": true,
+    "masked_unowned_main_sha256": "588175c694b097e4e6939113c020f01af42f446082b5c80d0d18eba88a095c2a",
+    "config_auth_TLS_httpClient_redaction_functions_unchanged": true,
+    "dependency_source_drift": [],
+    "gofmt_main_matches_after_CRLF_to_LF_normalization": true,
+    "gofmt_new_test_matches": true
+  },
+  "source_binding": {
+    "current_workspace_hashes": {
+      "nexus/cmd/fabric/main.go": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df",
+      "nexus/cmd/fabric/retry_safety30_test.go": "c19bacddc35691bc2d6e0df533d12cf49cc077e1ad38d07452cb080eff710acd"
+    },
+    "r30_repaired_hashes": {
+      "nexus/cmd/fabric/main.go": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df",
+      "nexus/cmd/fabric/retry_safety30_test.go": "c19bacddc35691bc2d6e0df533d12cf49cc077e1ad38d07452cb080eff710acd"
+    },
+    "current_matches_r30": true,
+    "frozen_manifest": {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/final-source-manifest.json",
+      "source_revision": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+      "file_count": 20,
+      "all_20_files_match": true,
+      "mismatches": []
+    }
+  },
+  "preserved_contracts": [
+    "Auth and JSON preservation checks are included in the R30 receipts.",
+    "TLS verification is preserved by the repaired implementation and passes the targeted receipt.",
+    "Existing request helper behavior outside doRequestWithRetry/parseRetryAfter is scope-checked unchanged."
+  ],
+  "material_limits": [
+    {
+      "finding": "No material residual source defect was found inside the declared R30 scope.",
+      "disposition": "No repair required in R48."
+    },
+    {
+      "finding": "An unsafe request can still complete remotely even when the client receives an HTTP or transport error.",
+      "disposition": "Intentional operational limit; the receipt requires remote-state verification before any manual retry."
+    },
+    {
+      "finding": "The receipts do not establish live deployment behavior.",
+      "disposition": "Excluded from source-scoped acceptance."
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/source-manifest.json",
+      "sha256": "7461783faecdc1f0a599c5d3f0686549a3b1ee31eb4775e4e211a6b4c9d559fc",
+      "bytes": 3208,
+      "recorded_sha256": "7461783faecdc1f0a599c5d3f0686549a3b1ee31eb4775e4e211a6b4c9d559fc",
+      "recorded_bytes": 3208,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-batch.json",
+      "sha256": "68b7e7fc4744b034c62657a0b5e12e9650e152861c4cdcec51fc4a3f9634e924",
+      "bytes": 216875,
+      "recorded_sha256": "68b7e7fc4744b034c62657a0b5e12e9650e152861c4cdcec51fc4a3f9634e924",
+      "recorded_bytes": 216875,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-file-batch.json",
+      "sha256": "2f083992af533ab16abf16d1757c5f115964aff9cd8d92f07600d2650df31859",
+      "bytes": 4065,
+      "recorded_sha256": "2f083992af533ab16abf16d1757c5f115964aff9cd8d92f07600d2650df31859",
+      "recorded_bytes": 4065,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-file-batch.json",
+      "sha256": "43941a41697cc5b365ccddb705a8c1542ad58bdbe9e46cbf91ff0657f99e2ec7",
+      "bytes": 4839,
+      "recorded_sha256": "43941a41697cc5b365ccddb705a8c1542ad58bdbe9e46cbf91ff0657f99e2ec7",
+      "recorded_bytes": 4839,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-file-batch.json",
+      "sha256": "af488a95dfc12badd7098ab43d3d55c70c9bf4918de0473c77e90f068da037e5",
+      "bytes": 77182,
+      "recorded_sha256": "af488a95dfc12badd7098ab43d3d55c70c9bf4918de0473c77e90f068da037e5",
+      "recorded_bytes": 77182,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-distribution.json",
+      "sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "bytes": 131,
+      "recorded_sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "recorded_bytes": 131,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-distribution.json",
+      "sha256": "83242efb7244b35b9d3d9a343f3bee9767e7c84076df5bec792b60d11aa42c38",
+      "bytes": 67,
+      "recorded_sha256": "83242efb7244b35b9d3d9a343f3bee9767e7c84076df5bec792b60d11aa42c38",
+      "recorded_bytes": 67,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-distribution.json",
+      "sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "bytes": 131,
+      "recorded_sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "recorded_bytes": 131,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "recorded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recorded_bytes": 0,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "recorded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recorded_bytes": 0,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "recorded_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recorded_bytes": 0,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/race-direct-transport.json",
+      "sha256": "d0e3749c90d69993b840f9c5d58207ae613c948e104789d49962cc5737b1812b",
+      "bytes": 75761,
+      "recorded_sha256": "d0e3749c90d69993b840f9c5d58207ae613c948e104789d49962cc5737b1812b",
+      "recorded_bytes": 75761,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/worker30.py",
+      "sha256": "17151b7b86a1757945142e39bfef7e96d5e45f409607a999d27a4e21ad0efee7",
+      "bytes": 3417,
+      "recorded_sha256": "17151b7b86a1757945142e39bfef7e96d5e45f409607a999d27a4e21ad0efee7",
+      "recorded_bytes": 3417,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/driver30.py",
+      "sha256": "07fee715e913928c6e15bddc5b385a638223ec4981b3db1fbb18fc26dca950dd",
+      "bytes": 2995,
+      "recorded_sha256": "07fee715e913928c6e15bddc5b385a638223ec4981b3db1fbb18fc26dca950dd",
+      "recorded_bytes": 2995,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/race_direct30.py",
+      "sha256": "57334fa02fe43ba5b60fe71831d1d0075fab7b0a73f1e8bab7fb80531e967ccc",
+      "bytes": 1832,
+      "recorded_sha256": "57334fa02fe43ba5b60fe71831d1d0075fab7b0a73f1e8bab7fb80531e967ccc",
+      "recorded_bytes": 1832,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/source_control30.py",
+      "sha256": "410f91e974f2240528662991be004c2d33cf70778dfc635c7a501aad6f7370cb",
+      "bytes": 1876,
+      "recorded_sha256": "410f91e974f2240528662991be004c2d33cf70778dfc635c7a501aad6f7370cb",
+      "recorded_bytes": 1876,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/recover_control30.py",
+      "sha256": "c79740c27d10e3e3e29a15b53367246a100bb0e8ac4aacd6393d404b85a74e1e",
+      "bytes": 1169,
+      "recorded_sha256": "c79740c27d10e3e3e29a15b53367246a100bb0e8ac4aacd6393d404b85a74e1e",
+      "recorded_bytes": 1169,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/baseline-existing.json",
+      "sha256": "cb8b6935e73372755b0e543d6001c6e344ddda03b8cb319af309534331328805",
+      "bytes": 9268,
+      "recorded_sha256": "cb8b6935e73372755b0e543d6001c6e344ddda03b8cb319af309534331328805",
+      "recorded_bytes": 9268,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-regressions.json",
+      "sha256": "2082c2590dcbec864db910a8bf7f1985ed87b374673926f3067b99f7b2f16824",
+      "bytes": 17114,
+      "recorded_sha256": "2082c2590dcbec864db910a8bf7f1985ed87b374673926f3067b99f7b2f16824",
+      "recorded_bytes": 17114,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-existing.json",
+      "sha256": "3cd84a4a687b50f68bb6ed22b1a242a2844efe4ee1a4140a03fe538e611f605f",
+      "bytes": 208712,
+      "recorded_sha256": "3cd84a4a687b50f68bb6ed22b1a242a2844efe4ee1a4140a03fe538e611f605f",
+      "recorded_bytes": 208712,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-race.json",
+      "sha256": "4436bf549edfdfe3f11d096bebbadf632463ff8a088044e12fc8a0148e024395",
+      "bytes": 202622,
+      "recorded_sha256": "4436bf549edfdfe3f11d096bebbadf632463ff8a088044e12fc8a0148e024395",
+      "recorded_bytes": 202622,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/source-controls.json",
+      "sha256": "9791e46c49426011c2c03dd616fc7ec58958685f35ad368030263021d2ccffdc",
+      "bytes": 489,
+      "recorded_sha256": "9791e46c49426011c2c03dd616fc7ec58958685f35ad368030263021d2ccffdc",
+      "recorded_bytes": 489,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-green.patch",
+      "sha256": "a09d69e749a217c013fc77dac8fc2f8589f7beaa5d4d275e9b27071704bf35ca",
+      "bytes": 4445,
+      "recorded_sha256": "a09d69e749a217c013fc77dac8fc2f8589f7beaa5d4d275e9b27071704bf35ca",
+      "recorded_bytes": 4445,
+      "match": true
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/source-controls.bundle",
+      "sha256": "7489f5ac4db02fa7523b7df924920615177f27a4091e5919722dcaa328d89c2e",
+      "bytes": 83287,
+      "recorded_sha256": "7489f5ac4db02fa7523b7df924920615177f27a4091e5919722dcaa328d89c2e",
+      "recorded_bytes": 83287,
+      "match": true
+    }
+  ],
+  "report_artifact": {
+    "path": "audit/reality/workers/cli-retry48-independent-review.json",
+    "hash_included_in_final_response": true
+  }
+}

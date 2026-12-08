@@ -1,0 +1,151 @@
+[
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-0",
+    "stderr": "go: downloading github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1\ngo: downloading github.com/hanwen/go-fuse/v2 v2.10.1\ngo: downloading github.com/hashicorp/raft v1.7.0\ngo: downloading github.com/armon/go-metrics v0.4.1\ngo: downloading github.com/hashicorp/go-hclog v1.6.2\ngo: downloading github.com/hashicorp/go-msgpack/v2 v2.1.1\ngo: downloading github.com/hashicorp/go-immutable-radix v1.0.0\ngo: downloading github.com/fatih/color v1.13.0\ngo: downloading github.com/mattn/go-isatty v0.0.20\ngo: downloading github.com/hashicorp/golang-lru v0.5.0\ngo: downloading github.com/mattn/go-colorable v0.1.12\n",
+    "failures": [
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/intent",
+        "test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "elapsed": 5.09
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/intent",
+        "elapsed": 5.17
+      }
+    ],
+    "outputs": [
+      {
+        "Time": "2026-12-07T20:08:26.884736454+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestSpeculativeExecution",
+        "Output": "    e2e_pipeline_test.go:494: Speculative execution: task step-slow: no handler for action: slow-prep (expected if slow-prep has no handler, but speculative should still attempt)\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:31.968086667+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "--- FAIL: TestIntentPipeline_E2E_ExecuteOnCell (5.09s)\n"
+      }
+    ]
+  },
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-2",
+    "stderr": "",
+    "failures": [
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/lifecycle",
+        "test": "TestKillCellMigratesWorkload",
+        "elapsed": 30.09
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/lifecycle",
+        "test": "TestPureDisconnectHealsWorkload",
+        "elapsed": 30.06
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/lifecycle",
+        "test": "TestKillMultiCellIntentCompletes",
+        "elapsed": 30.07
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/lifecycle",
+        "test": "TestTTLPreDrain",
+        "elapsed": 30.42
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/lifecycle",
+        "elapsed": 120.059
+      }
+    ],
+    "outputs": [
+      {
+        "Time": "2026-12-07T20:08:10.811442234+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executioncognition",
+        "Test": "TestScoreCellForReqs_RAMPressure",
+        "Output": "    engine_test.go:458: expected RAM pressure risk note when RAMUsage=90\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.65665195+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "    chaos_integration_test.go:64: expected running/deploying workload on cell-b after heal Tick; latency=30.007041549s\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.662365259+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "--- FAIL: TestKillCellMigratesWorkload (30.09s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.82277597+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "    disconnect_heal_test.go:69: expected workload on cell-b after pure-disconnect heal; latency=30.005306105s\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.826838178+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "--- FAIL: TestPureDisconnectHealsWorkload (30.06s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:16.788213564+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "--- FAIL: TestKillMultiCellIntentCompletes (30.07s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:17.364909395+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "--- FAIL: TestTTLPreDrain (30.42s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:10:16.104736479+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "panic: test timed out after 2m0s\n"
+      }
+    ]
+  },
+  {
+    "id": "INTEGRATION-03-CHAOS-HARNESS",
+    "stderr": "",
+    "failures": [],
+    "outputs": []
+  },
+  {
+    "id": "INTEGRATION-03-FLEET-EXEC",
+    "stderr": "",
+    "failures": [
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/executor",
+        "test": "TestDispatchOne_WithRealWS",
+        "elapsed": 1
+      },
+      {
+        "pkg": "github.com/omega-vps/nexus/internal/executor",
+        "elapsed": 1.099
+      }
+    ],
+    "outputs": [
+      {
+        "Time": "2026-12-07T20:07:53.930554641+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "--- FAIL: TestDispatchOne_WithRealWS (1.00s)\n"
+      }
+    ]
+  }
+]

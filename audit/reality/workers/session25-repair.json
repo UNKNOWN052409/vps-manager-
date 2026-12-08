@@ -1,0 +1,1059 @@
+{
+  "schema": "project-reality.session25-repair.v1",
+  "task": "R25-SESSION-CONTRACT",
+  "recorded_at_utc": "2026-12-07T20:29:26.965Z",
+  "state": "REPAIRED_BOUNDED_CANDIDATE_VERIFIED_AWAITING_SOURCE10_INTEGRATION",
+  "workspace": "D:/all project/vps manager-latest",
+  "conclusion": {
+    "cause": "POST /api/auth/session had no handler or route registration. The three historical real-process roots stopped at HTTP404 before reaching their guest/member execution assertions.",
+    "repair": "Implemented an administrator-authorized JSON session mint endpoint using the existing durable users/sessions model; registered exactly one route line in main.go.",
+    "historical_roots_repaired": [
+      "TestRealProcess_GuestSessionExecDenied",
+      "TestRealProcess_GuestSessionExecAllowWhoami",
+      "TestRealProcess_MemberSessionMatrix"
+    ],
+    "original_test_contract_modified": false,
+    "three_original_roots_pass": true,
+    "added_tls_lifecycle_root_pass": true,
+    "full_project_acceptance": false
+  },
+  "ownership": {
+    "repository_files_written": [
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/auth_session.go",
+      "nexus/cmd/server/auth_session_test.go",
+      "nexus/cmd/server/auth_session_system_test.go",
+      "audit/reality/workers/session25-repair.json"
+    ],
+    "centralized_reports_plans_tasks_indexes_edited": false,
+    "production_deployment": false,
+    "live_user_state_accessed": false,
+    "subagents_used": false,
+    "main_go_change": {
+      "before_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+      "after_sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+      "verified_exact_single_line_addition": true,
+      "anchor": "mux.HandleFunc(\"/invite/\", authenticator.HandleInvite)",
+      "added_line": "registerSessionRoutes(mux, authenticator, permMgr, authTokens)",
+      "other_main_edits_by_this_repair": 0
+    }
+  },
+  "changed_code_files": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "operation": "modified",
+      "bytes": 264783,
+      "sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+      "tested_sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+      "matches_tested_candidate": true
+    },
+    {
+      "path": "nexus/cmd/server/auth_session.go",
+      "operation": "added",
+      "bytes": 6589,
+      "sha256": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+      "tested_sha256": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+      "matches_tested_candidate": true
+    },
+    {
+      "path": "nexus/cmd/server/auth_session_test.go",
+      "operation": "added",
+      "bytes": 12226,
+      "sha256": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+      "tested_sha256": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+      "matches_tested_candidate": true
+    },
+    {
+      "path": "nexus/cmd/server/auth_session_system_test.go",
+      "operation": "added",
+      "bytes": 7096,
+      "sha256": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+      "tested_sha256": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+      "matches_tested_candidate": true
+    }
+  ],
+  "report_file": {
+    "path": "audit/reality/workers/session25-repair.json",
+    "self_hash": "Excluded to avoid a circular self digest; emitted after file write and read-back."
+  },
+  "preserved_inputs": [
+    {
+      "path": "nexus/cmd/server/system_step01_test.go",
+      "bytes": 35259,
+      "sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/workers/system08-statepath-investigation.json",
+      "bytes": 24228,
+      "sha256": "4b209f448a6cffd177e0e9c92b5902eca995e9f4c512aa395209b588c77da864",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/workers/application08-system-independent-review.json",
+      "bytes": 1754518,
+      "sha256": "16c427a086fbd49d099d012b9a43c56a6ed0763cd359a7b482daff1e50807eda",
+      "unchanged": true
+    }
+  ],
+  "contract_decision": {
+    "decision": "Implement the missing tested session API; do not relabel the real 404 failures as obsolete tests.",
+    "basis": [
+      {
+        "path": "audit/reality/workers/system08-statepath-investigation.json",
+        "finding": "SESSION08-01 and session_contract_proposal: no equivalent JSON label/role/ttl interface exists; /login is TOTP and /invite/ is browser redemption."
+      },
+      {
+        "path": "audit/reality/workers/application08-system-independent-review.json",
+        "finding": "SYSTEM08-SESSION-404-ROOTS: three actual setup failures at the same absent route."
+      },
+      {
+        "path": "nexus/cmd/server/system_step01_test.go",
+        "finding": "Existing postJSONAuthStep01 helper requires HTTP200; all three original session scenarios are preserved unchanged."
+      },
+      {
+        "path": "nexus/internal/auth/auth.go",
+        "finding": "Existing SQLite sessions and ValidateSession/Logout support persisted label-bound expiring sessions."
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "finding": "Existing authTokenStore principal lookup resolves stored active user roles; POST /api/users explicitly provisions permission-managed users. The missing route now composes these interfaces."
+      }
+    ],
+    "implemented": {
+      "request": "POST /api/auth/session; Content-Type application/json; explicit Authorization Bearer from bootstrap admin or a valid active administrator session.",
+      "body_fields": [
+        "label",
+        "role (optional)",
+        "ttl (optional Go duration)"
+      ],
+      "success": "HTTP200 JSON: token, label, stored role, created_at, expires_at; Cache-Control no-store.",
+      "credentials": "32 cryptographically random bytes encoded as 64 hexadecimal characters; inserted into SQLite before success is returned.",
+      "role_rules": [
+        "Existing active user role is authoritative; supplied conflicting role returns409; omitted role preserves it.",
+        "New labels may provision guest/member through PermissionManager with no device grants; omitted role defaults to guest.",
+        "New administrator provisioning returns409; administrators must be explicitly created through the existing /api/users interface first.",
+        "Guest/member/device credentials cannot mint sessions. Cookies, URL token parameters and an injected principal do not replace the explicit bearer check."
+      ],
+      "ttl": "Default1h; explicit1s through24h. Uses the existing SQLite second-resolution timestamp convention; lifetime can be less than the requested duration by less than one second.",
+      "validation": "4096-byte body limit; one JSON object, no unknown fields; label1..100bytes without outer whitespace or control characters; reject invalid roles/TTLs before provisioning.",
+      "persistence": "Transaction rechecks active target/role and persisted non-bootstrap issuer admin/expiry before inserting. Existing ValidateSession reads durable session state on each request. Logout and user deletion revoke stored credentials.",
+      "failure_semantics": {
+        "400": "Malformed/oversized/unknown/trailing JSON, invalid label/role/TTL.",
+        "401": "Missing/invalid/expired/revoked bearer; issuer revoked before insertion.",
+        "403": "Authenticated non-administrator.",
+        "405": "Authenticated administrator using a non-POST method; Allow POST.",
+        "409": "Inactive target, role conflict, forbidden new admin provisioning, or provisioning conflict.",
+        "415": "Content-Type is not application/json.",
+        "500": "Randomness/database failure; no credential returned and no raw SQL/token logged."
+      }
+    }
+  },
+  "security_invariants": {
+    "authorization": "Existing middleware role and node command-policy enforcement retained. Historical guest destructive-command denial, guest whoami permission and member execution matrix now execute and pass.",
+    "tls": "No product TLS settings changed. New real-process test runs HTTPS with TLS>=1.2; only its isolated client accepts the generated self-signed certificate.",
+    "device": "No session becomes a device credential; no implicit device grants. Unit checks exercise DeviceIdentity/AuthorizeDevice, and TLS process checks reject session access to /ws as a device.",
+    "revocation": "Cross-connection logout, expired rows, Core restart persistence, user deletion, and a revoked issuer between initial authorization and insertion are tested.",
+    "redaction": "Successful Core logs contain labels/roles/expiry but no minted credentials. Triggered SQLite insertion failure does not disclose credential or SQL details.",
+    "ddos": "DDoS remains enabled. The new TLS test uses a fresh private 127.0.1.x source per assertion to isolate intentional authentication denials from subsequent assertions; no production bypass or rate-limit change."
+  },
+  "verification": {
+    "selected_system": {
+      "baseline": "red-system",
+      "candidate": "green-system",
+      "same_exact_selection": true,
+      "baseline_outcome": "exit1; all three historical roots plus identical new TLS lifecycle regression fail at the absent route with404.",
+      "candidate_outcome": "exit0; four roots pass, zero failures, zero skips.",
+      "baseline_candidate_source_difference": [
+        {
+          "path": "nexus/cmd/server/auth_session.go",
+          "baseline": null,
+          "candidate": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92"
+        },
+        {
+          "path": "nexus/cmd/server/auth_session_test.go",
+          "baseline": null,
+          "candidate": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "baseline": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+          "candidate": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+        }
+      ],
+      "shared_added_test": "auth_session_system_test.go is identical in red and green; the historical system_step01_test.go is unchanged.",
+      "new_tls_lifecycle_assertions": [
+        "Unauthenticated mint denied; admin mint200/no-store.",
+        "Member/guest cannot mint or use browser sessions as device credentials.",
+        "Stored-role conflict409; member read endpoint works.",
+        "Real elapsed-time expiry returns401.",
+        "Core restart retains member session.",
+        "Deleting the user invalidates its token and prevents reminting the inactive label.",
+        "Minted credentials do not appear in Core logs."
+      ]
+    },
+    "race": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-short",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=420s",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0,
+      "root_counts": {
+        "pass": 209
+      },
+      "total_test_and_subtest_events": {
+        "pass": 416
+      },
+      "packages": [
+        {
+          "Time": "2026-12-07T20:23:49.635603282Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server/middleware",
+          "Elapsed": 1.359
+        },
+        {
+          "Time": "2026-12-07T20:23:58.123729846Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/internal/auth",
+          "Elapsed": 8.468
+        },
+        {
+          "Time": "2026-12-07T20:24:08.499786866Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Elapsed": 20.224
+        }
+      ],
+      "new_causal_root_tests": [
+        {
+          "Action": "pass",
+          "Elapsed": 0.28,
+          "Test": "TestSession25ProvisionAndStoredRole"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.13,
+          "Test": "TestSession25ValidationHasNoSideEffects"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.12,
+          "Test": "TestSession25AuthenticationAndCredentialBoundaries"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.16,
+          "Test": "TestSession25PersistenceExpiryAndRevocation"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.09,
+          "Test": "TestSession25PersistenceFailureReturnsNoCredential"
+        },
+        {
+          "Action": "pass",
+          "Elapsed": 0.12,
+          "Test": "TestSession25PersistChecksLiveTargetAndIssuer"
+        }
+      ]
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "-p=2",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0
+    },
+    "final_receipts": {
+      "red-system": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-tags=system",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "-run",
+          "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+          "./cmd/server"
+        ],
+        "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+        "direct_child_reaped": true,
+        "exit_code": 1,
+        "head": "vps-5a8c6940",
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532435]",
+            "mnt": "mnt:[4026532433]",
+            "net": "net:[4026532437]",
+            "pid": "pid:[4026532436]",
+            "user": "user:[4026532490]",
+            "uts": "uts:[4026532434]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "label": "red-system",
+        "outer_group_gone": true,
+        "seconds": 42.672069472959265,
+        "source_unchanged": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1",
+        "temporary_state_removed": true,
+        "timeout": false,
+        "utc": "2026-12-07T20:21:18.666326+00:00",
+        "source_files": 714,
+        "source_initial_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+        "source_final_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+        "code_sha256": {
+          "nexus/cmd/server/main.go": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+          "nexus/cmd/server/auth_session_system_test.go": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+        },
+        "root_events": [
+          {
+            "Action": "fail",
+            "Elapsed": 4.76,
+            "Test": "TestRealProcess_Session25TLSLifecycle"
+          },
+          {
+            "Action": "fail",
+            "Elapsed": 6.63,
+            "Test": "TestRealProcess_GuestSessionExecDenied"
+          },
+          {
+            "Action": "fail",
+            "Elapsed": 10.65,
+            "Test": "TestRealProcess_GuestSessionExecAllowWhoami"
+          },
+          {
+            "Action": "fail",
+            "Elapsed": 5.21,
+            "Test": "TestRealProcess_MemberSessionMatrix"
+          }
+        ],
+        "event_counts": {
+          "fail": 4
+        },
+        "root_counts": {
+          "fail": 4
+        },
+        "causal_output": [
+          {
+            "Time": "2026-12-07T20:20:55.952385223Z",
+            "Action": "output",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_Session25TLSLifecycle",
+            "Output": "    auth_session_system_test.go:142: SESSION25_MINT status=404 body=404 page not found\n"
+          },
+          {
+            "Time": "2026-12-07T20:21:02.58761009Z",
+            "Action": "output",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecDenied",
+            "Output": "    system_step01_test.go:666: POST http://127.0.0.1:33445/api/auth/session status=404 body=404 page not found\n"
+          },
+          {
+            "Time": "2026-12-07T20:21:13.228387317Z",
+            "Action": "output",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+            "Output": "    system_step01_test.go:764: POST http://127.0.0.1:39233/api/auth/session status=404 body=404 page not found\n"
+          },
+          {
+            "Time": "2026-12-07T20:21:18.447207901Z",
+            "Action": "output",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_MemberSessionMatrix",
+            "Output": "    system_step01_test.go:843: POST http://127.0.0.1:41775/api/auth/session status=404 body=404 page not found\n"
+          }
+        ],
+        "package_events": [
+          {
+            "Time": "2026-12-07T20:21:18.471292563Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 27.276
+          }
+        ]
+      },
+      "green-system": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-tags=system",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "-run",
+          "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+          "./cmd/server"
+        ],
+        "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+        "direct_child_reaped": true,
+        "exit_code": 0,
+        "head": "vps-5a8c6940",
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532496]",
+            "mnt": "mnt:[4026532494]",
+            "net": "net:[4026532498]",
+            "pid": "pid:[4026532497]",
+            "user": "user:[4026532551]",
+            "uts": "uts:[4026532495]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "label": "green-system",
+        "outer_group_gone": true,
+        "seconds": 44.85411922703497,
+        "source_unchanged": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243",
+        "temporary_state_removed": true,
+        "timeout": false,
+        "utc": "2026-12-07T20:21:43.418331+00:00",
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "code_sha256": {
+          "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+          "nexus/cmd/server/auth_session.go": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+          "nexus/cmd/server/auth_session_test.go": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+          "nexus/cmd/server/auth_session_system_test.go": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+        },
+        "root_events": [
+          {
+            "Action": "pass",
+            "Elapsed": 11.45,
+            "Test": "TestRealProcess_Session25TLSLifecycle"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 3.54,
+            "Test": "TestRealProcess_GuestSessionExecDenied"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 6.24,
+            "Test": "TestRealProcess_GuestSessionExecAllowWhoami"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 3.64,
+            "Test": "TestRealProcess_MemberSessionMatrix"
+          }
+        ],
+        "event_counts": {
+          "pass": 4
+        },
+        "root_counts": {
+          "pass": 4
+        },
+        "causal_output": [
+          {
+            "Time": "2026-12-07T20:21:29.812560871Z",
+            "Action": "output",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_Session25TLSLifecycle",
+            "Output": "    auth_session_system_test.go:206: TLS mint, role boundaries, device separation, expiry, restart, revocation and credential redaction verified\n"
+          }
+        ],
+        "package_events": [
+          {
+            "Time": "2026-12-07T20:21:43.256807306Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 24.886
+          }
+        ]
+      },
+      "green-unit": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-short",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "./cmd/server",
+          "./cmd/server/middleware",
+          "./internal/auth"
+        ],
+        "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+        "direct_child_reaped": true,
+        "exit_code": 0,
+        "head": "vps-5a8c6940",
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532435]",
+            "mnt": "mnt:[4026532433]",
+            "net": "net:[4026532437]",
+            "pid": "pid:[4026532436]",
+            "user": "user:[4026532490]",
+            "uts": "uts:[4026532434]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "label": "green-unit",
+        "outer_group_gone": true,
+        "seconds": 34.20734050194733,
+        "source_unchanged": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "79f2aae9b33c293744b0f43c4266b8ff631e35888ef7ee811ee99b8fb187c6d0",
+        "temporary_state_removed": true,
+        "timeout": false,
+        "utc": "2026-12-07T20:24:08.706663+00:00",
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "code_sha256": {
+          "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+          "nexus/cmd/server/auth_session.go": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+          "nexus/cmd/server/auth_session_test.go": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+          "nexus/cmd/server/auth_session_system_test.go": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+        },
+        "root_events": [
+          {
+            "Action": "pass",
+            "Elapsed": 0.28,
+            "Test": "TestSession25ProvisionAndStoredRole"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 0.13,
+            "Test": "TestSession25ValidationHasNoSideEffects"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 0.12,
+            "Test": "TestSession25AuthenticationAndCredentialBoundaries"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 0.16,
+            "Test": "TestSession25PersistenceExpiryAndRevocation"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 0.09,
+            "Test": "TestSession25PersistenceFailureReturnsNoCredential"
+          },
+          {
+            "Action": "pass",
+            "Elapsed": 0.12,
+            "Test": "TestSession25PersistChecksLiveTargetAndIssuer"
+          }
+        ],
+        "event_counts": {
+          "pass": 416
+        },
+        "root_counts": {
+          "pass": 209
+        },
+        "causal_output": [],
+        "package_events": [
+          {
+            "Time": "2026-12-07T20:23:49.635603282Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server/middleware",
+            "Elapsed": 1.359
+          },
+          {
+            "Time": "2026-12-07T20:23:58.123729846Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/internal/auth",
+            "Elapsed": 8.468
+          },
+          {
+            "Time": "2026-12-07T20:24:08.499786866Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 20.224
+          }
+        ]
+      },
+      "green-vet": {
+        "argv": [
+          "go",
+          "vet",
+          "-p=2",
+          "./cmd/server",
+          "./cmd/server/middleware",
+          "./internal/auth"
+        ],
+        "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+        "direct_child_reaped": true,
+        "exit_code": 0,
+        "head": "vps-5a8c6940",
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532496]",
+            "mnt": "mnt:[4026532494]",
+            "net": "net:[4026532498]",
+            "pid": "pid:[4026532497]",
+            "user": "user:[4026532551]",
+            "uts": "uts:[4026532495]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "label": "green-vet",
+        "outer_group_gone": true,
+        "seconds": 32.35690702300053,
+        "source_unchanged": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "temporary_state_removed": true,
+        "timeout": false,
+        "utc": "2026-12-07T20:24:21.894385+00:00",
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "code_sha256": {
+          "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+          "nexus/cmd/server/auth_session.go": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+          "nexus/cmd/server/auth_session_test.go": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+          "nexus/cmd/server/auth_session_system_test.go": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+        },
+        "root_events": [],
+        "event_counts": {},
+        "root_counts": {},
+        "causal_output": [],
+        "package_events": []
+      }
+    }
+  },
+  "execution_environment": {
+    "local_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-session25-20261208",
+    "remote_stage": "/root/projects/reality-session25-20261208",
+    "head": "vps-5a8c6940",
+    "sealed_source_packet": "/tmp/session25-packet-20261208-v3",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "bwrap_path": "/usr/bin/bwrap",
+    "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "max_concurrent_test_jobs": 2,
+    "cpus_per_job": 2,
+    "uid": 65534,
+    "gid": 65534,
+    "supplementary_groups": [],
+    "capabilities_effective_and_permitted": 0,
+    "no_new_privileges": 1,
+    "private_namespaces": [
+      "user",
+      "net",
+      "pid",
+      "mnt",
+      "ipc",
+      "uts"
+    ],
+    "network": "Private namespace with loopback only; no host/product network state mounted.",
+    "source": "Read-only sealed small source packet; all final run manifests unchanged before/after.",
+    "state": "Disposable per-run writable home/cache/tmp; product CWD/data are test temporary directories. Process groups reaped, namespace descendants disposed, temporary state removed on all final runs.",
+    "offline_tests": "GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local; pre-fetched pinned modules mounted read-only. Dependency preparation was separately unprivileged; a mirror retry after proxy403 is retained in staging logs.",
+    "shell_route": "Every shell execution used ms-offload from the small local stage. Head routing prefix msc --help suppresses worker fallback; -NoSync used after input preparation. Local reads/edits/capture used fs.",
+    "local_artifact_capture": "Remote output returned through ms-offload; compressed evidence decoded and digest-checked via fs. No whole-repository upload, .git creation, production deployment or live-user state."
+  },
+  "evidence": {
+    "local_captures": [
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-session25-20261208\\evidence\\session25-compact.json",
+        "bytes": 85712,
+        "sha256": "759779432b4addb77f5fb5b27cd00e7c0b872273b6589f4123ed78fda5274fef"
+      },
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-session25-20261208\\evidence\\session25-detail.json",
+        "bytes": 4451,
+        "sha256": "6693bafd0911a64ac3948ab49db67227d3bb4f3f616cacc8d0d86536db5b0c5d"
+      },
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-session25-20261208\\evidence\\red-system.stdout",
+        "bytes": 4745,
+        "sha256": "3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1"
+      },
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-session25-20261208\\evidence\\green-system.stdout",
+        "bytes": 3957,
+        "sha256": "c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243"
+      },
+      {
+        "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-session25-20261208\\evidence\\green-system-packet01.stdout",
+        "bytes": 5333,
+        "sha256": "92d5e3d791c76d67f46d1851bc36ce982f487aa9dbab7cbddb7121b59a540fa3"
+      }
+    ],
+    "remote_raw_artifacts": {
+      "red-system.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/red-system.json",
+        "bytes": 164409,
+        "sha256": "d6f6e923e88d17257c32e4924b1ad9630f43e5f61025ade08a7704dcbd1b7361"
+      },
+      "red-system.stdout": {
+        "bytes": 4745,
+        "sha256": "3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1",
+        "remote_path": "/root/projects/reality-session25-20261208/red-system.stdout"
+      },
+      "red-system.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "remote_path": "/root/projects/reality-session25-20261208/red-system.stderr"
+      },
+      "green-system.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-system.json",
+        "bytes": 164852,
+        "sha256": "1c522d5ee35cef9aeec9895bef3b294d6ea790c2272a889417c944982964d714"
+      },
+      "green-system.stdout": {
+        "bytes": 3957,
+        "sha256": "c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243",
+        "remote_path": "/root/projects/reality-session25-20261208/green-system.stdout"
+      },
+      "green-system.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "remote_path": "/root/projects/reality-session25-20261208/green-system.stderr"
+      },
+      "green-unit.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit.json",
+        "bytes": 215455,
+        "sha256": "0a05ee0790b1beef5006d1b3c7ced71754af8b355612a619d95dcd839d1dc10d"
+      },
+      "green-unit.stdout": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit.stdout",
+        "bytes": 444491,
+        "sha256": "79f2aae9b33c293744b0f43c4266b8ff631e35888ef7ee811ee99b8fb187c6d0"
+      },
+      "green-unit.stderr": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "green-vet.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-vet.json",
+        "bytes": 164169,
+        "sha256": "0edb1ba0651a2e1eeed96bedd232aa3d5dc5fe657f6e86f03f51e01f464a6e20"
+      },
+      "green-vet.stdout": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-vet.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "green-vet.stderr": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-vet.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "setup-attempt01.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/setup-attempt01.json",
+        "bytes": 162738,
+        "sha256": "a4271f0480f362223ab2b0139b967884d2a0d7cc39de890e758e3cc0532eaebb"
+      },
+      "setup-attempt01.stdout": {
+        "remote_path": "/root/projects/reality-session25-20261208/setup-attempt01.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "setup-attempt01.stderr": {
+        "remote_path": "/root/projects/reality-session25-20261208/setup-attempt01.stderr",
+        "bytes": 97,
+        "sha256": "743c613f89e4d271cdb590d352e8ced6ff8309bac5e46237ecc22de0a250478a"
+      },
+      "red-system-packet01.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/red-system-packet01.json",
+        "bytes": 164408,
+        "sha256": "841548b9051153bbe9c333c0c64ca0089d66c1e6caab78e55d06a36e70ba19ac"
+      },
+      "red-system-packet01.stdout": {
+        "remote_path": "/root/projects/reality-session25-20261208/red-system-packet01.stdout",
+        "bytes": 4748,
+        "sha256": "c0a3dc6ecfd35884013f57f97d2732f9644d9a7246b8af9e5aa8cbd1e2039b49"
+      },
+      "red-system-packet01.stderr": {
+        "remote_path": "/root/projects/reality-session25-20261208/red-system-packet01.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "green-unit-packet01.json": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit-packet01.json",
+        "bytes": 215429,
+        "sha256": "f6514b0906bf6a884ed58963944690132a197f769bc62ef3cd3b7681a472f2ce"
+      },
+      "green-unit-packet01.stdout": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit-packet01.stdout",
+        "bytes": 444444,
+        "sha256": "63d2e9b100714a2965908cfe4bf982812f51f97149711527a909df6a53aa585c"
+      },
+      "green-unit-packet01.stderr": {
+        "remote_path": "/root/projects/reality-session25-20261208/green-unit-packet01.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "green-system-packet01.stdout": {
+        "bytes": 5333,
+        "sha256": "92d5e3d791c76d67f46d1851bc36ce982f487aa9dbab7cbddb7121b59a540fa3",
+        "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.stdout"
+      },
+      "green-system-packet01.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.stderr"
+      },
+      "green-system-packet01.json": {
+        "bytes": 164852,
+        "sha256": "e19100c69a4a29ac92ad3412cf9a56924ac9c15b871271a6b25b17cc50650dc4",
+        "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.json"
+      }
+    },
+    "harness": {
+      "run.py": {
+        "bytes": 8814,
+        "sha256": "95ffe2a777bd549f3271f59c986c1158125161f33c166bc7e48a8fd9fe3dc7d6"
+      },
+      "inner.py": {
+        "bytes": 1133,
+        "sha256": "c9ad7cadd586258ed933f410e3047857d3e42d8a8da0f7f6b0e4e3cc32b50968"
+      },
+      "baseline-manifest.json": {
+        "bytes": 116303,
+        "sha256": "4b6a66a8b624d446bf5f63ebea592d36ea8f14f2c7aae20df8ffff75cdfe343a"
+      },
+      "before-manifest.json": {
+        "bytes": 649,
+        "sha256": "dc015f710e41aba8cc6c2771b6ee4a10f89f17ae544a337c47e983491a71bdb5"
+      }
+    },
+    "source_tree_digest_convention": "SHA256 of JSON source path-to-SHA256 map using sorted keys and comma/colon separators; full initial/final maps remain in the remote .json receipts.",
+    "historical_audit_failures_preserved": true,
+    "prior_repair_attempts": [
+      {
+        "receipt": "setup-attempt01.json",
+        "outcome": "Before product execution, bubblewrap could not traverse a /root path to the host fixtures; fixed staging readability. Not a product test result."
+      },
+      {
+        "receipt": "red-system-packet01.json",
+        "outcome": "Earlier real-process baseline: four roots fail at404, retained separately from the final red run."
+      },
+      {
+        "receipt": "green-system-packet01.json",
+        "outcome": "First product candidate was wrong:201 instead of the original helper contract200; new TLS denial sequence also reached enabled DDoS blocking. All four roots failed. Corrected success status in new handler and isolated per-assertion loopback sources in the new test. Historical test file unchanged.",
+        "receipt_metadata": {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-tags=system",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=420s",
+            "-run",
+            "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+            "./cmd/server"
+          ],
+          "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+          "direct_child_reaped": true,
+          "events": [
+            {
+              "Action": "fail",
+              "Elapsed": 10.51,
+              "Test": "TestRealProcess_Session25TLSLifecycle"
+            },
+            {
+              "Action": "fail",
+              "Elapsed": 4.35,
+              "Test": "TestRealProcess_GuestSessionExecDenied"
+            },
+            {
+              "Action": "fail",
+              "Elapsed": 22.59,
+              "Test": "TestRealProcess_GuestSessionExecAllowWhoami"
+            },
+            {
+              "Action": "fail",
+              "Elapsed": 4.4,
+              "Test": "TestRealProcess_MemberSessionMatrix"
+            }
+          ],
+          "exit_code": 1,
+          "head": "vps-5a8c6940",
+          "isolation": {
+            "CapEff": 0,
+            "CapPrm": 0,
+            "NoNewPrivs": 1,
+            "affinity": [
+              0,
+              1
+            ],
+            "euid": 65534,
+            "gid": 65534,
+            "groups": [],
+            "interfaces": [
+              "lo"
+            ],
+            "namespace_changed": {
+              "ipc": true,
+              "mnt": true,
+              "net": true,
+              "pid": true,
+              "user": true,
+              "uts": true
+            },
+            "namespaces": {
+              "ipc": "ipc:[4026532435]",
+              "mnt": "mnt:[4026532433]",
+              "net": "net:[4026532437]",
+              "pid": "pid:[4026532436]",
+              "user": "user:[4026532490]",
+              "uts": "uts:[4026532434]"
+            },
+            "readonly_source": true,
+            "uid": 65534
+          },
+          "label": "green-system",
+          "outer_group_gone": true,
+          "seconds": 98.73259917402174,
+          "source_unchanged": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "92d5e3d791c76d67f46d1851bc36ce982f487aa9dbab7cbddb7121b59a540fa3",
+          "temporary_state_removed": true,
+          "timeout": false,
+          "utc": "2026-12-07T20:18:13.615339+00:00",
+          "code_sha256": {
+            "nexus/cmd/server/auth_session.go": "4104c0aeed174c4558ce3f71df60b2ddbdb8e10332a52bdbbf686a2608d1dd25",
+            "nexus/cmd/server/auth_session_system_test.go": "029dfbb7298a3c186bb97874720f0f47449711fd364bb497a0c17ec23313db22",
+            "nexus/cmd/server/auth_session_test.go": "7616737de17f69fb219d262bf82ed40999a733cc07c40695aaeb2cf893f02328",
+            "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+          }
+        }
+      },
+      {
+        "receipt": "green-unit-packet01.json",
+        "outcome": "Earlier candidate race unit run passed; superseded by final candidate race run, not used as final proof."
+      },
+      {
+        "source": "Current chat tool transcript",
+        "outcome": "Initial missing-stage internal/output compile failure, baseline-preparation mismatch, and proxy403 diagnostics remain historical setup failures; not counted as passing tests. Later driver prepare reused packet01 filenames; final report distinguishes retained receipt contents by digest and outcome."
+      }
+    ]
+  },
+  "remaining_limits": [
+    "Source10 integrated full regression/build closure remains with main; R25 proves the bounded session candidate only. Scanner/metrics and R34 startup certificate timeout work are independent and were not changed.",
+    "Verification executed Linux/amd64 processes on the isolated head, not a Windows product runtime, production environment, or live-user state.",
+    "User provisioning is a separate PermissionManager operation: if the later session insert fails, a new guest/member user can remain without a credential and without device grants. The failure regression explicitly checks this behavior.",
+    "Session timestamps retain existing SQLite second precision; effective expiry can occur less than one second before a fractional requested duration.",
+    "No claim is made that previously reported source09 576pass9skip was rerun by R25. The next integrated source10 packet must include and hash these actual local changes."
+  ],
+  "handoff": {
+    "candidate_ready_for_source10": true,
+    "required_follow_up": "Integrate the exact changed files and run source10 selected/full regression and build closure with concurrent scanner/metrics/startup candidates. Preserve this report and original failures.",
+    "main_route_hunk_only": true,
+    "no_central_index_action_taken": true
+  }
+}

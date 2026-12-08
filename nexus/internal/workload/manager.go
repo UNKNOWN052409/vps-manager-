@@ -416,12 +416,13 @@ type Manager struct {
 
 // NewManager creates a workload manager.
 func NewManager(dbPath string, reg *fleet.ConnRegistry, mgr *fleet.Manager) (*Manager, error) {
-	// Append query params; if DSN already has a query (e.g. in-memory URI), use & instead of ?
+	// modernc applies _pragma options to every pooled connection.
+	// Preserve existing query options, including any caller-supplied pragmas.
 	dsn := dbPath
 	if strings.Contains(dbPath, "?") {
-		dsn += "&_journal_mode=WAL&_busy_timeout=5000"
+		dsn += "&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)"
 	} else {
-		dsn += "?_journal_mode=WAL&_busy_timeout=5000"
+		dsn += "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)"
 	}
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {

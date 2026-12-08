@@ -1,0 +1,467 @@
+{
+  "schema": "omegavps.server-admission-independent-review.v1",
+  "worker": "R03",
+  "date": "2026-12-07",
+  "status": "read_only_review_frozen_findings_require_owner_decision",
+  "authorization": {
+    "source_read_only": true,
+    "only_written_path": "audit/reality/workers/server-admission-independent-review.json",
+    "no_shell_or_local_execution": true,
+    "scope": "Four admission source/test paths named by server-admission-repair.json and bounded immediate production callers/contracts needed to trace async delivery. No production/test changes."
+  },
+  "basis": {
+    "repair_ledger": {
+      "path": "audit/reality/workers/server-admission-repair.json",
+      "bytes": 27896,
+      "sha256": "812f8aff0d11bfee93ca8556a1b9ae04051e4d2158c1563ded677367dc1b1a73"
+    },
+    "primary_source_manifest": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "bytes": 263671,
+        "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission.go",
+        "bytes": 5004,
+        "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+      },
+      {
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "bytes": 2921,
+        "sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87"
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "bytes": 14908,
+        "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57"
+      }
+    ],
+    "supporting_source_manifest": [
+      {
+        "path": "nexus/internal/intent/intent.go",
+        "bytes": 13407,
+        "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735"
+      },
+      {
+        "path": "nexus/internal/execintelligence/engine.go",
+        "bytes": 14714,
+        "sha256": "04002b313e7c9bef25bafb56542d2750b7352d22fc364be9b0ca947d4dc84dd5"
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "bytes": 11936,
+        "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9"
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "bytes": 13956,
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a"
+      },
+      {
+        "path": "nexus/internal/capability/capability.go",
+        "bytes": 12285,
+        "sha256": "bfbdd6e99f7e6d6b17d38c466a7a423e2062295d0708e78285144744ca435129"
+      },
+      {
+        "path": "nexus/internal/capability/capacity.go",
+        "bytes": 3770,
+        "sha256": "f1488b1bb43e212f5fb6e5f926366bb2904182e8ce019d64d1e90416b19169e6"
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "bytes": 55722,
+        "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd"
+      },
+      {
+        "path": "nexus/internal/hypervisor/hypervisor.go",
+        "bytes": 19860,
+        "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f"
+      }
+    ],
+    "all_read_source_hashes_rechecked_before_report": true,
+    "ledger_primary_hashes_match": true,
+    "evidence_kind": "Current local source plus deterministic source interleavings. No new runtime reproduction, compiler run, or interpretation of prior audit as verification."
+  },
+  "summary": {
+    "new_helper_internal_defects_confirmed": 0,
+    "confirmed_source_defects": 1,
+    "confirmed_additional_intent_admission_coverage_gaps": 1,
+    "explicit_operator_route_policy_boundaries": 1,
+    "material_findings": [
+      "SAIR03-01",
+      "SAIR03-02"
+    ],
+    "not_a_global_admission_guarantee": "The ordinary execute intent handler is guarded. Separate deployment and explicit cluster execution paths are not guarded, and queued WebSocket delivery outlives the collector cancellation boundary."
+  },
+  "findings": [
+    {
+      "id": "SAIR03-01",
+      "severity": "P1",
+      "status": "confirmed_source_defect_not_runtime_reproduced",
+      "title": "Queued WebSocket command can be written after its execution context has already returned cancellation",
+      "relation_to_repair": "The final guard precedes the RunDistributed call, not the asynchronous WebSocket write. This concretizes the transport boundary left open by SAR05-B03; it is not a new claim that the patch provides reservations or atomic admission. Existing behavior, not attributed as newly introduced.",
+      "invariant": "A command that has not reached the socket when its caller is cancelled or its pending dispatch becomes terminal must not be newly written later.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3169,
+          "line_end": 3173,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "The admitted callback enters RunDistributed with the intent execution context."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 312,
+          "line_end": 333,
+          "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+          "detail": "Context is checked before enqueue, then the collector may return from taskCtx.Done while the registry writer remains queued."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 269,
+          "line_end": 300,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+          "detail": "Registry API takes no context; creates a pending result with an independent 60-second timer."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 301,
+          "line_end": 324,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+          "detail": "Async writer locks entry.mu, checks only current connection identity, and writes. It never checks caller cancellation or whether the pending result was already completed."
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission_test.go",
+          "line_start": 206,
+          "line_end": 223,
+          "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+          "detail": "Current dispatcher test returns directly from a synchronous callback; it does not include the queued transport boundary."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 329,
+          "line_end": 344,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+          "detail": "Terminal completion removes the pending record and sends a result; it does not stop the already-queued writer."
+        }
+      ],
+      "concrete_counterexample": {
+        "preconditions": [
+          "A connected, eligible node passes the final guard.",
+          "Another WebSocket operation holds that node entry.mu, so this command writer cannot reach WriteMessage."
+        ],
+        "schedule": [
+          "Allow dispatchOne to call SendCommandMultiplexed and enqueue its writer behind entry.mu.",
+          "Cancel the parent context; RunDistributed returns an execution error through taskCtx.Done. Keep the same WebSocket connection registered.",
+          "Release entry.mu. The queued goroutine sees current=true and calls WriteMessage, despite cancellation already having been returned."
+        ],
+        "related_terminal_case": "The registry timer can also complete/remove a pending result before the queued writer obtains entry.mu; the writer does not check that terminal state either.",
+        "scope_of_claim": "No assertion that already written remote work can be recalled. The defect is a newly written frame after local cancellation/terminal completion. No runtime trigger was executed here."
+      },
+      "smallest_concrete_repair": [
+        "Add a context/deadline-aware multiplexed send path and pass the task execution context into it.",
+        "Make queued dispatch ownership/terminal state explicit. After acquiring the writer lock, reject cancelled/deadline-expired or already-finished pending work before writing, and finish/remove its waiter exactly once.",
+        "If actual socket-time resource freshness is required, use an authorized post-queue admission check/lease at that boundary; a transport current-connection check alone is not resource admission."
+      ],
+      "suggested_disjoint_owner_paths": [
+        "nexus/internal/fleet/registry.go",
+        "nexus/internal/executor/distributed.go",
+        "focused registry/executor tests"
+      ],
+      "meaningful_regression_probes": [
+        {
+          "name": "queued_cancelled_command_never_written",
+          "method": "A same-package registry test holds entry.mu, starts an executor dispatch, synchronizes on pending registration, cancels the context and waits for collector return, then releases entry.mu. Join the writer and assert no command frame was delivered and PendingCount returns to zero. Use channel barriers/deadlines, not sleeps.",
+          "expected_current_source": "A command frame is written after the lock is released.",
+          "executed": false
+        },
+        {
+          "name": "terminal_pending_dispatch_never_written",
+          "method": "Hold entry.mu, enqueue a command, deterministically complete its pending result through the normal terminal helper, then release entry.mu. Assert no subsequent write; include a fresh positive control and connection-replacement control.",
+          "expected_current_source": "The already-terminal command is still written if the connection is unchanged.",
+          "executed": false
+        }
+      ],
+      "external_live_requirements": "No external service is needed for regression: an in-process WebSocket pair suffices. Master owns source-bound execution/race validation."
+    },
+    {
+      "id": "SAIR03-02",
+      "severity": "P2",
+      "status": "confirmed_reachable_intent_admission_coverage_gap",
+      "title": "Deployment intent lifecycle bypasses the new admission checks and broadcasts to all alive/overloaded nodes",
+      "relation_to_repair": "SAR05-03 is accurate for the registered execute handler. Its guarantee must not be extended to all intents: the deploy handler is separate and unchanged. No claim this bypass was introduced by the repair.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4213,
+          "line_end": 4238,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "POST /api/intents accepts a goal, compiles it, and asynchronously executes it."
+        },
+        {
+          "path": "nexus/internal/intent/intent.go",
+          "line_start": 328,
+          "line_end": 348,
+          "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735",
+          "detail": "serve/deploy/host compile to provision then deploy, not to the guarded execute action."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2988,
+          "line_end": 3010,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Provision handler sends an empty provider in the hypervisor request and returns success on a valid instance."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 511,
+          "line_end": 521,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+          "detail": "Built-in local provider is registered."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 536,
+          "line_end": 544,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+          "detail": "Empty provider chooses the local provider."
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "line_start": 373,
+          "line_end": 386,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+          "detail": "An uncancelled local provision succeeds without an external cloud service."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3014,
+          "line_end": 3034,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Deploy enumerates ALIVE or OVERLOADED nodes and directly calls RunDistributed without graph/typed-capacity/freshness checks."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 268,
+          "line_end": 315,
+          "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+          "detail": "Executor checks context/timeout/registry availability but does not apply planner resource/liveness admission."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 551,
+          "line_end": 583,
+          "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd",
+          "detail": "A heartbeat sets status ALIVE independently of an Offering.Capacity envelope, so alive-with-unknown-capacity is a reachable fleet state."
+        }
+      ],
+      "concrete_counterexample": {
+        "request": {
+          "id": "admission-review-deploy",
+          "goal": "deploy",
+          "payload": "example-payload"
+        },
+        "setup": "Fresh server hypervisor instance; at least one connected fleet node has ALIVE or OVERLOADED status but missing, stale, or below-floor typed capacity. An empty capability graph suffices.",
+        "path": "SubmitIntent -> Compile -> async Execute -> built-in local provision -> deploy handler -> RunDistributed -> exec command envelope to the ineligible node.",
+        "outcome": "A node rejected by dispatchAdmittedPlan is nevertheless sent an execution envelope; multiple such nodes are all targeted.",
+        "qualification": "This establishes dispatch bypass, not successful application deployment. The deploy-prefixed command can subsequently fail at the agent. No request was issued here."
+      },
+      "smallest_concrete_repair": [
+        "Apply an explicit deployment admission policy to the actual deployment target set before calling the executor, or fail the deployment action closed until such a policy exists.",
+        "Keep provisioned-instance identity and deployment target selection explicit. Do not silently broadcast as a substitute for planning.",
+        "Reuse the same validated dispatch boundary if deployment is intended to obey the ordinary execute policy; do not merely test the helper in isolation."
+      ],
+      "meaningful_regression_probes": [
+        {
+          "name": "deployment_intent_cannot_fan_out_to_unadmitted_nodes",
+          "method": "Exercise the real compiled serve/deploy/host lifecycle with a local provision success and connected ALIVE/OVERLOADED nodes whose typed capacity is missing/zero/stale. Count actual command envelopes; require zero for inadmissible targets, plus a fresh eligible positive control. Use explicit completion barriers.",
+          "executed": false
+        },
+        {
+          "name": "run_intent_planning_failure_still_zero_dispatch",
+          "method": "Through the same asynchronous entrypoint, submit run/execute with no eligible target. Assert failed planning state and zero outbound command frames, preserving the existing fixed execute behavior.",
+          "executed": false
+        }
+      ],
+      "external_live_requirements": "A test seam for the production handler registration or source-bound server plus local WebSocket fixtures is sufficient; cloud provisioning is not needed."
+    },
+    {
+      "id": "SAIR03-03",
+      "severity": "P2_if_global_admission_is_required",
+      "status": "confirmed_operator_route_boundary_policy_decision_required",
+      "title": "Explicit cluster exec route does not participate in planner admission",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6010,
+          "line_end": 6033,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "POST /api/cluster/exec accepts command and optional node list."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6036,
+          "line_end": 6046,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Omitted nodes expand to all ALIVE/OVERLOADED nodes; explicit nodes skip that status filtering entirely."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6071,
+          "line_end": 6084,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Route invokes RunDistributed directly; no graph/typed capacity admission occurs."
+        }
+      ],
+      "concrete_counterexample": "An authorized caller can target a connected node with absent/zero/stale typed capacity explicitly, or omit nodes and include it via ALIVE/OVERLOADED enumeration, regardless of an empty or rejecting capability graph.",
+      "classification_limit": "The source proves an alternate admission-free route. It does not prove an authorization bypass or that an explicit operator command is required to use scheduler policy. Treat this as a policy boundary, not an unqualified regression in SAR05.",
+      "smallest_concrete_repair": "Owner must decide whether this is an explicit administrative bypass. If it must obey resource admission, guard the resolved target set before enqueue; otherwise keep global admission claims scoped and make the bypass authorization/policy explicit.",
+      "meaningful_regression_probes": [
+        {
+          "name": "cluster_exec_admission_boundary",
+          "method": "For the chosen policy, exercise explicit and omitted nodes with rejecting typed evidence. Assert either zero envelopes and a clear rejection, or the explicitly authorized/documented operator-bypass behavior. Do not infer this from helper tests.",
+          "executed": false
+        }
+      ],
+      "external_live_requirements": "Only the authorized local HTTP/WebSocket test fixture is needed; no real external fleet."
+    }
+  ],
+  "verified_source_invariants": [
+    {
+      "claim": "The ordinary execute handler rejects planner errors/nil/nonconcrete targets and has no all-alive fallback.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3127,
+          "line_end": 3143,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Planning failure returns before execution."
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 87,
+          "line_end": 131,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+          "detail": "Concrete selected ID and matching workload required; no fleet enumeration; one singleton dispatch callback."
+        }
+      ]
+    },
+    {
+      "claim": "Both initial candidate construction and the final helper use request-local CPU/RAM floors plus explicit GPU/VRAM minima; budget maxima cannot substitute for demand.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 14,
+          "line_end": 84,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+          "detail": "Local policy, fixed floors, invalid VRAM rejection, fresh typed checks."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2941,
+          "line_end": 2975,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Planner failure rejects, then eligibility and current fleet evidence are rechecked before cognitive scheduling."
+        }
+      ]
+    },
+    {
+      "claim": "Positive legacy numbers cannot rescue absent/unusable/expired typed CPU/RAM evidence in the guarded path.",
+      "evidence": [
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "line_start": 85,
+          "line_end": 111,
+          "sha256": "f1488b1bb43e212f5fb6e5f926366bb2904182e8ce019d64d1e90416b19169e6",
+          "detail": "Fresh typed ceiling/headroom required for positive floors."
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 68,
+          "line_end": 83,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+          "detail": "Matching live fleet snapshot also has typed floors checked."
+        }
+      ]
+    },
+    {
+      "claim": "Concurrent Execute calls for the same intent have an engine guard; no duplicate-inflight conclusion was inferred solely from multiple HTTP/scheduler goroutines.",
+      "evidence": [
+        {
+          "path": "nexus/internal/intent/intent.go",
+          "line_start": 189,
+          "line_end": 202,
+          "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735",
+          "detail": "executing map checked/set under execMu and removed on return."
+        }
+      ]
+    },
+    {
+      "claim": "Registry writer checks current connection identity before write; review does not assert that a replaced connection is deliberately used.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 309,
+          "line_end": 317,
+          "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+          "detail": "Current-entry check exists. Cancellation and terminal pending state checks do not."
+        }
+      ]
+    }
+  ],
+  "test_scope": {
+    "source_test_function_count": 13,
+    "new_tests_run_here": 0,
+    "source_assertions": "The two focused test files check scorer and synchronous dispatch helper contracts, including positive floors, request-local GPU needs, stale/missing evidence, mismatched plans and exact singleton callbacks. They do not exercise production HTTP handler registration or an asynchronously blocked WebSocket writer.",
+    "evidence": [
+      {
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "line_start": 12,
+        "line_end": 73,
+        "sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87",
+        "detail": "Scorer tests and budget-invariance property."
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line_start": 133,
+        "line_end": 264,
+        "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+        "detail": "Helper rejection/expiry/singleton dispatch tests and positive-floor/GPU property."
+      }
+    ]
+  },
+  "acknowledged_remaining_limits_not_reopened_as_new_findings": [
+    {
+      "ledger_id": "SAR05-B01",
+      "detail": "External Intent demand bridge still absent; production Request does not populate explicit GPU/VRAM demand."
+    },
+    {
+      "ledger_id": "SAR05-B02",
+      "detail": "GPU capability remains declared evidence, not measured/reserved entitlement."
+    },
+    {
+      "ledger_id": "SAR05-B03",
+      "detail": "No atomic reservation or global overcommit guarantee. SAIR03-01 records a narrower concrete queued-write lifecycle defect."
+    },
+    {
+      "ledger_id": "SAR05-B05",
+      "detail": "Legacy soft budget scoring outside this adapter is not audited or repaired here."
+    }
+  ],
+  "validation": {
+    "local_shell_commands": 0,
+    "local_builds": 0,
+    "local_tests": 0,
+    "live_requests": 0,
+    "production_or_test_writes": 0,
+    "report_only_write": "audit/reality/workers/server-admission-independent-review.json",
+    "master_process03_result": "User reports exec-process03: 423 executed, 9 skips, pass; three expected old-source red results. This is not independent validation of these admission paths, and is not Windows descendant-containment evidence.",
+    "required_next": "Owner decision on material findings; any fix belongs to master/delegated source owners, followed by source-bound cluster regression/race runs."
+  },
+  "freeze": {
+    "readback_required": true,
+    "source_drift_before_report": [],
+    "further_source_edits_authorized": false
+  }
+}

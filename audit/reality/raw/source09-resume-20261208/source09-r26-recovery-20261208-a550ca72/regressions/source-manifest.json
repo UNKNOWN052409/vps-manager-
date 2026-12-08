@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "state": "MASTER_SOURCE_CLOSED",
+  "run_id": "application09-20261208-0302e2af",
+  "archive_sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+  "format_oracle_sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+  "master_release_reference": "audit/reality/application-source-09.json",
+  "recorded_at": "2026-12-07T19:05:38.912Z",
+  "source_count": 766,
+  "bytes": 2708201,
+  "base_immutable": {
+    "path": "audit/reality/application-source-08.json",
+    "bytes": 1355,
+    "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+  },
+  "changed_existing_paths": [
+    "nexus/cmd/server/main.go",
+    "sentry/cmd/agent/main.go",
+    "sentry/cmd/client/main.go"
+  ],
+  "new_paths": [
+    "nexus/cmd/server/statepath08_independent_property_test.go",
+    "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+    "sentry/cmd/client/credential_transport_property_test.go",
+    "scripts/reality/verify_handoff.py",
+    "scripts/reality/test_verify_handoff.py"
+  ],
+  "format_changed_paths": [
+    "nexus/cmd/server/main.go",
+    "nexus/cmd/server/statepath08_independent_property_test.go"
+  ],
+  "integration_status_at_seal": {
+    "client": "INTEGRATED_INDEPENDENT_ACCEPTED",
+    "cancellation": "INTEGRATED_INDEPENDENT_ACCEPTED",
+    "statepath": "STAGED_PENDING_INDEPENDENT_REVIEW"
+  },
+  "validation": {
+    "state": "PENDING_ACTUAL_EXECUTION",
+    "application_probe": null,
+    "regressions": null
+  },
+  "limits": [
+    "Candidate snapshot is a bounded source set, not the entire1375-path baseline or all current tooling edits.",
+    "R22 migration helper changes and Makefile handoff hook are separate exact-version validation lanes."
+  ],
+  "candidate_only": true,
+  "production_deployment_authorized": false
+}

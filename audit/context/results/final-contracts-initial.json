@@ -1,0 +1,149 @@
+{
+  "phase": "contracts",
+  "source_manifest_sha256": "8a4a598df4f9c0a2be9d79bda6b1f1ed2e50651018f1cade831e6ebdea3b5988",
+  "files_checked": 1068,
+  "seconds": 185.675,
+  "results": [
+    {
+      "name": "python",
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.386,
+      "output": "test_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts.test_a_failing_module_cannot_be_hidden_by_successful_siblings) ... ok\ntest_dependency_and_nested_checkout_instructions_are_not_local_policy (test_checks.RepositoryContracts.test_dependency_and_nested_checkout_instructions_are_not_local_policy) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts.test_duplicate_and_empty_module_sets_are_rejected) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts.test_fresh_race_mode_reaches_every_test_process) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts.test_generated_workspaces_run_each_declared_module_once) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts.test_instruction_growth_and_retired_contract_copies_are_rejected) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts.test_missing_tool_is_a_failure) ... ok\ntest_nested_rules_and_skills_cannot_bypass_context_budget (test_checks.RepositoryContracts.test_nested_rules_and_skills_cannot_bypass_context_budget) ... ok\ntest_retired_packages_cannot_return_unchecked (test_checks.RepositoryContracts.test_retired_packages_cannot_return_unchecked) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts.test_source_directory_names_do_not_skip_builds) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts.test_swallowed_gate_failures_are_rejected) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts.test_workspace_cannot_execute_outside_its_root) ... ok\ntest_cli_check_reports_staleness_without_writing (test_inventory.InventoryContracts.test_cli_check_reports_staleness_without_writing) ... ok\ntest_cli_reports_parse_decode_and_read_errors (test_inventory.InventoryContracts.test_cli_reports_parse_decode_and_read_errors) ... ok\ntest_nested_checkouts_are_separate_from_active_instruction_totals (test_inventory.InventoryContracts.test_nested_checkouts_are_separate_from_active_instruction_totals) ... ok\ntest_nonempty_lines_and_assertive_headings_are_retained (test_inventory.InventoryContracts.test_nonempty_lines_and_assertive_headings_are_retained) ... ok\ntest_reviews_require_matching_document_and_fresh_source_bytes (test_inventory.InventoryContracts.test_reviews_require_matching_document_and_fresh_source_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.230s\n\nOK\n"
+    },
+    {
+      "name": "policy",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.085,
+      "output": ""
+    },
+    {
+      "name": "protocol386",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 0.579,
+      "output": "ok  \tgithub.com/omega-vps/protocol\t0.016s\n"
+    },
+    {
+      "name": "race_nexus_properties",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=180s",
+        "./internal/auth",
+        "./internal/adapter",
+        "./internal/lb",
+        "./internal/ddos",
+        "./internal/gpumanager",
+        "./internal/evolution"
+      ],
+      "exit_code": 0,
+      "seconds": 50.042,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/auth\t2.186s\nok  \tgithub.com/omega-vps/nexus/internal/adapter\t1.082s\nok  \tgithub.com/omega-vps/nexus/internal/lb\t1.292s\nok  \tgithub.com/omega-vps/nexus/internal/ddos\t3.507s\nok  \tgithub.com/omega-vps/nexus/internal/gpumanager\t1.052s\nok  \tgithub.com/omega-vps/nexus/internal/evolution\t1.139s\n"
+    },
+    {
+      "name": "race_sentry",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "-timeout=180s",
+        "./cmd/agent"
+      ],
+      "exit_code": 1,
+      "seconds": 76.535,
+      "output": "4b\n  main.main()\n      _testmain.go:824 +0x164\n\nGoroutine 882 (finished) created at:\n  net/http.(*Server).Serve()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3464 +0x889\n  net/http/httptest.(*Server).goServe.func1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/httptest/server.go:341 +0xb2\n==================\n--- FAIL: TestSendLoopSendsResult (0.20s)\n    testing.go:1712: race detected during execution of test\n==================\nWARNING: DATA RACE\nRead at 0x00c000304570 by goroutine 887:\n  github.com/omega-vps/sentry/cmd/agent.TestSendLoopSendsStateEvent()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/sendloop_test.go:165 +0x911\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n\nPrevious write at 0x00c000304570 by goroutine 889:\n  github.com/omega-vps/sentry/cmd/agent.TestSendLoopSendsStateEvent.func1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/sendloop_test.go:127 +0x113\n  net/http.HandlerFunc.ServeHTTP()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:2286 +0x47\n  net/http.serverHandler.ServeHTTP()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3311 +0x2a1\n  net/http.(*conn).serve()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:2073 +0xda4\n  net/http.(*Server).Serve.gowrap3()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3464 +0x46\n\nGoroutine 887 (running) created at:\n  testing.(*T).Run()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0xb12\n  testing.runTests.func1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2585 +0x84\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.runTests()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2583 +0x9e9\n  testing.(*M).Run()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2443 +0xf4b\n  main.main()\n      _testmain.go:824 +0x164\n\nGoroutine 889 (finished) created at:\n  net/http.(*Server).Serve()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3464 +0x889\n  net/http/httptest.(*Server).goServe.func1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/httptest/server.go:341 +0xb2\n==================\n--- FAIL: TestSendLoopSendsStateEvent (0.20s)\n    testing.go:1712: race detected during execution of test\n==================\nWARNING: DATA RACE\nRead at 0x00c000304648 by goroutine 892:\n  github.com/omega-vps/sentry/cmd/agent.TestSendLoopSendsStreamFrame()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/sendloop_test.go:219 +0x8c9\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n\nPrevious write at 0x00c000304648 by goroutine 894:\n  github.com/omega-vps/sentry/cmd/agent.TestSendLoopSendsStreamFrame.func1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/sendloop_test.go:183 +0x113\n  net/http.HandlerFunc.ServeHTTP()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:2286 +0x47\n  net/http.serverHandler.ServeHTTP()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3311 +0x2a1\n  net/http.(*conn).serve()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:2073 +0xda4\n  net/http.(*Server).Serve.gowrap3()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3464 +0x46\n\nGoroutine 892 (running) created at:\n  testing.(*T).Run()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0xb12\n  testing.runTests.func1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2585 +0x84\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.runTests()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2583 +0x9e9\n  testing.(*M).Run()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2443 +0xf4b\n  main.main()\n      _testmain.go:824 +0x164\n\nGoroutine 894 (finished) created at:\n  net/http.(*Server).Serve()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/server.go:3464 +0x889\n  net/http/httptest.(*Server).goServe.func1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/net/http/httptest/server.go:341 +0xb2\n==================\n--- FAIL: TestSendLoopSendsStreamFrame (0.20s)\n    testing.go:1712: race detected during execution of test\n2026/12/07 08:28:36 INFO [Storage] HTTP WebDAV server (no TLS) port=19876 dir=/tmp/TestStartStorageServerResponds2593270585/001\n2026/12/07 08:28:37 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_open id=terminal_open-1796603317217892412\n2026/12/07 08:28:37 INFO [Terminal] session opened session=s1 rows=24 cols=80\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_input id=terminal_input-1796603317519740684\n==================\nWARNING: DATA RACE\nWrite at 0x00c0002c8000 by goroutine 940:\n  runtime.racewriterange()\n      <autogenerated>:1 +0x24\n  internal/poll.ignoringEINTRIO()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:738 +0x3ae\n  internal/poll.(*FD).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:161 +0x1e0\n  os.(*File).read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file_posix.go:29 +0xac\n  os.(*File).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file.go:144 +0x89\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create.func1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:200 +0x20c\n\nPrevious read at 0x00c0002c8000 by goroutine 943:\n  encoding/base64.(*Encoding).Encode()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:174 +0x37d\n  encoding/base64.(*Encoding).EncodeToString()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:208 +0x147\n  github.com/omega-vps/sentry/cmd/agent.(*wsOutputWriter).Write()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:79 +0xdc\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach.func2()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:412 +0x255\n\nGoroutine 940 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:188 +0x63c\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:115 +0x628\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTermEndToEndThroughRelay.func3.gowrap1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/term_relay_test.go:70 +0x72\n\nGoroutine 943 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:402 +0x2f2\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:130 +0xb04\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTermEndToEndThroughRelay.func3.gowrap1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/term_relay_test.go:70 +0x72\n==================\n==================\nWARNING: DATA RACE\nWrite at 0x00c0002c8000 by goroutine 940:\n  runtime.racewriterange()\n      <autogenerated>:1 +0x24\n  internal/poll.ignoringEINTRIO()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:738 +0x3ae\n  internal/poll.(*FD).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:161 +0x1e0\n  os.(*File).read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file_posix.go:29 +0xac\n  os.(*File).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file.go:144 +0x89\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create.func1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:200 +0x20c\n\nPrevious read at 0x00c0002c8007 by goroutine 943:\n  encoding/base64.(*Encoding).Encode()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:158 +0x144\n  encoding/base64.(*Encoding).EncodeToString()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:208 +0x147\n  github.com/omega-vps/sentry/cmd/agent.(*wsOutputWriter).Write()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:79 +0xdc\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach.func2()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:412 +0x255\n\nGoroutine 940 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:188 +0x63c\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:115 +0x628\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTermEndToEndThroughRelay.func3.gowrap1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/term_relay_test.go:70 +0x72\n\nGoroutine 943 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:402 +0x2f2\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:130 +0xb04\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTermEndToEndThroughRelay.func3.gowrap1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/term_relay_test.go:70 +0x72\n==================\n--- FAIL: TestTermEndToEndThroughRelay (0.61s)\n    testing.go:1712: race detected during execution of test\n2026/12/07 08:28:37 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_open id=c1\n2026/12/07 08:28:37 INFO [Terminal] session opened session=sess-e2e-1 rows=24 cols=80\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_input id=c2\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_resize id=c3\n==================\nWARNING: DATA RACE\nWrite at 0x00c0002d1000 by goroutine 950:\n  runtime.racewriterange()\n      <autogenerated>:1 +0x24\n  internal/poll.ignoringEINTRIO()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:738 +0x3ae\n  internal/poll.(*FD).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/internal/poll/fd_unix.go:161 +0x1e0\n  os.(*File).read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file_posix.go:29 +0xac\n  os.(*File).Read()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/os/file.go:144 +0x89\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create.func1()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:200 +0x20c\n\nPrevious read at 0x00c0002d1005 by goroutine 953:\n  encoding/base64.(*Encoding).Encode()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:158 +0x189\n  encoding/base64.(*Encoding).EncodeToString()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/encoding/base64/base64.go:208 +0x147\n  github.com/omega-vps/sentry/cmd/agent.(*wsOutputWriter).Write()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:79 +0xdc\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach.func2()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:412 +0x255\n\nGoroutine 950 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Create()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:188 +0x63c\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:115 +0x628\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTerminalPTYEndToEnd()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal_e2e_test.go:102 +0xc32\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n\nGoroutine 953 (running) created at:\n  github.com/omega-vps/sentry/internal/terminal.(*ManagerImpl).Attach()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/internal/terminal/manager.go:402 +0x2f2\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).doTerminalOpen()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal.go:130 +0xb04\n  github.com/omega-vps/sentry/cmd/agent.(*Executor).Execute()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/main.go:206 +0xc1a\n  github.com/omega-vps/sentry/cmd/agent.TestTerminalPTYEndToEnd()\n      /tmp/mscompute/vps-manager-contracts-20261207/sentry/cmd/agent/terminal_e2e_test.go:102 +0xc32\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n==================\n2026/12/07 08:28:37 INFO [Executor] Running action=terminal_close id=c4\n--- FAIL: TestTerminalPTYEndToEnd (0.31s)\n    testing.go:1712: race detected during execution of test\n2026/12/07 08:28:37 INFO [Proxy] HTTP forward proxy on : — no TLS ⚠️ port=0\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/cmd/agent\t66.520s\nFAIL\n"
+    },
+    {
+      "name": "race_protocol",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 2.082,
+      "output": "ok  \tgithub.com/omega-vps/protocol\t1.085s\n"
+    },
+    {
+      "name": "stress_admission",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-run",
+        "TestPropertyConcurrentAdmissionRespectsCapacity|TestAdmissionConcurrentCompletionReleasesOnce|TestAdmissionGuardCompatibility",
+        "./internal/lb"
+      ],
+      "exit_code": 0,
+      "seconds": 5.279,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/lb\t4.361s\n"
+    },
+    {
+      "name": "red_green",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py"
+      ],
+      "exit_code": 0,
+      "seconds": 2.841,
+      "output": "AUDIT_RED_GREEN_JSON {\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"8630bd91a6dabd68a40e8e6bafd6540888bfa54fabbe96182b6a1e3eca96f43f\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^TestAdmissionConcurrentCompletionReleasesOnce$\",\"./internal/lb\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/nexus/internal/lb\\t0.003s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\\n2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\\n2026/12/07 08:28:48 INFO [LB] New backend node=admission address=backend.invalid:8080 service=web\\n2026/12/07 08:28:48 INFO [LB] Route path=/held backend=backend.invalid:8080 score=7.6000000000000005 cpu=10 ram=10\\n2026/12/07 08:28:48 INFO [LB] Route path=/completing backend=backend.invalid:8080 score=8 cpu=10 ram=10\\n--- FAIL: TestAdmissionConcurrentCompletionReleasesOnce (0.00s)\\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/responses (0.00s)\\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=0, want faults=0\\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=0, want faults=0\\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/errors (0.00s)\\n        admission_property_test.go:217: mode=errors: terminal faults=2\\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=2, want faults=2\\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=3, want faults=2\\n        admission_property_test.go:223: ActiveConns=0, unfinished=0, limit=2, faults=3, want faults=2\\n    --- FAIL: TestAdmissionConcurrentCompletionReleasesOnce/mixed (0.00s)\\n        admission_property_test.go:219: ActiveConns=0, unfinished=1, limit=2, faults=1, want faults=1\\n        admission_property_test.go:221: ActiveConns=0, unfinished=1, limit=2, faults=2, want faults=1\\n        admission_property_test.go:223: ActiveConns=0, unfinished=0, limit=2, faults=2, want faults=1\\nFAIL\\nFAIL\\tgithub.com/omega-vps/nexus/internal/lb\\t0.004s\\nFAIL\\n\"}}}\n"
+    },
+    {
+      "name": "FuzzUnmarshalEnvBinary",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzUnmarshalEnvBinary$",
+        "-fuzztime=5s",
+        "-parallel=2"
+      ],
+      "exit_code": 0,
+      "seconds": 41.4,
+      "output": "fuzz: elapsed: 0s, gathering baseline coverage: 0/8 completed\nfuzz: elapsed: 0s, gathering baseline coverage: 8/8 completed, now fuzzing with 2 workers\nfuzz: elapsed: 3s, execs: 80007 (26605/sec), new interesting: 24 (total: 32)\nfuzz: elapsed: 5s, execs: 134206 (25959/sec), new interesting: 34 (total: 42)\nPASS\nok  \tgithub.com/omega-vps/protocol\t5.099s\n"
+    },
+    {
+      "name": "FuzzUnmarshalStreamDataBinary",
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzUnmarshalStreamDataBinary$",
+        "-fuzztime=5s",
+        "-parallel=2"
+      ],
+      "exit_code": 0,
+      "seconds": 6.443,
+      "output": "fuzz: elapsed: 0s, gathering baseline coverage: 0/6 completed\nfuzz: elapsed: 0s, gathering baseline coverage: 6/6 completed, now fuzzing with 2 workers\nfuzz: elapsed: 3s, execs: 18903 (6293/sec), new interesting: 9 (total: 15)\nfuzz: elapsed: 6s, execs: 55934 (12329/sec), new interesting: 14 (total: 20)\nfuzz: elapsed: 6s, execs: 55934 (0/sec), new interesting: 14 (total: 20)\nPASS\nok  \tgithub.com/omega-vps/protocol\t6.020s\n"
+    }
+  ]
+}

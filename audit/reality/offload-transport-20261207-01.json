@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-07T17:00:55.010Z",
+  "status": "AUTHORIZED_OFFLOAD_UNREACHABLE",
+  "attempts": [
+    {
+      "session_id": 67147,
+      "cwd": "D:/all project/vps manager-latest",
+      "command": "ms-offload \"msc status\"",
+      "exit_code": 1,
+      "phase": "workspace sync",
+      "observed": "VPS timeout; tar write error; ms-offload.ps1 line15 Sync failed",
+      "test_execution": false
+    },
+    {
+      "session_id": 51566,
+      "cwd": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-integration-20261207-reality-06",
+      "command": "ms-offload \"msc status\"",
+      "exit_code": 1,
+      "phase": "main and fallback discovery",
+      "observed": "VPS unreachable; fallback attempted; Neither VPS nor backup Tailscale containers reachable; ms-offload.ps1 line32",
+      "test_execution": false
+    }
+  ],
+  "scope": "Transport observations only; not proof of provider-wide outage, worker state, CPU availability or task failure. No new shell command executed on a worker in these two attempts.",
+  "actions": "Continue authorized local reads/edits and independent artifact review. Preserve old test results; do not claim new distributed execution."
+}

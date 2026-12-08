@@ -1,0 +1,279 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "causal",
+    "0"
+  ],
+  "cpusAllowed": [
+    8,
+    9
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796674841.2728817,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "8,9",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "4a52c04afa4ecbf5dc7dd36a55d9568e8e5150f7862cb383578183ecde6e5f2f",
+    "mode": "causal",
+    "output": "audit/reality/raw/download35/results/causal-0-shard0.json",
+    "passedExpectations": 12,
+    "results": [
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "poisoned-cache",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "poisoned-cache",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: offline fixture"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:30)\n    at /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:140:57\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "missing-pin",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "missing-pin",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Set FABRIC_BRIDGE_SHA256 to an independently trusted 64-hex SHA-256 for v1.0.0 and this platform; refusing unverified execution."
+          ],
+          "published": false,
+          "requests": [],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "checksum-unavailable",
+        "observation": {
+          "exitCode": null,
+          "logs": [
+            "@fabric/bridge: Downloading binary from https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64...",
+            "@fabric/bridge: No SHA256 checksum available from CDN \u2014 skipping verification (HTTPS trust-on-first-use)",
+            "@fabric/bridge: Binary cached at /tmp/download35-yoqtbp/.fabric-bridge/bin/fabric-bridge"
+          ],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64.sha256"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "checksum-unavailable",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: SHA256 mismatch for linux-amd64"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "mutable-cdn-self-attestation",
+        "observation": {
+          "exitCode": null,
+          "logs": [
+            "@fabric/bridge: Downloading binary from https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64...",
+            "@fabric/bridge: SHA256 verified for linux-amd64",
+            "@fabric/bridge: Binary cached at /tmp/download35-ncXSwv/.fabric-bridge/bin/fabric-bridge"
+          ],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64.sha256"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "mutable-cdn-self-attestation",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: SHA256 mismatch for linux-amd64"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:30)\n    at security.fastDeadline (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:143:88)\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "direct-final-write",
+        "observation": {
+          "exitCode": null,
+          "logs": [
+            "@fabric/bridge: Downloading binary from https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64...",
+            "@fabric/bridge: No SHA256 checksum available from CDN \u2014 skipping verification (HTTPS trust-on-first-use)",
+            "@fabric/bridge: Binary cached at /tmp/download35-fqcymZ/.fabric-bridge/bin/fabric-bridge"
+          ],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64.sha256"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "direct-final-write",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Incomplete download"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: failure must be nonzero\n\nnull !== 1\n\n    at refused (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:136:101)\n    at check (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:130:44)\n    at async causal (/tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:150:17)\n    at async /tmp/download35-job-6nbxng59/scripts/reality/test_download35.cjs:225:46",
+        "expectedPass": false,
+        "name": "connection-deadline",
+        "observation": {
+          "error": "fixture watchdog: launcher did not settle",
+          "exitCode": null,
+          "logs": [
+            "@fabric/bridge: Downloading binary from https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64..."
+          ],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": false,
+        "revision": "original",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "connection-deadline",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: fixture aborted"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 0,
+    "shardCount": 1,
+    "sourceBinding": [
+      {
+        "sha256": "222451b70c231ab2e971fe94dee0db1d3302c897791b7c255a0a06505916677b",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 0,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 16,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796674838.6202133,
+  "stderr": ""
+}

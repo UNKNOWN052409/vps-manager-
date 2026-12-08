@@ -1,0 +1,454 @@
+{
+  "schema": 1,
+  "task": "R30-CLI-RETRY-SAFETY",
+  "status": "repaired-and-verified",
+  "recorded_utc": "2026-12-07T20:07:59.562Z",
+  "repository": "D:/all project/vps manager-latest",
+  "source_revision_at_freeze": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "owned_paths": [
+    "nexus/cmd/fabric/main.go",
+    "nexus/cmd/fabric/retry_safety30_test.go",
+    "audit/reality/workers/cli-retry30-repair.json",
+    "audit/reality/workers/raw/cli-retry30-20de7376/"
+  ],
+  "source_changes": {
+    "main": {
+      "path": "nexus/cmd/fabric/main.go",
+      "functions_changed": [
+        "doRequestWithRetry",
+        "parseRetryAfter"
+      ],
+      "doRequest_unchanged": true,
+      "before_sha256": "4c737d4653eefb6945a94adaacb8b90e3b60fc4bc7d25bbaa84df6b0cf57fb76",
+      "after_sha256": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df",
+      "line_endings": "CRLF preserved"
+    },
+    "regressions": {
+      "path": "nexus/cmd/fabric/retry_safety30_test.go",
+      "preimage": "absent",
+      "sha256": "c19bacddc35691bc2d6e0df533d12cf49cc077e1ad38d07452cb080eff710acd"
+    }
+  },
+  "preimages": {
+    "main": "audit/reality/workers/raw/cli-retry30-20de7376/preimages/main.go",
+    "previous_audit": null
+  },
+  "scope_checks": {
+    "unowned_main_content_byte_identical": true,
+    "masked_unowned_main_sha256": "588175c694b097e4e6939113c020f01af42f446082b5c80d0d18eba88a095c2a",
+    "config_auth_TLS_httpClient_redaction_functions_unchanged": true,
+    "dependency_source_drift": [],
+    "gofmt_main_matches_after_CRLF_to_LF_normalization": true,
+    "gofmt_new_test_matches": true
+  },
+  "root_cause": "Both 429 and server-error branches recursively replayed every HTTP method. A remote side effect could complete before the first error response; a replay could create a duplicate and hide the first failure. Negative depth also enlarged the retry budget; negative delta-seconds could produce negative or overflowed durations.",
+  "caller_analysis": {
+    "inventory": "audit/reality/workers/raw/cli-retry30-20de7376/caller-inventory.json",
+    "safe_policy": "Automatic HTTP-status retry allowed only for GET and HEAD, with at most one retry (two helper attempts total). PUT/DELETE have no verified endpoint-level duplicate-side-effect contract; other methods are not opted in.",
+    "unsafe_examples": [
+      {
+        "caller": "cmdRun",
+        "method": "POST",
+        "paths": [
+          "/api/intents",
+          "/api/blueprints/{id}/execute"
+        ]
+      },
+      {
+        "caller": "cmdBlueprint",
+        "method": "POST/DELETE",
+        "paths": [
+          "/api/blueprints",
+          "/api/blueprints/{id}/execute",
+          "/api/blueprints/{id}"
+        ]
+      },
+      {
+        "caller": "cmdEdgeDeploy/cmdFleetUpgrade/cmdFleetWatchdog",
+        "method": "POST",
+        "paths": [
+          "/api/fleet/upgrade"
+        ]
+      },
+      {
+        "caller": "cmdBandwidthMgr",
+        "source": "nexus/cmd/fabric/cmd_bandwidth.go",
+        "method": "POST",
+        "paths": [
+          "/api/bandwidth/proxy/start",
+          "/api/bandwidth/proxy/stop"
+        ]
+      },
+      {
+        "caller": "cmdTransport apiCall closure",
+        "method": "POST",
+        "paths": [
+          "/api/transport/record"
+        ]
+      }
+    ],
+    "other_side_effect_callers": "Share creation/downloads, WireGuard lifecycle, notebooks, publish endpoints, backups, staging, cognition compile/plan, semantic store/associate, distributed GC and compute execute/health all remain ineligible for automatic retry."
+  },
+  "behavior": {
+    "unsafe_429_and_5xx": "Return original HTTP status and existing redacted/truncated body, explicitly not retried and remote completion uncertain.",
+    "unsafe_transport_failure": "No helper retry; wrap original transport error with %w and state remote completion uncertain.",
+    "ordinary_4xx": "Existing no-retry error behavior unchanged.",
+    "retry_after": "Whitespace trimmed; only unsigned decimal seconds accepted; integer overflow/signs/invalid/empty use existing 500ms fallback; HTTP dates supported; all parsed delays clamped to [0,30s].",
+    "backoff": "429 uses parsed header/fallback. Safe 5xx retains 1s default unless Retry-After is supplied, including zero for deterministic tests.",
+    "negative_depth": "Normalized to zero before applying the one-retry budget."
+  },
+  "verification": {
+    "scope": "Full existing/new ./cmd/fabric package plus targeted new tests under the race detector, using a frozen minimal source packet.",
+    "local_execution": "File reads/edits/hashes only; Go execution remote through ms-offload.",
+    "max_concurrent_compute_tasks": 2,
+    "cpu_affinity_each_task": 2,
+    "cached_toolchain": "~/.cache/codex-go-1.26.3/go/bin/go",
+    "dependency_downloads": false,
+    "tests": [
+      {
+        "phase": "baseline-existing",
+        "exit_code": 0,
+        "host": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "cpu_limit": 2,
+        "go_version": "go version go1.26.3 linux/amd64",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-p",
+          "2",
+          "-parallel",
+          "2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=120s",
+          "-v",
+          "./cmd/fabric"
+        ],
+        "environment": {
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off",
+          "GOFLAGS": "",
+          "GOPROXY": "off",
+          "GOSUMDB": "off",
+          "GOMAXPROCS": "2",
+          "CGO_ENABLED": "1"
+        },
+        "started_unix": 1796673281.1905785,
+        "finished_unix": 1796673299.817782,
+        "top_level_passes": 74,
+        "top_level_failures": 0,
+        "subtest_passes": 0,
+        "package_summary": [
+          "ok  \tgithub.com/omega-vps/nexus/cmd/fabric\t13.137s"
+        ]
+      },
+      {
+        "phase": "red-regressions",
+        "exit_code": 1,
+        "host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "cpu_limit": 2,
+        "go_version": "go version go1.26.3 linux/amd64",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-p",
+          "2",
+          "-parallel",
+          "2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=120s",
+          "-v",
+          "-run",
+          "^TestRetrySafety30",
+          "./cmd/fabric"
+        ],
+        "environment": {
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off",
+          "GOFLAGS": "",
+          "GOPROXY": "off",
+          "GOSUMDB": "off",
+          "GOMAXPROCS": "2",
+          "CGO_ENABLED": "1"
+        },
+        "started_unix": 1796673361.0831163,
+        "finished_unix": 1796673374.6328485,
+        "top_level_passes": 3,
+        "top_level_failures": 4,
+        "subtest_passes": 24,
+        "package_summary": [
+          "FAIL\tgithub.com/omega-vps/nexus/cmd/fabric\t8.085s"
+        ]
+      },
+      {
+        "phase": "green-existing",
+        "exit_code": 0,
+        "host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "cpu_limit": 2,
+        "go_version": "go version go1.26.3 linux/amd64",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-p",
+          "2",
+          "-parallel",
+          "2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=120s",
+          "-v",
+          "./cmd/fabric"
+        ],
+        "environment": {
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off",
+          "GOFLAGS": "",
+          "GOPROXY": "off",
+          "GOSUMDB": "off",
+          "GOMAXPROCS": "2",
+          "CGO_ENABLED": "1"
+        },
+        "started_unix": 1796673729.3837926,
+        "finished_unix": 1796673745.3867593,
+        "top_level_passes": 81,
+        "top_level_failures": 0,
+        "subtest_passes": 45,
+        "package_summary": [
+          "ok  \tgithub.com/omega-vps/nexus/cmd/fabric\t13.201s"
+        ]
+      },
+      {
+        "phase": "green-race",
+        "exit_code": 0,
+        "host": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "cpu_limit": 2,
+        "go_version": "go version go1.26.3 linux/amd64",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-p",
+          "2",
+          "-parallel",
+          "2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=120s",
+          "-v",
+          "-run",
+          "^TestRetrySafety30",
+          "./cmd/fabric"
+        ],
+        "environment": {
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off",
+          "GOFLAGS": "",
+          "GOPROXY": "off",
+          "GOSUMDB": "off",
+          "GOMAXPROCS": "2",
+          "CGO_ENABLED": "1"
+        },
+        "started_unix": 1796673871.272186,
+        "finished_unix": 1796673876.2547076,
+        "top_level_passes": 7,
+        "top_level_failures": 0,
+        "subtest_passes": 45,
+        "package_summary": [
+          "ok  \tgithub.com/omega-vps/nexus/cmd/fabric\t1.290s"
+        ]
+      }
+    ],
+    "regression_evidence": [
+      "Preimage server recorded two executions and returned a misleading successful replay for unsafe POST/other methods.",
+      "Preimage negative depth -3 made five HTTP attempts; repaired implementation makes two.",
+      "Repaired GET/HEAD each recover on the second response or stop at exactly two requests.",
+      "Checks cover no-retry ordinary 4xx, redaction/truncation, auth and JSON preservation, transport uncertainty, TLS verification, signed/overflow/invalid/HTTP-date Retry-After bounds."
+    ],
+    "infrastructure_failures": [
+      "Initial inline bootstrap failed before Go; replaced with file-based source distribution.",
+      "MSC scheduler login transport returned HTTP 403 for unexecuted jobs; preserved raw results. Existing package/red jobs completed via their assigned workers. The remaining race check ran directly over SSH inside ms-offload.",
+      "Initial isolated git diff --check interpreted preserved CRLF as whitespace; scoped core.whitespace=cr-at-eol check passes."
+    ],
+    "production_deployment": false,
+    "other_agents_used": false
+  },
+  "frozen_packet": {
+    "local_path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-cli-retry30-20261208-20de7376",
+    "files": 20,
+    "bytes": 316316,
+    "remote_head_path": "/root/projects/reality-cli-retry30-20261208-20de7376",
+    "remote_scratch_paths": [
+      "/tmp/cli-retry30-20de7376-red",
+      "/tmp/cli-retry30-20de7376-red-only",
+      "/tmp/cli-retry30-20de7376-green",
+      "/tmp/cli-retry30-20de7376-race-direct"
+    ],
+    "source_manifest": "audit/reality/workers/raw/cli-retry30-20de7376/final-source-manifest.json"
+  },
+  "isolated_source_controls": {
+    "red_commit": "f4266135d4be802458ea27f4d0fc51a3ae79419b",
+    "green_commit": "e742b106d45b1ae63f5f20e52ca48cff8b06a07e",
+    "changed_paths": [
+      "nexus/cmd/fabric/main.go"
+    ],
+    "diff_check": "",
+    "status": "",
+    "red_main_sha256": "4c737d4653eefb6945a94adaacb8b90e3b60fc4bc7d25bbaa84df6b0cf57fb76",
+    "green_main_sha256": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df",
+    "regression_sha256": "c19bacddc35691bc2d6e0df533d12cf49cc077e1ad38d07452cb080eff710acd",
+    "bundle": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/source-controls.bundle",
+    "patch": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-green.patch",
+    "note": "Commits exist only in the isolated packet Git repository; no source-repository commit, staging, branch change or deployment."
+  },
+  "raw_evidence_directory": "audit/reality/workers/raw/cli-retry30-20de7376",
+  "evidence_files": [
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/source-manifest.json",
+      "sha256": "7461783faecdc1f0a599c5d3f0686549a3b1ee31eb4775e4e211a6b4c9d559fc",
+      "bytes": 3208
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-batch.json",
+      "sha256": "68b7e7fc4744b034c62657a0b5e12e9650e152861c4cdcec51fc4a3f9634e924",
+      "bytes": 216875
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-file-batch.json",
+      "sha256": "2f083992af533ab16abf16d1757c5f115964aff9cd8d92f07600d2650df31859",
+      "bytes": 4065
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-file-batch.json",
+      "sha256": "43941a41697cc5b365ccddb705a8c1542ad58bdbe9e46cbf91ff0657f99e2ec7",
+      "bytes": 4839
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-file-batch.json",
+      "sha256": "af488a95dfc12badd7098ab43d3d55c70c9bf4918de0473c77e90f068da037e5",
+      "bytes": 77182
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-distribution.json",
+      "sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "bytes": 131
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-distribution.json",
+      "sha256": "83242efb7244b35b9d3d9a343f3bee9767e7c84076df5bec792b60d11aa42c38",
+      "bytes": 67
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-distribution.json",
+      "sha256": "c496b76feb4d87a16e6e2f6b6e5946c62ef62205a2fc026cc8d0166313658460",
+      "bytes": 131
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/red-only-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/green-scheduler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/race-direct-transport.json",
+      "sha256": "d0e3749c90d69993b840f9c5d58207ae613c948e104789d49962cc5737b1812b",
+      "bytes": 75761
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/worker30.py",
+      "sha256": "17151b7b86a1757945142e39bfef7e96d5e45f409607a999d27a4e21ad0efee7",
+      "bytes": 3417
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/driver30.py",
+      "sha256": "07fee715e913928c6e15bddc5b385a638223ec4981b3db1fbb18fc26dca950dd",
+      "bytes": 2995
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/race_direct30.py",
+      "sha256": "57334fa02fe43ba5b60fe71831d1d0075fab7b0a73f1e8bab7fb80531e967ccc",
+      "bytes": 1832
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/source_control30.py",
+      "sha256": "410f91e974f2240528662991be004c2d33cf70778dfc635c7a501aad6f7370cb",
+      "bytes": 1876
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/recover_control30.py",
+      "sha256": "c79740c27d10e3e3e29a15b53367246a100bb0e8ac4aacd6393d404b85a74e1e",
+      "bytes": 1169
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/baseline-existing.json",
+      "sha256": "cb8b6935e73372755b0e543d6001c6e344ddda03b8cb319af309534331328805",
+      "bytes": 9268
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-regressions.json",
+      "sha256": "2082c2590dcbec864db910a8bf7f1985ed87b374673926f3067b99f7b2f16824",
+      "bytes": 17114
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-existing.json",
+      "sha256": "3cd84a4a687b50f68bb6ed22b1a242a2844efe4ee1a4140a03fe538e611f605f",
+      "bytes": 208712
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/green-race.json",
+      "sha256": "4436bf549edfdfe3f11d096bebbadf632463ff8a088044e12fc8a0148e024395",
+      "bytes": 202622
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/source-controls.json",
+      "sha256": "9791e46c49426011c2c03dd616fc7ec58958685f35ad368030263021d2ccffdc",
+      "bytes": 489
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/red-green.patch",
+      "sha256": "a09d69e749a217c013fc77dac8fc2f8589f7beaa5d4d275e9b27071704bf35ca",
+      "bytes": 4445
+    },
+    {
+      "path": "audit/reality/workers/raw/cli-retry30-20de7376/evidence/source-controls.bundle",
+      "sha256": "7489f5ac4db02fa7523b7df924920615177f27a4091e5919722dcaa328d89c2e",
+      "bytes": 83287
+    }
+  ],
+  "practical_limits": [
+    "HTTP tests use httptest loopback servers on Linux with cached Go 1.26.3; no Windows executable/runtime or live production API verification.",
+    "The bounded retry policy covers these CLI helper retries. Standard HTTP redirect behavior and server/proxy retries are outside this change.",
+    "A single unsafe request can still complete remotely despite an HTTP/transport error. The surfaced uncertainty requires checking remote state before a manual retry.",
+    "Attempts and individual retry waits are bounded; total wall time also depends on existing FABRIC_HTTP_TIMEOUT, request durations and response-body reads.",
+    "Automatic retry intentionally excludes PUT/DELETE and side-effecting POSTs, even where an endpoint might be idempotent; a proven endpoint contract is needed before opting them in."
+  ]
+}

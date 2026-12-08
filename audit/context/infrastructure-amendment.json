@@ -1,0 +1,16 @@
+{
+  "registered_before_replacement_agent": true,
+  "reason": "Batch slot zero always executes on a head node whose official Go archive URL returns HTTP 404. Original candidate b2fb546546 had two infrastructure-only failures, with no compile/test result. It is excluded, not given a failing task score.",
+  "rule": "Use a no-op routing check in slot zero for all remaining batches. Replace this one invalid C replicate with one fresh non-forked agent on the exact original C fixture and same prompt. No scored or graded candidate may be excluded. All original failures remain in the scorecard. This operational amendment deviates from the original single infrastructure retry limit and will be disclosed; resulting scores are descriptive rather than a perfectly preregistered confirmatory experiment.",
+  "excluded": "b2fb546546",
+  "replacement": "2a8fcbeb4e",
+  "followup_observation": {
+    "date": "2026-12-07",
+    "finding": "The head node is not tied to batch slot zero: task 0 ran on node03 while task 1 ran on vps-head. Reserving a slot does not fix routing.",
+    "action": "Infrastructure-only task wrapper delegates head-node jobs through the normal cluster offloader; candidate files and probe criteria remain unchanged."
+  },
+  "additional_infrastructure_observation": {
+    "finding": "Concurrent toolchain extraction exposed an executable before standard-library files were installed. A3 produced setup errors for standard-library packages; no candidate probe executed.",
+    "change": "Lock installation and atomically promote a fully checksum-verified toolchain; retry the identical A3 bytes. This exceeds the original retry count and is reported as an infrastructure amendment."
+  }
+}

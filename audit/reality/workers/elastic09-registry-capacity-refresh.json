@@ -1,0 +1,3190 @@
+{
+  "schema": 1,
+  "status": "BOUNDED_CURRENT_REGISTRY_CAPACITY_REFRESH_COMPLETE_NO_ADDITIONS",
+  "cohort_id": "ELASTIC09-REGISTRY-CAPACITY-REFRESH01",
+  "generated_utc": "2026-12-07T19:06:30.015Z",
+  "scope": "Authorized registry, runtime identity and visible capacity observation only. No positive task rerun, source staging, source edits, or production writes.",
+  "actual_window_utc": {
+    "start": "2026-12-07T19:04:09.949493+00:00",
+    "finish": "2026-12-07T19:05:03.084396+00:00",
+    "elapsed_seconds": 53.134867315064184
+  },
+  "baseline": {
+    "registry_observed_utc": "2026-12-07T18:45:56.629477+00:00",
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "pilot_preflight_finished_utc": "2026-12-07T18:32:21.546192+00:00",
+    "pilot_preflight_raw_sha256": "b1c681e6836e849096a01e89c80d2d502c981b2af5b32df25f743debb90ee03c",
+    "prior_discovery_report_sha256": "9dfa5fa20098145507c8d0d65297ee2ecc25e6d5ae47a414b209928e25268c8b"
+  },
+  "registry_authority": {
+    "path": "/root/mscompute/gradio-terminal/studios.json",
+    "consistent_samples": 21,
+    "sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "registered_bindings": 19,
+    "added": [],
+    "removed": [],
+    "changed_bindings": [],
+    "unchanged_during_pass": true,
+    "cli_status_authority": false
+  },
+  "actual_counts": {
+    "ssh_peer_processes": 19,
+    "verified_stdout_stderr_pairs": 19,
+    "runtime_identity_proven_and_revalidated": 19,
+    "runtime_changed": 0,
+    "visible_capacity_known": 19,
+    "visible_capacity_eligible": 19,
+    "fits_reference_1000mcpu_512MiB": 19,
+    "ssh_or_probe_unavailable": 0,
+    "unprobed": 0,
+    "scheduler_admissions": 0,
+    "new_task_executions": 0,
+    "stage_or_execute_calls": 0
+  },
+  "exact_resource_delta": {
+    "new_resources": [],
+    "changed_runtime_identities": [],
+    "changed_visible_limits": [],
+    "unchanged_bindings_and_limits": 19,
+    "dynamic_memory_observations_changed": [
+      "node-01",
+      "node-02",
+      "node-03",
+      "node-04",
+      "node-05",
+      "node-06",
+      "node-07",
+      "node-08",
+      "node-09",
+      "node-10",
+      "node-11",
+      "node-12",
+      "node-13",
+      "node-14",
+      "node-15",
+      "node-16",
+      "node-17",
+      "node-18",
+      "node-19"
+    ],
+    "explanation": "All 19 prior bindings, kernel/namespace fingerprints, cgroup membership/mount mappings, visible quota and memory limits, two-CPU affinity and policy-capped capacity are unchanged. Dynamic memory usage/headroom is recorded per peer, and is not a newly added resource."
+  },
+  "controller": {
+    "runtime_identity": {
+      "schema": 1,
+      "boot_id": "6996b601-fac9-437e-ad54-542e98612dca",
+      "namespaces": {
+        "mnt": 4026531832,
+        "pid": 4026531836,
+        "uts": 4026531838,
+        "net": 4026531833,
+        "ipc": 4026531839,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+    },
+    "matches_frozen_pilot": true
+  },
+  "facts": {
+    "per_peer_cpu_policy_millis": 2000,
+    "per_peer_memory_policy_bytes": 536870912,
+    "per_peer_affinity_cpu_ids": [
+      0,
+      1
+    ],
+    "cgroup_version": 1,
+    "visible_cpu_quota_us": "200000",
+    "visible_cpu_period_us": "100000",
+    "hidden_ancestor_coverage": "UNKNOWN",
+    "effective_capacity": "UNKNOWN",
+    "dedicated_capacity": "NOT_ESTABLISHED",
+    "physical_independence": "NOT_ESTABLISHED"
+  },
+  "missing_access": {
+    "ssh": [],
+    "capacity_read_errors": [],
+    "registry_marker": {
+      "affected_workers": [
+        "node-01",
+        "node-02",
+        "node-03",
+        "node-04",
+        "node-05",
+        "node-06",
+        "node-07",
+        "node-08",
+        "node-09",
+        "node-10",
+        "node-11",
+        "node-12",
+        "node-13",
+        "node-14",
+        "node-15",
+        "node-16",
+        "node-17",
+        "node-18",
+        "node-19"
+      ],
+      "status": "indeterminate",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "path": "/root/mscompute/gradio-terminal/studios.json",
+      "on_head": null,
+      "interpretation": "Peer marker stat is denied. This is retained as explicit indeterminate; identity is established separately by the trusted controller fingerprint and unchanged distinct peer kernel/namespace fingerprint."
+    },
+    "hidden_ancestors": "Not visible in peer namespace; effective/hidden entitlement remains UNKNOWN."
+  },
+  "eligibility_limit": "Visible positive resource bounds match the frozen inspector predicates. No scheduler or task admission was executed. Prior pilot remains 2 actual tasks on node-15/node-19; this refresh adds zero executed workers/tasks. Do not sum namespace CPU IDs or claim 20 active nodes, physical independence, dedicated CPU, exactly-once behavior, or detached-process containment.",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "DRIVER_SETUP_SYNTAX_ERROR_BEFORE_ANY_SSH",
+      "actual_peer_attempts": 0,
+      "preimage_sha256": "330c3045c64bd617827a6ecef49c782d4f4337a2fa3b1bcdf37f9fa27f04fc4c",
+      "retained": "audit/reality/raw/elastic-ssh-09-registry-refresh/refresh01/setup-attempt01",
+      "error": "Unterminated Python string at line29 caused by new driver newline escaping; no capacity/network conclusion."
+    },
+    {
+      "attempt": 2,
+      "status": "COMPLETED",
+      "exit_code": 0,
+      "driver_sha256": "888dae02c00153671e6cae7a9f560b3f43ae7f5c7e1c5981399ef542d2b5102f",
+      "sealed_before_execution": true,
+      "actual_peer_attempts": 19
+    }
+  ],
+  "bounds": {
+    "max_registered_candidates": 20,
+    "overall_seconds": 150,
+    "per_ssh_seconds": 20,
+    "parallel_ssh": 1,
+    "worker_memory_policy_cap_bytes": 536870912,
+    "no_stage_or_execute": true
+  },
+  "immutable_inputs_verified": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "bytes": 58919
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+      "bytes": 75386
+    },
+    {
+      "path": "audit/reality/workers/elastic08-live-pilot.json",
+      "sha256": "f9a6e411deef0b00b59c70ff4084f5ec95c8279142668c38756c6212d3b3e0f2",
+      "bytes": 38952
+    },
+    {
+      "path": "audit/reality/workers/elastic08-registry-discovery.json",
+      "sha256": "9dfa5fa20098145507c8d0d65297ee2ecc25e6d5ae47a414b209928e25268c8b",
+      "bytes": 2983
+    },
+    {
+      "path": "audit/reality/workers/heartbeat-cancel09-independent-review.json",
+      "sha256": "8ac15519d7e6f6c1b60986ee53e607fc3e111aa0f74f6d9a30aaa153f7860019",
+      "bytes": 24106
+    }
+  ],
+  "raw_evidence": {
+    "root": "audit/reality/raw/elastic-ssh-09-registry-refresh/refresh01",
+    "manifest": "audit/reality/raw/elastic-ssh-09-registry-refresh/refresh01/evidence-manifest.json",
+    "manifest_sha256": "45c1871ce83cc35ddab38625ee13f4b0cffa472a76c5d536fb09683927e87021",
+    "file_count": 64,
+    "total_bytes": 675719,
+    "input_seal_sha256": "c24d396d67d393bdc6e913838101658f3fb9b9fc3c95d1b12556be68f73b55c5",
+    "result_sha256": "3d791cd8ce4ac307b81505bf6213d3b6b12a79550a7b234fbf727e24fb348c53",
+    "all_input_hashes_verified": true,
+    "all_19_transcript_hash_pairs_and_observation_maps_verified": true
+  },
+  "workers": [
+    {
+      "target": {
+        "name": "node-01",
+        "host": "ms-mw-01.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+      "runtime_sha256": "aba01d7b70e1c42c1873f31d0bdf71f7213f5e701ff5bd01a9be7173b64ed7f9",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "aac0d4d2-2d5f-4d67-8a7b-dbd4327f81bc",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mount_root": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mount_root": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mount_root": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mount_root": "/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14239887360,
+        "current_mem_available_bytes": 14173437952,
+        "delta_mem_available_bytes": -66449408,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5192916992,
+            "current_usage_bytes": 5340426240,
+            "delta_usage_bytes": 147509248,
+            "previous_headroom_bytes": 11986952192,
+            "current_headroom_bytes": 11839442944,
+            "delta_headroom_bytes": -147509248
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:ioasids:/\n12:pids:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n11:devices:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n10:freezer:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n9:memory:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n8:cpu,cpuacct:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n7:rdma:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n6:cpuset:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n5:blkio:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n4:net_cls,net_prio:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n3:hugetlb:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n2:perf_event:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n1:name=systemd:/kubepods/burstable/pod9e9022e3-b4c9-4251-81db-4fc600f2f026/6eb5dfaf9f9cfe060d50d77b4636d87749486957de485d50dd179b9a047cab63\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-02",
+        "host": "ms-mw-2.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-meowghost-web-terminal-2-281308-9fb1-7659886c66-bwdgq",
+      "runtime_sha256": "644bcb50b288b393a11ee32c99dde9dead3e96bf1073c825eb10af2304ef717f",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "c5b83c9d-c363-465b-aa26-6c56db31d307",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mount_root": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mount_root": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mount_root": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mount_root": "/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 13529305088,
+        "current_mem_available_bytes": 12738260992,
+        "delta_mem_available_bytes": -791044096,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 4482158592,
+            "current_usage_bytes": 5241573376,
+            "delta_usage_bytes": 759414784,
+            "previous_headroom_bytes": 12697710592,
+            "current_headroom_bytes": 11938295808,
+            "delta_headroom_bytes": -759414784
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:cpuset:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n12:perf_event:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n11:blkio:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n10:memory:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n9:rdma:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n8:net_cls,net_prio:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n7:cpu,cpuacct:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n6:hugetlb:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n5:devices:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n4:pids:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n3:freezer:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n2:ioasids:/\n1:name=systemd:/kubepods/burstable/pod47ceee4d-a337-4efc-a782-35119d27f591/dbafc13f1141064d76db416ac30d7dba36838e739692136745654f7cfba361d2\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-03",
+        "host": "ms-mw-3.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+      "runtime_sha256": "8795884e718b7e806e09e2338e86ffdcd82a9fd2cb7732c021a569dd12616b9b",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "bea69669-089e-4356-8b7d-aa1a920a51c3",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mount_root": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mount_root": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mount_root": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mount_root": "/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14235062272,
+        "current_mem_available_bytes": 14203310080,
+        "delta_mem_available_bytes": -31752192,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 8945856512,
+            "current_usage_bytes": 9020301312,
+            "delta_usage_bytes": 74444800,
+            "previous_headroom_bytes": 8234012672,
+            "current_headroom_bytes": 8159567872,
+            "delta_headroom_bytes": -74444800
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:net_cls,net_prio:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n12:hugetlb:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n11:blkio:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n10:devices:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n9:perf_event:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n8:memory:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n7:cpuset:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n6:pids:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n5:ioasids:/\n4:freezer:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n3:rdma:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n2:cpu,cpuacct:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n1:name=systemd:/kubepods/burstable/podd7ac208a-8eaa-4d2c-bef8-c03d7ceed08b/d4460edc8284d2b458790bf9c1d147a3e32d5857621295d802bcf6caf6091b77\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-04",
+        "host": "ms-mw-4.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+      "runtime_sha256": "821747d786eeef01b0873dbb505cba0e87c4d722fa10adb92d659f1683532619",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "aa188c93-ebf6-41af-927c-8a3a30e2db35",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 13689675776,
+        "current_mem_available_bytes": 13664833536,
+        "delta_mem_available_bytes": -24842240,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 11229986816,
+            "current_usage_bytes": 11287797760,
+            "delta_usage_bytes": 57810944,
+            "previous_headroom_bytes": 5949882368,
+            "current_headroom_bytes": 5892071424,
+            "delta_headroom_bytes": -57810944
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:devices:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n12:rdma:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n11:blkio:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n10:hugetlb:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n9:perf_event:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n8:pids:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n7:cpu,cpuacct:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n6:freezer:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n5:net_cls,net_prio:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n4:ioasids:/\n3:cpuset:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n2:memory:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n1:name=systemd:/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-05",
+        "host": "ms-dm-01.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+      "runtime_sha256": "3a017623d4701a0e1eb716637e4a3f5b1615be028847ea18b5efbf9fa1ccb321",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "656c1b19-8662-4107-8299-ab26151887d2",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mount_root": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mount_root": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mount_root": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mount_root": "/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14140354560,
+        "current_mem_available_bytes": 14112034816,
+        "delta_mem_available_bytes": -28319744,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 11511681024,
+            "current_usage_bytes": 11592916992,
+            "delta_usage_bytes": 81235968,
+            "previous_headroom_bytes": 5668188160,
+            "current_headroom_bytes": 5586952192,
+            "delta_headroom_bytes": -81235968
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:ioasids:/\n12:perf_event:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n11:memory:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n10:rdma:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n9:devices:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n8:cpuset:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n7:cpu,cpuacct:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n6:freezer:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n5:hugetlb:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n4:blkio:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n3:net_cls,net_prio:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n2:pids:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n1:name=systemd:/kubepods/burstable/pod0b3cc1a9-f65b-44ac-ab32-d0fc320e1aeb/627cf70f8a21dddf8d99380264c680a65d05a2e938e8aef7aaf51a5b1fbce775\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-06",
+        "host": "ms-dm-02.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+      "runtime_sha256": "439bd11ce98bc40187aa1298af2b59d7766645be884bd0198b311f1e104b11b0",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532386,
+        "pid": 4026532387,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "06e6c7f3-d721-4208-b5e6-05a2979163fe",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mount_root": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mount_root": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mount_root": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mount_root": "/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14203625472,
+        "current_mem_available_bytes": 14172131328,
+        "delta_mem_available_bytes": -31494144,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5932896256,
+            "current_usage_bytes": 6275223552,
+            "delta_usage_bytes": 342327296,
+            "previous_headroom_bytes": 11246972928,
+            "current_headroom_bytes": 10904645632,
+            "delta_headroom_bytes": -342327296
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:freezer:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n12:devices:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n11:blkio:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n10:memory:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n9:rdma:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n8:perf_event:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n7:cpu,cpuacct:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n6:cpuset:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n5:hugetlb:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n4:net_cls,net_prio:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n3:ioasids:/\n2:pids:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n1:name=systemd:/kubepods/burstable/pod7898fa4e-aca6-482b-a67e-004f59e7987b/3dd9afe130a63946126d9b93a1a08f34034995dbec659a71cbba169ddf3d443c\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-07",
+        "host": "ms-dm-03.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj",
+      "runtime_sha256": "70be8fab4210b73fe615865226a6928baa66f92ec0a966065da24c47c8b40cb2",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532386,
+        "pid": 4026532387,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "58d837e0-0f11-49bc-acbe-6d1943a5115b",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mount_root": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mount_root": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mount_root": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mount_root": "/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14196936704,
+        "current_mem_available_bytes": 14165909504,
+        "delta_mem_available_bytes": -31027200,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 7005949952,
+            "current_usage_bytes": 6736564224,
+            "delta_usage_bytes": -269385728,
+            "previous_headroom_bytes": 10173919232,
+            "current_headroom_bytes": 10443304960,
+            "delta_headroom_bytes": 269385728
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:memory:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n12:ioasids:/\n11:freezer:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n10:cpu,cpuacct:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n9:devices:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n8:perf_event:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n7:rdma:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n6:hugetlb:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n5:net_cls,net_prio:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n4:pids:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n3:cpuset:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n2:blkio:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n1:name=systemd:/kubepods/burstable/pod9c7a0d57-e2f7-4e8a-8efd-5c7b4748b5c0/4ee6a4a8c31a1aba9dc7269530762dba88cd9ffc27c171eb91fd62fcf71cbb04\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-08",
+        "host": "ms-dm-04.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc",
+      "runtime_sha256": "6865a9557ff51711ac4c34cc611eba9dc11dc1ec829f75b652eeca90442e42af",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "898fbb24-5e0f-4ac2-badb-e0c1a70a1fe7",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mount_root": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mount_root": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mount_root": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mount_root": "/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14183104512,
+        "current_mem_available_bytes": 14155165696,
+        "delta_mem_available_bytes": -27938816,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5982760960,
+            "current_usage_bytes": 6049693696,
+            "delta_usage_bytes": 66932736,
+            "previous_headroom_bytes": 11197108224,
+            "current_headroom_bytes": 11130175488,
+            "delta_headroom_bytes": -66932736
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:devices:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n12:hugetlb:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n11:memory:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n10:ioasids:/\n9:pids:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n8:cpu,cpuacct:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n7:blkio:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n6:rdma:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n5:freezer:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n4:cpuset:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n3:net_cls,net_prio:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n2:perf_event:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n1:name=systemd:/kubepods/burstable/pod1f3f1bcf-3473-4c74-a9c4-4751e27ba635/de62afe9f0c63416297b34c09166879f8d12e96227c825ff5e207abd875c454e\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-09",
+        "host": "ms-dm-05.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+      "runtime_sha256": "b1108af60fd1eee51b68aaf7e6f14fcd7200874e122146848312123ce4dbdadc",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "b43198e1-3cd3-4fb4-a6a9-f8cde04d0984",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mount_root": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mount_root": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mount_root": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mount_root": "/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14196531200,
+        "current_mem_available_bytes": 14159515648,
+        "delta_mem_available_bytes": -37015552,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5525307392,
+            "current_usage_bytes": 5570568192,
+            "delta_usage_bytes": 45260800,
+            "previous_headroom_bytes": 11654561792,
+            "current_headroom_bytes": 11609300992,
+            "delta_headroom_bytes": -45260800
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:devices:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n12:pids:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n11:net_cls,net_prio:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n10:memory:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n9:rdma:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n8:ioasids:/\n7:cpu,cpuacct:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n6:cpuset:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n5:perf_event:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n4:blkio:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n3:freezer:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n2:hugetlb:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n1:name=systemd:/kubepods/burstable/podffa727a0-4393-45b4-bf91-8ecd235feba8/31732b06db4b6dd0ef6e6e16342aafe5f3e09ce16cda257cfdba7f7a71a62d93\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-10",
+        "host": "ms-yo-node-01.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+      "runtime_sha256": "69589ab24c0f1ef3e863b316b2e427c5fb491f42985d68229afbdf210121da3e",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "56399036-ba84-479d-ad7d-1d72c4908d8a",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mount_root": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mount_root": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mount_root": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mount_root": "/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14193377280,
+        "current_mem_available_bytes": 14158036992,
+        "delta_mem_available_bytes": -35340288,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 10929258496,
+            "current_usage_bytes": 10773598208,
+            "delta_usage_bytes": -155660288,
+            "previous_headroom_bytes": 6250610688,
+            "current_headroom_bytes": 6406270976,
+            "delta_headroom_bytes": 155660288
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:hugetlb:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n12:rdma:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n11:cpuset:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n10:ioasids:/\n9:net_cls,net_prio:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n8:devices:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n7:pids:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n6:memory:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n5:blkio:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n4:perf_event:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n3:cpu,cpuacct:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n2:freezer:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n1:name=systemd:/kubepods/burstable/pod37f27471-7197-4f3d-832a-05e9582aacad/633cc3094ed65801ab1ca9664ee2af31ddb4f29b40dfcfb1e997cebee5abdc0c\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-11",
+        "host": "ms-yo-node-02.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+      "runtime_sha256": "fc6c4ef8f1ec7b77bc099cd39efe1e2d62ce9472fe4eb5ec0ae2600f0d9eb58c",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532386,
+        "pid": 4026532387,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "dab6df80-3cb0-4c47-bf32-8a51bebd108e",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mount_root": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mount_root": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mount_root": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mount_root": "/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14191288320,
+        "current_mem_available_bytes": 14165356544,
+        "delta_mem_available_bytes": -25931776,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 8509022208,
+            "current_usage_bytes": 8965017600,
+            "delta_usage_bytes": 455995392,
+            "previous_headroom_bytes": 8670846976,
+            "current_headroom_bytes": 8214851584,
+            "delta_headroom_bytes": -455995392
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:pids:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n12:perf_event:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n11:ioasids:/\n10:blkio:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n9:devices:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n8:memory:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n7:cpuset:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n6:hugetlb:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n5:freezer:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n4:net_cls,net_prio:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n3:cpu,cpuacct:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n2:rdma:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n1:name=systemd:/kubepods/burstable/pod3e52e597-d4ea-40b4-80db-bf6329cdf145/36d50a92443707434d38a68a1a4d3b315e2c42a4f6b5997c30c9cf0ad8e3619f\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-12",
+        "host": "ms-node-03.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "runtime_sha256": "776800b3592bfe561f24c6af84f5ffe2cd7646a13a6c0c4fda4125e4b8d0188e",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532386,
+        "pid": 4026532387,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "ca2ac0bb-94bb-43f7-a0af-8ab19e123e4f",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mount_root": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mount_root": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mount_root": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mount_root": "/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14134349824,
+        "current_mem_available_bytes": 14177239040,
+        "delta_mem_available_bytes": 42889216,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5935136768,
+            "current_usage_bytes": 6480547840,
+            "delta_usage_bytes": 545411072,
+            "previous_headroom_bytes": 11244732416,
+            "current_headroom_bytes": 10699321344,
+            "delta_headroom_bytes": -545411072
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:pids:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n12:net_cls,net_prio:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n11:blkio:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n10:perf_event:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n9:rdma:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n8:memory:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n7:ioasids:/\n6:cpuset:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n5:devices:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n4:freezer:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n3:cpu,cpuacct:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n2:hugetlb:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n1:name=systemd:/kubepods/burstable/podb7894e59-676a-4808-b35b-a66a7bf6fb87/042b825c9f33251aaf2665e34c263caf426ea185d2918bece7b3fd0133579d3a\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-13",
+        "host": "ms-node-04.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "runtime_sha256": "22c1ff2a9f7076babc9e2475da3c3b7dbaf1a8ec0caabdb4eaf31d51696eb0d5",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "2db1b089-9820-4392-ad9a-a3f6ef08f27e",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mount_root": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mount_root": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mount_root": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mount_root": "/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14193086464,
+        "current_mem_available_bytes": 14168285184,
+        "delta_mem_available_bytes": -24801280,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 7413108736,
+            "current_usage_bytes": 7566757888,
+            "delta_usage_bytes": 153649152,
+            "previous_headroom_bytes": 9766760448,
+            "current_headroom_bytes": 9613111296,
+            "delta_headroom_bytes": -153649152
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:rdma:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n12:hugetlb:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n11:freezer:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n10:pids:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n9:ioasids:/\n8:blkio:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n7:cpuset:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n6:cpu,cpuacct:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n5:devices:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n4:net_cls,net_prio:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n3:perf_event:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n2:memory:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n1:name=systemd:/kubepods/burstable/pod4fec2159-12a1-4230-a6b1-7b6293628967/0df33ca2af73fad94cd732b182446517bfcf3d72d52a698538d898f8be0ce493\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-14",
+        "host": "ms-mw-fastghost.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-meowghost-fastghost-281276-a297-99848dc9b-2r9l2",
+      "runtime_sha256": "2121a9f37573001e01fcdea6e693eb7470beccb40f391929aecdebda82024f2c",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532392,
+        "pid": 4026532393,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "6b7e530f-f079-4f40-8e9a-f0809db05392",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mount_root": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mount_root": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mount_root": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mount_root": "/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14199894016,
+        "current_mem_available_bytes": 14173495296,
+        "delta_mem_available_bytes": -26398720,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 6491054080,
+            "current_usage_bytes": 6556368896,
+            "delta_usage_bytes": 65314816,
+            "previous_headroom_bytes": 10688815104,
+            "current_headroom_bytes": 10623500288,
+            "delta_headroom_bytes": -65314816
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:blkio:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n12:freezer:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n11:hugetlb:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n10:perf_event:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n9:devices:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n8:cpuset:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n7:rdma:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n6:pids:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n5:net_cls,net_prio:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n4:cpu,cpuacct:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n3:ioasids:/\n2:memory:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n1:name=systemd:/kubepods/burstable/podb7ae96bf-4ef8-419e-b1e2-392954a7400c/ddd9d9b8be6a9d7972686ad12718ccd58480d521c21aee6f6f0bc1d982977ee7\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-15",
+        "host": "ms-unkn-node.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "runtime_sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14255497216,
+        "current_mem_available_bytes": 14228561920,
+        "delta_mem_available_bytes": -26935296,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 6823206912,
+            "current_usage_bytes": 6986764288,
+            "delta_usage_bytes": 163557376,
+            "previous_headroom_bytes": 10356662272,
+            "current_headroom_bytes": 10193104896,
+            "delta_headroom_bytes": -163557376
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:blkio:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n12:perf_event:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n11:ioasids:/\n10:memory:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n9:cpuset:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n8:pids:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n7:hugetlb:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n6:net_cls,net_prio:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n5:devices:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n4:rdma:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n3:cpu,cpuacct:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n2:freezer:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n1:name=systemd:/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-16",
+        "host": "ms-unkn-node-2.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-unknown1927-unkn-node-2-281629-885a-79d5c6f559-28h2d",
+      "runtime_sha256": "d0de6b559c4ffb3dbe30221e8c3a992e7688c6cb1ea61d947f39d864b3d56215",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "e20b0395-0460-4933-bc48-f05fd19e79b8",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mount_root": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mount_root": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mount_root": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mount_root": "/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14274940928,
+        "current_mem_available_bytes": 14237274112,
+        "delta_mem_available_bytes": -37666816,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 7492206592,
+            "current_usage_bytes": 8369307648,
+            "delta_usage_bytes": 877101056,
+            "previous_headroom_bytes": 9687662592,
+            "current_headroom_bytes": 8810561536,
+            "delta_headroom_bytes": -877101056
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:blkio:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n12:cpu,cpuacct:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n11:net_cls,net_prio:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n10:freezer:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n9:devices:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n8:pids:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n7:memory:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n6:rdma:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n5:ioasids:/\n4:hugetlb:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n3:perf_event:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n2:cpuset:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n1:name=systemd:/kubepods/burstable/podce629252-355a-466f-99e5-16fb00117dab/b11db81fa699a11f3ed731fb3937314fe09a62b6a063579b12dbe1bed1733a45\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-17",
+        "host": "ms-unkn-node-3.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "runtime_sha256": "6bf8ac131a2ba4eb56a2dc4b5e2bae3c4fd94ee9c5c2f7e953b85a2c5b5ecc77",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "6e36c3b0-9813-430b-8ef9-737e9d2053fc",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mount_root": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mount_root": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mount_root": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mount_root": "/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14274080768,
+        "current_mem_available_bytes": 14238167040,
+        "delta_mem_available_bytes": -35913728,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5708271616,
+            "current_usage_bytes": 5834985472,
+            "delta_usage_bytes": 126713856,
+            "previous_headroom_bytes": 11471597568,
+            "current_headroom_bytes": 11344883712,
+            "delta_headroom_bytes": -126713856
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:devices:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n12:freezer:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n11:ioasids:/\n10:cpuset:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n9:pids:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n8:blkio:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n7:hugetlb:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n6:rdma:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n5:perf_event:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n4:cpu,cpuacct:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n3:memory:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n2:net_cls,net_prio:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n1:name=systemd:/kubepods/burstable/pod934997d3-fdae-4417-bef3-2f84f478c1f9/62e42c15b655ff5220aa595de31b489137256b606e8b83e0b4e2944a6bed04d3\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-18",
+        "host": "ms-unkn-node-4.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-unknown1927-unkn-node-4-281631-2399-6dc7dcd567-2hd5n",
+      "runtime_sha256": "96f7df525d6f302918f95eeaa433e35bdbb641f0f45087f64fa472f59800d715",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532490,
+        "pid": 4026532491,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532477,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "da3db894-e35b-4853-a10f-8bb34d91f885",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mount_root": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mount_root": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mount_root": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mount_root": "/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14277042176,
+        "current_mem_available_bytes": 14245003264,
+        "delta_mem_available_bytes": -32038912,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 5006409728,
+            "current_usage_bytes": 6385774592,
+            "delta_usage_bytes": 1379364864,
+            "previous_headroom_bytes": 12173459456,
+            "current_headroom_bytes": 10794094592,
+            "delta_headroom_bytes": -1379364864
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:cpuset:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n12:ioasids:/\n11:memory:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n10:blkio:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n9:perf_event:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n8:hugetlb:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n7:devices:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n6:pids:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n5:net_cls,net_prio:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n4:freezer:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n3:cpu,cpuacct:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n2:rdma:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n1:name=systemd:/kubepods/burstable/podba004ec3-4ba0-4b43-993f-b1cdc3666c9e/b5b6bc829e3a7fa9316ac10f87a476802f615fd1a68e6107028b9a2383d91d50\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    },
+    {
+      "target": {
+        "name": "node-19",
+        "host": "ms-unkn-node-5.tail42abc9.ts.net"
+      },
+      "peer_node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "runtime_sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff",
+      "runtime_unchanged": true,
+      "namespace_ids": {
+        "mnt": 4026532392,
+        "pid": 4026532393,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+      "capacity_limits_unchanged": true,
+      "previous_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "current_limits": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0,
+          1
+        ],
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "cpu_observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "memory_limits": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184"
+          }
+        ]
+      },
+      "dynamic_memory": {
+        "previous_mem_available_bytes": 14271508480,
+        "current_mem_available_bytes": 14256340992,
+        "delta_mem_available_bytes": -15167488,
+        "visible_cgroups": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "previous_usage_bytes": 6589210624,
+            "current_usage_bytes": 6656462848,
+            "delta_usage_bytes": 67252224,
+            "previous_headroom_bytes": 10590658560,
+            "current_headroom_bytes": 10523406336,
+            "delta_headroom_bytes": -67252224
+          }
+        ]
+      },
+      "raw_cgroup_membership": "13:rdma:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n12:ioasids:/\n11:devices:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n10:hugetlb:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n9:freezer:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n8:cpuset:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n7:memory:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n6:blkio:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n5:net_cls,net_prio:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n4:perf_event:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n3:cpu,cpuacct:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n2:pids:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n1:name=systemd:/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206\n",
+      "affinity_cpu_ids": [
+        0,
+        1
+      ],
+      "allowed_status_lines": [
+        "Cpus_allowed_list:\t0-1",
+        "Mems_allowed_list:\t0"
+      ],
+      "marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "visible_capacity_known": true,
+      "visible_capacity_eligible": true,
+      "fits_reference_1000mcpu_512MiB": true,
+      "scheduler_admission": "NOT_RUN",
+      "actual_tasks": 0
+    }
+  ],
+  "blockers": [],
+  "lane_disposition": "No newly added resources. Bounded resource discovery lane stopped after this pass."
+}

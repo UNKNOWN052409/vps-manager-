@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "role": "independent corrective-build partition review; not an original-cohort replacement",
+  "verdict": "PASS",
+  "reconciler_exit_code": 0,
+  "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "cohort_id": "reality-final05-build-correction",
+  "summary": {
+    "planned_attempts": 1,
+    "accepted_receipts": 1,
+    "retained_receipts": 23,
+    "foreign_original05_receipts": 22,
+    "rejected_planned_receipts": 0,
+    "missing_attempts": 0,
+    "duplicate_planned_identities": 0
+  },
+  "original05": {
+    "verdict": "REJECT",
+    "accepted": 21,
+    "failed_build_contract": 1,
+    "report_sha256": "2089543cfde86260aa9adda9d454b4e797bbe7bd253869e67a2e718b097d7c97",
+    "all_22_original_receipts_retained_byte_identical": true
+  },
+  "inputs": {
+    "source_manifest_sha256": "cd39dd150fba4fa5dde33a6c1d2619fb8b94bc8fec917f57e15750db877f4d49",
+    "jobs_manifest_sha256": "d82c0ec9899f4807b168dd73ceb4f172b877cf71b1607fe725ada8d6423c1ffb",
+    "final_manifest_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "reconciler_sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+    "source_files": 752,
+    "collection_manifest_sha256": "4d26f1f9a783813917fd881a9ddd6ff2d2cf3a3925dec8f2f49d48074b86f04e"
+  },
+  "partition_binding": {
+    "original_source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "review_partition_sha256": "cd39dd150fba4fa5dde33a6c1d2619fb8b94bc8fec917f57e15750db877f4d49",
+    "difference": "task_count=1 plus explicit partition provenance only; sealed archive, 752 input hashes, 108 formatting paths unchanged",
+    "initial_unadapted_invocation": "Rejected INPUT_INVALID because original manifest task_count=22 did not match one-job correction plan; retained separately"
+  },
+  "exact_contract": {
+    "job": "INTEGRATION-05-BANDWIDTH-BUILD",
+    "attempt_id": "integration-05-bandwidth-build-attempt-01",
+    "job_sha256": "1366c0d988e1f8868add11e8d7c02850c851306b32ad3fbd0d8e42bbee6cf7d0",
+    "argv": [
+      "env",
+      "GOWORK=off",
+      "go",
+      "build",
+      "./..."
+    ],
+    "cwd": "nexus/cmd/bandwidth-test",
+    "expected_exit": 0,
+    "observed_exit": 0,
+    "scope": "compile only; no executed-test claim"
+  },
+  "independent_checks": [
+    "Canonical correction job digest and submitted task payload matched.",
+    "All 23 raw receipt hashes match collection, all 22 originals match original collection bytes.",
+    "Exactly one correction cohort/job/attempt satisfies the plan; all 22 original05 rows retained as foreign-or-unbound NOT_USED.",
+    "Full source/final maps, environment, commands, output/exit and timeout checks use unchanged frozen reconciler and independent05 formatting oracle."
+  ],
+  "qualification": "Original05:21 accepted and1 failed build contract; distinct corrective compile:PASS. Original05 is not all green.",
+  "artifacts": [
+    {
+      "file": "audit/reality/workers/integration-05-independent-build-correction-reconciliation.json",
+      "sha256": "337b86df894311e82eaabe01a09f6f6d713d04ff14d95e5698816a77023be45b"
+    },
+    {
+      "file": "audit/reality/workers/integration-05-independent-build-correction-execution.json",
+      "sha256": "bd0938da8e80ab46d334e858d65ac27b916db3a5d780536b91541874fd62719d"
+    },
+    {
+      "file": "audit/reality/workers/integration-05-independent-build-correction-source-partition.json",
+      "sha256": "cd39dd150fba4fa5dde33a6c1d2619fb8b94bc8fec917f57e15750db877f4d49"
+    },
+    {
+      "file": "audit/reality/workers/integration-05-independent-build-correction-unadapted-reject.json",
+      "sha256": "a9586c89b9516930e48a89d919eac121f2880622bee66fbcd7a8a393a52020b7"
+    }
+  ],
+  "limits": [
+    "No source or test reruns. No modifications to original05 plan, source, receipts, oracle, or reports.",
+    "This qualifies the specific corrective compile contract only; no physical-host, production integration, or exactly-once claim."
+  ]
+}

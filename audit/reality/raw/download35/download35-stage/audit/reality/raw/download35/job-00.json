@@ -1,0 +1,147 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "robustness",
+    "0",
+    "0",
+    "8"
+  ],
+  "cpusAllowed": [
+    0,
+    1
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796675112.3056796,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "0,1",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30",
+    "mode": "robustness",
+    "output": "audit/reality/raw/download35/results/robustness-0-shard0.json",
+    "passedExpectations": 5,
+    "results": [
+      {
+        "expectedPass": true,
+        "name": "verified-download",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "other-platform-not-reused",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "missing-location",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download redirect limit or missing Location"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "wrong-content-length",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Incomplete download"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "directory-cleanup-error-reported",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download cleanup failed: fixture directory cleanup denied"
+          ],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 0,
+    "shardCount": 8,
+    "sourceBinding": [
+      {
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 0,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 0,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796675111.7059321,
+  "stderr": ""
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "INTEGRATION-06-SSH-ADAPTER",
+    "scope": "First actual run of frozen elastic SSH adapter fixtures; does not claim live cluster execution.",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_elastic_ssh.py",
+          "-v"
+        ],
+        "timeout_seconds": 120,
+        "min_tests": 71,
+        "required_output": [
+          "(?m)^OK$"
+        ],
+        "forbidden_output": [
+          "skipped=",
+          "(?m)^FAILED",
+          "(?m)^ERROR:"
+        ]
+      }
+    ],
+    "cohort_id": "reality-source06-adapter-fixtures",
+    "attempt_id": "integration-06-ssh-adapter-attempt-01",
+    "job_sha256": "c9bbd52e3d0f2853d5b7ad19ed89e414f878df9a5c37581e5c7c7e23aeb8e168"
+  }
+]

@@ -42,7 +42,10 @@ func TestIntentPipeline_E2E_ExecuteOnCell(t *testing.T) {
 	// ── 1. Start a real Cell agent via WebSocket ──
 	// This simulates a real sentry agent listening for commands.
 	var upgrader = websocket.Upgrader{
-		CheckOrigin: func(r *http.Request) bool { origin := r.Header.Get("Origin"); return origin == "" || origin == "http://"+r.Host || origin == "https://"+r.Host },
+		CheckOrigin: func(r *http.Request) bool {
+			origin := r.Header.Get("Origin")
+			return origin == "" || origin == "http://"+r.Host || origin == "https://"+r.Host
+		},
 		// Handshake timeout avoids hanging tests
 		HandshakeTimeout: 5 * time.Second,
 	}
@@ -99,7 +102,9 @@ func TestIntentPipeline_E2E_ExecuteOnCell(t *testing.T) {
 
 	// ── 2. Set up Fleet registry and distributed executor ──
 	reg := fleet.NewConnRegistry(10)
-	reg.Register("cell-test", wsConn)
+	if !reg.Register("cell-test", wsConn) {
+		t.Fatal("register test cell")
+	}
 
 	mgr, err := fleet.NewManager(t.TempDir() + "/test-fleet.db")
 	if err != nil {
@@ -128,7 +133,7 @@ func TestIntentPipeline_E2E_ExecuteOnCell(t *testing.T) {
 				if err := json.Unmarshal(env.Data, &result); err != nil {
 					continue
 				}
-				reg.DeliverResult(result)
+				reg.DeliverResultFrom("cell-test", wsConn, result)
 			}
 		}
 	}()
@@ -524,5 +529,3 @@ func TestGraphNotFound(t *testing.T) {
 		t.Fatal("expected error for nonexistent graph")
 	}
 }
-
-

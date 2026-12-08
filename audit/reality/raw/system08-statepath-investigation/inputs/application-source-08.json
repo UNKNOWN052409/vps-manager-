@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "state": "CLOSED_FOR_FRESH_BUILD_LIVE_AND_ELASTIC_VALIDATION",
+  "run_id": "application08-20261207-79e85ff1",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "master_release_reference": "audit/reality/application-source-08.json",
+  "recorded_at": "2026-12-07T18:19:40.972Z",
+  "scope": "Frozen application07 plus exactly two causally tested Go fixes, three new Go property files and the frozen82-fixture-pass elastic07 pair.",
+  "source_count": 761,
+  "bytes": 2692323,
+  "changed_existing_paths": [
+    "nexus/internal/ddos/detector.go",
+    "scripts/reality/elastic_ssh.py",
+    "scripts/reality/test_elastic_ssh.py",
+    "sentry/cmd/agent/main.go"
+  ],
+  "new_paths": [
+    "nexus/internal/ddos/volume_direction_property_test.go",
+    "nexus/cmd/server/middleware/ddos_volume_direction_property_test.go",
+    "sentry/cmd/agent/heartbeat_telemetry_property_test.go"
+  ],
+  "format_changed_paths": [],
+  "repair_evidence": [
+    "audit/reality/workers/volume-heartbeat-08-repair.json",
+    "audit/reality/workers/elastic-ssh-07-repair.json"
+  ],
+  "validation": {
+    "state": "PENDING_ACTUAL_EXECUTION",
+    "application_probe": null,
+    "elastic_pilot": null,
+    "tagged_system_roots": 11
+  }
+}

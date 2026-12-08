@@ -21,7 +21,7 @@ import (
 type DeploymentStatus int
 
 const (
-	StatusPending   DeploymentStatus = iota
+	StatusPending DeploymentStatus = iota
 	StatusDeploying
 	StatusTesting
 	StatusActive
@@ -133,13 +133,23 @@ func DefaultConfig() *Config {
 	}
 }
 
+// cloneConfig owns the configuration's value fields (there are no maps or slices).
+func cloneConfig(cfg *Config) *Config {
+	if cfg == nil {
+		return nil
+	}
+	copied := *cfg
+	return &copied
+}
+
 // ── Actor ───────────────────────────────────────────────────────────────────
 
 // Actor performs the real deployment work. The engine orchestrates
 // health checking and status transitions; the Actor owns the actual
 // side effects — uploading artifacts, restarting services, shifting a
 // load balancer. Without an Actor the engine refuses to run: a
-// deployment that only flips statuses would be theater.
+// deployment that only flips statuses would be theater. Each callback receives
+// an independent snapshot of the deployment at that phase.
 type Actor interface {
 	// Provision brings the new version up on the green side (upload,
 	// start, configure). It must be idempotent per Deployment.ID.
@@ -156,7 +166,8 @@ type Actor interface {
 
 // ── Deployment ──────────────────────────────────────────────────────────────
 
-// Deployment represents a single deployment operation.
+// Deployment represents a single deployment operation. Engine APIs return
+// independent snapshots; fetch a new snapshot to observe progress.
 type Deployment struct {
 	ID        string           `json:"id"`
 	Version   string           `json:"version"`
@@ -171,6 +182,27 @@ type Deployment struct {
 	healthPass int64
 	healthFail int64
 	cancel     context.CancelFunc
+}
+
+// snapshot copies data under the record lock without copying the mutex or
+// exposing the engine's cancellation function. Callers must not hold Engine.mu.
+func (d *Deployment) snapshot() *Deployment {
+	if d == nil {
+		return nil
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return &Deployment{
+		ID:         d.ID,
+		Version:    d.Version,
+		Status:     d.Status,
+		Strategy:   d.Strategy,
+		StartedAt:  d.StartedAt,
+		EndedAt:    d.EndedAt,
+		cfg:        cloneConfig(d.cfg),
+		healthPass: atomic.LoadInt64(&d.healthPass),
+		healthFail: atomic.LoadInt64(&d.healthFail),
+	}
 }
 
 // HealthResult carries a single health check outcome.
@@ -196,13 +228,13 @@ type Engine struct {
 	HealthCheckFn func(ctx context.Context, endpoint string) HealthResult
 }
 
-// NewEngine creates a deployment engine with the given config.
+// NewEngine creates a deployment engine with its own copy of the given config.
 func NewEngine(cfg *Config) *Engine {
 	if cfg == nil {
 		cfg = DefaultConfig()
 	}
 	e := &Engine{
-		cfg:         cfg,
+		cfg:         cloneConfig(cfg),
 		deployments: make(map[string]*Deployment),
 	}
 	e.HealthCheckFn = e.httpHealthCheck
@@ -254,7 +286,7 @@ func (e *Engine) httpHealthCheck(ctx context.Context, endpoint string) HealthRes
 	}
 }
 
-// StartDeployment begins a new deployment with the given version.
+// StartDeployment begins a new deployment and returns its initial snapshot.
 func (e *Engine) StartDeployment(version string, strategy Strategy) (*Deployment, error) {
 	e.mu.Lock()
 	actor := e.actor
@@ -272,40 +304,48 @@ func (e *Engine) StartDeployment(version string, strategy Strategy) (*Deployment
 		Status:    StatusPending,
 		Strategy:  strategy,
 		StartedAt: time.Now(),
-		cfg:       e.cfg,
+		cfg:       cloneConfig(e.cfg),
 		cancel:    cancel,
 	}
 
 	e.deployments[id] = d
 	e.mu.Unlock()
 
+	initial := d.snapshot()
+
 	// Run deployment asynchronously
 	go e.runDeployment(ctx, d, actor)
 
-	return d, nil
+	return initial, nil
 }
 
-// Status returns the current live deployment's status.
+// Status returns an independent snapshot of the active deployment, or nil.
 func (e *Engine) Status() *Deployment {
 	e.mu.Lock()
-	defer e.mu.Unlock()
-	return e.active
+	d := e.active
+	e.mu.Unlock()
+	return d.snapshot()
 }
 
-// DeploymentByID returns a deployment by its ID.
+// DeploymentByID returns an independent snapshot of a deployment, or nil.
 func (e *Engine) DeploymentByID(id string) *Deployment {
 	e.mu.Lock()
-	defer e.mu.Unlock()
-	return e.deployments[id]
+	d := e.deployments[id]
+	e.mu.Unlock()
+	return d.snapshot()
 }
 
-// ListDeployments returns all deployment records.
+// ListDeployments returns independent snapshots of all deployment records.
+// Each record is coherent; the list is not a transaction across deployments.
 func (e *Engine) ListDeployments() []*Deployment {
 	e.mu.Lock()
-	defer e.mu.Unlock()
 	result := make([]*Deployment, 0, len(e.deployments))
 	for _, d := range e.deployments {
 		result = append(result, d)
+	}
+	e.mu.Unlock()
+	for i, d := range result {
+		result[i] = d.snapshot()
 	}
 	return result
 }
@@ -323,7 +363,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment, actor Actor) 
 	slog.Info("Deployment started", "id", d.ID, "version", d.Version, "strategy", d.Strategy)
 
 	// Phase 1: Provision the new version via the real actor.
-	if err := actor.Provision(ctx, d); err != nil {
+	if err := actor.Provision(ctx, d.snapshot()); err != nil {
 		d.mu.Lock()
 		d.Status = StatusFailed
 		d.EndedAt = time.Now()
@@ -358,7 +398,7 @@ func (e *Engine) runDeployment(ctx context.Context, d *Deployment, actor Actor) 
 	}
 
 	// Phase 3: Activate — shift real traffic via the actor.
-	if err := actor.Activate(ctx, d); err != nil {
+	if err := actor.Activate(ctx, d.snapshot()); err != nil {
 		d.mu.Lock()
 		d.Status = StatusFailed
 		d.EndedAt = time.Now()
@@ -439,7 +479,7 @@ func (e *Engine) runHealthChecks(ctx context.Context, d *Deployment) bool {
 }
 
 func (e *Engine) rollback(ctx context.Context, d *Deployment, actor Actor) {
-	if err := actor.Rollback(ctx, d); err != nil {
+	if err := actor.Rollback(ctx, d.snapshot()); err != nil {
 		slog.Error("Deployment rollback FAILED", "id", d.ID, "version", d.Version, "error", err)
 	}
 	d.mu.Lock()
@@ -454,9 +494,9 @@ func (e *Engine) rollback(ctx context.Context, d *Deployment, actor Actor) {
 // TrafficPredictor predicts optimal deployment timing based on historical
 // traffic patterns. This is the ML upgrade for the deployment engine.
 type TrafficPredictor struct {
-	mu    sync.Mutex
+	mu      sync.Mutex
 	history []float64 // historical request rates
-	window int        // sliding window size
+	window  int       // sliding window size
 }
 
 // NewTrafficPredictor creates a predictor with the given window size.

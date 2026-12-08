@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "kind": "ddos07-causal-test-evidence",
+  "checks": {
+    "packet_hash_bound": true,
+    "exact_red_source_substitution": true,
+    "same_new_middleware_test_bytes_red_and_green": true,
+    "red_go_exit_one": false,
+    "all_six_red_roots_failed": false,
+    "all_six_red_roots_have_named_assertion_output": false,
+    "red_not_build_failure": true,
+    "red_no_observed_data_race_marker": true,
+    "red_json_parsed": true,
+    "all_472_source_files_restored_before_green": true,
+    "green_go_exit_zero": false,
+    "all_16_required_roots_ran_and_passed": false,
+    "both_owned_packages_passed": false,
+    "green_no_failed_tests_or_packages": true,
+    "green_no_observed_data_race_marker": true,
+    "green_not_build_failure": true,
+    "green_json_parsed": true,
+    "frozen_source_unchanged_after_commands": true
+  },
+  "all_checks": false,
+  "started_unix": 1796664588.9797432,
+  "finished_unix": 1796664589.3841798,
+  "packet_sha256": "979a8002fb0eaaeae29dc409bdd0caced24b41c615c3b522cd5484a57fa9a198",
+  "driver_sha256": "c453a0c4a3220cd13c322e88da3045c52cfbf196aa434e3c106bb2e290f0c683",
+  "frozen_handoff": {
+    "nexus/internal/ddos/detector.go": "77932fda1d503c1faac6129d66c2981e7611a1a6bbd9b3c2b4f9e56a3af66e86",
+    "nexus/internal/ddos/engine.go": "76ccba3234256677d6260cbf37e15bd1c69da3f74f4714c430cdfe55f0bfa67e",
+    "nexus/cmd/server/middleware/middleware.go": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+    "nexus/cmd/server/middleware/middleware_test.go": "86729d2590501a3fd04535c75a86179244f49c867ad1eaa03790003c66571ee6",
+    "nexus/internal/ddos/request_ownership_property_test.go": "71f78324eb144574176a17f8651461373941ea32b13a561294d155412e3f72d7",
+    "nexus/cmd/server/middleware/ddos_ownership_property_test.go": "6bd2257937948c1683c06cdb90893d0a524e88c7c0542bc9aac72e8743c95880"
+  },
+  "source_file_count": 472,
+  "preimage_sha256": {
+    "nexus/internal/ddos/detector.go": "06014f3cae75198d38d2139a53dcb8a720ea29b942447eda8b0eb7a9aa346efb",
+    "nexus/internal/ddos/engine.go": "2333bb899dc875bfe3525f885234fce80a84ffa484c91f494a513e5ab5d74669",
+    "nexus/cmd/server/middleware/middleware.go": "397ff85da379630b8c1f154ecbecccae8f2b0d7b7cbce1dfdcfaea2e2f7c6a8d",
+    "nexus/cmd/server/middleware/middleware_test.go": "75997d9d48b6c7f680cd453aa13799d714e64738cface8cc26a007ddbdbead29"
+  },
+  "red_expected_roots": [
+    "TestDDoSSequentialRequestsBeyondConnectionCap",
+    "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+    "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+    "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+    "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+    "TestDDoSHijackedCloseErrorReturnsSlot"
+  ],
+  "green_required_roots": [
+    "TestDDoSSequentialRequestsBeyondConnectionCap",
+    "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+    "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+    "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+    "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+    "TestDDoSHijackedCloseErrorReturnsSlot",
+    "TestConnectionLeaseFailedAcquireCannotReleaseOwner",
+    "TestConnectionLeaseOwnershipModel",
+    "TestConnectionLeaseConcurrentLimitAndRelease",
+    "TestBeginRequestDenialRetainsOnlyExistingOwner",
+    "TestEvaluateRequestDoesNotRetainSlots",
+    "TestDDoSHijackFailuresAndPanicReleaseSlot",
+    "TestDDoSResponseWriterPreservesFlush",
+    "TestDDoSResponseWriterPreservesUnsupportedFlush",
+    "TestDDoS_RateLimits",
+    "TestFullChain_DDoSBlocksBeforeAuth"
+  ],
+  "red": {
+    "label": "red-source05-preimage",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-mod=readonly",
+      "-count=1",
+      "-p=2",
+      "-timeout=90s",
+      "-run=^(TestDDoSSequentialRequestsBeyondConnectionCap|TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing|TestDDoSDownstreamReturnsAndPanicsReleaseSlot|TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns|TestDDoSHijackedConnectionOwnsSlotUntilClose|TestDDoSHijackedCloseErrorReturnsSlot)$",
+      "./cmd/server/middleware"
+    ],
+    "cwd": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus",
+    "environment_overrides": {
+      "GOMAXPROCS": "2",
+      "GOWORK": "off",
+      "GOENV": "off"
+    },
+    "timeout_seconds": 300,
+    "started_unix": 1796664589.2599905,
+    "finished_unix": 1796664589.2618258,
+    "exit_code": null,
+    "problem": "FileNotFoundError: [Errno 2] No such file or directory: 'go'",
+    "logs": {
+      "stdout": {
+        "file": "red-source05-preimage.stdout.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "red-source05-preimage.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "red_evidence": {
+    "run_tests": [],
+    "passed_tests": [],
+    "failed_tests": [],
+    "package_passes": [],
+    "package_failures": [],
+    "assertion_outputs": [],
+    "json_parse_error_lines": [],
+    "data_race_marker_observed": false,
+    "build_failure_marker_observed": false
+  },
+  "gofmt_readonly": {
+    "label": "gofmt-readonly",
+    "argv": [
+      "gofmt",
+      "-l",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/internal/ddos/detector.go",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/internal/ddos/engine.go",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/cmd/server/middleware/middleware.go",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/cmd/server/middleware/middleware_test.go",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/internal/ddos/request_ownership_property_test.go",
+      "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus/cmd/server/middleware/ddos_ownership_property_test.go"
+    ],
+    "cwd": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus",
+    "environment_overrides": {
+      "GOMAXPROCS": "2",
+      "GOWORK": "off",
+      "GOENV": "off"
+    },
+    "timeout_seconds": 30,
+    "started_unix": 1796664589.3195314,
+    "finished_unix": 1796664589.3208966,
+    "exit_code": null,
+    "problem": "FileNotFoundError: [Errno 2] No such file or directory: 'gofmt'",
+    "logs": {
+      "stdout": {
+        "file": "gofmt-readonly.stdout.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "gofmt-readonly.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "green": {
+    "label": "green-ddos07",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-mod=readonly",
+      "-count=1",
+      "-p=2",
+      "-timeout=120s",
+      "./internal/ddos",
+      "./cmd/server/middleware"
+    ],
+    "cwd": "/root/projects/omegavps-ddos07-causal-20261207-d0d03ee8/source/nexus",
+    "environment_overrides": {
+      "GOMAXPROCS": "2",
+      "GOWORK": "off",
+      "GOENV": "off"
+    },
+    "timeout_seconds": 300,
+    "started_unix": 1796664589.3212132,
+    "finished_unix": 1796664589.3222494,
+    "exit_code": null,
+    "problem": "FileNotFoundError: [Errno 2] No such file or directory: 'go'",
+    "logs": {
+      "stdout": {
+        "file": "green-ddos07.stdout.jsonl",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "green-ddos07.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "green_evidence": {
+    "run_tests": [],
+    "passed_tests": [],
+    "failed_tests": [],
+    "package_passes": [],
+    "package_failures": [],
+    "assertion_outputs": [],
+    "json_parse_error_lines": [],
+    "data_race_marker_observed": false,
+    "build_failure_marker_observed": false
+  },
+  "identity": {
+    "hostname": "vps-5a8c6940",
+    "python": "3.14.4",
+    "physical_ownership": "UNKNOWN",
+    "/etc/machine-id_sha256": "4519d529352a294db592848879379f48fee4225284757edcef551018c06e0705",
+    "/proc/sys/kernel/random/boot_id_sha256": "1d204b331f72aedc7532b97132611ed9a6b025abdd9680fa969ee3ffe4e6bdb9",
+    "/proc/self/cgroup_sha256": "8909fe5817d02b1272fe895eee771a0e8289379363873650dd6cb7c58d8b6190",
+    "namespace_pid": "pid:[4026531836]",
+    "namespace_mnt": "mnt:[4026531832]",
+    "namespace_user": "user:[4026531837]",
+    "namespace_net": "net:[4026531833]",
+    "namespace_uts": "uts:[4026531838]"
+  },
+  "red_test_context": "Exact four source05 preimages; omit only the new ddos API test file so the old API compiles. The new middleware lifetime test file is byte-identical in both arms.",
+  "limitations": [
+    "Package/property tests and net.Pipe hijack fixtures; no real Nexus/Sentry probe.",
+    "Original source05/06 archives and frozen reconciler/control contracts are not executed or modified.",
+    "Host identity fingerprints do not prove physical ownership.",
+    "No workspace or staged source bytes are formatted; gofmt -l is read-only.",
+    "No DATA RACE marker observed is a statement about captured runs only."
+  ]
+}

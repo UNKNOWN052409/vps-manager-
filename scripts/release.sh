@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# shellcheck disable=SC2015,SC2012
-# SC2015: A && B || C pattern used intentionally
-# SC2012: ls | awk for file sizes in display output
 # ── Fabric Release Builder ──
 # Builds all binaries, generates SHA256 checksums, and optionally signs them.
 #
@@ -20,16 +17,49 @@ set -euo pipefail
 #   nexus-server-linux-amd64    nexus-server-linux-amd64.sha256
 #   nexus-server-windows-amd64.exe
 #   sentry-agent-linux-amd64    sentry-agent-linux-amd64.sha256
-#   sha256sums.txt              (all checksums in one file)
-#   SHA256SUMS.txt              (signed checksum file if --sign)
+#   SHA256SUMS.txt              (canonical checksum manifest)
+#   sha256sums.txt              (compatibility copy of SHA256SUMS.txt)
+#   SHA256SUMS.txt.asc          (verified detached signature if --sign/--publish)
 
-set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=""
+fail() {
+  printf 'ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+require_artifact() {
+  [[ -f "$1" && ! -L "$1" && -s "$1" ]] || fail "Missing, empty or non-regular artifact: $1"
+}
+
+MODE=${1:-}
+[[ $# -le 1 ]] || fail "Usage: $0 [--sign|--publish]"
+case "$MODE" in
+  ""|--sign|--publish) ;;
+  *) fail "Unknown release mode: $MODE" ;;
+esac
+
+if [[ "$MODE" == --sign || "$MODE" == --publish ]]; then
+  [[ -n "${GPG_KEY_ID:-}" ]] || fail "GPG_KEY_ID is required for $MODE"
+  command -v gpg >/dev/null 2>&1 || fail "gpg is required for $MODE"
+fi
+
+VERSION="dev"
 if command -v git &>/dev/null; then
   VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "dev")
 fi
+
+if [[ "$MODE" == --publish ]]; then
+  command -v git >/dev/null 2>&1 || fail "git is required for --publish"
+  [[ "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]] || fail "Not a release version: $VERSION"
+  case "$VERSION" in
+    *-dirty|*-[0-9]*-g[0-9a-f]*) fail "Cannot publish a dirty or untagged revision: $VERSION" ;;
+  esac
+  TAG="v${VERSION#v}"
+  TAG_REF="refs/tags/${TAG}"
+  RELEASE_COMMIT=$(git rev-parse --verify 'HEAD^{commit}') || fail "Cannot resolve release commit"
+fi
+
 BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 LDFLAGS="-s -w -X main.Version=${VERSION} -X main.BuildTime=${BUILD_TIME}"
 
@@ -38,12 +68,14 @@ rm -rf "$DIST"
 mkdir -p "$DIST"
 
 echo "═══════════════════════════════════════════════"
-echo "  Fabric Release Builder v${VERSION}"
+echo "  Fabric Release Builder ${VERSION}"
 echo "═══════════════════════════════════════════════"
 
 # ── Build matrix ──
+ARTIFACTS=()
 build() {
   local os=$1 arch=$2 suffix=$3 dir=$4 output=$5
+  local artifact="${output}${suffix}"
   local module="." pkg="./${dir}"
   if [[ "$dir" == nexus/* ]]; then
     module="nexus"
@@ -56,8 +88,12 @@ build() {
     pkg="./${dir#client/}"
   fi
   echo "→ Building ${output} (${os}/${arch})..."
-  (cd "$module" && GOOS=$os GOARCH=$arch go build -ldflags="${LDFLAGS}" -o "../${DIST}/${output}${suffix}" "$pkg")
-  echo "  ✅ $(ls -lh "${DIST}/${output}${suffix}" | awk '{print $5}')"
+  if ! (cd "$module" && GOOS=$os GOARCH=$arch go build -ldflags="${LDFLAGS}" -o "../${DIST}/${artifact}" "$pkg"); then
+    fail "Build failed: ${artifact}"
+  fi
+  require_artifact "${DIST}/${artifact}"
+  ARTIFACTS+=("$artifact")
+  echo "  ✅ ${artifact}"
 }
 
 # ── Binaries to build ──
@@ -80,18 +116,23 @@ echo "════════════════════════�
 echo "  Generating checksums..."
 echo "═══════════════════════════════════════════════"
 
-# Generate individual .sha256 files + combined checksums.txt
+# Generate checksums only for the expected, validated build outputs.
 cd "$DIST"
-: > sha256sums.txt
-for f in *; do
-  [ -f "$f" ] || continue
-  case "$f" in
-    *.sha256|sha256sums.txt|SHA256SUMS.txt|*.asc) continue ;;
-  esac
+CHECKSUMS="SHA256SUMS.txt"
+: > "$CHECKSUMS"
+for f in "${ARTIFACTS[@]}"; do
+  require_artifact "$f"
   sha256sum "$f" > "${f}.sha256"
-  sha256sum "$f" >> sha256sums.txt
+  require_artifact "${f}.sha256"
+  sha256sum --check --strict "${f}.sha256" || fail "Checksum validation failed: $f"
+  cat "${f}.sha256" >> "$CHECKSUMS"
   echo "  📝 ${f}.sha256"
 done
+require_artifact "$CHECKSUMS"
+sha256sum --check --strict "$CHECKSUMS" || fail "Combined checksum validation failed"
+cp "$CHECKSUMS" sha256sums.txt
+require_artifact sha256sums.txt
+cmp "$CHECKSUMS" sha256sums.txt || fail "Checksum compatibility copy differs"
 
 echo ""
 echo "═══════════════════════════════════════════════"
@@ -100,34 +141,40 @@ echo "════════════════════════�
 ls -lh ./*.sha256 2>/dev/null
 
 # ── Optional GPG signing ──
-if [ "${1:-}" = "--sign" ] || [ "${1:-}" = "--publish" ]; then
+if [[ "$MODE" == --sign || "$MODE" == --publish ]]; then
   echo ""
   echo "═══════════════════════════════════════════════"
   echo "  GPG Signing..."
   echo "═══════════════════════════════════════════════"
 
-  if [ -z "${GPG_KEY_ID:-}" ]; then
-    echo "⚠️  GPG_KEY_ID not set. Skipping signing."
-  else
-    # Sign the combined checksums file
-    gpg --detach-sign --armor --default-key "${GPG_KEY_ID}" sha256sums.txt
-    gpg --verify sha256sums.txt.asc sha256sums.txt 2>/dev/null && echo "  ✅ Signature verified" || echo "  ⚠️  Verification failed"
-    cp sha256sums.txt SHA256SUMS.txt
-    echo "  ✅ Signed: SHA256SUMS.txt.asc"
-  fi
+  gpg --batch --yes --detach-sign --armor --default-key "${GPG_KEY_ID}" \
+    --output "${CHECKSUMS}.asc" "$CHECKSUMS" || fail "Checksum signing failed"
+  require_artifact "${CHECKSUMS}.asc"
+  gpg --verify "${CHECKSUMS}.asc" "$CHECKSUMS" || fail "Signature verification failed"
+  echo "  ✅ Signed and verified: ${CHECKSUMS}.asc"
 fi
 
 # ── Optional Git tag ──
-if [ "${1:-}" = "--publish" ]; then
+if [[ "$MODE" == --publish ]]; then
   echo ""
   echo "═══════════════════════════════════════════════"
   echo "  Publishing..."
   echo "═══════════════════════════════════════════════"
-  if [ -n "$VERSION" ] && [ "$VERSION" != "dev" ]; then
-    git tag "v${VERSION}" 2>/dev/null || true
-    git push origin "v${VERSION}" 2>/dev/null || echo "  ⚠️  Tag push failed (might already exist)"
+  CURRENT_COMMIT=$(git rev-parse --verify 'HEAD^{commit}') || fail "Cannot resolve current commit"
+  [[ "$CURRENT_COMMIT" == "$RELEASE_COMMIT" ]] || fail "Release commit changed during the build"
+  if git show-ref --verify --quiet "$TAG_REF"; then
+    TAG_COMMIT=$(git rev-parse --verify "${TAG_REF}^{commit}") || fail "Cannot resolve existing tag: $TAG"
+    [[ "$TAG_COMMIT" == "$RELEASE_COMMIT" ]] || fail "Existing tag points to a different commit: $TAG"
+  else
+    tag_status=$?
+    [[ "$tag_status" -eq 1 ]] || fail "Cannot inspect local tag: $TAG"
+    git tag "$TAG" "$RELEASE_COMMIT" || fail "Tag creation failed: $TAG"
   fi
-  echo "  ✅ Published v${VERSION}"
+  TAG_OBJECT=$(git rev-parse --verify "$TAG_REF") || fail "Cannot resolve tag object: $TAG"
+  git push origin "${TAG_REF}:${TAG_REF}" || fail "Tag push failed: $TAG"
+  REMOTE_TAG=$(git ls-remote --exit-code --refs origin "$TAG_REF") || fail "Cannot verify remote tag: $TAG"
+  [[ "$REMOTE_TAG" == "$TAG_OBJECT"$'\t'"$TAG_REF" ]] || fail "Remote tag does not match the release tag: $TAG"
+  echo "  ✅ Published ${TAG} (remote tag verified)"
 fi
 
 cd ..

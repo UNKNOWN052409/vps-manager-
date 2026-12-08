@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "worker_id": "r17-download-redirect-repair",
+  "recorded_at_utc": "2026-12-07T19:02:46.084Z",
+  "status": "STAGED_AWAITING_SOURCE_BOUND_CAUSAL_RUN",
+  "source_audit": {
+    "path": "audit/reality/workers/source-audit-r17.json",
+    "bytes": 62775,
+    "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42"
+  },
+  "finding": "R17-05",
+  "ownership": {
+    "raw": "audit/reality/raw/r17-download-redirect-repair",
+    "report": "audit/reality/workers/r17-download-redirect-repair.json",
+    "production_writes": false,
+    "master_reports_written": false,
+    "statepath09_owner": "Agent3; no overlap"
+  },
+  "sources": {
+    "schema": 1,
+    "created_at_utc": "2026-12-07T19:02:46.083Z",
+    "finding": "R17-05",
+    "preserved_report": {
+      "path": "audit/reality/workers/source-audit-r17.json",
+      "bytes": 62775,
+      "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42"
+    },
+    "preimages": [
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/preimages/packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/preimages/packages/fabric-cell/install.js",
+        "bytes": 2273,
+        "sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6"
+      }
+    ],
+    "candidates": [
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/candidate/packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18519,
+        "sha256": "a0e952a2f127083ef0efba4433b0c9ba4e1c4e66eb55eea58fb7e4fb57841288"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/candidate/packages/fabric-cell/install.js",
+        "bytes": 2560,
+        "sha256": "1a5e9fd87ae5d88fad10fa061fdd7b63634fe1c0bc045931462a3763c5d78789"
+      }
+    ],
+    "properties": [
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/properties/tests/r17_download_redirect_probe.cjs",
+        "bytes": 7623,
+        "sha256": "2c67c864bde4205493e8190506eaef6360bf364a2bdfae1c2206172ca05c4378"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/properties/tests/r17_download_redirect_property.py",
+        "bytes": 3280,
+        "sha256": "76a0797f031a5de7a5940520ecfec5785b99752f35947aadccde6b74cfaf3ffe"
+      }
+    ],
+    "helper_copies": [
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/packet_worker.py",
+        "bytes": 17289,
+        "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/distribute_snapshot.py",
+        "bytes": 4901,
+        "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/seal_source_jobs.py",
+        "bytes": 2841,
+        "sha256": "cce51b5cccb164497a3f6bc26706fee47e542e4f17ce50b956ef862a99c8622a"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/prepare_causal.py",
+        "bytes": 951,
+        "sha256": "f54d8003a96916c6a6838804fe04466c07a57f81350c2b27296318c2e425453f"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/collect_source_results.py",
+        "bytes": 5586,
+        "sha256": "bdad549fe87919bdf7b864b3db263f87398ec424a6451fba6c284361077fbf75"
+      },
+      {
+        "path": "audit/reality/raw/r17-download-redirect-repair/collect_causal.py",
+        "bytes": 1677,
+        "sha256": "552fcd5258581c88dd3e27e6c0c06f4fb76f71ea9febc2f7c7fe7782d0f026c3"
+      }
+    ],
+    "scope": "Two dl functions only; no production writes; no statepath09 review; staged evidence not deployment",
+    "limits": [
+      "HTTP loopback fixtures; actual TLS redirect integration not exercised",
+      "Same-process simultaneous downloads still share the existing PID temporary naming",
+      "No CDN integrity/cache authenticity/installer-exit policy changes",
+      "No application08/source09 acceptance"
+    ]
+  },
+  "execution": {
+    "planned_batch_jobs": 2,
+    "completed_tests_restarted": false,
+    "receipt_status": "not yet submitted"
+  }
+}

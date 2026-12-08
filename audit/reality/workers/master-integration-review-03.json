@@ -1,0 +1,522 @@
+{
+  "schema": "omegavps.master-integration-review.v1",
+  "worker": "R04",
+  "date": "2026-12-07",
+  "status": "READ_ONLY_REVIEW_COMPLETE_NO_NEW_MATERIAL_FINDINGS",
+  "scope": {
+    "requested_integrations": [
+      "CAPR02-MAIN01: planner hard admission and final live-candidate filter before cognitive scheduling",
+      "CAPR02-MAIN02: fleet liveness callback on capability graph",
+      "WebSocket UnregisterCurrent synchronous cleanup, including graph/twin invalidation",
+      "WebSocket typed-capacity bridge",
+      "Heartbeat ingestion ownership and original sample timestamp forwarded to twin"
+    ],
+    "write_scope": [
+      "audit/reality/workers/master-integration-review-03.json"
+    ],
+    "source_files_edited": false,
+    "method": "Local Node filesystem reads and static control-flow/lock-order review only. No shell, builds, tests, linters, runtime probes, network or delegation.",
+    "non_repetition": "Previously reported security issues are not repeated as new findings."
+  },
+  "summary": {
+    "new_material_findings": 0,
+    "conclusion": "No concrete new deadlock, hard-eligibility bypass, nil dereference or runtime integration defect was identified in the requested integrations at the recorded hashes. This is a bounded static review, not an execution or full-system security sign-off.",
+    "source_files_hashed": 21
+  },
+  "findings": [],
+  "reviewed_conclusions": [
+    {
+      "id": "R04-MI03-C01",
+      "area": "Planner admission and cognitive handoff",
+      "result": "No new bypass identified in reviewed path",
+      "reason": "Planner error, nil result, non-solved status, hard eligibility failure and empty EligibleCellIDs stop this callback. Only cells in the complete EligibleCellIDs pool survive; each survivor is rechecked through a fleet snapshot for ALIVE and fresh LastSeen. The nil guard short-circuits safely. In-place filtering is safe because its append index cannot overtake the current range index. Cognitive planning only iterates the supplied slice, and execution-intelligence propagates callback errors.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2960,
+          "end_line": 2989,
+          "note": "Admission gate and final live-candidate filter.",
+          "excerpt": "\t\t\tplanResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, fmt.Errorf(\"planner admission unavailable: %w\", err)\n\t\t\t}\n\t\t\tif planResult == nil || planResult.Status != \"solved\" || planResult.HardEligibilityFailure || len(planResult.EligibleCellIDs) == 0 {\n\t\t\t\treturn nil, fmt.Errorf(\"no approved planner placement for workload %s\", workloadID)\n\t\t\t}\n\t\t\teligible := make(map[string]bool, len(planResult.EligibleCellIDs))\n\t\t\tfor _, id := range planResult.EligibleCellIDs { eligible[id] = true }\n\t\t\tplannerScores := make(map[string]float64, len(planResult.Candidates))\n\t\t\tfor _, cand := range planResult.Candidates {\n\t\t\t\tif cand.Eligible { plannerScores[cand.CellID] = cand.FinalScore }\n\t\t\t}\n\t\t\tqualified := cellViews[:0]\n\t\t\tfor _, cv := range cellViews {\n\t\t\t\tif !eligible[cv.ID] { continue }\n\t\t\t\tnode := manager.GetNode(cv.ID)\n\t\t\t\tif node == nil || node.Status != fleet.StatusAlive || !capability.ObservationFresh(node.LastSeen, time.Now()) { continue }\n\t\t\t\tif ps, ok := plannerScores[cv.ID]; ok {\n\t\t\t\t\toriginalScore := cv.WorkloadScore\n\t\t\t\t\tif math.IsNaN(originalScore) || math.IsInf(originalScore, 0) { originalScore = 0 }\n\t\t\t\t\tcv.WorkloadScore = math.Max(0.01, originalScore*0.70+ps*0.30)\n\t\t\t\t}\n\t\t\t\tqualified = append(qualified, cv)\n\t\t\t}\n\t\t\tif len(qualified) == 0 { return nil, fmt.Errorf(\"eligible placement pool expired before scheduling\") }\n\t\t\tcellViews = qualified\n\t\t}\n\n\t\tplans := cogSched.Plan(workloadID, cogConstraints, cellViews)"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "start_line": 343,
+          "end_line": 364,
+          "note": "Hard-ineligible cells never enter the eligible pool.",
+          "excerpt": "\tvar scoredList []scoredCell\n\tvar ineligible []CandidateEvaluation\n\tvar eligibleIDs []string\n\tfor _, cell := range filteredCells {\n\t\teval := p.evaluateCell(cell, it, requiredDataIDs)\n\t\tif !eval.Eligible {\n\t\t\tineligible = append(ineligible, eval)\n\t\t\tcontinue\n\t\t}\n\t\teligibleIDs = append(eligibleIDs, cell.ID)\n\t\tscoredList = append(scoredList, scoredCell{info: cell, evaluation: eval})\n\t}\n\tif len(scoredList) == 0 {\n\t\tp.mu.Lock()\n\t\tp.totalRejected++\n\t\tp.mu.Unlock()\n\t\treturn &PlanResult{\n\t\t\tIntentID: it.ID, Label: it.Label, Goal: it.Goal, Status: \"rejected\",\n\t\t\tCandidates: ineligible, HardEligibilityFailure: true,\n\t\t\tRejectionCause: \"no hard-eligible Cells; fallback must not relax resource requirements\",\n\t\t\tCreatedAt: time.Now(),\n\t\t}, nil"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "start_line": 395,
+          "end_line": 423,
+          "note": "EligibleCellIDs is independent of diagnostic MaxCandidates truncation.",
+          "excerpt": "\t// Phase 5: Collect all candidate evaluations.\n\tevals := make([]CandidateEvaluation, 0, len(scoredList))\n\ttopCount := p.config.MaxCandidates\n\tif topCount <= 0 || topCount > len(scoredList) {\n\t\ttopCount = len(scoredList)\n\t}\n\tfor i := 0; i < topCount; i++ {\n\t\ts := scoredList[i]\n\t\trejected := false\n\t\treason := \"\"\n\t\tif i >= len(plan.Steps) {\n\t\t\trejected = true\n\t\t\treason = \"lower score than selected candidates\"\n\t\t}\n\t\te := s.evaluation\n\t\te.Accepted = !rejected\n\t\te.RejectReason = reason\n\t\tevals = append(evals, e)\n\t}\n\n\tresult := &PlanResult{\n\t\tIntentID:      it.ID,\n\t\tLabel:         it.Label,\n\t\tGoal:          it.Goal,\n\t\tStatus:        \"solved\",\n\t\tExecutionPlan: plan,\n\t\tCandidates:    evals,\n\t\tEligibleCellIDs: eligibleIDs,\n\t\tTotalCostUSD:  plan.TotalCost,"
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "start_line": 155,
+          "end_line": 170,
+          "note": "Cognitive planning only iterates supplied candidates.",
+          "excerpt": "func (s *Scheduler) Plan(workloadID string, constraints Constraints, cells []CellView) []PlanCandidate {\n\tvar candidates []PlanCandidate\n\n\tfor _, cell := range cells {\n\t\t// Quick filter: must satisfy hard constraints\n\t\tif constraints.RequiresGPU && cell.GPUModel == \"\" {\n\t\t\tcontinue\n\t\t}\n\t\tif constraints.MinVRAMGB > 0 && cell.VRAMGB < constraints.MinVRAMGB {\n\t\t\tcontinue\n\t\t}\n\t\tif constraints.MaxCostUSD > 0 && cell.CostPerHour > constraints.MaxCostUSD {\n\t\t\tcontinue\n\t\t}\n\t\tif constraints.PreferredRegion != \"\" && cell.Region != constraints.PreferredRegion {\n\t\t\tcontinue"
+        },
+        {
+          "path": "nexus/internal/execintelligence/engine.go",
+          "start_line": 251,
+          "end_line": 271,
+          "note": "Planning error and empty plans fail the consumer closed.",
+          "excerpt": "\t// Phase 4: Plan using passive scheduler\n\tvar plans []interface{}\n\tif e.planFn != nil {\n\t\tconstraints := map[string]interface{}{\n\t\t\t\"max_cost_usd\":     req.BudgetUSD,\n\t\t\t\"requires_gpu\":     req.RequiresGPU,\n\t\t\t\"min_vram_gb\":      req.MinVRAMGB,\n\t\t\t\"workload_type\":    req.WorkloadType,\n\t\t\t\"preferred_region\": req.PreferredRegion,\n\t\t\t\"data_locality\":    req.DataLocality,\n\t\t}\n\t\tvar err error\n\t\tplans, err = e.planFn(req.WorkloadID, constraints, cells)\n\t\tif err != nil {\n\t\t\treturn nil, fmt.Errorf(\"planning failed: %w\", err)\n\t\t}\n\t}\n\n\tif len(plans) == 0 {\n\t\treturn nil, fmt.Errorf(\"no viable execution plan found for %s\", req.Label)\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "R04-MI03-C02",
+      "area": "Capability graph liveness lock ordering",
+      "result": "No new graph/fleet lock cycle identified",
+      "reason": "Production installs manager.GetNode as the authoritative liveness callback and wires the graph scorer into the planner. FindCandidatesAt captures the callback and releases the graph lock; AllNodes completes its clones and releases the graph lock before invoking liveness. GetNode returns a locked independent snapshot and does not call the registry.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2099,
+          "end_line": 2103,
+          "note": "Authoritative fleet liveness callback.",
+          "excerpt": "\tcapGraph := capability.NewGraph()\n\tcapGraph.SetNodeLiveness(func(nodeID string) bool {\n\t\tnode := manager.GetNode(nodeID)\n\t\treturn node != nil && node.Status == fleet.StatusAlive && capability.ObservationFresh(node.LastSeen, time.Now())\n\t})"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2297,
+          "end_line": 2301,
+          "note": "Production planner uses the capability graph scorer.",
+          "excerpt": "\trelSrc := &kfReliabilitySource{store: kfabEngine.Store()}\n\tplannerEngine := planner.New(relSrc, dataLocPlanner)\n\t// Wire capability graph as semantic capability scorer (replaces built-in RAM/GPU heuristic).\n\tplannerEngine.SetCapabilityScorer(&capScorerAdapter{graph: capGraph})\n\t// Heartbeat byte deltas describe observed traffic, not bandwidth capacity."
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 206,
+          "end_line": 240,
+          "note": "Graph locks are released before fleet liveness callback.",
+          "excerpt": "// AllNodes returns all registered capability sets.\nfunc (g *Graph) AllNodes() []*CapabilitySet {\n\tg.mu.RLock()\n\tdefer g.mu.RUnlock()\n\tout := make([]*CapabilitySet, 0, len(g.nodes))\n\tfor _, cs := range g.nodes {\n\t\tout = append(out, cs.Clone())\n\t}\n\treturn out\n}\n\n// FindCandidates finds all nodes that satisfy the given workload requirements,\n// scored by how well they match. Returns sorted by score descending.\nfunc (g *Graph) FindCandidates(req WorkloadRequirements) []ScoredNode {\n\treturn g.FindCandidatesAt(req, time.Now())\n}\n\n// SetNodeLiveness installs an authoritative use-time check. The callback runs\n// outside graph locks and must not substitute heartbeat receipt for sample time.\nfunc (g *Graph) SetNodeLiveness(isLive func(string) bool) {\n\tg.mu.Lock()\n\tdefer g.mu.Unlock()\n\tg.isLive = isLive\n}\n\n// FindCandidatesAt separates hard minima/freshness from weighted preference.\nfunc (g *Graph) FindCandidatesAt(req WorkloadRequirements, now time.Time) []ScoredNode {\n\tg.mu.RLock()\n\tisLive := g.isLive\n\tg.mu.RUnlock()\n\tnodes := g.AllNodes()\n\tvar results []ScoredNode\n\tfor _, cs := range nodes {\n\t\tif !ObservationFresh(cs.LastScan, now) || (isLive != nil && !isLive(cs.NodeID)) {\n\t\t\tcontinue"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "start_line": 956,
+          "end_line": 961,
+          "note": "GetNode clones under nodesMu then node.mu read locks.",
+          "excerpt": "// GetNode returns an independent snapshot. Use Manager methods for mutations.\nfunc (m *Manager) GetNode(id string) *Node {\n m.nodesMu.RLock(); defer m.nodesMu.RUnlock()\n node := m.nodes[id]; if node == nil { return nil }\n node.mu.RLock(); defer node.mu.RUnlock()\n return cloneNodeLocked(node)"
+        }
+      ]
+    },
+    {
+      "id": "R04-MI03-C03",
+      "area": "Generation-safe WebSocket teardown",
+      "result": "Current callback matches the reviewed registry lock contract",
+      "reason": "Cleanup receives the registry-validated current node ID. UnregisterCurrent holds the registry write lock through synchronous cleanup and releases pendingMu before the callback. HandleDisconnect does not invoke node-leave callbacks; lifecycle, capability and twin removal are local locked deletions. NodeStorageManager installs HTTPBackend wrapped in CachedBackend; their Close path does not re-enter the registry or make HTTP requests. The audit log in serveWS and conn.Close remain outside the callback. No callback-to-registry path or reverse lock edge was identified in the inspected concrete methods.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 137,
+          "end_line": 153,
+          "note": "Synchronous teardown uses currentNodeID inside the guard.",
+          "excerpt": "\tdefer func() {\n\t\tif registered {\n\t\t\tdeparted := reg.UnregisterCurrent(conn, func(currentNodeID string) {\n\t\t\t\tif !isClient {\n\t\t\t\t\tmanager.HandleDisconnect(currentNodeID)\n\t\t\t\t\tlifecycleMgr.UnregisterNode(currentNodeID)\n\t\t\t\t\tif capGraph != nil { capGraph.UnregisterNode(currentNodeID) }\n\t\t\t\t\tif twin != nil { twin.RemoveNode(currentNodeID) }\n\t\t\t\t}\n\t\t\t\tnodeStorageMgr.RemoveNode(currentNodeID)\n\t\t\t})\n\t\t\tif departed && !isClient {\n\t\t\t\tauditLogger.Info(\"fleet\", \"node_disconnect\", nodeID, r.RemoteAddr, \"Node WSS disconnected, awaiting reconnection\", nil)\n\t\t\t}\n\t\t}\n\t\tconn.Close()\n\t}()"
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "start_line": 124,
+          "end_line": 139,
+          "note": "Registry ownership predicate and lock lifetime.",
+          "excerpt": "// UnregisterCurrent removes conn and runs cleanup only if conn still owns its node.\n// The registry write lock spans cleanup, so a replacement cannot be published\n// between the ownership check and synchronous node-state cleanup. pendingMu is\n// released before cleanup. The callback must be bounded and must not re-enter\n// the registry, directly or indirectly, or wait for registry-dependent work.\nfunc (r *ConnRegistry) UnregisterCurrent(conn *websocket.Conn, cleanup func(nodeID string)) bool {\n r.mu.Lock()\n defer r.mu.Unlock()\n entry := r.byConn[conn]\n if entry == nil || entry.Conn != conn || r.byID[entry.NodeID] != entry { return false }\n r.cancelPendingConnLocked(conn,\"connection disconnected\")\n delete(r.byConn,conn)\n delete(r.byID,entry.NodeID)\n r.current.Add(-1)\n if cleanup != nil { cleanup(entry.NodeID) }\n return true"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "start_line": 469,
+          "end_line": 483,
+          "note": "HandleDisconnect changes local state without node-leave fanout.",
+          "excerpt": "func (m *Manager) HandleDisconnect(id string) {\n\tm.nodesMu.Lock()\n\tnode, exists := m.nodes[id]\n\tm.nodesMu.Unlock()\n\tif !exists {\n\t\treturn\n\t}\n\tnode.mu.Lock()\n\tif node.Status == StatusAlive || node.Status == StatusOverloaded {\n\t\tnode.Status = StatusRecovering\n\t\tnode.ConfirmedDisconnectAt = time.Now()\n\t\tslog.Info(\"Node disconnected, RECOVERING\", \"id\", id)\n\t}\n\tnode.mu.Unlock()\n\tgo m.updateNodeStatus(id, string(StatusRecovering))"
+        },
+        {
+          "path": "nexus/internal/lifecycle/manager.go",
+          "start_line": 163,
+          "end_line": 168,
+          "note": "Lifecycle cleanup deletes local maps under its mutex.",
+          "excerpt": "// UnregisterNode removes a node from lifecycle tracking.\nfunc (m *Manager) UnregisterNode(nodeID string) {\n\tm.mu.Lock()\n\tdelete(m.nodes, nodeID)\n\tdelete(m.restarting, nodeID)\n\tm.mu.Unlock()"
+        },
+        {
+          "path": "nexus/internal/lifecycle/manager.go",
+          "start_line": 342,
+          "end_line": 361,
+          "note": "Restart dispatch occurs after lifecycle locks are released.",
+          "excerpt": "\t// Step 1: Drain workloads\n\tm.drainNode(nodeID)\n\tnl.mu.Lock()\n\tnl.Drained = true\n\tnl.mu.Unlock()\n\n\t// Step 2: Send restart command\n\tslog.Info(\"Restarting node\", \"node_id\", nodeID)\n\n\trestartCmd := protocol.Command{\n\t\tCmdID:  fmt.Sprintf(\"lifecycle-restart-%s-%d\", nodeID, time.Now().UnixNano()),\n\t\tAction: \"restart_vps\",\n\t\tParams: map[string]string{\n\t\t\t\"node_id\": nodeID,\n\t\t\t\"reason\":  \"preemptive_restart\",\n\t\t},\n\t}\n\n\t// Use multiplexed send for reliable delivery\n\trestartCh := m.reg.SendCommandMultiplexed(nodeID, restartCmd)"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 184,
+          "end_line": 190,
+          "note": "Capability removal is a locked delete.",
+          "excerpt": "// UnregisterNode removes a node from the graph.\nfunc (g *Graph) UnregisterNode(nodeID string) {\n\tg.mu.Lock()\n\tdefer g.mu.Unlock()\n\tdelete(g.nodes, nodeID)\n\tdelete(g.versions, nodeID)\n}"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 412,
+          "end_line": 418,
+          "note": "Twin removal is a locked delete.",
+          "excerpt": "// RemoveNode withdraws a disconnected or removed node from future simulations.\n// The fleet lifecycle owner must call this when liveness is revoked.\nfunc (t *Twin) RemoveNode(nodeID string) {\n\tt.mu.Lock()\n\tdefer t.mu.Unlock()\n\tdelete(t.nodes, nodeID)\n}"
+        },
+        {
+          "path": "nexus/internal/mount/manager.go",
+          "start_line": 232,
+          "end_line": 241,
+          "note": "Concrete HTTP/Cached storage backend chain.",
+          "excerpt": "\tbackend := NewHTTPBackend(baseURL)\n\tnsm.nodes[nodeID] = &nodeStorage{\n\t\tNodeID:  nodeID,\n\t\tBaseURL: baseURL,\n\t\tBackend: backend,\n\t}\n\n\t// Add to unified namespace (wrapped in CachedBackend for performance)\n\tcached := NewCachedBackend(backend)\n\tnsm.unified.AddBackend(cached, nodeID)"
+        },
+        {
+          "path": "nexus/internal/mount/manager.go",
+          "start_line": 247,
+          "end_line": 256,
+          "note": "Storage cleanup call path.",
+          "excerpt": "func (nsm *NodeStorageManager) RemoveNode(nodeID string) {\n\tnsm.mu.Lock()\n\tdefer nsm.mu.Unlock()\n\n\tif old, ok := nsm.nodes[nodeID]; ok {\n\t\tnsm.unified.RemoveBackend(nodeID)\n\t\told.Backend.Close()\n\t\tdelete(nsm.nodes, nodeID)\n\t\tslog.Info(\"Storage removed node from unified namespace\", \"node\", nodeID)\n\t}"
+        },
+        {
+          "path": "nexus/internal/mount/backend.go",
+          "start_line": 443,
+          "end_line": 448,
+          "note": "Cache close releases its lock before delegation.",
+          "excerpt": "func (c *CachedBackend) Close() error {\n\tc.mu.Lock()\n\tc.statCache = nil\n\tc.listCache = nil\n\tc.mu.Unlock()\n\treturn c.Backend.Close()"
+        },
+        {
+          "path": "nexus/internal/mount/bridge.go",
+          "start_line": 1078,
+          "end_line": 1078,
+          "note": "Concrete HTTPBackend.Close is a no-op.",
+          "excerpt": "func (b *HTTPBackend) Close() error { return nil }"
+        }
+      ]
+    },
+    {
+      "id": "R04-MI03-C04",
+      "area": "Typed-capacity bridge and mutable ownership",
+      "result": "No new legacy fallback or aliasing defect identified",
+      "reason": "A present typed envelope is ingested before and suppresses legacy CPU/RAM declarations, including invalid or zero typed evidence. SetCapacityEnvelope stores a deep clone and preserves CPU/RAM producer timestamps. Positive CPU/RAM requirements require fresh typed evidence and, for RAM, available-byte headroom. Later metadata Set calls may refresh LastScan but cannot refresh CPU/RAM capability timestamps or replace typed values. Fleet and twin paths clone nested capacity data; omitted offering withdraws the previous fleet offering.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 527,
+          "end_line": 543,
+          "note": "Typed envelope first; guarded legacy CPU/RAM.",
+          "excerpt": "func heartbeatToCapabilitySet(msg protocol.Heartbeat, clientIP string) *capability.CapabilitySet {\n\tcs := capability.NewCapabilitySet(msg.NodeID)\n\n\t// ── Compute Capabilities from Offering (declared resources) ──\n\tif msg.Offering != nil {\n\t\tif msg.Offering.Capacity != nil {\n\t\t\tcs.SetCapacityEnvelope(msg.Offering.Capacity)\n\t\t}\n\t\tif msg.Offering.Capacity == nil && msg.Offering.CPUCores > 0 {\n\t\t\tcs.Set(capability.CapCPUCores, capability.TypeCompute, float64(msg.Offering.CPUCores), \"cores\", \"declared\")\n\t\t}\n\t\tif msg.Offering.CPUGHz > 0 {\n\t\t\tcs.Set(capability.CapCPUGHz, capability.TypeCompute, msg.Offering.CPUGHz, \"GHz\", \"declared\")\n\t\t}\n\t\tif msg.Offering.Capacity == nil && msg.Offering.RAMGB > 0 {\n\t\t\tcs.Set(capability.CapRAMGB, capability.TypeMemory, msg.Offering.RAMGB, \"GB\", \"declared\")\n\t\t}"
+        },
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "start_line": 27,
+          "end_line": 55,
+          "note": "Owned envelope, original timestamps and fractional units.",
+          "excerpt": "func (cs *CapabilitySet) SetCapacityEnvelope(envelope *protocol.CapacityEnvelope) {\n\tcs.mu.Lock()\n\tdefer cs.mu.Unlock()\n\tcs.capacity = protocol.CloneCapacityEnvelope(envelope)\n\tdelete(cs.Caps, CapCPUCores)\n\tdelete(cs.Caps, CapRAMGB)\n\tif cs.capacity == nil {\n\t\treturn\n\t}\n\tobservedAt := time.UnixMilli(cs.capacity.AtUnixMS)\n\tcs.LastScan = observedAt\n\tif !ObservationFresh(observedAt, time.Now()) {\n\t\treturn\n\t}\n\tif cs.Caps == nil {\n\t\tcs.Caps = make(map[string]Capability)\n\t}\n\tif value, ok := cs.capacity.BestEffortCPU(); ok {\n\t\tcs.Caps[CapCPUCores] = Capability{\n\t\t\tType: TypeCompute, Name: CapCPUCores, Value: float64(value) / 1000,\n\t\t\tUnit: \"cores\", Source: CapacitySourceVisibleBestEffort, Updated: observedAt,\n\t\t}\n\t}\n\tif value, ok := cs.capacity.BestEffortMemory(); ok {\n\t\tcs.Caps[CapRAMGB] = Capability{\n\t\t\tType: TypeMemory, Name: CapRAMGB, Value: float64(value) / (1 << 30),\n\t\t\tUnit: \"GiB\", Source: CapacitySourceVisibleBestEffort, Updated: observedAt,\n\t\t}\n\t}"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 76,
+          "end_line": 95,
+          "note": "Typed CPU/RAM cannot be overwritten by legacy SetObserved.",
+          "excerpt": "// SetObserved retains the producer observation time; it must not be receipt time.\nfunc (cs *CapabilitySet) SetObserved(name string, typ Type, value float64, unit, source string, observedAt time.Time) {\n\tcs.mu.Lock()\n\tdefer cs.mu.Unlock()\n\t// Typed evidence is authoritative, including an invalid or zero bound.\n\tif cs.capacity != nil && (name == CapCPUCores || name == CapRAMGB) {\n\t\treturn\n\t}\n\tif cs.Caps == nil {\n\t\tcs.Caps = make(map[string]Capability)\n\t}\n\tcs.Caps[name] = Capability{\n\t\tType:    typ,\n\t\tName:    name,\n\t\tValue:   value,\n\t\tUnit:    unit,\n\t\tSource:  source,\n\t\tUpdated: observedAt,\n\t}\n\tcs.LastScan = observedAt"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 291,
+          "end_line": 302,
+          "note": "Positive CPU/RAM minima invoke typed hard checks.",
+          "excerpt": "\t\tcap, present := cs.Get(r.Capability)\n\t\tusable := present && finiteNonnegative(cap.Value) && ObservationFresh(cap.Updated, now)\n\t\tif r.MinValue > 0 {\n\t\t\tif !usable || cap.Value < r.MinValue {\n\t\t\t\treturn 0\n\t\t\t}\n\t\t\tvar cpu, ram float64\n\t\t\tif r.Capability == CapCPUCores { cpu = r.MinValue }\n\t\t\tif r.Capability == CapRAMGB { ram = r.MinValue }\n\t\t\tif err := CheckResourceRequirements(cs.CapacityEnvelope(), cpu, ram, now); err != nil {\n\t\t\t\treturn 0\n\t\t\t}"
+        },
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "start_line": 89,
+          "end_line": 111,
+          "note": "Freshness and sampled RAM headroom requirements.",
+          "excerpt": "func CheckResourceRequirements(envelope *protocol.CapacityEnvelope, minCPUCores, minRAMGiB float64, now time.Time) error {\n\tif !finiteNonnegative(minCPUCores) || !finiteNonnegative(minRAMGiB) {\n\t\treturn fmt.Errorf(\"invalid CPU/RAM requirements\")\n\t}\n\tif minCPUCores == 0 && minRAMGiB == 0 {\n\t\treturn nil\n\t}\n\tif envelope == nil || !ObservationFresh(time.UnixMilli(envelope.AtUnixMS), now) {\n\t\treturn fmt.Errorf(\"CPU/RAM capacity observation missing or expired\")\n\t}\n\tif minCPUCores > 0 {\n\t\tvalue, ok := envelope.BestEffortCPU()\n\t\tif !ok || float64(value)/1000 < minCPUCores {\n\t\t\treturn fmt.Errorf(\"CPU capacity unknown or below positive minimum\")\n\t\t}\n\t}\n\tif minRAMGiB > 0 {\n\t\tvalue, ok := envelope.BestEffortMemoryAvailable()\n\t\tif !ok || float64(value)/(1<<30) < minRAMGiB {\n\t\t\treturn fmt.Errorf(\"memory headroom unknown or below positive minimum\")\n\t\t}\n\t}\n\treturn nil"
+        },
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 14,
+          "end_line": 31,
+          "note": "Sample forwarding and offering clone/withdrawal.",
+          "excerpt": "func ingestHeartbeatMetrics(manager *fleet.Manager, twin *digitaltwin.Twin, msg protocol.Heartbeat, clientIP string) {\n\tmanager.UpdateHeartbeat(msg.NodeID, msg.NodeGroup, msg.Platform, msg.Distro, msg.Arch,\n\t\tmsg.CPU, msg.RAM, msg.RAMTotal, msg.Disk, msg.DiskTotal, msg.NetSent, msg.NetRecv,\n\t\tmsg.Load1, msg.Load5, msg.Uptime, clientIP, msg.Sample)\n\toffering := fleet.Offering{}\n\tif msg.Offering != nil {\n\t\toffering = fleet.Offering{\n\t\t\tType: fleet.OfferingType(msg.Offering.Type), CPUCores: msg.Offering.CPUCores,\n\t\t\tCPUGHz: msg.Offering.CPUGHz, RAMGB: msg.Offering.RAMGB, GPUs: msg.Offering.GPUs,\n\t\t\tGPUModel: msg.Offering.GPUModel, VRAMGB: msg.Offering.VRAMGB,\n\t\t\tDiskGB: msg.Offering.DiskGB, BWGB: msg.Offering.BWGB,\n\t\t\tCapacity: protocol.CloneCapacityEnvelope(msg.Offering.Capacity),\n\t\t}\n\t}\n\t// An omitted offering withdraws the old snapshot instead of retaining it.\n\tmanager.SetOffering(msg.NodeID, offering)\n\tif twin != nil {\n\t\ttwin.UpdateNodeFromReal(heartbeatTwinNode(msg, time.Now()))"
+        },
+        {
+          "path": "protocol/capacity.go",
+          "start_line": 117,
+          "end_line": 136,
+          "note": "Deep clone includes nested pointers and slices.",
+          "excerpt": "func CloneCapacityEnvelope(c *CapacityEnvelope) *CapacityEnvelope {\n\tif c == nil {\n\t\treturn nil\n\t}\n\tout := *c\n\tout.CPUMillicores = cloneCapacityBound(c.CPUMillicores)\n\tout.MemoryTotalBytes = cloneCapacityBound(c.MemoryTotalBytes)\n\tout.MemoryAvailableBytes = cloneCapacityBound(c.MemoryAvailableBytes)\n\tout.Limitations = append([]string(nil), c.Limitations...)\n\treturn &out\n}\n\nfunc cloneCapacityBound(b CapacityBound) CapacityBound {\n\tif b.UpperBound != nil {\n\t\tvalue := *b.UpperBound\n\t\tb.UpperBound = &value\n\t}\n\tb.Sources = append([]string(nil), b.Sources...)\n\tb.Uncertainty = append([]CapacityUncertainty(nil), b.Uncertainty...)\n\treturn b"
+        }
+      ]
+    },
+    {
+      "id": "R04-MI03-C05",
+      "area": "Heartbeat twin timestamp and nil handling",
+      "result": "Original timestamp reaches use-time twin validation",
+      "reason": "The bridge stores Sample.AtUnixMS rather than receipt time. Invalid or missing metric evidence remains a negative sentinel. Stale/future capacity is not forwarded; the bridge introduces no host-RAM or one-core fallback. Twin normalization preserves the timestamp and clones capacity; simulation checks original freshness again at use. Nil Sample, Offering and Capacity are guarded, and twin is optional. The actual /ws composition supplies the required manager, lifecycle and storage services.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 35,
+          "end_line": 61,
+          "note": "Original sample time, invalid sentinels and optional-field guards.",
+          "excerpt": "func heartbeatTwinNode(msg protocol.Heartbeat, now time.Time) digitaltwin.TwinNode {\n\t// Negative load is an explicit unavailable sentinel rejected by the twin's\n\t// finite [0,1] checks. Zero CPU/RAM capacity means unknown without an envelope.\n\tn := digitaltwin.TwinNode{ID: msg.NodeID, CPULoad: -1, RAMUsed: -1, DiskUsed: -1}\n\tif msg.Sample != nil {\n\t\tn.SampleAtUnixMS = msg.Sample.AtUnixMS\n\t}\n\tif msg.Offering != nil && msg.Offering.Capacity != nil {\n\t\tat := msg.Offering.Capacity.AtUnixMS\n\t\tage := now.Sub(time.UnixMilli(at))\n\t\tif at > 0 && age >= -fleet.TelemetryFutureSkew && age <= fleet.TelemetryMaxAge {\n\t\t\tn.Capacity = protocol.CloneCapacityEnvelope(msg.Offering.Capacity)\n\t\t}\n\t}\n\tif fleet.SampleMetricAvailable(msg.Sample, \"cpu\", now) && finiteHeartbeatMetric(msg.CPU) && msg.CPU <= 100 {\n\t\tn.CPULoad = msg.CPU / 100\n\t}\n\tif fleet.SampleMetricAvailable(msg.Sample, \"ram\", now) && finiteHeartbeatMetric(msg.RAM) &&\n\t\tfiniteHeartbeatMetric(msg.RAMTotal) && msg.RAMTotal > 0 && msg.RAM <= msg.RAMTotal {\n\t\tn.RAMUsed = msg.RAM / msg.RAMTotal\n\t}\n\tif fleet.SampleMetricAvailable(msg.Sample, \"disk\", now) && msg.DiskTotal > 0 && msg.Disk <= msg.DiskTotal &&\n\t\tmsg.DiskTotal <= uint64(^uint(0)>>1) {\n\t\tn.DiskMB = int(msg.DiskTotal)\n\t\tn.DiskUsed = 1 - float64(msg.Disk)/float64(msg.DiskTotal)\n\t}\n\treturn n"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 389,
+          "end_line": 409,
+          "note": "Node normalization/replacement preserves timestamp.",
+          "excerpt": "func (t *Twin) UpdateNodeFromReal(node TwinNode) {\n\tt.mu.Lock()\n\tdefer t.mu.Unlock()\n\n\tif node.ID == \"\" {\n\t\treturn\n\t}\n\tnode = normalizeTwinNode(node)\n\texisting, ok := t.nodes[node.ID]\n\tif !ok {\n\t\texisting = &TwinNode{ID: node.ID}\n\t\tt.nodes[node.ID] = existing\n\t}\n\t// Preserve twin-local workload assignment lists; refresh the measured\n\t// reality from the heartbeat.\n\twls := existing.Workloads\n\treliable := existing.Reliable\n\t*existing = node\n\texisting.ID = node.ID\n\texisting.Workloads = wls\n\texisting.Reliable = reliable"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 487,
+          "end_line": 503,
+          "note": "Original capacity/load timestamps checked at use.",
+          "excerpt": "// Match the fleet consumer policy without treating recent receipt as evidence.\nfunc twinObservationCurrent(atUnixMS int64, now time.Time) bool {\n\tif atUnixMS <= 0 || now.UnixMilli() <= 0 {\n\t\treturn false\n\t}\n\tage := now.Sub(time.UnixMilli(atUnixMS))\n\treturn age >= -5*time.Second && age <= 2*time.Minute\n}\n\nfunc twinEvidenceIssue(node *TwinNode, now time.Time) string {\n\tif node.Capacity != nil && !twinObservationCurrent(node.Capacity.AtUnixMS, now) {\n\t\treturn \"CPU/RAM capacity is unknown: sample timestamp is missing, stale, or too far in the future\"\n\t}\n\tif (node.Capacity != nil || node.SampleAtUnixMS != 0) && !twinObservationCurrent(node.SampleAtUnixMS, now) {\n\t\treturn \"CPU/RAM/Disk load is unknown: sample timestamp is missing, stale, or too far in the future\"\n\t}\n\treturn \"\""
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 120,
+          "end_line": 150,
+          "note": "Placement validates current evidence and typed headroom.",
+          "excerpt": "\tif issue := twinEvidenceIssue(node, t.currentTime()); issue != \"\" {\n\t\treturn &SimulationResult{Score: 0, Issues: []string{issue}}\n\t}\n\tissues := []string{}\n\twarnings := []string{}\n\n\tcpuTotal, ramTotal, diskTotal := twinResourceTotals(node)\n\tramCurrent := node.RAMUsed\n\theadroomIssue := \"\"\n\tif node.Capacity != nil {\n\t\twarnings = append(warnings, \"Visible ceilings support a best-effort simulation; hidden constraints, contention, sample age and reservations require separate admission checks.\")\n\t\t// Host utilization does not measure cgroup headroom. Use the sampled\n\t\t// byte headroom for both the RAM load calculation and the request bound.\n\t\tavailable, known := node.Capacity.BestEffortMemoryAvailable()\n\t\tif known {\n\t\t\tramCurrent = 0\n\t\t\tif ramTotal > 0 {\n\t\t\t\tramCurrent = 1 - float64(available)/float64(1<<20)/ramTotal\n\t\t\t}\n\t\t}\n\t\tif ramReq > 0 {\n\t\t\tif !known {\n\t\t\t\theadroomIssue = \"RAM headroom is unknown\"\n\t\t\t} else if int64(ramReq) > available/(1<<20) {\n\t\t\t\tissues = append(issues, \"RAM request exceeds sampled visible headroom\")\n\t\t\t}\n\t\t}\n\t}\n\tnewCPULoad, cpuIssue := twinPlacementLoad(node.CPULoad, cpuReq, cpuTotal, \"CPU\")\n\tnewRAMUsed, ramIssue := twinPlacementLoad(ramCurrent, float64(ramReq), ramTotal, \"RAM\")\n\tnewDiskUsed, diskIssue := twinPlacementLoad(node.DiskUsed, float64(diskReq), diskTotal, \"Disk\")"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 1536,
+          "end_line": 1536,
+          "note": "Production lifecycle construction.",
+          "excerpt": "\tlifecycleMgr := lifecycle.NewManager(manager, connRegistry, wlMgr)"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 1550,
+          "end_line": 1550,
+          "note": "Production storage construction.",
+          "excerpt": "\tnodeStorageMgr := mount.NewNodeStorageManager()"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 4789,
+          "end_line": 4790,
+          "note": "Production /ws service composition.",
+          "excerpt": "\t\t}\n\t\tserveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions, proxySessions, wsAuthorization{Admin: authTokens.IsAdmin, Device: deviceAuth, DeviceToken: func(token string) bool { _, _, ok := authenticator.DeviceIdentity(token); return ok }})"
+        }
+      ]
+    }
+  ],
+  "lock_audit": {
+    "registry_held_during_cleanup": true,
+    "pending_lock_released_before_callback": true,
+    "observed_cleanup_acquisitions": [
+      "ConnRegistry.mu -> pendingMu (released before callback)",
+      "ConnRegistry.mu -> fleet.nodesMu (released), then fleet.node.mu (released)",
+      "ConnRegistry.mu -> lifecycle.Manager.mu (released)",
+      "ConnRegistry.mu -> capability.Graph.mu (released)",
+      "ConnRegistry.mu -> digitaltwin.Twin.mu (released)",
+      "ConnRegistry.mu -> NodeStorageManager.mu -> platform-specific MultiBackend removal / CachedBackend.mu -> concrete HTTPBackend.Close"
+    ],
+    "liveness_acquisition": "Graph callback captured under graph lock then released; node snapshots cloned and graph lock released; callback acquires fleet.nodesMu.RLock -> node.mu.RLock.",
+    "new_cycle_found": false,
+    "limits": "Current callback and concrete installed backend types only. This does not make arbitrary future callbacks/backends safe under the registry lock, prove bounded wall-clock latency under contention, or certify all repository lock orders."
+  },
+  "test_evidence": {
+    "execution": "NOT_RUN_BY_R04",
+    "files_read_only": [
+      "nexus/cmd/server/heartbeat_ingest_test.go",
+      "nexus/cmd/server/pulse_capability_test.go"
+    ],
+    "source_coverage_observed": [
+      "Typed capacity overrides advertised totals and is owned",
+      "Unknown, known zero, stale and future capacity do not manufacture positive CPU/RAM",
+      "Sample ownership and omitted-offering withdrawal",
+      "Twin bridge retains sample timestamp and rejects stale/future/invalid values"
+    ],
+    "suggested_master_probes": [
+      {
+        "name": "planner_composition_hard_pool_and_liveness",
+        "assertions": [
+          "A high-ranked hard-ineligible cell never reaches cognitive output.",
+          "All hard-eligible cells remain available when diagnostic MaxCandidates truncates candidate evaluations.",
+          "Removing, recovering or aging a node before the final fleet recheck excludes it.",
+          "Planner rejection and an entirely expired eligible pool propagate an error."
+        ]
+      },
+      {
+        "name": "cleanup_composition_generation_and_lock_progress",
+        "assertions": [
+          "A retired connection cannot remove replacement lifecycle, storage, graph or twin state.",
+          "Current-connection cleanup completes without a lock cycle while liveness queries and lifecycle restart dispatch run concurrently.",
+          "Replacement registration cannot publish until synchronous cleanup returns."
+        ]
+      },
+      {
+        "name": "ingest_to_twin_use_time_freshness",
+        "assertions": [
+          "A sample ingested once becomes unusable after its original deadline without another heartbeat.",
+          "Fresh receipt or capacity does not renew an old load SampleAtUnixMS.",
+          "Nil, invalid, zero and expired capacity cannot invoke host-capacity fallback."
+        ]
+      }
+    ],
+    "note": "Probes are suggestions only. No execution, compile, CI or source-bound cluster result is claimed."
+  },
+  "bounded_limits": [
+    "Only the requested integrations and direct consumers/dependencies needed to evaluate them were reviewed. A whole-file hash does not imply a full audit of every line.",
+    "Hard eligibility conclusions concern requirements supplied by the current adapter. Full workload-demand mapping, budget policy, reservations and atomic dispatch-time admission were not re-audited or certified.",
+    "Liveness and capacity checks are snapshots, not a transaction spanning later workload execution.",
+    "Sources are being integrated concurrently. Recorded files were reread after relevant deltas were inspected; this does not lock or freeze the repository.",
+    "No broad re-review of enrollment, reverse-stream authorization, HTTP trust boundaries, unrelated package races or earlier findings was performed."
+  ],
+  "concurrent_source_changes_reviewed": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "previous_sha256": "21ec2fb60d20e1721b57be1270ad78a6269237fc032602b552ef114adc488d7e",
+      "reviewed_sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91",
+      "start_line": 2719,
+      "end_line": 2719,
+      "change": "ZTP cleanup additionally removes the twin node; this local locked deletion adds no registry re-entry."
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "previous_sha256": "f3065ff517e6287dd4a2aab86700cb89d7657035f5b9b7ea491f0043c7b92d04",
+      "reviewed_sha256": "592c7c5a3523505e97caa82d20eebb899490b5d28dd86dd56f8a530e8bc16d80",
+      "start_line": 410,
+      "end_line": 418,
+      "change": "Reverse delivery calls changed to origin-aware DeliverFrom/DeliverDataFrom; these call-site replacements do not alter the requested teardown/capacity/heartbeat logic. Reverse internals remain outside this review."
+    }
+  ],
+  "source_integrity": {
+    "hash_algorithm": "SHA-256 of exact raw file bytes",
+    "line_numbers": "One-based, splitting recorded UTF-8 source on LF. CRLF bytes remain part of the hash.",
+    "all_manifest_files_reread_and_matched": true,
+    "atomic_repository_snapshot": false
+  },
+  "source_manifest": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "bytes": 264928,
+      "sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91",
+      "role": "primary integration source"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "bytes": 20570,
+      "sha256": "592c7c5a3523505e97caa82d20eebb899490b5d28dd86dd56f8a530e8bc16d80",
+      "role": "primary integration source"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest.go",
+      "bytes": 3436,
+      "sha256": "ce46c98b9f214ade46b8a6a4dd10f0ec4137a560bad320ed78344f30e6b0caa7",
+      "role": "primary integration source"
+    },
+    {
+      "path": "nexus/internal/planner/planner.go",
+      "bytes": 26022,
+      "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/capability/capability.go",
+      "bytes": 12655,
+      "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/digitaltwin/twin.go",
+      "bytes": 20319,
+      "sha256": "883c1ec720827964dc8bc1bc0e8500e9f19e201558b37203b7d4becb46cb4f6d",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "bytes": 55343,
+      "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 13779,
+      "sha256": "0adb2898cd643a944ed021981fb4efdda5da8885410aa512d27e314c8814f4df",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/lifecycle/manager.go",
+      "bytes": 17400,
+      "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "bytes": 7818,
+      "sha256": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "protocol/capacity.go",
+      "bytes": 4400,
+      "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/capability/capacity.go",
+      "bytes": 3746,
+      "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler.go",
+      "bytes": 23314,
+      "sha256": "43ade5b5d93c660e66bae8dbb9926d31393ca64616f7adb73439dc68726c8af4",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/mount/bridge.go",
+      "bytes": 29575,
+      "sha256": "65a9a97efd3591c30d57e6b72725eeac9fd2d4d5e650f5b1dfbccc73f1a4735a",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/mount/backend.go",
+      "bytes": 10856,
+      "sha256": "642ee0824c60becd08838e71594052f129d2144f8a2fc595e2dbd60948fb6bda",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/mount/vfs_sync.go",
+      "bytes": 13674,
+      "sha256": "483e3320aabf1c859b57145a96056d20f1408cdb0f6c635d470b558c9238cafa",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/mount/vfs_fuse.go",
+      "bytes": 16924,
+      "sha256": "53e425f6c121988b5fa9eb4fb38770edb317ed05ffcb0405e1c73765c36cb1d3",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+      "bytes": 4729,
+      "sha256": "e342ab7db0cd3597e1ab3a66fcd8271a48d07140c4ceb67f475bdd538c0da8f6",
+      "role": "read-only regression source; not executed"
+    },
+    {
+      "path": "nexus/cmd/server/pulse_capability_test.go",
+      "bytes": 7258,
+      "sha256": "c493a95817a24dd49b3527170ecc2ed313025ac663692f8aaa7baff8a6c954c0",
+      "role": "read-only regression source; not executed"
+    },
+    {
+      "path": "nexus/internal/execintelligence/doc.go",
+      "bytes": 671,
+      "sha256": "1956047e3271ba986b85b17874f3abfd9deff0b63d379e73bb529d4c8d1d14a1",
+      "role": "scoped dependency/source contract"
+    },
+    {
+      "path": "nexus/internal/execintelligence/engine.go",
+      "bytes": 14714,
+      "sha256": "04002b313e7c9bef25bafb56542d2750b7352d22fc364be9b0ca947d4dc84dd5",
+      "role": "scoped dependency/source contract"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 package fabric
 
 import (
+	"context"
 	"testing"
 
 	"github.com/omega-vps/sentry/internal/filesystem"
 	"github.com/omega-vps/sentry/internal/linux"
+	"github.com/omega-vps/sentry/internal/resource"
 )
 
 func TestNew_AllNil(t *testing.T) {
@@ -83,4 +85,14 @@ func TestTypeChecks(t *testing.T) {
 	_ = (*LinuxAPI)(nil)
 	_ = linux.FeatureCgroupsV2
 	_ = filesystem.ReadOptions{}
+}
+
+func TestResourceAPICapacityPreservesCancellation(t *testing.T) {
+	api := &ResourceAPI{rm: &resource.Manager{Inventory: resource.NewResourceInventory()}}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	capacity, err := api.Capacity(ctx)
+	if capacity != nil || err != context.Canceled {
+		t.Fatalf("fabric manufactured capacity after cancellation: %+v %v", capacity, err)
+	}
 }

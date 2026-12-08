@@ -1,0 +1,473 @@
+{
+  "schema": "omegavps.reality.deployment-admission-repair.v1",
+  "worker": "R05",
+  "date": "2026-12-07",
+  "status": "source_frozen_pending_master_validation05",
+  "authorization": {
+    "production_write_scope": [
+      "nexus/cmd/server/main.go: deployment handler registration callback only",
+      "nexus/cmd/server/deployment_admission.go"
+    ],
+    "test_write_scope": [
+      "nexus/cmd/server/deployment_admission_test.go"
+    ],
+    "report": "audit/reality/workers/deployment-admission-repair.json",
+    "source04": "unchanged immutable validation snapshot; these changes require validation05",
+    "execution": "Local native filesystem reads/writes only. No shell, Go execution, gofmt, browser, server, or subagents."
+  },
+  "source_manifest": {
+    "source_file_count": 3,
+    "files": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "bytes": 263078,
+        "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+        "lines": 7107,
+        "change": "replace_deployment_callback_only"
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission.go",
+        "bytes": 2766,
+        "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+        "lines": 83,
+        "change": "new_file"
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission_test.go",
+        "bytes": 16107,
+        "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+        "lines": 249,
+        "change": "new_file"
+      }
+    ],
+    "main_preimage": {
+      "path": "nexus/cmd/server/main.go",
+      "bytes": 263671,
+      "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+      "changed_line_start": 3013,
+      "changed_line_end": 3035
+    },
+    "main_postimage_changed_lines": {
+      "line_start": 3013,
+      "line_end": 3018
+    },
+    "preservation": {
+      "single_exact_callback_replacement": true,
+      "prefix_and_suffix_byte_identical": true,
+      "ordinary_admission_helpers_untouched": true,
+      "ordinary_admission_main_edits_untouched": true,
+      "ztp_twin_cleanup_untouched": true,
+      "security_main_edits_untouched": true
+    },
+    "unchanged_referenced_contracts": [
+      {
+        "path": "nexus/cmd/server/planner_admission.go",
+        "bytes": 5004,
+        "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+        "unchanged_since_task_read": true
+      },
+      {
+        "path": "nexus/internal/capability/capacity.go",
+        "bytes": 3770,
+        "sha256": "f1488b1bb43e212f5fb6e5f926366bb2904182e8ce019d64d1e90416b19169e6",
+        "unchanged_since_task_read": true
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "bytes": 55722,
+        "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd",
+        "unchanged_since_task_read": true
+      },
+      {
+        "path": "nexus/internal/intent/intent.go",
+        "bytes": 13407,
+        "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735",
+        "unchanged_since_task_read": true
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "bytes": 14908,
+        "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+        "unchanged_since_task_read": true
+      },
+      {
+        "path": "protocol/capacity.go",
+        "bytes": 4514,
+        "sha256": "244173e9c518736824753c23fb821d0846a60747291ae6176698786971002287",
+        "unchanged_since_task_read": true
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "DAR05-01",
+      "related_finding": "SAIR03-02",
+      "severity": "P2",
+      "user_status": "source_repaired_runtime_validation_pending",
+      "title": "Admit each deployment broadcast target using fresh ALIVE status and default typed CPU/RAM floors",
+      "root_cause": "serve/deploy/host compile to a separate deploy action. Its callback formerly enumerated ALIVE or OVERLOADED nodes and called RunDistributed using status alone, bypassing the guarded ordinary execute action. A heartbeat could therefore make absent or unusable typed capacity a deployment target.",
+      "before_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3013,
+          "line_end": 3035,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+          "detail": "Status-only ALIVE/OVERLOADED enumeration and direct deployment broadcast."
+        },
+        {
+          "path": "nexus/internal/intent/intent.go",
+          "line_start": 328,
+          "line_end": 348,
+          "detail": "serve/deploy/host lifecycle reaches provision, deploy, then monitor."
+        }
+      ],
+      "after_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3013,
+          "line_end": 3018,
+          "detail": "Production deploy callback uses the tested admission handler; existing distributed-executor strategy, reducer, timeout, payload, and output collector remain wired."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "line_start": 41,
+          "line_end": 75,
+          "detail": "Request-local default policy, identity-only enumeration, deduplication, current GetNode snapshots, clock after lookups, per-target checkNode, zero-target error, context guard, then executor entry."
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 14,
+          "line_end": 18,
+          "detail": "Existing policy floors: CPU 0.5 cores, sampled memory headroom 0.5 GiB."
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 66,
+          "line_end": 84,
+          "detail": "Requires fresh ALIVE transport liveness and fresh typed CPU/RAM bounds; positive legacy values cannot substitute."
+        },
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "line_start": 11,
+          "line_end": 22,
+          "detail": "Inclusive maximum age 2 minutes and maximum future skew 5 seconds."
+        },
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "line_start": 85,
+          "line_end": 111,
+          "detail": "Checks original capacity observation timestamp and usable typed millicore/byte bounds; memory is available headroom, not total alone."
+        }
+      ],
+      "api": {
+        "factory": "func newAdmittedDeploymentHandler(nodes deploymentNodeReader, run func(context.Context, []string, string) (string, error), record func(string, string, string), now func() time.Time) intent.StepHandler",
+        "reader": [
+          "ListNodes() []*fleet.Node",
+          "GetNode(string) *fleet.Node"
+        ],
+        "exported_api_changes": []
+      },
+      "policy": {
+        "selection": "Preserve the existing genuine broadcast model, but broadcast only to distinct eligible current fleet node identities. Every candidate is re-fetched before admission.",
+        "requires_status": "ALIVE",
+        "reject_statuses": "All non-ALIVE states, including OVERLOADED.",
+        "min_cpu_millicores": 500,
+        "min_available_ram_bytes": 536870912,
+        "available_ram_rule": "BestEffortMemoryAvailable clamps sampled headroom to a usable total bound. Missing total cannot establish usable headroom.",
+        "max_age_ms": 120000,
+        "max_future_skew_ms": 5000,
+        "capacity_clock": "Original envelope AtUnixMS; never replaced by heartbeat receipt time. Check clock obtained after candidate lookups.",
+        "liveness_clock": "Current fleet snapshot LastSeen is independently age-gated.",
+        "unknown_and_zero": "Absent, missing-key/nil-bound, incomplete, unsupported, stale or excessive-future evidence fails closed. Known zero remains known but is below either positive floor. Positive legacy CPU/RAM cannot rescue invalid or absent typed evidence.",
+        "gpu": "No GPU inference from goal/payload text or budget maxima. Existing intent request demand-schema bridge remains unresolved; this deployment policy imposes CPU/RAM floors only.",
+        "scope": "Use protocol-approved measured or hidden-ancestors-only visible best-effort bounds; no entitlement, dedicated-capacity, or reservation claim.",
+        "zero_eligible": "Return error, report deploy failed, invoke distributed executor zero times. No fallback to all fleet nodes.",
+        "errors": "Executor errors propagate; no deployed-to success record on failure. Context is checked before enumeration and immediately before executor entry.",
+        "broadcast_contract": {
+          "command": "deploy:<original intent payload>",
+          "strategy": "executor.SplitByNode",
+          "reducer": "concat",
+          "timeout_seconds": 300
+        }
+      },
+      "reproducer_ideas": [
+        {
+          "name": "compiled_lifecycle_zero_eligibility",
+          "setup": "For each serve/deploy/host goal, let provision succeed. Supply connected ALIVE nodes with missing/zero/stale typed capacity plus an OVERLOADED otherwise-valid node.",
+          "expectation": "Compiled deploy action fails, monitor does not run, and zero executor calls/outbound command frames are emitted to denied targets.",
+          "source_test": "TestDeploymentLifecycleRejectsAllIneligibleTargets",
+          "executed": false
+        },
+        {
+          "name": "mixed_broadcast_positive_control",
+          "setup": "Two fresh ALIVE nodes satisfy 500 millicores and 512 MiB headroom, including a CPU-only node. Mix overloaded and duplicate candidates and a GPU-word payload.",
+          "expectation": "Exactly the two eligible identities are dispatched once each; CPU-only target is retained; original payload/strategy/reducer/timeout remain.",
+          "source_test": "TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets",
+          "executed": false
+        },
+        {
+          "name": "recheck_expired_sample_after_lookup_delay",
+          "setup": "Candidate list is initially usable. Advance the test clock after GetNode while updating LastSeen but retaining original capacity AtUnixMS.",
+          "expectation": "No executor call; fresh receipt does not revive expired typed capacity.",
+          "source_test": "TestDeploymentClockAfterLookupRejectsExpiredCapacity",
+          "executed": false
+        }
+      ]
+    },
+    {
+      "id": "DAR05-02",
+      "related_finding": "SAIR03-03",
+      "user_status": "intentional_explicit_administrative_policy_boundary_unchanged",
+      "title": "Cluster exec remains a separate explicitly requested administrative route",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5993,
+          "line_end": 6068,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "detail": "Explicit nodes remain caller-selected; omitted nodes use ALIVE/OVERLOADED enumeration; this route still calls RunDistributed directly, as authorized."
+        }
+      ],
+      "preservation": {
+        "byte_identical_to_preimage": true,
+        "route_block_bytes": 2387,
+        "route_block_sha256": "58556f475b3770cd632c8368f6e85de1252212abe9e8f386c245c9c8d9688f2f"
+      },
+      "qualification": "This repair is not a global executor admission policy and makes no claim that cluster exec obeys ordinary or deployment resource floors. Administrative-route authentication and policy are not changed or re-audited."
+    }
+  ],
+  "tests": {
+    "new_file": "nexus/cmd/server/deployment_admission_test.go",
+    "new_test_functions": 8,
+    "methods": [
+      {
+        "name": "TestDeploymentLifecycleRejectsAllIneligibleTargets",
+        "line": 33
+      },
+      {
+        "name": "TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets",
+        "line": 68
+      },
+      {
+        "name": "TestDeploymentRechecksCurrentSnapshotAndOriginalTimes",
+        "line": 105
+      },
+      {
+        "name": "TestDeploymentClockAfterLookupRejectsExpiredCapacity",
+        "line": 144
+      },
+      {
+        "name": "TestDeploymentFreshnessBoundaryUsesCurrentSnapshot",
+        "line": 156
+      },
+      {
+        "name": "TestDeploymentFailureAndCancellationDoNotReportSuccess",
+        "line": 170
+      },
+      {
+        "name": "TestDeploymentMissingDependenciesFailClosed",
+        "line": 195
+      },
+      {
+        "name": "TestDeploymentAdmissionBroadcastProperty",
+        "line": 211
+      }
+    ],
+    "coverage_source": {
+      "compiled_lifecycle_goals": [
+        "serve",
+        "deploy",
+        "host"
+      ],
+      "compiled_lifecycle_negative_and_positive": true,
+      "lifecycle_seam": "Real intent.NewEngine, Compile, Execute and the exact production deployment handler factory; provision, monitor, and distributed executor are explicit stubs.",
+      "current_snapshot_rejection_cases": 17,
+      "freshness_boundary_cases": 2,
+      "cancellation_and_failure_cases": 3,
+      "dependency_failure_cases": 3,
+      "property": {
+        "name": "TestDeploymentAdmissionBroadcastProperty",
+        "configured_trials": 500,
+        "seed": 5020302,
+        "oracle": "Independent integer-unit expected target set from generated status, liveness age, capacity age, knownness, millicores, total MiB and available MiB. Deduplicated eligible-set equality; no execution when empty.",
+        "executed_trials": 0
+      }
+    },
+    "executed_test_functions": 0,
+    "compile_executed": false,
+    "gofmt_executed": false,
+    "static_checks": {
+      "new_declarations_unique_in_server_go_files": true,
+      "server_go_files_name_scanned": 28,
+      "imports_and_fixture_api_manually_checked": true,
+      "readback_exact": true
+    },
+    "test_dependency": "Reuses admissionTestCapacity/admissionTestNode in existing planner_admission_test.go. Include that unchanged test file and planner_admission.go in master package validation.",
+    "master_validation05_required": [
+      {
+        "check": "Compile and run source-bound nexus/cmd/server package tests with all existing admission tests and the new deployment helper/tests.",
+        "status": "pending_master"
+      },
+      {
+        "check": "Through authenticated POST /api/intents, test serve/deploy/host against isolated WebSocket peers. Count real command envelopes and require zero denied-target frames plus fresh positive controls; await lifecycle completion explicitly.",
+        "status": "pending_master"
+      },
+      {
+        "check": "Retain existing ordinary run/execute no-admission zero-dispatch and request-local GPU regressions.",
+        "status": "pending_master"
+      },
+      {
+        "check": "Optional preimage witness: compare the preimage deployment callback under the same production lifecycle seam; it targets ALIVE/OVERLOADED unknown capacity. No preimage runtime witness was executed here.",
+        "status": "not_executed"
+      }
+    ]
+  },
+  "coverage": {
+    "manual_reviewed_source_file_count": 10,
+    "entire_file_manual_reviews": 5,
+    "targeted_or_context_manual_reviews": 5,
+    "manual_reviewed_source_paths": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "mode": "targeted_spans",
+        "ranges": [
+          [
+            2940,
+            2950
+          ],
+          [
+            2980,
+            3035
+          ],
+          [
+            3140,
+            3165
+          ],
+          [
+            4196,
+            4228
+          ],
+          [
+            5992,
+            6068
+          ]
+        ]
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission.go",
+        "mode": "entire_file"
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission_test.go",
+        "mode": "entire_file"
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission.go",
+        "mode": "entire_file"
+      },
+      {
+        "path": "nexus/internal/capability/capacity.go",
+        "mode": "entire_file"
+      },
+      {
+        "path": "protocol/capacity.go",
+        "mode": "entire_file"
+      },
+      {
+        "path": "nexus/internal/intent/intent.go",
+        "mode": "targeted_spans",
+        "ranges": [
+          [
+            40,
+            105
+          ],
+          [
+            120,
+            188
+          ],
+          [
+            189,
+            279
+          ],
+          [
+            309,
+            355
+          ]
+        ]
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "mode": "targeted_contracts",
+        "contracts": [
+          "Node/Offering/NodeStatus types",
+          "Manager.GetNode/ListNodes snapshot ownership",
+          "OfferingCPU/StatusAlive/StatusOverloaded/StatusCrashed names"
+        ]
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "mode": "targeted_spans",
+        "ranges": [
+          [
+            1,
+            135
+          ]
+        ]
+      },
+      {
+        "path": "nexus/cmd/server/deploy_actor.go",
+        "mode": "context_only_targeted_spans",
+        "ranges": [
+          [
+            1,
+            140
+          ]
+        ]
+      }
+    ],
+    "declaration_name_scan_source_file_count": 28,
+    "declaration_scan_only_not_manual_review_count": 22,
+    "unique_source_paths_read_count": 32,
+    "review_report_count": 1,
+    "review_report": {
+      "path": "audit/reality/workers/server-admission-independent-review.json",
+      "sha256": "121b102aa7cef562373632c80a609b1a7a0ca9ec00f0af059df7713676a6fff6",
+      "primary_record": "SAIR03-02"
+    },
+    "repaired_admission_findings": 1,
+    "explicit_boundary_records": 1,
+    "advertised_document_claims_newly_audited": 0,
+    "repository_wide_source_denominator": null,
+    "unreviewed_repository_source_count": null,
+    "qualification": "Counts cover this bounded repair only. The 22 additional files received a declaration-name collision scan, not a manual behavioral audit. No coverage extrapolation, no new document-claim audit, and no runtime success claim."
+  },
+  "remaining_limits": [
+    {
+      "id": "SAIR03-01",
+      "status": "outside_authorized_deployment_scope_separate_owner",
+      "detail": "Queued registry sends and cancellation/origin-at-write concerns are not repaired here. The new deployment guard runs at distributed-executor entry, not atomically with later socket writes."
+    },
+    {
+      "id": "DAR05-LIMIT-02",
+      "status": "unchanged",
+      "detail": "Typed visible best-effort bounds and a fresh snapshot are not an atomic capacity reservation. State can change after admission; this repair does not add scheduling leases or commitment accounting."
+    },
+    {
+      "id": "DAR05-LIMIT-03",
+      "status": "explicit_unresolved_request_schema_bridge",
+      "detail": "Actual intent schema has budget maxima, not typed minimum demand fields. No schema invented, no budget-to-minimum conversion, and no GPU inference."
+    },
+    {
+      "id": "DAR05-LIMIT-04",
+      "status": "unchanged_provision_side_effects",
+      "detail": "Provision remains before deploy in the existing lifecycle. A later deployment admission failure does not claim to roll back provisioning or repair unrelated lifecycle semantics."
+    }
+  ],
+  "freeze": {
+    "production_source_frozen": true,
+    "ownership_returned_to": "master",
+    "further_source_writes_planned": false,
+    "manifest_readback_and_source_hash_check_required": true,
+    "validation_owner": "master validation05"
+  }
+}

@@ -26,15 +26,16 @@ const (
 
 // Offering describes the resources a node contributes to the mesh Reservoir.
 type Offering struct {
-	Type     OfferingType `json:"type"` // "full", "cpu", "gpu", "bandwidth", "storage"
-	CPUCores int          `json:"cpu_cores,omitempty"`
-	CPUGHz   float64      `json:"cpu_ghz,omitempty"`
-	RAMGB    float64      `json:"ram_gb,omitempty"`
-	GPUs     int          `json:"gpus,omitempty"`
-	GPUModel string       `json:"gpu_model,omitempty"`
-	VRAMGB   float64      `json:"vram_gb,omitempty"`
-	DiskGB   uint64       `json:"disk_gb,omitempty"`
-	BWGB     uint64       `json:"bw_gb,omitempty"` // GB per month
+	Type     OfferingType      `json:"type"` // "full", "cpu", "gpu", "bandwidth", "storage"
+	CPUCores int               `json:"cpu_cores,omitempty"`
+	CPUGHz   float64           `json:"cpu_ghz,omitempty"`
+	RAMGB    float64           `json:"ram_gb,omitempty"`
+	GPUs     int               `json:"gpus,omitempty"`
+	GPUModel string            `json:"gpu_model,omitempty"`
+	VRAMGB   float64           `json:"vram_gb,omitempty"`
+	DiskGB   uint64            `json:"disk_gb,omitempty"`
+	BWGB     uint64            `json:"bw_gb,omitempty"`    // GB per month
+	Capacity *CapacityEnvelope `json:"capacity,omitempty"` // visible bounds with explicit uncertainty
 }
 
 // Envelope wraps every message on the WebSocket.
@@ -53,24 +54,104 @@ type ServiceAdvert struct {
 
 // Heartbeat is sent periodically from Sentinel to Core.
 type Heartbeat struct {
-	NodeID    string          `json:"node_id"`
-	CPU       float64         `json:"cpu"`        // percent
-	RAM       float64         `json:"ram"`        // MB used
-	RAMTotal  float64         `json:"ram_total"`  // MB total
-	Disk      uint64          `json:"disk"`       // MB free
-	DiskTotal uint64          `json:"disk_total"` // MB total
-	NetSent   uint64          `json:"net_sent"`   // bytes since last heartbeat
-	NetRecv   uint64          `json:"net_recv"`   // bytes since last heartbeat
-	Uptime    uint64          `json:"uptime"`     // seconds
-	Load1     float64         `json:"load_1"`     // 1m load average
-	Load5     float64         `json:"load_5"`     // 5m load average
-	Token     string          `json:"token,omitempty"`
-	NodeGroup string          `json:"node_group,omitempty"` // circuit/group name
-	Platform  string          `json:"platform,omitempty"`   // "linux", "windows"
-	Distro    string          `json:"distro,omitempty"`     // "ubuntu 22.04", "windows server 2022"
-	Arch      string          `json:"arch,omitempty"`       // "amd64", "arm64"
-	Services  []ServiceAdvert `json:"services,omitempty"`   // services this node runs
-	Offering  *Offering       `json:"offering,omitempty"`   // resource contribution (set once)
+	NodeID    string           `json:"node_id"`
+	CPU       float64          `json:"cpu"`        // percent
+	RAM       float64          `json:"ram"`        // MB used
+	RAMTotal  float64          `json:"ram_total"`  // MB total
+	Disk      uint64           `json:"disk"`       // MB free
+	DiskTotal uint64           `json:"disk_total"` // MB total
+	NetSent   uint64           `json:"net_sent"`   // bytes since last heartbeat
+	NetRecv   uint64           `json:"net_recv"`   // bytes since last heartbeat
+	Uptime    uint64           `json:"uptime"`     // seconds
+	Load1     float64          `json:"load_1"`     // 1m load average
+	Load5     float64          `json:"load_5"`     // 5m load average
+	Token     string           `json:"token,omitempty"`
+	NodeGroup string           `json:"node_group,omitempty"` // circuit/group name
+	Platform  string           `json:"platform,omitempty"`   // "linux", "windows"
+	Distro    string           `json:"distro,omitempty"`     // "ubuntu 22.04", "windows server 2022"
+	Arch      string           `json:"arch,omitempty"`       // "amd64", "arm64"
+	Services  []ServiceAdvert  `json:"services,omitempty"`   // services this node runs
+	Offering  *Offering        `json:"offering,omitempty"`   // resource contribution (set once)
+	Sample    *HeartbeatSample `json:"sample,omitempty"`     // nil for legacy/unknown measurements
+}
+
+// HeartbeatSample records measurement provenance, independently of receipt/liveness.
+// A nil sample or an absent Valid key means unknown; a present false key is invalid.
+// A valid zero is measured data. AtUnixMS is the original collection time, and
+// NetworkWindowMS is the actual interval ending at that time for the byte deltas.
+type HeartbeatSample struct {
+	AtUnixMS        int64             `json:"at_unix_ms"`
+	NetworkWindowMS int64             `json:"network_window_ms,omitempty"`
+	Source          string            `json:"source"`
+	Valid           map[string]bool   `json:"valid"`
+	Errors          map[string]string `json:"errors,omitempty"`
+}
+
+const (
+	HeartbeatSourceHostOS  = "host_os"
+	HeartbeatSourceUnknown = "unknown"
+	// Bound duration conversion at consumers without imposing a sampling cadence.
+	MaxHeartbeatNetworkWindowMS int64 = (1<<63 - 1) / int64(time.Millisecond)
+)
+
+// CloneHeartbeatSample returns an independent, bounded, conservative copy for
+// storage/forwarding. Only cpu, ram, disk, network, load and uptime keys survive.
+// Source and error text are allowlisted categories; raw probe errors are never
+// copied. Unknown source/missing time cannot support a validity claim. Conflicting
+// errors invalidate that metric. Invalid network windows cannot be usable zeros.
+// This never substitutes receipt time, infers legacy validity, or decides freshness.
+// The caller must own the input maps while cloning them.
+func CloneHeartbeatSample(sample *HeartbeatSample) *HeartbeatSample {
+	if sample == nil {
+		return nil
+	}
+	out := &HeartbeatSample{AtUnixMS: sample.AtUnixMS, Source: HeartbeatSourceUnknown}
+	if out.AtUnixMS < 0 {
+		out.AtUnixMS = 0
+	}
+	if sample.Source == HeartbeatSourceHostOS {
+		out.Source = HeartbeatSourceHostOS
+	}
+	for _, key := range [...]string{"cpu", "ram", "disk", "network", "load", "uptime"} {
+		valid, known := sample.Valid[key]
+		if !known {
+			continue
+		}
+		category := ""
+		if raw := sample.Errors[key]; raw != "" {
+			switch raw {
+			case "probe_failed", "empty_result", "baseline_unavailable", "counter_reset", "invalid_window", "unsupported":
+				category = raw
+			default:
+				category = "probe_failed"
+			}
+			valid = false
+		}
+		if valid && out.Source != HeartbeatSourceHostOS {
+			valid, category = false, "unsupported"
+		}
+		if valid && out.AtUnixMS <= 0 {
+			valid, category = false, "probe_failed"
+		}
+		if key == "network" && valid {
+			if sample.NetworkWindowMS <= 0 || sample.NetworkWindowMS > MaxHeartbeatNetworkWindowMS {
+				valid, category = false, "invalid_window"
+			} else {
+				out.NetworkWindowMS = sample.NetworkWindowMS
+			}
+		}
+		if out.Valid == nil {
+			out.Valid = make(map[string]bool, 6)
+		}
+		out.Valid[key] = valid
+		if category != "" {
+			if out.Errors == nil {
+				out.Errors = make(map[string]string, 6)
+			}
+			out.Errors[key] = category
+		}
+	}
+	return out
 }
 
 // Shutdown is sent when the Sentry is shutting down gracefully.
@@ -412,6 +493,7 @@ func MarshalEnv(env Envelope) []byte {
 
 // MarshalHeartbeat encodes a Heartbeat as an envelope.
 func MarshalHeartbeat(h Heartbeat) Envelope {
+	h.Sample = CloneHeartbeatSample(h.Sample)
 	return NewEnvelope(TypeHeartbeat, h)
 }
 
@@ -468,30 +550,55 @@ const BinaryProtocolName = "omegavps-binary"
 // ProtocolVersion is the current wire protocol version.
 const ProtocolVersion = 1
 
-// MarshalEnvBinary encodes an envelope as a compact binary frame.
-// If the type string exceeds 65535 bytes or data exceeds 4GB, they are
-// silently truncated to fit the wire format (both limits are far beyond
-// any real message size).
-func MarshalEnvBinary(env Envelope) []byte {
-	typeLen := len(env.Type)
-	if typeLen > 65535 {
-		typeLen = 65535
+// binaryIdentifierPrefix validates an identifier and limits it to the uint16
+// byte length supported by the wire format without splitting a UTF-8 rune.
+func binaryIdentifierPrefix(value string) (string, bool) {
+	if !utf8.ValidString(value) {
+		return "", false
 	}
-	dataLen := len(env.Data)
-	if dataLen > 4294967295 {
-		dataLen = 4294967295
+	const maxLen = 1<<16 - 1
+	if len(value) > maxLen {
+		end := maxLen
+		for !utf8.RuneStart(value[end]) {
+			end--
+		}
+		value = value[:end]
 	}
+	return value, true
+}
 
-	buf := make([]byte, 1+2+typeLen+4+dataLen)
+// MarshalEnvBinary encodes an envelope as a compact binary frame.
+// Type strings longer than 65535 bytes are truncated at a UTF-8 rune boundary.
+// Data longer than the uint32 wire limit is truncated to that limit.
+// It returns nil for invalid UTF-8 types or frames too large to fit in an int.
+func MarshalEnvBinary(env Envelope) []byte {
+	messageType, valid := binaryIdentifierPrefix(env.Type)
+	if !valid {
+		return nil
+	}
+	typeLen := len(messageType)
+	dataLen := uint64(len(env.Data))
+	if dataLen > 1<<32-1 {
+		dataLen = 1<<32 - 1
+	}
+	headerLen := 7 + typeLen
+	maxInt := int(^uint(0) >> 1)
+	if dataLen > uint64(maxInt-headerLen) {
+		return nil
+	}
+	payloadLen := int(dataLen)
+
+	buf := make([]byte, headerLen+payloadLen)
 	buf[0] = binaryMagic
 	binary.BigEndian.PutUint16(buf[1:3], uint16(typeLen))
-	copy(buf[3:3+typeLen], env.Type[:typeLen])
-	binary.BigEndian.PutUint32(buf[3+typeLen:7+typeLen], uint32(dataLen))
-	copy(buf[7+typeLen:], env.Data[:dataLen])
+	copy(buf[3:3+typeLen], messageType)
+	binary.BigEndian.PutUint32(buf[3+typeLen:headerLen], uint32(dataLen))
+	copy(buf[headerLen:], env.Data[:payloadLen])
 	return buf
 }
 
-// UnmarshalEnvBinary decodes a binary envelope frame.
+// UnmarshalEnvBinary decodes a binary envelope frame. The declared data length
+// must match all remaining bytes in the frame.
 func UnmarshalEnvBinary(data []byte) (Envelope, error) {
 	if len(data) < 7 {
 		return Envelope{}, fmt.Errorf("binary envelope too short (%d bytes)", len(data))
@@ -501,40 +608,52 @@ func UnmarshalEnvBinary(data []byte) (Envelope, error) {
 	}
 
 	typeLen := int(binary.BigEndian.Uint16(data[1:3]))
-	if 3+typeLen+4 > len(data) {
-		return Envelope{}, fmt.Errorf("truncated type field (need %d bytes, have %d)", 3+typeLen+4, len(data))
+	if typeLen > len(data)-7 {
+		return Envelope{}, fmt.Errorf("truncated type field (need %d bytes, have %d)", 7+typeLen, len(data))
 	}
-	if !utf8.Valid(data[3 : 3+typeLen]) {
+	typeEnd := 3 + typeLen
+	if !utf8.Valid(data[3:typeEnd]) {
 		return Envelope{}, fmt.Errorf("non-UTF-8 type string")
 	}
 
-	dataStart := 3 + typeLen
-	dataLen := int(binary.BigEndian.Uint32(data[dataStart : dataStart+4]))
-	if dataStart+4+dataLen > len(data) {
-		return Envelope{}, fmt.Errorf("truncated data field (need %d bytes, have %d)", dataStart+4+dataLen, len(data))
+	payloadStart := typeEnd + 4
+	dataLen := uint64(binary.BigEndian.Uint32(data[typeEnd:payloadStart]))
+	// Compare lengths before converting or adding an untrusted uint32 to an int.
+	// This also rejects trailing bytes, which are not part of a valid envelope.
+	if dataLen != uint64(len(data)-payloadStart) {
+		return Envelope{}, fmt.Errorf("binary envelope data length mismatch (declared %d bytes, have %d)", dataLen, len(data)-payloadStart)
 	}
 
 	return Envelope{
-		Type: string(data[3 : 3+typeLen]),
-		Data: json.RawMessage(data[dataStart+4 : dataStart+4+dataLen]),
+		Type: string(data[3:typeEnd]),
+		Data: json.RawMessage(data[payloadStart:]),
 	}, nil
 }
 
 // MarshalStreamDataBinary encodes high-volume stream bytes without JSON/base64.
+// IDs longer than 65535 bytes are truncated at a UTF-8 rune boundary.
+// It returns nil for invalid UTF-8 IDs or frames too large to fit in an int.
 // Payload format inside the binary envelope:
 //
 //	bytes 0-1: stream ID length (big-endian uint16)
 //	bytes 2+:  stream ID bytes
 //	rest:      raw TCP payload
 func MarshalStreamDataBinary(streamID string, payload []byte) []byte {
-	idLen := len(streamID)
-	if idLen > 65535 {
-		idLen = 65535
+	streamID, valid := binaryIdentifierPrefix(streamID)
+	if !valid {
+		return nil
 	}
-	data := make([]byte, 2+idLen+len(payload))
+	idLen := len(streamID)
+	headerLen := 2 + idLen
+	envelopeHeaderLen := 7 + len(TypeStreamData)
+	maxInt := int(^uint(0) >> 1)
+	if len(payload) > maxInt-envelopeHeaderLen-headerLen || uint64(len(payload))+uint64(headerLen) > 1<<32-1 {
+		return nil
+	}
+	data := make([]byte, headerLen+len(payload))
 	binary.BigEndian.PutUint16(data[:2], uint16(idLen))
-	copy(data[2:2+idLen], streamID[:idLen])
-	copy(data[2+idLen:], payload)
+	copy(data[2:headerLen], streamID)
+	copy(data[headerLen:], payload)
 	return MarshalEnvBinary(Envelope{Type: TypeStreamData, Data: json.RawMessage(data)})
 }
 
@@ -544,7 +663,7 @@ func UnmarshalStreamDataBinary(data []byte) (string, []byte, error) {
 		return "", nil, fmt.Errorf("stream data too short (%d bytes)", len(data))
 	}
 	idLen := int(binary.BigEndian.Uint16(data[:2]))
-	if 2+idLen > len(data) {
+	if idLen > len(data)-2 {
 		return "", nil, fmt.Errorf("truncated stream id (need %d bytes, have %d)", 2+idLen, len(data))
 	}
 	if !utf8.Valid(data[2 : 2+idLen]) {

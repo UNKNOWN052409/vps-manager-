@@ -1,0 +1,489 @@
+{
+  "schema": 1,
+  "state": "SIX_SOURCE_BOUND_CAUSAL_JOBS_ACCEPTED_FOR_BOUNDED_REPAIRS",
+  "recorded_at": "2026-12-07T18:16:23.946Z",
+  "baseline_archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+  "pre_registered_plans": [
+    "audit/reality/raw/volume-and-heartbeat08-causal/volume08-plan.json",
+    "audit/reality/raw/volume-and-heartbeat08-causal/heartbeat-nil08-plan.json"
+  ],
+  "raw_manifest": {
+    "path": "audit/reality/raw/volume-and-heartbeat08-causal/retained-manifest.json",
+    "sha256": "1c4e2f77f369d19d6ac4aa12f13033ce4474448f478cc501ed9c1853840e30af",
+    "files": 39
+  },
+  "execution": {
+    "schema": 1,
+    "cohort_id": "volume-and-heartbeat08-independent-causal-jobs",
+    "jobs": 6,
+    "distribution": [
+      {
+        "condition": "red",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "green",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "hb-red",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "hb-green",
+        "all_targets_ok": true
+      }
+    ],
+    "batch_exit_code": 0,
+    "batch_timed_out": false,
+    "collection": [
+      {
+        "condition": "red",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "green",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "hb-red",
+        "all_targets_ok": true
+      },
+      {
+        "condition": "hb-green",
+        "all_targets_ok": true
+      }
+    ],
+    "started_unix": 1796666928.3963242,
+    "finished_unix": 1796667036.02269,
+    "claim": "Transport only. Reconcile exact required compiled failures, upward protection guard, full green suites, source maps and race results before accepting."
+  },
+  "receipts": [
+    {
+      "id": "VOLUME08-GREEN-DETECTOR",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/green/node-01--VOLUME08-GREEN-DETECTOR-129105-1796666998995951375.json.z",
+      "receipt_sha256": "e3e873a13ddb86f905611dc09a970cbc770ad719b29525a6f815f7540d189723",
+      "condition": "green",
+      "executor_hostname": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+      "archive_sha256": "c1c76f51b950bc37d0cd57083277fe2bd9df1a0b402d6be47a200f01b847188e",
+      "job_sha256": "c3ab5b8035ffc16e0a597afee9e6802abf379be9fc23d6055adbfa05dbb97321",
+      "binding_matches": true,
+      "source_count": 760,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 29,
+        "fail": 0,
+        "skip": 0
+      },
+      "named_counts": {
+        "pass": 55,
+        "fail": 0,
+        "skip": 0
+      },
+      "root_actions": {
+        "TestChallengeGateOutstandingNonceProperty": "pass",
+        "TestSYNFloodDetector": "pass",
+        "TestSYNFloodDetectorReset": "pass",
+        "TestVolumeAnomalyDetector": "pass",
+        "TestVolumeAnomalyDetectorReset": "pass",
+        "TestRequestRateTracker": "pass",
+        "TestConnectionTable": "pass",
+        "TestAutoBlacklist": "pass",
+        "TestAutoBlacklistHitCount": "pass",
+        "TestAutoBlacklistUnblock": "pass",
+        "TestChallengeGate": "pass",
+        "TestChallengeGateExpiry": "pass",
+        "TestTokenBucket": "pass",
+        "TestTokenBucketReset": "pass",
+        "TestExtractIP": "pass",
+        "TestConcurrentConnections": "pass",
+        "TestConcurrentBlacklist": "pass",
+        "TestMiddlewareEvaluate": "pass",
+        "TestMiddlewareSYNFlood": "pass",
+        "TestMiddlewareMetrics": "pass",
+        "TestMetricsRace": "pass",
+        "TestConnectionLeaseFailedAcquireCannotReleaseOwner": "pass",
+        "TestConnectionLeaseOwnershipModel": "pass",
+        "TestConnectionLeaseConcurrentLimitAndRelease": "pass",
+        "TestBeginRequestDenialRetainsOnlyExistingOwner": "pass",
+        "TestEvaluateRequestDoesNotRetainSlots": "pass",
+        "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty": "pass",
+        "TestVolumeDecreaseDoesNotBlacklistFollowingRequests": "pass",
+        "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP": "pass"
+      },
+      "selected_roots": [
+        "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+        "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+        "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 4.972699330013711,
+      "complete_output": true,
+      "scope": "Full affected DDoS or HTTP middleware suite on candidate one-sided deviation; all source bytes immutable"
+    },
+    {
+      "id": "VOLUME08-GREEN-HTTP",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/green/node-16--VOLUME08-GREEN-HTTP-140094-1796666997783019117.json.z",
+      "receipt_sha256": "5b16aa0e20017d229e84ab9848cd5e7744d17fa6c145bdc25df68065a0d96fa5",
+      "condition": "green",
+      "executor_hostname": "studio-unknown1927-unkn-node-2-281629-885a-79d5c6f559-28h2d",
+      "archive_sha256": "c1c76f51b950bc37d0cd57083277fe2bd9df1a0b402d6be47a200f01b847188e",
+      "job_sha256": "0af8f31209b620a3c0f8f1ce278deeb42cbace393bb24d7ce921acf3df6cb2ea",
+      "binding_matches": true,
+      "source_count": 760,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 58,
+        "fail": 0,
+        "skip": 0
+      },
+      "named_counts": {
+        "pass": 86,
+        "fail": 0,
+        "skip": 0
+      },
+      "root_actions": {
+        "TestDDoSSequentialRequestsBeyondConnectionCap": "pass",
+        "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing": "pass",
+        "TestDDoSDownstreamReturnsAndPanicsReleaseSlot": "pass",
+        "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns": "pass",
+        "TestDDoSHijackedConnectionOwnsSlotUntilClose": "pass",
+        "TestDDoSHijackedCloseErrorReturnsSlot": "pass",
+        "TestDDoSHijackFailuresAndPanicReleaseSlot": "pass",
+        "TestDDoSResponseWriterPreservesFlush": "pass",
+        "TestDDoSResponseWriterPreservesUnsupportedFlush": "pass",
+        "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient": "pass",
+        "TestCORS_AllowsAllOriginsWhenNil": "pass",
+        "TestCORS_Preflight": "pass",
+        "TestCORS_RespectsAllowedOrigins": "pass",
+        "TestCORS_NoOriginPassthrough": "pass",
+        "TestRateLimit_AllowsWithinLimit": "pass",
+        "TestRateLimit_BlocksOverLimit": "pass",
+        "TestRateLimit_UsesXForwardedFor": "pass",
+        "TestAuth_ValidToken": "pass",
+        "TestAuth_InvalidToken": "pass",
+        "TestAuth_PublicPathsBypass": "pass",
+        "TestAuth_NonAPIPathsBypass": "pass",
+        "TestAuth_SetsUserInContext": "pass",
+        "TestAuth_BandwidthSharePath": "pass",
+        "TestLoggingResponseWriter_WritesStatus": "pass",
+        "TestLoggingResponseWriter_Hijack": "pass",
+        "TestLoggingResponseWriter_HijackError": "pass",
+        "TestLoggingResponseWriter_Flush": "pass",
+        "TestLog_PassesThrough": "pass",
+        "TestDDoS_AllowsNormalRequest": "pass",
+        "TestDDoS_BlocksBlacklistedIP": "pass",
+        "TestDDoS_RateLimits": "pass",
+        "TestDDoS_NilEnginePassesThrough": "pass",
+        "TestDDoS_ExtractsXForwardedFor": "pass",
+        "TestWAF_AllowsCleanRequest": "pass",
+        "TestWAF_BlocksSQLInjection": "pass",
+        "TestWAF_BlocksXSS": "pass",
+        "TestWAF_BlockPathTraversal": "pass",
+        "TestWAF_NilEnginePassesThrough": "pass",
+        "TestWAF_MLBlocksAttack": "pass",
+        "TestWAF_MLFallthroughWhenUnavailable": "pass",
+        "TestCheckWebSocketOrigin_NilOrigins": "pass",
+        "TestCheckWebSocketOrigin_ExplicitOrigins": "pass",
+        "TestAuth_OptionsPreflightBypass": "pass",
+        "TestFullChain_AllowsCleanRequest": "pass",
+        "TestFullChain_DDoSBlocksBeforeAuth": "pass",
+        "TestFullChain_WAFBlocksBeforeAuth": "pass",
+        "TestFullChain_RateLimitAfterAuth": "pass",
+        "TestCORS_EmptyOrigin": "pass",
+        "TestAuth_EmptyBearer": "pass",
+        "TestLoggingResponseWriter_WriteAfterStatus": "pass",
+        "TestWAF_CommandInjection": "pass",
+        "TestRateLimit_NilLimiter": "pass",
+        "TestAuth_BandwidthShareTokenNoStore": "pass",
+        "TestAuth_FabricPublishHeader": "pass",
+        "TestAdministrativeAPIAuthorizationProperty": "pass",
+        "TestNodeExecUsesTypedPrincipalProperty": "pass",
+        "TestForwardedHeadersCannotResetRateLimitProperty": "pass",
+        "TestDefaultCORSDoesNotExposeCredentialsCrossOrigin": "pass"
+      },
+      "selected_roots": [
+        "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 3.7622139389859512,
+      "complete_output": true,
+      "scope": "Full affected DDoS or HTTP middleware suite on candidate one-sided deviation; all source bytes immutable"
+    },
+    {
+      "id": "HEARTBEAT08-GREEN-TELEMETRY",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/hb-green/node-13--HEARTBEAT08-GREEN-TELEMETRY-434963-1796667022490922344.json.z",
+      "receipt_sha256": "0048cb3ae9df063d6dbbb9eaa6420ee931131d9a20b729ca15ebcb16ca575ca5",
+      "condition": "hb-green",
+      "executor_hostname": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "archive_sha256": "8d8723053cc847b0174ab8163f9e8b546ee4bcd20041a6e083d110d030f25c2c",
+      "job_sha256": "cb15cafc4d3d028e199f53e6ef169e8b2bf121cdb52aa223a83f619fc052ddbb",
+      "binding_matches": true,
+      "source_count": 759,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 48,
+        "fail": 0,
+        "skip": 2
+      },
+      "named_counts": {
+        "pass": 61,
+        "fail": 0,
+        "skip": 2
+      },
+      "root_actions": {
+        "TestAgentSendStateEventNoConn": "pass",
+        "TestAgentSendHeartbeatNoConn": "pass",
+        "TestAgentSendHeartbeatWithStats": "pass",
+        "TestHandleStreamDataWithExistingConn": "pass",
+        "TestAddServiceAdvertMultiple": "pass",
+        "TestHandleStorageRequestDirectoryListing": "pass",
+        "TestTransportManagerIsConnected": "pass",
+        "TestDeployWorkloadValidationErrors": "pass",
+        "TestBuildCustomSetupBasic": "pass",
+        "TestConnectLoopConnectsDirectly": "pass",
+        "TestStartEdgeCacheFromCommandStartsAndStops": "pass",
+        "TestStreamFull_OriginFetchesWithMultiWriter": "pass",
+        "TestOriginMeta_HEAD_Success": "pass",
+        "TestParseBytes": "pass",
+        "TestEdgeValidateOriginEmptyHost": "pass",
+        "TestEdgeParseSingleRangeInvalid": "pass",
+        "TestPruneOverLimit": "pass",
+        "TestRuntimeExecPropertyHelper": "pass",
+        "TestExecCancellationAfterStartProperty": "pass",
+        "TestExecuteEdgeCacheStartWithHook": "pass",
+        "TestExecuteRoutesOptimize": "pass",
+        "TestDoUpdateConfig": "pass",
+        "TestDoQuarantinePeerInvalidIP": "pass",
+        "TestDoDeployWorkloadMissingType": "pass",
+        "TestDoOpenDataChannelInvalidPort": "pass",
+        "TestNewAgentEmptyServices": "pass",
+        "TestUnmarshalDataChannelOffer": "pass",
+        "TestParseOfferingGPUWithRealValues": "pass",
+        "TestFirstParam": "pass",
+        "TestReadLoopProcessesCommand": "skip",
+        "TestHandleProxyClientHTTPForward": "pass",
+        "TestServeRangeFullMiss": "pass",
+        "TestSendHeartbeatSendsToConn": "pass",
+        "TestSendHeartbeatWithOffering": "pass",
+        "TestAgentHeartbeatSampleEnvelope": "pass",
+        "TestHeartbeatOfferingCapacityProperty": "pass",
+        "TestHeartbeatOfferingDiscoveryFailureClearsCapacity": "pass",
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed": "pass",
+        "TestConnectLoopInitialHeartbeatOrderProperty": "pass",
+        "TestConnectLoopRejectsFailedInitialHeartbeatProperty": "pass",
+        "TestSendLoopHeartbeat": "pass",
+        "TestParseOfferingCPUGHz": "pass",
+        "TestHandleDownloadRangeRequest": "pass",
+        "TestDoSelfUpdate404Response": "pass",
+        "TestDoReadFileRejectsRelative": "pass",
+        "TestSendHeartbeatWithNoConnection": "pass",
+        "TestSendHeartbeatWithNilStats": "pass",
+        "TestHandleStorageDirectoryTraversalPrevention": "pass",
+        "TestWSTransportDialWithTLSConfig": "pass",
+        "TestSendLoopKeepalive": "skip"
+      },
+      "selected_roots": [
+        "TestAddServiceAdvertMultiple",
+        "TestAgentSendStateEventNoConn",
+        "TestBuildCustomSetupBasic",
+        "TestConnectLoopConnectsDirectly",
+        "TestDeployWorkloadValidationErrors",
+        "TestDoDeployWorkloadMissingType",
+        "TestDoOpenDataChannelInvalidPort",
+        "TestDoQuarantinePeerInvalidIP",
+        "TestDoReadFileRejectsRelative",
+        "TestDoSelfUpdate404Response",
+        "TestDoUpdateConfig",
+        "TestEdgeParseSingleRangeInvalid",
+        "TestEdgeValidateOriginEmptyHost",
+        "TestExecCancellationAfterStartProperty",
+        "TestExecuteEdgeCacheStartWithHook",
+        "TestExecuteRoutesOptimize",
+        "TestFirstParam",
+        "TestHandleDownloadRangeRequest",
+        "TestHandleProxyClientHTTPForward",
+        "TestHandleStorageDirectoryTraversalPrevention",
+        "TestHandleStorageRequestDirectoryListing",
+        "TestHandleStreamDataWithExistingConn",
+        "TestNewAgentEmptyServices",
+        "TestOriginMeta_HEAD_Success",
+        "TestParseBytes",
+        "TestParseOfferingCPUGHz",
+        "TestParseOfferingGPUWithRealValues",
+        "TestPruneOverLimit",
+        "TestReadLoopProcessesCommand",
+        "TestRuntimeExecPropertyHelper",
+        "TestSendLoopKeepalive",
+        "TestServeRangeFullMiss",
+        "TestStartEdgeCacheFromCommandStartsAndStops",
+        "TestStreamFull_OriginFetchesWithMultiWriter",
+        "TestTransportManagerIsConnected",
+        "TestUnmarshalDataChannelOffer",
+        "TestWSTransportDialWithTLSConfig",
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+        "TestAgentSendHeartbeatNoConn",
+        "TestAgentSendHeartbeatWithStats",
+        "TestSendHeartbeatSendsToConn",
+        "TestSendHeartbeatWithOffering",
+        "TestAgentHeartbeatSampleEnvelope",
+        "TestHeartbeatOfferingCapacityProperty",
+        "TestHeartbeatOfferingDiscoveryFailureClearsCapacity",
+        "TestSendLoopHeartbeat",
+        "TestSendHeartbeatWithNoConnection",
+        "TestSendHeartbeatWithNilStats",
+        "TestConnectLoopInitialHeartbeatOrderProperty",
+        "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 28.200434705009684,
+      "complete_output": true,
+      "scope": "Recover all roots of source07 crashed shard and heartbeat properties with explicit nil-telemetry error"
+    },
+    {
+      "id": "HEARTBEAT08-RED-TELEMETRY",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/hb-red/node-09--HEARTBEAT08-RED-TELEMETRY-461579-1796667001055413773.json.z",
+      "receipt_sha256": "7048054c9c51b94578c6ec8abe9c410aa1b6a772507970459c940abb0554eb3a",
+      "condition": "hb-red",
+      "executor_hostname": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+      "archive_sha256": "edfb8c271647e3a5df37e5a34a509eb930119e9cf97540bd048516992d8e90f0",
+      "job_sha256": "5677ef6a5fb9b152ce8685b5521852714b609acc71639555fb231ae3451deef8",
+      "binding_matches": true,
+      "source_count": 759,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "named_counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "root_actions": {
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed": "fail"
+      },
+      "selected_roots": [
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 7.014045507996343,
+      "complete_output": true,
+      "scope": "Compile old sendHeartbeatTo with unavailable-telemetry guard property; recover panic to retain terminal Go event"
+    },
+    {
+      "id": "VOLUME08-RED-DETECTOR",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/red/node-17--VOLUME08-RED-DETECTOR-134062-1796666997940213604.json.z",
+      "receipt_sha256": "fbb98e47e8fb887b2aa5552bd8ff79f8b79a5f2236c8e8500b07d5286c69eb36",
+      "condition": "red",
+      "executor_hostname": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "archive_sha256": "b1544ad40d05a713d85e31732c070820a00a3f5aef46f48b34c76f6e0e42d8bf",
+      "job_sha256": "999b76677a8bda2ea96c4faf432edbbc1879e120dcdb9b0bafc6e57844f42ef8",
+      "binding_matches": true,
+      "source_count": 760,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 1,
+        "fail": 2,
+        "skip": 0
+      },
+      "named_counts": {
+        "pass": 1,
+        "fail": 18,
+        "skip": 0
+      },
+      "root_actions": {
+        "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty": "fail",
+        "TestVolumeDecreaseDoesNotBlacklistFollowingRequests": "fail",
+        "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP": "pass"
+      },
+      "selected_roots": [
+        "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+        "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+        "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 1.7528353900124785,
+      "complete_output": true,
+      "scope": "Compiled failing directional flood properties on exact application07 preimage, with unchanged upward-spike guard"
+    },
+    {
+      "id": "VOLUME08-RED-HTTP",
+      "receipt": "audit/reality/raw/volume-and-heartbeat08-causal/receipts/red/node-19--VOLUME08-RED-HTTP-121311-1796666997950063837.json.z",
+      "receipt_sha256": "725996f122678266b21fe80799769b3bbe86eb35ffd701902732d9dc536f256f",
+      "condition": "red",
+      "executor_hostname": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "archive_sha256": "b1544ad40d05a713d85e31732c070820a00a3f5aef46f48b34c76f6e0e42d8bf",
+      "job_sha256": "c6026152581867aa1bdec46ffd04c8954ed59dbe6dc8d38989c1954bed0894f5",
+      "binding_matches": true,
+      "source_count": 760,
+      "exact_initial_and_final_source_maps_match": true,
+      "go": "go version go1.26.3 linux/amd64",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "all_expected": true,
+      "root_counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "named_counts": {
+        "pass": 0,
+        "fail": 1,
+        "skip": 0
+      },
+      "root_actions": {
+        "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient": "fail"
+      },
+      "selected_roots": [
+        "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient"
+      ],
+      "selected_roots_without_terminal": [],
+      "seconds": 3.9287304199824575,
+      "complete_output": true,
+      "scope": "Compiled failing directional flood properties on exact application07 preimage, with unchanged upward-spike guard"
+    }
+  ],
+  "accepted_changes": [
+    {
+      "path": "nexus/internal/ddos/detector.go",
+      "before": "f5edbc6d546c0436ec6a3d08b3c82cece936093bb802cd8fd7a1e7e2e01e2114",
+      "after": "5510798143573b94ea537b13f347be49fe6560950bb6bbead44c89873445aac2",
+      "meaning": "Only positive byte-volume deviation can support flood anomaly or blacklist. Upward extreme-spike guard still passes."
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "before": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+      "after": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+      "meaning": "Missing stats collector returns an explicit error before sampling. No successful synthetic telemetry or connection publication."
+    }
+  ],
+  "limits": [
+    "Compiled causal tests and full DDoS/middleware suites are accepted; this is not a successful composed live-infrastructure probe.",
+    "Heartbeat green has two explicit skips and recovers the failed source07 shard under the selected50root contract; it is not every Sentry test.",
+    "Existing source07 regression failure remains retained, and11 system-tagged roots still require actual tagged execution.",
+    "Source07 real probe remained14PASS7FAIL. Separate cancellation finding remains under investigation.",
+    "Six jobs ran on six executor hostnames; distribution across20targets is not20worker execution or physical independence."
+  ]
+}

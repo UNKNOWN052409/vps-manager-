@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "state": "FROZEN_RELEASED_TO_MASTER",
+  "run_id": "initial-heartbeat07-20261207-554ade01",
+  "production_path": "sentry/cmd/agent/main.go",
+  "production_sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+  "production_bytes": 97459,
+  "test_path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+  "test_sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+  "test_bytes": 12623,
+  "preimage_sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+  "preimage_source": "Exact retained05 immutable archive bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "validation": {
+    "scope": "Retained05 Sentry/protocol module plus the two owned source files; GOWORK=off; not the final composed source07 snapshot.",
+    "packet_sha256": "2485e6944fa519bea9442105f347469874b2c1d8571615d4e5d434f7000419c4",
+    "receipt_sha256": "0c667b7fd0467e2ca23c6fdc9af2a6c556b9b726af78e9e9a043942970a9b31c",
+    "head_result_sha256": "9ebf2985ce4b1fbf958d087f876bf4e360f16c722e886ace57779825b97f9e32",
+    "actual_head": "vps-5a8c6940",
+    "registered_peer": "node-12",
+    "peer_actual_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "race": true,
+    "fixed_repetitions": 5,
+    "existing_heartbeat_tests": 5,
+    "old_expected_assertions": [
+      "initial_heartbeat_connect_test.go:254: connection 1 initial frame ordering failed: frame 0: got \"storage_mount\", want \"heartbeat\"",
+      "initial_heartbeat_connect_test.go:254: connection 1 initial frame ordering failed: frame 0: got \"state_event\", want \"heartbeat\"",
+      "initial_heartbeat_connect_test.go:346: connection was published before its initial heartbeat write succeeded"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "version"
+        ],
+        "exit_code": 0,
+        "label": "go-version",
+        "seconds": 0.008083036984317005,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 32,
+        "stdout_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+          "-w",
+          "sentry/cmd/agent/main.go",
+          "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+          "replay/old-main.go.txt"
+        ],
+        "exit_code": 0,
+        "label": "gofmt",
+        "seconds": 0.06614492693915963,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=1",
+          "-timeout=90s",
+          "-run",
+          "^TestConnectLoop(InitialHeartbeatOrderProperty|RejectsFailedInitialHeartbeatProperty)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 1,
+        "label": "old-race",
+        "seconds": 6.795122795039788,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 9921,
+        "stdout_sha256": "4a6aec9433f6a98d894a2676282e6177958509c4dfb8676374039cc343d0f766",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=5",
+          "-timeout=120s",
+          "-run",
+          "^TestConnectLoop(InitialHeartbeatOrderProperty|RejectsFailedInitialHeartbeatProperty)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "fixed-race",
+        "seconds": 41.77904137596488,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61165,
+        "stdout_sha256": "c8b8f6324a85d7ee219556678d80daba7b6a89ce65433dcbb6ee13d181961840",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-json",
+          "-count=1",
+          "-timeout=60s",
+          "-run",
+          "^(TestAgentHeartbeatSampleEnvelope|TestHeartbeatOfferingCapacityProperty|TestHeartbeatOfferingDiscoveryFailureClearsCapacity|TestSendHeartbeatSendsToConn|TestSendHeartbeatWithOffering)$",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "existing-heartbeat-race",
+        "seconds": 3.063144942978397,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 10056,
+        "stdout_sha256": "981724cf33a43a36ec68ddcbab6dcc3c90ebbc6ed9e61c2450c879cbb3ac64f1",
+        "timed_out": false
+      }
+    ],
+    "peer_temporary_state_removed": true,
+    "local_shell_test_execution": false,
+    "application_infrastructure_launches": 0
+  },
+  "fix": {
+    "initial": "Full existing authenticated heartbeat write completes before connection publication and any storage/startup/lifespan producer.",
+    "failure": "Close unpublished socket, wrap initial heartbeat error and reuse existing dial retry/backoff.",
+    "periodic": "Existing full typed serializer shared; periodic log behavior retained; no wire/auth schema change.",
+    "server_gate": "No Nexus, DDoS or WS permission changes."
+  },
+  "tests": {
+    "names": [
+      "TestConnectLoopInitialHeartbeatOrderProperty",
+      "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+    ],
+    "coverage": [
+      "Actual connectLoop, initial connection and real reconnect",
+      "Storage advertisement enabled plus disabled",
+      "Binary-subprotocol negotiated plus plain text mode",
+      "Full authentication, node/group/services, typed telemetry provenance/validity/capacity and preserved storage/startup/lifespan payloads",
+      "Gated post-upgrade first write, unpublished while blocked, forced transport write rejection, closure, zero application frames and authenticated retry"
+    ],
+    "old_replay_has_new_helper_dependency": false,
+    "limits": [
+      "httptest loopback fixture rather than Nexus process or real WebDAV I/O",
+      "Does not assert server acknowledgment, only successful full heartbeat write before later frames",
+      "Full composed source07 build/vet/race and live infrastructure probe pending master closure"
+    ]
+  },
+  "infrastructure04_immutable": {
+    "report_path": "audit/reality/workers/infrastructure-04-result.json",
+    "report_sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+    "probe_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a"
+  },
+  "infrastructure07": {
+    "run_id": "infrastructure07-20261207-0c87f17d",
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-infrastructure07-20261207-0c87f17d",
+    "state": "PREPARED_NOT_EXECUTED_WAITING_MASTER_SOURCE_CLOSURE",
+    "driver_sha256": "8f4ca9cb072de4c9968767e44c5f1056d9a5db70356d2b5500936e1e055411ee",
+    "peer_template_sha256": "9678e64b95767b3b17f9138956a2835396281a12b627d4a984c6305087f7cf32",
+    "required_files": [
+      "source07-packet.json.z",
+      "format-oracle-07.json",
+      "source07-closure.json"
+    ],
+    "required_closure": {
+      "state": "MASTER_SOURCE_CLOSED",
+      "run_id": "infrastructure07-20261207-0c87f17d",
+      "archive_sha256": "exact master supplied archive digest",
+      "format_oracle_sha256": "exact independent oracle digest",
+      "master_release_reference": "explicit source07 release reference"
+    },
+    "constraints": "Authoritative head identity; authenticated registered peer node-12; cached Go1.26.3 with hash oracle and2CPU; SCP bundle hash/source checks; existing nobody groups cleared uid/gid/caps0; bwrap mandatory; namespace, readonly mounts, resolver and negative outward route focused check before apps; generated credentials/disposable state; no installs/policy changes; cleanup guarded by path+inode identity.",
+    "driver_execution_validation": "Not yet executed or syntax checked; source closure required before actual integration."
+  }
+}

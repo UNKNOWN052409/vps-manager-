@@ -1,0 +1,29 @@
+{
+  "name": "@omega-vps/fabric",
+  "version": "3.0.0",
+  "description": "Fabric CLI — Universal Compute OS. Connect to Nexus distributed compute mesh from any machine.",
+  "main": "bin/fabric.js",
+  "bin": {
+    "fabric": "./bin/fabric.js",
+    "fabric-connect": "./bin/connect.js",
+    "fabric-server": "./bin/server.js",
+    "fabric-agent": "./bin/agent.js"
+  },
+  "scripts": {
+    "postinstall": "node ./bin/download.js",
+    "preuninstall": "node ./bin/cleanup.js"
+  },
+  "keywords": ["vps", "mesh", "nexus", "fabric", "omega-vps"],
+  "author": "OmegaVPS",
+  "license": "MIT",
+  "os": ["win32", "linux", "darwin"],
+  "cpu": ["x64", "arm64"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin/",
+    "package.json",
+    "README.md"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "scope": "Directional flood anomaly; reduced bytes cannot be evidence of increased traffic. Keep upward 3-sigma detection, >10-sigma blacklist, request-rate and owned-connection limits unchanged.",
+  "baseline_source_archive": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+  "before_sha256": "f5edbc6d546c0436ec6a3d08b3c82cece936093bb802cd8fd7a1e7e2e01e2114",
+  "candidate_sha256": "5510798143573b94ea537b13f347be49fe6560950bb6bbead44c89873445aac2",
+  "test_files": {
+    "nexus/internal/ddos/volume_direction_property_test.go": {
+      "bytes": 2052,
+      "sha256": "71ebd0f27fccbd9d7d19fca74314c346de5b40ee029226343e1db9a328fa8fd0"
+    },
+    "nexus/cmd/server/middleware/ddos_volume_direction_property_test.go": {
+      "bytes": 1069,
+      "sha256": "ea3e5b72cb9714f66f03ddc4deac9fec08a0a81a0f74fb39a66f0121c0e72121"
+    }
+  },
+  "preregistered": {
+    "red_required_roots": [
+      "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+      "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+      "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient"
+    ],
+    "green_all_roots_pass": true,
+    "required_guard": "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP",
+    "race": true,
+    "source_map_unchanged_per_condition": true
+  }
+}

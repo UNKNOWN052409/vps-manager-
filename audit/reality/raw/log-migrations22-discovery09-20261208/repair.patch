@@ -1,0 +1,91 @@
+--- a/scripts/reality/test_log_migrations.py
++++ b/scripts/reality/test_log_migrations.py
+@@ -1,10 +1,11 @@
+ #!/usr/bin/env python3
+ """Disposable compiler/runtime properties for the two historical log migrations.
+ 
++Supports standard unittest discovery with repository helpers and an existing Go
++compiler, or explicit --helpers-dir/--evidence-dir/--go arguments. Never invokes
++a migration main() or traverses its historical repository targets. Only temporary
++Go files are transformed. --legacy permits the documented preimage adapters for
++causal red: internal definition-only loading and server path retargeting.
+-Run explicitly with --helpers-dir and --evidence-dir. Never invokes a migration
+-main() or traverses its historical repository targets. Only temporary Go files
+-are transformed. --legacy permits the documented preimage adapters for causal
+-red: internal definition-only loading, and server path-assignment retargeting.
+ """
+ import argparse
+ import ast
+@@ -233,6 +234,56 @@
+         self.stream.write('R22_EVENT ' + json.dumps({'action': 'error', 'test': test.id()}) + '\n')
+ 
+ 
++def collect_evidence(result=None):
++    evidence = dict(schema=1, legacy=LEGACY,
++                    helper_sha256={name: digest((HELPERS / name).read_bytes()) for name in (
++                        '_migrate_internal_log.py', '_migrate_log_srv.py')},
++                    test_sha256=digest(Path(__file__).read_bytes()),
++                    go_path=GO, go_sha256=digest(Path(GO).read_bytes()),
++                    go_version=invoke([GO, 'version'], HELPERS), fixtures=EVENTS)
++    if result is not None:
++        evidence.update(tests_run=result.testsRun, failures=len(result.failures),
++                        errors=len(result.errors), skipped=len(result.skipped),
++                        success=result.wasSuccessful())
++    return evidence
++
++
++_DISCOVERY_EVIDENCE = None
++
++
++def setUpModule():
++    """Configure the real helpers/compiler for both unittest discovery and CLI."""
++    global HELPERS, EVIDENCE, GO, _DISCOVERY_EVIDENCE
++    if HELPERS is None:
++        HELPERS = Path(__file__).resolve().parents[2]
++    for name in ('_migrate_internal_log.py', '_migrate_log_srv.py'):
++        if not (HELPERS / name).is_file():
++            raise FileNotFoundError('required migration helper is missing: ' + str(HELPERS / name))
++    GO = shutil.which(GO or 'go')
++    if GO is None:
++        raise RuntimeError('Go compiler is required for log migration properties; put go on PATH')
++    if EVIDENCE is None:
++        _DISCOVERY_EVIDENCE = tempfile.TemporaryDirectory(prefix='r22-log-discovery-')
++        EVIDENCE = Path(_DISCOVERY_EVIDENCE.name)
++    EVIDENCE.mkdir(parents=True, exist_ok=True)
++    EVENTS.clear()
++
++
++def tearDownModule():
++    global EVIDENCE, _DISCOVERY_EVIDENCE
++    if _DISCOVERY_EVIDENCE is None:
++        return
++    try:
++        evidence = collect_evidence()
++        (EVIDENCE / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
++    finally:
++        _DISCOVERY_EVIDENCE.cleanup()
++        _DISCOVERY_EVIDENCE = None
++        EVIDENCE = None
++    evidence['temporary_evidence_removed'] = True
++    print('R22_DISCOVERY_EVIDENCE ' + json.dumps(evidence, separators=(',', ':')), flush=True)
++
++
+ def main():
+     global HELPERS, EVIDENCE, GO, LEGACY
+     parser = argparse.ArgumentParser(description=__doc__)
+@@ -248,14 +299,7 @@
+     EVIDENCE.mkdir(parents=True, exist_ok=True)
+     suite = unittest.defaultTestLoader.loadTestsFromTestCase(LogMigrationProperties)
+     result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
++    evidence = collect_evidence(result)
+-    evidence = dict(schema=1, tests_run=result.testsRun, failures=len(result.failures),
+-                    errors=len(result.errors), skipped=len(result.skipped),
+-                    success=result.wasSuccessful(), legacy=LEGACY,
+-                    helper_sha256={name: digest((HELPERS / name).read_bytes()) for name in (
+-                        '_migrate_internal_log.py', '_migrate_log_srv.py')},
+-                    test_sha256=digest(Path(__file__).read_bytes()),
+-                    go_path=GO, go_sha256=digest(Path(GO).read_bytes()),
+-                    go_version=invoke([GO, 'version'], HELPERS), fixtures=EVENTS)
+     (EVIDENCE / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+     raise SystemExit(0 if result.wasSuccessful() else 1)
+ 

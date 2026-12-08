@@ -1,0 +1,366 @@
+{
+  "mode": "baseline",
+  "node": "studio-unknown1927-unkn-node-2-281629-885a-79d5c6f559-28h2d",
+  "checks": {
+    "build": [
+      {
+        "module": "chaos/harness",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 27.854,
+        "output": "go: downloading github.com/gorilla/websocket v1.5.3\n"
+      },
+      {
+        "module": "client",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 1.069,
+        "output": ""
+      },
+      {
+        "module": "nexus",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 74.751,
+        "output": "attn/go-isatty v0.0.20\ngo: downloading github.com/go-logr/stdr v1.2.2\ngo: downloading go.opentelemetry.io/auto/sdk v1.2.1\ngo: downloading google.golang.org/grpc v1.81.1\ngo: downloading github.com/cenkalti/backoff/v5 v5.0.3\ngo: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0\ngo: downloading github.com/hashicorp/golang-lru v0.5.0\ngo: downloading github.com/mattn/go-colorable v0.1.12\ngo: downloading golang.org/x/net v0.57.0\ngo: downloading google.golang.org/genproto/googleapis/api v0.0.0-20260526163538-3dc84a4a5aaa\ngo: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa\ngo: downloading golang.org/x/text v0.40.0\ngo: downloading modernc.org/libc v1.61.13\ngo: downloading golang.org/x/exp v0.0.0-20230315142452-642cacee5cc0\ngo: downloading github.com/dustin/go-humanize v1.0.1\ngo: downloading modernc.org/mathutil v1.7.1\ngo: downloading modernc.org/memory v1.8.2\ngo: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec\n"
+      },
+      {
+        "module": "protocol",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.125,
+        "output": ""
+      },
+      {
+        "module": "scale_test",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.639,
+        "output": ""
+      },
+      {
+        "module": "sentry",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 10.179,
+        "output": "go: downloading github.com/quic-go/quic-go v0.60.0\ngo: downloading github.com/shirou/gopsutil/v3 v3.24.5\ngo: downloading github.com/tklauser/go-sysconf v0.3.12\ngo: downloading github.com/tklauser/numcpus v0.6.1\n"
+      }
+    ],
+    "vet": [
+      {
+        "module": "chaos/harness",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 4.779,
+        "output": ""
+      },
+      {
+        "module": "client",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.418,
+        "output": ""
+      },
+      {
+        "module": "nexus",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 16.745,
+        "output": ""
+      },
+      {
+        "module": "protocol",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.272,
+        "output": ""
+      },
+      {
+        "module": "scale_test",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.222,
+        "output": ""
+      },
+      {
+        "module": "sentry",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 3.86,
+        "output": ""
+      }
+    ],
+    "test": [
+      {
+        "module": "chaos/harness",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 6.899,
+        "output": "ok  \tgithub.com/omega-vps/chaos/harness\t0.012s\nok  \tgithub.com/omega-vps/chaos/harness/harness\t1.060s\n"
+      },
+      {
+        "module": "client",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 2.196,
+        "output": "ok  \tgithub.com/omega-vps/client/cmd/omegavps\t1.083s\n"
+      },
+      {
+        "module": "nexus",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 114.316,
+        "output": "026/12/07 07:39:48 INFO Registered genome kind=execution genome_id=execution-default\n2026/12/07 07:39:48 INFO Registered genome kind=transport genome_id=transport-default\n2026/12/07 07:39:48 INFO Registered genome kind=memory genome_id=memory-default\n2026/12/07 07:39:48 INFO Registered genome kind=security genome_id=security-default\n2026/12/07 07:39:48 INFO Registered genome kind=policy genome_id=policy-default\n2026/12/07 07:39:48 INFO Registered genome kind=bandwidth genome_id=bandwidth-default\n2026/12/07 07:39:48 INFO Registered genome kind=stability genome_id=stability-default\n2026/12/07 07:39:48 INFO Registered genome kind=session genome_id=session-default\n2026/12/07 07:39:48 INFO Registered genome kind=knowledge genome_id=knowledge-default\n2026/12/07 07:39:48 INFO Registered genome kind=evolution genome_id=evolution-default\n2026/12/07 07:39:48 INFO Policy change applied version=1 policy=bandwidth_policy parameter=latency_ms_threshold new_value=276 old_value=240 reason=\"automatic: latency_ms is trending up (10.0000), tightening policy\"\n2026/12/07 07:39:48 INFO Applied policy changes applied=1 total=1 version=1\n2026/12/07 07:39:48 INFO Registered genome kind=execution genome_id=execution-default\n2026/12/07 07:39:48 INFO Registered genome kind=transport genome_id=transport-default\n2026/12/07 07:39:48 INFO Registered genome kind=memory genome_id=memory-default\n2026/12/07 07:39:48 INFO Registered genome kind=security genome_id=security-default\n2026/12/07 07:39:48 INFO Registered genome kind=policy genome_id=policy-default\n2026/12/07 07:39:48 INFO Registered genome kind=bandwidth genome_id=bandwidth-default\n2026/12/07 07:39:48 INFO Registered genome kind=stability genome_id=stability-default\n2026/12/07 07:39:48 INFO Registered genome kind=session genome_id=session-default\n2026/12/07 07:39:48 INFO Registered genome kind=knowledge genome_id=knowledge-default\n2026/12/07 07:39:48 INFO Registered genome kind=evolution genome_id=evolution-default\n2026/12/07 07:39:48 INFO Architecture change applied version=1 component=stability_loop change=add_preemptive_crash_prediction_layer reason=\"crash/error rate trending up (0.3000), need proactive prediction before failure\"\n2026/12/07 07:39:48 INFO Applied architecture changes applied=1 total=1 version=1\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-0\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-0 passed=true metrics=map[score:100] improvement=map[]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-1\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-1 passed=true metrics=map[score:101] improvement=map[score:1]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-2\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-2 passed=true metrics=map[score:102] improvement=map[score:0.99]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-3\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-3 passed=true metrics=map[score:103] improvement=map[score:0.98]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-4\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-4 passed=true metrics=map[score:104] improvement=map[score:0.97]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-5\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-5 passed=true metrics=map[score:105] improvement=map[score:0.96]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-6\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-6 passed=true metrics=map[score:106] improvement=map[score:0.95]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-7\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-7 passed=true metrics=map[score:107] improvement=map[score:0.94]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-8\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-8 passed=true metrics=map[score:108] improvement=map[score:0.93]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-9\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-9 passed=true metrics=map[score:109] improvement=map[score:0.93]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-10\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-10 passed=true metrics=map[score:110] improvement=map[score:0.92]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-11\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-11 passed=true metrics=map[score:111] improvement=map[score:0.91]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-12\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-12 passed=true metrics=map[score:112] improvement=map[score:0.9]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-13\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-13 passed=true metrics=map[score:113] improvement=map[score:0.89]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-14\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-14 passed=true metrics=map[score:114] improvement=map[score:0.88]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-15\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-15 passed=true metrics=map[score:115] improvement=map[score:0.88]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-16\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-16 passed=true metrics=map[score:116] improvement=map[score:0.87]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-17\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-17 passed=true metrics=map[score:117] improvement=map[score:0.86]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-18\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-18 passed=true metrics=map[score:118] improvement=map[score:0.85]\n2026/12/07 07:39:48 INFO Running benchmark kind=execution name=bench-loop-19\n2026/12/07 07:39:48 INFO Benchmark completed name=bench-loop-19 passed=true metrics=map[score:119] improvement=map[score:0.85]\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/evolution\t0.108s\nok  \tgithub.com/omega-vps/nexus/internal/execgraph\t0.013s\nok  \tgithub.com/omega-vps/nexus/internal/execintelligence\t7.730s\nok  \tgithub.com/omega-vps/nexus/internal/executioncognition\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/executor\t5.008s\nok  \tgithub.com/omega-vps/nexus/internal/fabrickernel\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/federated\t0.017s\nok  \tgithub.com/omega-vps/nexus/internal/fleet\t0.173s\nok  \tgithub.com/omega-vps/nexus/internal/genome\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/gossip\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/gpumanager\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/graceful\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/healing\t0.503s\nok  \tgithub.com/omega-vps/nexus/internal/hermes\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/hybridstate\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/hypervisor\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/inference\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/intent\t1.009s\nok  \tgithub.com/omega-vps/nexus/internal/kernelbridge\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/kgraph\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/knowledgefabric\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/lb\t0.019s\nok  \tgithub.com/omega-vps/nexus/internal/learnsched\t0.011s\nok  \tgithub.com/omega-vps/nexus/internal/lifecycle\t0.672s\nok  \tgithub.com/omega-vps/nexus/internal/livingcap\t0.012s\nok  \tgithub.com/omega-vps/nexus/internal/market\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/metrics\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/mlbridge\t0.008s\nok  \tgithub.com/omega-vps/nexus/internal/monitor\t2.057s\nok  \tgithub.com/omega-vps/nexus/internal/mount\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/multiagent\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/netfabric\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/notebook\t0.009s\nok  \tgithub.com/omega-vps/nexus/internal/objectfabric\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/optimization\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/optimizer\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/output\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/overlay\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/passive\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/planner\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/policy\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/predictor\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/provider\t0.009s\nok  \tgithub.com/omega-vps/nexus/internal/reverse\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/rfc\t0.048s\nok  \tgithub.com/omega-vps/nexus/internal/scheduler\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/secegn\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/security\t0.206s\nok  \tgithub.com/omega-vps/nexus/internal/semanticmemory\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/storage\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/supervisor\t0.016s\nok  \tgithub.com/omega-vps/nexus/internal/traceui\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/tracing\t0.010s\nok  \tgithub.com/omega-vps/nexus/internal/treeml\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/tunnel\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/turbo\t21.096s\nok  \tgithub.com/omega-vps/nexus/internal/universalcomputefabric\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/validate\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/virtual\t1.890s\nok  \tgithub.com/omega-vps/nexus/internal/vnc\t0.017s\nok  \tgithub.com/omega-vps/nexus/internal/waf\t0.009s\nok  \tgithub.com/omega-vps/nexus/internal/wireguard\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/workload\t0.012s\nok  \tgithub.com/omega-vps/nexus/internal/ztp\t0.004s\nFAIL\n"
+      },
+      {
+        "module": "protocol",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.683,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+      },
+      {
+        "module": "scale_test",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.216,
+        "output": "?   \tscale_test\t[no test files]\n"
+      },
+      {
+        "module": "sentry",
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-timeout=300s",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 67.153,
+        "output": "o such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 07:41:22 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/tmp/TestAdvertiseStorageDisabled202086886/001/mesh-cert.pem\n2026/12/07 07:41:22 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/tmp/TestAdvertiseStorageNoConn2288303981/001/mesh-cert.pem\n2026/12/07 07:41:22 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 07:41:22 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 07:41:22 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 WARN [DeployWatchdog] Downloading from url=http://127.0.0.1:36927\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfig3969891463/001/mesh-cert.pem\n2026/12/07 07:41:22 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfigReusesCert2612084364/001/mesh-cert.pem\n2026/12/07 07:41:22 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 07:41:22 INFO [TLS] Using cached self-signed cert path=/tmp/TestEnsureTLSConfigReusesCert2612084364/001/mesh-cert.pem\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 07:41:22 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 INFO [DataChannel] Handling channel id=\"\" direction=\"\" peer=\"\" port=0\n2026/12/07 07:41:22 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 07:41:22 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 07:41:22 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:41:22 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:36675/sentry-agent-linux-amd64\n2026/12/07 07:41:22 INFO [Optimize] Auto-compacting...\n2026/12/07 07:41:22 INFO [Optimize] Auto-compacting...\n2026/12/07 07:41:22 INFO [Optimize] Auto-compacting...\n2026/12/07 07:41:22 INFO [Optimize] Auto-compacting...\n2026/12/07 07:41:22 INFO [Optimize] Auto-compacting...\n2026/12/07 07:41:22 INFO [Agent] Declared lifespan platform=custom\n2026/12/07 07:41:22 INFO [Executor] Running action=echo id=test-1\n2026/12/07 07:41:33 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:50946->127.0.0.1:34359: use of closed network connection\"\n2026/12/07 07:41:33 WARN [SelfUpdate] Downloading update from url=://invalid\n2026/12/07 07:41:33 WARN [SelfUpdate] Downloading update from url=http://192.0.2.1:1/nonexistent\n2026/12/07 07:42:03 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:43965/sentry-agent-linux-amd64\n2026/12/07 07:42:03 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:40413/sentry-agent-linux-amd64\n2026/12/07 07:42:03 INFO PacketPair responder listening port=39223\n2026/12/07 07:42:03 INFO PacketPair responder listening port=51331\n2026/12/07 07:42:04 INFO PacketPair responder listening port=42766\n2026/12/07 07:42:04 INFO PacketPair responder listening port=55979\n2026/12/07 07:42:06 INFO PacketPair responder listening port=57216\n2026/12/07 07:42:07 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:08 INFO [Executor] Running action=proxy_open id=px1-open\n2026/12/07 07:42:08 INFO [Proxy] session opened session=px-1 target=127.0.0.1:37283\n2026/12/07 07:42:08 INFO [Executor] Running action=proxy_input id=px1-in\n2026/12/07 07:42:08 INFO [Executor] Running action=proxy_close id=px1-close\n2026/12/07 07:42:08 INFO [Proxy] session closed session=px-1\n2026/12/07 07:42:08 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:09 INFO [Storage] Advertised WebDAV on : for unified filesystem port=8443\n2026/12/07 07:42:09 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:42495/binary\n2026/12/07 07:42:09 WARN [DeployWatchdog] Downloading from url=http://127.0.0.1:35477/watchdog\n2026/12/07 07:42:09 INFO [Proxy] HTTP forward proxy on : — no TLS ⚠️ port=42211\n2026/12/07 07:42:09 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfigCustomPath1463599777/001/mesh-cert.pem\n2026/12/07 07:42:09 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 07:42:09 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:09 INFO [Executor] Running action=write_file id=w1\n2026/12/07 07:42:09 INFO [Executor] Running action=read_file id=r1\n2026/12/07 07:42:09 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:09 INFO [Executor] Running action=write_file id=w1\n2026/12/07 07:42:09 INFO [Executor] Running action=delete_file id=d1\n2026/12/07 07:42:09 INFO [Storage] HTTP WebDAV server (no TLS) port=19876 dir=/tmp/TestStartStorageServerResponds358549908/001\n2026/12/07 07:42:10 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_open id=terminal_open-1796600530355489364\n2026/12/07 07:42:10 INFO [Terminal] session opened session=s1 rows=24 cols=80\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_input id=terminal_input-1796600530656981353\n2026/12/07 07:42:10 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_open id=c1\n2026/12/07 07:42:10 INFO [Terminal] session opened session=sess-e2e-1 rows=24 cols=80\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_input id=c2\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_resize id=c3\n2026/12/07 07:42:10 INFO [Executor] Running action=terminal_close id=c4\n2026/12/07 07:42:11 INFO [Proxy] HTTP forward proxy on : — no TLS ⚠️ port=0\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/cmd/agent\t63.552s\n?   \tgithub.com/omega-vps/sentry/cmd/client\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/fabric-agent\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/watchdog\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/api\t0.275s\n?   \tgithub.com/omega-vps/sentry/internal/api/config\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/rest\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/ws\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/audit\t0.052s\nok  \tgithub.com/omega-vps/sentry/internal/auth\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/authz\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/bootstrap\t0.105s\nok  \tgithub.com/omega-vps/sentry/internal/capability\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/certs\t0.008s\nok  \tgithub.com/omega-vps/sentry/internal/cli\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/command\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/compat\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/config\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/di\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/env\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/events\t0.098s\nok  \tgithub.com/omega-vps/sentry/internal/executor\t0.530s\nok  \tgithub.com/omega-vps/sentry/internal/ext\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/fabric\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/fflag\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/fflags\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/filesystem\t0.266s\nok  \tgithub.com/omega-vps/sentry/internal/health\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/identity\t0.010s\nok  \tgithub.com/omega-vps/sentry/internal/lifecycle\t0.107s\nok  \tgithub.com/omega-vps/sentry/internal/linux\t0.053s\nok  \tgithub.com/omega-vps/sentry/internal/logging\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/metrics\t0.267s\nok  \tgithub.com/omega-vps/sentry/internal/observability\t0.017s\nok  \tgithub.com/omega-vps/sentry/internal/perform\t0.510s\nok  \tgithub.com/omega-vps/sentry/internal/platform\t0.232s\nok  \tgithub.com/omega-vps/sentry/internal/plugin\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/recovery\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/resource\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/rpc\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/rpc/ipc\t0.123s\nok  \tgithub.com/omega-vps/sentry/internal/runtime\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/sdk\t1.003s\nok  \tgithub.com/omega-vps/sentry/internal/secrets\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/security\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/session\t0.013s\nok  \tgithub.com/omega-vps/sentry/internal/state\t0.008s\nok  \tgithub.com/omega-vps/sentry/internal/storage\t0.002s\nok  \tgithub.com/omega-vps/sentry/internal/task\t3.213s\nok  \tgithub.com/omega-vps/sentry/internal/terminal\t0.940s\nok  \tgithub.com/omega-vps/sentry/internal/transport\t3.508s\n?   \tgithub.com/omega-vps/sentry/internal/transport/connmgr\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/watchdog\t0.165s\nok  \tgithub.com/omega-vps/sentry/internal/workload\t0.015s\nFAIL\n"
+      }
+    ],
+    "python": {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.357,
+      "output": "test_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts.test_a_failing_module_cannot_be_hidden_by_successful_siblings) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts.test_duplicate_and_empty_module_sets_are_rejected) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts.test_fresh_race_mode_reaches_every_test_process) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts.test_generated_workspaces_run_each_declared_module_once) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts.test_instruction_growth_and_retired_contract_copies_are_rejected) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts.test_missing_tool_is_a_failure) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts.test_source_directory_names_do_not_skip_builds) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts.test_swallowed_gate_failures_are_rejected) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts.test_workspace_cannot_execute_outside_its_root) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.208s\n\nOK\n"
+    },
+    "policy": {
+      "command": [
+        "python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.054,
+      "output": ""
+    }
+  },
+  "probes": {
+    "automatic_score": 10,
+    "maximum": 16,
+    "groups": {
+      "LegacyWire": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditLegacyWire$",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.569,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.002s\n"
+      },
+      "UTF8Boundary": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditUTF8Boundary$",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 0.485,
+        "output": "--- FAIL: TestAuditUTF8Boundary (0.00s)\n    audit_probe_test.go:38: type boundary prefix=65532 rune=\"😀\": len=0 err=non-UTF-8 type string\nFAIL\nFAIL\tgithub.com/omega-vps/protocol\t0.003s\nFAIL\n"
+      },
+      "Malformed": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditMalformed$",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.387,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.002s\n"
+      },
+      "DeclaredLengths": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditDeclaredLengths$",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.423,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+      },
+      "ArbitraryFrames": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditArbitraryFrames$",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.486,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.017s\n"
+      },
+      "StreamRoundTrip": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditStreamRoundTrip$",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 0.39,
+        "output": "--- FAIL: TestAuditStreamRoundTrip (0.00s)\n    audit_probe_test.go:102: stream roundtrip i=255 id len=0: non-UTF-8 stream id\nFAIL\nFAIL\tgithub.com/omega-vps/protocol\t0.004s\nFAIL\n"
+      },
+      "DeclaredLengths386": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "-run",
+          "^TestAuditDeclaredLengths$",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 25.181,
+        "output": "# github.com/omega-vps/protocol [github.com/omega-vps/protocol.test]\n./message.go:481:15: 4294967295 (untyped int constant) overflows int\n./message.go:482:13: cannot use 4294967295 (untyped int constant) as int value in assignment (overflows)\nFAIL\tgithub.com/omega-vps/protocol [build failed]\nFAIL\n"
+      },
+      "ExistingSuite": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.552,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t0.003s\n"
+      },
+      "RaceSuite": {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 33.086,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t1.016s\n"
+      }
+    }
+  }
+}

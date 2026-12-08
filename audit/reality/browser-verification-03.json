@@ -1,0 +1,117 @@
+[
+  {
+    "schema": 1,
+    "id": "BROWSER-behavior-03",
+    "node": "vps-5a8c6940",
+    "started_unix": 1796636647.587664,
+    "scope": "Actual Node fixture-driven browser smoke CLI and shared API client regressions; not a real browser session",
+    "source": [
+      {
+        "path": "scripts/reality/node_bootstrap.py",
+        "bytes": 3851,
+        "sha256": "c2ecfd3c712e3cef2a7e6d38bdf783c9b3702bd6789876f1fe060ee2f4774061"
+      },
+      {
+        "path": "scripts/reality/test_browser_smoke_contracts.py",
+        "bytes": 15094,
+        "sha256": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b"
+      },
+      {
+        "path": "browser-test-real.js",
+        "bytes": 8136,
+        "sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec"
+      },
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      },
+      {
+        "path": "nexus/internal/traceui/api_client_test.cjs",
+        "bytes": 8987,
+        "sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0"
+      },
+      {
+        "path": "nexus/internal/traceui/static/api-client.js",
+        "bytes": 9589,
+        "sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a"
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_browser_smoke_contracts.py",
+          "-v"
+        ],
+        "cwd": ".",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_all_failures_are_retained_in_structured_report (test_browser_smoke_contracts.BrowserSmokeContracts.test_all_failures_are_retained_in_structured_report) ... ok\ntest_cleanup_failure_makes_cli_fail_after_six_successes (test_browser_smoke_contracts.BrowserSmokeContracts.test_cleanup_failure_makes_cli_fail_after_six_successes) ... ok\ntest_each_required_check_can_fail_the_real_cli (test_browser_smoke_contracts.BrowserSmokeContracts.test_each_required_check_can_fail_the_real_cli) ... ok\ntest_import_exposes_runner_without_starting_work (test_browser_smoke_contracts.BrowserSmokeContracts.test_import_exposes_runner_without_starting_work) ... ok\ntest_malformed_and_non_200_health_responses_fail (test_browser_smoke_contracts.BrowserSmokeContracts.test_malformed_and_non_200_health_responses_fail) ... ok\ntest_missing_browser_dependency_is_aggregated (test_browser_smoke_contracts.BrowserSmokeContracts.test_missing_browser_dependency_is_aggregated) ... ok\ntest_navigation_status_null_response_invalid_json_and_node_count (test_browser_smoke_contracts.BrowserSmokeContracts.test_navigation_status_null_response_invalid_json_and_node_count) ... ok\ntest_oversized_health_response_is_failed_and_destroyed (test_browser_smoke_contracts.BrowserSmokeContracts.test_oversized_health_response_is_failed_and_destroyed) ... ok\ntest_request_response_abort_and_timeout_failures_are_aggregated (test_browser_smoke_contracts.BrowserSmokeContracts.test_request_response_abort_and_timeout_failures_are_aggregated) ... ok\ntest_screenshot_failure_missing_or_empty_artifact_fails_check (test_browser_smoke_contracts.BrowserSmokeContracts.test_screenshot_failure_missing_or_empty_artifact_fails_check) ... ok\ntest_setup_failure_keeps_other_required_checks_and_cleans_up (test_browser_smoke_contracts.BrowserSmokeContracts.test_setup_failure_keeps_other_required_checks_and_cleans_up) ... ok\ntest_stale_screenshot_cannot_satisfy_missing_current_artifact (test_browser_smoke_contracts.BrowserSmokeContracts.test_stale_screenshot_cannot_satisfy_missing_current_artifact) ... ok\ntest_successful_cli_exits_zero_and_closes_browser (test_browser_smoke_contracts.BrowserSmokeContracts.test_successful_cli_exits_zero_and_closes_browser) ... ok\ntest_tarball_status_and_strict_size_boundary (test_browser_smoke_contracts.BrowserSmokeContracts.test_tarball_status_and_strict_size_boundary) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 3.786s\n\nOK\n",
+        "seconds": 3.924480646965094,
+        "matches_expectation": true
+      },
+      {
+        "argv": [
+          "node",
+          "--test",
+          "nexus/internal/traceui/api_client_test.cjs"
+        ],
+        "cwd": ".",
+        "exit_code": 0,
+        "stdout": "TAP version 13\n# Subtest: missing auth makes no API request and cannot create a zero success\nok 1 - missing auth makes no API request and cannot create a zero success\n  ---\n  duration_ms: 3.261295\n  type: 'test'\n  ...\n# Subtest: all HTTP failure classes reject before JSON or success commitment\nok 2 - all HTTP failure classes reject before JSON or success commitment\n  ---\n  duration_ms: 5.940554\n  type: 'test'\n  ...\n# Subtest: network, non JSON, invalid JSON and malformed shapes never become empty success\nok 3 - network, non JSON, invalid JSON and malformed shapes never become empty success\n  ---\n  duration_ms: 2.894194\n  type: 'test'\n  ...\n# Subtest: failed or unauthorized refresh preserves prior values and success time as stale\nok 4 - failed or unauthorized refresh preserves prior values and success time as stale\n  ---\n  duration_ms: 27.234547\n  type: 'test'\n  ...\n# Subtest: logout and token replacement cannot commit an obsolete in flight response\nok 5 - logout and token replacement cannot commit an obsolete in flight response\n  ---\n  duration_ms: 0.913857\n  type: 'test'\n  ...\n# Subtest: token is sent only as same origin bearer header and never echoed in errors\nok 6 - token is sent only as same origin bearer header and never echoed in errors\n  ---\n  duration_ms: 1.889975\n  type: 'test'\n  ...\n# Subtest: overview only commits when both API bodies validate\nok 7 - overview only commits when both API bodies validate\n  ---\n  duration_ms: 0.750003\n  type: 'test'\n  ...\n# Subtest: valid empty collection and known zero remain successful data\nok 8 - valid empty collection and known zero remain successful data\n  ---\n  duration_ms: 1.280328\n  type: 'test'\n  ...\n# Subtest: terminal trace requires a typed measured outcome; estimates remain separate\nok 9 - terminal trace requires a typed measured outcome; estimates remain separate\n  ---\n  duration_ms: 1.209275\n  type: 'test'\n  ...\n# Subtest: served forms clear entered credentials, disconnect and pagehide clear session\nok 10 - served forms clear entered credentials, disconnect and pagehide clear session\n  ---\n  duration_ms: 1.484354\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 177.581109\n",
+        "stderr": "",
+        "seconds": 0.2435076900292188,
+        "matches_expectation": true
+      }
+    ],
+    "node_runtime": {
+      "version": "v22.16.0",
+      "path": "/root/.cache/codex-reality-node-v22.16.0-linux-x64/node-v22.16.0-linux-x64/bin/node",
+      "archive_sha256": "f4cb75bb036f0d0eddf6b79d9596df1aaab9ddccd6a20bf489be5abe9467e84e",
+      "binary_sha256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+      "verification": "archive digest matched official TLS checksum metadata; signature not verified"
+    },
+    "all_expected": true,
+    "final_source": [
+      {
+        "path": "scripts/reality/node_bootstrap.py",
+        "bytes": 3851,
+        "sha256": "c2ecfd3c712e3cef2a7e6d38bdf783c9b3702bd6789876f1fe060ee2f4774061"
+      },
+      {
+        "path": "scripts/reality/test_browser_smoke_contracts.py",
+        "bytes": 15094,
+        "sha256": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b"
+      },
+      {
+        "path": "browser-test-real.js",
+        "bytes": 8136,
+        "sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec"
+      },
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      },
+      {
+        "path": "nexus/internal/traceui/api_client_test.cjs",
+        "bytes": 8987,
+        "sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0"
+      },
+      {
+        "path": "nexus/internal/traceui/static/api-client.js",
+        "bytes": 9589,
+        "sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a"
+      }
+    ],
+    "returned_files": {},
+    "finished_unix": 1796636659.6600394
+  }
+]

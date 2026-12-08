@@ -28,12 +28,29 @@ func TestExecuteRestartService(t *testing.T) {
 }
 
 func TestExecuteShutdown(t *testing.T) {
-	exitCalled := false
-	e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, nil)
-	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2
+	exitCodes := make(chan int, 1)
+	resultCh := make(chan protocol.CommandResult, 1)
+	e := newExecutor("test", "tok", resultCh, nil, nil)
+	e.exitFn = func(code int) { exitCodes <- code }
+	started := time.Now()
 	e.Execute(protocol.Command{Action: "shutdown", CmdID: "sd-1"})
-	time.Sleep(1200 * time.Millisecond)
-	if !exitCalled {
+	select {
+	case result := <-resultCh:
+		if result.CmdID != "sd-1" || !result.Success || result.Output != "shutting down" {
+			t.Fatalf("unexpected shutdown result: %+v", result)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("shutdown did not return its command result")
+	}
+	select {
+	case code := <-exitCodes:
+		if code != 0 {
+			t.Fatalf("exit code = %d, want 0", code)
+		}
+		if elapsed := time.Since(started); elapsed < time.Second {
+			t.Fatalf("exitFn called after %s, want at least 1s", elapsed)
+		}
+	case <-time.After(5 * time.Second):
 		t.Fatal("exitFn was not called — shutdown should schedule os.Exit via exitFn")
 	}
 }
@@ -105,12 +122,29 @@ func TestExecuteOpenDataChannel(t *testing.T) {
 }
 
 func TestExecuteRestartVPS(t *testing.T) {
-	exitCalled := false
-	e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, nil)
-	e.exitFn = func(_ int) { exitCalled = true } // DI per rule.md §2 — overridable func pointer, not a mock
+	exitCodes := make(chan int, 1)
+	resultCh := make(chan protocol.CommandResult, 1)
+	e := newExecutor("test", "tok", resultCh, nil, nil)
+	e.goos = "windows"
+	e.exitFn = func(code int) { exitCodes <- code }
+	rebootCalls := recordRebootInvocations(e)
+	started := time.Now()
 	e.Execute(protocol.Command{Action: "restart_vps", CmdID: "rv-1"})
-	time.Sleep(2500 * time.Millisecond)
-	if !exitCalled {
+	res := <-resultCh
+	if res.CmdID != "rv-1" || !res.Success || res.Output != "restart initiated (exit + supervisor)" {
+		t.Fatalf("expected supervisor restart result for rv-1, got: %+v", res)
+	}
+	select {
+	case code := <-exitCodes:
+		if code != 0 {
+			t.Fatalf("exit code = %d, want 0", code)
+		}
+		if elapsed := time.Since(started); elapsed < 2*time.Second {
+			t.Fatalf("exitFn called after %s, want at least 2s", elapsed)
+		}
+	case call := <-rebootCalls:
+		t.Fatalf("non-Linux restart invoked reboot command %q", call.args)
+	case <-time.After(5 * time.Second):
 		t.Fatal("exitFn was not called — restart_vps should schedule os.Exit via exitFn on non-Linux")
 	}
 }

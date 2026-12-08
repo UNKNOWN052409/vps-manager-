@@ -1,0 +1,360 @@
+{
+  "schema": 1,
+  "review_id": "R03-ELASTIC-SSH-INDEPENDENT",
+  "date": "2026-12-07",
+  "status": "completed_source_review_remote_validation_pending",
+  "output_path": "audit/reality/workers/elastic-ssh-independent-review.json",
+  "scope": {
+    "repository": "D:/all project/vps manager-latest",
+    "source_file_limit": 4,
+    "source_files_reviewed": [
+      "scripts/reality/elastic_ssh.py",
+      "scripts/reality/test_elastic_ssh.py",
+      "scripts/reality/elastic_scheduler.py",
+      "scripts/reality/test_elastic_scheduler.py"
+    ],
+    "source_writes": false,
+    "shell_commands": 0,
+    "test_executions": 0,
+    "live_ssh_executions": 0,
+    "inspection_lane": "Erdos owns separate inspection review; no additional inspection source was opened.",
+    "prior_audits": "Not treated as verification. Findings below derive from the four current source buffers."
+  },
+  "source_manifest": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "bytes": 37213,
+      "sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+      "unchanged_since_review": true
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "bytes": 21972,
+      "sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+      "unchanged_since_review": true
+    },
+    {
+      "path": "scripts/reality/elastic_scheduler.py",
+      "bytes": 39447,
+      "sha256": "919eab2a7bd408dc217e6f7ccf7605a5799c3b49a59863e7ebabc863fe9afcd3",
+      "unchanged_since_review": true
+    },
+    {
+      "path": "scripts/reality/test_elastic_scheduler.py",
+      "bytes": 27888,
+      "sha256": "c71a20abb787f00d807e386deb54dc7519a06e2d73df9ae39833b5b24d898fcf",
+      "unchanged_since_review": true
+    }
+  ],
+  "freeze_identity": {
+    "user_supplied_tokens": [
+      "core919eab2a7bd408dc217e6f7ccf7605a5799c3b49a59863e7ebabc863fe9afcd3",
+      "SSH167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+      "teste80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a"
+    ],
+    "comparison": "Tokens retained as supplied; they are not SHA256 hex digests. No digest equality to those tokens is claimed. Actual byte hashes above were re-read and unchanged before writing this review."
+  },
+  "summary": {
+    "confirmed_source_defects": 2,
+    "executed_failure_confirmations": 0,
+    "candidate_stress_gaps": 2,
+    "highest_priority": "R03ESSH001: stop-on-uncertainty is outside the admission transaction.",
+    "pilot_readiness": "Do not treat passing injected fixture tests as proof that uncertainty prevents every subsequent start. Run the new deterministic controls before claiming that invariant. No claim is made that the same task is re-executed or that exactly-once external effects are supported."
+  },
+  "findings": [
+    {
+      "id": "R03ESSH001",
+      "component": "elastic SSH driver / scheduler admission",
+      "claim_id": "ESSH-UNCERTAINTY-HALTS-DISPATCH",
+      "severity": "P1",
+      "status": "confirmed_source_defect_unexecuted",
+      "title": "A running task can become UNCERTAIN inside admission and a new task still starts in the same driver iteration.",
+      "promised_contract": {
+        "path": "scripts/reality/elastic_ssh.py",
+        "start_line": 7,
+        "end_line": 9,
+        "text": "A lost runner/cleanup is UNCERTAIN and stops new dispatch."
+      },
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 558,
+          "end_line": 560,
+          "reason": "The driver checks the task-state snapshot once, before processing discovery and iterating worker admissions."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 574,
+          "end_line": 594,
+          "reason": "Discovery runs concurrently; later pull/start/submit calls have no atomic guard against another task becoming UNCERTAIN."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 443,
+          "end_line": 454,
+          "reason": "Losing unsafe RUNNING work changes it to UNCERTAIN and removes its lease."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 467,
+          "end_line": 470,
+          "reason": "Lease expiry can perform that transition inside pull/start."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 519,
+          "end_line": 528,
+          "reason": "Concurrent rediscovery can also make the transition when authorization or identity is removed/replaced."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 548,
+          "end_line": 558,
+          "reason": "UNCERTAIN work no longer contributes to reserved CPU, memory or slots."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 582,
+          "end_line": 601,
+          "reason": "pull expires tasks and then can reserve the newly freed budget without rejecting unresolved unsafe work."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 605,
+          "end_line": 622,
+          "reason": "start can likewise expire a different task, then acknowledge a new execution."
+        }
+      ],
+      "concrete_counterexample": [
+        "Use two registered peers, global CPU 2000, max_parallel 2, and two independent tasks each reserving 2000 CPU. The first task is RUNNING and the second is pending.",
+        "After Driver.run takes its no-UNCERTAIN snapshot, background rediscovery removes the first peer. Its active task becomes UNCERTAIN and its reservation disappears; its execution future is still unresolved.",
+        "The current iteration reaches the second peer. pull and start accept the pending task and pool.submit can launch it, because active has only one entry and the global reservation has been released.",
+        "Only the next loop snapshot notices UNCERTAIN. This violates the documented stop condition and can overlap unresolved external work with a full-budget new task. An execution deadline crossed inside pull/start produces the same state-machine gap."
+      ],
+      "not_claimed": [
+        "No duplicate execution of the same task ID is inferred.",
+        "No observed live oversubscription or executed failure is claimed.",
+        "The per-peer flock does not prevent cross-peer reuse of the released global budget."
+      ],
+      "smallest_repair": "For this adapter, make stop-on-unsafe-uncertainty part of the same scheduler lock transaction that expires/revokes work and reserves/acknowledges a start. An opt-in fail-closed admission policy is sufficient if the general core must retain its retry-safe behavior. Checking one more independent snapshot alone still leaves a background-rediscovery race. Preserve unresolved reservations or atomically latch the adapter admission stop until cleanup is established.",
+      "regression_probe_ids": [
+        "ESSH-CONTROL-DEADLINE",
+        "ESSH-CONTROL-REVOCATION"
+      ],
+      "existing_coverage_gap": [
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "start_line": 143,
+          "end_line": 189,
+          "reason": "Concurrency tests cover adding a peer and nonblocking inspection, not revocation between the stop snapshot and admission."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "start_line": 394,
+          "end_line": 413,
+          "reason": "The timeout/recovery fixtures contain only one task, so they cannot observe a different pending task starting."
+        }
+      ],
+      "external_live_requirement": "After deterministic controls, keep an actual first peer executing behind a controlled transport barrier, revoke it, and verify that no different peer receives a start until cleanup is proved or the pilot stops."
+    },
+    {
+      "id": "R03ESSH002",
+      "component": "scheduler execution-namespace admission",
+      "claim_id": "ESSH-NAMESPACE-ALIAS-EXCLUSION",
+      "severity": "P2",
+      "status": "confirmed_core_defect_adapter_flock_mitigates_overlap",
+      "title": "An active lease identity is omitted from duplicate-namespace detection when its capacity inspection fails.",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 503,
+          "end_line": 518,
+          "reason": "Duplicate identities are derived only from successful current capacity rows. A failed inspection sets capacity=None."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 519,
+          "end_line": 530,
+          "reason": "A RUNNING task remains active when its same registered peer has no current capacity; this deliberately preserves its stored lease host_id."
+        },
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 548,
+          "end_line": 570,
+          "reason": "Per-worker slot/CPU accounting is keyed by registry name, not the active execution-namespace identity."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 223,
+          "end_line": 224,
+          "reason": "The independent remote per-UID flock mitigates overlapping execution for this SSH adapter, so a core lease conflict is not proof of a live process overlap."
+        },
+        {
+          "path": "scripts/reality/test_elastic_scheduler.py",
+          "start_line": 198,
+          "end_line": 207,
+          "reason": "The existing duplicate-identity test uses two simultaneously successful capacity observations and no active lease."
+        },
+        {
+          "path": "scripts/reality/test_elastic_scheduler.py",
+          "start_line": 313,
+          "end_line": 324,
+          "reason": "The existing inspection-failure test establishes RUNNING preservation but does not introduce a new alias for that lease identity."
+        }
+      ],
+      "concrete_counterexample": [
+        "Start task A on node-0 with lease.host_id shared-namespace and a one-slot Capacity.",
+        "On rediscovery, retain node-0 in the registry but make its inspector raise OSError. Add node-1 with a successful one-slot Capacity for shared-namespace.",
+        "node-0 keeps its RUNNING lease; only node-1 appears in the identities map, so node-1 remains eligible. With sufficient global budget, pull(node-1) returns a second lease for the same namespace.",
+        "For the SSH adapter the second remote wrapper should fail its flock, which then becomes an avoidable uncertainty stop. For a generic core consumer without that independent lock, per-namespace slot exclusion is not preserved."
+      ],
+      "smallest_repair": "Include active stored lease host_id values when deciding which registry aliases can receive new work. Permit the owning name to retain its running lease after inspection failure, while rejecting a different name for the same active namespace until release/cleanup. Do not discard the first task or claim physical-host attestation.",
+      "regression_probe_ids": [
+        "ESSH-CONTROL-ACTIVE-ALIAS"
+      ],
+      "external_live_requirement": "A same-namespace alias pilot must additionally prove that the remote per-UID flock remains held for the complete worker execution. This review did not run that path."
+    }
+  ],
+  "candidate_stress_gaps": [
+    {
+      "id": "R03ESSH-G01",
+      "status": "unverified_process_lifecycle_gap",
+      "component": "remote EXECUTE and COLLECT",
+      "evidence": [
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "start_line": 102,
+          "end_line": 120,
+          "reason": "The injected transport manufactures successful EXECUTE/COLLECT terminal data."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "start_line": 285,
+          "end_line": 297,
+          "reason": "This tests rejecting a false cleanup flag, not producing a truthful one."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "start_line": 446,
+          "end_line": 449,
+          "reason": "Remote Python strings are compiled for syntax but not executed by this test."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 239,
+          "end_line": 281,
+          "reason": "Actual group termination, slot lifetime, durable receipt discovery and terminal publication live in the unexecuted remote string."
+        }
+      ],
+      "probe": "Master should run a controlled authenticated-peer command that leaves an ordinary same-group child running, then exercises normal exit and timeout. Assert group absence and an independently held slot fence before accepting cleanup_confirmed. Also exercise SSH loss while the wrapper is active: no SUCCEEDED receipt and no replacement dispatch. Detached/new-session descendants need a separate declared contract, not an inferred containment claim.",
+      "confirmed_defect": false
+    },
+    {
+      "id": "R03ESSH-G02",
+      "status": "confirmed_post_capture_bound_unverified_operational_impact",
+      "component": "SSH response memory bound",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 311,
+          "end_line": 318,
+          "reason": "communicate captures stdout in memory before MAX_WIRE is checked; MAX_WIRE bounds acceptance, not peak capture."
+        }
+      ],
+      "probe": "Use an injected subprocess/controlled SSH fixture whose stdout exceeds MAX_WIRE without a final valid record. Demonstrate that the reader aborts at a fixed byte budget and joins the SSH process. If strict bounded controller memory under a faulty authenticated peer is part of the pilot contract, replace whole-output communicate capture with capped incremental reading. No live excessive-output incident was observed.",
+      "confirmed_lifecycle_or_receipt_failure": false
+    }
+  ],
+  "checked_source_guards": [
+    {
+      "claim": "Completed evidence is recomputed rather than trusted from aggregate flags.",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 642,
+          "end_line": 702
+        }
+      ],
+      "scope": "Source inspection only: host, archive, cohort/attempt/job binding, source maps, command argv/cwd, exit/timeout, regex contract, test counts and aggregate consistency are checked."
+    },
+    {
+      "claim": "Stale/unstarted result ownership and conflicting duplicate receipts are fenced.",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 705,
+          "end_line": 729
+        }
+      ],
+      "scope": "Source inspection only; no new receipt acceptance failure was demonstrated."
+    },
+    {
+      "claim": "Mutating core calls are serialized and checkpoint replacement fail-stops on uncertainty.",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "start_line": 351,
+          "end_line": 388
+        }
+      ],
+      "scope": "Source inspection only; the review found an admission policy gap across transitions, not simultaneous unsynchronized core dictionary mutation."
+    },
+    {
+      "claim": "The pilot holds an advisory fence for its checkpoint and explicitly limits external-effect claims.",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 108,
+          "end_line": 133
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "start_line": 639,
+          "end_line": 655
+        }
+      ],
+      "scope": "Same-checkpoint cooperative fence; not a multi-head global job fence or exactly-once external effect guarantee."
+    }
+  ],
+  "regression_handoff": {
+    "execution_status": "NOT_RUN; proposed controls are embedded as text, not written as repository tests.",
+    "extraction": "Master may materialize regression_handoff.proposed_probe_source as elastic_ssh_independent_control.py at the root of a NEW disposable immutable-source validation stage. This review wrote no Python file and mutated no source or pipeline.",
+    "cwd": "immutable snapshot repository root",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "elastic_ssh_independent_control.IndependentElasticControl"
+    ],
+    "shell_policy": "All execution remains master-owned through ms-offload. No command was run by this reviewer.",
+    "expected_current_source_result": "Three named assertion failures predicted from source: both driver controls observe a new task start attempt after uncertainty, and the active-alias control observes a second namespace lease. Compilation/import/setup failures do not confirm these defects. A corrected implementation should satisfy all three controls without skips.",
+    "tests": [
+      {
+        "id": "ESSH-CONTROL-DEADLINE",
+        "name": "test_independent_deadline_uncertainty_blocks_next_dispatch",
+        "mechanism": "Inject the accepted clock past the first running task deadline exactly before the next worker pull; assert old UNCERTAIN and new attempts==0."
+      },
+      {
+        "id": "ESSH-CONTROL-REVOCATION",
+        "name": "test_independent_revocation_uncertainty_blocks_next_dispatch",
+        "mechanism": "Inject rediscovery that removes the active peer at the same admission boundary; assert the independent pending task remains unstarted."
+      },
+      {
+        "id": "ESSH-CONTROL-ACTIVE-ALIAS",
+        "name": "test_independent_active_namespace_survives_inspection_failure",
+        "mechanism": "Keep the first running lease while its inspector fails and introduce a successful alias with the same identity; assert no second lease."
+      }
+    ],
+    "probe_source_sha256": "50f033948d2ec7d2b4b2c02a6abf17e96cdb335f6a49a7303c2d1664dfaf2a5a",
+    "proposed_probe_source": "\"\"\"Independent control probes; source review only, execution owned by master.\"\"\"\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom scripts.reality.test_elastic_ssh import Fixture, peer, adapter_module as ssh\n\n\nclass IndependentElasticControl(unittest.TestCase):\n    def driver_control(self, trigger):\n        fixture = Fixture(methodName=\"test_archive_and_job_use_canonical_binding\")\n        fixture.setUp()\n        self.addCleanup(fixture.doCleanups)\n        fixture.rows = [peer(\"node-01\"), peer(\"node-02\")]\n        now = [1000.0]\n        scheduler = ssh.ElasticScheduler(\n            fixture.root / \"independent-checkpoint.json\", lambda: fixture.rows, fixture.adapter,\n            ssh.Limits(2000, 1024 * 1024**2, max_parallel=2, max_workers=20),\n            clock=lambda: now[0], registry_ttl_seconds=300)\n        old = fixture.make_task(\"old-running\", cpu_millis=2000)\n        queued = fixture.make_task(\"new-queued\", cpu_millis=2000)\n        scheduler.submit([old, queued])\n        scheduler.rediscover()\n        real_pull = scheduler.pull\n        triggered = []\n        def pull(worker, **kwargs):\n            record = scheduler.snapshot()[\"tasks\"][old.id]\n            if worker == \"node-02\" and record[\"state\"] == \"RUNNING\" and not triggered:\n                triggered.append(trigger)\n                if trigger == \"deadline\":\n                    now[0] = record[\"lease\"][\"expires_at\"] + 1\n                else:\n                    # Force the exact state transition that the background discovery\n                    # thread can commit between the driver's snapshot and its pull.\n                    fixture.rows = [peer(\"node-02\")]\n                    scheduler.rediscover()\n            return real_pull(worker, **kwargs)\n        scheduler.pull = pull\n        executions = []\n        def execute(target, lease):\n            executions.append(lease[\"task_id\"])\n            return fixture.receipt(node=target.name,\n                task=old if lease[\"task_id\"] == old.id else queued)\n        fixture.adapter.execute = execute\n        snapshot = ssh.Driver(scheduler, fixture.adapter).run(1, poll_seconds=0.001)\n        self.assertEqual(triggered, [trigger], \"control did not reach the admission boundary\")\n        self.assertEqual(snapshot[\"tasks\"][old.id][\"state\"], \"UNCERTAIN\")\n        self.assertEqual(snapshot[\"tasks\"][queued.id][\"attempts\"], 0,\n            \"new execution was acknowledged after unresolved work lost its reservation\")\n        self.assertNotIn(queued.id, executions)\n\n    def test_independent_deadline_uncertainty_blocks_next_dispatch(self):\n        self.driver_control(\"deadline\")\n\n    def test_independent_revocation_uncertainty_blocks_next_dispatch(self):\n        self.driver_control(\"revocation\")\n\n    def test_independent_active_namespace_survives_inspection_failure(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            archive, files = \"a\" * 64, {\"source/input.txt\": \"b\" * 64}\n            class Inspector:\n                def __init__(self):\n                    self.overrides = {}\n                def inspect(self, target):\n                    value = self.overrides[target.name]\n                    if isinstance(value, Exception):\n                        raise value\n                    return value\n            inspector = Inspector()\n            def task(task_id):\n                return ssh.Task(task_id, {\"id\": task_id, \"scope\": \"independent fixture\",\n                    \"commands\": [{\"argv\": [\"python3\", \"-m\", \"unittest\"],\n                                  \"timeout_seconds\": 5}]}, archive, files, 1000, 1024)\n            rows = [{\"name\": \"node-0\", \"host\": \"node-0\" + ssh.distribution.SUFFIX}]\n            capacity = ssh.Capacity(4000, 8192, 1, \"shared-namespace\",\n                snapshots={archive: files}, eligible=True)\n            inspector.overrides[\"node-0\"] = capacity\n            scheduler = ssh.ElasticScheduler(Path(temporary) / \"checkpoint.json\",\n                lambda: rows, inspector, ssh.Limits(4000, 8192, max_parallel=2),\n                clock=lambda: 1000.0)\n            scheduler.submit([task(\"old-running\"), task(\"new-queued\")])\n            scheduler.rediscover()\n            lease = scheduler.pull(\"node-0\", steal_unstarted=False)\n            self.assertIsNotNone(scheduler.start(\"node-0\", lease[\"task_id\"], lease[\"token\"]))\n            inspector.overrides[\"node-0\"] = OSError(\"controlled inspection failure\")\n            inspector.overrides[\"node-1\"] = capacity\n            rows.append({\"name\": \"node-1\", \"host\": \"node-1\" + ssh.distribution.SUFFIX})\n            scheduler.rediscover()\n            snapshot = scheduler.snapshot()\n            self.assertEqual(snapshot[\"tasks\"][\"old-running\"][\"state\"], \"RUNNING\")\n            self.assertEqual(snapshot[\"tasks\"][\"old-running\"][\"lease\"][\"host_id\"], \"shared-namespace\")\n            self.assertIsNone(scheduler.pull(\"node-1\", steal_unstarted=False),\n                \"the same active namespace received a second lease after inspection loss\")\n\n\nif __name__ == \"__main__\":\n    unittest.main(verbosity=2)\n",
+    "import_identity": "The probe reuses the fixture actual adapter_module classes consistently. It does not add sys.path entries or import another dynamically loaded scheduler class under a second name.",
+    "limits": "These are proposed controls, source-reviewed but not compiled/executed here. Injected receipts do not attest live transport, physical resource separation, or remote descendant containment. The driver uses its existing finite polling loop; the interleavings are induced at a method boundary rather than by sleep timing."
+  },
+  "remaining_issues": [
+    "Atomic fail-closed admission after unsafe lease loss requires owner decision/repair.",
+    "Active namespace identity must remain reserved across inspection failure.",
+    "Live wrapper cleanup, remote slot inheritance/lifetime and durable collection require source-bound offload validation.",
+    "No production source changes were made in this independent review."
+  ]
+}

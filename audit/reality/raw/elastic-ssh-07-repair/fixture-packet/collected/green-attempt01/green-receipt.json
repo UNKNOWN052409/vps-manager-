@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "phase": "green",
+  "started_utc": "2026-12-07T18:03:10.235526+00:00",
+  "finished_utc": "2026-12-07T18:03:15.263840+00:00",
+  "hostname": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+  "pid": 486630,
+  "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+  "tests_run": 82,
+  "failures": 2,
+  "errors": 15,
+  "skipped": 0,
+  "all_passed": false,
+  "test_failures": [
+    {
+      "test": "test_repair_actual_kernel_eacces_inspect_stage_and_execute (test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute) (program='STAGE')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1155, in test_repair_actual_kernel_eacces_inspect_stage_and_execute\n    self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 19, in <module>\n  File \"<actual-permission-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n\n"
+    },
+    {
+      "test": "test_repair_actual_kernel_eacces_inspect_stage_and_execute (test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute) (program='EXECUTE')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1155, in test_repair_actual_kernel_eacces_inspect_stage_and_execute\n    self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 19, in <module>\n  File \"<actual-permission-program>\", line 71, in <module>\n  File \"<actual-permission-program>\", line 58, in verify\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp3z9ge87n/snapshot/snapshot-manifest.json'\n\n"
+    },
+    {
+      "test": "test_actual_stage_bad_digest_never_invokes_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_bad_digest_never_invokes_installer)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1091, in test_actual_stage_bad_digest_never_invokes_installer\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_actual_stage_changed_identity_rejects_before_read_or_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_changed_identity_rejects_before_read_or_installer)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1064, in test_actual_stage_changed_identity_rejects_before_read_or_installer\n    self.program(adapter_module.STAGE, args, b'not even a valid archive', node='node-B')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_actual_stage_head_marker_rejects_before_installer (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_head_marker_rejects_before_installer)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1072, in test_actual_stage_head_marker_rejects_before_installer\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_actual_stage_legitimate_node_invokes_installer_and_verifies_source (test_elastic_ssh.EmbeddedPrograms.test_actual_stage_legitimate_node_invokes_installer_and_verifies_source)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1077, in test_actual_stage_legitimate_node_invokes_installer_and_verifies_source\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_permission_denied_execute_passes_identity_before_first_write (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 984, in test_repair_permission_denied_execute_passes_identity_before_first_write\n    self.program(adapter_module.STAGE, args, blob)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_permission_denied_stage_installs_with_indeterminate_marker (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 976, in test_repair_permission_denied_stage_installs_with_indeterminate_marker\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_present_marker_rejects_all_programs_even_with_distinct_boot (test_elastic_ssh.EmbeddedPrograms.test_repair_present_marker_rejects_all_programs_even_with_distinct_boot) (program='STAGE')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1053, in test_repair_present_marker_rejects_all_programs_even_with_distinct_boot\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='same-head')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='same-boot-other-namespace')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='unknown')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='changed-boot')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes (test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes) (program='STAGE', condition='changed-namespace')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1020, in test_repair_same_head_unknown_and_changed_runtime_reject_before_writes\n    self.program(getattr(adapter_module, name), args, data)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write (test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write) (program='STAGE', missing='proc/sys/kernel/random/boot_id')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1037, in test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write (test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write) (program='STAGE', missing='proc/self/ns/pid')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 1037, in test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write\n    self.program(getattr(adapter_module, name), values, blob if name == 'STAGE' else b'')\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 775, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<actual-embedded-program>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    },
+    {
+      "test": "test_remote_programs_are_python_syntax_valid (test_elastic_ssh.Fixture.test_remote_programs_are_python_syntax_valid) (program='STAGE')",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 688, in test_remote_programs_are_python_syntax_valid\n    compile(getattr(adapter_module, name), '<remote-' + name + '>', 'exec')\n  File \"<remote-STAGE>\", line 79\n    guard=peer_identity(json.loads(base64.b64decode(sys.argv[4])),expected_node,True,'staging')\nIndentationError: unexpected indent\n"
+    }
+  ],
+  "inputs": {
+    "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "scripts/reality/elastic_ssh.py": "ba3bfc9d6e171f2c460c115f8ab0dc54467a6d90c2b57a0c8991bf4cc721a1f4",
+    "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+    "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+  },
+  "log_sha256": "86a58cba9d9bd95c74e328584ff67c0bbd1785f891909462153e12ac08dd1afb",
+  "live_pilot": false,
+  "ssh_connections": 0
+}

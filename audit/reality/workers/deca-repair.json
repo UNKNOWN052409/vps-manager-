@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "worker_id": "DECA-REPAIR",
+  "status": "FROZEN_SOURCE_MASTER_VERIFICATION_PENDING",
+  "generated_at_utc": "2026-12-07T11:54:14.770Z",
+  "repo": "D:/all project/vps manager-latest",
+  "ownership": {
+    "frozen": true,
+    "write_targets": [
+      "nexus/internal/deca/colab.go",
+      "nexus/internal/deca/engine.go",
+      "nexus/internal/dashboard/deca.go",
+      "nexus/internal/deca/colab_test.go",
+      "nexus/internal/deca/reality_contract_test.go",
+      "nexus/internal/dashboard/deca_reality_test.go",
+      "audit/reality/workers/deca-repair.json"
+    ],
+    "other_dashboard_files_edited": false,
+    "coverage_ledger_edited": false,
+    "infrastructure_or_scheduler_edited": false
+  },
+  "execution": {
+    "local_shell_commands": 0,
+    "remote_shell_commands": 0,
+    "tests_executed_by_worker": 0,
+    "provider_requests": 0,
+    "deployments": 0,
+    "production_mutations": 0,
+    "verification": "Authored files read back and SHA-256 hashed with local Node fs/crypto. No Go parsing, compilation, formatting tool, tests, race detector, browser, provider, or live infrastructure execution performed."
+  },
+  "artifacts": [
+    {
+      "path": "nexus/internal/deca/colab.go",
+      "sha256": "690f859591657735d3ecfa85657fbbe3045d77a35c397df4c764a2b56839a594",
+      "bytes": 3996,
+      "change": "modified",
+      "before_sha256": "0cb7510b7e3aba2a0ad94843e86a4942e88303a6fa54d94801269dcfa85ed2f5",
+      "declared_top_level_tests": 0
+    },
+    {
+      "path": "nexus/internal/deca/engine.go",
+      "sha256": "e0a8991cab6d0a035cef155e1f40def338af4073e4265c503a48985be4828c67",
+      "bytes": 14777,
+      "change": "modified",
+      "before_sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e",
+      "declared_top_level_tests": 0
+    },
+    {
+      "path": "nexus/internal/dashboard/deca.go",
+      "sha256": "ff53a262d883a19cda09b9a49aac4a038132b0f70a3acd84a973d4e2e9a10496",
+      "bytes": 25104,
+      "change": "modified",
+      "before_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+      "declared_top_level_tests": 0
+    },
+    {
+      "path": "nexus/internal/deca/colab_test.go",
+      "sha256": "2d348899d4941801959b9bce52f5847fc42b1e85cce2dce81287e6bf1f06e703",
+      "bytes": 4740,
+      "change": "modified",
+      "before_sha256": "4e805ef011e178ed1c6ffbb66a683367dfcb44e184102162e9f4955837ab6da1",
+      "declared_top_level_tests": 10
+    },
+    {
+      "path": "nexus/internal/deca/reality_contract_test.go",
+      "sha256": "0b95b509bbef1e789fd2c8cd99a669d3eeabd6820ae0da691cbca1d4bbf8206b",
+      "bytes": 9544,
+      "change": "added",
+      "before_sha256": null,
+      "declared_top_level_tests": 11
+    },
+    {
+      "path": "nexus/internal/dashboard/deca_reality_test.go",
+      "sha256": "5368859adcb846e58b65301ac1097245990499c652fe8dae1b96db2cf7252e17",
+      "bytes": 11102,
+      "change": "added",
+      "before_sha256": null,
+      "declared_top_level_tests": 10
+    }
+  ],
+  "findings": [
+    {
+      "id": "R05-DECA-001",
+      "before_evidence": [
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 293,
+          "line_end": 313,
+          "sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 368,
+          "line_end": 384,
+          "sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284"
+        }
+      ],
+      "change": "POST start creates a pending record (202, launched:false), not a browser process. Done requires one bounded well-formed known-session request and an existing nonempty stored capture; malformed/unknown/pending completion returns 400/404/409 with success:false. Completion scope is stored_cookie_capture only. Concurrent session access uses a mutex and snapshots.",
+      "source_status": "PATCHED_AWAITING_MASTER_TESTS"
+    },
+    {
+      "id": "R05-DECA-002",
+      "before_evidence": [
+        {
+          "path": "nexus/internal/deca/colab.go",
+          "line_start": 80,
+          "line_end": 149,
+          "sha256": "0cb7510b7e3aba2a0ad94843e86a4942e88303a6fa54d94801269dcfa85ed2f5"
+        }
+      ],
+      "change": "Removed speculative undocumented HTTP implementation and fabricated connected/T4/CPU/RAM/heartbeat values. Colab Connect/Exec return CapabilityUnavailableError with status unknown; no node is inserted. Capabilities remain false until a verified adapter exists. Historical local entries expose unknown/zero-unmeasured hardware with explicit metadata, not placeholder facts. Enumeration returns an explicit unavailable error. Dashboard passes an actual __session value for the exact Colab domain rather than the literal captured.",
+      "source_status": "FAIL_CLOSED_PROVIDER_CAPABILITY_BLOCKED"
+    },
+    {
+      "id": "R05-DECA-003",
+      "before_evidence": [
+        {
+          "path": "nexus/internal/deca/engine.go",
+          "line_start": 264,
+          "line_end": 274,
+          "sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 254,
+          "line_end": 277,
+          "sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284"
+        }
+      ],
+      "change": "EnumerateNodes preserves partial nodes and per-engine errors, records registered/successfully-enumerated/unregistered coverage, and rejects malformed inventory. ListAllNodes now returns nodes plus an explicit typed partial error. Dashboard nodes/status/minimal UI return coverage; no registered engines is unknown and successful enumeration is distinct from connection. Totals exclude failed-owner/unknown nodes and declare scope/completeness. Executor rejects unobserved connect results, releases failed slots, and does not hide enumeration failures while searching for execution owners.",
+      "source_status": "PATCHED_AWAITING_MASTER_TESTS"
+    }
+  ],
+  "source_locations": {
+    "nexus/internal/deca/colab.go": [
+      {
+        "symbol": "func (e *ColabEngine) Connect",
+        "line": 48
+      },
+      {
+        "symbol": "func (e *ColabEngine) Capabilities",
+        "line": 36
+      },
+      {
+        "symbol": "func (e *ColabEngine) ListNodes",
+        "line": 108
+      }
+    ],
+    "nexus/internal/deca/engine.go": [
+      {
+        "symbol": "type CapabilityUnavailableError",
+        "line": 60
+      },
+      {
+        "symbol": "func (e *Executor) EnumerateNodes",
+        "line": 332
+      },
+      {
+        "symbol": "func (e *Executor) ListAllNodes",
+        "line": 380
+      }
+    ],
+    "nexus/internal/dashboard/deca.go": [
+      {
+        "symbol": "func (dh *DecaHandler) handleNexusStart",
+        "line": 391
+      },
+      {
+        "symbol": "func (dh *DecaHandler) handleNexusDone",
+        "line": 482
+      },
+      {
+        "symbol": "func (dh *DecaHandler) handleStatus",
+        "line": 269
+      },
+      {
+        "symbol": "func decaCoverage",
+        "line": 313
+      }
+    ]
+  },
+  "api": {
+    "types": [
+      "deca.StatusUnknown",
+      "deca.CapabilityUnavailableError",
+      "deca.NodeEnumeration",
+      "deca.EngineEnumerationError",
+      "deca.EnumerationError",
+      "dashboard.CaptureStatus"
+    ],
+    "enumeration": "Executor.EnumerateNodes(context.Context) NodeEnumeration; ObservedEngines means successful ListNodes calls, not observed live provider health.",
+    "breaking_go_api": "Executor.ListAllNodes(context.Context) ([]*NodeInfo, error); all source call sites found during scoped review were in the owned dashboard file and now use EnumerateNodes.",
+    "breaking_http_api": "GET /api/deca/nodes returns an object containing nodes and coverage fields, rather than a bare array. Frontend/other consumers outside this lane may require adaptation.",
+    "start": "POST /api/nexus/start -> 202 success:true,status:pending,launched:false. success acknowledges capture-record creation only.",
+    "capture": "POST /api/nexus/capture requires an existing started session and nonempty cookies; it does not authenticate a provider. Payload limit is 1 MiB and unknown request fields/trailing JSON are rejected.",
+    "done": "POST /api/nexus/done {session_id:string}; 400 malformed/missing/oversized, 404 unknown, 409 capture not received, 200 status:done,completion_scope:stored_cookie_capture after stored capture. Duplicate valid acknowledgement is idempotent.",
+    "colab": "POST /api/deca/connect engine:colab -> 503 success:false,status:unknown,capability:{engine,operation,status,reason}. No synthetic provider connection, remote-close, execution, GPU, or heartbeat success."
+  },
+  "tests": {
+    "new_top_level_test_functions": 21,
+    "existing_colab_top_level_tests_adjusted": 10,
+    "evidence_kind": "UNEXECUTED_TEST_SOURCE",
+    "scope": [
+      "unverified Colab ID/cookie rejection and no slot leak",
+      "capability and historical inventory unknown states",
+      "context cancellation",
+      "partial/empty/invalid engine enumeration",
+      "connect result validation and execution owner failure propagation",
+      "registration snapshot without holding provider callback lock",
+      "pending capture, strict completion validation, required capture, duplicate acknowledgement",
+      "exact-domain actual-cookie transfer",
+      "HTTP partial coverage, scoped totals, catalog versus connected counts",
+      "concurrent session lifecycle for race-detector packet"
+    ],
+    "commands_for_master_only": [
+      {
+        "cwd": "repository root",
+        "argv": [
+          "go",
+          "-C",
+          "nexus",
+          "test",
+          "./internal/deca",
+          "./internal/dashboard",
+          "-run",
+          "^(TestReality|TestNewColabEngine$|TestColabEngine)",
+          "-count=1",
+          "-timeout=120s"
+        ],
+        "purpose": "Run the 21 new and 10 existing focused top-level tests plus their subtests on an immutable cluster source packet."
+      },
+      {
+        "cwd": "repository root",
+        "argv": [
+          "go",
+          "-C",
+          "nexus",
+          "test",
+          "-race",
+          "./internal/deca",
+          "./internal/dashboard",
+          "-run",
+          "^TestReality",
+          "-count=1",
+          "-timeout=180s"
+        ],
+        "purpose": "Optional master race-detector run if toolchain/CGO supports it; unavailable capability must be BLOCKED, never PASS."
+      }
+    ],
+    "offload_policy": "Master orchestrates immutable packets on authorized registered nodes. Any shell invocation must use ms-offload. Commands above describe packet payloads and were not executed here."
+  },
+  "remaining_limitations": [
+    "Colab remains explicitly unavailable until a verified runtime identity/capability/execution protocol and real provider evidence are supplied; this is a fail-closed repair, not a working Colab provider integration.",
+    "No browser launch/closure or real login is implemented. Done confirms only receipt/storage of nonempty caller-supplied cookies for a known session, not provider authentication or compute enrollment.",
+    "Enumeration coverage covers registered adapter ListNodes calls only. Other providers were not reviewed or repaired; their hardware/connection claims are not independently validated by this lane.",
+    "Nodes HTTP envelope and ListAllNodes Go signature are intentional compatibility changes. Consumers outside owned files were not edited.",
+    "Session records remain process-local; existing application-level auth and session persistence are outside this lane.",
+    "Go syntax/build/tests/race checks and source-bound runtime evidence remain master-owned and unexecuted by this worker. Formatting by Go tooling was not run.",
+    "No findings are marked runtime-verified or closed in coverage-ledger.json by this handoff."
+  ],
+  "freeze": "No additional writes by this lane after this handoff; master may capture final03 snapshot and record its own durable receipts."
+}

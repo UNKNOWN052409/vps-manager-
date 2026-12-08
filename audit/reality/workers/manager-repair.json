@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "VERIFIED_LOCAL_ONLY",
+  "scope": "Hypervisor manager package on real cluster workers; not real cloud provisioning",
+  "findings": [
+    "Mutable instance/provider-returned identity and Tags escaped; old-source regression demonstrated",
+    "Unknown explicit provider selected arbitrary provider and fallback iterated unlocked map",
+    "Provider registration could redirect existing instance operations",
+    "Concurrent destruction could execute duplicate provider calls"
+  ],
+  "changes": [
+    "Independent instance snapshots",
+    "Reject unknown explicit providers and invalid/mismatched/duplicate identities",
+    "Deterministic local-first default selection under lock",
+    "Pin provider object per managed instance",
+    "Context-aware per-instance operation serialization; successful destruction effect once within process"
+  ],
+  "evidence": [
+    "manager-verification-01.json",
+    "repairs-verification-03.json"
+  ],
+  "remaining": [
+    "Ownership is process-local; restart/adoption/reconciliation needs persistent provider inventory",
+    "Provider failure or cancellation does not prove remote rollback",
+    "Typed-nil Provider values remain caller misuse; no cross-process exactly-once guarantee"
+  ],
+  "format_export": "pending exact formatted-byte download"
+}

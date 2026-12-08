@@ -19,6 +19,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/omega-vps/protocol"
 )
 
 // ── Capability Types ──
@@ -55,6 +57,7 @@ type CapabilitySet struct {
 	Caps     map[string]Capability `json:"capabilities"` // keyed by name
 	LastScan time.Time             `json:"last_scan"`
 	mu       sync.RWMutex
+	capacity *protocol.CapacityEnvelope
 }
 
 // NewCapabilitySet creates an empty capability set.
@@ -67,17 +70,29 @@ func NewCapabilitySet(nodeID string) *CapabilitySet {
 
 // Set adds or updates a capability.
 func (cs *CapabilitySet) Set(name string, typ Type, value float64, unit, source string) {
+	cs.SetObserved(name, typ, value, unit, source, time.Now())
+}
+
+// SetObserved retains the producer observation time; it must not be receipt time.
+func (cs *CapabilitySet) SetObserved(name string, typ Type, value float64, unit, source string, observedAt time.Time) {
 	cs.mu.Lock()
 	defer cs.mu.Unlock()
+	// Typed evidence is authoritative, including an invalid or zero bound.
+	if cs.capacity != nil && (name == CapCPUCores || name == CapRAMGB) {
+		return
+	}
+	if cs.Caps == nil {
+		cs.Caps = make(map[string]Capability)
+	}
 	cs.Caps[name] = Capability{
 		Type:    typ,
 		Name:    name,
 		Value:   value,
 		Unit:    unit,
 		Source:  source,
-		Updated: time.Now(),
+		Updated: observedAt,
 	}
-	cs.LastScan = time.Now()
+	cs.LastScan = observedAt
 }
 
 // Get returns a capability by name.
@@ -133,6 +148,7 @@ type Graph struct {
 	mu       sync.RWMutex
 	nodes    map[string]*CapabilitySet
 	versions map[string]uint64 // nodeID → version (bumped on each update)
+	isLive   func(string) bool // optional authoritative fleet liveness check
 }
 
 // NewGraph creates a capability graph.
@@ -145,6 +161,10 @@ func NewGraph() *Graph {
 
 // RegisterNode adds a node's capabilities to the graph.
 func (g *Graph) RegisterNode(cs *CapabilitySet) {
+	cs = cs.Clone()
+	if cs == nil {
+		return
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.nodes[cs.NodeID] = cs
@@ -154,6 +174,10 @@ func (g *Graph) RegisterNode(cs *CapabilitySet) {
 // UpdateNode replaces an existing node's capabilities (upsert).
 // If the node is not yet registered, it is added. Returns the new version.
 func (g *Graph) UpdateNode(cs *CapabilitySet) uint64 {
+	cs = cs.Clone()
+	if cs == nil {
+		return 0
+	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.nodes[cs.NodeID] = cs
@@ -173,7 +197,7 @@ func (g *Graph) UnregisterNode(nodeID string) {
 func (g *Graph) GetNode(nodeID string) *CapabilitySet {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	return g.nodes[nodeID]
+	return g.nodes[nodeID].Clone()
 }
 
 // NodeCount returns the number of registered nodes.
@@ -189,7 +213,7 @@ func (g *Graph) AllNodes() []*CapabilitySet {
 	defer g.mu.RUnlock()
 	out := make([]*CapabilitySet, 0, len(g.nodes))
 	for _, cs := range g.nodes {
-		out = append(out, cs)
+		out = append(out, cs.Clone())
 	}
 	return out
 }
@@ -197,16 +221,31 @@ func (g *Graph) AllNodes() []*CapabilitySet {
 // FindCandidates finds all nodes that satisfy the given workload requirements,
 // scored by how well they match. Returns sorted by score descending.
 func (g *Graph) FindCandidates(req WorkloadRequirements) []ScoredNode {
+	return g.FindCandidatesAt(req, time.Now())
+}
+
+// SetNodeLiveness installs an authoritative use-time check. The callback runs
+// outside graph locks and must not substitute heartbeat receipt for sample time.
+func (g *Graph) SetNodeLiveness(isLive func(string) bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.isLive = isLive
+}
+
+// FindCandidatesAt separates hard minima/freshness from weighted preference.
+func (g *Graph) FindCandidatesAt(req WorkloadRequirements, now time.Time) []ScoredNode {
 	g.mu.RLock()
-	defer g.mu.RUnlock()
-
+	isLive := g.isLive
+	g.mu.RUnlock()
+	nodes := g.AllNodes()
 	var results []ScoredNode
-
-	for nodeID, cs := range g.nodes {
-		// Check exclusions
+	for _, cs := range nodes {
+		if !ObservationFresh(cs.LastScan, now) || (isLive != nil && !isLive(cs.NodeID)) {
+			continue
+		}
 		excluded := false
 		for _, ex := range req.ExcludedNodes {
-			if nodeID == ex {
+			if cs.NodeID == ex {
 				excluded = true
 				break
 			}
@@ -214,99 +253,104 @@ func (g *Graph) FindCandidates(req WorkloadRequirements) []ScoredNode {
 		if excluded {
 			continue
 		}
-
-		// Check affinities
-		if len(req.AffinityTags) > 0 {
-			for k, v := range req.AffinityTags {
-				if cap, ok := cs.Get(k); !ok || cap.Value != parseFloat(v) {
-					excluded = true
-					break
-				}
-			}
-			if excluded {
-				continue
+		for name, value := range req.AffinityTags {
+			cap, ok := cs.Get(name)
+			var desired float64
+			_, err := fmt.Sscanf(value, "%f", &desired)
+			if err != nil || !finiteNonnegative(desired) || !ok || !ObservationFresh(cap.Updated, now) || cap.Value != desired {
+				excluded = true
+				break
 			}
 		}
-
-		// Score this node against requirements
-		score := g.matchScore(cs, req)
+		if excluded {
+			continue
+		}
+		score := g.matchScoreAt(cs, req, now)
 		if score > 0 {
-			results = append(results, ScoredNode{
-				NodeID: nodeID,
-				Score:  score,
-				Match:  g.matchBreakdown(cs, req),
-			})
+			results = append(results, ScoredNode{NodeID: cs.NodeID, Score: score, Match: g.matchBreakdownAt(cs, req, now)})
 		}
 	}
-
 	sort.Slice(results, func(i, j int) bool {
+		if results[i].Score == results[j].Score {
+			return results[i].NodeID < results[j].NodeID
+		}
 		return results[i].Score > results[j].Score
 	})
-
 	return results
 }
 
-// matchScore computes how well a capability set satisfies requirements.
-// Returns 0.0-1.0 where 1.0 = perfect match.
 func (g *Graph) matchScore(cs *CapabilitySet, req WorkloadRequirements) float64 {
-	if len(req.Requirements) == 0 {
-		return 1.0 // no requirements = any node works
+	return g.matchScoreAt(cs, req, time.Now())
+}
+
+func (g *Graph) matchScoreAt(cs *CapabilitySet, req WorkloadRequirements, now time.Time) float64 {
+	if !ObservationFresh(cs.LastScan, now) {
+		return 0
 	}
-
-	totalWeight := 0.0
-	weightedScore := 0.0
-
+	totalWeight, weightedScore := 0.0, 0.0
 	for _, r := range req.Requirements {
-		cap, ok := cs.Get(r.Capability)
-		if !ok {
-			continue // missing capability → 0 contribution
+		if !validRequirement(r) {
+			return 0
 		}
-
-		// Score: how well does this node's capability meet the requirement?
+		cap, present := cs.Get(r.Capability)
+		usable := present && finiteNonnegative(cap.Value) && ObservationFresh(cap.Updated, now)
+		if r.MinValue > 0 {
+			if !usable || cap.Value < r.MinValue {
+				return 0
+			}
+			var cpu, ram float64
+			if r.Capability == CapCPUCores {
+				cpu = r.MinValue
+			}
+			if r.Capability == CapRAMGB {
+				ram = r.MinValue
+			}
+			if err := CheckResourceRequirements(cs.CapacityEnvelope(), cpu, ram, now); err != nil {
+				return 0
+			}
+		}
+		// Missing optional evidence contributes zero, but keeps its denominator.
 		dimScore := 0.0
-		if r.IdealValue > 0 && cap.Value >= r.IdealValue {
-			dimScore = 1.0
-		} else if cap.Value >= r.MinValue && r.IdealValue > 0 {
-			dimScore = (cap.Value - r.MinValue) / (r.IdealValue - r.MinValue)
-		} else if cap.Value >= r.MinValue {
-			dimScore = 1.0
-		} else if r.MinValue > 0 {
-			dimScore = cap.Value / r.MinValue // partial if below min but available
+		if usable {
+			dimScore = dimensionScore(cap.Value, r)
 		}
-
-		dimScore = math.Max(0, math.Min(1, dimScore))
 		weightedScore += dimScore * r.Weight
 		totalWeight += r.Weight
 	}
-
-	if totalWeight == 0 {
+	if !finiteNonnegative(weightedScore) || !finiteNonnegative(totalWeight) {
 		return 0
 	}
+	if totalWeight == 0 {
+		return 1
+	} // all hard minima were checked, independent of weights
 	return weightedScore / totalWeight
 }
 
-// matchBreakdown returns per-requirement match scores for debugging.
-func (g *Graph) matchBreakdown(cs *CapabilitySet, req WorkloadRequirements) map[string]float64 {
-	breakdown := make(map[string]float64)
-	for _, r := range req.Requirements {
-		cap, ok := cs.Get(r.Capability)
-		if !ok {
-			breakdown[r.Capability] = 0
-			continue
-		}
-		score := 0.0
-		if r.IdealValue > 0 && cap.Value >= r.IdealValue {
-			score = 1.0
-		} else if cap.Value >= r.MinValue && r.IdealValue > 0 {
-			score = (cap.Value - r.MinValue) / (r.IdealValue - r.MinValue)
-		} else if cap.Value >= r.MinValue {
-			score = 1.0
-		} else if r.MinValue > 0 {
-			score = cap.Value / r.MinValue
-		}
-		breakdown[r.Capability] = math.Max(0, math.Min(1, score))
+func validRequirement(r Requirement) bool {
+	return r.Capability != "" && finiteNonnegative(r.MinValue) && finiteNonnegative(r.IdealValue) &&
+		finiteNonnegative(r.Weight) && (r.IdealValue == 0 || r.IdealValue >= r.MinValue)
+}
+
+func dimensionScore(value float64, r Requirement) float64 {
+	if r.IdealValue > 0 {
+		return math.Min(1, value/r.IdealValue)
 	}
-	return breakdown
+	return 1
+}
+
+func (g *Graph) matchBreakdown(cs *CapabilitySet, req WorkloadRequirements) map[string]float64 {
+	return g.matchBreakdownAt(cs, req, time.Now())
+}
+
+func (g *Graph) matchBreakdownAt(cs *CapabilitySet, req WorkloadRequirements, now time.Time) map[string]float64 {
+	out := make(map[string]float64)
+	for _, r := range req.Requirements {
+		out[r.Capability] = 0
+		if cap, ok := cs.Get(r.Capability); ok && validRequirement(r) && finiteNonnegative(cap.Value) && ObservationFresh(cap.Updated, now) && cap.Value >= r.MinValue {
+			out[r.Capability] = dimensionScore(cap.Value, r)
+		}
+	}
+	return out
 }
 
 // parseFloat converts a string to float64 for affinity matching.

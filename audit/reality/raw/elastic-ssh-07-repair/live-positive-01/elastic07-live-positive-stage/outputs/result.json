@@ -1,0 +1,663 @@
+{
+  "schema": 1,
+  "started_utc": "2026-12-07T18:15:26.899081+00:00",
+  "finished_utc": "2026-12-07T18:15:46.698929+00:00",
+  "cohort_id": "ELASTIC07-LIVE-POSITIVE-01",
+  "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+  "all_succeeded": true,
+  "tasks": {
+    "ELASTIC07-LIVE-PERMISSION-POSITIVE": {
+      "state": "SUCCEEDED",
+      "attempts": 1,
+      "completion": {
+        "worker": "node-19",
+        "token": "2c81152c5bff3d1b5dab500c8a49889bfad36dd2af61a23b",
+        "receipt_sha256": "aa4e3fa86cb1fde12f60d66074dddbdcd8a99725861e6f9dab66fb179e8241ce",
+        "all_expected": true
+      }
+    },
+    "ELASTIC07-LIVE-IDENTITY-AND-CAUSE": {
+      "state": "SUCCEEDED",
+      "attempts": 1,
+      "completion": {
+        "worker": "node-19",
+        "token": "eae6706ee5fbe055b0c58b0e44aec5c0275758d7b1b92ea8",
+        "receipt_sha256": "f63d1758ab41b4407ee40de6afad6f2e0b59d1e7c224f26b3f0bdd9245ad9723",
+        "all_expected": true
+      }
+    }
+  },
+  "workers": {
+    "node-19": {
+      "target": {
+        "name": "node-19",
+        "host": "ms-unkn-node-5.tail42abc9.ts.net"
+      },
+      "capacity": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "slots": 1,
+        "host_id": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "snapshots": {
+          "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390": {
+            "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+            "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+            "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+            "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+          }
+        },
+        "eligible": true,
+        "reason": "visible cgroup sample; hidden ancestors/effective capacity UNKNOWN; not physical entitlement"
+      }
+    },
+    "node-15": {
+      "target": {
+        "name": "node-15",
+        "host": "ms-unkn-node.tail42abc9.ts.net"
+      },
+      "capacity": {
+        "cpu_millis": 2000,
+        "memory_bytes": 536870912,
+        "slots": 1,
+        "host_id": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "snapshots": {
+          "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390": {
+            "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+            "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+            "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+            "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+            "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+            "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+            "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+            "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+          }
+        },
+        "eligible": true,
+        "reason": "visible cgroup sample; hidden ancestors/effective capacity UNKNOWN; not physical entitlement"
+      }
+    },
+    "node-04": {
+      "target": {
+        "name": "node-04",
+        "host": "ms-mw-4.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-01": {
+      "target": {
+        "name": "node-01",
+        "host": "ms-mw-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-02": {
+      "target": {
+        "name": "node-02",
+        "host": "ms-mw-2.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-03": {
+      "target": {
+        "name": "node-03",
+        "host": "ms-mw-3.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-05": {
+      "target": {
+        "name": "node-05",
+        "host": "ms-dm-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-06": {
+      "target": {
+        "name": "node-06",
+        "host": "ms-dm-02.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-07": {
+      "target": {
+        "name": "node-07",
+        "host": "ms-dm-03.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-08": {
+      "target": {
+        "name": "node-08",
+        "host": "ms-dm-04.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-09": {
+      "target": {
+        "name": "node-09",
+        "host": "ms-dm-05.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-10": {
+      "target": {
+        "name": "node-10",
+        "host": "ms-yo-node-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-11": {
+      "target": {
+        "name": "node-11",
+        "host": "ms-yo-node-02.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-12": {
+      "target": {
+        "name": "node-12",
+        "host": "ms-node-03.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-13": {
+      "target": {
+        "name": "node-13",
+        "host": "ms-node-04.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-14": {
+      "target": {
+        "name": "node-14",
+        "host": "ms-mw-fastghost.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-16": {
+      "target": {
+        "name": "node-16",
+        "host": "ms-unkn-node-2.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-17": {
+      "target": {
+        "name": "node-17",
+        "host": "ms-unkn-node-3.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-18": {
+      "target": {
+        "name": "node-18",
+        "host": "ms-unkn-node-4.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    }
+  },
+  "inspections": {
+    "node-19": {
+      "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "runtime_identity": {
+        "schema": 1,
+        "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+        "namespaces": {
+          "mnt": 4026532392,
+          "pid": 4026532393,
+          "uts": 4026531838,
+          "net": 4026531994,
+          "ipc": 4026532373,
+          "user": 4026531837,
+          "cgroup": 4026531835
+        },
+        "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+      },
+      "head_identity": {
+        "decision": "peer",
+        "basis": "distinct_kernel_boot_and_bound_namespaces",
+        "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+      },
+      "head_marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "tools": {
+        "python": "3.12.13",
+        "go": {
+          "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+          "version": "go1.26.3",
+          "complete": true
+        },
+        "node": null
+      },
+      "source_ok": true,
+      "cpu_millis": 2000,
+      "memory_bytes": 536870912,
+      "cpu_ids": [
+        0,
+        1
+      ],
+      "capacity_provenance": {
+        "schema": 1,
+        "basis": "visible_cgroup_bounds",
+        "ancestor_coverage": "UNKNOWN",
+        "effective_capacity": "UNKNOWN",
+        "dedicated_capacity": "NOT_ESTABLISHED",
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/cpu,cpuacct",
+              "status": "finite",
+              "quota_us": "200000",
+              "period_us": "100000",
+              "cpu_millis": 2000
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/memory",
+              "status": "finite",
+              "limit": "17179869184",
+              "usage_bytes": 6263869440,
+              "headroom_bytes": 10915999744
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "cpu_bound_kind": "visible_quota_and_affinity",
+        "mem_available_bytes": 14285602816
+      },
+      "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN",
+      "staging": {
+        "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "runtime_identity": {
+          "schema": 1,
+          "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+          "namespaces": {
+            "mnt": 4026532392,
+            "pid": 4026532393,
+            "uts": 4026531838,
+            "net": 4026531994,
+            "ipc": 4026532373,
+            "user": 4026531837,
+            "cgroup": 4026531835
+          },
+          "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+        },
+        "head_identity": {
+          "decision": "peer",
+          "basis": "distinct_kernel_boot_and_bound_namespaces",
+          "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+        },
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null,
+        "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+        "source_ok": true
+      },
+      "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390"
+    },
+    "node-15": {
+      "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "runtime_identity": {
+        "schema": 1,
+        "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+        "namespaces": {
+          "mnt": 4026532490,
+          "pid": 4026532491,
+          "uts": 4026531838,
+          "net": 4026531994,
+          "ipc": 4026532477,
+          "user": 4026531837,
+          "cgroup": 4026531835
+        },
+        "sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47"
+      },
+      "head_identity": {
+        "decision": "peer",
+        "basis": "distinct_kernel_boot_and_bound_namespaces",
+        "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+      },
+      "head_marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "tools": {
+        "python": "3.12.13",
+        "go": {
+          "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+          "version": "go1.26.3",
+          "complete": true
+        },
+        "node": null
+      },
+      "source_ok": true,
+      "cpu_millis": 2000,
+      "memory_bytes": 536870912,
+      "cpu_ids": [
+        0,
+        1
+      ],
+      "capacity_provenance": {
+        "schema": 1,
+        "basis": "visible_cgroup_bounds",
+        "ancestor_coverage": "UNKNOWN",
+        "effective_capacity": "UNKNOWN",
+        "dedicated_capacity": "NOT_ESTABLISHED",
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/cpu,cpuacct",
+              "status": "finite",
+              "quota_us": "200000",
+              "period_us": "100000",
+              "cpu_millis": 2000
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/memory",
+              "status": "finite",
+              "limit": "17179869184",
+              "usage_bytes": 8272556032,
+              "headroom_bytes": 8907313152
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "cpu_bound_kind": "visible_quota_and_affinity",
+        "mem_available_bytes": 14272667648
+      },
+      "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN",
+      "staging": {
+        "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "runtime_identity": {
+          "schema": 1,
+          "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+          "namespaces": {
+            "mnt": 4026532490,
+            "pid": 4026532491,
+            "uts": 4026531838,
+            "net": 4026531994,
+            "ipc": 4026532477,
+            "user": 4026531837,
+            "cgroup": 4026531835
+          },
+          "sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47"
+        },
+        "head_identity": {
+          "decision": "peer",
+          "basis": "distinct_kernel_boot_and_bound_namespaces",
+          "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+        },
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null,
+        "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+        "source_ok": true
+      },
+      "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390"
+    },
+    "node-04": {
+      "node": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+      "runtime_identity": {
+        "schema": 1,
+        "boot_id": "aa188c93-ebf6-41af-927c-8a3a30e2db35",
+        "namespaces": {
+          "mnt": 4026532490,
+          "pid": 4026532491,
+          "uts": 4026531838,
+          "net": 4026531994,
+          "ipc": 4026532477,
+          "user": 4026531837,
+          "cgroup": 4026531835
+        },
+        "sha256": "821747d786eeef01b0873dbb505cba0e87c4d722fa10adb92d659f1683532619"
+      },
+      "head_identity": {
+        "decision": "peer",
+        "basis": "distinct_kernel_boot_and_bound_namespaces",
+        "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+      },
+      "head_marker": {
+        "status": "indeterminate",
+        "error": {
+          "type": "PermissionError",
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+        }
+      },
+      "on_head": null,
+      "tools": {
+        "python": "3.12.13",
+        "go": {
+          "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+          "version": "go1.26.3",
+          "complete": true
+        },
+        "node": null
+      },
+      "source_ok": true,
+      "cpu_millis": 2000,
+      "memory_bytes": 536870912,
+      "cpu_ids": [
+        0,
+        1
+      ],
+      "capacity_provenance": {
+        "schema": 1,
+        "basis": "visible_cgroup_bounds",
+        "ancestor_coverage": "UNKNOWN",
+        "effective_capacity": "UNKNOWN",
+        "dedicated_capacity": "NOT_ESTABLISHED",
+        "affinity_cpu_count": 2,
+        "cpu": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/cpu,cpuacct",
+              "status": "finite",
+              "quota_us": "200000",
+              "period_us": "100000",
+              "cpu_millis": 2000
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+          "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+          "candidate_mounts": 1
+        },
+        "memory": {
+          "mapping_status": "resolved",
+          "hidden_ancestors": "UNKNOWN",
+          "visible_reads_complete": true,
+          "observations": [
+            {
+              "path": "/sys/fs/cgroup/memory",
+              "status": "finite",
+              "limit": "17179869184",
+              "usage_bytes": 11214827520,
+              "headroom_bytes": 5965041664
+            }
+          ],
+          "errors": [],
+          "version": 1,
+          "membership": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mount_root": "/kubepods/burstable/podbcf56631-44e4-4670-9a61-3e02d819b109/c53716d9a9e0cd900cf4438d0d78210f8d0281b78a5899d6de28287ce67e1efe",
+          "mountpoint": "/sys/fs/cgroup/memory",
+          "resolved_path": "/sys/fs/cgroup/memory",
+          "candidate_mounts": 1
+        },
+        "cpu_bound_kind": "visible_quota_and_affinity",
+        "mem_available_bytes": 13674196992
+      },
+      "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN",
+      "staging": {
+        "node": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+        "runtime_identity": {
+          "schema": 1,
+          "boot_id": "aa188c93-ebf6-41af-927c-8a3a30e2db35",
+          "namespaces": {
+            "mnt": 4026532490,
+            "pid": 4026532491,
+            "uts": 4026531838,
+            "net": 4026531994,
+            "ipc": 4026532477,
+            "user": 4026531837,
+            "cgroup": 4026531835
+          },
+          "sha256": "821747d786eeef01b0873dbb505cba0e87c4d722fa10adb92d659f1683532619"
+        },
+        "head_identity": {
+          "decision": "peer",
+          "basis": "distinct_kernel_boot_and_bound_namespaces",
+          "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+        },
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null,
+        "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+        "source_ok": true
+      },
+      "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390"
+    }
+  },
+  "inspection_failures": {},
+  "discovery_error": null,
+  "controller_runtime_identity": {
+    "schema": 1,
+    "boot_id": "6996b601-fac9-437e-ad54-542e98612dca",
+    "namespaces": {
+      "mnt": 4026531832,
+      "pid": 4026531836,
+      "uts": 4026531838,
+      "net": 4026531833,
+      "ipc": 4026531839,
+      "user": 4026531837,
+      "cgroup": 4026531835
+    },
+    "sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+  },
+  "controller": {
+    "hostname": "vps-5a8c6940",
+    "pid": 2353209
+  },
+  "source_files": {
+    "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+    "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+    "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+    "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+    "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+  },
+  "resource_policy": "unchanged measured visible-cgroup admission; one slot/peer; 1000 millis global CPU budget; per-process RLIMIT_AS; no dedicated capacity claim",
+  "source_policy": "unchanged",
+  "cleanup_scope": "runner_process_group",
+  "descendant_containment": "NOT_ESTABLISHED",
+  "exactly_once_external": false,
+  "application_integration_claim": false
+}

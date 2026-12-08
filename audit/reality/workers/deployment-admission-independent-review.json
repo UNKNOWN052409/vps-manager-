@@ -1,0 +1,328 @@
+{
+  "schema": "omegavps.deployment-admission-independent-review.v1",
+  "worker": "R08-HYP",
+  "date": "2026-12-07",
+  "status": "bounded_source_review_complete_runtime_unverified",
+  "authorization": {
+    "source_read_only": true,
+    "only_written_path": "audit/reality/workers/deployment-admission-independent-review.json",
+    "claim_work_frozen": true,
+    "no_shell_build_test_or_live_request": true,
+    "no_subagents": true
+  },
+  "scope": {
+    "current_source_files": [
+      {
+        "path": "nexus/cmd/server/deployment_admission.go",
+        "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+        "bytes": 2766,
+        "reviewed_line_start": 1,
+        "reviewed_line_end": 83
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission_test.go",
+        "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+        "bytes": 16107,
+        "reviewed_line_start": 1,
+        "reviewed_line_end": 249
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+        "bytes": 263078,
+        "semantic_review": {
+          "callback_line_start": 3013,
+          "callback_line_end": 3018,
+          "boundary_context_line_start": 3012,
+          "boundary_context_line_end": 3023,
+          "callback_span_sha256": "31b5b1d99a88c4ba3c798f04a57629660f9ee102ca9c91af6b4711dffa2c11bd"
+        },
+        "whole_file_hash_is_not_whole_file_review": true
+      }
+    ],
+    "comparison_document": {
+      "path": "audit/reality/workers/server-admission-independent-review.json",
+      "sha256": "121b102aa7cef562373632c80a609b1a7a0ca9ec00f0af059df7713676a6fff6",
+      "bytes": 24564,
+      "findings_compared": [
+        "SAIR03-01",
+        "SAIR03-02",
+        "SAIR03-03"
+      ],
+      "primary_comparison": "SAIR03-02"
+    },
+    "excluded": "No current planner_admission.go, capability policy, intent engine, fleet manager, registry, executor, HTTP routes, deployment actor or runtime evidence was read for this task. References inside the prior review were treated as historical review assertions, not revalidated current implementation.",
+    "source_hashes_rechecked_before_report": true,
+    "source_drift": []
+  },
+  "summary": {
+    "verified_new_production_regressions_in_reviewed_scope": 0,
+    "source_only_followups_not_proven_production_regressions": 2,
+    "previous_deployment_bypass": "Structurally addressed: production deploy registration now calls the helper; selected identities must pass policy.checkNode before the only runner call. The external policy implementation and runtime enforcement were outside the allowed scope.",
+    "not_a_pass": "This is a bounded source review, not compiler/test validation, proof of socket-time admission, reservation, resource entitlement, or successful deployment."
+  },
+  "findings": [],
+  "prior_findings_comparison": [
+    {
+      "id": "SAIR03-02",
+      "assessment": "addressed_at_callback_and_helper_structure_only",
+      "detail": "The previous direct ALIVE/OVERLOADED broadcast is replaced by newAdmittedDeploymentHandler. Current GetNode results are identity-checked and filtered before run. Enforcement depends on the shared policy, which is outside this review. Broadcasting to every admitted target is explicit; no single-target planning guarantee is inferred.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "line_start": 3013,
+          "line_end": 3018,
+          "detail": "Production registration forwards context, selected node IDs and command."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 41,
+          "line_end": 75,
+          "detail": "Policy construction, current-node filtering and empty-set rejection."
+        }
+      ]
+    },
+    {
+      "id": "SAIR03-01",
+      "assessment": "outside_current_review_not_revalidated_or_declared_fixed",
+      "detail": "Pre-run ctx.Err checks and forwarding ctx do not prove cancellation or terminal-state ownership at a queued socket writer. Registry/executor were excluded.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 72,
+          "line_end": 77,
+          "detail": "Final context check and runner error propagation."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "line_start": 3014,
+          "line_end": 3015,
+          "detail": "Executor adapter preserves context."
+        }
+      ]
+    },
+    {
+      "id": "SAIR03-03",
+      "assessment": "explicit_admin_route_outside_current_review",
+      "detail": "No current admin route or its authorization/admission policy was inspected. The helper documents this separation.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 12,
+          "line_end": 21,
+          "detail": "Explicit deployment policy boundary."
+        }
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "area": "nil and missing dependencies",
+      "assessment": "local_guards_observed_with_caller_preconditions",
+      "detail": "Nil interface dependency, runner and clock are rejected; nil/empty list entries, removed current nodes and mismatched IDs are skipped. The recorder is optional. This does not establish typed-nil safety or nil step/intent acceptance.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 24,
+          "line_end": 39,
+          "detail": "Dependency and optional recorder handling."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 48,
+          "line_end": 59,
+          "detail": "Candidate/current nil and identity checks."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 195,
+          "line_end": 208,
+          "detail": "Tests use nil interface values, not typed-nil fleet values."
+        }
+      ]
+    },
+    {
+      "area": "current state and timestamps",
+      "assessment": "refetch_and_post_lookup_clock_observed",
+      "detail": "List supplies identities only. Distinct IDs are re-fetched and identity-checked, then evaluated using a clock read after lookups. Original capacity timestamps are not assigned. This is not an atomic reservation or a fresh read after socket-queue delay.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 46,
+          "line_end": 68,
+          "detail": "Re-fetch and dispatchAt evaluation."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 105,
+          "line_end": 168,
+          "detail": "Current-state, timestamp, lookup-delay and boundary test assertions."
+        }
+      ]
+    },
+    {
+      "area": "cancellation and errors",
+      "assessment": "pre_dispatch_checks_observed_runner_result_contract_unverified",
+      "detail": "Already-cancelled context and cancellation during lookup prevent run. Runner errors set deploy failed and are returned. Nil runner error leads to success without another ctx.Err check, so concurrent cancellation-versus-success precedence depends on the runner contract.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 29,
+          "line_end": 39,
+          "detail": "Failure result and initial context check."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 69,
+          "line_end": 81,
+          "detail": "Final check, runner branch and success result."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 170,
+          "line_end": 192,
+          "detail": "Executor-error, pre-cancel and lookup-cancel assertions."
+        }
+      ]
+    },
+    {
+      "area": "filtering",
+      "assessment": "fail_closed_target_plumbing_observed_policy_semantics_unreviewed",
+      "detail": "IDs are deduplicated; current nil/mismatched nodes are dropped; only checkNode successes enter nodeIDs; empty eligibility fails before dispatch. Main forwards exactly those IDs. Default CPU/RAM-only policy and no inferred GPU demand are explicit. ALIVE, floor, best-effort and freshness semantics reside in the unreviewed shared policy.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 19,
+          "line_end": 21,
+          "detail": "Declared policy scope."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 41,
+          "line_end": 75,
+          "detail": "Target construction and dispatch."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "line_start": 3014,
+          "line_end": 3018,
+          "detail": "Adapter does not append fallback targets."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 68,
+          "line_end": 101,
+          "detail": "Exact admitted IDs, no inferred GPU demand and capacity non-mutation assertions."
+        }
+      ]
+    }
+  ],
+  "conditional_followups": [
+    {
+      "id": "DAIR08-L01",
+      "classification": "coverage_gap_and_contract_unknown_not_proven_production_regression",
+      "title": "Cancellation during a nil-error runner return is not covered",
+      "source_observation": "A runner that cancels ctx and then returns output with nil error reaches the success result. This follows from branch order; no such runner was executed.",
+      "production_uncertainty": "Whether this is a defect depends on whether successful completion may win concurrent cancellation and on current RunDistributed behavior, which was not read. No cancelled production dispatch or false runtime success is asserted.",
+      "focused_check_if_required": "Specify success-versus-cancellation precedence in a helper test whose runner cancels ctx then returns nil error. Keep queued socket-write cancellation in the separate registry/executor lane.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 72,
+          "line_end": 81,
+          "detail": "No post-run cancellation check."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 170,
+          "line_end": 192,
+          "detail": "No during-run cancellation with nil-error subcase."
+        }
+      ]
+    },
+    {
+      "id": "DAIR08-L02",
+      "classification": "caller_precondition_unknown_not_proven_production_regression",
+      "title": "Nil step/intent and typed-nil fleet require caller contracts",
+      "source_observation": "The helper dereferences it.Payload before dependency checks and writes step.Result on failure/success. nodes == nil does not reject an interface containing a typed-nil fleet pointer. Malformed direct calls can panic; no production caller passing them was established.",
+      "production_uncertainty": "Lifecycle argument guarantees and manager initialization were outside the exact callback span. Non-nil Go contexts remain a conventional caller requirement.",
+      "focused_check_if_required": "Document internal non-nil callback/dependency contracts or add defensive nil-input tests if required. Do not classify as reachable server failure without caller evidence.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 23,
+          "line_end": 38,
+          "detail": "Arguments dereferenced before dependency guard."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission.go",
+          "sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+          "line_start": 50,
+          "line_end": 55,
+          "detail": "Interface fleet method calls."
+        },
+        {
+          "path": "nexus/cmd/server/deployment_admission_test.go",
+          "sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+          "line_start": 195,
+          "line_end": 208,
+          "detail": "No nil step/intent or typed-nil fleet cases."
+        }
+      ]
+    }
+  ],
+  "test_source_review": {
+    "top_level_tests_reviewed": [
+      "TestDeploymentLifecycleRejectsAllIneligibleTargets",
+      "TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets",
+      "TestDeploymentRechecksCurrentSnapshotAndOriginalTimes",
+      "TestDeploymentClockAfterLookupRejectsExpiredCapacity",
+      "TestDeploymentFreshnessBoundaryUsesCurrentSnapshot",
+      "TestDeploymentFailureAndCancellationDoNotReportSuccess",
+      "TestDeploymentMissingDependenciesFailClosed",
+      "TestDeploymentAdmissionBroadcastProperty"
+    ],
+    "count": 8,
+    "executed": 0,
+    "observations": "Source uses real compiler/lifecycle-engine calls with provision/monitor/runner stubs, exact target/result assertions, stale/current snapshot cases, error checks and a fixed-seed 500-trial integer-unit oracle. These are intended assertions, not evidence they passed.",
+    "unknowns": [
+      "Shared admissionTestNode factory and policy implementation were outside this review.",
+      "No current HTTP path, actual WebSocket frame, remote execution, traffic continuity or cancellation stress result was inspected.",
+      "No compile, format, unit, race, integration or old-test rerun was performed."
+    ]
+  },
+  "validation": {
+    "shell_commands": 0,
+    "builds": 0,
+    "tests": 0,
+    "live_requests": 0,
+    "production_or_test_writes": 0,
+    "report_only_write": "audit/reality/workers/deployment-admission-independent-review.json",
+    "claim_report_untouched": true
+  },
+  "freeze": {
+    "reviewed_source_edits": false,
+    "report_readback_required": true,
+    "pending": "Master owns frozen-source05 compilation and runtime validation."
+  }
+}

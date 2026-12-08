@@ -1,0 +1,94 @@
+{
+  "source_manifest": [
+    {
+      "path": "scripts/reality/architecture_experiment.py",
+      "bytes": 79886,
+      "sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034"
+    },
+    {
+      "path": "scripts/reality/test_architecture_experiment.py",
+      "bytes": 53503,
+      "sha256": "96f9462f2a7ced17d569c5f6aa9d7380767ef62a97e5ec30712f7b000889e95e"
+    },
+    {
+      "path": "audit/reality/workers/architecture-design.json",
+      "bytes": 37127,
+      "sha256": "77a0aa95dde85c5d951a4895c4e1aa5be10060d3bdcb57eb5cf69f47ab8ba50c"
+    },
+    {
+      "path": "audit/reality/experiments.json",
+      "bytes": 3157,
+      "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+    }
+  ],
+  "commands": [
+    {
+      "step": "unit",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_architecture_experiment.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_unix": 1796640020.405236,
+      "finished_unix": 1796640042.6491885
+    },
+    {
+      "step": "plan",
+      "command": [
+        "python3",
+        "scripts/reality/architecture_experiment.py",
+        "plan",
+        "--transport",
+        "ssh",
+        "--targets",
+        "node-10,node-11,node-12,node-13",
+        "--output",
+        "architecture-plan.json"
+      ],
+      "exit_code": 0,
+      "started_unix": 1796640042.6497822,
+      "finished_unix": 1796640042.9175649
+    },
+    {
+      "step": "run",
+      "command": [
+        "python3",
+        "scripts/reality/architecture_experiment.py",
+        "run",
+        "--plan",
+        "architecture-plan.json",
+        "--events",
+        "architecture-events.jsonl",
+        "--summary",
+        "architecture-summary.json"
+      ],
+      "exit_code": 2,
+      "started_unix": 1796640042.9183266,
+      "finished_unix": 1796640304.2956665
+    },
+    {
+      "step": "stress",
+      "command": [
+        "python3",
+        "scripts/reality/architecture_experiment.py",
+        "stress",
+        "--plan",
+        "architecture-plan.json",
+        "--events",
+        "architecture-stress-events.jsonl",
+        "--summary",
+        "architecture-stress-summary.json"
+      ],
+      "exit_code": 0,
+      "started_unix": 1796640304.2967336,
+      "finished_unix": 1796640404.4478915
+    }
+  ]
+}

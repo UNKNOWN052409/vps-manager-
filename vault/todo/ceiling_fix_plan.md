@@ -156,18 +156,3 @@ Phase 2 (next session):   P2 (tracing) + P4 (graceful reload) + P5 (metrics)
                            → These need P0/P1 working first for integration testing
 ```
 
-## Verification Gate
-
-After all Phase 1 fixes:
-1. Python syntax check (6 files: batcher.py + 5 modified)
-2. Import/instantiation test
-3. Integration test with registered experts: batching -> circuit breaker -> warmup
-4. go build ./cmd/server/ (expect no changes needed)
-5. go vet ./cmd/server/
-6. go test 8 packages
-7. pi_verify.py placeholder scan
-8. Update vault test results
-
----
-
-*Written per Rule.md §1.3 STEP 4 (Plan) and §10.1 (Mandatory Pre-Work Checklist)*

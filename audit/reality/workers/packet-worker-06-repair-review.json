@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-07",
+  "status": "FROZEN_FOR_SNAPSHOT_06",
+  "scope": {
+    "modified_source_files": [
+      "scripts/reality/packet_worker.py",
+      "scripts/reality/test_packet_worker.py"
+    ],
+    "source_05_immutable": true,
+    "component_jobs_rerun": false,
+    "full_reality_suite_run": false,
+    "adapter_live_pilot_run": false
+  },
+  "source": [
+    {
+      "path": "scripts/reality/packet_worker.py",
+      "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "bytes": 17289,
+      "preimage_sha256": "f3965f35d146c73473c9c77054e6d8feedb02894caea95cbb8092ee25f0cb189"
+    },
+    {
+      "path": "scripts/reality/test_packet_worker.py",
+      "sha256": "c7724ffa4f2e267a77a7653ad8f1796d005d4f97fbf78a43e4a1294b3eace428",
+      "bytes": 17981,
+      "preimage_sha256": "0d0fcf6f507fa9df675561108c189f6e3e8ea2643f629b655e526a7dda555e3a"
+    }
+  ],
+  "staleness_rule": "Verification applies only to the two exact source hashes above; any change requires a new source-bound result. No edits after this freeze without coordination.",
+  "contracts": [
+    {
+      "source": "scripts/reality/packet_worker.py:318",
+      "tests": "scripts/reality/test_packet_worker.py:176",
+      "contract": "Recognized test suites default to at least one executed non-skipped test. Go test requires -json; zero, all-skipped, plain go test, and go test -c cannot certify a successful suite."
+    },
+    {
+      "source": "scripts/reality/packet_worker.py:319",
+      "tests": "scripts/reality/test_packet_worker.py:204",
+      "contract": "Legacy Go compile-negative allowance requires omitted min_tests, nonzero expected_exit, and matching required_output. Explicit min_tests>=1 never falls back; named negative control must execute a counted failing test."
+    },
+    {
+      "source": "scripts/reality/packet_worker.py:190",
+      "tests": "scripts/reality/test_packet_worker.py:158",
+      "contract": "min_tests must be a positive integer and is supported only for recognized python -m unittest or go test -json commands. Formatting/build commands must omit it; a blanket adapter requirement is incompatible and must reject honestly.",
+      "coverage_limit": "Focused test exercises an unsupported fixture command, not a literal adapter formatting pilot. No live adapter/whole-suite compatibility claim."
+    },
+    {
+      "source": "scripts/reality/packet_worker.py:32",
+      "tests": "scripts/reality/test_packet_worker.py:260",
+      "contract": "stdout and stderr share a 4 MiB retained raw-byte cap before UTF-8 decoding. Overflow rejects, including matching negative diagnostics. observed_output_bytes counts bytes read, not all bytes a producer attempted to write."
+    },
+    {
+      "source": "scripts/reality/packet_worker.py:71",
+      "tests": "scripts/reality/test_packet_worker.py:284",
+      "contract": "Linux commands own a fresh process group. A deadline includes inherited-pipe draining; cleanup SIGKILLs the group, waits for the leader and adopted same-group descendants, and rejects incomplete cleanup. Subreaper state is restored."
+    },
+    {
+      "source": "scripts/reality/packet_worker.py:182",
+      "tests": "scripts/reality/test_packet_worker.py:321",
+      "contract": "expected_exit is an integer; deadlines are finite positive numbers. Timeout and output overflow never satisfy expectations. GOFLAGS=-p=2 and GOMAXPROCS=2 remain forced and recorded."
+    }
+  ],
+  "verification": {
+    "execution_location": "Authorized cluster head, Python 3.14.4; all shell through ms-offload; logs retrieved with ms-pull",
+    "actual_wrapper": "ms-offload \"msc status >/dev/null && python3 verify_worker06.py\"",
+    "actual_test_argv": [
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_packet_worker"
+    ],
+    "repo_test_command": "python3 -m unittest discover -s scripts/reality -p test_packet_worker.py -v",
+    "exit_code": 0,
+    "tests_run": 29,
+    "tests_skipped": 0,
+    "live_linux_process_output_tests": 8,
+    "unittest_seconds": 1.648,
+    "wrapper_seconds": 1.9836140900151804,
+    "live_checks": [
+      "both output streams and forced environment",
+      "combined noisy-output cap",
+      "stderr overflow cannot satisfy negative control",
+      "deadline kills and reaps SIGTERM-ignoring descendant",
+      "exited parent with inherited output pipe is bounded",
+      "successful parent background descendant is reaped",
+      "partial success text on timeout rejects",
+      "prior Linux subreaper state restored"
+    ],
+    "preimage_regression": {
+      "actual_wrapper": "ms-offload \"msc status >/dev/null && python3 verify_minimum_red.py\"",
+      "worker_sha256": "f3965f35d146c73473c9c77054e6d8feedb02894caea95cbb8092ee25f0cb189",
+      "tests_sha256": "1f8dd5c61c5f3b49716bc7368f31254e15a575d628e5f96accf7816377c6099c",
+      "test_exit_code": 1,
+      "tests_run": 20,
+      "assertion_failures": 7,
+      "description": "Default Go minimum/count regressions fail on original worker. Descendant/noisy-output stress was not run against the unsafe preimage."
+    },
+    "artifacts": [
+      {
+        "path": "audit/reality/workers/packet-worker-06-validation.json",
+        "sha256": "eabe68318e29031caf1ba546ab50eba0e9e21ee8a7856500e985616d69b8ebe7"
+      },
+      {
+        "path": "audit/reality/workers/packet-worker-06-unittest.log",
+        "sha256": "116733e2b54e5f7875f99849d370c09a1598d34a9096331e1d85440543174dfc"
+      },
+      {
+        "path": "audit/reality/workers/packet-worker-06-preimage-validation.json",
+        "sha256": "df979c19121bb111e5b150443eee5beec2c260bcdc7d1df3b3cd2ddbbcc671ea"
+      },
+      {
+        "path": "audit/reality/workers/packet-worker-06-preimage-unittest.log",
+        "sha256": "c7397bd54263b78f24d01be8fa3a2e439d764d72c927fda6ca2318f75ad40d13"
+      }
+    ]
+  },
+  "limitations": [
+    "Process ownership covers descendants remaining in the owned Linux process group; deliberate setsid/process-group escape is not a cgroup/PID-namespace containment guarantee.",
+    "Worker command execution fails closed on unsupported platforms; no Windows worker execution claim.",
+    "Decoded display length can differ from retained raw-byte count. Executed-test counts do not prove full intended-suite coverage.",
+    "The 229-test combined reality suite and adapter pilot are pending master validation."
+  ],
+  "frozen_05": {
+    "primary_verdict": "REJECT: 21 accepted, 1 failed build contract",
+    "correction_partition": "PASS: 1 corrective compile accepted, all 22 foreign original receipts retained as not used",
+    "primary_review": {
+      "path": "audit/reality/workers/integration-05-independent-review.json",
+      "sha256": "db685d354adfb567839071407c1141aa16a283922451596e1a2797bfbce47a7e"
+    },
+    "correction_review": {
+      "path": "audit/reality/workers/integration-05-independent-build-correction-review.json",
+      "sha256": "8e6f7d1f4790549572147e95d7e05909d9f62f6bfa954c1adbe06f9cb035720c"
+    },
+    "format_return": {
+      "path": "audit/reality/workers/integration-05-format-return.json",
+      "sha256": "af0ead5a4def85eba262b3f882cc03722b2d1d2c152e605b692e5d3902511c4c",
+      "returned_paths": 4,
+      "master_applies": true
+    },
+    "reconciler_sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+    "reconciler_tests_sha256": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d",
+    "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292"
+  },
+  "next_lane": "Independent executor preimage single-job review reserved pending receipt; no passing component reruns."
+}

@@ -1,0 +1,18 @@
+{
+  "classification": "BOUNDED_STAGED_ONLY",
+  "source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "baseline_main_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+  "candidate_main_sha256": "0b3adba6d5511798b15a969dfd5c736e655c2ab0a9d647d5401592cc53fad2a3",
+  "changes": [
+    "Database files now share fabricStateBase()/data/<NEXUS_ID> with TLS, replay ledger and share JSON; existing DB basenames and memory database URIs preserved.",
+    "Fresh-state check uses the relocated paths before creating the per-Core directory.",
+    "Old CWD state is refused explicitly before any new DB opens; no copying, resetting or implicit migration.",
+    "Directory creation errors fail startup."
+  ],
+  "limits": [
+    "No production application or test source is changed.",
+    "Kernel/passive/optimizer helper semantics and environment precedence are retained.",
+    "Existing memory-only mode still has TLS/share/replay disk behavior outside the DB URI guarantee.",
+    "External explicit state overrides and legacy migration need operator validation before promotion."
+  ]
+}

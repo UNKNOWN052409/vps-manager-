@@ -1,0 +1,146 @@
+{
+  "id": "INFRASTRUCTURE-02",
+  "scope": "Build actual snapshot-bound binaries then independently probe real Nexus and two Sentry processes inside mandatory isolated namespace; physical ownership unknown.",
+  "go": true,
+  "commands": [
+    {
+      "argv": [
+        "gofmt",
+        "-w",
+        "nexus/cmd/server/fabric_workload.go",
+        "nexus/cmd/server/fabric_workload_test.go",
+        "nexus/cmd/server/heartbeat_ingest.go",
+        "nexus/cmd/server/heartbeat_ingest_test.go",
+        "nexus/cmd/server/main.go",
+        "nexus/cmd/server/middleware/authorization.go",
+        "nexus/cmd/server/middleware/middleware.go",
+        "nexus/cmd/server/middleware/security_repair_property_test.go",
+        "nexus/cmd/server/security_repair_property_test.go",
+        "nexus/cmd/server/trace_adapter_test.go",
+        "nexus/cmd/server/ws.go",
+        "nexus/internal/auth/auth.go",
+        "nexus/internal/auth/device_credentials.go",
+        "nexus/internal/auth/invite_redemption.go",
+        "nexus/internal/auth/jwt.go",
+        "nexus/internal/auth/permissions.go",
+        "nexus/internal/auth/principal.go",
+        "nexus/internal/auth/security_repair_property_test.go",
+        "nexus/internal/dashboard/handler.go",
+        "nexus/internal/dashboard/metrics.go",
+        "nexus/internal/dashboard/metrics_contract_test.go",
+        "nexus/internal/dashboard/registration_contract_test.go",
+        "nexus/internal/digitaltwin/twin.go",
+        "nexus/internal/digitaltwin/twin_test.go",
+        "nexus/internal/distributedfabric/fabric.go",
+        "nexus/internal/distributedfabric/reality_test.go",
+        "nexus/internal/executor/distributed.go",
+        "nexus/internal/executor/distributed_property_test.go",
+        "nexus/internal/executor/distributed_test.go",
+        "nexus/internal/fleet/manager.go",
+        "nexus/internal/fleet/manager_test.go",
+        "nexus/internal/fleet/registry.go",
+        "nexus/internal/fleet/result_origin_test.go",
+        "nexus/internal/fleet/telemetry_contract_test.go",
+        "nexus/internal/fleet/transport_observe_test.go",
+        "nexus/internal/hypervisor/hypervisor.go",
+        "nexus/internal/hypervisor/hypervisor_test.go",
+        "nexus/internal/hypervisor/manager_reality_test.go",
+        "nexus/internal/hypervisor/reality_test.go",
+        "nexus/internal/planner/planner_integration_test.go",
+        "nexus/internal/traceui/browser.go",
+        "nexus/internal/traceui/outcome.go",
+        "nexus/internal/traceui/outcome_test.go",
+        "nexus/internal/traceui/traceui.go",
+        "nexus/internal/universalcomputefabric/admission.go",
+        "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+        "nexus/internal/universalcomputefabric/fabric.go",
+        "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+        "nexus/internal/universalcomputefabric/pool_snapshot.go",
+        "nexus/internal/virtual/bandwidth.go",
+        "nexus/internal/virtual/bandwidth_test.go",
+        "nexus/internal/vnc/vnc_test.go",
+        "protocol/capacity.go",
+        "protocol/capacity_test.go",
+        "protocol/heartbeat_sample_test.go",
+        "protocol/message.go",
+        "sentry/cmd/agent/exec_input_property_test.go",
+        "sentry/cmd/agent/heartbeat_sample_test.go",
+        "sentry/cmd/agent/main.go",
+        "sentry/internal/bootstrap/heartbeat.go",
+        "sentry/internal/bootstrap/heartbeat_property_test.go",
+        "sentry/internal/fabric/fabric.go",
+        "sentry/internal/fabric/fabric_test.go",
+        "sentry/internal/platform/stats.go",
+        "sentry/internal/platform/stats_property_test.go",
+        "sentry/internal/resource/engine.go",
+        "sentry/internal/resource/engine_test.go",
+        "sentry/internal/resource/limits.go",
+        "sentry/internal/resource/reality_test.go"
+      ],
+      "timeout_seconds": 90
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path;Path('bin').mkdir(exist_ok=True)"
+      ],
+      "timeout_seconds": 10
+    },
+    {
+      "argv": [
+        "go",
+        "build",
+        "-trimpath",
+        "-o",
+        "../bin/nexus",
+        "./cmd/server"
+      ],
+      "cwd": "nexus",
+      "timeout_seconds": 240
+    },
+    {
+      "argv": [
+        "go",
+        "build",
+        "-trimpath",
+        "-o",
+        "../bin/sentry",
+        "./cmd/agent"
+      ],
+      "cwd": "sentry",
+      "timeout_seconds": 240
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/reality/prepare_infra_manifest.py",
+        "infrastructure-02-source-1f4bad9a7fc35baaa503f152ac455434d759f418feb4dff5b24820465547df0b"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/reality/infrastructure_probe.py",
+        "--nexus",
+        "bin/nexus",
+        "--sentry",
+        "bin/sentry",
+        "--manifest",
+        "infra-build.json",
+        "--source-root",
+        ".",
+        "--output",
+        "infrastructure-evidence.json",
+        "--deadline",
+        "180"
+      ],
+      "timeout_seconds": 210
+    }
+  ],
+  "return_files": [
+    "infra-build.json",
+    "infrastructure-evidence.json"
+  ]
+}

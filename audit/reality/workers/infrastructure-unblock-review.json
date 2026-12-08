@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "worker": "R04",
+  "review_date": "2026-12-07",
+  "review_timezone": "Asia/Calcutta",
+  "status": "BLOCKED_NO_VERIFIED_SAFE_PEER",
+  "scope": {
+    "mode": "LOCAL_SOURCE_REVIEW_ONLY",
+    "source_files_read": [
+      "scripts/reality/resource_probe.py",
+      "scripts/reality/probe_isolation_capabilities.py",
+      "scripts/reality/infrastructure_probe.py"
+    ],
+    "source_file_count": 3,
+    "write_path": "audit/reality/workers/infrastructure-unblock-review.json",
+    "production_source_writes": false,
+    "shell_commands_run": 0,
+    "peer_commands_run": 0,
+    "application_launches": 0,
+    "tools_installed": 0,
+    "benchmarks_run": 0,
+    "other_receipts_or_source_read": false
+  },
+  "decision": {
+    "safe_non_bwrap_alternative_supported": false,
+    "verified_authorized_peer_available": "UNKNOWN",
+    "node04_decision": "Keep the application gate closed on the user-reported missing-bwrap / unshare-EPERM evidence.",
+    "summary": "The three scripts provide no alternate sandbox. An existing verified rootless bubblewrap outside PATH can be supplied with --bwrap, on an authorized peer whose disposable namespace prerequisites and independent infrastructure gate both pass. Neither that helper nor such a peer has been established by this review.",
+    "action_taken": "No peer contact, namespace trial, listener, application launch, install or policy change. Only this review artifact is written."
+  },
+  "source_files": [
+    {
+      "path": "scripts/reality/resource_probe.py",
+      "bytes": 3855,
+      "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+      "line_count": 59
+    },
+    {
+      "path": "scripts/reality/probe_isolation_capabilities.py",
+      "bytes": 18506,
+      "sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+      "line_count": 373
+    },
+    {
+      "path": "scripts/reality/infrastructure_probe.py",
+      "bytes": 46541,
+      "sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+      "line_count": 908
+    }
+  ],
+  "reported_runtime_evidence": [
+    {
+      "source": "Latest user instruction; not independently replayed or receipt-inspected in this bounded review.",
+      "target": "node04",
+      "observations": [
+        "bubblewrap missing",
+        "unshare returned EPERM"
+      ],
+      "limits": "This does not establish why namespace creation was denied, the outcome of rootless bwrap under a different executable policy, or capabilities of another authorized peer."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R04-INFRA-UNBLOCK-001",
+      "title": "No supported isolation fallback for actual applications",
+      "classification": "SOURCE_CONFIRMED_BLOCKER",
+      "conclusion": "The production probe requires bubblewrap and refuses to run without it. The diagnostic helper deliberately does not substitute unshare. Host loopback configuration alone cannot satisfy the existing containment contract.",
+      "evidence": [
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 2,
+          "end_line": 8,
+          "fact": "Runner documentation makes independently verified bubblewrap mandatory because some application listeners do not honor BIND_HOST."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 821,
+          "end_line": 827,
+          "fact": "run rejects missing bubblewrap with Blocked before staging/supervising applications."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 292,
+          "end_line": 296,
+          "fact": "Even a successful unshare observation is namespace-only evidence, never bwrap-prerequisites evidence."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 307,
+          "end_line": 310,
+          "fact": "Alternate launcher replacement requires separate parity review; failed namespace attempts must keep the gate closed."
+        }
+      ],
+      "smallest_next_step": "Identify an already available verified rootless bwrap and an authorized runtime capable of passing the existing gates; otherwise keep the probe BLOCKED."
+    },
+    {
+      "id": "R04-INFRA-UNBLOCK-002",
+      "title": "Explicit existing bubblewrap path is supported, not an isolation bypass",
+      "classification": "SOURCE_CONFIRMED_CONDITIONAL_OPTION",
+      "conclusion": "--bwrap selects an existing helper not found through PATH. It does not add an unshare, Docker, systemd-run, host-network or BIND_HOST-only runner. It cannot establish that node04 or another peer can actually create the required namespaces.",
+      "evidence": [
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 185,
+          "end_line": 208,
+          "fact": "tool_info resolves an explicit helper or PATH helper, requires an executable regular file, rejects setuid/setgid/group/world-writable files and file capabilities, and hashes bounded tool bytes."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 358,
+          "end_line": 368,
+          "fact": "Capability helper exposes --bwrap; exit 0 only means BWRAP_PREREQUISITES_OBSERVED."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 823,
+          "end_line": 827,
+          "fact": "Infrastructure runner selects args.bwrap or PATH bwrap and records the helper digest."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 882,
+          "end_line": 903,
+          "fact": "Public runner options include --bwrap; deadline 60..180 seconds and fresh output are enforced."
+        }
+      ],
+      "smallest_next_step": "If an approved helper already exists, first obtain listener-free prerequisite evidence for its exact absolute path/digest on the selected peer. No helper acquisition or execution is performed here."
+    },
+    {
+      "id": "R04-INFRA-UNBLOCK-003",
+      "title": "Capacity and tool-name evidence cannot establish safe peer eligibility",
+      "classification": "SOURCE_CONFIRMED_EVIDENCE_LIMIT",
+      "conclusion": "resource_probe.py emits process-visible procfs/cgroup/rlimit/disk/tool observations; it does not run a namespace trial or nominate a safe peer. Its tool list includes docker and systemd-run but excludes bwrap and unshare. It explicitly leaves shared-vCPU ownership, hidden cgroup ancestors and provider limits unknown.",
+      "evidence": [
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "start_line": 11,
+          "end_line": 47,
+          "fact": "Collects rlimits and visible cgroup hierarchy measurements without creating isolation or reserving resources."
+        },
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "start_line": 48,
+          "end_line": 56,
+          "fact": "Emits resource observations and tool-presence booleans; physical-core dedication is null and provider limits/hidden ancestors are unknown."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 300,
+          "end_line": 326,
+          "fact": "Capability collector rejects privileged callers; sysctl values are hints only. Hardcoded node-04 target_label is explicitly not remote attestation."
+        }
+      ],
+      "smallest_next_step": "Bind any future capability receipt to the actual registered offload target and exact helper source/digest. Do not infer readiness from capacity, docker/systemd-run presence, a label, or node04 results for other peers."
+    },
+    {
+      "id": "R04-INFRA-UNBLOCK-004",
+      "title": "The existing sandbox is loopback-contained only when its checks actually pass",
+      "classification": "SOURCE_CONFIRMED_CONDITIONAL_CONTAINMENT",
+      "conclusion": "The supported runner constructs private user/network/PID/IPC/UTS containment with dropped capabilities, temporary root/work storage, read-only runtime/packet mounts and a cleared environment. Before launching Nexus it verifies private network/PID identity, loopback-only interfaces, zero effective capabilities, packet write rejection and loopback bindability. These are source requirements, not observations on a current peer.",
+      "evidence": [
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 211,
+          "end_line": 232,
+          "fact": "Rootless bubblewrap trial uses private namespaces, cap-drop ALL, tmpfs root, read-only runtime and packet binds, cleared environment and disposable child Python."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 235,
+          "end_line": 274,
+          "fact": "Capability observation requires all six namespace identities to change, only lo, zero effective/permitted capabilities and EROFS on packet write."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 465,
+          "end_line": 500,
+          "fact": "Worker validates isolation before launching applications; sh and sleep are also required."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 742,
+          "end_line": 760,
+          "fact": "Actual launcher uses private namespaces, cap-drop ALL, die-with-parent, tmpfs root/tmp, read-only runtime/packet, dedicated writable /work and clearenv."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 828,
+          "end_line": 841,
+          "fact": "Private 0700 temporary directory stages hash-checked binary/helper copies before sandbox launch."
+        }
+      ],
+      "smallest_next_step": "Preserve the launcher and both gates unchanged. Do not call the internal --_worker entrypoint directly, fabricate parent namespace metadata, share the host network, or replace bubblewrap with localhost bind flags."
+    }
+  ],
+  "supported_option_before_any_action": {
+    "option": "--bwrap",
+    "value": "Absolute path of an already available, approved, independently checked rootless bubblewrap executable.",
+    "present_in": [
+      {
+        "path": "scripts/reality/probe_isolation_capabilities.py",
+        "lines": [
+          360
+        ]
+      },
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "lines": [
+          889
+        ]
+      }
+    ],
+    "effect": "Changes helper resolution only; existing namespace, mount, capability, lifecycle and loopback checks remain mandatory.",
+    "not_established": [
+      "An acceptable existing non-PATH helper on node04",
+      "Any other currently eligible authorized peer",
+      "Successful namespace creation or application startup on such a peer"
+    ],
+    "installation_status": "Not performed or requested. The capability script describes possible separately approved private staging only as a proposal; installation alone cannot resolve a demonstrated policy denial.",
+    "execution_status": "NOT_RUN; report supplied before any action."
+  },
+  "concrete_blocker_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "An authorized Linux offload target with usable user, network, PID, mount, IPC and UTS namespaces for the existing rootless launcher, visible procfs, and working namespace-local loopback.",
+      "current_status": "Node04 insufficient on reported evidence; other peers UNKNOWN.",
+      "proof_needed": "Listener-free disposable child trial from the same effective execution identity, with changed namespace identities and lo-only interfaces. Sysctl enable bits alone are insufficient.",
+      "evidence": [
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 35,
+          "end_line": 45,
+          "fact": "Namespace set and policy hints."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 266,
+          "end_line": 274,
+          "fact": "Concrete observation predicates."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 317,
+          "end_line": 326,
+          "fact": "Nonprivileged caller and sysctl-hints-only restrictions."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "An already available verified executable rootless bwrap, non-setuid/non-setgid, not group/world-writable, no file capabilities, with its exact path and digest tied to the execution receipt.",
+      "current_status": "Node04 PATH helper reported missing; no alternate helper inspected.",
+      "proof_needed": "Existing capability tool_info acceptance plus successful bubblewrap trial. An EPERM source cannot be localized from source review; no sudo, capabilities, sysctl/seccomp/AppArmor changes or installs are part of this task.",
+      "evidence": [
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 185,
+          "end_line": 208,
+          "fact": "Helper file trust checks."
+        },
+        {
+          "path": "scripts/reality/probe_isolation_capabilities.py",
+          "start_line": 307,
+          "end_line": 310,
+          "fact": "No-policy-change proposal and fail-closed requirement."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Compiled executable Linux Nexus/Sentry binaries, a supplied immutable build manifest and matching source root; Python plus required runtime paths/libraries and sh/sleep must be available inside the permitted read-only runtime mounts.",
+      "current_status": "Build artifacts, manifests and runtime dependencies not inspected under the three-file limit.",
+      "proof_needed": "Runner validates required source and binary hashes, Linux ELF and executable mode, then hash-checks staged copies; exact input/helper provenance must be retained.",
+      "evidence": [
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 49,
+          "end_line": 57,
+          "fact": "Required source list."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 104,
+          "end_line": 146,
+          "fact": "Manifest/source/binary validation and explicit attestation limit."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 499,
+          "end_line": 500,
+          "fact": "Sandbox sh/sleep prerequisite."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 742,
+          "end_line": 759,
+          "fact": "Mounted runtime directories and Python executable."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 834,
+          "end_line": 840,
+          "fact": "Staging hash checks."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Fresh private disposable state and evidence paths, no production registration/configuration/credentials, and unchanged bounded execution/cleanup checks.",
+      "current_status": "Source implements these controls; no current peer state or filesystem availability inspected.",
+      "proof_needed": "Whole sandbox stays within 60..180 seconds, output/process limits and cleanup pass; namespace supervisor/pipes are reaped before temporary state is removed.",
+      "evidence": [
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 246,
+          "end_line": 259,
+          "fact": "Private home/tmp and constructed child environment; GOMAXPROCS/GOMEMLIMIT values are process settings."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 284,
+          "end_line": 325,
+          "fact": "Application process-group termination, reaping and bounded logs."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 501,
+          "end_line": 512,
+          "fact": "Generated probe identity/credentials and isolated state paths."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 763,
+          "end_line": 807,
+          "fact": "Whole-sandbox output/deadline supervision and reaping."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 862,
+          "end_line": 875,
+          "fact": "Remove temporary state only after namespace exits; exclusive evidence output."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "start_line": 898,
+          "end_line": 903,
+          "fact": "Required inputs, bounded deadline, fresh output path."
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "runtime_assurance": "No live namespace, mount, loopback, application, enrollment, cancellation or cleanup behavior verified. This is a source-supported eligibility assessment only.",
+    "resource_assurance": "No resource reservation or hard CPU/memory/disk budget is established by these reads. GOMAXPROCS and GOMEMLIMIT are settings, not proof of kernel resource isolation; capacity output alone is not a dedicated-resource guarantee.",
+    "peer_assurance": "No peer receipts consulted or new probes run. The hardcoded node-04 capability label is not a peer identity attestation.",
+    "build_assurance": "Runner binds hashes to a supplied manifest, explicitly not independent build attestation.",
+    "coverage": "Existing runner can exercise one Nexus and two Sentry processes in one isolated peer runtime. It explicitly does not prove physical multi-host deployment, mTLS or privileged LXC/storage.",
+    "coverage_evidence": [
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "start_line": 19,
+        "end_line": 22,
+        "fact": "Blocked optional capabilities and single-host limitation."
+      },
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "start_line": 144,
+        "end_line": 146,
+        "fact": "Manifest provenance limitation."
+      },
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "start_line": 158,
+        "end_line": 167,
+        "fact": "Physical multi-host, mTLS and privileged operations remain BLOCKED."
+      }
+    ],
+    "authorization": "No application launch is authorized or performed by this review. Future commands remain master-owned and must use the mandatory cluster-offload path."
+  },
+  "source_hashes_rechecked_before_write": true
+}

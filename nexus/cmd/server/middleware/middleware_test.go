@@ -459,36 +459,42 @@ func TestDDoS_BlocksBlacklistedIP(t *testing.T) {
 
 func TestDDoS_RateLimits(t *testing.T) {
 	m := newTestMiddleware()
-	// Connection cap of 1 blocks the second connection from the same IP
+	// Token rejection must not accumulate connection slots on later requests.
 	cfg := ddos.DefaultConfig()
 	cfg.MaxConnectionsPerIP = 1
+	cfg.MaxRequestRate = 1000000
+	cfg.RateLimitRate = 0.000000001
+	cfg.RateLimitBurst = 1
 	dd := ddos.NewMiddlewareState(cfg)
 	dd.Start()
 	defer dd.Stop()
 	m.SetDDoS(dd)
 
-	// First request connects, second request from same IP exceeds cap
-	for i := 0; i < 2; i++ {
+	called := 0
+	handler := m.DDoS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called++
+		w.WriteHeader(http.StatusOK)
+	}))
+	for i := 0; i < 128; i++ {
 		req := setupRequest("GET", "/api/test", nil)
+		rr := httptest.NewRecorder()
+		handler.ServeHTTP(rr, req)
 		if i == 0 {
-			// First request — should be allowed (connects successfully)
-			rr := httptest.NewRecorder()
-			m.DDoS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.WriteHeader(http.StatusOK)
-			})).ServeHTTP(rr, req)
 			if rr.Code != http.StatusOK {
 				t.Fatalf("first request expected 200, got %d", rr.Code)
 			}
 		} else {
-			// Second request — should be blocked (conn cap exceeded)
-			rr := httptest.NewRecorder()
-			m.DDoS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.WriteHeader(http.StatusOK)
-			})).ServeHTTP(rr, req)
-			if rr.Code != http.StatusForbidden {
-				t.Errorf("second request expected 403, got %d", rr.Code)
+			if rr.Code != http.StatusTooManyRequests || rr.Header().Get("X-DDoS-Status") != "rate_limited" {
+				t.Fatalf("request %d expected token rejection, got status=%d ddos=%q", i, rr.Code, rr.Header().Get("X-DDoS-Status"))
+			}
+			if rr.Header().Get("Retry-After") != "1" {
+				t.Errorf("request %d missing rate-limit retry header", i)
 			}
 		}
+	}
+	metrics := dd.Metrics()
+	if called != 1 || metrics.RateLimited != 127 || metrics.BlockedRequests != 0 {
+		t.Fatalf("called=%d rate_limited=%d blocked=%d", called, metrics.RateLimited, metrics.BlockedRequests)
 	}
 }
 
@@ -841,7 +847,7 @@ func TestFullChain_AllowsCleanRequest(t *testing.T) {
 
 func TestFullChain_DDoSBlocksBeforeAuth(t *testing.T) {
 	m := newTestMiddleware()
-	// DDoS with connection cap of 1 blocks second request
+	// DDoS with connection cap of 1 blocks another request while work is active.
 	cfg := ddos.DefaultConfig()
 	cfg.MaxConnectionsPerIP = 1
 	dd := ddos.NewMiddlewareState(cfg)
@@ -857,7 +863,13 @@ func TestFullChain_DDoSBlocksBeforeAuth(t *testing.T) {
 	m.SetRateLimiter(&testRateLimiter{allow: true})
 	m.SetAuthTokens(&testAuthStore{tokens: map[string]string{"test-token": "test-user"}})
 
-	// First request connects successfully through full chain
+	// Reserve the only slot for a still-active request.
+	result, lease := dd.BeginRequest("192.0.2.1")
+	if result.Action != ddos.ActionAllow || lease == nil {
+		t.Fatalf("failed to reserve request slot: %+v", result)
+	}
+	defer lease.Release()
+
 	req1 := setupRequest("GET", "/api/test", map[string]string{
 		"Authorization": "Bearer test-token",
 	})
@@ -866,8 +878,8 @@ func TestFullChain_DDoSBlocksBeforeAuth(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 	handler.ServeHTTP(rr1, req1)
-	if rr1.Code != http.StatusOK {
-		t.Fatalf("first request expected 200, got %d", rr1.Code)
+	if rr1.Code != http.StatusForbidden {
+		t.Fatalf("active request cap expected 403, got %d", rr1.Code)
 	}
 
 	// Second request from same IP (no auth token) — blocked by DDoS before auth check
@@ -880,6 +892,13 @@ func TestFullChain_DDoSBlocksBeforeAuth(t *testing.T) {
 	}
 	if rr2.Header().Get("X-DDoS-Status") != "blocked" {
 		t.Errorf("expected X-DDoS-Status: blocked, got %q", rr2.Header().Get("X-DDoS-Status"))
+	}
+
+	lease.Release()
+	rr3 := httptest.NewRecorder()
+	handler.ServeHTTP(rr3, setupRequest("GET", "/api/test", nil))
+	if rr3.Code != http.StatusUnauthorized || rr3.Header().Get("X-DDoS-Status") != "" {
+		t.Errorf("released slot should reach auth: status=%d ddos=%q", rr3.Code, rr3.Header().Get("X-DDoS-Status"))
 	}
 }
 
@@ -1070,7 +1089,7 @@ func TestAuth_FabricPublishHeader(t *testing.T) {
 	m.SetAuthTokens(&testAuthStore{tokens: map[string]string{"pub-token": "publisher"}})
 
 	req := setupRequest("GET", "/api/publish", map[string]string{
-		"Authorization": "Bearer pub-token",
+		"Authorization":    "Bearer pub-token",
 		"X-Fabric-Publish": "api",
 	})
 	rr := httptest.NewRecorder()

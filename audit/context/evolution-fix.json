@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-07",
+  "status": "implemented; central validation pending",
+  "root_causes": [
+    {
+      "source": "nexus/internal/digitaltwin/twin.go:95-105; nexus/internal/evolution/fixtures_test.go:45",
+      "detail": "seedTwin used placement simulations to create nodes. Unknown-node placements are now rejected, so the fixture stayed empty and the live-state evolution gate blocked the four apply/advisory/rollback/next-plan cases."
+    },
+    {
+      "source": "nexus/internal/digitaltwin/twin.go:38-63,111-155",
+      "detail": "OverloadDetected records hypothetical placement overload; simulations do not update measured CPU/RAM. Policy evolution gates on synced node utilization, so the blocked-policy case needs actual overloaded live state."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "nexus/internal/evolution/fixtures_test.go",
+      "rationale": "Seed both healthy nodes with explicit capacities and measured utilization using the real UpdateNodeFromReal API."
+    },
+    {
+      "path": "nexus/internal/evolution/closed_loop_test.go",
+      "rationale": "Keep all existing assertions and overload simulations; assert simulated overload leaves live policy feasibility intact, sync a node at 90% CPU/RAM, and require exactly one twin rejection."
+    },
+    {
+      "path": "audit/context/evolution-fix.json",
+      "rationale": "Record scoped changes, root-cause evidence, and validation limits."
+    }
+  ],
+  "validation": {
+    "method": "source inspection and local file readback only",
+    "tests": "not run",
+    "build": "not run",
+    "reason": "Central runner owns execution; no shell commands or agents used.",
+    "central_runner": {
+      "working_directory": "nexus",
+      "command": "go test ./internal/evolution -count=1"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "case": "deployment",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "40a1458570448a89dc0b08383d083910a7fa70ef2299633b7cfd6b99010d7d9d",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestDeploymentSnapshotOwnershipProperty)$",
+    "./internal/deploy"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/deploy\t0.034s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "--- FAIL: TestDeploymentSnapshotOwnershipProperty (0.00s)\n    snapshot_property_test.go:29: sample 0: engine retained caller-owned config\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/deploy\t0.004s\nFAIL\n"
+    }
+  },
+  "fixed_source_manifest_sha256": "cc25f5ac62f71395bb953d9cabe1e9701476f5691d28b45d6f6c098de36d64ac"
+}

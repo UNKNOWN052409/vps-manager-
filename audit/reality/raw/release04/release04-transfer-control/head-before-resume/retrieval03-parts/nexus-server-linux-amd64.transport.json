@@ -1,0 +1,107 @@
+[
+  {
+    "argv": [
+      "ssh",
+      "-C",
+      "-T",
+      "-p",
+      "2222",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ServerAliveInterval=5",
+      "-o",
+      "ServerAliveCountMax=2",
+      "ms-terminal@ms-mw-3.tail42abc9.ts.net",
+      "python3 -c 'import hashlib,json,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]\nassert platform.node()==host and not pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64 9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761 21979401 0 studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg"
+    ],
+    "attempt": 1,
+    "bytes_after": 0,
+    "exit_code": 1,
+    "finished_unix": 1796664822.5830266,
+    "head_hostname": "vps-5a8c6940",
+    "offset": 0,
+    "peer": {
+      "host": "ms-mw-3.tail42abc9.ts.net",
+      "name": "node-03"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "started_unix": 1796664820.107489,
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 892, in is_file\n    return S_ISREG(self.stat().st_mode)\n                   ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+    "stderr_sha256": "179660dfcbcbbb6ebb799334910139764de906bdae13a7fe9401258603085b63"
+  },
+  {
+    "argv": [
+      "ssh",
+      "-C",
+      "-T",
+      "-p",
+      "2222",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ServerAliveInterval=5",
+      "-o",
+      "ServerAliveCountMax=2",
+      "ms-terminal@ms-mw-3.tail42abc9.ts.net",
+      "python3 -c 'import hashlib,json,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]\nassert platform.node()==host and not pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64 9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761 21979401 0 studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg"
+    ],
+    "attempt": 2,
+    "bytes_after": 0,
+    "exit_code": 1,
+    "finished_unix": 1796664825.0667634,
+    "head_hostname": "vps-5a8c6940",
+    "offset": 0,
+    "peer": {
+      "host": "ms-mw-3.tail42abc9.ts.net",
+      "name": "node-03"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "started_unix": 1796664822.584213,
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 892, in is_file\n    return S_ISREG(self.stat().st_mode)\n                   ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+    "stderr_sha256": "179660dfcbcbbb6ebb799334910139764de906bdae13a7fe9401258603085b63"
+  },
+  {
+    "argv": [
+      "ssh",
+      "-C",
+      "-T",
+      "-p",
+      "2222",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ServerAliveInterval=5",
+      "-o",
+      "ServerAliveCountMax=2",
+      "ms-terminal@ms-mw-3.tail42abc9.ts.net",
+      "python3 -c 'import hashlib,json,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]\nassert platform.node()==host and not pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64 9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761 21979401 0 studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg"
+    ],
+    "attempt": 3,
+    "bytes_after": 0,
+    "exit_code": 1,
+    "finished_unix": 1796664827.5231957,
+    "head_hostname": "vps-5a8c6940",
+    "offset": 0,
+    "peer": {
+      "host": "ms-mw-3.tail42abc9.ts.net",
+      "name": "node-03"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "started_unix": 1796664825.0680323,
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 892, in is_file\n    return S_ISREG(self.stat().st_mode)\n                   ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 840, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'\n",
+    "stderr_sha256": "179660dfcbcbbb6ebb799334910139764de906bdae13a7fe9401258603085b63"
+  }
+]

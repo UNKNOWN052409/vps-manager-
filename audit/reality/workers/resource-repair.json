@@ -1,0 +1,592 @@
+{
+  "schema": 1,
+  "worker": "resource-repair",
+  "date": "2026-12-07",
+  "status": "source_frozen_master_validation_pending_integration_blockers",
+  "objective": "Preserve explicit unknown effective capacity while exposing independently owned, scoped visible CPU/memory ceilings for an explicit bounded best-effort policy; never claim dedicated ownership or workload admission.",
+  "files_changed": [
+    "sentry/internal/resource/engine.go",
+    "sentry/internal/resource/engine_test.go",
+    "sentry/internal/resource/limits.go",
+    "sentry/internal/resource/reality_test.go",
+    "audit/reality/workers/resource-repair.json",
+    "protocol/capacity.go",
+    "protocol/capacity_test.go",
+    "sentry/internal/fabric/fabric.go",
+    "nexus/internal/digitaltwin/twin.go",
+    "nexus/internal/digitaltwin/twin_test.go",
+    "nexus/internal/virtual/bandwidth.go",
+    "nexus/internal/virtual/bandwidth_test.go",
+    "sentry/internal/fabric/fabric_test.go"
+  ],
+  "source_sha256": {
+    "protocol/capacity.go": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035",
+    "protocol/capacity_test.go": "08f09a5a611398aaac45a1ab9c4dbf88cb54620db8aa2eedd6469e502dcad733",
+    "sentry/internal/resource/engine.go": "2c3a0db3cc2924f2091c0b63a34b1b8eddaa63bdd18eda10e06b9ddac15cd108",
+    "sentry/internal/resource/limits.go": "65f8d3c3399c3e649a2c0286ac00b4e63667cdf62e628a000020e412954ad6ee",
+    "sentry/internal/resource/reality_test.go": "473d8a527625ae379f77743d3d64f0b6281481c7a20764775fdd8212f1a460e4",
+    "sentry/internal/fabric/fabric.go": "fd3deea52feaede58de5b6bf72f308955eeeed33e1b028eb32f95f1be9635c6c",
+    "nexus/internal/digitaltwin/twin.go": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc",
+    "nexus/internal/digitaltwin/twin_test.go": "9ec4cd4b3fa0896a8808497f21b190af5fe83456929b8bd873bdc1be33b071de",
+    "nexus/internal/virtual/bandwidth.go": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76",
+    "nexus/internal/virtual/bandwidth_test.go": "d8282a5f87e9bad90a30a359cd4e3620abda0489594aad24d864666935eae5a7",
+    "sentry/internal/fabric/fabric_test.go": "cbafbb3a5f0ffb354c249ff96725dc48a2212e9cfffd3de8d66b5c7e0fd6d98c",
+    "sentry/internal/resource/engine_test.go": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af"
+  },
+  "evidence": {
+    "resource_summary": {
+      "path": "audit/reality/resources.json",
+      "sha256_as_read": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d",
+      "reported_status": "PARTIALLY_VERIFIED",
+      "observed_hosts": 20,
+      "unique_hosts": 20,
+      "shared_physical_ownership": "UNKNOWN on all reported hosts",
+      "interpretation": "Existing cluster evidence supports visible quota ceilings only. Neither its short calibration bursts nor affinity/quota counts establish dedicated physical cores or validate this source patch."
+    },
+    "local_source_inspection": [
+      "Original refresh populated CPUCount from runtime.NumCPU and memory total/available from gopsutil without cgroup ceilings.",
+      "Original refresh and cached Discover returned the cached pointer, including mutable disk maps.",
+      "CPU/memory/storage managers and policies below the inventory section remain unchanged."
+    ],
+    "cluster_probe": {
+      "path": "audit/reality/raw/capacity-probes.json",
+      "sha256_as_read": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0",
+      "provenance": "Existing master-provided read-only procfs/cgroup probe, inspected locally; not validation executed by this worker.",
+      "samples": 20,
+      "cgroup_v1_compute_samples": 19,
+      "v1_samples_with_quota_200000_period_100000": 19,
+      "v1_cpu_mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+      "v1_cpu_super_options": "rw,cpu,cpuacct",
+      "v1_mount_root": "Exact Kubernetes pod/container membership path; visible ancestors end at the mountpoint.",
+      "representative_fixture": {
+        "cpu_quota_us": 200000,
+        "cpu_period_us": 100000,
+        "cpu_quota_millicores": 2000,
+        "memory_limit_bytes": 17179869184,
+        "memory_usage_bytes": 11260796928,
+        "host_memtotal_kib": 16096240,
+        "host_memavailable_kib": 14343732,
+        "host_total_upper_bound_bytes": 16482549760,
+        "available_upper_bound_bytes": 5919072256,
+        "expected_effective_state": "unknown",
+        "reason": "Host total is smaller than the visible memory limit; ancestors outside the container-root mounts remain hidden."
+      },
+      "v2_head": "Visible quotas are max/unlimited and affinity is 12 CPUs. These observations do not establish exclusive ownership or a reservation."
+    }
+  },
+  "api": {
+    "preserved": "Existing Inventory field names/types and Discover signature are retained.",
+    "added_inventory_fields": [
+      "ObservedCPUCount",
+      "ObservedMemTotalBytes",
+      "ObservedMemAvailBytes",
+      "Effective",
+      "AtUnixMS"
+    ],
+    "effective_fields": [
+      "CPUMillicores",
+      "MemoryTotalBytes",
+      "MemoryAvailableBytes",
+      "AffinityCPUCount",
+      "CPUQuotaMillicores",
+      "MemoryLimitBytes",
+      "Limitations"
+    ],
+    "sample_contract": {
+      "fields": [
+        "Value",
+        "State",
+        "Sources",
+        "Issues",
+        "Uncertainty"
+      ],
+      "measured": "A numeric ceiling established from the sampled visible inputs; never a dedicated allocation.",
+      "unlimited": "No finite ceiling in a completely readable visible controller hierarchy. Value is null; this never means dedicated capacity.",
+      "unknown": "Unknown effective capacity remains unknown and legacy zero. A retained upper bound is usable only through explicit envelope BestEffort getters when its visible inputs are complete and its sole structured uncertainty is hidden_ancestors; incomplete, unsupported, changed or unclassified evidence is refused."
+    },
+    "legacy_capacity_fields": "CPUCount floors measured effective millicores to whole CPUs. MemTotalBytes/MemAvailBytes use measured effective bounds. All three are zero when unknown; CPUCount may also be zero for measured fractional capacity, and available memory may legitimately be zero.",
+    "raw_observations": "Observed fields preserve runtime/gopsutil observations and are not scheduling guarantees. Unavailable or overflowing host memory observations remain unknown in Effective.",
+    "cache_contract": "Refresh and cache hits return independent copies. The private cache never escapes; disk maps and all nested sample values/provenance/limitations are detached."
+  },
+  "implementation": [
+    "Resolve memberships through /proc/self/mountinfo root and mountpoint; obtain v1 controller identity from super options, including cpu,cpuacct mounts.",
+    "Walk leaf through every visible ancestor and stop at the actual mountpoint. Prefer a broader visible matching mount when it exposes additional ancestors.",
+    "Clamp CPU millicores to runtime count, sampled Cpus_allowed_list affinity, and every known ancestor quota. Fractional quotas floor without overflow or rounding up.",
+    "Clamp memory total to the host observation and every known enforced ancestor limit. Clamp availability to host availability, effective total, and finite ancestor limit-minus-usage headroom, including shared sibling usage.",
+    "Handle v2 max and v1 -1/exact page-aligned unlimited sentinels explicitly. Respect v1 memory.use_hierarchy for parent enforcement; ambiguous/unreadable accounting remains unknown.",
+    "Keep partial samples unknown even when another visible source provides a numeric bound; never silently promote runtime/host fallback observations to measured effective capacity.",
+    "Re-read membership and mountinfo after collection; a visible migration/remount invalidates sampled hierarchy bounds."
+  ],
+  "detection_limitations": [
+    "Known hidden ancestors above a non-root mount make effective evidence unknown. A namespace can also conceal host ancestors while presenting mount root /; this cannot be proven away by these reads.",
+    "Namespace-relative membership mappings that cannot be resolved from visible mount roots are unknown; no promise of every namespace layout being supported.",
+    "Affinity comes from /proc/self/status. Different thread affinities and threaded cgroup placement are not fully resolved.",
+    "Samples are not atomic, reservations or guarantees of throughput/free memory. Other processes, quotas and usage can change during the configured inventory cache TTL.",
+    "v1 memory sentinels on a 32-bit process with uncertain kernel word size can be ambiguous and remain unknown rather than guessed unlimited.",
+    "Effective discovery is Linux-only. Unsupported platforms retain raw observations but expose effective capacity as unknown.",
+    "Swap remains a host observation. Swap limits, memory.high, CPU shares/weights, physical CPU exclusivity and provider/billing guarantees are not established by this repair."
+  ],
+  "tests_added": {
+    "file": "sentry/internal/resource/reality_test.go",
+    "test_functions": 21,
+    "coverage": [
+      "Strict quota, memory-limit and affinity-list parsing, including exact unlimited sentinels, malformed values and integer overflow boundaries.",
+      "Generated quota/period combinations checked against a big.Int oracle; generated overlapping CPU lists and ancestor depths/tightest-limit placements.",
+      "v1 and v2 ancestry, escaped mount paths, combined controllers, exact membership==mount-root mapping, segment boundaries and unresolved namespace mappings.",
+      "Parent memory enforcement/use_hierarchy, ancestor shared headroom, zero headroom, host limits smaller than cgroup limits and missing usage.",
+      "Unreadable/partial hierarchies, missing v1 periods even for unlimited quotas, unsupported platforms, host overflow and detected migration/remount.",
+      "Independent snapshots with nested pointer/slice/map mutation and concurrent callers suitable for the race detector.",
+      "Opt-in read-only Linux acceptance through the production Discover path, including refresh-result cache isolation."
+    ],
+    "live_acceptance_environment": {
+      "SENTRY_RESOURCE_LIVE_ACCEPTANCE": "1 enables real Linux proc/cgroup reads; otherwise the live test skips.",
+      "SENTRY_RESOURCE_EXPECT_MAX_MILLICORES": "Optional independent upper bound on final CPU value, including unknown numeric bounds.",
+      "SENTRY_RESOURCE_EXPECT_MAX_MEMORY_BYTES": "Optional independent upper bound on final memory-total value.",
+      "SENTRY_RESOURCE_EXPECT_QUOTA_MILLICORES": "Optional exact independently probed finite cgroup quota; runtime/affinity fallback cannot satisfy it.",
+      "SENTRY_RESOURCE_EXPECT_MEMORY_LIMIT_BYTES": "Optional exact independently probed finite cgroup memory limit.",
+      "SENTRY_RESOURCE_EXPECT_EFFECTIVE_STATE": "Optional measured or unknown expectation for effective CPU, memory total and availability. Use unknown for the reported hidden v1 ancestors.",
+      "SENTRY_RESOURCE_REQUIRE_MEASURED": "1 explicitly requires measured effective CPU and memory; do not set for the reported container-root v1 mounts.",
+      "SENTRY_RESOURCE_EXPECT_VISIBLE_MILLICORES": "Optional exact independent expectation for CapacityEnvelope.BestEffortCPU, including a fully readable visible v1 quota whose effective state remains unknown because ancestors are hidden."
+    }
+  },
+  "existing_test_assertion_update": {
+    "authorization": "User additionally authorized existing sentry/internal/resource/*_test.go assertion corrections only where pointer identity or always-positive expectations contradict explicit unknown/snapshot semantics.",
+    "files_changed_in_follow_up": [
+      "sentry/internal/resource/engine_test.go",
+      "audit/reality/workers/resource-repair.json"
+    ],
+    "tests_changed": [
+      "TestResourceInventory_Discover",
+      "TestResourceInventory_Cache"
+    ],
+    "other_existing_test_bodies_unchanged": true,
+    "production_and_reality_test_sha256_unchanged": true,
+    "skips_added": 0,
+    "concrete_assertions_preserved": [
+      "Observed CPU count remains strictly positive and must equal runtime.NumCPU.",
+      "Raw host memory observations must be nonnegative and ordered when total is known; missing host total requires unknown effective total.",
+      "Effective numeric values must retain and obey every known runtime, affinity, quota, host-memory and memory-limit upper bound, including zero bounds.",
+      "Measured legacy values must exactly match measured effective samples, with CPU floored from millicores. Unknown legacy values must be zero with provenance and detection reasons.",
+      "Partial CPU/memory evidence cannot become measured effective capacity.",
+      "Cache hits must preserve identical serialized values and lastRead while returning different pointers. Mutating one result's scalars, disk maps, all six samples and limitations must leave another result and the cache unchanged.",
+      "Existing exact 2000-millicore/16-GiB probe fixtures and independent production-path quota/limit expectations in reality_test.go were not changed."
+    ]
+  },
+  "verification": {
+    "status": "current_integration_pending_master_immutable_cluster_validation",
+    "reason": "User explicitly requested local reading/editing only while master arranges immutable validation. No shell or test commands were executed.",
+    "shell_commands_executed": 0,
+    "test_commands_executed": 0,
+    "formatting": "Previous discovery baseline formatted by master; current typed integration has not run gofmt.",
+    "compilation": "not run",
+    "race_tests": "not run",
+    "live_acceptance": "not run",
+    "local_review": "Current code read back locally and fingerprinted; broader consumer/adapter blockers recorded under capacity_integration.",
+    "pending_commands_for_master": [
+      {
+        "purpose": "Formatting inspection; any formatting changes require a new immutable snapshot/fingerprints before validation.",
+        "command": "ms-offload \"cd sentry && gofmt -l internal/resource/engine.go internal/resource/engine_test.go internal/resource/limits.go internal/resource/reality_test.go\""
+      },
+      {
+        "purpose": "Scoped parser, generated boundary, ancestry, snapshot and reconciled inventory assertions, including race detector. Live acceptance skips without opt-in.",
+        "command": "ms-offload \"cd sentry && go test -race ./internal/resource -run '^(TestReality|TestResourceInventory_)' -count=1\""
+      },
+      {
+        "purpose": "Read-only acceptance for a representative independently probed v1 compute peer with hidden ancestors.",
+        "command": "ms-offload \"cd sentry && SENTRY_RESOURCE_LIVE_ACCEPTANCE=1 SENTRY_RESOURCE_EXPECT_MAX_MILLICORES=2000 SENTRY_RESOURCE_EXPECT_QUOTA_MILLICORES=2000 SENTRY_RESOURCE_EXPECT_MEMORY_LIMIT_BYTES=17179869184 SENTRY_RESOURCE_EXPECT_EFFECTIVE_STATE=unknown go test ./internal/resource -run '^TestRealityLiveResourceDiscovery$' -count=1 -v\""
+      },
+      {
+        "purpose": "Read-only acceptance on the v2 head; JSON evidence must still be reviewed for namespace limitations and shared ownership.",
+        "command": "ms-offload \"cd sentry && SENTRY_RESOURCE_LIVE_ACCEPTANCE=1 go test ./internal/resource -run '^TestRealityLiveResourceDiscovery$' -count=1 -v\""
+      },
+      {
+        "purpose": "Full resource package compatibility check, including reconciled unknown-capacity and independent-snapshot assertions.",
+        "command": "ms-offload \"cd sentry && go test ./internal/resource -count=1\""
+      }
+    ],
+    "command_context": "Commands are handoff suggestions only, not executed. Master must bind them to the intended immutable source snapshot and target peers before validation.",
+    "reconciled_test_expectations": [
+      {
+        "file": "sentry/internal/resource/engine_test.go",
+        "test": "TestResourceInventory_Cache",
+        "old_expectation": "Cache hits return the same pointer.",
+        "new_expectation": "Cache hits return distinct pointers with equal contents, preserve the cache timestamp, and isolate mutations to every mutable inventory field.",
+        "status": "assertions_updated_validation_pending"
+      },
+      {
+        "file": "sentry/internal/resource/engine_test.go",
+        "test": "TestResourceInventory_Discover",
+        "old_expectation": "Legacy CPUCount, MemTotalBytes and MemAvailBytes are always strictly positive.",
+        "new_expectation": "Legacy fields exactly reflect measured effective samples or are zero with explicit unknown reasons. Observed resource and retained bound assertions remain strict; measured fractional CPU or zero memory/headroom must be justified by the numeric sample.",
+        "status": "assertions_updated_validation_pending"
+      }
+    ],
+    "previous_resource_baseline": {
+      "path": "audit/reality/resource-verification-01.json",
+      "packet": "RESOURCE-quota-properties-live-01",
+      "all_expected": true,
+      "commands": [
+        {
+          "argv": [
+            "gofmt",
+            "-w",
+            "internal/resource"
+          ],
+          "exit_code": 0,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "./internal/resource"
+          ],
+          "exit_code": 0,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "env",
+            "SENTRY_RESOURCE_LIVE_ACCEPTANCE=1",
+            "SENTRY_RESOURCE_EXPECT_MAX_MILLICORES=2000",
+            "SENTRY_RESOURCE_EXPECT_QUOTA_MILLICORES=2000",
+            "SENTRY_RESOURCE_EXPECT_MEMORY_LIMIT_BYTES=17179869184",
+            "SENTRY_RESOURCE_EXPECT_EFFECTIVE_STATE=unknown",
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=30s",
+            "-run",
+            "^TestRealityLiveResourceDiscovery$",
+            "-v",
+            "./internal/resource"
+          ],
+          "exit_code": 0,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "gofmt",
+            "-d",
+            "internal/resource"
+          ],
+          "exit_code": 0,
+          "matches_expectation": true
+        }
+      ],
+      "applicability": "Confirms earlier resource discovery/parser/snapshot baseline only. Current typed integration changes resource files and adds dependencies/consumers, so it needs a new immutable packet; no test-pass claim transfers."
+    }
+  },
+  "safety_and_scope": {
+    "host_limits_mutated": false,
+    "processes_launched": false,
+    "shells_launched": false,
+    "git_mutations": false,
+    "writes_outside_declared_files": false,
+    "unrelated_agent_areas_edited": false
+  },
+  "archived_pre_capacity_integration_source_sha256": {
+    "sentry/internal/resource/engine.go": "4943e94bf8ce88144424cf3eab67496ca5d292b962b9551ea9ebef9bddb0994c",
+    "sentry/internal/resource/engine_test.go": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+    "sentry/internal/resource/limits.go": "89e4e15264ca75ffb3fdb55fe010139e0d964fb8f00ae5a1217a99f13851b058",
+    "sentry/internal/resource/reality_test.go": "0b2059f8534b068d10235738e89524f0860a9e02968e7f912c983c210a248a1e"
+  },
+  "capacity_integration": {
+    "status": "source_frozen_for_master_immutable_packet",
+    "shells_or_tests_run_by_this_worker": 0,
+    "files_changed_this_integration": [
+      "protocol/capacity.go",
+      "protocol/capacity_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/bandwidth_test.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "audit/reality/workers/resource-repair.json"
+    ],
+    "source_manifest": [
+      {
+        "path": "protocol/capacity.go",
+        "bytes": 4400,
+        "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+      },
+      {
+        "path": "protocol/capacity_test.go",
+        "bytes": 5292,
+        "sha256": "08f09a5a611398aaac45a1ab9c4dbf88cb54620db8aa2eedd6469e502dcad733"
+      },
+      {
+        "path": "sentry/internal/resource/engine.go",
+        "bytes": 23812,
+        "sha256": "2c3a0db3cc2924f2091c0b63a34b1b8eddaa63bdd18eda10e06b9ddac15cd108"
+      },
+      {
+        "path": "sentry/internal/resource/limits.go",
+        "bytes": 20790,
+        "sha256": "65f8d3c3399c3e649a2c0286ac00b4e63667cdf62e628a000020e412954ad6ee"
+      },
+      {
+        "path": "sentry/internal/resource/reality_test.go",
+        "bytes": 34909,
+        "sha256": "473d8a527625ae379f77743d3d64f0b6281481c7a20764775fdd8212f1a460e4"
+      },
+      {
+        "path": "sentry/internal/fabric/fabric.go",
+        "bytes": 16319,
+        "sha256": "fd3deea52feaede58de5b6bf72f308955eeeed33e1b028eb32f95f1be9635c6c"
+      },
+      {
+        "path": "nexus/internal/digitaltwin/twin.go",
+        "bytes": 17132,
+        "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+      },
+      {
+        "path": "nexus/internal/digitaltwin/twin_test.go",
+        "bytes": 20616,
+        "sha256": "9ec4cd4b3fa0896a8808497f21b190af5fe83456929b8bd873bdc1be33b071de"
+      },
+      {
+        "path": "nexus/internal/virtual/bandwidth.go",
+        "bytes": 32767,
+        "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76"
+      },
+      {
+        "path": "nexus/internal/virtual/bandwidth_test.go",
+        "bytes": 12872,
+        "sha256": "d8282a5f87e9bad90a30a359cd4e3620abda0489594aad24d864666935eae5a7"
+      },
+      {
+        "path": "sentry/internal/fabric/fabric_test.go",
+        "bytes": 2297,
+        "sha256": "cbafbb3a5f0ffb354c249ff96725dc48a2212e9cfffd3de8d66b5c7e0fd6d98c"
+      }
+    ],
+    "retained_previously_reconciled_test": {
+      "path": "sentry/internal/resource/engine_test.go",
+      "bytes": 13464,
+      "sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af"
+    },
+    "api": {
+      "producer": "Discover(ctx) returns a detached Inventory. Inventory.CapacityEnvelope() and ResourceInventory.Capacity(ctx) return detached protocol.CapacityEnvelope snapshots with the original collection timestamp. fabric.ResourceAPI.Capacity(ctx) exposes the same helper.",
+      "wire": "protocol.Offering.Capacity *protocol.CapacityEnvelope json:\"capacity,omitempty\" is added by James in message.go; this worker did not edit message.go or agent main.go.",
+      "types": [
+        "CapacityEnvelope{AtUnixMS, Scope, CPUMillicores, MemoryTotalBytes, MemoryAvailableBytes, Limitations}",
+        "CapacityBound{State, UpperBound *int64, Sources, Uncertainty}",
+        "CapacityState: measured | unknown",
+        "CapacityUncertainty: hidden_ancestors | incomplete_sample | hierarchy_changed | unsupported"
+      ],
+      "units": "CPUMillicores are int64 millicores; both memory bounds are int64 bytes. Nil/invalid/unlimited differs from measured zero. Fractional CPU is not rounded up.",
+      "getters": [
+        "(*CapacityEnvelope).BestEffortCPU() (int64,bool)",
+        "(*CapacityEnvelope).BestEffortMemory() (int64,bool)",
+        "(*CapacityEnvelope).BestEffortMemoryAvailable() (int64,bool)",
+        "protocol.CloneCapacityEnvelope(*CapacityEnvelope) *CapacityEnvelope"
+      ],
+      "best_effort_contract": "A getter accepts measured visible evidence without uncertainty, or unknown evidence whose complete visible sample has only hidden_ancestors uncertainty. It requires positive collection time, visible scope, nonempty sources and a nonnegative numeric bound. Any incomplete/unsupported/changed/future uncertainty is unusable. Getter true is a visible upper ceiling only, not entitlement, freshness, ownership or a guaranteed fit.",
+      "unknown_legacy": "Resource inventory legacy CPU/memory remain zero for unknown effective evidence. Twin and virtual legacy CPU/RAM remain zero for typed unknown evidence, even if BestEffort getters retain useful ceilings.",
+      "freshness": "No restamping of cached observations. Getter methods intentionally do not implement an admission TTL; consumers must validate age/future times and local commitments."
+    },
+    "behavior_changes": [
+      "Structured uncertainty propagates independently from diagnostic prose through resource ancestry, intersections, cloning and the wire helper. Hidden ancestors stay unknown. No production cgroup parser/ancestor traversal semantics are widened in this integration.",
+      "Twin typed capacity is authoritative and cloned at incremental and map-sync boundaries. Positive requests fail on required unknown/zero totals, while zero requests avoid division by zero. Fractional millicores are preserved for simulations, and byte headroom governs typed memory simulation instead of host RAM percentage. Legacy positive declarations remain compatible only when no typed envelope is present.",
+      "Both twin placement entry points and both failure entry points share their calculations. Invalid or nonfinite requests/loads cannot produce feasible results; zero-demand failure arithmetic remains finite. Typed simulation reports its visible best-effort/admission limitations.",
+      "Virtual computer removes fabricated CPU/RAM/bandwidth defaults and host RAM fallback. It exposes per-node envelopes and a sum only if every online node has usable evidence for that resource. Missing samples and int64 aggregate overflow yield unknown with no partial numeric sum. Original oldest collection time, provenance and uncertainty remain.",
+      "Virtual GetSpec/GetNodeResources return detached nested envelopes/maps/slices. Fractional measured totals retain integer wire precision, and unsupported frequency sums are zero rather than nonfinite."
+    ],
+    "new_test_coverage": {
+      "protocol": [
+        "unknown vs measured zero",
+        "hidden-only uncertainty vs incomplete/unsupported/changed/future reasons",
+        "required scope/time/provenance",
+        "memory availability clamp",
+        "all nested clone ownership",
+        "integer JSON boundaries including >2^53 and MaxInt64; reject fractional/overflow wire values"
+      ],
+      "resource": [
+        "production fixture exact hidden-v1 mount root resolution still yields 2000 millicores, min host/limit memory total and limit-minus-usage headroom",
+        "missing/invalid visible files cannot pass getters",
+        "unsupported platform and detected migration cannot pass getters",
+        "known zero/fractional/integer boundaries",
+        "cache timestamp preservation and deep envelope isolation",
+        "existing opt-in real Linux production Discover hook logs typed envelope and independently checks exact visible millicores"
+      ],
+      "fabric": [
+        "canceled request returns nil capacity and context.Canceled without manufacturing a bound"
+      ],
+      "digital_twin": [
+        "positive requests on unknown CPU/RAM/disk refuse without positive floors",
+        "hidden 500-millicore ceiling accepts bounded 250/500-millicore requests and rejects 501",
+        "visible memory headroom is independent of host utilization percentage",
+        "measured zero vs partial typed envelope",
+        "invalid/nonfinite inputs",
+        "idle failure finite output",
+        "map sync preserves typed unknown and clones evidence"
+      ],
+      "virtual": [
+        "unknown/zero/fractional/hidden envelopes through real fleet Manager fixture",
+        "no default bandwidth or host-memory fallback",
+        "detached nested spec and node snapshots",
+        "generated 1..32-node aggregate bounds",
+        "partial sums remain unknown",
+        "MaxInt64 aggregate overflow and finite frequency handling"
+      ]
+    },
+    "semantic_expectation_delta": [
+      "Previous resource tests that required cached pointer identity now require independent equal snapshots; previous always-positive legacy capacity expectations now require exact measured bounds or explicit zero/unknown. Concrete observed and probed bounds remain strict. Those expectation updates were remotely validated before this integration.",
+      "This integration adds contract tests; it does not weaken existing bound assertions or add broad skips. The existing real-proc test retains its explicit Linux/opt-in gating.",
+      "A hidden-v1 peer with a complete visible quota of 200000/100000 returns legacy CPU zero and typed state unknown + hidden_ancestors, while BestEffortCPU returns (2000,true). This distinction permits an explicit best-effort policy without claiming physical dedicated cores."
+    ],
+    "coordination": {
+      "james": "Producer helper/API and clone/field propagation were sent directly to James under explicit user authorization. James reports his agent producer and message field frozen; this worker did not execute or verify those producer tests.",
+      "fleet": "Read-only inspection finds fleet.Offering.Capacity and cloneOffering now present in the concurrent fleet-owner source. No fleet files edited by this worker.",
+      "websocket": "Current ws.go still drops Capacity and supplies one-core/host-RAM defaults to TwinNode. Exact read-only blocker was sent to James for relay to master/Ram; no ws edit performed."
+    },
+    "blockers": [
+      {
+        "severity": "integration_blocker",
+        "file": "nexus/cmd/server/ws.go",
+        "lines": [
+          230,
+          259,
+          260,
+          271
+        ],
+        "finding": "Heartbeat-to-fleet Offering literal omits Capacity. Twin adapter initializes offeringCores := 1, reads host msg.RAMTotal and omits TwinNode.Capacity, so it bypasses the new typed authoritative path.",
+        "needed_fix": "Owning lane must forward the producer envelope into fleet.Offering.Capacity and TwinNode.Capacity using independent cloning at ownership boundaries. Missing evidence must remain CPU/RAM zero; no host totals or one-core fallback. An absent offering must also clear stale offering capacity. Preserve age from producer. Validate the actual ingestion path."
+      },
+      {
+        "severity": "admission_requirement_blocker",
+        "file": "nexus/internal/executioncognition/engine.go",
+        "lines": [
+          464,
+          465,
+          488,
+          494,
+          495,
+          502,
+          503
+        ],
+        "finding": "Cell matching accepts any positive score. CPU minimum only incurs a pressure penalty; computed RAM availability is discarded. No typed quantity/admission check is enforced here.",
+        "needed_fix": "Future coordinated admission must check each requested resource in finite units against a fresh envelope, distinguish unknown from zero, opt into visible best effort explicitly, and subtract uncharged commitments. No changes authorized/performed in this package."
+      },
+      {
+        "severity": "admission_requirement_blocker",
+        "file": "nexus/internal/capability/capability.go",
+        "lines": [
+          251,
+          260,
+          262,
+          279,
+          285
+        ],
+        "finding": "A missing required capability is skipped before its weight is added, so known dimensions can still produce a perfect match while required CPU/memory evidence is absent.",
+        "needed_fix": "Future coordinated requirements/admission must reject missing required resource evidence independently of ranking. Dedicated guarantees require separate ownership/reservation evidence. No changes authorized/performed in this package."
+      }
+    ],
+    "blocker_source_fingerprints": [
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26"
+      },
+      {
+        "path": "nexus/internal/executioncognition/engine.go",
+        "sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+      },
+      {
+        "path": "nexus/internal/capability/capability.go",
+        "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+      }
+    ],
+    "limitations": [
+      "Visible ceilings are shared upper bounds, potentially lower outside hidden mounts. They are not dedicated cores, reservations, throughput promises or a proof that positive work will fit.",
+      "The existing documented cgroup namespace/thread-affinity limitations remain. No universal namespace support is claimed.",
+      "Twin best-effort simulation still depends on separately supplied load telemetry and does not enforce reservations or freshness. Its result cannot substitute for admission.",
+      "Fleet-wide capacity is a sum of per-node visible bounds, not a single placement target or a guaranteed distributed machine.",
+      "Existing unrelated twin Snapshot uses an RLock while appending its snapshots slice; this worker left that preexisting concurrency issue outside the capacity behavior change. Master should distinguish it if broader race tests expose it."
+    ],
+    "verification": {
+      "status": "pending_master_remote_gofmt_compile_race_and_production_acceptance",
+      "executed_by_worker": [],
+      "source_review": "Local file readback and SHA-256 fingerprints only. No shell, formatter, compiler, test, host mutation or process launch was performed.",
+      "formatting_targets": [
+        "protocol/capacity.go",
+        "protocol/capacity_test.go",
+        "sentry/internal/resource/engine.go",
+        "sentry/internal/resource/limits.go",
+        "sentry/internal/resource/reality_test.go",
+        "sentry/internal/fabric/fabric.go",
+        "nexus/internal/digitaltwin/twin.go",
+        "nexus/internal/digitaltwin/twin_test.go",
+        "nexus/internal/virtual/bandwidth.go",
+        "nexus/internal/virtual/bandwidth_test.go",
+        "sentry/internal/fabric/fabric_test.go"
+      ],
+      "requested_packet_checks": [
+        {
+          "cwd": "protocol",
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "."
+          ]
+        },
+        {
+          "cwd": "sentry",
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "./internal/resource",
+            "./internal/fabric"
+          ]
+        },
+        {
+          "cwd": "nexus",
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "./internal/digitaltwin",
+            "./internal/virtual"
+          ]
+        },
+        {
+          "cwd": "sentry",
+          "environment": {
+            "SENTRY_RESOURCE_LIVE_ACCEPTANCE": "1",
+            "SENTRY_RESOURCE_EXPECT_MAX_MILLICORES": "2000",
+            "SENTRY_RESOURCE_EXPECT_QUOTA_MILLICORES": "2000",
+            "SENTRY_RESOURCE_EXPECT_MEMORY_LIMIT_BYTES": "17179869184",
+            "SENTRY_RESOURCE_EXPECT_EFFECTIVE_STATE": "unknown",
+            "SENTRY_RESOURCE_EXPECT_VISIBLE_MILLICORES": "2000"
+          },
+          "argv": [
+            "go",
+            "test",
+            "-count=1",
+            "-timeout=30s",
+            "-run",
+            "^TestRealityLiveResourceDiscovery$",
+            "-v",
+            "./internal/resource"
+          ]
+        }
+      ],
+      "execution_owner": "Master must bind all requested checks to an immutable full dependency closure, run through ms-offload, and apply returned gofmt bytes only after matching preimage hashes."
+    }
+  }
+}

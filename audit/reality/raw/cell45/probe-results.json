@@ -1,0 +1,89 @@
+{
+  "schema": "cell45.lifecycle-probe.v1",
+  "ok": true,
+  "outcomes": [
+    {
+      "case": "normal-health",
+      "configuredDeadlineMs": 800,
+      "elapsedMs": 656,
+      "owned": true,
+      "stateExists": true,
+      "childExitCode": null,
+      "childSignalCode": "SIGKILL",
+      "childReaped": true,
+      "logs": [
+        "[fabric] Master ready at https://localhost:45009",
+        "[fabric] Owned Core exited (SIGKILL)."
+      ]
+    },
+    {
+      "case": "late-health",
+      "configuredDeadlineMs": 800,
+      "elapsedMs": 1468,
+      "owned": true,
+      "stateExists": true,
+      "childExitCode": null,
+      "childSignalCode": "SIGKILL",
+      "childReaped": true,
+      "logs": [
+        "[fabric] Master ready at https://localhost:41667",
+        "[fabric] Owned Core exited (SIGKILL)."
+      ]
+    },
+    {
+      "case": "child-exits",
+      "configuredDeadlineMs": 800,
+      "elapsedMs": 520,
+      "owned": false,
+      "error": "Core exited before readiness",
+      "stateExists": false,
+      "childExitCode": 9,
+      "childSignalCode": null,
+      "childReaped": true,
+      "logs": []
+    },
+    {
+      "case": "ws-upgrade-control",
+      "observationWindowMs": 350,
+      "peerClosed": false,
+      "outcome": "resolved",
+      "promiseSettled": true
+    },
+    {
+      "case": "ws-early-close",
+      "observationWindowMs": 350,
+      "peerClosed": true,
+      "outcome": "pending",
+      "promiseSettled": false
+    }
+  ],
+  "cleanup": {
+    "children": [
+      {
+        "pid": 2635863,
+        "exitCode": null,
+        "signalCode": "SIGKILL"
+      },
+      {
+        "pid": 2635963,
+        "exitCode": null,
+        "signalCode": "SIGKILL"
+      },
+      {
+        "pid": 2636043,
+        "exitCode": 9,
+        "signalCode": null
+      }
+    ],
+    "allChildrenReaped": true,
+    "openFixtureSockets": 0,
+    "scratchRemoved": true
+  },
+  "limits": {
+    "jobs": 1,
+    "cpuAffinity": "driver-enforced two CPUs",
+    "publicNetwork": false,
+    "nativeRelease": false,
+    "syntheticChild": true
+  }
+}

@@ -1,0 +1,746 @@
+{
+  "schema": "omegavps.reality.security-repair.v1",
+  "worker_id": "R04",
+  "review_date_local": "2026-12-07",
+  "created_at_utc": "2026-12-07T09:04:53.109Z",
+  "source_root": "D:/all project/vps manager-latest",
+  "owned_output": "audit/reality/workers/security-repair.json",
+  "audit_basis": "audit/reality/workers/security.json",
+  "status": "IMPLEMENTED_UNVERIFIED_WITH_REQUIRED_FLEET_INTEGRATION",
+  "execution": {
+    "local": "Node filesystem APIs and in-memory source review only",
+    "shell_commands": 0,
+    "tests_executed": 0,
+    "builds_executed": 0,
+    "gofmt_executed": 0,
+    "remote_work": false,
+    "credential_values_in_report": false,
+    "validation_owner": "master: formatting and immutable source-bound cluster execution"
+  },
+  "ownership": {
+    "main_go": "RELEASED_TO_MASTER",
+    "main_go_handoff_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+    "remaining_lane_source": "stable for master formatting/testing; no planned source edits",
+    "coordination": [
+      "R05/Ramanujan owns removing dashboard.RegisterAPI duplicate reservoir route and authenticated metrics UI. The authoritative main /api/reservoir registration is retained.",
+      "Master owns trace/metric main adapters and fleet result-origin integration. R04 did not edit fleet, reverse, dashboard, clients, resource or hypervisor code.",
+      "R05 reported its stable ui-repair.json checkpoint and unapplied main proposals. /dashboard/api-client.js and /trace/api-client.js pass the R04 auth middleware because non-/api/ paths are public; no browser/startup verification was performed. Main ownership is already released to master."
+    ]
+  },
+  "changed_files": [
+    {
+      "path": "nexus/internal/auth/auth.go",
+      "kind": "modified",
+      "before_sha256": "860286d6b82403ee5590c70615366aafef3b61cc502eb4c0ef6a011521ce4135",
+      "handoff_sha256": "c41d4e5edcbdb5b445afc578f459f47f4686a3521a5fe99dfdc1c8df2f909be2",
+      "observed_sha256": "c41d4e5edcbdb5b445afc578f459f47f4686a3521a5fe99dfdc1c8df2f909be2",
+      "observed_matches_handoff": true,
+      "lines": 847
+    },
+    {
+      "path": "nexus/internal/auth/permissions.go",
+      "kind": "modified",
+      "before_sha256": "a93c11ac5c3d452a33c08afbd99109ab8a42e8c5af03b3c38552c3251abbdaf6",
+      "handoff_sha256": "0dbdd3d8dda0ae33d87331ff137446018adbf9cf6fb6c516a51750a1200b002f",
+      "observed_sha256": "0dbdd3d8dda0ae33d87331ff137446018adbf9cf6fb6c516a51750a1200b002f",
+      "observed_matches_handoff": true,
+      "lines": 720
+    },
+    {
+      "path": "nexus/internal/auth/jwt.go",
+      "kind": "modified",
+      "before_sha256": "2b544ccd3f4d8902d9ff813f2cbef2ffbd14374767be723f3aa908a2f9e44210",
+      "handoff_sha256": "7b5136692820da8767165009f23f5304b22ea7b5625bd4c3d18f7aec085d8ef6",
+      "observed_sha256": "7b5136692820da8767165009f23f5304b22ea7b5625bd4c3d18f7aec085d8ef6",
+      "observed_matches_handoff": true,
+      "lines": 623
+    },
+    {
+      "path": "nexus/internal/auth/principal.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "fde9685c45f3116f63141ee4559143c381740fb40f69868ef6b916ef35582c6a",
+      "observed_sha256": "fde9685c45f3116f63141ee4559143c381740fb40f69868ef6b916ef35582c6a",
+      "observed_matches_handoff": true,
+      "lines": 41
+    },
+    {
+      "path": "nexus/internal/auth/invite_redemption.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "ad9330a6cc86cdd560b7e712cb10a7b0c3ac2b94fe09541f302e14a820a919e7",
+      "observed_sha256": "ad9330a6cc86cdd560b7e712cb10a7b0c3ac2b94fe09541f302e14a820a919e7",
+      "observed_matches_handoff": true,
+      "lines": 34
+    },
+    {
+      "path": "nexus/cmd/server/middleware/middleware.go",
+      "kind": "modified",
+      "before_sha256": "9dbcbd5f0ac2140bbd4cf182d4009dd9d88a001a1e421bea1824fddfcab567b7",
+      "handoff_sha256": "ba926fb57cc1277d614065eadb50d45c88e10690a5828aef85380ffbb8088e33",
+      "observed_sha256": "ba926fb57cc1277d614065eadb50d45c88e10690a5828aef85380ffbb8088e33",
+      "observed_matches_handoff": true,
+      "lines": 346
+    },
+    {
+      "path": "nexus/cmd/server/middleware/authorization.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "9885365e6c2ecc2976a9eb4bc57794e9b188bd04a89a757ca7dbbbead2035e92",
+      "observed_sha256": "9885365e6c2ecc2976a9eb4bc57794e9b188bd04a89a757ca7dbbbead2035e92",
+      "observed_matches_handoff": true,
+      "lines": 17
+    },
+    {
+      "path": "nexus/internal/auth/device_credentials.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "d1b8d9760c8451e665f49ef92d86e04a1f6571688525e20182de52e98a6369ad",
+      "observed_sha256": "d1b8d9760c8451e665f49ef92d86e04a1f6571688525e20182de52e98a6369ad",
+      "observed_matches_handoff": true,
+      "lines": 49
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "kind": "modified",
+      "before_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+      "handoff_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+      "observed_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+      "observed_matches_handoff": true,
+      "lines": 7216
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "kind": "modified",
+      "before_sha256": "bee51a815cec3c0c7ce86cbcb4bd6ed1400e6116d53e3ed09b0496e77fae1c10",
+      "handoff_sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26",
+      "observed_sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26",
+      "observed_matches_handoff": true,
+      "lines": 641
+    },
+    {
+      "path": "nexus/internal/auth/security_repair_property_test.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "bcea292e986b7d195d600f454bb472831e6a503da6aa1fe42be0441635eaccdd",
+      "observed_sha256": "bcea292e986b7d195d600f454bb472831e6a503da6aa1fe42be0441635eaccdd",
+      "observed_matches_handoff": true,
+      "lines": 168
+    },
+    {
+      "path": "nexus/cmd/server/middleware/security_repair_property_test.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "c4703a449507209eab5b5d63182d5f68a0afba5d8eec241bf8f1de844238986c",
+      "observed_sha256": "c4703a449507209eab5b5d63182d5f68a0afba5d8eec241bf8f1de844238986c",
+      "observed_matches_handoff": true,
+      "lines": 95
+    },
+    {
+      "path": "nexus/cmd/server/security_repair_property_test.go",
+      "kind": "new",
+      "before_sha256": null,
+      "handoff_sha256": "f96537428098fc2f887720349fc13a4b9554bba57263557dd816e82f077ce2c0",
+      "observed_sha256": "f96537428098fc2f887720349fc13a4b9554bba57263557dd816e82f077ce2c0",
+      "observed_matches_handoff": true,
+      "lines": 187
+    }
+  ],
+  "source_integrity": {
+    "handoff_files": 13,
+    "observed_all_match_handoff": true,
+    "scope": "Hashes are local pre-format R04 handoff bytes, not final composed module source or executed cluster evidence.",
+    "preservation": "Six existing owned files were edited from their locally read contents, preserving prior functional edits; seven files are new. Existing owned source line endings were normalized while editing. No credentials or persistent registration state were rotated/deleted by this work."
+  },
+  "findings": [
+    {
+      "id": "R04-SEC-001",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Anonymous privileged WebSocket frames fail closed before the switch; device frames require successful credential-bound heartbeat registration; client command/session/resource frames require current administrator authentication.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line": 40,
+          "note": "role/state frame gate",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line": 183,
+          "note": "gate before dispatch",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line": 194,
+          "note": "heartbeat identity and credential binding",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestAnonymousWebSocketPrivilegedFramesProperty"
+      ],
+      "limits": [
+        "No live agent/CLI interoperability probe executed. Legacy shared bearer remains a privileged credential by compatibility design."
+      ]
+    },
+    {
+      "id": "R04-SEC-002",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Setup and QR require a configured administrator authorizer; GET displays existing seed without rotation, sets no-store/no-referrer, and avoids external QR generation. QR now returns local provisioning URI text.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line": 769,
+          "note": "default-deny enrollment authorizer",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line": 773,
+          "note": "GET/admin disclosure boundary",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1819,
+          "note": "server binds authorizer to actual administrator credentials",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestEnrollmentDisclosureRequiresAdministratorProperty"
+      ],
+      "limits": [
+        "Browser enrollment flow must present an existing administrator bearer or administrator session; unauthenticated first-time web setup is intentionally disabled. No image QR is produced."
+      ]
+    },
+    {
+      "id": "R04-SEC-003",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "One typed Principal context API carries authenticated label and role. Middleware legacy key aliases auth key; nodes/exec reads typed role and has no missing-context admin default.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/principal.go",
+          "line": 18,
+          "note": "typed principal plus shared legacy key",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line": 148,
+          "note": "resolve typed authoritative principal",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 5977,
+          "note": "node exec rejects missing principal and uses actual role",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestNodeExecUsesTypedPrincipalProperty",
+        "TestAdministrativeAPIAuthorizationProperty"
+      ]
+    },
+    {
+      "id": "R04-SEC-004",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Administrative credential, permission, policy, connect and invite paths require admin. Other API writes require admin except node exec, which retains command role policy. Token rotation and connect-code handlers also check administrator identity directly.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/middleware/authorization.go",
+          "line": 10,
+          "note": "bounded admin path/method policy",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line": 161,
+          "note": "403 before handler",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 686,
+          "note": "actual role principal resolution and IsAdmin",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestAdministrativeAPIAuthorizationProperty",
+        "TestTypedSessionPrincipalIsNotClusterAdministrator"
+      ],
+      "limits": [
+        "Read-only ordinary API access is retained. This is not a full per-object authorization audit of every GET handler."
+      ]
+    },
+    {
+      "id": "R04-SEC-005",
+      "status": "PARTIAL_CONTAINMENT_UNVERIFIED",
+      "repair": "Cluster exec endpoint is admin-only at middleware, preventing ordinary browser sessions from bypassing command policy through it.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/middleware/authorization.go",
+          "line": 14,
+          "note": "admin containment for cluster exec",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "remaining": "Actual distributed cluster command path still needs CommandEnforcer/per-device policy integration by master; administrator access is not a substitute for those checks."
+    },
+    {
+      "id": "R04-SEC-006",
+      "status": "PARTIAL_IMPLEMENTATION_UNVERIFIED",
+      "repair": "Signed enrollment/recovery wire response now returns a random persisted device-only credential instead of the shared cluster administrator bearer. Only its digest is stored. Group and role claims are persisted; heartbeat atomically binds the credential to one node and its group. Device credential cannot authenticate API/browser sessions even for an admin invite claim.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 3665,
+          "note": "issue device-only credential after one-time redemption",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/device_credentials.go",
+          "line": 17,
+          "note": "validate claims and persist digest-only credential",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/device_credentials.go",
+          "line": 37,
+          "note": "group/node binding",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1825,
+          "note": "separate legacy/device authentication",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestDeviceCredentialScopeAndPersistenceProperty"
+      ],
+      "remaining": [
+        "Legacy shared bearer is retained with its existing broad authority; no rotation or forced migration was performed.",
+        "Role is persisted/validated but a complete enrollment/certificate role-policy system is outside this patch.",
+        "Recovery response fields and 90-day recovery-invite chaining are retained. A newly issued credential cannot claim a node ID already registered in manager; same-ID recovery needs an explicit authorized rebind design. Normal installer rejoin generates a new ID.",
+        "Signed JSON ledger consume and credential DB insert are separate commits. Credential insert failure consumes the invite and returns an error; no credential is issued."
+      ]
+    },
+    {
+      "id": "R04-SEC-007",
+      "status": "PARTIAL_BLOCKED_ON_FLEET_INTEGRATION",
+      "repair": "Human sessions no longer authenticate device transports. WebSocket identity is latched; shutdown/state/resource identities are checked; terminal/proxy output checks target node. Micro poll/results require existing credential binding and pending result owner. WS results use only a connection-aware fleet method and otherwise reject.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line": 61,
+          "note": "required source-aware result adapter",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line": 68,
+          "note": "terminal/proxy target-node ownership",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 624,
+          "note": "micro pending owner check",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 4990,
+          "note": "micro uses device-only authorizer",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestMicroResultSourceOwnershipProperty",
+        "TestWebSocketRegistryResultSourceOwnershipProperty"
+      ],
+      "remaining": [
+        "Fleet currently lacks DeliverResultFrom; WS command results are dropped until master supplies it. The new registry integration property intentionally fails with an assertion while it is absent.",
+        "Reverse StreamFrame/StreamData delivery still routes by stream ID after device authentication; cross-device stream ownership requires a reverse/fleet API outside this lane.",
+        "Registry replacement/disconnect ownership and simultaneous different credentials claiming a previously unseen identical node ID need broader fleet integration. The manager lookup before first binding is a best-effort collision check, not an atomic global identity reservation.",
+        "Terminal/proxy output is bound to node ID, not additionally to the currently registered socket generation."
+      ]
+    },
+    {
+      "id": "R04-SEC-008",
+      "status": "UNADDRESSED",
+      "remaining": "Slot redemption is still bookkeeping independent of actual admission; client-asserted company identity and slot credential/admission linkage were not rewritten."
+    },
+    {
+      "id": "R04-SEC-009",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "DeleteUser transaction deactivates user and deletes their persisted sessions/device permissions before changing cached permissions. ValidateSession queries persisted state every time and returns a fresh copy. Inactive users cannot take admin permission shortcuts; empty device access is a non-nil slice. User lookups return copies.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/permissions.go",
+          "line": 435,
+          "note": "transactional deletion and revocation",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/permissions.go",
+          "line": 529,
+          "note": "active user check before admin shortcut",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line": 472,
+          "note": "authoritative persisted session validation",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1809,
+          "note": "active user/role principal lookup",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestDeletedUserSessionRevocationProperty"
+      ],
+      "limits": [
+        "No broad user-manager ownership refactor was performed. Existing legacy administrator bearer is independent of user sessions and remains accepted."
+      ]
+    },
+    {
+      "id": "R04-SEC-010",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Browser invite conditional consume and persisted session insert are one SQL transaction. Every persistence error is checked, rollback preserves unused invite, and cookie is emitted only after commit. UseInvite also checks conditional update row count.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/invite_redemption.go",
+          "line": 12,
+          "note": "transactional invite consume/session commit",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line": 792,
+          "note": "handler only issues committed session",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestBrowserInviteSessionFailureIsAtomicProperty",
+        "TestBrowserInviteSingleCommitProperty"
+      ],
+      "limits": [
+        "No migration to a different browser invite max-use policy; existing one-use behavior is preserved. Auth DB pool-wide SQLite busy handling remains a separate concern."
+      ]
+    },
+    {
+      "id": "R04-SEC-011",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Missing/corrupt signed replay ledger latches an explicit error and cannot silently become empty or be overwritten. Atomic file replacement persists valid history. Only a demonstrably fresh Core creates an empty ledger; existing registered devices can keep serving while signed redemption is disabled. Restoring valid history and reloading clears the unavailable state.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1065,
+          "note": "strict ledger load preserves state on failure",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1085,
+          "note": "fresh-only exclusive initialization",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1099,
+          "note": "checked read/merge/write/sync/rename",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1758,
+          "note": "startup records ledger failure without empty-history fallback",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestSignedInviteReplayLedgerFailureProperty"
+      ],
+      "limits": [
+        "Ledger serialization is process-local, not a multi-process transaction/lock. DB credential insert and ledger commit are not atomic together. Missing history must be restored by an operator; it is not reconstructed. Atomic rename filesystem/platform semantics require deployment validation."
+      ]
+    },
+    {
+      "id": "R04-SEC-012",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Login, active/legacy request rate limiting and DDoS middleware use the transport peer address with source port removed; untrusted X-Forwarded-For/X-Real-IP do not select buckets.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/principal.go",
+          "line": 36,
+          "note": "transport peer canonicalization",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line": 113,
+          "note": "request limit identity",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line": 216,
+          "note": "DDoS identity",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 461,
+          "note": "legacy limiter shares peer identity",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestClientIPIgnoresUntrustedForwardingProperty",
+        "TestForwardedHeadersCannotResetRateLimitProperty"
+      ],
+      "limits": [
+        "No implicit trusted-proxy configuration is introduced; clients behind one ingress share that peer bucket. Default CORS now rejects foreign hosts unless explicitly allowed; this is not an exhaustive origin/CSRF audit."
+      ]
+    },
+    {
+      "id": "R04-SEC-013",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Invalid/incomplete explicit or cached TLS identity returns nil; requested missing/corrupt mTLS CA returns nil; startup closes listener and exits when configuration fails. Existing invalid credential files are preserved. Final HTTP server serves the already TLS-wrapped listener once. Existing explicit double-opt-in debug plaintext mode remains.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1187,
+          "note": "TLS identity failure boundary",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1236,
+          "note": "requested client CA fails closed",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1776,
+          "note": "listener refuses invalid TLS configuration",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 7197,
+          "note": "single serve of prepared listener",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestTLSConfigurationFailureDoesNotDowngradeProperty"
+      ],
+      "limits": [
+        "No live TLS/mTLS handshake or proxy listener probe was executed. Self-signed fresh-install fallback remains intentional existing behavior, not a claim of public CA identity."
+      ]
+    },
+    {
+      "id": "R04-SEC-014",
+      "status": "UNADDRESSED",
+      "remaining": "Go client installer configuration permissions/write checking is outside the authorized source scope."
+    },
+    {
+      "id": "R04-SEC-015",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "repair": "Removed generated HMAC secret value from startup logging; generic ephemeral-key warning remains. Browser invite logs no longer emit token prefix.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/jwt.go",
+          "line": 585,
+          "note": "key generation without secret logging",
+          "source_basis": "R04 handoff_sha256 in changed_files; master must rebind after formatting/integration"
+        }
+      ],
+      "tests": [
+        "TestEphemeralHMACSecretIsNotLogged"
+      ],
+      "limits": [
+        "Existing logs and configured credentials were neither inspected for values nor scrubbed/rotated. Ephemeral signing-key persistence behavior was not redesigned."
+      ]
+    }
+  ],
+  "required_master_integration": [
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "api": "DeliverResultFrom(nodeID string, conn *websocket.Conn, result protocol.CommandResult) bool",
+      "observed_at_handoff": "ABSENT",
+      "requirements": [
+        "Reject if pending CmdID does not belong to nodeID.",
+        "Reject if current registry node/connection mapping differs from supplied conn.",
+        "Check mapping and consume pending result under consistent registry-then-pending lock ordering (Unregister already nests registry mutex then pending mutex).",
+        "Preserve existing timer cancellation, exactly-once delivery and observer behavior; do not call a public method that re-locks registry while already holding it.",
+        "Run the new source-ownership integration property and existing registry tests/race checks."
+      ],
+      "runtime_until_integrated": "WebSocket command results fail closed and callers can time out; this checkpoint is not deployment-ready."
+    }
+  ],
+  "compatibility": [
+    "No state files or credentials were edited by the repair work. Legacy shared bearer and existing browser session formats remain accepted through their intended paths.",
+    "ensureNexusTLS and finalizeTLS retain signatures and signal configuration failure with nil. loadUsedInvites now returns error (existing statement calls can ignore its return; production startup checks it).",
+    "serveWS adds an optional variadic wsAuthorization argument, preserving existing fixture call syntax; production passes typed admin/device callbacks.",
+    "PrincipalFor and IsAdmin distinguish stored browser roles from the legacy cluster administrator bearer. middleware.ContextKeyUser aliases auth.ContextKeyUser for legacy context readers.",
+    "New device credential table is additive. AUTH_TOKEN in signed redemption retains its wire field name but is now device-only, never a cluster admin bearer.",
+    "Setup/QR now require existing admin auth; setup GET no longer rotates seed, QR is local URI text instead of an external image redirect.",
+    "New WS node/client IDs are limited to 1..128 ASCII letters, digits, dot, underscore and hyphen. Existing credentials remain intact, but deployments with other legacy identifier formats need compatibility review.",
+    "Ordinary sessions receive 403 for administrative APIs and most write methods. Proxy-share exception remains restricted to the existing proxy WS path.",
+    "NEXUS_MTLS_CA configuration errors are now startup failures. No automatic CA generation on a missing explicitly requested CA."
+  ],
+  "tests": {
+    "count": 17,
+    "new_files": 3,
+    "properties": [
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestEnrollmentDisclosureRequiresAdministratorProperty",
+        "line": 26,
+        "design": "2 endpoints x 16 unauthorized variants, no disclosure/rotation; authorized no-store response and no external QR service",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestDeletedUserSessionRevocationProperty",
+        "line": 56,
+        "design": "admin/member/guest deletion revokes persisted sessions and permission shortcuts; returned user/session mutation cannot change authorization",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestBrowserInviteSessionFailureIsAtomicProperty",
+        "line": 86,
+        "design": "12 invites with a deterministic SQLite INSERT-abort trigger: no cookie, no consumed invite, no persisted session",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestBrowserInviteSingleCommitProperty",
+        "line": 102,
+        "design": "8 finite waves x 16 concurrent claims: exactly one committed browser session per invite",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestDeviceCredentialScopeAndPersistenceProperty",
+        "line": 118,
+        "design": "3 roles, wrong group/unbound poll rejected; 8 concurrent different-node claims have one winner; digest-only persistence and binding survive DB reopen",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestClientIPIgnoresUntrustedForwardingProperty",
+        "line": 148,
+        "design": "128 spoofed forwarded headers and source ports retain one transport-peer identity",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "name": "TestEphemeralHMACSecretIsNotLogged",
+        "line": 158,
+        "design": "generated key encodings and secret_hex field absent from captured logger; values never printed",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/middleware/security_repair_property_test.go",
+        "name": "TestAdministrativeAPIAuthorizationProperty",
+        "line": 24,
+        "design": "4 credential classes x 9 API paths x 4 verbs, checking status, handler reachability and principal context agreement",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/middleware/security_repair_property_test.go",
+        "name": "TestNodeExecUsesTypedPrincipalProperty",
+        "line": 49,
+        "design": "member/guest context reaches role policy without becoming administrator",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/middleware/security_repair_property_test.go",
+        "name": "TestForwardedHeadersCannotResetRateLimitProperty",
+        "line": 68,
+        "design": "128 spoofed forwarding/source-port variants consume one bounded limiter bucket",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/middleware/security_repair_property_test.go",
+        "name": "TestDefaultCORSDoesNotExposeCredentialsCrossOrigin",
+        "line": 83,
+        "design": "foreign/suffix/null origins rejected, expected same-origin request accepted",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestSignedInviteReplayLedgerFailureProperty",
+        "line": 26,
+        "design": "empty/null/array/bad JSON/invalid timestamp/missing ledger remain unavailable and untouched; restored valid history rejects replay and preserves old UIDs",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestTLSConfigurationFailureDoesNotDowngradeProperty",
+        "line": 53,
+        "design": "5 explicit/cached/caller-CA failure modes return nil and preserve existing invalid credential files",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestMicroResultSourceOwnershipProperty",
+        "line": 83,
+        "design": "128 command owners: foreign result cannot consume pending entry, correct owner succeeds once",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestAnonymousWebSocketPrivilegedFramesProperty",
+        "line": 101,
+        "design": "actual loopback HTTP/WebSocket entrypoint, 5 privileged frames, bounded read assertion; no executor or OS process",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestTypedSessionPrincipalIsNotClusterAdministrator",
+        "line": 138,
+        "design": "ordinary typed session and existing cluster bearer have distinct administrator authority",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "name": "TestWebSocketRegistryResultSourceOwnershipProperty",
+        "line": 147,
+        "design": "integration assertion requires fleet source-aware delivery; 32 pending commands reject foreign node and foreign connection while allowing owner result",
+        "execution_status": "NOT_RUN"
+      }
+    ],
+    "no_sleeps_or_retry_loops_added": true,
+    "environment": "Temp DB/files and loopback httptest sockets only; no production registration or credential probes.",
+    "integration_gate": "TestWebSocketRegistryResultSourceOwnershipProperty is expected to fail by assertion before master adds the specified fleet API.",
+    "old_fixed_replay": "No old/fixed replay executed. Some tests directly target newly added APIs and require selected compatible cases or fixture adapters for saved-old compilation; do not claim full-file old-source replay."
+  },
+  "validation_limits": [
+    "No Go parser, gofmt, build, vet, race detector or test execution was run. Local review included guarded source writes, import reference/literal delimiter checks, test design review and hash comparison only.",
+    "Master must bind test outputs to final composed source after formatting and trace/metric/fleet integration; these handoff hashes are not final acceptance evidence.",
+    "Source evidence supports proposed failure modes and repairs; live reachability/exploitability in a deployed installation depends on ingress, credential classes and configuration."
+  ],
+  "proposed_isolated_probes": [
+    "Temp Core auth/fleet DB and temp config: ordinary/member API request matrix, admin browser enrollment and deleted-session denial.",
+    "Temp signed invite ledger: fresh install initialization, existing missing/corrupt history fail closed, restore/reload, replay rejection and new device-only credential restart.",
+    "Two isolated node transports: own heartbeat, attempted node switch, wrong group, foreign command result, stale connection result and reverse stream ownership (remaining finding).",
+    "Temp cert/key/CA fixtures: bad config listener refusal and valid TLS/mTLS handshakes; production state and registered nodes must not be used.",
+    "Installer rejoin with a new ID versus explicit prior ID to demonstrate and resolve the documented recovery boundary."
+  ]
+}

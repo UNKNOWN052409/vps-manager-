@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "RUN_COMPLETED_WITH_H2_REJECTION_PENDING_INDEPENDENT_REVIEW",
+  "scope": "four registered SSH execution namespaces; physical ownership UNKNOWN",
+  "records": 27,
+  "controller_selection": {
+    "decision": "candidate_meets_registered_threshold",
+    "medians": {
+      "H1": {
+        "cpu": 9.705029410180998,
+        "locality": 11.673506206334281,
+        "rpc": 14.499458909626602
+      },
+      "H3": {
+        "cpu": 17.852188894677557,
+        "locality": 24.341784988297455,
+        "rpc": 46.35332452347935
+      }
+    },
+    "preferred": "H3",
+    "prune_rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+    "qualified": [
+      "H3"
+    ],
+    "ratios_to_H1": {
+      "H3": {
+        "cpu": 1.8394780829772484,
+        "locality": 2.0852162630529216,
+        "rpc": 3.196900298996955
+      }
+    },
+    "rejected": {
+      "H2": "missing/incorrect outputs, execution/cleanup failure, or no four-peer SSH evidence"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "raw/ssh-02-architecture-events.jsonl",
+      "bytes": 5589357,
+      "sha256": "d1ae85e13859647ed109599c16087af5276e286520810d70e6ed129371654a0b"
+    },
+    {
+      "path": "raw/ssh-02-architecture-plan.json",
+      "bytes": 2440,
+      "sha256": "d5a8ad3a3eb51e5a0c6ca3fd0b9e52461d68e70f1cafa8e140176096ff1e0ba8"
+    },
+    {
+      "path": "raw/ssh-02-architecture-plan.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-architecture-plan.stdout",
+      "bytes": 392,
+      "sha256": "54f8e99b052ae90414630f7c955547dfddc041c55674032822c29e94561ac07a"
+    },
+    {
+      "path": "raw/ssh-02-architecture-run.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-architecture-run.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-architecture-stress-events.jsonl",
+      "bytes": 612423,
+      "sha256": "5212358ad078171603e01d9db5c4b99904a4d1da65b3f414e9c9143f978d3131"
+    },
+    {
+      "path": "raw/ssh-02-architecture-stress-summary.json",
+      "bytes": 11495,
+      "sha256": "768c366af58e31de08f5f55d108802ccc6af0b05ff48fed2563ec80520471709"
+    },
+    {
+      "path": "raw/ssh-02-architecture-stress.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-architecture-stress.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-architecture-summary.json",
+      "bytes": 395029,
+      "sha256": "efc64150b2204451bc329ddb876ca1d0c27c0387ff32e59e7522cc0b669cefcb"
+    },
+    {
+      "path": "raw/ssh-02-architecture-unit.stderr",
+      "bytes": 9879,
+      "sha256": "99aa63435cdaa67790d71728ee0efd9226f5df11f22ce62908b7ff8e0714d65f"
+    },
+    {
+      "path": "raw/ssh-02-architecture-unit.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/ssh-02-controller-results.json",
+      "bytes": 2386,
+      "sha256": "8d6cfc73f817c881c6fd360644eb7228e8cb5bd66869a11ce3a22b18fac5e31b"
+    },
+    {
+      "path": "raw/ssh-02-source-manifest.json",
+      "bytes": 671,
+      "sha256": "86c52236b6877e9fdf501dd16ac3828bc91ee958dbf12c0d1f8c8be952354be6"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": 2,
+  "date": "2026-12-07",
+  "updated_utc": "2026-12-07T17:10:27.668Z",
+  "status": "EVIDENCE_UPDATED_REPAIRS_IN_PROGRESS",
+  "deployment_readiness": "BLOCKED",
+  "application_integration_passed": false,
+  "production_deployment_performed": false,
+  "live_elastic_adapter_attested": false,
+  "H3_transport_attested": "BOUNDED_PROTOTYPE_ONLY",
+  "scope": "Current operator handoff; exact prior report preimages retained under report-history/20261207-handoff-01.",
+  "documentation": {
+    "path": "audit/reality/DEPLOYMENT.md",
+    "sha256": "da5b2915e378739252566f6a58fa65836a48b9ffe4b6a5c84f6c3b16829f446d",
+    "bytes": 9698
+  },
+  "blockers": [
+    {
+      "id": "DEPLOY-SENTRY-REGISTRATION",
+      "status": "REPAIR_IN_PROGRESS",
+      "reason": "Source05 startup frames can precede authenticated initial heartbeat. Repair and actual-connect/reconnect regression pending in new source cohort.",
+      "evidence": {
+        "path": "audit/reality/workers/infrastructure-04-result.json",
+        "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+        "bytes": 28349
+      }
+    },
+    {
+      "id": "DEPLOY-DDOS-OWNERSHIP",
+      "status": "REPAIR_IN_PROGRESS",
+      "reason": "Per-request connection-table admission is not balanced by owner release. Legitimate traffic reached the default limit of 64 and received an explicit HTTP403.",
+      "evidence": {
+        "path": "audit/reality/workers/infrastructure-04-result.json",
+        "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+        "bytes": 28349
+      }
+    },
+    {
+      "id": "DEPLOY-CURRENT-SOURCE",
+      "status": "NOT_ESTABLISHED",
+      "reason": "Candidate Go/Python repairs are evolving. No inherited source05 result certifies later source. Need frozen source-bound test/build and real-process acceptance."
+    },
+    {
+      "id": "DEPLOY-ELASTIC-LIVE",
+      "status": "VALIDATION_PENDING",
+      "reason": "New scheduler/adapter repairs need actual source-bound fixture tests, authenticated live tasks and independent receipt review."
+    },
+    {
+      "id": "DEPLOY-RELEASE-PROOF",
+      "status": "BUILD_REVIEW_PENDING",
+      "reason": "The actual unsigned nine-artifact source05 lane is in progress. No current-source signed release, publication or operator signing-key verification is established."
+    },
+    {
+      "id": "DEPLOY-ROLLBACK",
+      "status": "NOT_REHEARSED",
+      "reason": "Private file backup verified at checkpoint03; database/schema compatibility and live-service rollback have not been rehearsed."
+    },
+    {
+      "id": "DEPLOY-COVERAGE",
+      "status": "INCOMPLETE",
+      "reason": "Whole-source audit, complete atomic semantic claims, every historical bug property, long soak and broader security/capability validation are incomplete."
+    },
+    {
+      "id": "DEPLOY-CAPABILITIES",
+      "status": "NOT_ESTABLISHED",
+      "reason": "Physical independence, hidden effective CPU entitlement, mTLS runtime, privileged LXC/storage, distributed RAM and durable external exactly-once are unproven."
+    }
+  ],
+  "resolved_prerequisites": [
+    {
+      "id": "DEPLOY-ISOLATION",
+      "status": "OBSERVED_ON_AUTHENTICATED_HEAD",
+      "scope": "Existing rootless bubblewrap and zero-capability nobody under private namespaces. Host/capability-specific, not universal.",
+      "evidence": {
+        "path": "audit/reality/workers/head-isolation-result.json",
+        "sha256": "4843307ec205c61b891bdd5e18fbe324b939bb0a93bf2547e6f51fcc769ccc76",
+        "bytes": 9062
+      }
+    },
+    {
+      "id": "HARNESS-LOCALHOST",
+      "status": "RED_GREEN_VERIFIED",
+      "scope": "18 resolver cases, files-only NSS, read-only mounts and negative outward routing; HTTP non-JSON error-status regression. Authorization and TLS gates are preserved.",
+      "evidence": {
+        "path": "audit/reality/workers/infrastructure-04-result.json",
+        "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+        "bytes": 28349
+      }
+    }
+  ],
+  "transport": {
+    "path": "audit/reality/offload-recovery-20261207-01.json",
+    "sha256": "b05484444cb76c5a8334fcfbea0e03e14e5add4624e216341e9fe0aee48cb3d3",
+    "bytes": 1035
+  },
+  "preservation": {
+    "path": "audit/reality/preservation-checkpoint-03.json",
+    "sha256": "bed38c5cf8e5c31299572f3fc9bea7642be7b7e2eecc867844e608e49c509a77",
+    "bytes": 21178
+  },
+  "verification": {
+    "path": "audit/reality/verification-matrix.json",
+    "sha256": "61a0bb58273f95d0790b6514fede75ad69f514fb35c998c5e0750c17a66ab01d",
+    "bytes": 8135
+  },
+  "historical_failures_preserved": [
+    "audit/reality/workers/infrastructure-03-result.json",
+    "audit/reality/workers/integration-05-independent-review.json",
+    "audit/reality/workers/integration-05-independent-negative-control-review.json"
+  ],
+  "unattested_capabilities": [
+    "Physical multi-host acceptance",
+    "Client-certificate mTLS runtime",
+    "Privileged LXC/storage",
+    "Long-duration soak",
+    "Current-source release signing/publish",
+    "Database/schema rollback",
+    "Every historical bug encoded as a property",
+    "Whole-program invariants formally proved"
+  ]
+}

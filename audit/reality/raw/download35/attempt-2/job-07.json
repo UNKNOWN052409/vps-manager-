@@ -1,0 +1,121 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "robustness",
+    "0",
+    "7",
+    "8"
+  ],
+  "cpusAllowed": [
+    0,
+    1
+  ],
+  "exitCode": 1,
+  "finishedAt": 1796674715.3456416,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "0,1",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "f36e1f1cbccdc26b0a408508ab23f45d0427651e2b6b5ff4d53d969cbe12c837",
+    "mode": "robustness",
+    "output": "audit/reality/raw/download35/results/robustness-0-shard7.json",
+    "passedExpectations": 3,
+    "results": [
+      {
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at launched (/tmp/download35-job-jb5jb2_6/scripts/reality/test_download35.cjs:137:31)\n    at cases.platform (/tmp/download35-job-jb5jb2_6/scripts/reality/test_download35.cjs:165:67)\n    at check (/tmp/download35-job-jb5jb2_6/scripts/reality/test_download35.cjs:130:50)\n    at async robustness (/tmp/download35-job-jb5jb2_6/scripts/reality/test_download35.cjs:199:20)\n    at async /tmp/download35-job-jb5jb2_6/scripts/reality/test_download35.cjs:225:50",
+        "expectedPass": true,
+        "name": "other-platform-not-reused",
+        "pass": false,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "missing-location",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download redirect limit or missing Location"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "wrong-content-length",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Incomplete download"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "directory-cleanup-error-reported",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download cleanup failed: fixture directory cleanup denied"
+          ],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 7,
+    "shardCount": 8,
+    "sourceBinding": [
+      {
+        "sha256": "2239968eee9d2c79b30f879e4574dd43366ce3a8e487586c1f9626f983c77e54",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 0,
+    "unexpected": 1
+  },
+  "host": "vps-5a8c6940",
+  "job": 7,
+  "returncode": 1,
+  "scratchRemoved": true,
+  "startedAt": 1796674713.6335225,
+  "stderr": ""
+}

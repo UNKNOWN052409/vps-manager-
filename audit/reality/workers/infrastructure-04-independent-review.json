@@ -1,0 +1,582 @@
+{
+  "schema": 1,
+  "worker": "R03",
+  "mission": "Independent infrastructure04 failure attribution",
+  "recorded_date": "2026-12-07",
+  "recorded_timezone": "Asia/Calcutta",
+  "status": "FROZEN_RETAINED05_REVIEW_COMPLETE_SOURCE07_REVIEW_PENDING",
+  "verdict": {
+    "counts": "ACCEPTED_13_PASS_1_FAIL_7_BLOCKED",
+    "overall_live_acceptance": "FAIL",
+    "verified_product_defects": 2,
+    "attribution": "Both defects are independently supported by the exact retained05 compiled source. The live trace corroborates failed registration followed by explicit DDoS rejection; it does not identify every initial encrypted frame or every internal rejection reason.",
+    "source07": "Not reviewed; requires owner-frozen repair source and receipt bindings."
+  },
+  "scope": {
+    "writes": [
+      "audit/reality/workers/infrastructure-04-independent-review.json"
+    ],
+    "method": "Local Node filesystem reads, SHA256 comparisons, bounded source call tracing and JSON receipt/event recounts only.",
+    "executed_commands": 0,
+    "rerun_checks": 0,
+    "source_writes": 0,
+    "independence": "This review did not author the infrastructure helper or the two product defects. It does not treat the prior report alone as verification.",
+    "frozen_scheduler_files": "No changes to accepted elastic_scheduler.py 49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b or test_elastic_scheduler.py 559b8056fcfc94294fcae1c56778252e55a970da3ea943ae95a37571652c6b74."
+  },
+  "inputs": {
+    "report": {
+      "path": "audit/reality/workers/infrastructure-04-result.json",
+      "bytes": 28349,
+      "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5"
+    },
+    "indexes": [
+      {
+        "path": "audit/reality/raw/infrastructure04-20261207-dd720ec6/artifact-index.json",
+        "bytes": 4082,
+        "sha256": "4417e421819dd02d9fd514946a0618e81f020f56adbe5eca425ef2c14ff7ed6e"
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/artifact-index.json",
+        "bytes": 6293,
+        "sha256": "4ef58def57bc4bf2bfbd241bf04749c910131b308f30a2871510e13f676340c3"
+      }
+    ],
+    "selected_raw_files": [
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__main.go.txt",
+        "bytes": 263476,
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__middleware__middleware.go.txt",
+        "bytes": 11363,
+        "sha256": "397ff85da379630b8c1f154ecbecccae8f2b0d7b7cbce1dfdcfaea2e2f7c6a8d",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__ws.go.txt",
+        "bytes": 20732,
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__detector.go.txt",
+        "bytes": 12592,
+        "sha256": "06014f3cae75198d38d2139a53dcb8a720ea29b942447eda8b0eb7a9aa346efb",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__engine.go.txt",
+        "bytes": 8278,
+        "sha256": "2333bb899dc875bfe3525f885234fce80a84ffa484c91f494a513e5ab5d74669",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-sentry__cmd__agent__main.go.txt",
+        "bytes": 96896,
+        "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-live-evidence.json",
+        "bytes": 145277,
+        "sha256": "675aa0e2a5b99654dc2ce4f95135d3671b59c2681341f150a863c1c683a71628",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-result.json",
+        "bytes": 8497,
+        "sha256": "72a2f44c530fce8562819964606a8999708f7411b98cb001d82a8de82c11103e",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-build-receipt.json",
+        "bytes": 95486,
+        "sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/format-oracle-05.json",
+        "bytes": 92424,
+        "sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/run_infrastructure04b.py",
+        "bytes": 11678,
+        "sha256": "c002966cb05258a0610240c754bb8e27930b5e208a9e36ce98f1f3ec6bcc130b",
+        "index_match": true
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure_probe.py",
+        "bytes": 48425,
+        "sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+        "index_match": true
+      }
+    ],
+    "coverage_limit": "Both index files and 12 selected diagnostic-attempt artifacts were hashed. Other indexed artifacts and the complete retained binary bundle were not independently rehashed here; the initial attempt is preserved in the first index but its complete trace was not rereviewed."
+  },
+  "provenance": {
+    "source_archive": {
+      "sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+      "origin": "Build receipt and format oracle agree; archive bytes not independently rehashed in this bounded review."
+    },
+    "formatted_source_maps": {
+      "build_count": 752,
+      "oracle_count": 752,
+      "differences": 0,
+      "extra_oracle_entries": 0,
+      "gofmt_inputs": 108
+    },
+    "live_manifest_subset": {
+      "source_count": 694,
+      "differences_from_build_oracle": 0,
+      "sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c",
+      "build_receipt_match": true
+    },
+    "reviewed_compiled_sources": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__main.go.txt",
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "build_match": true,
+        "oracle_match": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__middleware__middleware.go.txt",
+        "sha256": "397ff85da379630b8c1f154ecbecccae8f2b0d7b7cbce1dfdcfaea2e2f7c6a8d",
+        "build_match": true,
+        "oracle_match": true
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__ws.go.txt",
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "build_match": true,
+        "oracle_match": true
+      },
+      {
+        "path": "nexus/internal/ddos/detector.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__detector.go.txt",
+        "sha256": "06014f3cae75198d38d2139a53dcb8a720ea29b942447eda8b0eb7a9aa346efb",
+        "build_match": true,
+        "oracle_match": true
+      },
+      {
+        "path": "nexus/internal/ddos/engine.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__engine.go.txt",
+        "sha256": "2333bb899dc875bfe3525f885234fce80a84ffa484c91f494a513e5ab5d74669",
+        "build_match": true,
+        "oracle_match": true
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-sentry__cmd__agent__main.go.txt",
+        "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+        "build_match": true,
+        "oracle_match": true
+      }
+    ],
+    "binaries": {
+      "nexus": {
+        "bytes": 31491897,
+        "sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323",
+        "live_metadata_match": true,
+        "process_receipt_match": 1
+      },
+      "sentry": {
+        "bytes": 12454427,
+        "sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd",
+        "live_metadata_match": true,
+        "process_receipt_match": 2
+      }
+    },
+    "source_binding_enforcement": [
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/run_infrastructure04b.py",
+        "lines": [
+          75,
+          92
+        ],
+        "proof": "Bounded extraction; hashes every formatted source against oracle, checks build receipt/map/manifest and both ELF hashes/sizes before launch."
+      },
+      {
+        "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/run_infrastructure04b.py",
+        "lines": [
+          120,
+          131
+        ],
+        "proof": "Runs corrected helper separately against retained05 binaries/source; compares probe exit/evidence and rehashes source/binaries after run."
+      }
+    ],
+    "actual_receipt": {
+      "status": "PROBE_FAIL",
+      "probe_status": "FAIL",
+      "probe_exit_code": 1,
+      "retained_source_and_binaries_unchanged": true,
+      "source_writes": false,
+      "builds": false,
+      "downloads": false,
+      "installs": false
+    },
+    "limit": "Hash consistency and recorded process executable hashes bind this trace to supplied retained05 artifacts. This is not an independent reproducible build or physical host attestation. It is not validation of current or source07 code."
+  },
+  "check_attribution": {
+    "evidence": {
+      "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-live-evidence.json",
+      "pointers": [
+        "/checks",
+        "/status",
+        "/exit_code",
+        "/required_checks_passed"
+      ]
+    },
+    "counts": {
+      "PASS": 13,
+      "BLOCKED": 7,
+      "FAIL": 1
+    },
+    "total_checks": 21,
+    "pass": [
+      "cleanup",
+      "device_admin_denied",
+      "enrollment",
+      "enrollment_replay",
+      "health",
+      "http_admin_auth",
+      "http_no_auth",
+      "http_wrong_auth",
+      "isolation",
+      "manifest",
+      "nexus_process",
+      "sentry_processes",
+      "tls_verification"
+    ],
+    "fail": {
+      "heartbeats": {
+        "elapsed_seconds": 25.0186,
+        "exception": "AssertionError",
+        "reason": "deadline waiting for two authenticated heartbeat identities: AssertionError: expected HTTP 200, got 403",
+        "status": "FAIL"
+      }
+    },
+    "blocked": [
+      {
+        "name": "disconnect",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "disconnect_process_stopped",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "exec_false",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "exec_timeout",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "exec_true",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "multi_peer_exec",
+        "reason": "prerequisite unavailable"
+      },
+      {
+        "name": "timeout_process_stopped",
+        "reason": "prerequisite unavailable"
+      }
+    ],
+    "blocked_semantics": {
+      "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure_probe.py",
+      "lines": [
+        174,
+        191
+      ],
+      "proof": "Exceptions are FAIL unless explicitly Blocked; finish adds unexecuted required checks as BLOCKED with prerequisite unavailable. These seven are not seven separately executed failures."
+    },
+    "not_established": [
+      "Successful heartbeat identities",
+      "Command success/failure result semantics",
+      "Workload timeout process termination",
+      "Disconnect cancellation",
+      "Physical multi-host operation",
+      "Client-certificate mTLS",
+      "Privileged LXC/storage behavior"
+    ],
+    "focused_harness_controls": {
+      "receipt": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-result.json",
+      "old_exit": 1,
+      "fixed_exit": 0,
+      "old_checks": {
+        "files_only_read_only_names": "FAIL",
+        "http_error_reporting": "FAIL",
+        "isolation": "PASS",
+        "localhost_resolution": "FAIL",
+        "no_outward_route": "PASS"
+      },
+      "fixed_checks": {
+        "files_only_read_only_names": "PASS",
+        "http_error_reporting": "PASS",
+        "isolation": "PASS",
+        "localhost_resolution": "PASS",
+        "no_outward_route": "PASS"
+      },
+      "limit": "These repair sandbox name resolution and non-JSON rejection diagnostics. Their check counts are separate from the 21 live protocol checks and do not repair production registration or DDoS accounting."
+    }
+  },
+  "findings": [
+    {
+      "id": "R03INFRA04001",
+      "upstream_id": "INFRA04-RUNTIME01",
+      "classification": "CONFIRMED_RETAINED05_PRODUCT_DEFECT",
+      "title": "A new Sentry connection is published before required heartbeat registration is ordered",
+      "source_evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-sentry__cmd__agent__main.go.txt",
+          "lines": [
+            1965,
+            1972
+          ],
+          "proof": "Publishes a.conn, then invokes advertiseStorage and readLoop. There is no initial heartbeat barrier."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2025,
+            2048
+          ],
+          "proof": "readLoop sends startup state then lifespan before starting sendLoop."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2185,
+            2196
+          ],
+          "proof": "sendStateEvent directly writes a StateEvent envelope to the published connection."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2328,
+            2403
+          ],
+          "proof": "sendLifespan directly writes TypeLifespan; advertiseStorage writes TypeStorageMount unless storage is disabled."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2481,
+            2520
+          ],
+          "proof": "The heartbeat contains NodeID, Token and group and writes TypeHeartbeat through the same write mutex."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2928,
+            2937
+          ],
+          "proof": "connectLoop and one-second periodic heartbeat run independently. A heartbeat is not required before other producers observe the connection."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__ws.go.txt",
+          "lines": [
+            40,
+            52
+          ],
+          "proof": "Heartbeat is permitted before registration; default frame types require deviceReady."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "lines": [
+            223,
+            254
+          ],
+          "proof": "An unregistered privileged frame gets unauthorized then handler returns; heartbeat validates/binds token and only then registers node."
+        }
+      ],
+      "concrete_counterexample": "On a successful dial with storage disabled, the connect goroutine can publish the socket, write StateNodeStartup and TypeLifespan, and reach the strict server gate before the separate ticker obtains the write mutex for the first heartbeat. The server closes the unregistered connection. With storage enabled TypeStorageMount is another possible first privileged frame.",
+      "live_corroboration": {
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-live-evidence.json",
+        "pointers": [
+          "/processes",
+          "/events",
+          "/checks/heartbeats"
+        ],
+        "agents_ws_connected_and_lost": 2,
+        "first_relay_seconds_until_one_direction_closed": 0.039414235041476786,
+        "successful_node_polls_before_first_ddos_block": 48,
+        "empty_array_response_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "probe_storage_disabled": {
+          "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure_probe.py",
+          "line": 615
+        }
+      },
+      "proof_limits": [
+        "No decrypted TLS/WebSocket application transcript is retained. Source proves missing ordering and a reachable rejected startup path, not the observed exact first wire-frame type on each connection.",
+        "Because a.conn is published before startup writes, the independent heartbeat goroutine can win the write mutex under some schedules. The report wording that the exact first wire frame is established by source ordering is too strong; its own scheduler caveat is material.",
+        "Successful-then-lost WebSocket markers and 48 empty registry polls support the ordering defect but do not establish a sole cause for every reconnect. Marker absence only covers retained last 8192 log bytes."
+      ],
+      "smallest_repair": "Send a full authenticated initial heartbeat to the local freshly dialed connection before publishing a.conn or starting storage/startup/lifespan/other outbound producers; close and abort on failed initial write. Retain the strict Nexus registration and auth gate.",
+      "source07_review_requirements": [
+        "Initial heartbeat is mandatory on every successful dial/reconnect, not only initial process startup.",
+        "The write must target the fresh local socket before publication; calling the old sendHeartbeat through unpublished a.conn must not become a no-op.",
+        "Write serialization must avoid deadlock and no producer may race before the registration frame.",
+        "Storage-enabled and storage-disabled actual connect paths plus reconnect are covered with decoded first envelope/identity assertions and bounded cleanup."
+      ]
+    },
+    {
+      "id": "R03INFRA04002",
+      "upstream_id": "INFRA04-RUNTIME02",
+      "classification": "CONFIRMED_RETAINED05_PRODUCT_DEFECT",
+      "title": "HTTP DDoS evaluation acquires per-IP slots without release",
+      "source_evidence": [
+        {
+          "path": "nexus/internal/ddos/engine.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__engine.go.txt",
+          "lines": [
+            111,
+            159
+          ],
+          "proof": "Blacklist and full-cap refusals happen without ownership. Successful Connect at line125 is followed by possible rate-limit returns and allow return; caller is told to Disconnect."
+        },
+        {
+          "path": "nexus/internal/ddos/engine.go",
+          "lines": [
+            207,
+            208
+          ],
+          "proof": "Disconnect delegates to the only connection-table decrement primitive."
+        },
+        {
+          "path": "nexus/internal/ddos/engine.go",
+          "lines": [
+            258,
+            264
+          ],
+          "proof": "Default MaxConnectionsPerIP is 64."
+        },
+        {
+          "path": "nexus/internal/ddos/detector.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__detector.go.txt",
+          "lines": [
+            280,
+            298
+          ],
+          "proof": "Connect increments under lock only on success. Disconnect decrements any positive count; it has no per-acquisition owner identity."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__middleware__middleware.go.txt",
+          "lines": [
+            226,
+            269
+          ],
+          "proof": "Every HTTP request evaluates DDoS; none of block/rate-limit/challenge/handler return paths releases a successful acquisition. No Disconnect appears elsewhere in this retained middleware file."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "retained_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__main.go.txt",
+          "lines": [
+            3586,
+            3602
+          ],
+          "proof": "The production server creates/enables the default DDoS engine."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "lines": [
+            7170,
+            7181
+          ],
+          "proof": "DDoS wraps Auth in the live handler chain and the HTTP server has no ConnState release hook."
+        }
+      ],
+      "concrete_counterexample": "More than 64 serial otherwise legitimate same-IP requests can fill the counter permanently even though earlier handlers completed. Rate-limited requests after successful acquisition also leak. An unconditional Disconnect defer after EvaluateRequest is unsafe because blacklist/full-cap rejection has no acquired slot and would release another active owner.",
+      "live_corroboration": {
+        "evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure04b-20261207-e84278c3-live-evidence.json",
+        "first_block_event_index": 83,
+        "first_block": {
+          "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+          "bytes": 35,
+          "ddos_status": "blocked",
+          "elapsed_seconds": 0.0128,
+          "event": "http",
+          "monotonic": 692721.626970586,
+          "route": "/internal/nodes",
+          "status": 403
+        },
+        "completed_http_before_block": 56,
+        "tls_transport_connected_before_block": 8,
+        "sum": 64,
+        "default_cap": 64
+      },
+      "proof_limits": [
+        "The explicit X-DDoS-Status blocked/403 and matching fixed body identify the DDoS middleware rejection. The HTTP response does not export the internal reason, so it alone does not distinguish cap exhaustion from blacklist rejection.",
+        "56 completed HTTP observations plus eight TLS relay connections numerically match the cap, but relay connections are TCP observations, not eight individually proven successful WebSocket upgrades or acquisitions.",
+        "The source leak is confirmed independently of that numerical coincidence; the live trace corroborates the predicted exhaustion rather than proving exact internal counter ownership for every request.",
+        "Current accounting is per evaluation/handler, not established as real TCP-connection lifetime; repair claims must state which lifetime is actually owned."
+      ],
+      "smallest_repair": "Return or otherwise retain explicit successful-acquisition ownership, release it exactly once across handler return/panic and post-acquisition denial paths, and never release on failed acquisition. Preserve active cap and rate policy; do not exempt authenticated/internal traffic or increase limits to mask the leak.",
+      "source07_review_requirements": [
+        "Failed blacklist/full-cap acquisition cannot decrement another active request.",
+        "Successful acquisition followed by rate/token-bucket rejection has a balancing release.",
+        "All normal/error/panic/upgrade completion paths release exactly once; duplicate/stale release cannot affect another owner.",
+        "If using ConnState for true transport lifetime, explicitly handle hijacked WebSockets because StateHijacked does not give a later normal closed callback. A request-lifetime defer must not be described as full TCP accounting.",
+        "Meaningful regressions cover more than64 sequential completions, active simultaneous limit, failed acquisition ownership, post-acquisition rejection, panic and WebSocket lifecycle."
+      ]
+    }
+  ],
+  "precision_corrections": [
+    {
+      "report_pointer": "/findings/2/limits",
+      "issue": "Exact first encrypted wire frame is not established by source ordering in the presence of a published connection and independently scheduled heartbeat.",
+      "replacement": "Missing required ordering is source-proven; startup-first is a concrete reachable schedule corroborated by live symptoms, without a decrypted first-frame transcript."
+    },
+    {
+      "report_pointer": "/findings/3/live_evidence/sum",
+      "issue": "56+8=64 is verified arithmetic over different observation classes; eight TLS connections are not eight independently verified HTTP/WS admissions.",
+      "replacement": "Use as cap-exhaustion corroboration only. The source acquire/release proof establishes the defect."
+    }
+  ],
+  "cleanup_and_scope": {
+    "process_groups_gone": true,
+    "count": 3,
+    "process_returncodes": [
+      {
+        "name": "nexus",
+        "returncode": -9,
+        "group_gone": true
+      },
+      {
+        "name": "probe-peer-1-42d1f51b",
+        "returncode": 0,
+        "group_gone": true
+      },
+      {
+        "name": "probe-peer-2-b8727979",
+        "returncode": 0,
+        "group_gone": true
+      }
+    ],
+    "limit": "Cleanup PASS means reaped/gone groups; Nexus returncode -9 records forced fallback, not graceful shutdown. Blocked workload checks give no proof of workload cancellation.",
+    "physical_scope": "one real Nexus and two real Sentry processes on one physical host",
+    "optional_capabilities": "Physical multi-host, client-auth mTLS and privileged LXC/storage stay blocked separately from the 21 required protocol checks."
+  },
+  "source07_followup": {
+    "status": "PENDING_OWNER_FROZEN_HANDOFF",
+    "source_files_modified": false,
+    "reviewed_repair_source": false,
+    "new_execution": false,
+    "needed": "Frozen Cicero/Noether implementation and focused tests with source hashes; later supplement can evaluate the repair obligations above without rewriting retained05 evidence."
+  }
+}

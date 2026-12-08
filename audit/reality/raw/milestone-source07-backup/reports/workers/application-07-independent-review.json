@@ -1,0 +1,792 @@
+{
+  "schema": "application-07-independent-review/v1",
+  "worker": "application-07-independent-review",
+  "recorded_at": "2026-12-07T17:58:47.567Z",
+  "state": "PRELIMINARY_SOURCE_REVIEW_COMPLETE_ACTUAL07_RAW_PENDING",
+  "scope": {
+    "workspace": "D:/all project/vps manager-latest",
+    "owned_file": "audit/reality/workers/application-07-independent-review.json",
+    "review_type": "Independent local source and archived causal evidence review",
+    "source_files_edited": 0,
+    "production_operations": 0,
+    "shell_commands_executed": 0,
+    "tests_rerun": 0,
+    "raw_or_frozen05_files_modified": 0,
+    "write_boundary": "Only this review JSON",
+    "authorities": [
+      "Actual local source bytes",
+      "Actual local frozen repair reports",
+      "Retained raw receipts, manifests and test logs"
+    ],
+    "message_digest_strings_used_as_authority": false
+  },
+  "conclusion": {
+    "sentry": "The heartbeat-first repair and failed-write publication barrier are causally supported for the frozen two-file candidate. One source-observed P2 cancellation/liveness defect remains.",
+    "ddos": "No additional concrete lease-lifecycle defect found in the reviewed six-file preformat candidate. Six middleware roots are causally red on the source05 preimage; all 16 required roots pass in the retained green run.",
+    "release_or_live_acceptance": false,
+    "final_composed_source07_review": "Pending archival and independent verification of the exact composed archive, source bindings, regression outputs and actual07 live probe."
+  },
+  "findings": [
+    {
+      "id": "APP07-SENTRY-CANCEL-01",
+      "priority": "P2",
+      "confidence": 9,
+      "component": "Sentry connectLoop",
+      "title": "Initial heartbeat can finish and publish a connection after agent cancellation",
+      "location": {
+        "path": "sentry/cmd/agent/main.go",
+        "line_start": 1924,
+        "line_end": 1926
+      },
+      "related_locations": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 1973,
+          "purpose": "Publishes conn after the initialization call without rechecking a.ctx"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 2025,
+          "purpose": "Global write mutex is acquired before the write deadline is set"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 2452,
+          "purpose": "Capacity discovery uses context.Background()"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 2504,
+          "purpose": "Initial heartbeat samples telemetry before writing"
+        },
+        {
+          "path": "sentry/internal/platform/stats.go",
+          "line": 371,
+          "purpose": "CPU sampling is synchronous"
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "line": 173,
+          "purpose": "Capacity discovery walks disk partitions and usage"
+        }
+      ],
+      "trigger": "a.ctx is cancelled while the synchronous initial heartbeat is sampling telemetry, waiting for the shared writer mutex, or blocked on its first transport write. The sample/write subsequently succeeds.",
+      "observed_source_behavior": "The candidate connection is still private during initialization, so code that closes the published a.conn cannot close it. sendHeartbeatTo does not observe a.ctx, and connectLoop has no cancellation check between successful initialization and publishing a.conn, advertising storage and entering readLoop.",
+      "impact": "Connection initialization can outlive cancellation and produce post-cancellation publication/startup traffic. The ten-second write deadline does not bound sampling, inventory or mutex acquisition; slow host/mount probes can further delay completion.",
+      "evidence_class": "Static source/control-flow finding; not dynamically reproduced by the reviewer or retained fixtures.",
+      "regression_scope": "Residual cancellation gap in the new prepublication initialization phase. The existing non-context dial operation is not being claimed as a newly introduced defect. Normal process shutdown also has its own exit path; this finding concerns the connection-loop lifecycle.",
+      "recommended_followup": "Make initialization cancellation-aware, close the unpublished transport on cancellation, bound telemetry preparation and check cancellation before publishing. Add a deterministic cancel-while-blocked and cancel-before-publication regression when master selects follow-up scope.",
+      "covered_by_current_fixture": false
+    }
+  ],
+  "sentry07": {
+    "status": "FOCUSED_CAUSAL_REPAIR_SUPPORTED_WITH_P2",
+    "report": {
+      "path": "audit/reality/workers/sentry-initial-heartbeat-07-repair.json",
+      "bytes": 23374,
+      "sha256": "4606d884a9cf81920e81a60af3bdf0c36522c0eca244ecd9be4a3a1a30165242",
+      "independently_hashed": true
+    },
+    "reviewed_source": [
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "bytes": 97459,
+        "sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+        "independently_hashed": true
+      },
+      {
+        "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+        "bytes": 12623,
+        "sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+        "independently_hashed": true
+      }
+    ],
+    "additional_source_bindings": [
+      {
+        "path": "sentry/internal/platform/stats.go",
+        "bytes": 22270,
+        "sha256": "e5dabef92cb86c262c0e373052619edc90b8f754a29a7d534dca728f4c8669a4"
+      },
+      {
+        "path": "sentry/internal/resource/engine.go",
+        "bytes": 23870,
+        "sha256": "a7e79bb83e12bc18bff0ba93bd42ef8b8b0ea4f569a8ff34c4a75f4a4057bb49"
+      }
+    ],
+    "supported_behavior": [
+      "The real connectLoop writes a complete heartbeat on the private connection before publication, storage advertisement, startup state or lifespan frames. The fixture exercises initial connect and actual reconnect.",
+      "A blocked initial write keeps the connection unpublished; injected failure closes that transport without application frames and the next real retry establishes the same ordering.",
+      "Successful client write is the barrier. Neither the code nor these tests establish server authentication acceptance or an application acknowledgment."
+    ],
+    "raw_binding": {
+      "directory": "audit/reality/raw/initial-heartbeat07",
+      "artifacts_independently_verified": 27,
+      "total_artifact_bytes": 1306789,
+      "sha256sums_independently_verified": true,
+      "all_recorded_sizes_and_hashes_match": true,
+      "manifest": {
+        "path": "audit/reality/raw/initial-heartbeat07/sha256-manifest.json",
+        "bytes": 5283,
+        "sha256": "7ec7455e791fe469b5d5910b8c89b33084332561bd1c00b766d8d29bb1192516"
+      },
+      "receipt": {
+        "path": "audit/reality/raw/initial-heartbeat07/receipt.json",
+        "bytes": 59483,
+        "sha256": "0c667b7fd0467e2ca23c6fdc9af2a6c556b9b726af78e9e9a043942970a9b31c"
+      },
+      "freeze_handoff": {
+        "path": "audit/reality/raw/initial-heartbeat07/freeze-handoff.json",
+        "bytes": 8575,
+        "sha256": "5c4670be07a1b5c9f2f6954d6f13745c8524e871df9ec034971fd814350e1856"
+      },
+      "sha256sums": {
+        "path": "audit/reality/raw/initial-heartbeat07/SHA256SUMS",
+        "bytes": 2385,
+        "sha256": "4a0ed97683f2addffc9ee1d1b361bfd5b68b470dc27c18b920e800a597aa94a1"
+      },
+      "packet": {
+        "path": "audit/reality/raw/initial-heartbeat07/source-packet.json.z",
+        "bytes": 650504,
+        "sha256": "2485e6944fa519bea9442105f347469874b2c1d8571615d4e5d434f7000419c4",
+        "decoded_members": 229,
+        "all_decoded_member_hashes_match_packet_source_inputs_and_receipt": true,
+        "description": "228 Sentry/protocol inputs and one exact source05 main replay",
+        "test_raw_sha256": "65b538b3d1e12723f72cb589137f21e8abcbafc04920bb85b3c11dcf06abbf96",
+        "test_formatted_sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+        "format_transition": "Recorded pinned formatting transition; reviewer ran no formatter"
+      },
+      "source05_main_sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+      "source05_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362"
+    },
+    "retained_test_results": {
+      "reviewer_execution": false,
+      "old": {
+        "path": "audit/reality/raw/initial-heartbeat07/old-race.stdout.log",
+        "bytes": 9921,
+        "sha256": "4a6aec9433f6a98d894a2676282e6177958509c4dfb8676374039cc343d0f766",
+        "json_events": 40,
+        "top_level_failed_roots": 2,
+        "concrete_assertions": 3,
+        "assertions": [
+          "storage_mount before heartbeat",
+          "state_event before heartbeat",
+          "Connection published before successful initial heartbeat write"
+        ],
+        "compilation_succeeded": true,
+        "package_failed": true,
+        "race_warning": false
+      },
+      "fixed": {
+        "path": "audit/reality/raw/initial-heartbeat07/fixed-race.stdout.log",
+        "bytes": 61165,
+        "sha256": "c8b8f6324a85d7ee219556678d80daba7b6a89ce65433dcbb6ee13d181961840",
+        "json_events": 235,
+        "repetitions_per_root": 5,
+        "top_level_passes": 10,
+        "package_passed": true,
+        "race_warning": false
+      },
+      "existing_heartbeat": {
+        "path": "audit/reality/raw/initial-heartbeat07/existing-heartbeat-race.stdout.log",
+        "bytes": 10056,
+        "sha256": "981724cf33a43a36ec68ddcbab6dcc3c90ebbc6ed9e61c2450c879cbb3ac64f1",
+        "json_events": 49,
+        "top_level_passes": 5,
+        "package_passed": true,
+        "race_warning": false
+      }
+    },
+    "coverage_limits": [
+      "Only storage-enabled/binary and storage-disabled/text combinations are retained. No periodic heartbeat ticker or concurrent results, streaming or state producers participate in the ordering fixture.",
+      "First-connection write failure is injected; reconnect-initial-write failure, partial delivery, deadline expiry and cancellation during initialization are not independently established.",
+      "The storage advertisement path is exercised without starting a real WebDAV server or establishing its readiness and operations.",
+      "The loopback receiver checks frame content and order. It does not implement the real Nexus authentication/registration lifecycle or return an application acknowledgment.",
+      "Retained tests use the source05 module baseline with the two Sentry repair files; they are not final eight-file source07 composition or live acceptance."
+    ]
+  },
+  "ddos07": {
+    "status": "FOCUSED_CAUSAL_REPAIR_SUPPORTED_PREFORMAT_SNAPSHOT",
+    "report": {
+      "path": "audit/reality/workers/ddos-request-ownership-07-repair.json",
+      "bytes": 3573,
+      "sha256": "cb39e99347207bb90058899269203eb662b18886329a986598b4cf9d0cba2b85",
+      "independently_hashed": true
+    },
+    "reviewed_source": [
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "bytes": 12952,
+        "sha256": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      },
+      {
+        "path": "nexus/internal/ddos/detector.go",
+        "bytes": 13795,
+        "sha256": "77932fda1d503c1faac6129d66c2981e7611a1a6bbd9b3c2b4f9e56a3af66e86",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      },
+      {
+        "path": "nexus/internal/ddos/engine.go",
+        "bytes": 8731,
+        "sha256": "76ccba3234256677d6260cbf37e15bd1c69da3f74f4714c430cdfe55f0bfa67e",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware_test.go",
+        "bytes": 34247,
+        "sha256": "86729d2590501a3fd04535c75a86179244f49c867ad1eaa03790003c66571ee6",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      },
+      {
+        "path": "nexus/internal/ddos/request_ownership_property_test.go",
+        "bytes": 6170,
+        "sha256": "71f78324eb144574176a17f8651461373941ea32b13a561294d155412e3f72d7",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/ddos_ownership_property_test.go",
+        "bytes": 15071,
+        "sha256": "6bd2257937948c1683c06cdb90893d0a524e88c7c0542bc9aac72e8743c95880",
+        "independently_hashed": true,
+        "matches_focused_report_and_initial_final_raw_maps": true
+      }
+    ],
+    "lifecycle_review": [
+      {
+        "area": "Acquisition and denial",
+        "locations": [
+          "nexus/internal/ddos/engine.go:120",
+          "nexus/internal/ddos/detector.go:306"
+        ],
+        "finding": "Blacklist/cap denials own no slot. Rate and token denial paths release only the acquired lease. EvaluateRequest releases its temporary ownership."
+      },
+      {
+        "area": "Ownership and copies",
+        "locations": [
+          "nexus/internal/ddos/detector.go:270",
+          "nexus/internal/ddos/detector.go:277",
+          "nexus/internal/ddos/detector.go:331"
+        ],
+        "finding": "Lease copies share one *sync.Once release guard. Nil/zero release is safe, counts are synchronized, and legacy Disconnect cannot release an owned request slot."
+      },
+      {
+        "area": "Return and panic",
+        "locations": [
+          "nexus/cmd/server/middleware/middleware.go:284",
+          "nexus/cmd/server/middleware/middleware.go:295"
+        ],
+        "finding": "Cleanup is installed before subsequent work. Ordinary completion releases the slot; panic takes abort cleanup while preserving the original panic."
+      },
+      {
+        "area": "Cancellation",
+        "locations": [
+          "nexus/cmd/server/middleware/middleware.go:295",
+          "nexus/cmd/server/middleware/ddos_ownership_property_test.go:240"
+        ],
+        "finding": "Request cancellation retains ownership while the handler is still running, then releases it on handler return."
+      },
+      {
+        "area": "Hijack and close",
+        "locations": [
+          "nexus/cmd/server/middleware/middleware.go:249",
+          "nexus/cmd/server/middleware/middleware.go:258",
+          "nexus/cmd/server/middleware/middleware.go:264",
+          "nexus/cmd/server/middleware/middleware.go:277"
+        ],
+        "finding": "Successful hijack transfers lifetime to the wrapped net.Conn. Handler return retains the lease; Close releases it even if underlying Close errors. Duplicate stale closes cannot free a replacement owner; panic after hijack closes the transport and releases."
+      },
+      {
+        "area": "Real server wrapper chain",
+        "locations": [
+          "nexus/cmd/server/main.go:7170",
+          "nexus/cmd/server/middleware/middleware.go:195",
+          "nexus/cmd/server/ws.go:124",
+          "nexus/cmd/server/ws.go:170"
+        ],
+        "finding": "The configured CORS>DDoS>WAF>Auth>RateLimit>Log>proxyAwareMux chain forwards Log.Hijack into the DDoS wrapper. serveWS receives that wrapped connection and its deferred cleanup calls Close. This is source inspection, not an actual WebSocket execution in the retained causal fixture."
+      }
+    ],
+    "additional_source_bindings": [
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "bytes": 20732,
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "matches_retained_source_maps": true
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "bytes": 263476,
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "matches_retained_source_maps": true
+      }
+    ],
+    "raw_binding": {
+      "directory": "audit/reality/raw/ddos07-causal-20261207-d0d03ee8/attempt-02/retrieved",
+      "documents": [
+        {
+          "path": "audit/reality/raw/ddos07-causal-20261207-d0d03ee8/attempt-02/retrieved/output/causal-evidence.json",
+          "bytes": 25450,
+          "sha256": "bb73c5d62362d8054d6d9b199302f984bc596431d63e4b635b4626cd0bfd196f",
+          "matches_expected": true
+        },
+        {
+          "path": "audit/reality/raw/ddos07-causal-20261207-d0d03ee8/attempt-02/retrieved/transport.json",
+          "bytes": 4671,
+          "sha256": "d6bee6b777feda388757c995b0600bc8a9ffac8374f072cb71eb46d7bb36f092",
+          "matches_expected": true
+        }
+      ],
+      "transport_artifact_count": 22,
+      "all_transport_artifacts_match": true,
+      "transport_artifacts": [
+        {
+          "path": "driver.stdout.jsonl",
+          "bytes": 645,
+          "sha256": "a4c018a429202f90fa7cb13180a359b5083a93106179bc04259f36481da51829",
+          "match": true
+        },
+        {
+          "path": "driver.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "output/artifact-manifest.json",
+          "bytes": 3254,
+          "sha256": "f25c6a3fa61d2f685f0853f768a635969dd700d4f1d3c91085c7c138d7539d16",
+          "match": true
+        },
+        {
+          "path": "output/causal-evidence.json",
+          "bytes": 25450,
+          "sha256": "bb73c5d62362d8054d6d9b199302f984bc596431d63e4b635b4626cd0bfd196f",
+          "match": true
+        },
+        {
+          "path": "output/final-source-sha256.json",
+          "bytes": 53045,
+          "sha256": "884f98440c2a79bc343f4330259af5af8752d7084c48537221347cf1e8b421d0",
+          "match": true
+        },
+        {
+          "path": "output/gofmt-readonly.command.json",
+          "bytes": 1574,
+          "sha256": "2ee82441c6ceecaf1bbb27ee383bdbca35a63f76152cc01d8c059dac68abdcb1",
+          "match": true
+        },
+        {
+          "path": "output/gofmt-readonly.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "output/gofmt-readonly.stdout.jsonl",
+          "bytes": 461,
+          "sha256": "ab0f484af36ec76f627b738b196145a66452b66d3c4fd2bce1e2272e43a78c1d",
+          "match": true
+        },
+        {
+          "path": "output/green-ddos07.command.json",
+          "bytes": 972,
+          "sha256": "65a04b9046f280a71978ee57df17348a79a56f8110619b859e675e053658ace4",
+          "match": true
+        },
+        {
+          "path": "output/green-ddos07.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "output/green-ddos07.stdout.jsonl",
+          "bytes": 115204,
+          "sha256": "af526f55f9efe58e6be9d8616bf5487c272b9fdcd2135829ec77d68edb016ce2",
+          "match": true
+        },
+        {
+          "path": "output/identity.json",
+          "bytes": 642,
+          "sha256": "d16d547c9a38b20b682d713f39ee611e927d52d47beb764081a902ad0df44325",
+          "match": true
+        },
+        {
+          "path": "output/initial-source-sha256.json",
+          "bytes": 53045,
+          "sha256": "7758edebe36e3f5fca80629b4e0cec9167ca31d13341c092cf5486263b3a52c0",
+          "match": true
+        },
+        {
+          "path": "output/red-source-sha256.json",
+          "bytes": 52917,
+          "sha256": "a6233ea9294521b019634e8ae36f494f291625d74fe38185bd2cbdab62c5c2aa",
+          "match": true
+        },
+        {
+          "path": "output/red-source05-preimage.command.json",
+          "bytes": 1287,
+          "sha256": "f401a20ef157482dd08beca4d2b4b9ce9fac056f49cd62f09f7b6fb6be44e657",
+          "match": true
+        },
+        {
+          "path": "output/red-source05-preimage.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "output/red-source05-preimage.stdout.jsonl",
+          "bytes": 21705,
+          "sha256": "01606feccc3cd34a5cf94873149868b1e38b57b1272ae2059e8ef9df018a9399",
+          "match": true
+        },
+        {
+          "path": "output/restored-source-sha256.json",
+          "bytes": 53045,
+          "sha256": "884f98440c2a79bc343f4330259af5af8752d7084c48537221347cf1e8b421d0",
+          "match": true
+        },
+        {
+          "path": "output/toolchain-pins.json",
+          "bytes": 312,
+          "sha256": "cfe0c9cdee5b07a5373f158680d98e7d9bb3612e30044a7bef6dc8508dad9214",
+          "match": true
+        },
+        {
+          "path": "output/toolchain-version.command.json",
+          "bytes": 837,
+          "sha256": "334c2a5cba36c0f62fa42f1309f1ba3efa1e2ff0bac554328b860f9412f5dec8",
+          "match": true
+        },
+        {
+          "path": "output/toolchain-version.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match": true
+        },
+        {
+          "path": "output/toolchain-version.stdout.jsonl",
+          "bytes": 32,
+          "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+          "match": true
+        }
+      ],
+      "source_map_member_counts": {
+        "initial": 472,
+        "red": 471,
+        "restored": 472,
+        "final": 472
+      },
+      "initial_restored_final_maps_equal_by_path_and_digest": true,
+      "map_serialization_note": "Initial and restored/final JSON file digests differ while their path-to-digest mappings are equal.",
+      "red_transition": {
+        "exact_four_source05_preimages": {
+          "nexus/internal/ddos/detector.go": "06014f3cae75198d38d2139a53dcb8a720ea29b942447eda8b0eb7a9aa346efb",
+          "nexus/internal/ddos/engine.go": "2333bb899dc875bfe3525f885234fce80a84ffa484c91f494a513e5ab5d74669",
+          "nexus/cmd/server/middleware/middleware.go": "397ff85da379630b8c1f154ecbecccae8f2b0d7b7cbce1dfdcfaea2e2f7c6a8d",
+          "nexus/cmd/server/middleware/middleware_test.go": "75997d9d48b6c7f680cd453aa13799d714e64738cface8cc26a007ddbdbead29"
+        },
+        "only_omitted_new_file": "nexus/internal/ddos/request_ownership_property_test.go",
+        "unchanged_property_file": "nexus/cmd/server/middleware/ddos_ownership_property_test.go",
+        "description": "The new middleware lifetime test is byte-identical across red and green. The new lease-API test is omitted only from red because those APIs do not exist in source05."
+      },
+      "receipt_only_bindings": {
+        "packet_sha256": "979a8002fb0eaaeae29dc409bdd0caced24b41c615c3b522cd5484a57fa9a198",
+        "driver_sha256": "1d1a7364d874a4a259a55a8acd226d2e9f84c198da10a8526f488d5520687601",
+        "independently_opened_packet_or_driver": false
+      }
+    },
+    "retained_test_results": {
+      "reviewer_execution": false,
+      "red": {
+        "log": "output/red-source05-preimage.stdout.jsonl",
+        "sha256": "01606feccc3cd34a5cf94873149868b1e38b57b1272ae2059e8ef9df018a9399",
+        "json_events": 90,
+        "exit_code": 1,
+        "top_level_failed_roots": 6,
+        "named_failure_events": 13,
+        "required_roots": [
+          "TestDDoSSequentialRequestsBeyondConnectionCap",
+          "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+          "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+          "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+          "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+          "TestDDoSHijackedCloseErrorReturnsSlot"
+        ],
+        "independently_recounted_roots": [
+          "TestDDoSSequentialRequestsBeyondConnectionCap",
+          "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+          "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+          "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+          "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+          "TestDDoSHijackedCloseErrorReturnsSlot"
+        ],
+        "compilation_succeeded": true,
+        "race_warning": false,
+        "concrete_assertions": [
+          {
+            "test": "TestDDoSSequentialRequestsBeyondConnectionCap/cap_1",
+            "output": "ddos_ownership_property_test.go:49: request 1: status=403 ddos=\"blocked\""
+          },
+          {
+            "test": "TestDDoSSequentialRequestsBeyondConnectionCap/cap_64",
+            "output": "ddos_ownership_property_test.go:49: request 64: status=403 ddos=\"blocked\""
+          },
+          {
+            "test": "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+            "output": "ddos_ownership_property_test.go:106: legacy disconnect released an active request's lease"
+          },
+          {
+            "test": "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+            "output": "ddos_ownership_property_test.go:109: legacy disconnect changed the cap: status=200"
+          },
+          {
+            "test": "TestDDoSDownstreamReturnsAndPanicsReleaseSlot/success",
+            "output": "ddos_ownership_property_test.go:183: success leaked its request slot: 403"
+          },
+          {
+            "test": "TestDDoSDownstreamReturnsAndPanicsReleaseSlot/http_error",
+            "output": "ddos_ownership_property_test.go:183: http_error leaked its request slot: 403"
+          },
+          {
+            "test": "TestDDoSDownstreamReturnsAndPanicsReleaseSlot/write_error",
+            "output": "ddos_ownership_property_test.go:183: write_error leaked its request slot: 403"
+          },
+          {
+            "test": "TestDDoSDownstreamReturnsAndPanicsReleaseSlot/auth_denial",
+            "output": "ddos_ownership_property_test.go:183: auth_denial leaked its request slot: 403"
+          },
+          {
+            "test": "TestDDoSDownstreamReturnsAndPanicsReleaseSlot/panic",
+            "output": "ddos_ownership_property_test.go:183: panic leaked its request slot: 403"
+          },
+          {
+            "test": "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+            "output": "ddos_ownership_property_test.go:240: canceled handler leaked its slot after return: 403"
+          },
+          {
+            "test": "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+            "output": "ddos_ownership_property_test.go:299: closed upgrade did not release its slot"
+          },
+          {
+            "test": "TestDDoSHijackedCloseErrorReturnsSlot",
+            "output": "ddos_ownership_property_test.go:362: close error leaked its slot: 403"
+          }
+        ]
+      },
+      "green": {
+        "log": "output/green-ddos07.stdout.jsonl",
+        "sha256": "af526f55f9efe58e6be9d8616bf5487c272b9fdcd2135829ec77d68edb016ce2",
+        "json_events": 553,
+        "exit_code": 0,
+        "named_pass_events": 121,
+        "top_level_passes": 83,
+        "package_passes": [
+          "github.com/omega-vps/nexus/cmd/server/middleware",
+          "github.com/omega-vps/nexus/internal/ddos"
+        ],
+        "required_roots": [
+          "TestDDoSSequentialRequestsBeyondConnectionCap",
+          "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+          "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+          "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+          "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+          "TestDDoSHijackedCloseErrorReturnsSlot",
+          "TestConnectionLeaseFailedAcquireCannotReleaseOwner",
+          "TestConnectionLeaseOwnershipModel",
+          "TestConnectionLeaseConcurrentLimitAndRelease",
+          "TestBeginRequestDenialRetainsOnlyExistingOwner",
+          "TestEvaluateRequestDoesNotRetainSlots",
+          "TestDDoSHijackFailuresAndPanicReleaseSlot",
+          "TestDDoSResponseWriterPreservesFlush",
+          "TestDDoSResponseWriterPreservesUnsupportedFlush",
+          "TestDDoS_RateLimits",
+          "TestFullChain_DDoSBlocksBeforeAuth"
+        ],
+        "required_roots_all_present": true,
+        "named_failures": 0,
+        "package_failures": 0,
+        "json_parse_errors": 0,
+        "race_warning": false,
+        "counting_limit": "121 includes root and subtest events; it is not 121 independent properties or causal red roots."
+      }
+    },
+    "coverage_limits": [
+      "Causal red is established for six middleware roots, not all sixteen required green roots. The lease API has green property/model coverage without an old-API-compiling causal red arm.",
+      "Model, cap, copy/release, denial, panic, close-error and hijack tests provide focused ownership coverage. net.Pipe/httptest fixtures do not establish actual HTTP server/Gorilla upgrade behavior under the final composed binary.",
+      "Final source07 live reuse, reconnect/disconnect, idle/abnormal WebSocket close and mixed traffic acceptance require the archived actual07 evidence and exact new binaries.",
+      "Four source files have changed since the causal snapshot during master formatting. The current observations below are not a final frozen-byte verdict."
+    ]
+  },
+  "source_drift_observation": {
+    "observed_at": "2026-12-07T17:56:09.746Z",
+    "file_checks": [
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "bytes": 12952,
+        "sha256": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+        "reviewed_sha256": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+        "matches_reviewed": true
+      },
+      {
+        "path": "nexus/internal/ddos/detector.go",
+        "bytes": 13775,
+        "sha256": "f5edbc6d546c0436ec6a3d08b3c82cece936093bb802cd8fd7a1e7e2e01e2114",
+        "reviewed_sha256": "77932fda1d503c1faac6129d66c2981e7611a1a6bbd9b3c2b4f9e56a3af66e86",
+        "matches_reviewed": false
+      },
+      {
+        "path": "nexus/internal/ddos/engine.go",
+        "bytes": 8421,
+        "sha256": "ba0388e433576f0c2221925c44de729fb8c5c05f06137a361c22b0712e1fcc5e",
+        "reviewed_sha256": "76ccba3234256677d6260cbf37e15bd1c69da3f74f4714c430cdfe55f0bfa67e",
+        "matches_reviewed": false
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware_test.go",
+        "bytes": 34250,
+        "sha256": "28d59bc8bf280cfd78d1ead5d7aeddef51f7f8a78a3a3569db8c75971ae35c3a",
+        "reviewed_sha256": "86729d2590501a3fd04535c75a86179244f49c867ad1eaa03790003c66571ee6",
+        "matches_reviewed": false
+      },
+      {
+        "path": "nexus/internal/ddos/request_ownership_property_test.go",
+        "bytes": 6170,
+        "sha256": "71f78324eb144574176a17f8651461373941ea32b13a561294d155412e3f72d7",
+        "reviewed_sha256": "71f78324eb144574176a17f8651461373941ea32b13a561294d155412e3f72d7",
+        "matches_reviewed": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/ddos_ownership_property_test.go",
+        "bytes": 15072,
+        "sha256": "058da3f692f61579569abd69776b2983d9362deec58660a913c0578d37e61138",
+        "reviewed_sha256": "6bd2257937948c1683c06cdb90893d0a524e88c7c0542bc9aac72e8743c95880",
+        "matches_reviewed": false
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "bytes": 97459,
+        "sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+        "reviewed_sha256": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+        "matches_reviewed": true
+      },
+      {
+        "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+        "bytes": 12623,
+        "sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+        "reviewed_sha256": "47e4205d772152a44ed06e1764f1c2effd07b766164dd30771f0ba417756d413",
+        "matches_reviewed": true
+      },
+      {
+        "path": "audit/reality/workers/ddos-request-ownership-07-repair.json",
+        "bytes": 3573,
+        "sha256": "cb39e99347207bb90058899269203eb662b18886329a986598b4cf9d0cba2b85",
+        "reviewed_sha256": "cb39e99347207bb90058899269203eb662b18886329a986598b4cf9d0cba2b85",
+        "matches_reviewed": true
+      },
+      {
+        "path": "audit/reality/workers/sentry-initial-heartbeat-07-repair.json",
+        "bytes": 23374,
+        "sha256": "4606d884a9cf81920e81a60af3bdf0c36522c0eca244ecd9be4a3a1a30165242",
+        "reviewed_sha256": "4606d884a9cf81920e81a60af3bdf0c36522c0eca244ecd9be4a3a1a30165242",
+        "matches_reviewed": true
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "bytes": 20732,
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "reviewed_sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "matches_reviewed": true
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "bytes": 263476,
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "reviewed_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "matches_reviewed": true
+      }
+    ],
+    "changed_paths": [
+      "nexus/internal/ddos/detector.go",
+      "nexus/internal/ddos/engine.go",
+      "nexus/cmd/server/middleware/middleware_test.go",
+      "nexus/cmd/server/middleware/ddos_ownership_property_test.go"
+    ],
+    "meaning": "Four observed changed paths coincide with the pending format list; the independent causal verdict remains bound to the six preformat digests.",
+    "master_handoff": "Master reports the four changes are whitespace from pinned formatting, with raw at audit/reality/raw/format07. That formatting evidence has not yet been independently reviewed here.",
+    "final_format_acceptance": false
+  },
+  "retained_infrastructure04": {
+    "path": "audit/reality/workers/infrastructure-04-result.json",
+    "bytes": 28349,
+    "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+    "independently_hashed_earlier_in_this_review": true,
+    "status": "HARNESS_REPAIR_VERIFIED_LIVE_PROBE_FAIL_RETAINED05",
+    "protocol_counts": {
+      "PASS": 13,
+      "FAIL": 1,
+      "BLOCKED": 7
+    },
+    "meaning": "Immutable prior evidence is retained as prior evidence; it is not source07 binary or live acceptance."
+  },
+  "actual07_preliminary_handoff": {
+    "evidence_class": "User/master status handoff only; actual raw has not been inspected by this reviewer",
+    "reported_at": "2026-12-07",
+    "reported_build": "Fresh source07 binaries built on node12 and executed on an isolated unprivileged head",
+    "reported_composed_archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+    "reported_files": 758,
+    "reported_changes": "Python06 composition plus eight Go repair files",
+    "archive_independently_hashed": false,
+    "live_probe": {
+      "job_reference": "33181",
+      "reported_status": "Terminal; master retrieving raw",
+      "reported_heartbeats": "PASS",
+      "reported_other_passes": 13,
+      "reported_total_passes": 14,
+      "reported_failures": [
+        "exec_true",
+        "exec_false",
+        "exec_timeout",
+        "multi_peer_exec",
+        "disconnect",
+        "disconnect_process_stopped",
+        "timeout_process_stopped"
+      ],
+      "reported_cleanup": {
+        "head": true,
+        "peer": true
+      },
+      "raw_independently_verified": false,
+      "causal_attribution": "None made until commands, streams, exit/timeout semantics, process liveness, binaries and cleanup receipts are inspected."
+    },
+    "regressions": {
+      "job_reference": "95785",
+      "reported_shards": 20,
+      "reported_selected_roots": 576,
+      "reported_status": "Running",
+      "results_independently_verified": false
+    }
+  },
+  "preliminary_scope_for_actual07_review": [
+    "Bind the retrieved archive and exact 758-member composition to the frozen05/Python06 baseline plus the eight intended Go files. Bind pinned format outputs to the tested preformat sources before final source acceptance.",
+    "Bind build outputs and deployed/run binary digests to that composed source07 archive and the actual node12/head execution identities; no reuse of source05 binaries.",
+    "Inspect actual heartbeat traces for both connect/reconnect and storage ordering using the client-write-only barrier definition. Do not infer server authentication acknowledgment from frame write success.",
+    "Inspect the seven reported exec/disconnect/timeout failures and the successful controls, separating agent execution, request routing/protocol and process teardown evidence without assigning cause from status labels.",
+    "Verify cleanup receipts for head and peer and actual cancellation/process stop observations, including whether failed liveness assertions conflict with the successful final cleanup.",
+    "Read the completed 20-shard regression aggregation and its source/toolchain bindings when archived. Do not turn 576 selected roots into a pass count while the run is active."
+  ],
+  "remaining": {
+    "independent_source_review": "Complete for the explicitly bound candidate snapshots",
+    "sentry_followup": "Master disposition of APP07-SENTRY-CANCEL-01",
+    "format_and_composition_review": "Pending pinned-format and final archive evidence",
+    "actual07_live_review": "Pending local archive of actual07 raw",
+    "regressions": "Pending archived terminal results",
+    "release_gate": "Open; no unconditional pass or production acceptance issued"
+  }
+}

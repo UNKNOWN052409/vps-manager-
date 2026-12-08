@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "state": "SCOPED_SOURCE07_MILESTONE_REMOTE_CHECK_PASS",
+  "recorded_at_utc": "2026-12-07T18:37:08.752Z",
+  "scope": "Whitelisted evidence milestone and exact source07 packet plus unsigned probe binaries. Application07 failed14PASS7FAIL. This is not a full workspace/credential backup or deployment release. Later08candidate and elastic07changes are excluded.",
+  "destination": "gdrive:mscompute-projects/reality-milestone-20261207-source07",
+  "manifest": {
+    "path": "audit/reality/raw/milestone-source07-backup/manifest.json",
+    "bytes": 29939,
+    "sha256": "feb4051e6b80be28b5e3f2553853da4e28d208a16e27b52d2c881520dadda50e"
+  },
+  "whitelisted_files": 100,
+  "whitelisted_bytes": 36237429,
+  "remote_matching_files": 101,
+  "remote_differences": 0,
+  "remote_match_set_exact": true,
+  "remote_comparison_algorithm": "MD5 reported by rclone; local whitelist integrity uses SHA256",
+  "attempts": [
+    {
+      "id": "setup01",
+      "status": "PYTHON_PARSE_FAILURE_BEFORE_SYNC"
+    },
+    {
+      "id": "sync02",
+      "status": "TIMEOUT_180S_NO_SUCCESS_RECEIPT"
+    },
+    {
+      "id": "recovery02",
+      "status": "REMOTE_WHITELIST_CHECK_PASS_AFTER_RESUME",
+      "operations": [
+        {
+          "label": "recovery02-check-before",
+          "exit_code": 1,
+          "timed_out": false,
+          "seconds": 2.427028288017027
+        },
+        {
+          "label": "recovery02-ms-sync",
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 70.47614519193303
+        },
+        {
+          "label": "recovery02-check-after",
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 2.9865131470141932
+        }
+      ]
+    }
+  ],
+  "raw": {
+    "path": "audit/reality/raw/milestone-source07-backup",
+    "files": 115,
+    "bytes": 36286408,
+    "manifest_sha256": "09e1b2d445dd1485534ef4ad01e3d59e1fa0af43fcae71492f4e209fb2005377"
+  },
+  "limitations": [
+    "Only the 100-file failed source07 milestone whitelist plus its manifest were remotely checked. This is not a full workspace, later source08, or signed release backup.",
+    "rclone retained a mixed include/exclude filter-order warning. The after-check combined set was independently matched against every exact expected whitelist path and manifest; no unexpected or missing paths were observed.",
+    "This local report and post-sync receipts were generated after copying, so they are not asserted to be in the remote whitelist."
+  ],
+  "receipt": {
+    "path": "audit/reality/raw/milestone-source07-backup/recovery02-receipt.json",
+    "bytes": 1080,
+    "sha256": "a7a16bb1b98eb014a8fdf3b2580cefc49e8bdb8649bb8581962756307503402e"
+  }
+}

@@ -1,0 +1,625 @@
+{
+  "schema_version": 1,
+  "review": "resource-consumer-review",
+  "date": "2026-12-07",
+  "status": "read_only_source_review_complete_open_findings_remote_validation_pending",
+  "workspace": "D:/all project/vps manager-latest",
+  "scope": {
+    "requested_report": "workers/resource-consumer-review.json",
+    "resolved_report": "audit/reality/workers/resource-consumer-review.json",
+    "focus": [
+      "authenticated heartbeat capacity forwarding and withdrawal",
+      "fleet ownership and telemetry validity API compatibility",
+      "twin and capability consumer lifecycle/freshness",
+      "virtual capacity aggregation freshness",
+      "capability and downstream hard admission requirements"
+    ],
+    "source_writes": [],
+    "only_write": "audit/reality/workers/resource-consumer-review.json",
+    "resource_source_frozen": true,
+    "shell_commands": 0,
+    "tests_run": 0,
+    "builds_run": 0,
+    "formatters_run": 0,
+    "processes_launched": 0,
+    "host_limits_changed": false,
+    "method": "Local filesystem reads and static source tracing only; no Go parser/compiler/test execution. Master owns immutable remote validation."
+  },
+  "summary": {
+    "findings": 6,
+    "confirmed_source_api_compile_errors": 0,
+    "compile_status": "unverified; inspected signatures and field names agree, not a compilation claim",
+    "deterministic_test_conflicts": 1,
+    "admission_requirement_status": "blocked: capability score, visible ceiling and host utilization do not establish workload fit or dedicated entitlement",
+    "snapshot_stability": "All 20 manifest sources re-read before report write; no hash drift."
+  },
+  "findings": [
+    {
+      "id": "RCR-01",
+      "priority": "P1",
+      "category": "capacity_integration",
+      "confidence": 10,
+      "title": "Capability adapter drops typed bounds and still trusts contradictory legacy CPU/RAM",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 524,
+          "end_line": 553,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+          "start_line": 13,
+          "end_line": 25,
+          "sha256": "13fed33fee33d3fa65d669a783580822924e3ce3ce2e265c22c9b095bdccc957"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "start_line": 2444,
+          "end_line": 2469,
+          "sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7"
+        },
+        {
+          "path": "protocol/capacity.go",
+          "start_line": 48,
+          "end_line": 95,
+          "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+        }
+      ],
+      "trigger": "Send Offering with CPUCores=0 and RAMGB=0 plus a fresh hidden_ancestors-only envelope containing 2000 millicores and a finite memory ceiling. heartbeatToCapabilitySet never reads Capacity, so both CPU/RAM capabilities disappear. Conversely, the existing ingest fixture has legacy CPU/RAM=999 but typed CPU=500 millicores and memory=1GiB; this adapter advertises 999 for both legacy dimensions.",
+      "impact": "The measured hidden-v1 peers and fractional CPU ceilings cannot participate through the capability bridge. Contradictory, stale or invalid typed capacity does not prevent positive legacy declarations from becoming scheduling capability values. Fleet/twin forwarding does not repair this separate adapter.",
+      "minimal_required_change": "Have this adapter consume validated, age-checked typed bounds explicitly as visible best-effort ceilings, preserving original observation time and structured uncertainty. When Capacity is present it must be authoritative; unusable typed evidence cannot fall through to legacy CPU/RAM. Preserve known zero as distinct from missing. Any no-envelope declaration compatibility must remain explicitly declared and cannot satisfy measured hard admission.",
+      "acceptance_cases": [
+        "fresh hidden-only 2000mc produces bounded best-effort capability without changing legacy zeros",
+        "fresh measured 500mc preserves 0.5 CPU",
+        "typed zero/incomplete/stale/future evidence cannot fall through to legacy 999",
+        "input envelope and output graph evidence do not alias"
+      ],
+      "owner": "Master/heartbeat capability bridge integration; coordinate producer and fleet owners; no patch in this review",
+      "regression_classification": "Remaining integration gap exposed by explicit unknown/snapshot contract"
+    },
+    {
+      "id": "RCR-02",
+      "priority": "P1",
+      "category": "uncovered_hard_admission_requirement",
+      "confidence": 10,
+      "title": "Required resource failure is only a ranking penalty and has no final admission veto",
+      "evidence": [
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 197,
+          "end_line": 239,
+          "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 251,
+          "end_line": 285,
+          "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "start_line": 335,
+          "end_line": 338,
+          "sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "start_line": 425,
+          "end_line": 453,
+          "sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "start_line": 614,
+          "end_line": 663,
+          "sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2955,
+          "end_line": 2974,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/internal/executioncognition/engine.go",
+          "start_line": 457,
+          "end_line": 475,
+          "sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+        },
+        {
+          "path": "nexus/internal/executioncognition/engine.go",
+          "start_line": 488,
+          "end_line": 507,
+          "sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+        }
+      ],
+      "trigger": "A CapabilitySet with only RAM=16, requested RAM min=1 ideal=4 weight=.5 and missing CPU min=.5 ideal=4 weight=.5 scores 1 because the missing CPU never enters totalWeight. CPU=1 against CPU min=4 scores .25 and remains a candidate. A planner capability score of zero also does not exclude a cell: every input is appended and other weighted dimensions contribute. The server falls back to cognitive ranking if the planner rejects. Execution cognition accepts score>0 and never compares MinCPUCores/MinRAMGB against typed bounds.",
+      "impact": "Fixing only the producer, adapter or capability score cannot make resource admission truthful. Missing, zero or insufficient capacity can still become a selected candidate; known minima, freshness and commitments are not enforced by the current scoring interfaces.",
+      "minimal_required_change": "Coordinate a separate hard resource eligibility decision before ranking and again at dispatch/reservation. Every explicit positive requirement must have usable finite evidence and satisfy integer-unit upper-bound/headroom checks under an explicit best-effort policy. Failure/unknown must survive scorer fallback and blend paths. Keep cost budget maxima distinct from actual resource requests. Do not expand executioncognition/capability in this lane.",
+      "acceptance_cases": [
+        "missing one required dimension cannot be admitted because another scores perfectly",
+        "measured zero and request exceeding visible bound cannot be admitted",
+        "zero capability eligibility cannot be rescued by reliability/cost/affinity scores or fallback",
+        "commitments and concurrent admissions cannot reuse the same sampled memory headroom"
+      ],
+      "owner": "Master admission integration / capability and planner owners; documented blocker, not authorized for source change here",
+      "regression_classification": "Preexisting uncovered admission requirement, still active after the current consumer fixes"
+    },
+    {
+      "id": "RCR-03",
+      "priority": "P1",
+      "category": "stale_twin",
+      "confidence": 10,
+      "title": "Twin evidence expires only on ingest and survives disconnect indefinitely",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 35,
+          "end_line": 58,
+          "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 137,
+          "end_line": 149,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "start_line": 469,
+          "end_line": 483,
+          "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 257,
+          "end_line": 269,
+          "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 353,
+          "end_line": 376,
+          "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 118,
+          "end_line": 140,
+          "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 206,
+          "end_line": 231,
+          "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "start_line": 414,
+          "end_line": 428,
+          "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+        },
+        {
+          "path": "protocol/capacity.go",
+          "start_line": 80,
+          "end_line": 95,
+          "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+        }
+      ],
+      "trigger": "Ingest a currently valid positive typed ceiling/headroom and low CPU load, then stop heartbeats or disconnect and wait beyond TelemetryMaxAge. heartbeatTwinNode checked age once. TwinNode retains no CPU/load sample time or fleet liveness, and twinResourceTotals invokes getters that intentionally do not check freshness. Disconnect only changes the fleet entry; it neither removes nor invalidates the twin entry.",
+      "impact": "Twin Stats can keep reporting the disconnected node healthy; placement/failure/evolution simulations keep using old capacity, RAM headroom and utilization. Even continuous fresh capacity heartbeats with missing CPU telemetry need independently tracked load validity. No active automatic twin admission invocation was found in the inspected server files, so this is a twin-consumer/admission-readiness blocker, not a claim that a current server route directly dispatches on a twin pass.",
+      "minimal_required_change": "Retain independent capacity/load observation times and liveness in twin snapshots; reject/mark unknown at simulation and Stats use-time, not just at arrival. Invalidate or remove node evidence on authoritative disconnect/removal and guard reconnect ownership. Use an injected clock or timestamped snapshot for deterministic tests.",
+      "acceptance_cases": [
+        "fresh ingest becomes unknown after age policy without requiring another heartbeat",
+        "disconnected/removed node cannot absorb simulated failed-node capacity or count healthy",
+        "load evidence can expire independently of the capacity envelope",
+        "reconnect replaces only the correct connection generation"
+      ],
+      "owner": "Master consumer lifecycle coordination / digitaltwin owner; source stays frozen",
+      "regression_classification": "Existing lifecycle limitation remains after new ingest-time freshness guard"
+    },
+    {
+      "id": "RCR-04",
+      "priority": "P1",
+      "category": "stale_capability",
+      "confidence": 10,
+      "title": "Capability graph candidates are not gated by liveness or observation age",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 137,
+          "end_line": 149,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 225,
+          "end_line": 231,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 68,
+          "end_line": 80,
+          "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "start_line": 197,
+          "end_line": 239,
+          "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2708,
+          "end_line": 2716,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 4192,
+          "end_line": 4205,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        }
+      ],
+      "trigger": "Register a positive declared capability set, then disconnect or stop heartbeats. The WS defer only updates fleet/lifecycle/storage. FindCandidates enumerates the graph without checking LastScan, capability Updated, source observation time or fleet status. The only UnregisterNode call in inspected server production files is optional ZTP cleanup for crashed/user-shutdown nodes.",
+      "impact": "The capability query endpoint can keep returning a disconnected/stale node. Future typed-bound propagation would also remain stale unless the graph and adapters retain and check producer observation times. Set currently stamps time.Now, which cannot substitute for the typed envelope observation time.",
+      "minimal_required_change": "Filter capability eligibility using fresh original observations and authoritative fleet/connection state at use-time. Wire deterministic invalidation/removal on node departure while protecting replacement connections. Keep ranking declarations distinct from resource admission evidence.",
+      "acceptance_cases": [
+        "graph candidate disappears or is explicitly ineligible after disconnect/TTL even without another message",
+        "replayed old typed envelope cannot be made fresh by Set timestamp",
+        "newer live replacement is not removed by old connection cleanup"
+      ],
+      "owner": "Master capability/lifecycle integration",
+      "regression_classification": "Preexisting cache lifecycle gap; current raw fallback removal does not resolve it"
+    },
+    {
+      "id": "RCR-05",
+      "priority": "P2",
+      "category": "stale_aggregate",
+      "confidence": 10,
+      "title": "VirtualComputer materializes stale measured envelopes as positive legacy totals",
+      "evidence": [
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "start_line": 818,
+          "end_line": 833,
+          "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76"
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "start_line": 882,
+          "end_line": 892,
+          "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76"
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "start_line": 917,
+          "end_line": 938,
+          "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76"
+        },
+        {
+          "path": "protocol/capacity.go",
+          "start_line": 36,
+          "end_line": 38,
+          "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+        },
+        {
+          "path": "protocol/capacity.go",
+          "start_line": 80,
+          "end_line": 95,
+          "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+        }
+      ],
+      "trigger": "Keep a fleet node ALIVE with fresh heartbeat receipts but supply an old or far-future positive measured Capacity envelope. Refresh checks only status and the non-temporal BestEffort getters; it fills per-node and aggregate legacy CPUCores/RAMGB from the stale evidence.",
+      "impact": "The aggregate envelope preserves the oldest timestamp, which allows a careful typed consumer to reject it, but positive legacy totals discard this age information and appear usable. Liveness is independent of capacity freshness by design, so fresh receipts alone do not cure it.",
+      "minimal_required_change": "Apply a consumer age/future-skew policy before materializing available resource totals or invalidate stale aggregate dimensions while retaining their observation metadata. Do not substitute receipt/refresh time or restore host/legacy fallback.",
+      "acceptance_cases": [
+        "ALIVE plus stale/future measured envelope yields unknown resource totals and legacy zeros",
+        "mixed fresh/stale fleet cannot expose a partial sum as the fleet-wide bound",
+        "hidden-only bounds remain explicitly best effort and are never converted to positive legacy guarantees"
+      ],
+      "owner": "Master/virtual capacity consumer coordination; no source writes in this review",
+      "regression_classification": "Remaining freshness obligation in current typed aggregation integration"
+    },
+    {
+      "id": "RCR-06",
+      "priority": "P1",
+      "category": "validation_blocker",
+      "confidence": 10,
+      "title": "Existing NoOffering test still requires the removed raw RAM/disk fallback",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/pulse_capability_test.go",
+          "start_line": 90,
+          "end_line": 120,
+          "sha256": "77a7a01f702587807f226aac4b80228e2fd5ebeb5b7004c63ac315fa54e0d255"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 524,
+          "end_line": 576,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        }
+      ],
+      "trigger": "Run the current server package test TestHeartbeatToCapabilitySet_NoOffering with its nil Offering and host RAMTotal/DiskTotal fixture. The implementation no longer creates those capabilities, while lines 103-105 require inferred RAM and call Fatalf when missing.",
+      "impact": "This is a deterministic source-level assertion contradiction blocking a current source-bound server test gate. It was not executed in this lane. The existing old-source packet pass cannot be transferred to this snapshot.",
+      "minimal_required_change": "Reconcile this narrow test with the approved no-raw-fallback behavior: assert absent resource capability while preserving platform/architecture assertions, and add typed measured/hidden/zero/incomplete/freshness/legacy-contradiction cases for the chosen bridge policy. Do not reintroduce raw host fallback or broadly weaken tests.",
+      "acceptance_cases": [
+        "nil Offering with positive host totals cannot invent RAM/disk capability",
+        "retain explicit offering and unrelated platform/architecture assertions",
+        "run the reconciled test and current heartbeat ingress tests on the immutable peer snapshot"
+      ],
+      "owner": "Master/server test owner; no test edits authorized in this review lane",
+      "regression_classification": "Existing assertion became inconsistent with approved raw fallback removal"
+    }
+  ],
+  "confirmed_repairs": [
+    {
+      "description": "Authenticated WS heartbeat path calls the new shared ingest helper, forwards original Sample, clones Capacity into fleet and twin, and clears stale fleet offering when omitted.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 217,
+          "end_line": 220,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 14,
+          "end_line": 32,
+          "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "start_line": 110,
+          "end_line": 125,
+          "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "start_line": 1255,
+          "end_line": 1278,
+          "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1"
+        }
+      ]
+    },
+    {
+      "description": "Twin ingest no longer substitutes host RAMTotal or invented one-core capacity; missing/invalid telemetry uses negative unknown sentinels. Capacity age and future skew are checked at ingest, with a clone preserving original observation time.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 35,
+          "end_line": 58,
+          "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce"
+        }
+      ]
+    },
+    {
+      "description": "Backend ingress requires fresh valid CPU/RAM/load samples, rejects nonfinite/invalid numeric values, converts RAM MB to percent, and removes an existing backend on invalid evidence. LB also has a separate receipt-based health timeout; it is not a dedicated-capacity admission check.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "start_line": 65,
+          "end_line": 69,
+          "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce"
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 235,
+          "end_line": 250,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        },
+        {
+          "path": "nexus/internal/lb/balancer.go",
+          "start_line": 612,
+          "end_line": 628,
+          "sha256": "9a42362bce96cbf3d07a481c0aea95987306f6ca280571c57eae64ad68930514"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2067,
+          "end_line": 2067,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        }
+      ]
+    },
+    {
+      "description": "Capability bridge no longer invents RAM/disk resource capabilities from raw heartbeat RAMTotal/DiskTotal.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "start_line": 524,
+          "end_line": 576,
+          "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+        }
+      ]
+    },
+    {
+      "description": "Main validity proposals are present in the inspected autonomy, complete-coverage optimizer, ZTP target, monitoring and scheduler-score consumers; network traffic is explicitly not substituted for bandwidth capacity.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2297,
+          "end_line": 2299,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2522,
+          "end_line": 2536,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2555,
+          "end_line": 2588,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 2625,
+          "end_line": 2645,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 3051,
+          "end_line": 3068,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "start_line": 4713,
+          "end_line": 4729,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        }
+      ]
+    }
+  ],
+  "source_api_review": {
+    "status": "No definite compile/API mismatch found in inspected declarations; no Go compilation executed.",
+    "checks": [
+      "Offering.Capacity exists as *protocol.CapacityEnvelope in both protocol and fleet; clone helper exists with matching signature.",
+      "UpdateHeartbeat accepts the optional *protocol.HeartbeatSample passed by ingest.",
+      "TelemetryMaxAge, TelemetryFutureSkew and SampleMetricAvailable are exported and available to the server helper.",
+      "digitaltwin.TwinNode.Capacity and UpdateNodeFromReal agree with helper use.",
+      "Resource Discover/Inventory.CapacityEnvelope agree with the producer helper; no new engine API alias was assumed.",
+      "All 23 current server Go files were scanned for top-level function declaration collisions; no duplicates found, including the four new ingress helpers and test fixture helper. This was a text scan, not a Go parser check.",
+      "Protocol uses Go 1.21, nexus module Go 1.25.0, workspace Go 1.26.3. The new protocol file uses compatible ordinary types/methods; immutable validation must use the correct module/toolchain closure."
+    ],
+    "packet_requirements": [
+      "Include nexus/cmd/server/heartbeat_ingest.go and heartbeat_ingest_test.go with ws.go/main.go; copying only old explicitly named server files will leave helper references unresolved.",
+      "Include current protocol/message.go + capacity.go + Heartbeat sample clone definitions and current fleet manager.",
+      "Reconcile and include pulse_capability_test.go; do not count old server test results as validation for current bridge source."
+    ]
+  },
+  "bounded_capacity_policy_requirements": [
+    "Unknown legacy CPU/RAM remains zero. A usable observed visible ceiling is an integer millicore/byte upper bound, not a lower bound, reservation, physical core count, dedicated ownership or promise that a request will fit.",
+    "A fresh hidden_ancestors-only envelope can support an explicitly selected bounded best-effort policy while keeping effective state unknown. Incomplete/unreadable/migrated/unsupported evidence cannot be repaired by a legacy or host fallback.",
+    "Require every positive workload dimension to be evaluated independently; known zero and request greater than observed bound are hard negatives. Request below a visible upper bound is insufficient for guaranteed admission.",
+    "Use sampled cgroup memory headroom and subtract uncharged commitments under coordinated admission; host RAM percentages do not establish container headroom. Host CPU percentage times a visible quota is not measured quota-relative CPU headroom.",
+    "Recheck freshness, liveness and eligibility at dispatch; scorer fallbacks and weighted blends must preserve hard rejection. Guaranteed/dedicated requests require independent entitlement/reservation evidence absent from this envelope."
+  ],
+  "verification": {
+    "executed": [],
+    "pending_owner": "Master immutable peer validation",
+    "pending": [
+      "gofmt returned bytes with preimage hash checks",
+      "source-bound build and server/package tests for the current closure",
+      "race tests for current heartbeat/fleet/twin/virtual integration",
+      "production-path v1 mount-root acceptance and current peer capacity output",
+      "deterministic freshness/liveness and mixed-requirement hard-admission cases"
+    ],
+    "prior_evidence": "Earlier resource discovery/live gates and Snapshot01 passed earlier source closures, as reported by master. This review does not claim those runs cover the current consumer integration."
+  },
+  "out_of_scope": [
+    "No edits to resource, producer, fleet, protocol, server, capability, executioncognition, twin or virtual source/tests.",
+    "No broad security/hypervisor/universalcomputefabric/telemetry audit.",
+    "No commit, formatter, build, test, remote shell, local shell or host-limit mutation."
+  ],
+  "source_manifest": [
+    {
+      "path": "go.work",
+      "bytes": 91,
+      "sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest.go",
+      "bytes": 3368,
+      "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+      "bytes": 4617,
+      "sha256": "13fed33fee33d3fa65d669a783580822924e3ce3ce2e265c22c9b095bdccc957"
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "bytes": 264484,
+      "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+    },
+    {
+      "path": "nexus/cmd/server/pulse_capability_test.go",
+      "bytes": 5614,
+      "sha256": "77a7a01f702587807f226aac4b80228e2fd5ebeb5b7004c63ac315fa54e0d255"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "bytes": 20176,
+      "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9"
+    },
+    {
+      "path": "nexus/go.mod",
+      "bytes": 2583,
+      "sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719"
+    },
+    {
+      "path": "nexus/internal/capability/capability.go",
+      "bytes": 10765,
+      "sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+    },
+    {
+      "path": "nexus/internal/digitaltwin/twin.go",
+      "bytes": 17132,
+      "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc"
+    },
+    {
+      "path": "nexus/internal/executioncognition/engine.go",
+      "bytes": 30108,
+      "sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "bytes": 55343,
+      "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1"
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 13162,
+      "sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3"
+    },
+    {
+      "path": "nexus/internal/lb/balancer.go",
+      "bytes": 18510,
+      "sha256": "9a42362bce96cbf3d07a481c0aea95987306f6ca280571c57eae64ad68930514"
+    },
+    {
+      "path": "nexus/internal/planner/planner.go",
+      "bytes": 24486,
+      "sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0"
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "bytes": 32767,
+      "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76"
+    },
+    {
+      "path": "protocol/capacity.go",
+      "bytes": 4400,
+      "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+    },
+    {
+      "path": "protocol/go.mod",
+      "bytes": 46,
+      "sha256": "0282e36a94642e09c58e5ad105a7f27fcb947fee83d321770e4ae7259f4f9694"
+    },
+    {
+      "path": "protocol/message.go",
+      "bytes": 32483,
+      "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e"
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "bytes": 96976,
+      "sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7"
+    },
+    {
+      "path": "sentry/internal/resource/engine.go",
+      "bytes": 23812,
+      "sha256": "2c3a0db3cc2924f2091c0b63a34b1b8eddaa63bdd18eda10e06b9ddac15cd108"
+    }
+  ]
+}

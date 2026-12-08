@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -25,21 +26,16 @@ func TestManager_RealPTYEcho(t *testing.T) {
 	}
 	defer m.Close(s.ID())
 
-	var out bytes.Buffer
+	out := ptyOutputCapture{ready: make(chan struct{})}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := m.Attach(ctx, s.ID(), strings.NewReader(""), &out); err != nil {
 		t.Fatalf("Attach: %v", err)
 	}
 
-	deadline := time.Now().Add(4 * time.Second)
-	for time.Now().Before(deadline) {
-		if strings.Contains(out.String(), "terminal-42") {
-			break
-		}
-		time.Sleep(25 * time.Millisecond)
-	}
-	if !strings.Contains(out.String(), "terminal-42") {
+	select {
+	case <-out.ready:
+	case <-ctx.Done():
 		t.Fatalf("pty output did not contain command result; got %q", out.String())
 	}
 
@@ -70,4 +66,29 @@ func TestManager_ResizeRealPTY(t *testing.T) {
 	if err := s.Resize(120, 40); err != nil {
 		t.Fatalf("Resize: %v", err)
 	}
+}
+
+// ptyOutputCapture is shared with Attach's asynchronous output pump.
+type ptyOutputCapture struct {
+	mu    sync.Mutex
+	buf   bytes.Buffer
+	ready chan struct{}
+	seen  bool
+}
+
+func (o *ptyOutputCapture) Write(p []byte) (int, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	n, err := o.buf.Write(p)
+	if !o.seen && strings.Contains(o.buf.String(), "terminal-42") {
+		o.seen = true
+		close(o.ready)
+	}
+	return n, err
+}
+
+func (o *ptyOutputCapture) String() string {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.buf.String()
 }

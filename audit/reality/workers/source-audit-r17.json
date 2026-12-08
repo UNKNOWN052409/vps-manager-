@@ -1,0 +1,1250 @@
+{
+  "schema": 1,
+  "worker_id": "source-audit-r17",
+  "recorded_at_utc": "2026-12-07T18:54:17.121Z",
+  "status": "COMPLETE_BOUNDED_SEMANTIC_SOURCE_REVIEW_FINDINGS_RETAINED",
+  "output": "audit/reality/workers/source-audit-r17.json",
+  "ownership": {
+    "production_edits": 0,
+    "master_report_edits": 0,
+    "test_edits": 0,
+    "git_writes": 0,
+    "deployment_actions": 0,
+    "allowed_writes": [
+      "audit/reality/workers/source-audit-r17.json",
+      "audit/reality/raw/source-audit-r17"
+    ]
+  },
+  "scope": {
+    "selected_files": 15,
+    "full_semantic_reviews": 15,
+    "partial_semantic_reviews": 0,
+    "metadata_only_counted_as_full": 0,
+    "total_source_bytes": 66036,
+    "unique_byte_versions": 13,
+    "method": "All exact selected source text was read completely and its control/data flow, error branches, manifests/lifecycle hooks and claims were assessed. SHA and inventory checks identify versions; they are not substitutes for semantic review.",
+    "selection": "Deployment/package helpers requested by user: npm-package; bridge-pkg and transfer; root package manifests/lock; fabric-cell npm installer/launcher/uninstaller/manifest and shell installer.",
+    "prior_coverage": "In the exact retained coverage checkpoint, fourteen selected paths have no_documented_review_or_evidence and the fabric-cell wrapper has evidence_citation only. None is counted as prior semantic full review in that checkpoint. This is not a global claim that no other agent has since reviewed them.",
+    "duplicate_source": "Bridge/transfer helper bytes are identical, as are their manifest bytes. Both physical files were fully read; duplicate implementations are not independent corroborating execution evidence.",
+    "excluded": "External native binaries, published tarballs, CDN/network responses, root start/stop/status targets, auxiliary npm wrapper entry points and other production sources are outside these fifteen full reviews."
+  },
+  "inputs": {
+    "application-source-08.json": {
+      "path": "audit/reality/application-source-08.json",
+      "bytes": 1355,
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+    },
+    "source-evidence-index.json": {
+      "path": "audit/reality/source-evidence-index.json",
+      "bytes": 125355,
+      "sha256": "50db1d7f51e6c3a15bfd931fe6b0ff1747a1f799cba9bcff2548a85e2dead9a5"
+    },
+    "inventory.json": {
+      "path": "audit/reality/inventory.json",
+      "bytes": 513327,
+      "sha256": "e244536691a24739b49b1eb4336302ba7c8dc4bb39a7aab109b84f1d75035dd6"
+    },
+    "baseline.json": {
+      "path": "audit/reality/baseline.json",
+      "bytes": 1427134,
+      "sha256": "af4caf907098c5610f8e68dc1a586e6c20ebb58710bdfc8eabd61996d2860167"
+    },
+    "coverage_ledger": {
+      "path": "audit/reality/coverage-ledger.json",
+      "bytes": 1528391,
+      "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce"
+    },
+    "claim_ledger": {
+      "path": "audit/reality/claim-ledger.json",
+      "bytes": 794572,
+      "sha256": "2f2d016c3ab743a552e0db59a9a7f60ff140eb3ac94fccf515591b06bfda8d6f"
+    },
+    "baseline_created_utc": "2026-12-07T07:57:02.093Z",
+    "baseline_head": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f\n",
+    "baseline_file_count": 6375,
+    "inventory_file_count": 1375,
+    "inventory_semantic_completed_at_initial_checkpoint": 0,
+    "inventory_scope": "All baseline non-.git files; nested repositories and historical agent state separately labeled. Nested .claude/worktrees excluded and untouched.",
+    "coverage_generated_utc": "2026-12-07T11:09:12.267Z"
+  },
+  "source_binding": {
+    "baseline_inventory_match_all": 15,
+    "current_stable_at_end_all": 15,
+    "source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "source08_packet_members": 1,
+    "source08_packet_nonmembers": 14,
+    "member": "packages/fabric-cell/bin/fabric-cell.js",
+    "meaning": "Current R17 files are bound to exact baseline/current hashes. Only the cell wrapper is in the retained frozen source08 packet; its SHA matches. Source08 application/test acceptance cannot be extended to the fourteen omitted package/deployment sources."
+  },
+  "files": [
+    {
+      "path": "npm-package/bin/fabric.js",
+      "bytes": 10619,
+      "sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 307
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "inventory_sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/npm-package/bin/fabric.js",
+      "purpose": "Dispatch fabric connect/compute/server/agent/download commands to platform executables, with fallback command forwarding to the tunnel client.",
+      "semantic_analysis": [
+        "Reviewed all platform maps, client resolution, command dispatch/help, tunnel spawning and signal handling, compute resource/environment assembly, server and agent spawning, download command, and generic forwarding. The JavaScript wrapper delegates capabilities to external native binaries.",
+        "Client binaries resolve under bin/; server/agent commands resolve at package root; compute resolves a separately constructed bin/ filename. On Linux/darwin x64, compute uses x64 while BIN_MAP uses amd64; Windows compute always selects amd64 even though BIN_MAP has arm64.",
+        "The download command only checks and logs binary presence; it never downloads or repairs. Compute bandwidth=1000 and agent fallback auth token are declared defaults, not measured/provisioned proof. Server/agent spawn paths attach exit handlers without an error handler; runtime startup was not executed."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Universal Compute OS / any machine (candidate-000302 context)",
+          "status": "PARTIAL_IMPLEMENTATION_UNIVERSAL_CLAIM_NOT_ESTABLISHED",
+          "reason": "Dispatcher exists; manifest/platform/path inconsistencies and external binary dependency prevent universal execution certification."
+        },
+        {
+          "claim": "download repairs/downloads a Go binary",
+          "status": "CONTRADICTED_BY_SOURCE",
+          "reason": "cmdDownload lines 264-280 logs presence only."
+        }
+      ],
+      "finding_refs": [
+        "R17-01",
+        "R17-02",
+        "R17-12"
+      ],
+      "unknowns": [
+        "Presence and version of packed executables, native CLI command compatibility, service/mesh behavior, and platform execution."
+      ]
+    },
+    {
+      "path": "npm-package/bin/download.js",
+      "bytes": 2378,
+      "sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 62
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "inventory_sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/npm-package/bin/download.js",
+      "purpose": "Npm postinstall presence check and chmod for selected executables.",
+      "semantic_analysis": [
+        "Reviewed all OS/arch selection, missing/unsupported branches, chmod handling, empty convenience-copy loop, and final log. It performs no network download, checksum verification, architecture inspection, or nonzero failure for missing binaries.",
+        "BIN_DIR is package root although its comment describes bin/; Windows x64 checks only the client and Windows arm64 selects no expected binaries. Every normal branch reaches Install complete."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Binaries actually shipped in bin/ and install complete",
+          "status": "SOURCE_PATH_CONTRACT_INCONSISTENT_AND_COMPLETENESS_UNPROVEN",
+          "reason": "Checks root paths; missing files are logged and do not prevent final success text."
+        }
+      ],
+      "finding_refs": [
+        "R17-01",
+        "R17-02"
+      ],
+      "unknowns": [
+        "Actual npm tarball contents and install result; this script was not run."
+      ]
+    },
+    {
+      "path": "npm-package/bin/cleanup.js",
+      "bytes": 527,
+      "sha256": "141d87458b299349e0c1ed08f6b39c79370f56fb924f7ec0e48735ab8743f2ec",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 21
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "141d87458b299349e0c1ed08f6b39c79370f56fb924f7ec0e48735ab8743f2ec",
+      "inventory_sha256": "141d87458b299349e0c1ed08f6b39c79370f56fb924f7ec0e48735ab8743f2ec",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/npm-package/bin/cleanup.js",
+      "purpose": "Preuninstall best-effort removal of legacy-looking executables at package root.",
+      "semantic_analysis": [
+        "Reviewed complete root-directory enumeration, .exe and nexus-/sentry-/omega- filters, unlink loop, ignored failures and final message. It does not recurse into bin/ or match Unix fabric-server/fabric-sentry names.",
+        "Uninstall complete is unconditional after enumeration. The source establishes limited cleanup coverage; npm removal of the surrounding package directory was not investigated."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Uninstall complete",
+          "status": "LOG_MESSAGE_EXCEEDS_SCRIPT_VERIFICATION",
+          "reason": "Unlink errors are discarded and current Unix fabric-prefixed binaries are outside the filter."
+        }
+      ],
+      "finding_refs": [],
+      "unknowns": [
+        "Whether npm itself removes every remaining package file and lifecycle-hook support for the consuming npm version."
+      ]
+    },
+    {
+      "path": "npm-package/package.json",
+      "bytes": 764,
+      "sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 29
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "inventory_sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/npm-package/package.json",
+      "purpose": "Publish contract for @omega-vps/fabric 3.0.0: four CLI entry points, lifecycle hooks, platform restrictions and package file list.",
+      "semantic_analysis": [
+        "Reviewed every field, including description, bin mappings, hook targets, keywords/author/license, OS/CPU, publishConfig and file list. Declared contents are bin/, package.json and README; server/agent root paths used by the wrapper are not declared here.",
+        "The platform set includes Windows arm64 while the client and postinstall maps do not. Listed auxiliary connect/server/agent JavaScript entries were not semantically reviewed as separate source files in this 15-file scope."
+      ],
+      "claim_comparisons": [
+        {
+          "claim_id": "candidate-000302",
+          "claim": "Universal Compute OS; connect from any machine",
+          "status": "OVERBROAD_UNVERIFIED",
+          "reason": "Source contains concrete dispatch helpers but platform and packaging contracts are inconsistent; distributed runtime not executed."
+        }
+      ],
+      "finding_refs": [
+        "R17-01",
+        "R17-02"
+      ],
+      "unknowns": [
+        "Published tarball membership, auxiliary entry-point behavior, package signing/provenance and distribution status."
+      ]
+    },
+    {
+      "path": "bridge-pkg/bin/download-and-run.js",
+      "bytes": 6050,
+      "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 200
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "inventory_sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/bridge-pkg/bin/download-and-run.js",
+      "purpose": "On-demand platform bridge downloader/cache and native process launcher.",
+      "semantic_analysis": [
+        "Reviewed every branch: OS/arch rejection; home/cache path; size-only cache acceptance; streaming download; checksum retrieval/parsing; mismatch removal; verification skip; help/version; native spawn and error/exit propagation.",
+        "The cached filename contains neither package version nor OS/arch. A >100000-byte cache returns before hash retrieval; a checksum error/absence warns and still returns a binary for execution. A checksum mismatch does fail closed and remove the file.",
+        "Download writes directly to the final cache filename, with no atomic publication or request timeout. A non-200 response rejects without closing/removing the output stream; the file stream has no error handler. No actual failure or malicious binary was observed."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Downloads on first run, validates SHA256, then executes",
+          "status": "CONTRADICTED_ON_CACHE_AND_NO_CHECKSUM_BRANCHES",
+          "reason": "Only newly downloaded binaries with an available valid checksum are verified."
+        },
+        {
+          "claim": "Kernel-level VPS connector",
+          "status": "NATIVE_BEHAVIOR_UNKNOWN",
+          "reason": "This file is a downloader/launcher and does not establish native networking behavior."
+        }
+      ],
+      "finding_refs": [
+        "R17-03",
+        "R17-04"
+      ],
+      "unknowns": [
+        "CDN bytes and checksum trust, live platform binary contents, runtime network permissions, and concurrent cache behavior."
+      ]
+    },
+    {
+      "path": "bridge-pkg/package.json",
+      "bytes": 568,
+      "sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 19
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "inventory_sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/bridge-pkg/package.json",
+      "purpose": "Publish @fabric/bridge 1.0.0 bin mapping, Node engine floor and package contents.",
+      "semantic_analysis": [
+        "Reviewed every identity, version, description, executable, file-list, repository, author/license, engine and keyword field. The bin points to the reviewed downloader; no install lifecycle script runs the native connector.",
+        "Node >=14 is declared for the wrapper. Native binaries are fetched later, so manifest/package integrity alone cannot establish native binary identity."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Kernel-level VPS connector / tiny wrapper",
+          "status": "WRAPPER_PRESENT_NATIVE_CAPABILITY_UNVERIFIED",
+          "reason": "Published entry points target the downloader, not audited native binary bytes."
+        }
+      ],
+      "finding_refs": [
+        "R17-03",
+        "R17-04"
+      ],
+      "unknowns": [
+        "Published package contents/size, npm registry identity and native bridge behavior."
+      ]
+    },
+    {
+      "path": "transfer/bin/download-and-run.js",
+      "bytes": 6050,
+      "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 200
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "inventory_sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/transfer/bin/download-and-run.js",
+      "purpose": "Second retained directory copy of the same complete bridge downloader/launcher implementation.",
+      "semantic_analysis": [
+        "Reviewed every branch: OS/arch rejection; home/cache path; size-only cache acceptance; streaming download; checksum retrieval/parsing; mismatch removal; verification skip; help/version; native spawn and error/exit propagation.",
+        "The cached filename contains neither package version nor OS/arch. A >100000-byte cache returns before hash retrieval; a checksum error/absence warns and still returns a binary for execution. A checksum mismatch does fail closed and remove the file.",
+        "Download writes directly to the final cache filename, with no atomic publication or request timeout. A non-200 response rejects without closing/removing the output stream; the file stream has no error handler. No actual failure or malicious binary was observed.",
+        "Actual bytes were read in full and are identical to bridge-pkg/bin/download-and-run.js; this is duplicate source, not independent runtime corroboration."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Downloads on first run, validates SHA256, then executes",
+          "status": "CONTRADICTED_ON_CACHE_AND_NO_CHECKSUM_BRANCHES",
+          "reason": "Only newly downloaded binaries with an available valid checksum are verified."
+        },
+        {
+          "claim": "Kernel-level VPS connector",
+          "status": "NATIVE_BEHAVIOR_UNKNOWN",
+          "reason": "This file is a downloader/launcher and does not establish native networking behavior."
+        }
+      ],
+      "finding_refs": [
+        "R17-03",
+        "R17-04"
+      ],
+      "unknowns": [
+        "CDN bytes and checksum trust, live platform binary contents, runtime network permissions, and concurrent cache behavior."
+      ]
+    },
+    {
+      "path": "transfer/package.json",
+      "bytes": 568,
+      "sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 19
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "inventory_sha256": "87c9de2c86d27f966ff738d7f9e182349fb0023197732bb16bb76471694e4f48",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/transfer/package.json",
+      "purpose": "Publish @fabric/bridge 1.0.0 bin mapping, Node engine floor and package contents.",
+      "semantic_analysis": [
+        "Reviewed every identity, version, description, executable, file-list, repository, author/license, engine and keyword field. The bin points to the reviewed downloader; no install lifecycle script runs the native connector.",
+        "Node >=14 is declared for the wrapper. Native binaries are fetched later, so manifest/package integrity alone cannot establish native binary identity.",
+        "Actual manifest bytes are identical to bridge-pkg/package.json; package identity and version are the same, so the directories are not evidence of separately tested releases."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Kernel-level VPS connector / tiny wrapper",
+          "status": "WRAPPER_PRESENT_NATIVE_CAPABILITY_UNVERIFIED",
+          "reason": "Published entry points target the downloader, not audited native binary bytes."
+        }
+      ],
+      "finding_refs": [
+        "R17-03",
+        "R17-04"
+      ],
+      "unknowns": [
+        "Published package contents/size, npm registry identity and native bridge behavior."
+      ]
+    },
+    {
+      "path": "package.json",
+      "bytes": 396,
+      "sha256": "fcfe11705b5103536c082104e0209e5ea869dc8c76e10091d5f51b3ecba7d155",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 15
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "fcfe11705b5103536c082104e0209e5ea869dc8c76e10091d5f51b3ecba7d155",
+      "inventory_sha256": "fcfe11705b5103536c082104e0209e5ea869dc8c76e10091d5f51b3ecba7d155",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/package.json",
+      "purpose": "Root fabric-all 1.0.0 start/stop/restart/status script map and Puppeteer development dependency.",
+      "semantic_analysis": [
+        "Reviewed all script strings and dependency metadata. Start and stop target external scripts; restart sequences stop then start; status delegates to scripts/status.js. Those target scripts are outside this selected scope.",
+        "The All Features In One Launcher description is not substantiated by a script map alone. The root manifest omits a Node engine floor, while the locked Puppeteer 25.3.0 family declares >=22.12.0."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Fabric v4 — All Features In One Launcher",
+          "status": "UNKNOWN_EXTERNAL_TARGETS_NOT_REVIEWED",
+          "reason": "Manifest declares commands; no source or execution proof for launcher features is supplied by this file."
+        }
+      ],
+      "finding_refs": [],
+      "unknowns": [
+        "Launcher target implementation, active Node version, installation behavior and complete feature availability."
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 12314,
+      "sha256": "75b76ce5f635d8d6f4143814b8e7dcdf791e955e17592e0df0b3eb08329b48b5",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 352
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "75b76ce5f635d8d6f4143814b8e7dcdf791e955e17592e0df0b3eb08329b48b5",
+      "inventory_sha256": "75b76ce5f635d8d6f4143814b8e7dcdf791e955e17592e0df0b3eb08329b48b5",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/package-lock.json",
+      "purpose": "Lockfile v3 pins the root browser automation development dependency graph.",
+      "semantic_analysis": [
+        "Reviewed the complete lockfile, including root entry, every package/version/dependency, resolution/integrity, engine, optional-peer, bin and install-script field. Root devDependencies agrees with package.json Puppeteer range.",
+        "Puppeteer/puppeteer-core 25.3.0 and @puppeteer/browsers 3.0.6 declare Node >=22.12.0. Puppeteer hasInstallScript=true; tarball integrity entries do not by themselves identify a browser binary fetched by that install script.",
+        "All retained non-root package entries have HTTPS npm-registry resolved URLs and sha512 integrity. Optional peer declarations are not proof of required dependencies missing. Top-level lock name vps manager differs from root package name fabric-all; this alone does not prove npm ci failure."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Exact reproducible browser runtime from a lockfile",
+          "status": "NOT_ESTABLISHED",
+          "reason": "Dependency package pins are present; install-script external browser inputs and runtime were not collected."
+        }
+      ],
+      "finding_refs": [],
+      "unknowns": [
+        "Current installed packages/browser bytes, Node compatibility, registry reachability, advisories and install success. No dependency vulnerability claim is made."
+      ]
+    },
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "bytes": 18257,
+      "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 365
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "inventory_sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "evidence_citation",
+      "source08_packet_member": true,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/packages/fabric-cell/bin/fabric-cell.js",
+      "purpose": "Device classification, token/state management, native binary acquisition, master discovery/election, cell joining and HTTP CONNECT/PAC consumer proxy.",
+      "semantic_analysis": [
+        "Reviewed the entire wrapper: platform/binary map, download/cache, device classification, random tokens, health polling, master state/spawn, WebSocket framing/handshake/parser, CONNECT/PAC listeners, core address parsing, sentry joining/reconnect, help and all modal/phone/laptop/VPS paths.",
+        "New native downloads use fixed mutable CDN/GitHub sources without hash validation; cached files use a size threshold. The redirect branch invokes .then on a function with no return value and reuses a closed output stream.",
+        "Health accepts a response body containing ok without checking HTTP status and disables TLS certificate verification for health. Election returns an address after failed polling, and the caller treats loopback as master completion.",
+        "Phone path binds proxy/PAC to 0.0.0.0; inbound CONNECT has no caller authentication and forwards the configured bearer to the Core. The WebSocket handshake puts bearer in Authorization, not in the query; it accepts 101 without checking Sec-WebSocket-Accept.",
+        "Modal/laptop/VPS native join paths advertise fixed bandwidth. VPS disk is calculated from RAM MB rather than disk measurement. Laptop help says local bandwidth proxy, but only the phone path calls startProxy. FABRIC_CDN is advertised but runtime ensureBinary uses constants."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "One npm install; no Git/Go; auto-elect master",
+          "status": "IMPLEMENTED_WRAPPER_INTENT_WITH_VERIFIED_GAPS",
+          "reason": "Runtime acquisition/election exists; download redirect, integrity and startup confirmation gaps remain."
+        },
+        {
+          "claim": "Laptop Cell + bandwidth proxy",
+          "status": "NOT_IMPLEMENTED_AS_LOCAL_PROXY_IN_THIS_WRAPPER",
+          "reason": "Laptop joins native agent; startProxy is invoked only in phone branch. Native-agent proxy capabilities remain unknown."
+        },
+        {
+          "claim": "Phone Cell + bandwidth consumer / socks proxy comment",
+          "status": "SOURCE_WORDING_CONFLICT",
+          "reason": "Phone branch explicitly runs no sentry and creates HTTP CONNECT/PAC, not a SOCKS protocol implementation."
+        },
+        {
+          "claim": "FABRIC_CDN Binary download mirror",
+          "status": "CONTRADICTED_FOR_RUNTIME_DOWNLOAD",
+          "reason": "Only install.js reads this environment variable; this wrapper uses fixed STABLE_CDN/GITHUB_BASE."
+        },
+        {
+          "claim_id": "candidate-000306",
+          "claim": "distributed keyword",
+          "status": "NOT_AN_ATOMIC_TESTABLE_CLAIM",
+          "reason": "Keyword alone is not a distributed-system acceptance assertion."
+        }
+      ],
+      "finding_refs": [
+        "R17-05",
+        "R17-06",
+        "R17-07",
+        "R17-08",
+        "R17-09",
+        "R17-10",
+        "R17-12"
+      ],
+      "unknowns": [
+        "Published binaries, deployed network reachability/firewall, actual remote proxy authorization behavior, native-agent storage/proxy capacity, master runtime acceptance and process persistence."
+      ]
+    },
+    {
+      "path": "packages/fabric-cell/install.js",
+      "bytes": 2273,
+      "sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 43
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+      "inventory_sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/packages/fabric-cell/install.js",
+      "purpose": "Npm postinstall downloads and chmods the platform sentry executable, with environment mirror and GitHub fallback.",
+      "semantic_analysis": [
+        "Reviewed platform fallback, filename, existing-cache threshold, download helper/redirect/error/rename paths, both URLs, install loop, chmod logging and terminal failure handling. Mirror environment is honored here.",
+        "Redirect handling repeats the runtime helper defect. Successful HTTP download is accepted without checksum, executable-format validation or post-download minimum-size check. Existing caches only need >=1 MiB.",
+        "After both ordinary download failures, it prints Download failed and Run: fabric but does not set a nonzero exit code or reject; install() is invoked without a terminal catch. The source comment 100% stable is not evidence of availability."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Postinstall downloads platform binary; 100% stable CDN",
+          "status": "IMPLEMENTED_ATTEMPT_AVAILABILITY_UNPROVEN",
+          "reason": "Download branches exist but network failures are masked at hook completion; no live CDN check was performed."
+        }
+      ],
+      "finding_refs": [
+        "R17-05",
+        "R17-06"
+      ],
+      "unknowns": [
+        "CDN availability, postinstall result, binary provenance, npm script policy and runtime fallback success."
+      ]
+    },
+    {
+      "path": "packages/fabric-cell/uninstall.js",
+      "bytes": 508,
+      "sha256": "a38e396250a01b009ade58c76ec6855925db077606464e0e8f832bfedcc81e98",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 19
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "a38e396250a01b009ade58c76ec6855925db077606464e0e8f832bfedcc81e98",
+      "inventory_sha256": "a38e396250a01b009ade58c76ec6855925db077606464e0e8f832bfedcc81e98",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/packages/fabric-cell/uninstall.js",
+      "purpose": "Best-effort removal of all immediate files under this package bin directory.",
+      "semantic_analysis": [
+        "Reviewed complete existence check, enumeration, per-file unlink, rmdir and log. It removes every immediate file, including the fabric-cell.js wrapper, rather than filtering only downloaded binaries. All filesystem errors are discarded.",
+        "Comment describes postuninstall while the manifest selects preuninstall. This is a lifecycle/documentation mismatch; actual package deletion behavior and operational harm were not established. No path outside this package bin is selected."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Removes downloaded sentry binaries",
+          "status": "BROADER_THAN_DESCRIPTION",
+          "reason": "Unfiltered loop also selects the JavaScript wrapper and other immediate bin files."
+        }
+      ],
+      "finding_refs": [],
+      "unknowns": [
+        "Npm lifecycle support and final filesystem state after uninstall."
+      ]
+    },
+    {
+      "path": "packages/fabric-cell/package.json",
+      "bytes": 877,
+      "sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 44
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+      "inventory_sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/packages/fabric-cell/package.json",
+      "purpose": "Publish @fancide/fabric 3.0.0 CLI/hooks, Node and OS/CPU restrictions, and source-only package file list.",
+      "semantic_analysis": [
+        "Reviewed every field, including escaped v4 description, fabric entry point, install/preuninstall hooks, repository directory, keywords, file allowlist, license, Node >=16 and OS/CPU sets. Native binaries are not declared in the file list; install/runtime download is part of the source design.",
+        "The scoped @fancide/fabric identity differs from the wrapper help npm install -g fabric. This report establishes a source documentation mismatch only; the unscoped registry package was not looked up."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "One npm install, auto-detect device, auto-elect master",
+          "status": "PARTIAL_SOURCE_IMPLEMENTATION_RUNTIME_UNVERIFIED",
+          "reason": "Manifest targets reviewed wrapper/hooks; download/election gaps prevent acceptance from metadata alone."
+        },
+        {
+          "claim": "distributed keyword",
+          "status": "NOT_AN_ATOMIC_TESTABLE_CLAIM",
+          "reason": "Preserved as lexical candidate-000306 without treating it as semantic full review."
+        }
+      ],
+      "finding_refs": [
+        "R17-05",
+        "R17-06",
+        "R17-08",
+        "R17-09",
+        "R17-12"
+      ],
+      "unknowns": [
+        "Published scoped/unscoped package mapping, native binary contents, OS behavior and installation outcome."
+      ]
+    },
+    {
+      "path": "install-fabric-cell.sh",
+      "bytes": 3887,
+      "sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+      "review_depth": "FULL_SEMANTIC",
+      "reviewed_lines": {
+        "first": 1,
+        "last": 106
+      },
+      "reviewed_bytes": "All exact file bytes; no excerpt-only classification.",
+      "baseline_sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+      "inventory_sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+      "baseline_inventory_equal": true,
+      "stable_end_read": true,
+      "prior_category": "no_documented_review_or_evidence",
+      "source08_packet_member": false,
+      "retained_source": "audit/reality/raw/source-audit-r17/source/install-fabric-cell.sh",
+      "purpose": "POSIX installer and connect wrapper mapping OS/arch to a native agent and installing it as fabric-cell.",
+      "semantic_analysis": [
+        "Reviewed all shell branches: strict flags, repository/branch/install-dir overrides, uname mapping and rejection, existing-file bypass, curl/wget downloads and fallback, chmod/log, install/connect/help dispatch and argument/environment forwarding. No shell branch was executed.",
+        "Primary path selects sentry-agent-* names from a mutable branch; fallback is always release v3.0.0. Npm cell helpers instead select fabric-sentry-* names. These are distinct naming/version contracts; artifact availability is unknown.",
+        "An existing path bypasses content/version/permission checks unless forced. Downloads overwrite the installed final path directly and have no digest verification. Connect installs before validating core/token, exports NEXUS_AUTH_TOKEN/FABRIC_NODE_ID, then passes three positional args to the native binary."
+      ],
+      "claim_comparisons": [
+        {
+          "claim": "Fabric Cell simple installer / connect",
+          "status": "IMPLEMENTED_SHELL_FLOW_ARTIFACT_CONTRACT_UNVERIFIED",
+          "reason": "Install/exec code exists; exact expected asset names, version, native argument contract and integrity are not established."
+        }
+      ],
+      "finding_refs": [
+        "R17-11"
+      ],
+      "unknowns": [
+        "Asset existence, downloaded binary version/hash, native positional/environment contract, install permissions and successful deployment."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "R17-01",
+      "status": "VERIFIED_SOURCE_PACKAGING_PATH_CONFLICT",
+      "priority": "P1",
+      "title": "Npm runtime and postinstall disagree on root versus bin binary locations",
+      "evidence": [
+        {
+          "path": "npm-package/bin/fabric.js",
+          "sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+          "lines": [
+            [
+              7,
+              18
+            ],
+            [
+              31,
+              35
+            ],
+            [
+              197,
+              218
+            ],
+            [
+              223,
+              259
+            ],
+            [
+              264,
+              279
+            ]
+          ]
+        },
+        {
+          "path": "npm-package/bin/download.js",
+          "sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+          "lines": [
+            [
+              8,
+              20
+            ],
+            [
+              31,
+              43
+            ]
+          ]
+        },
+        {
+          "path": "npm-package/package.json",
+          "sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+          "lines": [
+            [
+              24,
+              28
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "Client resolution and published file declaration use bin/, while server/agent resolution and postinstall checks use package root. Server/agent binary paths used by this source are not declared in the manifest file list.",
+      "impact": "A package assembled according to the declared bin/ layout can fail server/agent lookup and produce false missing-file postinstall diagnostics. Exact packed artifact contents were not collected.",
+      "proposed_master_action": "Choose one artifact layout and validate the final pack file list against every command; package closure remains pending."
+    },
+    {
+      "id": "R17-02",
+      "status": "VERIFIED_SOURCE_PLATFORM_MAP_CONFLICT",
+      "priority": "P1",
+      "title": "Compute uses different OS/architecture names and advertised Windows arm64 client is unmapped",
+      "evidence": [
+        {
+          "path": "npm-package/bin/fabric.js",
+          "sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+          "lines": [
+            [
+              12,
+              35
+            ],
+            [
+              161,
+              168
+            ]
+          ]
+        },
+        {
+          "path": "npm-package/bin/download.js",
+          "sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+          "lines": [
+            [
+              15,
+              29
+            ]
+          ]
+        },
+        {
+          "path": "npm-package/package.json",
+          "sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+          "lines": [
+            [
+              19,
+              20
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "On Linux/darwin x64 compute constructs fabric-sentry-<platform>-x64, whereas the normal map uses amd64; Windows compute unconditionally chooses the amd64 executable. Windows arm64 is allowed by manifest but absent from client/postinstall maps.",
+      "impact": "The compute path can reject the conventional mapped executable even when present. Windows arm64 coverage cannot be claimed from this wrapper.",
+      "proposed_master_action": "Derive all commands from one tested platform/filename map and adjudicate supported platform declarations."
+    },
+    {
+      "id": "R17-03",
+      "status": "VERIFIED_CONDITIONAL_INTEGRITY_ENFORCEMENT",
+      "priority": "P1",
+      "title": "Bridge/transfer SHA verification can be bypassed by cache or missing checksum",
+      "evidence": [
+        {
+          "path": "bridge-pkg/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              3,
+              9
+            ],
+            [
+              56,
+              68
+            ],
+            [
+              94,
+              115
+            ],
+            [
+              120,
+              154
+            ],
+            [
+              177,
+              199
+            ]
+          ]
+        },
+        {
+          "path": "transfer/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              56,
+              68
+            ],
+            [
+              120,
+              154
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "A cache larger than 100000 bytes returns before checksum validation. An unavailable, malformed, non-200 or errored checksum fetch returns null and download proceeds to executable launch with only a warning. A supplied mismatching checksum is correctly rejected.",
+      "impact": "The unconditional validates SHA256 description is false for reachable source branches. No malicious content or deployed compromise is claimed.",
+      "proposed_master_action": "Use a trusted immutable digest bound to platform/version and validate caches and newly downloaded content before execution; define fail-closed checksum failure behavior."
+    },
+    {
+      "id": "R17-04",
+      "status": "VERIFIED_NONATOMIC_UNVERSIONED_CACHE",
+      "priority": "P2",
+      "title": "Bridge/transfer downloads directly into a shared unversioned executable path",
+      "evidence": [
+        {
+          "path": "bridge-pkg/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              49,
+              63
+            ],
+            [
+              72,
+              89
+            ],
+            [
+              133,
+              137
+            ]
+          ]
+        },
+        {
+          "path": "transfer/bin/download-and-run.js",
+          "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7",
+          "lines": [
+            [
+              49,
+              63
+            ],
+            [
+              72,
+              89
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "The cache filename omits package version, platform and architecture. The downloader streams into that final filename, while isCached accepts any size over 100000. Non-200 rejection leaves output-stream cleanup unspecified and no file-stream error handler/request timeout is installed.",
+      "impact": "Another invocation can see an incomplete sufficiently large file as cached; version or architecture reuse is possible with a reused home directory. These are source-enabled conditions, not observed runtime races.",
+      "proposed_master_action": "Stage downloads to unique files, fully verify and atomically rename, and key caches by source version/platform/architecture with bounded request handling."
+    },
+    {
+      "id": "R17-05",
+      "status": "VERIFIED_REDIRECT_CONTROL_FLOW_DEFECT",
+      "priority": "P1",
+      "title": "Both fabric-cell download helpers call .then on an undefined recursive result",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              38,
+              53
+            ]
+          ]
+        },
+        {
+          "path": "packages/fabric-cell/install.js",
+          "sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+          "lines": [
+            [
+              15,
+              28
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "The inner go function calls the HTTP request API without returning a promise. Its redirect branch closes/deletes the original output and calls go(location).then(...). The recursive call returns undefined; the branch cannot chain as written, and it reuses the closed stream and initially selected protocol.",
+      "impact": "A redirect response triggers erroneous control flow rather than a valid redirected download. No live redirect endpoint or installer was executed.",
+      "proposed_master_action": "Implement bounded redirect following with resolved locations, per-request protocol and stream lifecycle, then validate in an independent new package cohort."
+    },
+    {
+      "id": "R17-06",
+      "status": "VERIFIED_NATIVE_INPUT_AND_POSTINSTALL_GAPS",
+      "priority": "P1",
+      "title": "Fabric-cell accepts unverified native downloads and ordinary install failure does not fail the hook",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              26,
+              29
+            ],
+            [
+              55,
+              74
+            ]
+          ]
+        },
+        {
+          "path": "packages/fabric-cell/install.js",
+          "sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+          "lines": [
+            [
+              8,
+              12
+            ],
+            [
+              31,
+              43
+            ]
+          ]
+        },
+        {
+          "path": "packages/fabric-cell/package.json",
+          "sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+          "lines": [
+            [
+              8,
+              11
+            ],
+            [
+              26,
+              31
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "The native download sources are mutable CDN/GitHub branches, no expected digest is checked, cached files are trusted by size, and a newly fetched 200 response is returned without executable-format or post-download size verification. After both normal postinstall download failures, install logs an error and returns without a nonzero exit status.",
+      "impact": "Npm hook completion is not evidence that the required native binary exists or is source/version bound. Download integrity and operational success remain unproved.",
+      "proposed_master_action": "Bind native artifacts to the exact candidate by digest/version/platform, validate before publication, and make required install failure explicit."
+    },
+    {
+      "id": "R17-07",
+      "status": "VERIFIED_NETWORK_AUTHENTICATION_SURFACE",
+      "priority": "P1",
+      "title": "Phone CONNECT listener is reachable on all interfaces and forwards the configured Core token",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              191,
+              207
+            ],
+            [
+              211,
+              219
+            ],
+            [
+              325,
+              333
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "Phone mode binds the CONNECT proxy to 0.0.0.0:1080 and PAC to 0.0.0.0:1081. The incoming CONNECT handler checks no caller credential, then cWS sends the configured share/user token as a bearer to the Core.",
+      "impact": "Any peer able to reach the listener can ask it to use that configured credential for targets accepted by the remote Core. Actual external/LAN reachability and the Core policy were not tested; intended phone-sharing trust policy needs explicit ownership.",
+      "proposed_master_action": "Define and document the proxy trust boundary; choose explicit bind/access policy and inbound authentication consistent with intended sharing rather than implicitly delegating owner credentials."
+    },
+    {
+      "id": "R17-08",
+      "status": "VERIFIED_CONDITIONAL_SOURCE_INTERFACE_CONFLICT",
+      "priority": "P1",
+      "title": "Auto-election forces insecure Core mode without the frozen server required explicit opt-in",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              147,
+              164
+            ]
+          ]
+        }
+      ],
+      "auxiliary_frozen_source_evidence": {
+        "path": "nexus/cmd/server/main.go",
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "lines": [
+          [
+            1850,
+            1853
+          ]
+        ],
+        "scope": "Partial exact-source08 evidence already reviewed for system08 investigation; not counted as a 16th R17 full file."
+      },
+      "verified_behavior": "The launcher sets NEXUS_DISABLE_TLS=true and inherits all other environment. Exact frozen source08 server main exits unless FABRIC_ALLOW_INSECURE_CORE=true is also explicitly supplied. In an environment lacking that opt-in, a binary built from this frozen main refuses startup.",
+      "impact": "The auto-elect path conflicts with the frozen server startup contract under its ordinary unopted-in environment. Whether the downloaded binary was built from that main is unknown.",
+      "proposed_master_action": "Align launcher and server with a secure startup/health contract. Preserve the server explicit insecurity guard; do not silently enable insecure mode to produce a green result."
+    },
+    {
+      "id": "R17-09",
+      "status": "VERIFIED_UNCONFIRMED_MASTER_COMPLETION",
+      "priority": "P2",
+      "title": "Master election returns a loopback master result even after health polling fails",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              122,
+              135
+            ],
+            [
+              137,
+              165
+            ],
+            [
+              336,
+              348
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "After 20 unsuccessful polls, tryElectMaster returns 127.0.0.1:port rather than a failure. The caller returns on a loopback result with the source comment we ARE the master. Health matching accepts a body containing ok without HTTP-status validation; the HTTPS health request disables certificate verification.",
+      "impact": "Control flow can stop joining without establishing a live owned master; a matching health response alone does not prove process identity or secure endpoint identity. No successful election was observed.",
+      "proposed_master_action": "Require explicit terminal startup confirmation tied to the owned process and configured secure endpoint; surface bounded failure rather than treating unconfirmed startup as completion."
+    },
+    {
+      "id": "R17-10",
+      "status": "VERIFIED_UNMEASURED_CAPACITY_ADVERTISEMENT",
+      "priority": "P2",
+      "title": "VPS disk offering is derived from RAM MB rather than disk capacity",
+      "evidence": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              354,
+              362
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "diskGB is Math.floor((info.ramMB||4096)*0.5) and is emitted as disk=<diskGB> in SENTRY_OFFERING. There is no disk measurement in this calculation; bandwidth offerings in selected join branches are constants.",
+      "impact": "This wrapper cannot substantiate advertised disk or bandwidth capacity. Whether the native agent validates or replaces these declarations is unknown.",
+      "proposed_master_action": "Use measured capacity with units and provenance or mark the offer unavailable/unverified until the native admission contract validates it."
+    },
+    {
+      "id": "R17-11",
+      "status": "VERIFIED_INSTALL_INPUT_CONTRACT_GAPS",
+      "priority": "P1",
+      "title": "Shell installer uses a distinct mutable asset contract and overwrites the executable directly",
+      "evidence": [
+        {
+          "path": "install-fabric-cell.sh",
+          "sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+          "lines": [
+            [
+              10,
+              18
+            ],
+            [
+              21,
+              40
+            ],
+            [
+              42,
+              68
+            ],
+            [
+              76,
+              86
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "Primary sentry-agent-* inputs come from a configurable branch; fallback is fixed v3.0.0. Any existing fabric-cell file bypasses download checks unless forced. Download writes directly to the installed final path with no digest validation or atomic publication. Npm helpers use fabric-sentry-* names instead.",
+      "impact": "This installer is not bound to source08 or another immutable artifact cohort by its source contract. Asset existence, filename equivalence and the native positional-argument contract remain unknown; no 404 or deployment failure is invented.",
+      "proposed_master_action": "Publish one exact installer/artifact/version/interface contract with retained hashes and safe staged replacement before offering deployment instructions."
+    },
+    {
+      "id": "R17-12",
+      "status": "VERIFIED_HELP_IMPLEMENTATION_MISMATCH",
+      "priority": "P2",
+      "title": "Download repair and mirror/package help claims exceed the selected implementations",
+      "evidence": [
+        {
+          "path": "npm-package/bin/fabric.js",
+          "sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+          "lines": [
+            [
+              71,
+              88
+            ],
+            [
+              264,
+              280
+            ]
+          ]
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+          "lines": [
+            [
+              26,
+              29
+            ],
+            [
+              55,
+              70
+            ],
+            [
+              267,
+              290
+            ],
+            [
+              325,
+              333
+            ],
+            [
+              351,
+              362
+            ]
+          ]
+        },
+        {
+          "path": "packages/fabric-cell/package.json",
+          "sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+          "lines": [
+            [
+              2,
+              10
+            ]
+          ]
+        }
+      ],
+      "verified_behavior": "Npm cmdDownload only reports file existence. Cell help advertises FABRIC_CDN but runtime downloads use constants, and help shows npm install -g fabric while its manifest names @fancide/fabric. Help says laptop bandwidth proxy, while the local proxy call exists only in phone mode; the phone path uses HTTP CONNECT/PAC and no sentry.",
+      "impact": "The documented commands, package identity, environment control and local proxy behavior do not form one consistent source-level operational contract. Registry aliases and native-agent capabilities were not investigated.",
+      "proposed_master_action": "Reconcile operator instructions to exact package identity, implemented command behavior, supported device roles and the final artifact cohort; retain native capability unknowns."
+    }
+  ],
+  "finding_summary": {
+    "count": 12,
+    "P1": 8,
+    "P2": 4,
+    "meaning": "Priorities are independent review judgments for the stated source conditions. No installer/native behavior is claimed as observed runtime failure or exploitation."
+  },
+  "claim_candidate_dispositions": [
+    {
+      "id": "candidate-000302",
+      "path": "npm-package/package.json",
+      "source_sha256": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "line": 4,
+      "disposition": "OVERBROAD_UNVERIFIED_WITH_SOURCE_CONTRACT_GAPS",
+      "master_ledger_modified": false
+    },
+    {
+      "id": "candidate-000306",
+      "path": "packages/fabric-cell/package.json",
+      "source_sha256": "8de378aed37a3fde4b98db42199c24eb06f6af73df141ae725284e31868c22ab",
+      "line": 22,
+      "disposition": "LEXICAL_KEYWORD_NOT_ATOMIC_CLAIM",
+      "master_ledger_modified": false
+    }
+  ],
+  "lockfile_static_checks": {
+    "entries": 25,
+    "all_registry_https_sha512": true,
+    "all_dev": true,
+    "root_dependency_matches": true
+  },
+  "execution": {
+    "product_scripts_executed": 0,
+    "tests_started_or_rerun": 0,
+    "package_installs": 0,
+    "downloads": 0,
+    "deployments": 0,
+    "verification": "Local byte/JSON/source-reference checks only. No source was evaluated or installer executed. Separately authorized system08 causal properties are reported in their own system08 report, not counted as R17 runtime evidence."
+  },
+  "unknowns": [
+    "Actual published package/tarball membership, checksums/signatures, package registry aliases, native versions and platform executable formats.",
+    "Whether the live CDN returns direct content, redirects, valid executable data or a valid trusted checksum; no live availability assertion.",
+    "Native bridge, client, sentry and server command/environment behavior, proxy/storage capacity and mesh operation.",
+    "Current Node/npm lifecycle behavior, root launcher target implementation, browser install-script outputs and dependency vulnerability status.",
+    "Phone network reachability and intended trust policy; the source authentication surface is verified but no compromise or external exposure was observed.",
+    "Whether a downloaded server binary matches frozen source08; the TLS startup conflict is explicitly conditional on that exact main/config.",
+    "Source09 composition/build/acceptance and deployment remain master owned; no R17 result certifies a current application or release."
+  ],
+  "master_handoff": {
+    "bounded_report_consistency_gaps": [
+      "Align operator package identity and version (@omega-vps/fabric, @fabric/bridge, @fancide/fabric and help fabric) with exact artifacts before treating them as one deployment workflow.",
+      "Reconcile root versus bin paths, x64 versus amd64, Windows arm64 declarations, sentry-agent versus fabric-sentry filenames and fixed fallback v3.0.0 versus a branch override.",
+      "Describe cmdDownload as implemented or implement a separately reviewed repair path; document which mirror variable is actually honored and which device paths start a local proxy.",
+      "Pin/verify executable inputs and retain native artifact provenance; source-only or lockfile integrity is insufficient for remotely downloaded executables.",
+      "Preserve server TLS guard and explicit proxy trust boundaries; do not silently weaken authentication or enable insecure startup to match launcher claims.",
+      "Declare/record the Node >=22.12.0 floor implied by the root locked browser tooling, alongside any lower wrapper-specific engine floors.",
+      "Obtain new package/deployment validation on the eventual exact candidate and pack list before closing these gaps; no completed tests were rerun here."
+    ],
+    "writes_to_master_reports": 0,
+    "application08_or_source09_acceptance": "NOT_CLAIMED",
+    "deployment_readiness": "NOT_CERTIFIED"
+  },
+  "raw_manifest": {
+    "path": "audit/reality/raw/source-audit-r17/raw-manifest.json",
+    "sha256": "2b3d8471c928939f9bd1f3630bb6016d52878a22695a93eaebe1cbafd010d062",
+    "file_count": 16,
+    "total_bytes": 85360,
+    "self_excluded": true
+  },
+  "validation": {
+    "all_selected_baseline_inventory_current_hashes_equal": true,
+    "all_full_reviews_have_purpose_analysis_claim_comparison_and_unknowns": true,
+    "all_finding_source_hashes_equal_selected_files": true,
+    "actual_runtime_evidence": "NONE_FOR_R17"
+  }
+}

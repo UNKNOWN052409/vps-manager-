@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "task": "R27-MIGRATION-INDEPENDENT",
+  "purpose": "Supplementary fail-closed controls with exact zero-test exit semantics; no full-discovery rerun",
+  "host": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+  "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "observer_sha256": "3d7db769da403aeaa3270cf3c3c2a4a6cef077014e2e7536bd50599467d48e69",
+  "plan_sha256": "b9232ba3f97f4b8df770984a8c875cbeeb0e67889f454f2ea1ec94d0251e4232",
+  "packet_sha256": "063f0419b82586dae26ab2bab7e52113c5e8975960cb488ddea03c1667ab6f30",
+  "max_concurrent_jobs": 1,
+  "unittest_program": {
+    "path": "/usr/local/lib/python3.12/unittest/main.py",
+    "sha256": "db58280574389c0d6cba9559cc51e1787f5b418c4e85d354aa55ca43335c487a",
+    "runTests_source": "    def runTests(self):\n        if self.catchbreak:\n            installHandler()\n        if self.testRunner is None:\n            self.testRunner = runner.TextTestRunner\n        if isinstance(self.testRunner, type):\n            try:\n                try:\n                    testRunner = self.testRunner(verbosity=self.verbosity,\n                                                 failfast=self.failfast,\n                                                 buffer=self.buffer,\n                                                 warnings=self.warnings,\n                                                 tb_locals=self.tb_locals,\n                                                 durations=self.durations)\n                except TypeError:\n                    # didn't accept the tb_locals or durations argument\n                    testRunner = self.testRunner(verbosity=self.verbosity,\n                                                 failfast=self.failfast,\n                                                 buffer=self.buffer,\n                                                 warnings=self.warnings)\n            except TypeError:\n                # didn't accept the verbosity, buffer or failfast arguments\n                testRunner = self.testRunner()\n        else:\n            # it is assumed to be a TestRunner instance\n            testRunner = self.testRunner\n        self.result = testRunner.run(self.test)\n        if self.exit:\n            if self.result.testsRun == 0 and len(self.result.skipped) == 0:\n                sys.exit(_NO_TESTS_EXITCODE)\n            elif self.result.wasSuccessful():\n                sys.exit(0)\n            else:\n                sys.exit(1)\n",
+    "no_tests_exit_code": 5
+  },
+  "controls": {
+    "missing-go": {
+      "argv": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_log_migrations.py",
+        "-v"
+      ],
+      "exit_code": 5,
+      "expected_exit": 5,
+      "stdout": "",
+      "stderr": "setUpModule (test_log_migrations) ... ERROR\n\n======================================================================\nERROR: setUpModule (test_log_migrations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/r27-controls-_wkom100/missing-go/source/scripts/reality/test_log_migrations.py\", line 264, in setUpModule\n    raise RuntimeError('Go compiler is required for log migration properties; put go on PATH')\nRuntimeError: Go compiler is required for log migration properties; put go on PATH\n\n----------------------------------------------------------------------\nRan 0 tests in 0.001s\n\nFAILED (errors=1)\n",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "c1df46f989e11d90f394ae37923aafaca87a5dc3260d2db79c68ce5ae6461a63",
+      "tests_run": 0,
+      "test_roots_executed": 0,
+      "module_fixture_errors": 1,
+      "skipped": 0,
+      "source_initial": {
+        "scripts/reality/test_log_migrations.py": {
+          "bytes": 12990,
+          "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+        },
+        "_migrate_internal_log.py": {
+          "bytes": 11221,
+          "sha256": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204"
+        },
+        "_migrate_log_srv.py": {
+          "bytes": 5045,
+          "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+        }
+      },
+      "source_final": {
+        "scripts/reality/test_log_migrations.py": {
+          "bytes": 12990,
+          "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+        },
+        "_migrate_internal_log.py": {
+          "bytes": 11221,
+          "sha256": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204"
+        },
+        "_migrate_log_srv.py": {
+          "bytes": 5045,
+          "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+        }
+      },
+      "seconds": 0.18603851401712745,
+      "checks": {
+        "expected_nonzero_exit": true,
+        "module_setup_error": true,
+        "zero_tests_executed": true,
+        "exactly_one_fixture_error": true,
+        "required_diagnostic": true,
+        "no_skip": true,
+        "source_unchanged": true,
+        "timeout_bound_met": true,
+        "process_group_gone": true,
+        "no_r22_temp": true
+      },
+      "accepted": true
+    },
+    "missing-helper": {
+      "argv": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_log_migrations.py",
+        "-v"
+      ],
+      "exit_code": 5,
+      "expected_exit": 5,
+      "stdout": "",
+      "stderr": "setUpModule (test_log_migrations) ... ERROR\n\n======================================================================\nERROR: setUpModule (test_log_migrations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/r27-controls-_wkom100/missing-helper/source/scripts/reality/test_log_migrations.py\", line 261, in setUpModule\n    raise FileNotFoundError('required migration helper is missing: ' + str(HELPERS / name))\nFileNotFoundError: required migration helper is missing: /tmp/r27-controls-_wkom100/missing-helper/source/_migrate_internal_log.py\n\n----------------------------------------------------------------------\nRan 0 tests in 0.001s\n\nFAILED (errors=1)\n",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1d05cdb807461e0d5969dac3c41ddbcb4f554b7376c5a81a0c34e1fe0a2745a2",
+      "tests_run": 0,
+      "test_roots_executed": 0,
+      "module_fixture_errors": 1,
+      "skipped": 0,
+      "source_initial": {
+        "scripts/reality/test_log_migrations.py": {
+          "bytes": 12990,
+          "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+        },
+        "_migrate_log_srv.py": {
+          "bytes": 5045,
+          "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+        }
+      },
+      "source_final": {
+        "scripts/reality/test_log_migrations.py": {
+          "bytes": 12990,
+          "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+        },
+        "_migrate_log_srv.py": {
+          "bytes": 5045,
+          "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+        }
+      },
+      "seconds": 0.18614710099063814,
+      "checks": {
+        "expected_nonzero_exit": true,
+        "module_setup_error": true,
+        "zero_tests_executed": true,
+        "exactly_one_fixture_error": true,
+        "required_diagnostic": true,
+        "no_skip": true,
+        "source_unchanged": true,
+        "timeout_bound_met": true,
+        "process_group_gone": true,
+        "no_r22_temp": true
+      },
+      "accepted": true
+    }
+  },
+  "temporary_root": "/tmp/r27-controls-_wkom100",
+  "temporary_root_removed": true,
+  "all_expected": true
+}

@@ -189,43 +189,109 @@ func TestReadLoopReceivesCmd(t *testing.T) {
 		t.Skip("WS loop test on Linux")
 	}
 
-	upgrader := websocket.Upgrader{CheckOrigin: checkTestOrigin}
-	commandReceived := make(chan []byte, 1)
-	serverDone := make(chan bool, 1)
+	const timeout = 5 * time.Second
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	deadline, _ := ctx.Deadline()
+	cmd := protocol.Command{Action: "exec", CmdID: "test-cmd-1", Params: map[string]string{"cmd": "echo hello"}}
+	received := make(chan protocol.CommandResult, 1)
+	serverErrors := make(chan error, 1)
+	serverConns := make(chan *websocket.Conn, 1)
+	handlerStarted := make(chan struct{})
+	handlerDone := make(chan struct{})
+	upgrader := websocket.Upgrader{CheckOrigin: checkTestOrigin, HandshakeTimeout: timeout}
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(handlerStarted)
+		defer close(handlerDone)
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
-			t.Logf("upgrade: %v", err)
+			serverErrors <- fmt.Errorf("upgrade: %w", err)
 			return
 		}
-		cmd := protocol.Command{Action: "exec", CmdID: "test-cmd-1", Params: map[string]string{"cmd": "echo hello"}}
+		defer conn.Close()
+		serverConns <- conn
+		if err := conn.SetWriteDeadline(deadline); err != nil {
+			serverErrors <- fmt.Errorf("set server write deadline: %w", err)
+			return
+		}
+		if err := conn.SetReadDeadline(deadline); err != nil {
+			serverErrors <- fmt.Errorf("set server read deadline: %w", err)
+			return
+		}
 		env := protocol.NewEnvelope(protocol.TypeCommand, cmd)
-		conn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(env))
-		commandReceived <- []byte("sent")
-
-		conn.SetReadDeadline(time.Now().Add(2 * time.Second))
-		conn.ReadMessage()
-		conn.Close()
-		serverDone <- true
+		if err := conn.WriteMessage(websocket.TextMessage, protocol.MarshalEnv(env)); err != nil {
+			serverErrors <- fmt.Errorf("send command: %w", err)
+			return
+		}
+		for {
+			var env protocol.Envelope
+			if err := conn.ReadJSON(&env); err != nil {
+				serverErrors <- fmt.Errorf("read result envelope: %w", err)
+				return
+			}
+			switch env.Type {
+			case protocol.TypeStateEvent, protocol.TypeLifespan:
+				continue
+			case protocol.TypeResult:
+				result, err := protocol.UnmarshalResult(env.Data)
+				if err != nil {
+					serverErrors <- fmt.Errorf("decode command result: %w", err)
+					return
+				}
+				received <- result
+				return
+			default:
+				serverErrors <- fmt.Errorf("unexpected envelope type %q", env.Type)
+				return
+			}
+		}
 	}))
-	defer srv.Close()
+
+	var conn *websocket.Conn
+	var readerDone chan struct{}
+	t.Cleanup(func() {
+		cancel()
+		if conn != nil {
+			_ = conn.Close()
+		}
+		select {
+		case serverConn := <-serverConns:
+			_ = serverConn.Close()
+		default:
+		}
+		srv.Close()
+		if readerDone != nil {
+			select {
+			case <-readerDone:
+			case <-time.After(timeout):
+				t.Error("readLoop did not exit during cleanup")
+			}
+		}
+		select {
+		case <-handlerStarted:
+			select {
+			case <-handlerDone:
+			case <-time.After(timeout):
+				t.Error("WebSocket handler did not exit during cleanup")
+			}
+		default:
+		}
+	})
 
 	wsURL := "ws" + strings.TrimPrefix(srv.URL, "http")
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
 	e := newExecutor("test", "tok", make(chan protocol.CommandResult, 1), nil, nil)
+	// Authorize only this fixture's command, independent of the host's exec policy.
+	e.execWhitelist = []string{cmd.Params["cmd"]}
 	a := &agent{
-		id:           "test",
-		token:        "tok",
-		baseHost:     "localhost",
-		basePort:     9090,
-		nexusURL:     *mustParseURL(wsURL),
-		exec:         e,
-		resultCh:     e.resultCh,
-		statsCol:     nil,
-		stateEventCh: make(chan protocol.StateEvent, 1024),
+		id:            "test",
+		token:         "tok",
+		baseHost:      "localhost",
+		basePort:      9090,
+		nexusURL:      *mustParseURL(wsURL),
+		exec:          e,
+		resultCh:      e.resultCh,
+		statsCol:      nil,
+		stateEventCh:  make(chan protocol.StateEvent, 1024),
 		streamFrameCh: make(chan protocol.StreamFrame, 4096),
 		streamDataCh:  make(chan streamDataPayload, 4096),
 		streams:       make(map[string]net.Conn),
@@ -236,43 +302,43 @@ func TestReadLoopReceivesCmd(t *testing.T) {
 		cancel:        cancel,
 	}
 
-	// Connect to server
-	dialer := websocket.DefaultDialer
-	conn, _, err := dialer.Dial(wsURL, nil)
+	dialer := websocket.Dialer{HandshakeTimeout: timeout}
+	var response *http.Response
+	var err error
+	conn, response, err = dialer.DialContext(ctx, wsURL, nil)
 	if err != nil {
+		if response != nil && response.Body != nil {
+			_ = response.Body.Close()
+		}
 		t.Fatalf("dial: %v", err)
 	}
-	defer conn.Close()
-
 	a.connMu.Lock()
 	a.conn = conn
 	a.connMu.Unlock()
 
-	done := make(chan bool, 1)
+	readerDone = make(chan struct{})
 	go func() {
-		err := a.readLoop(conn, e.resultCh)
-		if err != nil {
-			t.Logf("readLoop exited: %v", err)
-		}
-		done <- true
+		defer close(readerDone)
+		_ = a.readLoop(conn, e.resultCh)
 	}()
 
-	// Wait for server to send command
-	<-commandReceived
-
-	// Read result from resultCh
+	// Observe the outbound wire result; sendLoop is the sole resultCh consumer.
 	select {
-	case res := <-e.resultCh:
-		t.Logf("result: success=%v output=%s", res.Success, res.Output)
-		if res.CmdID != "test-cmd-1" {
-			t.Fatalf("expected cmd_id test-cmd-1, got %s", res.CmdID)
+	case res := <-received:
+		if res.CmdID != cmd.CmdID {
+			t.Fatalf("command ID = %q, want %q", res.CmdID, cmd.CmdID)
 		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("timeout waiting for command result")
+		if !res.Success {
+			t.Fatalf("echo command failed: %s", res.Output)
+		}
+		if res.Output != "hello\n" {
+			t.Fatalf("command output = %q, want %q", res.Output, "hello\n")
+		}
+	case err := <-serverErrors:
+		t.Fatal(err)
+	case <-ctx.Done():
+		t.Fatalf("timeout waiting for command result over WebSocket: %v", ctx.Err())
 	}
-
-	cancel()
-	<-done
 }
 
 func mustParseURL(raw string) *url.URL {

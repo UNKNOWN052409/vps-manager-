@@ -1,0 +1,516 @@
+{
+  "source_manifest_sha256": "cc25f5ac62f71395bb953d9cabe1e9701476f5691d28b45d6f6c098de36d64ac",
+  "files_checked": 1082,
+  "seconds": 452.145,
+  "exit_code": 1,
+  "checks": {
+    "python": {
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.545,
+      "output": "test_all_repository_check_and_audit_scripts_compile (test_audit_scripts.AuditScriptSyntax.test_all_repository_check_and_audit_scripts_compile) ... ok\ntest_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts.test_a_failing_module_cannot_be_hidden_by_successful_siblings) ... ok\ntest_dependency_and_nested_checkout_instructions_are_not_local_policy (test_checks.RepositoryContracts.test_dependency_and_nested_checkout_instructions_are_not_local_policy) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts.test_duplicate_and_empty_module_sets_are_rejected) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts.test_fresh_race_mode_reaches_every_test_process) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts.test_generated_workspaces_run_each_declared_module_once) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts.test_instruction_growth_and_retired_contract_copies_are_rejected) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts.test_missing_tool_is_a_failure) ... ok\ntest_nested_rules_and_skills_cannot_bypass_context_budget (test_checks.RepositoryContracts.test_nested_rules_and_skills_cannot_bypass_context_budget) ... ok\ntest_retired_packages_cannot_return_unchecked (test_checks.RepositoryContracts.test_retired_packages_cannot_return_unchecked) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts.test_source_directory_names_do_not_skip_builds) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts.test_swallowed_gate_failures_are_rejected) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts.test_workspace_cannot_execute_outside_its_root) ... ok\ntest_cli_check_reports_staleness_without_writing (test_inventory.InventoryContracts.test_cli_check_reports_staleness_without_writing) ... ok\ntest_cli_reports_parse_decode_and_read_errors (test_inventory.InventoryContracts.test_cli_reports_parse_decode_and_read_errors) ... ok\ntest_nested_checkouts_are_separate_from_active_instruction_totals (test_inventory.InventoryContracts.test_nested_checkouts_are_separate_from_active_instruction_totals) ... ok\ntest_nonempty_lines_and_assertive_headings_are_retained (test_inventory.InventoryContracts.test_nonempty_lines_and_assertive_headings_are_retained) ... ok\ntest_reviews_require_matching_document_and_fresh_source_bytes (test_inventory.InventoryContracts.test_reviews_require_matching_document_and_fresh_source_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.322s\n\nOK\n",
+      "output_sha256": "0923d96d6c9a983becc6301c5644eeed1f5ef9f0b78a992a9abb90bee678a132",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "policy": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.112,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "thermal_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^TestProperty(StartStopOwnsWorkerGeneration|ConcurrentStartStopTerminates)$",
+        "./internal/bandwidth_merger/thermal"
+      ],
+      "exit_code": 0,
+      "seconds": 2.319,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/bandwidth_merger/thermal\t1.282s\n",
+      "output_sha256": "f7726865665c5dbd14d0ae1e1fe83671c90f067da06ed571221a3dd60017b55c",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "snapshot_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^Test(ProcessRuntimeMetadataSnapshotsDoNotAlias|ManagerProcessSnapshotsDoNotAlias)$",
+        "./internal/executor"
+      ],
+      "exit_code": 1,
+      "seconds": 1.123,
+      "output": "# github.com/omega-vps/sentry/internal/executor [github.com/omega-vps/sentry/internal/executor.test]\ninternal/executor/snapshot_property_test.go:177:13: not enough arguments in call to NewManager\n\thave ()\n\twant (ShellDetector)\ninternal/executor/snapshot_property_test.go:233:13: not enough arguments in call to NewManager\n\thave ()\n\twant (ShellDetector)\nFAIL\tgithub.com/omega-vps/sentry/internal/executor [build failed]\nFAIL\n",
+      "output_sha256": "27ae00dfe0be8c5f7eeff6a059270a45c1749b8305960d2d5fc3b441516dce5f",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "client_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^TestSocks5HandshakeThroughTunnel$",
+        "./cmd/omegavps"
+      ],
+      "exit_code": 0,
+      "seconds": 18.931,
+      "output": "ok  \tgithub.com/omega-vps/client/cmd/omegavps\t8.445s\n",
+      "output_sha256": "ada713437b3d6adae573796ba1ba1381fcceff756214050c536b913882d4a879",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "terminal_reader_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^Test(SessionReadPartitionProperty|SessionReadZeroLengthDoesNotWaitOrConsume|SessionConcurrentReadsPreserveAllBytes|AttachInputFinalBytesBeforeErrorProperty|AttachInputSkipsEmptyReads)$",
+        "./internal/terminal"
+      ],
+      "exit_code": 0,
+      "seconds": 6.832,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/terminal\t4.310s\n",
+      "output_sha256": "265eac79d66f33c6b8e3a4cd0525fe510fea3e45cf49f2a2ac283835bf3da425",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "terminal_reader_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "terminal_reader"
+      ],
+      "exit_code": 0,
+      "seconds": 11.74,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"terminal_reader\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"afb93530c2e71a2540cd940baa8bfb6a131388098eeec92704f0a414e2eaff4b\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestSessionReadPartitionProperty|TestAttachInputFinalBytesBeforeErrorProperty)$\",\"./internal/terminal\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/terminal\\t0.033s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestSessionReadPartitionProperty (0.01s)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[1] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[2_3_7] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[4096] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[0_1_0_257] (0.00s)\\n        read_property_test.go:80: partition changed stream: got 4097 bytes, want 8193\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[1] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[2_3_7] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[4096] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[0_1_0_257] (0.00s)\\n        read_property_test.go:80: partition changed stream: got 2218 bytes, want 8193\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[1] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[2_3_7] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[4096] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[0_1_0_257] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[1] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[2_3_7] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[4096] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[0_1_0_257] (0.00s)\\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\\n--- FAIL: TestAttachInputFinalBytesBeforeErrorProperty (10.01s)\\n    read_property_test.go:268: size=1, error=EOF: final bytes discarded; got 0 bytes, want 1\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/terminal\\t10.020s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "936ae5d7a070ccad0fe5fdc3b42fb4266fd77be6ab2ee20059771c985ce4310f",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "deployment_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^Test(DeploymentSnapshotOwnershipProperty|StartDeploymentSnapshotLifecycleProperty|DeploymentSnapshotConcurrentCoherence)$",
+        "./internal/deploy"
+      ],
+      "exit_code": 0,
+      "seconds": 16.169,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/deploy\t14.769s\n",
+      "output_sha256": "2e59beb5781eb40b7cd56e661f67740913edf1ffbca579d836bbb52bef58643e",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "deployment_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "deployment"
+      ],
+      "exit_code": 0,
+      "seconds": 2.177,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"deployment\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"40a1458570448a89dc0b08383d083910a7fa70ef2299633b7cfd6b99010d7d9d\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestDeploymentSnapshotOwnershipProperty)$\",\"./internal/deploy\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/nexus/internal/deploy\\t0.034s\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestDeploymentSnapshotOwnershipProperty (0.00s)\\n    snapshot_property_test.go:29: sample 0: engine retained caller-owned config\\nFAIL\\nFAIL\\tgithub.com/omega-vps/nexus/internal/deploy\\t0.004s\\nFAIL\\n\"}}}\n",
+      "output_sha256": "ef034ac9193fd251069d21c20a7fc33798b52d0ff445047b98ae7efafff0af16",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "executor_meta_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_meta"
+      ],
+      "exit_code": 1,
+      "seconds": 0.582,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"executor_meta\",\"regression_sensitive\":false,\"pre_fix_source_sha256\":\"aeaaf6a4968271cc7206220757b0c5b45bb54f3d42e4d49b607899f6a2188b89\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestProcessRuntimeMetadataSnapshotsDoNotAlias)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":1,\"output\":\"# github.com/omega-vps/sentry/internal/executor [github.com/omega-vps/sentry/internal/executor.test]\\ninternal/executor/snapshot_property_test.go:177:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\ninternal/executor/snapshot_property_test.go:233:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor [build failed]\\nFAIL\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"# github.com/omega-vps/sentry/internal/executor [github.com/omega-vps/sentry/internal/executor.test]\\ninternal/executor/snapshot_property_test.go:177:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\ninternal/executor/snapshot_property_test.go:233:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor [build failed]\\nFAIL\\n\"}}}\n",
+      "output_sha256": "12652301ca81adf9b9b21ce9131d4f98542ed8383f63a4bc0b05df6fbcf1e617",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "executor_process_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_process"
+      ],
+      "exit_code": 1,
+      "seconds": 0.576,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"executor_process\",\"regression_sensitive\":false,\"pre_fix_source_sha256\":\"361a4fc83357344bff36213883984599b21b3af296109b7397ccf8717fbe69c6\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestManagerProcessSnapshotsDoNotAlias)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":1,\"output\":\"# github.com/omega-vps/sentry/internal/executor [github.com/omega-vps/sentry/internal/executor.test]\\ninternal/executor/snapshot_property_test.go:177:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\ninternal/executor/snapshot_property_test.go:233:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor [build failed]\\nFAIL\\n\"},\"pre_fix\":{\"exit_code\":1,\"output\":\"# github.com/omega-vps/sentry/internal/executor [github.com/omega-vps/sentry/internal/executor.test]\\ninternal/executor/snapshot_property_test.go:177:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\ninternal/executor/snapshot_property_test.go:233:13: not enough arguments in call to NewManager\\n\\thave ()\\n\\twant (ShellDetector)\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor [build failed]\\nFAIL\\n\"}}}\n",
+      "output_sha256": "4c89e1988cb11c6349f80cf3238d468cffdf81c86f1d74895bf4e2cc1bb957bd",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "workflow_lint": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "run",
+        "github.com/rhysd/actionlint/cmd/actionlint@v1.7.7",
+        "-shellcheck=",
+        "-pyflakes=",
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml"
+      ],
+      "exit_code": 0,
+      "seconds": 0.817,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    },
+    "go_format": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "-l",
+        "protocol/message.go",
+        "protocol/binary_codec_test.go",
+        "nexus/internal/auth/permissions_property_test.go",
+        "nexus/internal/adapter/registry_property_test.go",
+        "nexus/internal/lb/balancer.go",
+        "nexus/internal/lb/admission_property_test.go",
+        "nexus/internal/lb/balancer_property_test.go",
+        "nexus/internal/ddos/challenge_nonce_property_test.go",
+        "nexus/internal/gpumanager/cuda_version_property_test.go",
+        "nexus/internal/evolution/fixtures_test.go",
+        "nexus/internal/evolution/closed_loop_test.go",
+        "sentry/cmd/agent/main.go",
+        "sentry/cmd/agent/agent_test.go",
+        "sentry/cmd/agent/cycle2_test.go",
+        "sentry/cmd/agent/execute_cmd_test.go",
+        "sentry/cmd/agent/executor_test.go",
+        "scripts/audit/package_graph.go",
+        "scripts/audit/probe_protocol_test.go",
+        "sentry/internal/terminal/manager.go",
+        "sentry/internal/terminal/ownership_property_test.go",
+        "sentry/cmd/agent/sendloop_test.go",
+        "client/cmd/omegavps/tunnel_test.go",
+        "nexus/internal/bandwidth_merger/thermal/engine.go",
+        "nexus/internal/bandwidth_merger/thermal/lifecycle_property_test.go",
+        "nexus/internal/monitor/integration_test.go",
+        "sentry/internal/executor/manager.go",
+        "sentry/internal/executor/process_runtime.go",
+        "sentry/internal/executor/snapshot_property_test.go",
+        "sentry/internal/terminal/pty_linux_test.go",
+        "nexus/internal/deploy/engine.go",
+        "nexus/internal/deploy/snapshot_property_test.go",
+        "sentry/internal/terminal/read_property_test.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.095,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "race_warnings": 0
+    }
+  },
+  "modules": {
+    "client": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 1.553,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 11.777,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 4.87,
+        "output": "ok  \tgithub.com/omega-vps/client/cmd/omegavps\t2.959s\n",
+        "output_sha256": "2153500e8b79a693d4d5de844b30637892c32a0f240bd92801a0640dc01d258a",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      }
+    ],
+    "chaos/harness": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 2.056,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 11.131,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 5.321,
+        "output": "ok  \tgithub.com/omega-vps/chaos/harness\t1.142s\nok  \tgithub.com/omega-vps/chaos/harness/harness\t2.156s\n",
+        "output_sha256": "c17c4995408a0c859ff90ebac1636f471f25488ad03e41303c6a52bd5dca4035",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      }
+    ],
+    "protocol": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.569,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 0.907,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 4.798,
+        "output": "ok  \tgithub.com/omega-vps/protocol\t1.382s\n",
+        "output_sha256": "4637aaa2a8740ecf7644f6f96c7b71f3231545c42dfb1bd808a83db27ef64f21",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      }
+    ],
+    "scale_test": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 2.931,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 1.097,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 1.577,
+        "output": "?   \tscale_test\t[no test files]\n",
+        "output_sha256": "9fe90095a786a9eb05673019eac1bc23bb19d7407078e1b9bb1231c27398f57e",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      }
+    ],
+    "sentry": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 15.803,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 12.741,
+        "output": "# github.com/omega-vps/sentry/internal/executor\n# [github.com/omega-vps/sentry/internal/executor]\nvet: internal/executor/snapshot_property_test.go:177:24: not enough arguments in call to NewManager\n\thave ()\n\twant (ShellDetector)\n",
+        "output_sha256": "48a6f752b429c380bc741e3f01f8c7f6bf6e2c7bcd3ae8a4e02a54bd204311ef",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 138.748,
+        "output": "O [Executor] Running action=shutdown id=sd-1\n2026/12/07 09:24:12 INFO [Executor] Shutdown command received\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=update_config id=uc-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=exec id=exec-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=write_file id=wf-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=write_file_chunk id=wfc-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=mkdir id=mk-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=turbo_fetch id=tf-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=quarantine_peer id=qp-1\n2026/12/07 09:24:13 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:13 INFO [Executor] Running action=deploy_workload id=dw-1\n2026/12/07 09:24:14 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:14 INFO [Executor] Running action=remove_workload id=rw-1\n2026/12/07 09:24:14 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:14 INFO [Executor] Running action=list_workloads id=lw-1\n2026/12/07 09:24:14 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:14 INFO [Executor] Running action=open_data_channel id=odc-1\n2026/12/07 09:24:14 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:14 INFO [Executor] Running action=restart_vps id=rv-1\n2026/12/07 09:24:14 INFO [Executor] VPS restart requested reason=\"\"\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=self_update id=su-1\n2026/12/07 09:24:16 WARN [SelfUpdate] Downloading update from url=https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/fabric-sentry-linux-amd64\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=deploy_watchdog id=dw-2\n2026/12/07 09:24:16 WARN [DeployWatchdog] Downloading from url=https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/watchdog-linux-amd64\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=edge_cache_start id=ec-1\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=edge_cache_start id=ec-2\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=nonexistent_action_xyz id=unk-1\n2026/12/07 09:24:16 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:16 INFO [Executor] Running action=optimize id=test-1\n2026/12/07 09:24:16 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:17 INFO [Executor] Running action=nonexistent id=test-2\n2026/12/07 09:24:17 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:17 INFO [Executor] Config key=key1 value=val1\n2026/12/07 09:24:17 INFO [Executor] Config key=key2 value=val2\n2026/12/07 09:24:17 INFO [Executor] VPS restart requested reason=testing\n2026/12/07 09:24:19 INFO [Executor] VPS restart requested reason=\"\"\n2026/12/07 09:24:21 WARN [DeployWatchdog] Downloading from url=https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/watchdog-linux-amd64\n2026/12/07 09:24:21 WARN [Executor] BLOCKED exec not in whitelist node=\"\" cmd=\"echo blocked-command\"\n2026/12/07 09:24:21 WARN [SECURITY] Blocking peer peer=10.0.0.1\n2026/12/07 09:24:21 WARN [SECURITY] Unblocking peer peer=10.0.0.1\n2026/12/07 09:24:21 INFO [Workload] Removing id=wl-nonexistent\n2026/12/07 09:24:21 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:36853\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/tmp/TestAdvertiseStorageDisabled293388143/001/mesh-cert.pem\n2026/12/07 09:24:21 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/tmp/TestAdvertiseStorageNoConn2752498249/001/mesh-cert.pem\n2026/12/07 09:24:21 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 WARN [DeployWatchdog] Downloading from url=http://127.0.0.1:43991\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfig3275846147/001/mesh-cert.pem\n2026/12/07 09:24:21 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfigReusesCert2141707754/001/mesh-cert.pem\n2026/12/07 09:24:21 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 09:24:21 INFO [TLS] Using cached self-signed cert path=/tmp/TestEnsureTLSConfigReusesCert2141707754/001/mesh-cert.pem\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 INFO [DataChannel] Handling channel id=\"\" direction=\"\" peer=\"\" port=0\n2026/12/07 09:24:21 INFO [TLS] Generating self-signed cert path=/opt/omegavps/mesh/mesh-cert.pem\n2026/12/07 09:24:21 WARN [TLS] Write cert failed: — storage server will use HTTP err=\"open /opt/omegavps/mesh/mesh-cert.pem: no such file or directory\"\n2026/12/07 09:24:21 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:24:21 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:40403/sentry-agent-linux-amd64\n2026/12/07 09:24:22 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:22 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:22 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:22 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:22 INFO [Optimize] Auto-compacting...\n2026/12/07 09:24:22 INFO [Agent] Declared lifespan platform=custom\n2026/12/07 09:24:22 INFO [Executor] Running action=echo id=test-1\n2026/12/07 09:24:32 WARN Keepalive ping failed: err=\"write tcp 127.0.0.1:40376->127.0.0.1:46769: use of closed network connection\"\n2026/12/07 09:24:32 WARN [SelfUpdate] Downloading update from url=://invalid\n2026/12/07 09:24:32 WARN [SelfUpdate] Downloading update from url=http://192.0.2.1:1/nonexistent\n2026/12/07 09:25:02 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:44513/sentry-agent-linux-amd64\n2026/12/07 09:25:02 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:41569/sentry-agent-linux-amd64\n2026/12/07 09:25:02 INFO PacketPair responder listening port=56221\n2026/12/07 09:25:03 INFO PacketPair responder listening port=46936\n2026/12/07 09:25:03 INFO PacketPair responder listening port=58808\n2026/12/07 09:25:04 INFO PacketPair responder listening port=54478\n2026/12/07 09:25:06 INFO PacketPair responder listening port=56353\n2026/12/07 09:25:06 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:07 INFO [Executor] Running action=proxy_open id=px1-open\n2026/12/07 09:25:07 INFO [Proxy] session opened session=px-1 target=127.0.0.1:37127\n2026/12/07 09:25:07 INFO [Executor] Running action=proxy_input id=px1-in\n2026/12/07 09:25:07 INFO [Executor] Running action=proxy_close id=px1-close\n2026/12/07 09:25:07 INFO [Proxy] session closed session=px-1\n2026/12/07 09:25:07 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:08 INFO [Storage] Advertised WebDAV on : for unified filesystem port=8443\n2026/12/07 09:25:08 WARN [SelfUpdate] Downloading update from url=http://127.0.0.1:46493/binary\n2026/12/07 09:25:08 WARN [DeployWatchdog] Downloading from url=http://127.0.0.1:39937/watchdog\n2026/12/07 09:25:08 INFO [Proxy] HTTP forward proxy on : — no TLS ⚠️ port=33429\n2026/12/07 09:25:08 INFO [TLS] Generating self-signed cert path=/tmp/TestEnsureTLSConfigCustomPath502868086/001/mesh-cert.pem\n2026/12/07 09:25:08 INFO [TLS] Self-signed cert generated — storage server will use HTTPS\n2026/12/07 09:25:08 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:08 INFO [Executor] Running action=write_file id=w1\n2026/12/07 09:25:08 INFO [Executor] Running action=read_file id=r1\n2026/12/07 09:25:08 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:08 INFO [Executor] Running action=write_file id=w1\n2026/12/07 09:25:08 INFO [Executor] Running action=delete_file id=d1\n2026/12/07 09:25:08 INFO [Storage] HTTP WebDAV server (no TLS) port=19876 dir=/tmp/TestStartStorageServerResponds530917997/001\n2026/12/07 09:25:08 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:08 INFO [Executor] Running action=terminal_open id=terminal_open-1796606708991416048\n2026/12/07 09:25:09 INFO [Terminal] session opened session=s1 rows=24 cols=80\n2026/12/07 09:25:09 INFO [Executor] Running action=terminal_input id=terminal_input-1796606709314761916\n2026/12/07 09:25:09 INFO [Executor] Exec whitelist: commands count=50\n2026/12/07 09:25:09 INFO [Executor] Running action=terminal_open id=c1\n2026/12/07 09:25:09 INFO [Terminal] session opened session=sess-e2e-1 rows=24 cols=80\n2026/12/07 09:25:09 INFO [Executor] Running action=terminal_input id=c2\n2026/12/07 09:25:09 INFO [Executor] Running action=terminal_resize id=c3\n2026/12/07 09:25:09 INFO [Executor] Running action=terminal_close id=c4\n2026/12/07 09:25:09 INFO [Proxy] HTTP forward proxy on : — no TLS ⚠️ port=0\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/cmd/agent\t72.767s\n?   \tgithub.com/omega-vps/sentry/cmd/client\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/fabric-agent\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/watchdog\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/api\t1.465s\n?   \tgithub.com/omega-vps/sentry/internal/api/config\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/rest\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/ws\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/audit\t1.111s\nok  \tgithub.com/omega-vps/sentry/internal/auth\t1.020s\nok  \tgithub.com/omega-vps/sentry/internal/authz\t1.020s\nok  \tgithub.com/omega-vps/sentry/internal/bootstrap\t1.177s\nok  \tgithub.com/omega-vps/sentry/internal/capability\t1.023s\nok  \tgithub.com/omega-vps/sentry/internal/certs\t1.059s\nok  \tgithub.com/omega-vps/sentry/internal/cli\t1.050s\nok  \tgithub.com/omega-vps/sentry/internal/command\t1.099s\nok  \tgithub.com/omega-vps/sentry/internal/compat\t1.107s\nok  \tgithub.com/omega-vps/sentry/internal/config\t1.062s\nok  \tgithub.com/omega-vps/sentry/internal/di\t1.062s\nok  \tgithub.com/omega-vps/sentry/internal/env\t1.105s\nok  \tgithub.com/omega-vps/sentry/internal/events\t1.180s\nFAIL\tgithub.com/omega-vps/sentry/internal/executor [build failed]\nok  \tgithub.com/omega-vps/sentry/internal/ext\t1.043s\nok  \tgithub.com/omega-vps/sentry/internal/fabric\t1.095s\nok  \tgithub.com/omega-vps/sentry/internal/fflag\t1.118s\nok  \tgithub.com/omega-vps/sentry/internal/filesystem\t1.382s\nok  \tgithub.com/omega-vps/sentry/internal/health\t1.120s\nok  \tgithub.com/omega-vps/sentry/internal/identity\t1.098s\nok  \tgithub.com/omega-vps/sentry/internal/lifecycle\t1.202s\nok  \tgithub.com/omega-vps/sentry/internal/linux\t1.168s\nok  \tgithub.com/omega-vps/sentry/internal/logging\t1.071s\nok  \tgithub.com/omega-vps/sentry/internal/metrics\t1.331s\nok  \tgithub.com/omega-vps/sentry/internal/platform\t1.709s\nok  \tgithub.com/omega-vps/sentry/internal/plugin\t1.074s\nok  \tgithub.com/omega-vps/sentry/internal/recovery\t1.064s\nok  \tgithub.com/omega-vps/sentry/internal/resource\t1.175s\nok  \tgithub.com/omega-vps/sentry/internal/rpc\t1.080s\nok  \tgithub.com/omega-vps/sentry/internal/rpc/ipc\t1.614s\nok  \tgithub.com/omega-vps/sentry/internal/runtime\t1.119s\nok  \tgithub.com/omega-vps/sentry/internal/sdk\t2.080s\nok  \tgithub.com/omega-vps/sentry/internal/secrets\t1.073s\nok  \tgithub.com/omega-vps/sentry/internal/session\t1.082s\nok  \tgithub.com/omega-vps/sentry/internal/state\t1.069s\nok  \tgithub.com/omega-vps/sentry/internal/storage\t1.040s\nok  \tgithub.com/omega-vps/sentry/internal/task\t4.218s\n2026/12/07 09:25:35 INFO [Terminal] shell output ended session=term-24c2387ebb5856b6c5b78453f365c422 error=\"read /dev/ptmx: input/output error\"\n2026/12/07 09:25:35 INFO [Terminal] shell output ended session=term-6faccffa6d096c8e63b2872b600818f2 error=\"read /dev/ptmx: input/output error\"\n2026/12/07 09:25:35 INFO [Terminal] shell output ended session=term-2d560d862f295b5116b50fd2655a4311 error=\"read /dev/ptmx: input/output error\"\n--- FAIL: TestAttachOwnsInputProperty (0.20s)\n    ownership_property_test.go:66: queued input chunks: got 254, want 256\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/internal/terminal\t2.116s\nok  \tgithub.com/omega-vps/sentry/internal/transport\t4.647s\n?   \tgithub.com/omega-vps/sentry/internal/transport/connmgr\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/watchdog\t1.278s\nok  \tgithub.com/omega-vps/sentry/internal/workload\t1.178s\nFAIL\n",
+        "output_sha256": "dc7507e1675aa9139b38d9e15f4ed94c53ed388d3722c549dfb5f47ae6ccd1ce",
+        "observed_test_failures": [
+          "TestReadLoopReceivesCmd (5.01s)",
+          "TestAttachOwnsInputProperty (0.20s)"
+        ],
+        "race_warnings": 0
+      }
+    ],
+    "nexus": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 35.362,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 44.086,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 1,
+        "seconds": 292.469,
+        "output": "storm-1 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-1\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-b type=lightning_ai from=storm-1\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-c target=storm-1 err=\"deploy failed: node storm-1 is offline\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-c target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860101545593 type=lightning_ai\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860110681690 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-b target=storm-0\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-1-1796606860097052006 type=lightning_ai from=storm-1\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860101806552 type=lightning_ai\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860101974197 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860102044264 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-e target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860102117910 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-e target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860101871244 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-d type=lightning_ai from=storm-3\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860102193987 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860102267540 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-d target=storm-0\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860101635447 type=lightning_ai\n2026/12/07 09:27:40 ERROR Failed to redistribute workload workload_id=wl-storm-1-1796606860097052006 target=storm-0 err=\"save workload: database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-2\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-2\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860102355653 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860193842265 type=lightning_ai\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-e type=lightning_ai from=storm-4\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-c target=storm-0\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-e target=storm-0\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860208096517 type=lightning_ai\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860208782168 type=lightning_ai\n2026/12/07 09:27:40 ERROR Workload cache save failed err=\"database is locked (5) (SQLITE_BUSY)\"\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860218422665 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-e target=storm-0\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-e target=storm-0\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-e target=storm-0\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860223140013 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-e target=storm-0\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-2\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-2\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-3 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-3\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-3\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-4 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-4\n2026/12/07 09:27:40 INFO No workloads to drain node_id=storm-4\n2026/12/07 09:27:40 ERROR Unhealthy node, migrating workloads id=storm-1 status=CRASHED\n2026/12/07 09:27:40 INFO Draining node node_id=storm-1\n2026/12/07 09:27:40 INFO Redistributing workload workload_id=wl-storm-1-1796606860097052006 type=lightning_ai from=storm-1\n2026/12/07 09:27:40 INFO Workload cached node=storm-0 key=workload:wl-storm-0-1796606860256527736 type=lightning_ai\n2026/12/07 09:27:40 INFO Workload redistributed workload_id=wl-storm-1-1796606860097052006 target=storm-0\n2026/12/07 09:27:40 ERROR Batch persist error err=\"begin tx: sql: database is closed\" lost_writes=5\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/lifecycle\t1.361s\nok  \tgithub.com/omega-vps/nexus/internal/livingcap\t1.034s\nok  \tgithub.com/omega-vps/nexus/internal/market\t1.019s\nok  \tgithub.com/omega-vps/nexus/internal/metrics\t1.030s\nok  \tgithub.com/omega-vps/nexus/internal/mlbridge\t1.039s\nok  \tgithub.com/omega-vps/nexus/internal/monitor\t3.368s\nok  \tgithub.com/omega-vps/nexus/internal/mount\t1.020s\nok  \tgithub.com/omega-vps/nexus/internal/multiagent\t1.018s\nok  \tgithub.com/omega-vps/nexus/internal/netfabric\t1.019s\nok  \tgithub.com/omega-vps/nexus/internal/notebook\t1.021s\nok  \tgithub.com/omega-vps/nexus/internal/objectfabric\t1.022s\nok  \tgithub.com/omega-vps/nexus/internal/optimization\t1.016s\nok  \tgithub.com/omega-vps/nexus/internal/optimizer\t1.046s\nok  \tgithub.com/omega-vps/nexus/internal/output\t1.019s\nok  \tgithub.com/omega-vps/nexus/internal/overlay\t1.029s\nok  \tgithub.com/omega-vps/nexus/internal/passive\t1.020s\nok  \tgithub.com/omega-vps/nexus/internal/planner\t1.029s\nok  \tgithub.com/omega-vps/nexus/internal/policy\t1.017s\nok  \tgithub.com/omega-vps/nexus/internal/predictor\t1.019s\nok  \tgithub.com/omega-vps/nexus/internal/provider\t1.073s\nok  \tgithub.com/omega-vps/nexus/internal/reverse\t1.091s\nok  \tgithub.com/omega-vps/nexus/internal/scheduler\t1.028s\nok  \tgithub.com/omega-vps/nexus/internal/secegn\t1.032s\nok  \tgithub.com/omega-vps/nexus/internal/security\t1.237s\nok  \tgithub.com/omega-vps/nexus/internal/semanticmemory\t1.046s\nok  \tgithub.com/omega-vps/nexus/internal/storage\t1.027s\nok  \tgithub.com/omega-vps/nexus/internal/supervisor\t1.032s\nok  \tgithub.com/omega-vps/nexus/internal/traceui\t1.020s\nok  \tgithub.com/omega-vps/nexus/internal/tracing\t1.037s\nok  \tgithub.com/omega-vps/nexus/internal/treeml\t1.017s\nok  \tgithub.com/omega-vps/nexus/internal/tunnel\t1.025s\nok  \tgithub.com/omega-vps/nexus/internal/turbo\t22.151s\nok  \tgithub.com/omega-vps/nexus/internal/universalcomputefabric\t1.025s\nok  \tgithub.com/omega-vps/nexus/internal/validate\t1.022s\nok  \tgithub.com/omega-vps/nexus/internal/virtual\t2.969s\nok  \tgithub.com/omega-vps/nexus/internal/vnc\t1.197s\nok  \tgithub.com/omega-vps/nexus/internal/waf\t1.103s\nok  \tgithub.com/omega-vps/nexus/internal/wireguard\t1.017s\nok  \tgithub.com/omega-vps/nexus/internal/workload\t1.043s\nok  \tgithub.com/omega-vps/nexus/internal/ztp\t1.019s\nFAIL\n",
+        "output_sha256": "21bd80a64000e70c738bd8ada619df523835e5fc7097e003917d8cb360035f6d",
+        "observed_test_failures": [
+          "TestTTLPreDrain (0.45s)"
+        ],
+        "race_warnings": 0
+      }
+    ]
+  }
+}

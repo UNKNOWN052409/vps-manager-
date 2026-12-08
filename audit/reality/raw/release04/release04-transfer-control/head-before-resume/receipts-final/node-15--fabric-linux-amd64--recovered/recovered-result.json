@@ -1,0 +1,163 @@
+{
+  "artifact": "fabric-linux-amd64",
+  "artifact_result": {
+    "bytes": 7692553,
+    "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64",
+    "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+  },
+  "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+  "commands": [
+    {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "version"
+      ],
+      "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+      "exit_code": 0,
+      "finished_unix": 1796663844.4359057,
+      "label": "go-version",
+      "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/go-version.log",
+      "log_bytes": 32,
+      "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+      "started_unix": 1796663844.4317791
+    },
+    {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "version",
+        "-m",
+        "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64"
+      ],
+      "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+      "exit_code": 0,
+      "finished_unix": 1796663844.4407792,
+      "label": "build-info",
+      "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/build-info.log",
+      "log_bytes": 602,
+      "log_sha256": "e9c6afeec09e90b3dfbbbf0fa29437a915b94e9605504ddf20010e8837bf184a",
+      "started_unix": 1796663844.4359694
+    },
+    {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "mod",
+        "verify"
+      ],
+      "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+      "exit_code": 0,
+      "finished_unix": 1796663849.7230177,
+      "label": "mod-verify",
+      "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/mod-verify.log",
+      "log_bytes": 21,
+      "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+      "started_unix": 1796663844.440837
+    }
+  ],
+  "environment_original_go_env": {
+    "CC": "gcc",
+    "CGO_ENABLED": "1",
+    "CXX": "g++",
+    "GOARCH": "amd64",
+    "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+    "GOENV": "",
+    "GOFLAGS": "-p=2",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "linux",
+    "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+    "GOOS": "linux",
+    "GOPATH": "/home/ms-terminal/go",
+    "GOPROXY": "off",
+    "GOSUMDB": "sum.golang.org",
+    "GOTOOLCHAIN": "local",
+    "GOVERSION": "go1.26.3",
+    "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/go.work"
+  },
+  "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+  "id": "release-actual-04",
+  "observation_time_unix": 1796663849.778804,
+  "original_artifact_stat": {
+    "ctime_unix": 1796663432.3239634,
+    "mtime_unix": 1796663432.3239634,
+    "size_bytes": 7692553
+  },
+  "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+  "original_build_argv_from_sealed_helper": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "build",
+    "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+    "-o",
+    "../dist/fabric-linux-amd64",
+    "./cmd/fabric"
+  ],
+  "original_build_exit_code": null,
+  "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+  "original_logs": [
+    {
+      "bytes": 21,
+      "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/mod-verify.log",
+      "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    },
+    {
+      "bytes": 0,
+      "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/gofmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 507,
+      "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/go-env.log",
+      "sha256": "e08885fd9db895cfde88da12146e3c9bbd0723711d0c2416e16a5bc44617dc66"
+    },
+    {
+      "bytes": 0,
+      "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/go-version.log",
+      "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+    }
+  ],
+  "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+  "owned_root_stat": {
+    "ctime_unix": 1796663844.4306438,
+    "mtime_unix": 1796663844.4306438
+  },
+  "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+  "recovered_unix": 1796663849.7787676,
+  "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+  "related_build_processes_at_recovery": [],
+  "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64",
+  "schema": 1,
+  "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+  "script_invoked": false,
+  "source": {
+    "all_final_files_match_oracle": true,
+    "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "compressed_archive_rehashed": false,
+    "copied_file_count": 752,
+    "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+    "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "format_path_count": 108,
+    "post_build_recovery_source_matches": true,
+    "pre_build_persisted_source_map_matches": true,
+    "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+  },
+  "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+  "target": {
+    "artifact": "fabric-linux-amd64",
+    "goarch": "amd64",
+    "goos": "linux",
+    "id": 1,
+    "module": "nexus",
+    "pkg": "./cmd/fabric"
+  },
+  "tools": {
+    "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+    "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "version": "go version go1.26.3 linux/amd64"
+  },
+  "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+}

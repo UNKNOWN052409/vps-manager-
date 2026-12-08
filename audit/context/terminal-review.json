@@ -1,0 +1,104 @@
+{
+  "review": "scoped read-only static correctness review",
+  "findings": [],
+  "verdict": "No actionable regression found from atomic admission, shared sync.Once completion, or the Linux reboot effect hook in the reviewed current files.",
+  "scope": [
+    "nexus/internal/lb/balancer.go",
+    "nexus/internal/lb/admission_property_test.go",
+    "nexus/internal/lb/balancer_property_test.go",
+    "sentry/cmd/agent/main.go",
+    "sentry/cmd/agent/executor_test.go"
+  ],
+  "evidence": [
+    {
+      "subject": "Atomic admission",
+      "result": "tryAcquire holds the backend write lock across guard evaluation and ActiveConns increment. canAcceptLocked calls the non-locking circuit helper and acquires the rate lock in the documented order; no recursive backend locking was found.",
+      "locations": [
+        {
+          "file": "nexus/internal/lb/balancer.go",
+          "start_line": 207,
+          "end_line": 236
+        },
+        {
+          "file": "nexus/internal/lb/admission_property_test.go",
+          "start_line": 88,
+          "end_line": 175
+        }
+      ]
+    },
+    {
+      "subject": "Shared completion",
+      "result": "Director installs a new shared *sync.Once for each admitted request. Both terminal hooks use it, so copied requests release capacity and record a transport fault at most once. The concurrent completion test keeps another reservation outstanding, preventing the zero floor from masking a duplicate decrement.",
+      "locations": [
+        {
+          "file": "nexus/internal/lb/balancer.go",
+          "start_line": 482,
+          "end_line": 526
+        },
+        {
+          "file": "nexus/internal/lb/balancer.go",
+          "start_line": 529,
+          "end_line": 570
+        },
+        {
+          "file": "nexus/internal/lb/admission_property_test.go",
+          "start_line": 180,
+          "end_line": 223
+        },
+        {
+          "file": "nexus/internal/lb/balancer_property_test.go",
+          "start_line": 54,
+          "end_line": 99
+        }
+      ]
+    },
+    {
+      "subject": "Linux reboot effect isolation",
+      "result": "The Linux branch snapshots rebootFn before starting its delayed goroutine and chooses the injected hook instead of cmd.Run. Both Linux restart tests install a hook before invoking doRestartVPS; that hook only records copied arguments and time. The production platform defaults to runtime.GOOS, so setting the GOOS environment variable does not bypass Linux reboot selection.",
+      "locations": [
+        {
+          "file": "sentry/cmd/agent/main.go",
+          "start_line": 348,
+          "end_line": 370
+        },
+        {
+          "file": "sentry/cmd/agent/executor_test.go",
+          "start_line": 137,
+          "end_line": 159
+        },
+        {
+          "file": "sentry/cmd/agent/executor_test.go",
+          "start_line": 163,
+          "end_line": 198
+        }
+      ]
+    }
+  ],
+  "isolation_boundary": {
+    "classification": "observed scope limitation, not an attributed regression",
+    "detail": "The reboot hook isolates the two VPS restart tests. It does not isolate service-restart testing: getTestDistro returns the real platform distro, TestDoRestartServiceInvalidService passes that distro into doRestartService, and the Windows error fallback explicitly executes sc. This report does not certify effect isolation for the entire executor test suite.",
+    "locations": [
+      {
+        "file": "sentry/cmd/agent/executor_test.go",
+        "start_line": 103,
+        "end_line": 109
+      },
+      {
+        "file": "sentry/cmd/agent/executor_test.go",
+        "start_line": 892,
+        "end_line": 896
+      },
+      {
+        "file": "sentry/cmd/agent/main.go",
+        "start_line": 305,
+        "end_line": 325
+      }
+    ]
+  },
+  "limits": {
+    "execution": "No shell commands, spawned processes, or tests; cluster verification remains with the main task.",
+    "attribution": "Current-file review only; no historical baseline inspected.",
+    "hypothetical_defects": "No speculative scenario was promoted to an actual finding.",
+    "source_changes": false
+  }
+}

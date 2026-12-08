@@ -1,0 +1,716 @@
+{
+  "schema": "omegavps.reality.server-admission-repair.v1",
+  "worker": "R05",
+  "date": "2026-12-07",
+  "status": "source_frozen_pending_master03_validation",
+  "authorization": {
+    "exclusive_source_paths": [
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/planner_admission.go",
+      "nexus/cmd/server/cap_scorer_test.go",
+      "nexus/cmd/server/planner_admission_test.go"
+    ],
+    "report_path": "audit/reality/workers/server-admission-repair.json",
+    "source_writes_complete": true,
+    "ownership_returned_to_master_on_handoff": true,
+    "no_shell_or_subagents": true
+  },
+  "source_manifest": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "status": "modified",
+      "bytes": 263671,
+      "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77",
+      "preimage_sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91"
+    },
+    {
+      "path": "nexus/cmd/server/planner_admission.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 5004,
+      "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+      "preimage_sha256": null
+    },
+    {
+      "path": "nexus/cmd/server/cap_scorer_test.go",
+      "status": "modified",
+      "bytes": 2921,
+      "sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87",
+      "preimage_sha256": "d1cf5bb3f4107aa084751ed4bb7b88849d6c0f7f577790adfe326d92565df2ce"
+    },
+    {
+      "path": "nexus/cmd/server/planner_admission_test.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 14908,
+      "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+      "preimage_sha256": null
+    }
+  ],
+  "exact_internal_api": [
+    "func newPlannerAdmissionPolicy(goal string, requiresGPU bool, minVRAMGB float64) (plannerAdmissionPolicy, error)",
+    "func (p plannerAdmissionPolicy) eligibleCells(graph *capability.Graph, now time.Time) map[string]bool",
+    "func (p plannerAdmissionPolicy) checkNode(node *fleet.Node, now time.Time) error",
+    "func plannerSelectedCell(plan *execintelligence.Plan, planErr error) (string, error)",
+    "func dispatchAdmittedPlan(plan *execintelligence.Plan, planErr error, request execintelligence.Request, graph *capability.Graph, getNode func(string) *fleet.Node, now time.Time, dispatch func([]string) (string, error)) (string, []string, error)",
+    "func (a *capScorerAdapter) ScoreCapabilityFit(cellID string, goal string, _ float64, _ int) float64"
+  ],
+  "policy": {
+    "cpu_floor_cores": 0.5,
+    "available_memory_floor_gib": 0.5,
+    "provenance": "Existing server default CPU/RAM floors retained as explicit policy; these are not per-workload demand.",
+    "gpu_requirement": "RequiresGPU=true OR MinVRAMGB>0 requires at least one GPU; positive MinVRAMGB is a separate hard minimum. All CPU/RAM policy floors still apply.",
+    "invalid_demand": "Negative, NaN, or infinite minimum VRAM rejects admission.",
+    "budget_semantics": "Budget maxima are ignored by the capability minimum adapter and never create CPU/RAM/GPU demand. RequiresGPU no longer becomes Budget.MaxGPUs=1.",
+    "freshness": {
+      "max_age_seconds": 120,
+      "future_skew_seconds": 5,
+      "source": "capability.ObservationFresh over original capacity/capability observation timestamps; fleet LastSeen is a separate current liveness condition."
+    },
+    "known_zero": "Retained as known evidence; cannot satisfy positive CPU/RAM/GPU/VRAM requirements.",
+    "unknown": "Absent/unusable typed CPU/RAM evidence rejects; positive legacy fields cannot rescue it.",
+    "capacity_semantics": "Visible best-effort CPU ceiling and sampled memory headroom, including protocol-permitted hidden-ancestor uncertainty, never reserved/dedicated/guaranteed resources."
+  },
+  "records": [
+    {
+      "id": "SAR05-01",
+      "status": "implemented_source_validation_pending",
+      "issue": "Budget maximum was converted into a hard RAM/GPU minimum and could suppress the default CPU/RAM policy floors.",
+      "preimage_evidence": {
+        "path": "nexus/cmd/server/main.go",
+        "line_start": 214,
+        "line_end": 245,
+        "sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91"
+      },
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 207,
+          "line_end": 227,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 14,
+          "line_end": 52,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+        }
+      ],
+      "repair": "Fixed scorer evaluates only explicit policy floors; request-specific GPU/VRAM admission is separate and local.",
+      "tests": [
+        "TestCapScorerAdapterScoreCapabilityFit",
+        "TestCapScorerAdapterBudgetCannotBypassPositivePolicyFloors",
+        "TestCapScorerAdapterBudgetMaximaInvariantProperty"
+      ]
+    },
+    {
+      "id": "SAR05-02",
+      "status": "implemented_source_validation_pending",
+      "issue": "GPU demand was encoded as MaxGPUs; removing the faulty budget conversion alone would silently lose explicit GPU requests.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2766,
+          "line_end": 2778,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2805,
+          "line_end": 2812,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2854,
+          "line_end": 2856,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2907,
+          "line_end": 2939,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2941,
+          "line_end": 2968,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 26,
+          "line_end": 84,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+        }
+      ],
+      "repair": "Request-local typed policy filters before ranking, rechecks the full eligible pool after ranking, and validates current fleet CPU/RAM/GPU/VRAM. No shared scorer mutation.",
+      "tests": [
+        "TestPlannerAdmissionGPUIsRequestLocalAndKeepsPolicyFloors",
+        "TestPlannerAdmissionInvalidVRAMRejected",
+        "TestPlannerAdmissionTypedUnknownAndZeroCannotBeRescued",
+        "TestPlannerAdmissionGPUUnknownInvalidOrStaleCannotFit",
+        "TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty"
+      ]
+    },
+    {
+      "id": "SAR05-03",
+      "status": "implemented_source_validation_pending",
+      "issue": "Outer intent execution rescued planner errors with an auto plan and expanded missing selection into all alive/overloaded nodes.",
+      "preimage_evidence": {
+        "path": "nexus/cmd/server/main.go",
+        "line_start": 3144,
+        "line_end": 3232,
+        "sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91"
+      },
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3127,
+          "line_end": 3143,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3169,
+          "line_end": 3181,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 87,
+          "line_end": 131,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+        }
+      ],
+      "repair": "Planning errors/nil plans/empty or auto targets fail planning. No fallback/fleet enumeration exists in the dispatch helper. A plan cannot dispatch under another workload ID.",
+      "tests": [
+        "TestDispatchAdmittedPlanPlanningFailureNeverDispatches",
+        "TestDispatchAdmittedPlanMissingDependenciesNeverDispatches"
+      ]
+    },
+    {
+      "id": "SAR05-04",
+      "status": "implemented_source_validation_pending",
+      "issue": "A previously scored target could be stale, removed, overloaded, or no longer meet current resource policy by dispatch time.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 55,
+          "line_end": 84,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+        },
+        {
+          "path": "nexus/cmd/server/planner_admission.go",
+          "line_start": 104,
+          "line_end": 131,
+          "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3169,
+          "line_end": 3181,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        }
+      ],
+      "repair": "Final guard re-queries request-local graph admission and obtains the current matching fleet snapshot, requiring ALIVE/recent LastSeen and fresh original typed CPU/RAM observations. GPU count/VRAM are rechecked. Dispatcher is called exactly once for exactly one target only after acceptance.",
+      "tests": [
+        "TestDispatchAdmittedPlanRechecksCurrentFleetSnapshot",
+        "TestDispatchAdmittedPlanExpiresAfterScoring",
+        "TestDispatchAdmittedPlanPreservesDispatcherResult",
+        "TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty"
+      ]
+    }
+  ],
+  "denominator": {
+    "changed_source_files": 4,
+    "new_production_files": 1,
+    "new_test_files": 1,
+    "modified_existing_test_files": 1,
+    "main_exact_replacement_spans": 12,
+    "bounded_semantic_source_files": 14,
+    "semantic_source_files": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "review_kind": "authored_and_read_back",
+        "line_ranges": [
+          {
+            "start": 207,
+            "end": 227
+          },
+          {
+            "start": 2759,
+            "end": 2980
+          },
+          {
+            "start": 3094,
+            "end": 3234
+          }
+        ],
+        "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+      },
+      {
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "review_kind": "authored_and_read_back",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 74
+          }
+        ],
+        "sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87"
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission.go",
+        "review_kind": "authored_and_read_back",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 132
+          }
+        ],
+        "sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9"
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "review_kind": "authored_and_read_back",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 265
+          }
+        ],
+        "sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57"
+      },
+      {
+        "path": "nexus/internal/capability/capability.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 44,
+            "end": 142
+          },
+          {
+            "start": 144,
+            "end": 197
+          },
+          {
+            "start": 217,
+            "end": 337
+          }
+        ],
+        "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb"
+      },
+      {
+        "path": "nexus/internal/capability/capacity.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 11,
+            "end": 112
+          }
+        ],
+        "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 44
+          }
+        ],
+        "sha256": "7cb0bd4541a9d6cae632a21cb3998ff4b19dd6feaa35127d6bd54258b9758dad"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 85
+          }
+        ],
+        "sha256": "f73017e6006d50082b59a78b5749a229251ea0832788c84de2fa6f6644950dc5"
+      },
+      {
+        "path": "nexus/internal/execintelligence/engine.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 51,
+            "end": 84
+          },
+          {
+            "start": 225,
+            "end": 338
+          }
+        ],
+        "sha256": "04002b313e7c9bef25bafb56542d2750b7352d22fc364be9b0ca947d4dc84dd5"
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 18,
+            "end": 49
+          },
+          {
+            "start": 267,
+            "end": 289
+          }
+        ],
+        "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1"
+      },
+      {
+        "path": "nexus/internal/planner/planner.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 439,
+            "end": 459
+          }
+        ],
+        "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89"
+      },
+      {
+        "path": "nexus/internal/intent/intent.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 39,
+            "end": 64
+          }
+        ],
+        "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735"
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 106,
+            "end": 132
+          }
+        ],
+        "sha256": "aaf3175d4b8fc5b2f4e88abb53e5002c0ad0f0f6b20de5edbf057abfa29c9238"
+      },
+      {
+        "path": "protocol/capacity.go",
+        "review_kind": "selected_contract_and_implementation_passages",
+        "line_ranges": [
+          {
+            "start": 1,
+            "end": 137
+          }
+        ],
+        "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+      }
+    ],
+    "context_reports_read": [
+      {
+        "path": "audit/reality/workers/capability-repair-02.json",
+        "sha256": "cff26c0b9d6e27a17c40cfa783a13b01873ce1967582e817405c1528e1fc6556"
+      }
+    ],
+    "declaration_collision_search": {
+      "directory": "nexus/cmd/server",
+      "go_files_examined": 26,
+      "manual_whole_file_review_claimed": false,
+      "purpose": "New helper/type/fixture declaration uniqueness only."
+    },
+    "previous_frozen_files_hash_checked": 9,
+    "inventory_or_document_claims_manually_reviewed_in_this_lane": 0,
+    "no_repository_wide_extrapolation": true
+  },
+  "preservation": {
+    "main_preimage_sha256": "0e2f7634c6d1b4d8bd3fd51be19f86ed0a439fe643d1aa2b435946596e1adc91",
+    "only_recorded_scoped_spans_changed": true,
+    "main_edit_labels": [
+      "budget scorer",
+      "request-local policy",
+      "hard eligibility before ranking",
+      "empty admission fails closed",
+      "remove fabricated GPU maximum variable",
+      "remove GPU demand-as-budget",
+      "leave GPU budget unspecified",
+      "use-time request admission recheck",
+      "retain request through dispatch",
+      "reject nonconcrete selection before trace access",
+      "remove outer planning fallback",
+      "single-target guarded dispatch"
+    ],
+    "prior_MAIN01_guard_retained": {
+      "path": "nexus/cmd/server/main.go",
+      "line_start": 2941,
+      "line_end": 2946,
+      "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+    },
+    "prior_MAIN02_liveness_retained": {
+      "path": "nexus/cmd/server/main.go",
+      "line_start": 2071,
+      "line_end": 2075,
+      "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+    },
+    "ztp_twin_cleanup_retained": {
+      "path": "nexus/cmd/server/main.go",
+      "line_start": 2686,
+      "line_end": 2693,
+      "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+    },
+    "other_main_bytes_preserved": true,
+    "prior_frozen_manifest": "audit/reality/workers/capability-repair-02.json",
+    "prior_frozen_file_checks": [
+      {
+        "path": "nexus/internal/capability/capability.go",
+        "bytes": 12655,
+        "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/capability/capacity.go",
+        "bytes": 3746,
+        "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "bytes": 6165,
+        "sha256": "7cb0bd4541a9d6cae632a21cb3998ff4b19dd6feaa35127d6bd54258b9758dad",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "bytes": 4372,
+        "sha256": "f73017e6006d50082b59a78b5749a229251ea0832788c84de2fa6f6644950dc5",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/planner/planner.go",
+        "bytes": 26022,
+        "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/planner/eligibility_test.go",
+        "bytes": 2998,
+        "sha256": "0ccbe2fd609d813c7183f708d7a783cc9f16f036f7f62aade10dffd986d43e77",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/executioncognition/engine.go",
+        "bytes": 32227,
+        "sha256": "eccb1bd2118d3b3cb8fdb9d32169c9c2d8c13c856fdcf6b8939f099b422cb93f",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/executioncognition/engine_test.go",
+        "bytes": 14098,
+        "sha256": "22096fd87e75bc4f15a7ac8fc3afbe66daa1ed5e06102e170ca39208307d719e",
+        "matches": true
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "bytes": 6966,
+        "sha256": "7b136dac8aa08d9527b4c3a5c5de5896c44ad42580742f85fc87e7635779d580",
+        "matches": true
+      }
+    ],
+    "ws_fleet_protocol_other_production_writes": 0
+  },
+  "tests": {
+    "declarations": [
+      {
+        "name": "TestCapScorerAdapterScoreCapabilityFit",
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "line": 12,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestCapScorerAdapterBudgetCannotBypassPositivePolicyFloors",
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "line": 41,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestCapScorerAdapterBudgetMaximaInvariantProperty",
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "line": 62,
+        "property": true,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestPlannerAdmissionGPUIsRequestLocalAndKeepsPolicyFloors",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 43,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestPlannerAdmissionInvalidVRAMRejected",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 69,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestPlannerAdmissionTypedUnknownAndZeroCannotBeRescued",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 77,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestPlannerAdmissionGPUUnknownInvalidOrStaleCannotFit",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 106,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanPlanningFailureNeverDispatches",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 133,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanRechecksCurrentFleetSnapshot",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 156,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanExpiresAfterScoring",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 189,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanPreservesDispatcherResult",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 206,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanMissingDependenciesNeverDispatches",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 226,
+        "property": false,
+        "status": "written_not_executed"
+      },
+      {
+        "name": "TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 244,
+        "property": true,
+        "status": "written_not_executed"
+      }
+    ],
+    "total_test_functions": 13,
+    "new_test_functions": 12,
+    "updated_existing_test_functions": 1,
+    "property_test_functions": 2,
+    "configured_trials_per_property": 500,
+    "executed_trials": 0,
+    "local_builds_tests_gofmt_shell_browser_runs": 0,
+    "scope": "Focused tests invoke the real scorer/new admission helper and dispatcher callback. They do not boot main or exercise HTTP/WS/browser wiring.",
+    "master03": {
+      "owner": "master",
+      "status": "pending",
+      "focused_package": "nexus/cmd/server",
+      "focused_command_from_nexus_snapshot": "go test ./cmd/server -run 'Test(CapScorerAdapter|PlannerAdmission|DispatchAdmittedPlan)' -count=1",
+      "also_required": [
+        "Include both new planner_admission files and the updated scorer test in the immutable snapshot; include prior frozen capability/protocol dependencies.",
+        "Compile full server package; exercise authenticated intent execution with no eligible target and verify zero command dispatch, no all-alive fallback, and planning-failed trace.",
+        "Exercise selected-node disappearance/expiry/capacity withdrawal immediately before dispatch and a fresh positive control.",
+        "Run source-bound full integration/startup smoke; no runtime result is inferred from these source checks."
+      ]
+    }
+  },
+  "compile_checkpoint": {
+    "known_unresolved_compile_error_found_by_source_review": false,
+    "corrected_before_freeze": [
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "issue": "Initial fixture referenced nonexistent fleet.StatusDead.",
+        "correction": "Use actual fleet.StatusCrashed; confirmed against manager.go NodeStatus constants."
+      }
+    ],
+    "dependency_contracts_confirmed": [
+      "fleet.Offering.Capacity and GetNode snapshots",
+      "capability.Graph.FindCandidatesAt",
+      "capability.CheckResourceRequirements",
+      "capability.ObservationFresh",
+      "execintelligence.Request.RequiresGPU/MinVRAMGB and Plan.WorkloadID",
+      "executor.RunDistributed returns (string, error)",
+      "protocol.CapacityEnvelope and CloneCapacityEnvelope exist"
+    ],
+    "not_a_compilation_claim": true
+  },
+  "remaining_blockers": [
+    {
+      "id": "SAR05-B01",
+      "status": "unresolved_schema_bridge",
+      "blocking_claim": "Actual external intent-specific CPU/RAM/GPU/VRAM demand reaches admission.",
+      "evidence": [
+        {
+          "path": "nexus/internal/intent/intent.go",
+          "line_start": 39,
+          "line_end": 64,
+          "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3117,
+          "line_end": 3126,
+          "sha256": "ac44b92e6d63e0fb5fd831c8f7196f77f140c6c6eeb3d29f976e41a091b5cf77"
+        },
+        {
+          "path": "nexus/internal/execintelligence/engine.go",
+          "line_start": 51,
+          "line_end": 63,
+          "sha256": "04002b313e7c9bef25bafb56542d2750b7352d22fc364be9b0ca947d4dc84dd5"
+        }
+      ],
+      "detail": "Intent exposes maximum-only Budget and no explicit resource-demand object. Its current production Request construction has no GPU/VRAM values and no CPU/RAM minimum fields. Existing execintelligence.Request GPU/VRAM flags are enforced if supplied, not inferred from goal text/tags/budget. This lane does not add a schema or claim that bridge is solved."
+    },
+    {
+      "id": "SAR05-B02",
+      "status": "unresolved_provenance",
+      "blocking_claim": "GPU availability/VRAM establishes measured physical or reserved entitlement.",
+      "detail": "GPU graph/offering fields remain declared legacy observations. Freshness and positive values are necessary policy evidence here, not a GPU device probe, reservation, or exclusivity guarantee."
+    },
+    {
+      "id": "SAR05-B03",
+      "status": "unresolved_reservation_atomicity",
+      "blocking_claim": "Simultaneous workloads cannot overcommit or a node cannot change/disconnect after the last check.",
+      "detail": "Use-time guards are necessary checks only; there is no new atomic reservation/commitment transaction or transport-generation lease in this scope."
+    },
+    {
+      "id": "SAR05-B04",
+      "status": "pending_master03",
+      "blocking_claim": "Build/test/API/startup/browser pass.",
+      "detail": "No shell, compiler, gofmt, Go tests, live server, API calls, or browser tests were run locally. Source checks and test declarations are not runtime validation."
+    },
+    {
+      "id": "SAR05-B05",
+      "status": "out_of_scope_soft_budget_scoring",
+      "blocking_claim": "All legacy budget scoring/cap enforcement semantics have been repaired.",
+      "detail": "This lane removes budget-as-hard-minimum behavior from the capability scorer and the RequiresGPU-to-MaxGPUs bridge. Existing planner budget preference scoring elsewhere is not rewritten and cannot override these admission guards."
+    }
+  ],
+  "freeze": {
+    "production_source_frozen": true,
+    "source_manifest_read_back": true,
+    "no_further_source_writes_after_handoff": true,
+    "next_owner": "master",
+    "next_action": "Take immutable master03 snapshot including new files; run focused and full integration validation."
+  }
+}

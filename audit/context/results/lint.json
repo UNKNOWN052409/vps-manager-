@@ -1,0 +1,2167 @@
+{
+  "exit_code": 1,
+  "version": "2.10.1",
+  "archive_sha256": "dfa775874cf0561b404a02a8f4481fc69b28091da95aa697259820d429b09c99",
+  "issues": [
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to offset",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 1628,
+        "Line": 75,
+        "Column": 3
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to url",
+      "Pos": {
+        "Filename": "cmd/studio-router/main.go",
+        "Offset": 18156,
+        "Line": 684,
+        "Column": 4
+      },
+      "source_sha256": "e7ea1f56379b3cfe6b032864420176a91e7f13b1ec074e7488a55826114719fd"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to leaf",
+      "Pos": {
+        "Filename": "internal/autossl/manager.go",
+        "Offset": 5363,
+        "Line": 185,
+        "Column": 3
+      },
+      "source_sha256": "7bd166608e1b2c26fcc69cba8c88b5cc430757e5739b5a9566a5ce783e2b7d1e"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to cpuBudget",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine.go",
+        "Offset": 16909,
+        "Line": 665,
+        "Column": 2
+      },
+      "source_sha256": "a4757a8da1d6218c1b5e7940b4f8bf9f2faab71f3024dc4d09a3d0f7f60e1409"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to status",
+      "Pos": {
+        "Filename": "internal/deca/sandbox_test.go",
+        "Offset": 4970,
+        "Line": 198,
+        "Column": 2
+      },
+      "source_sha256": "c1e10e64ecd353f21cd46f9e890d2b715030d39a7c1e677c2f846f16d5a3a629"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to timeout",
+      "Pos": {
+        "Filename": "internal/deca/vpsbridge.go",
+        "Offset": 3968,
+        "Line": 156,
+        "Column": 3
+      },
+      "source_sha256": "9169fd31bc464a4a1121f3076223cd5c236f4ff0d1aeb9c69fd625116f1d40c7"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to workloadID",
+      "Pos": {
+        "Filename": "internal/digitaltwin/twin.go",
+        "Offset": 3208,
+        "Line": 89,
+        "Column": 3
+      },
+      "source_sha256": "3b9a5bb449a7aea4939fefa9e654345b87d6baaf1c376cf3b0b2b703fcdeb9a4"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to score",
+      "Pos": {
+        "Filename": "internal/inference/treemlbackend.go",
+        "Offset": 7040,
+        "Line": 231,
+        "Column": 2
+      },
+      "source_sha256": "b132a9189c894324a75f49312b04d9f35fe16932868862597680a4c61a5a8699"
+    },
+    {
+      "FromLinter": "ineffassign",
+      "Text": "ineffectual assignment to w",
+      "Pos": {
+        "Filename": "internal/virtual/scheduler_test.go",
+        "Offset": 20830,
+        "Line": 792,
+        "Column": 2
+      },
+      "source_sha256": "434d93bd2e1db019a4310b9333fc22b6d44e3298e3f57c55de5fb820817792ac"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on payloadLen",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 1085,
+        "Line": 57,
+        "Column": 2
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1008: could remove embedded field \"Conn\" from selector",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 1805,
+        "Line": 85,
+        "Column": 5
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1008: could remove embedded field \"Conn\" from selector",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 1899,
+        "Line": 87,
+        "Column": 5
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on length",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 5196,
+        "Line": 215,
+        "Column": 2
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusBadGateway instead of numeric literal 502",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 6779,
+        "Line": 276,
+        "Column": 30
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusBadGateway instead of numeric literal 502",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 7264,
+        "Line": 300,
+        "Column": 30
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusBadGateway instead of numeric literal 502",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 7377,
+        "Line": 305,
+        "Column": 30
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusBadGateway instead of numeric literal 502",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 7502,
+        "Line": 310,
+        "Column": 30
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusBadGateway instead of numeric literal 502",
+      "Pos": {
+        "Filename": "cmd/gateway/main.go",
+        "Offset": 7997,
+        "Line": 333,
+        "Column": 30
+      },
+      "source_sha256": "db0b5d666002d11c424f92e883d9b04bf8828d1f5f6e4825935b41a9aabafabc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "cmd/server/handlers/handlers.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "b0add67736f28c0b3057f7c764602e22ccc8a4b0f74aa1ec66709ad1c4295e8d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "cmd/server/handlers/invite.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "42649bbe58cb1e4191a1ccac206cb56b9a1d7cceaf9978f6199a0db89ee92683"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1011: var timeoutSec is of type time.Duration; don't use unit-specific suffix \"Sec\"",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 61303,
+        "Line": 1966,
+        "Column": 3
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1001: could apply De Morgan's law",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 178949,
+        "Line": 5048,
+        "Column": 7
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 237633,
+        "Line": 6516,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 238613,
+        "Line": 6545,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 241685,
+        "Line": 6631,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 243967,
+        "Line": 6689,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 245944,
+        "Line": 6748,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 249781,
+        "Line": 6849,
+        "Column": 49
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 251718,
+        "Line": 6897,
+        "Column": 49
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 253852,
+        "Line": 6955,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1013: should use constant http.StatusMethodNotAllowed instead of numeric literal 405",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 255824,
+        "Line": 7014,
+        "Column": 42
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "cmd/server/server/deps_core.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "1ce2aa182a31450ed90a2c5803a5c28afec29d941805c3b23a741f23a6f1e44f"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on cmd.Params[\"strategy\"]",
+      "Pos": {
+        "Filename": "cmd/server/ws.go",
+        "Offset": 12535,
+        "Line": 385,
+        "Column": 5
+      },
+      "source_sha256": "bee51a815cec3c0c7ce86cbcb4bd6ed1400e6116d53e3ed09b0496e77fae1c10"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of Write([]byte(fmt.Sprintf(...)))",
+      "Pos": {
+        "Filename": "cmd/studio-router/main.go",
+        "Offset": 17701,
+        "Line": 669,
+        "Column": 3
+      },
+      "source_sha256": "e7ea1f56379b3cfe6b032864420176a91e7f13b1ec074e7488a55826114719fd"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of Write([]byte(fmt.Sprintf(...)))",
+      "Pos": {
+        "Filename": "cmd/tunnel-client/main.go",
+        "Offset": 5113,
+        "Line": 212,
+        "Column": 4
+      },
+      "source_sha256": "174a04a3e67723dd0c67fb17ecb6a644f60e9bc9f3fd69c872c30aadcb3ae498"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of Write([]byte(fmt.Sprintf(...)))",
+      "Pos": {
+        "Filename": "cmd/tunnel-client/main.go",
+        "Offset": 5268,
+        "Line": 221,
+        "Column": 2
+      },
+      "source_sha256": "174a04a3e67723dd0c67fb17ecb6a644f60e9bc9f3fd69c872c30aadcb3ae498"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on length",
+      "Pos": {
+        "Filename": "cmd/tunnel-server/main.go",
+        "Offset": 4324,
+        "Line": 190,
+        "Column": 2
+      },
+      "source_sha256": "218620b93973a70b3ecca5d2a3e9f2d55198e1d68ecf10d7b2c309678ee7bf2c"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on primary",
+      "Pos": {
+        "Filename": "internal/adaptivetransport/recommend.go",
+        "Offset": 3038,
+        "Line": 115,
+        "Column": 2
+      },
+      "source_sha256": "af87d6e8050a5c1b79df8c43877dcc14ffaf18789b598643636b0a27be770131"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1020: comment on exported method Info should be of the form \"Info ...\"",
+      "Pos": {
+        "Filename": "internal/audit/audit.go",
+        "Offset": 3693,
+        "Line": 121,
+        "Column": 1
+      },
+      "source_sha256": "6846df2adb743e6cbd98603e7d80a0d96c2a4b6dd61ced02ffec44ca75b4fb4a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1021: comment on exported type BackupCodeStatus should be of the form \"BackupCodeStatus ...\" (with optional leading article)",
+      "Pos": {
+        "Filename": "internal/auth/mfa.go",
+        "Offset": 3824,
+        "Line": 129,
+        "Column": 1
+      },
+      "source_sha256": "9a7d7dbcd995a86a884d5bf00fc27b59d7b4003d2f9b267fbb398d33f3e8e0c8"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1001: could apply De Morgan's law",
+      "Pos": {
+        "Filename": "internal/auth/mfa_test.go",
+        "Offset": 1075,
+        "Line": 37,
+        "Column": 8
+      },
+      "source_sha256": "8ef313e1ef0510b7d7f24b08e89f7b498a01401f4fe1caf65bdc83af2c021b38"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/autoscaler/autoscaler.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "52c041cbdaed5294660edbc105c0fa9e8bb75a7843db9e24189190973404dab8"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1003: struct field Ts should be TS",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/bond/bond.go",
+        "Offset": 5861,
+        "Line": 234,
+        "Column": 2
+      },
+      "source_sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1002: should omit comparison to bool constant, can be simplified to !m.Timestamp.IsZero()",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine.go",
+        "Offset": 5424,
+        "Line": 207,
+        "Column": 9
+      },
+      "source_sha256": "a4757a8da1d6218c1b5e7940b4f8bf9f2faab71f3024dc4d09a3d0f7f60e1409"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA9003: empty branch",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage_test.go",
+        "Offset": 7821,
+        "Line": 331,
+        "Column": 2
+      },
+      "source_sha256": "bf09f01ddc772ceb5dae2536314b0aaf8d8bb31405d7f45a61d646ef2913043d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA9003: empty branch",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage_test.go",
+        "Offset": 7872,
+        "Line": 334,
+        "Column": 2
+      },
+      "source_sha256": "bf09f01ddc772ceb5dae2536314b0aaf8d8bb31405d7f45a61d646ef2913043d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on bp.Status",
+      "Pos": {
+        "Filename": "internal/blueprint/blueprint.go",
+        "Offset": 7801,
+        "Line": 253,
+        "Column": 3
+      },
+      "source_sha256": "67f191a6a3e310ed3562976c480100f6ea35c3b91acba03b4e4373a063e04131"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 7426,
+        "Line": 275,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 7507,
+        "Line": 277,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 7949,
+        "Line": 296,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 8805,
+        "Line": 321,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 9258,
+        "Line": 335,
+        "Column": 5
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1039: unnecessary use of fmt.Sprintf",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 12732,
+        "Line": 466,
+        "Column": 11
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 13914,
+        "Line": 499,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 14441,
+        "Line": 518,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 15064,
+        "Line": 535,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 20997,
+        "Line": 714,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1039: unnecessary use of fmt.Sprintf",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21086,
+        "Line": 717,
+        "Column": 17
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21123,
+        "Line": 718,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21193,
+        "Line": 719,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21280,
+        "Line": 721,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21367,
+        "Line": 722,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21508,
+        "Line": 725,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1039: unnecessary use of fmt.Sprintf",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21659,
+        "Line": 730,
+        "Column": 16
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21694,
+        "Line": 731,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21752,
+        "Line": 732,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21814,
+        "Line": 733,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21874,
+        "Line": 734,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 21934,
+        "Line": 735,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 22098,
+        "Line": 740,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 22561,
+        "Line": 758,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 23908,
+        "Line": 799,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 23979,
+        "Line": 800,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24044,
+        "Line": 801,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24108,
+        "Line": 802,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24185,
+        "Line": 803,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24274,
+        "Line": 806,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24392,
+        "Line": 807,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24455,
+        "Line": 808,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24517,
+        "Line": 809,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24579,
+        "Line": 810,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 24640,
+        "Line": 811,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25143,
+        "Line": 830,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25414,
+        "Line": 842,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25480,
+        "Line": 843,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25543,
+        "Line": 844,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25624,
+        "Line": 845,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25707,
+        "Line": 846,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25781,
+        "Line": 847,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 25852,
+        "Line": 848,
+        "Column": 2
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 26044,
+        "Line": 854,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 26122,
+        "Line": 856,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 26232,
+        "Line": 859,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 26354,
+        "Line": 862,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 26441,
+        "Line": 865,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 28590,
+        "Line": 931,
+        "Column": 3
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/bot/bot.go",
+        "Offset": 28725,
+        "Line": 934,
+        "Column": 4
+      },
+      "source_sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/dashboard/deca.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/dashboard/handler.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1008: could remove embedded field \"nodeJSON\" from selector",
+      "Pos": {
+        "Filename": "internal/dashboard/handler.go",
+        "Offset": 6954,
+        "Line": 232,
+        "Column": 5
+      },
+      "source_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/dashboard/template.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "f2c0b59708db41e1b7ab197741482c9ad8ec2a3c1a1550f850bdab7545f89bba"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on r.Method",
+      "Pos": {
+        "Filename": "internal/deca/lightning_engine_test.go",
+        "Offset": 827,
+        "Line": 33,
+        "Column": 4
+      },
+      "source_sha256": "4a8c28b1fdb707f50874703685da493acfccd744aab66f3b18d6e844080253b5"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on r.Method",
+      "Pos": {
+        "Filename": "internal/deca/lightning_engine_test.go",
+        "Offset": 1270,
+        "Line": 49,
+        "Column": 4
+      },
+      "source_sha256": "4a8c28b1fdb707f50874703685da493acfccd744aab66f3b18d6e844080253b5"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on r.Method",
+      "Pos": {
+        "Filename": "internal/deca/lightning_engine_test.go",
+        "Offset": 4299,
+        "Line": 159,
+        "Column": 4
+      },
+      "source_sha256": "4a8c28b1fdb707f50874703685da493acfccd744aab66f3b18d6e844080253b5"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on r.Method",
+      "Pos": {
+        "Filename": "internal/deca/lightning_engine_test.go",
+        "Offset": 4594,
+        "Line": 168,
+        "Column": 4
+      },
+      "source_sha256": "4a8c28b1fdb707f50874703685da493acfccd744aab66f3b18d6e844080253b5"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on r.Method",
+      "Pos": {
+        "Filename": "internal/deca/lightning_engine_test.go",
+        "Offset": 7416,
+        "Line": 256,
+        "Column": 4
+      },
+      "source_sha256": "4a8c28b1fdb707f50874703685da493acfccd744aab66f3b18d6e844080253b5"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1039: unnecessary use of fmt.Sprintf",
+      "Pos": {
+        "Filename": "internal/deca/tunnel.go",
+        "Offset": 8302,
+        "Line": 295,
+        "Column": 15
+      },
+      "source_sha256": "ea3c5b2fd88379f3f52f10c5c7c8e11d9c7254315f6b5f283838e676d04df76a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: package comment should be of the form \"Package execgraph...\"",
+      "Pos": {
+        "Filename": "internal/execgraph/execgraph.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "c36da135dd4ab32824cf53b0d6a97e7288ffaafa05f4a5333effb5e9bfa6e986"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1020: comment on exported function New should be of the form \"New ...\"",
+      "Pos": {
+        "Filename": "internal/executioncognition/engine.go",
+        "Offset": 6143,
+        "Line": 166,
+        "Column": 1
+      },
+      "source_sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/fleet/crash_circuit.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "b10f1faa4a2535b96bd46138c528cbc2a2336bc722aea6113675360b1921faa1"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/fleet/manager.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/fleet/registry.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1005: unnecessary assignment to the blank identifier",
+      "Pos": {
+        "Filename": "internal/fleet/transport_observe_test.go",
+        "Offset": 5621,
+        "Line": 186,
+        "Column": 2
+      },
+      "source_sha256": "1db135cfc127b0f4f683fbf82a08a54a075758dc05f397a0d658795968914e99"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/kernelbridge/immutable.go",
+        "Offset": 4190,
+        "Line": 143,
+        "Column": 11
+      },
+      "source_sha256": "24fb646582ec39ec503cb41f8ba2fdeff7437945f70741f58e49123b0a7dc580"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1021: comment on exported type LifecycleStatus should be of the form \"LifecycleStatus ...\" (with optional leading article)",
+      "Pos": {
+        "Filename": "internal/lifecycle/manager.go",
+        "Offset": 16405,
+        "Line": 523,
+        "Column": 1
+      },
+      "source_sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1001: should use copy(to, from) instead of a loop",
+      "Pos": {
+        "Filename": "internal/mount/dbproxy.go",
+        "Offset": 11277,
+        "Line": 460,
+        "Column": 2
+      },
+      "source_sha256": "20ea534c7c9bfc16217491412115ec23e2e855372526e02c30fe83c92a6c6c50"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1008: could remove embedded field \"Inode\" from selector",
+      "Pos": {
+        "Filename": "internal/mount/vfs_fuse.go",
+        "Offset": 4556,
+        "Line": 169,
+        "Column": 18
+      },
+      "source_sha256": "53e425f6c121988b5fa9eb4fb38770edb317ed05ffcb0405e1c73765c36cb1d3"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1008: could remove embedded field \"Inode\" from selector",
+      "Pos": {
+        "Filename": "internal/mount/vfs_fuse.go",
+        "Offset": 6655,
+        "Line": 255,
+        "Column": 18
+      },
+      "source_sha256": "53e425f6c121988b5fa9eb4fb38770edb317ed05ffcb0405e1c73765c36cb1d3"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1020: comment on exported method String should be of the form \"String ...\"",
+      "Pos": {
+        "Filename": "internal/notebook/launcher.go",
+        "Offset": 7300,
+        "Line": 274,
+        "Column": 1
+      },
+      "source_sha256": "b032729081176a0ab667fa46c6dbb194afc2823ed8dc81f7b13f6b7ea247376e"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1005: could expand call to math.Pow",
+      "Pos": {
+        "Filename": "internal/optimizer/cmaes_test.go",
+        "Offset": 591,
+        "Line": 23,
+        "Column": 17
+      },
+      "source_sha256": "736e00d98037f1b9d23843dea006b8cad4601a7211dd9b2cdd818b8f0d01cf2a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1005: could expand call to math.Pow",
+      "Pos": {
+        "Filename": "internal/optimizer/cmaes_test.go",
+        "Offset": 1760,
+        "Line": 62,
+        "Column": 10
+      },
+      "source_sha256": "736e00d98037f1b9d23843dea006b8cad4601a7211dd9b2cdd818b8f0d01cf2a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1022: comment on exported var Param should be of the form \"Param ...\"",
+      "Pos": {
+        "Filename": "internal/optimizer/domain.go",
+        "Offset": 41,
+        "Line": 5,
+        "Column": 1
+      },
+      "source_sha256": "a382631e858ca3943350ddfdd20918ef7cea53f9f397cd090f60669bbccdc36e"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1005: could expand call to math.Pow",
+      "Pos": {
+        "Filename": "internal/optimizer/optimizer.go",
+        "Offset": 8837,
+        "Line": 319,
+        "Column": 18
+      },
+      "source_sha256": "b40c82b0629ee355c8b10cc61df14358fc2d30917f47e4356f4dd908a64ee655"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA9003: empty branch",
+      "Pos": {
+        "Filename": "internal/planner/planner_test.go",
+        "Offset": 12477,
+        "Line": 497,
+        "Column": 3
+      },
+      "source_sha256": "1881331cc4a34053ad71961c14d00cea6d5ca2fd172c9282726b1d25fd0241f3"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/linode.go",
+        "Offset": 1816,
+        "Line": 74,
+        "Column": 10
+      },
+      "source_sha256": "0f05c09f984aa3e31e9fe359fe12337615fda11cd461ca80ffdb067819ea9cb1"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/linode.go",
+        "Offset": 2404,
+        "Line": 95,
+        "Column": 10
+      },
+      "source_sha256": "0f05c09f984aa3e31e9fe359fe12337615fda11cd461ca80ffdb067819ea9cb1"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/linode.go",
+        "Offset": 2513,
+        "Line": 100,
+        "Column": 10
+      },
+      "source_sha256": "0f05c09f984aa3e31e9fe359fe12337615fda11cd461ca80ffdb067819ea9cb1"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1022: comment on exported var ErrBackoff should be of the form \"ErrBackoff ...\"",
+      "Pos": {
+        "Filename": "internal/provider/provider.go",
+        "Offset": 2975,
+        "Line": 92,
+        "Column": 1
+      },
+      "source_sha256": "9d57f81428affe42757ee5083c73855d2fe0b3b5cd41a3ff871bf15e4fe5013d"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/vultr.go",
+        "Offset": 1727,
+        "Line": 73,
+        "Column": 10
+      },
+      "source_sha256": "4f3721dca4434fe500b140a1d5a4d5e313457425481305c64a7cfbd6041d08ea"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/vultr.go",
+        "Offset": 2583,
+        "Line": 104,
+        "Column": 10
+      },
+      "source_sha256": "4f3721dca4434fe500b140a1d5a4d5e313457425481305c64a7cfbd6041d08ea"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1005: error strings should not be capitalized",
+      "Pos": {
+        "Filename": "internal/provider/vultr.go",
+        "Offset": 2691,
+        "Line": 109,
+        "Column": 10
+      },
+      "source_sha256": "4f3721dca4434fe500b140a1d5a4d5e313457425481305c64a7cfbd6041d08ea"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1000: at least one file in a package should have a package comment",
+      "Pos": {
+        "Filename": "internal/reverse/reverse.go",
+        "Offset": 0,
+        "Line": 1,
+        "Column": 1
+      },
+      "source_sha256": "f30e0a5ef6489fbee025146923d191214e74be3b499ea86f6afd82ace36634a7"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on n.Offering.Type",
+      "Pos": {
+        "Filename": "internal/reverse/reverse.go",
+        "Offset": 6312,
+        "Line": 246,
+        "Column": 3
+      },
+      "source_sha256": "f30e0a5ef6489fbee025146923d191214e74be3b499ea86f6afd82ace36634a7"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1003: could use tagged switch on s[0]",
+      "Pos": {
+        "Filename": "internal/universalcomputefabric/fabric.go",
+        "Offset": 13669,
+        "Line": 474,
+        "Column": 2
+      },
+      "source_sha256": "723e0b4cb4f66045bc0b67231ba39eecad595cb9312a8b2c17047fb86ded0b0a"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "S1005: unnecessary assignment to the blank identifier",
+      "Pos": {
+        "Filename": "internal/vnc/vnc_test.go",
+        "Offset": 3247,
+        "Line": 120,
+        "Column": 2
+      },
+      "source_sha256": "9c6c75c82d8bc71ae6f9bc3b3173840b6d910408a1cfc5b2302f91aea13566bb"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA9003: empty branch",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 6853,
+        "Line": 199,
+        "Column": 2
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 27961,
+        "Line": 902,
+        "Column": 3
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 28570,
+        "Line": 928,
+        "Column": 3
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 29530,
+        "Line": 956,
+        "Column": 3
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 30590,
+        "Line": 989,
+        "Column": 3
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1012: Use fmt.Fprintf(...) instead of WriteString(fmt.Sprintf(...))",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 31003,
+        "Line": 1009,
+        "Column": 3
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "QF1007: could merge conditional assignment into variable declaration",
+      "Pos": {
+        "Filename": "internal/wireguard/gateway.go",
+        "Offset": 13018,
+        "Line": 393,
+        "Column": 2
+      },
+      "source_sha256": "e4661365d697cf87b984dfc45f22462e0d2644d2ca831905a89137dcae6e52bc"
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "ST1020: comment on exported method SetTargetResolver should be of the form \"SetTargetResolver ...\"",
+      "Pos": {
+        "Filename": "internal/ztp/ztp.go",
+        "Offset": 5687,
+        "Line": 129,
+        "Column": 1
+      },
+      "source_sha256": "aca1cca508cff4edeabba24481be1bc6d487c4efa8a6a9672eeec074b6c36c31"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func captureStderr is unused",
+      "Pos": {
+        "Filename": "cmd/fabric-bridge/main_test.go",
+        "Offset": 6816,
+        "Line": 303,
+        "Column": 6
+      },
+      "source_sha256": "013e932d08f77e677d7e18b5e4105af1c861f4d972f68a3a052afa2d58fa1d65"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "var startTime is unused",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 446,
+        "Line": 27,
+        "Column": 2
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "const wsGUID is unused",
+      "Pos": {
+        "Filename": "cmd/gateway-proxy/main.go",
+        "Offset": 529,
+        "Line": 32,
+        "Column": 7
+      },
+      "source_sha256": "1ce9d6436d1564b64191d221afb219238891e4f4447e95437f684d6ff38e4415"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "type commandRunner is unused",
+      "Pos": {
+        "Filename": "cmd/server/deploy_actor.go",
+        "Offset": 759,
+        "Line": 26,
+        "Column": 6
+      },
+      "source_sha256": "44c349db105b5dfcdc33767b1aedd98c5983a4a1a6d61ef374b30cc77d350a42"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func split3 is unused",
+      "Pos": {
+        "Filename": "cmd/server/handlers/handlers_test.go",
+        "Offset": 9375,
+        "Line": 356,
+        "Column": 6
+      },
+      "source_sha256": "e0afbcf5e0f7d7af12499aca6481f9d29a2b09f6f8ee82ac0643712561a36c35"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func indexOf is unused",
+      "Pos": {
+        "Filename": "cmd/server/handlers/handlers_test.go",
+        "Offset": 9612,
+        "Line": 370,
+        "Column": 6
+      },
+      "source_sha256": "e0afbcf5e0f7d7af12499aca6481f9d29a2b09f6f8ee82ac0643712561a36c35"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func corsMiddleware is unused",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 12674,
+        "Line": 427,
+        "Column": 6
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func apiRateLimitMiddleware is unused",
+      "Pos": {
+        "Filename": "cmd/server/main.go",
+        "Offset": 13667,
+        "Line": 459,
+        "Column": 6
+      },
+      "source_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 4430,
+        "Line": 175,
+        "Column": 2
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*microHub).markSeen is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 4775,
+        "Line": 189,
+        "Column": 20
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*microHub).isRecent is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 4886,
+        "Line": 195,
+        "Column": 20
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*microHub).enqueue is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 5050,
+        "Line": 202,
+        "Column": 20
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*microHub).poll is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 5338,
+        "Line": 210,
+        "Column": 20
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*microHub).deliver is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 5577,
+        "Line": 221,
+        "Column": 20
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 6120,
+        "Line": 244,
+        "Column": 2
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*connectCodeHub).create is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 6309,
+        "Line": 252,
+        "Column": 26
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*connectCodeHub).redeem is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 6811,
+        "Line": 266,
+        "Column": 26
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*connectCodeHub).pruneLocked is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 7316,
+        "Line": 282,
+        "Column": 26
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func randomConnectCode is unused",
+      "Pos": {
+        "Filename": "cmd/server/server/aggregates.go",
+        "Offset": 7475,
+        "Line": 291,
+        "Column": 6
+      },
+      "source_sha256": "0b92317d3374d01ce6055024623cb636c0bdbbab9f73e2f881d64bab509bc6c9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func ensureStartScript is unused",
+      "Pos": {
+        "Filename": "cmd/studio-router/main.go",
+        "Offset": 26689,
+        "Line": 961,
+        "Column": 6
+      },
+      "source_sha256": "e7ea1f56379b3cfe6b032864420176a91e7f13b1ec074e7488a55826114719fd"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "var wsUpgrader is unused",
+      "Pos": {
+        "Filename": "cmd/studio-router/websocket.go",
+        "Offset": 2225,
+        "Line": 106,
+        "Column": 2
+      },
+      "source_sha256": "6aa438952e47c01e1310be9cfc989b67977d6ebb2b4fafc4fd42df4fcc0e61f4"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func handleWSProxy is unused",
+      "Pos": {
+        "Filename": "cmd/studio-router/websocket.go",
+        "Offset": 2490,
+        "Line": 115,
+        "Column": 6
+      },
+      "source_sha256": "6aa438952e47c01e1310be9cfc989b67977d6ebb2b4fafc4fd42df4fcc0e61f4"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "var startTime is unused",
+      "Pos": {
+        "Filename": "cmd/tunnel-client/main.go",
+        "Offset": 661,
+        "Line": 30,
+        "Column": 2
+      },
+      "source_sha256": "174a04a3e67723dd0c67fb17ecb6a644f60e9bc9f3fd69c872c30aadcb3ae498"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*SlotManager).inviteLimit is unused",
+      "Pos": {
+        "Filename": "internal/auth/invite_slots.go",
+        "Offset": 7343,
+        "Line": 240,
+        "Column": 24
+      },
+      "source_sha256": "098e9badc4b79490a3feefc7750ca874c724ebd8ca84b1109187a7d72fa25bfd"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func getRS256KeyPair is unused",
+      "Pos": {
+        "Filename": "internal/auth/jwt.go",
+        "Offset": 18147,
+        "Line": 611,
+        "Column": 6
+      },
+      "source_sha256": "2b544ccd3f4d8902d9ff813f2cbef2ffbd14374767be723f3aa908a2f9e44210"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field lastSeq is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/bond/bond.go",
+        "Offset": 2774,
+        "Line": 110,
+        "Column": 2
+      },
+      "source_sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field seqGaps is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/bond/bond.go",
+        "Offset": 2833,
+        "Line": 111,
+        "Column": 2
+      },
+      "source_sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*TunnelBond).wsReadLoop is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/bond/bond.go",
+        "Offset": 24539,
+        "Line": 955,
+        "Column": 22
+      },
+      "source_sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field targetCPUUsage is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine.go",
+        "Offset": 11566,
+        "Line": 444,
+        "Column": 2
+      },
+      "source_sha256": "a4757a8da1d6218c1b5e7940b4f8bf9f2faab71f3024dc4d09a3d0f7f60e1409"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field targetTemp is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine.go",
+        "Offset": 11590,
+        "Line": 445,
+        "Column": 2
+      },
+      "source_sha256": "a4757a8da1d6218c1b5e7940b4f8bf9f2faab71f3024dc4d09a3d0f7f60e1409"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field freq is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine_test.go",
+        "Offset": 3692,
+        "Line": 156,
+        "Column": 2
+      },
+      "source_sha256": "92208fd7182d4e6d89e112b1225d071681480af9b789eeed8bf57b681592e539"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field load is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/engine_test.go",
+        "Offset": 3708,
+        "Line": 157,
+        "Column": 2
+      },
+      "source_sha256": "92208fd7182d4e6d89e112b1225d071681480af9b789eeed8bf57b681592e539"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "type testBattMonitor is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage2_test.go",
+        "Offset": 818,
+        "Line": 40,
+        "Column": 6
+      },
+      "source_sha256": "b350225e996689257e28cedbc0c573a93ca791a320ef30d0ae7b8361191855e6"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func testBattMonitor.Name is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage2_test.go",
+        "Offset": 867,
+        "Line": 42,
+        "Column": 24
+      },
+      "source_sha256": "b350225e996689257e28cedbc0c573a93ca791a320ef30d0ae7b8361191855e6"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func testBattMonitor.Sample is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage2_test.go",
+        "Offset": 926,
+        "Line": 43,
+        "Column": 24
+      },
+      "source_sha256": "b350225e996689257e28cedbc0c573a93ca791a320ef30d0ae7b8361191855e6"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func testBattMonitor.Charging is unused",
+      "Pos": {
+        "Filename": "internal/bandwidth_merger/thermal/thermal_coverage2_test.go",
+        "Offset": 994,
+        "Line": 44,
+        "Column": 24
+      },
+      "source_sha256": "b350225e996689257e28cedbc0c573a93ca791a320ef30d0ae7b8361191855e6"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func newTestManager is unused",
+      "Pos": {
+        "Filename": "internal/dashboard/handler_test.go",
+        "Offset": 184,
+        "Line": 15,
+        "Column": 6
+      },
+      "source_sha256": "0c501a3cb253bff2dd0b498541419846b5305f94d53d4781be11c3f500850621"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func expandEnv is unused",
+      "Pos": {
+        "Filename": "internal/deca/custom.go",
+        "Offset": 5810,
+        "Line": 232,
+        "Column": 6
+      },
+      "source_sha256": "23fd277c0cc07febae05a52318e65665607e2e63afdc8bd3abd42c78996fb925"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/dkm/fabric.go",
+        "Offset": 7259,
+        "Line": 280,
+        "Column": 2
+      },
+      "source_sha256": "777fdabb58fd2b34b959018c8ea72fb4971fe3ca255d6db09a4ef3abb46c136a"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*kernelBridge).eventsPublished is unused",
+      "Pos": {
+        "Filename": "internal/evolution/fixtures_test.go",
+        "Offset": 884,
+        "Line": 37,
+        "Column": 24
+      },
+      "source_sha256": "76366a6430d966ce5116be40fb7912fdf5599eca4e2901676813f2495536800d"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/gpumanager/allocator.go",
+        "Offset": 1003,
+        "Line": 31,
+        "Column": 2
+      },
+      "source_sha256": "870564c9a5fbbff43310ee958068faa787791ca37ca61259819f24f4e36cd331"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/hypervisor/hypervisor.go",
+        "Offset": 2870,
+        "Line": 85,
+        "Column": 2
+      },
+      "source_sha256": "7101293f826580f4391f51f78b9223cc9a5ebb2e11edb6ce5be1738a2b0fcca9"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/mount/vfs_fuse.go",
+        "Offset": 1421,
+        "Line": 49,
+        "Column": 2
+      },
+      "source_sha256": "53e425f6c121988b5fa9eb4fb38770edb317ed05ffcb0405e1c73765c36cb1d3"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func findJupyterPython is unused",
+      "Pos": {
+        "Filename": "internal/notebook/launcher.go",
+        "Offset": 7111,
+        "Line": 264,
+        "Column": 6
+      },
+      "source_sha256": "b032729081176a0ab667fa46c6dbb194afc2823ed8dc81f7b13f6b7ea247376e"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func buildFeatures is unused",
+      "Pos": {
+        "Filename": "internal/passive/neural.go",
+        "Offset": 7606,
+        "Line": 266,
+        "Column": 6
+      },
+      "source_sha256": "65ee502e42518692c6274366497f2995bd7fff30252d525d219cc03ed3cd92f5"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field lastConnCount is unused",
+      "Pos": {
+        "Filename": "internal/security/quarantine.go",
+        "Offset": 2495,
+        "Line": 80,
+        "Column": 2
+      },
+      "source_sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/universalcomputefabric/fabric.go",
+        "Offset": 14144,
+        "Line": 500,
+        "Column": 2
+      },
+      "source_sha256": "723e0b4cb4f66045bc0b67231ba39eecad595cb9312a8b2c17047fb86ded0b0a"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field mu is unused",
+      "Pos": {
+        "Filename": "internal/universalcomputefabric/fabric.go",
+        "Offset": 18264,
+        "Line": 651,
+        "Column": 2
+      },
+      "source_sha256": "723e0b4cb4f66045bc0b67231ba39eecad595cb9312a8b2c17047fb86ded0b0a"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field totalProbes is unused",
+      "Pos": {
+        "Filename": "internal/virtual/scheduler.go",
+        "Offset": 8896,
+        "Line": 270,
+        "Column": 2
+      },
+      "source_sha256": "5d0af72dbd8c2825da346a8602d5bb32f3c7af750858dd6164bf249e6aeac74b"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "field lostProbes is unused",
+      "Pos": {
+        "Filename": "internal/virtual/scheduler.go",
+        "Offset": 8915,
+        "Line": 271,
+        "Column": 2
+      },
+      "source_sha256": "5d0af72dbd8c2825da346a8602d5bb32f3c7af750858dd6164bf249e6aeac74b"
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func (*BondingManager).interfaceDescriptionsLocked is unused",
+      "Pos": {
+        "Filename": "internal/wireguard/bonding.go",
+        "Offset": 24877,
+        "Line": 797,
+        "Column": 27
+      },
+      "source_sha256": "2f2064cf01c74b65f6cb0f471449a2da119f42572a1cb592b37b58fef9745018"
+    }
+  ],
+  "complete_json": true,
+  "output_sha256": "9ba77a417d370ff4051a275fac96f1d1a0a45eb62a45310badf9a2e8d377ad88",
+  "output_tail": "196 issues:\n* ineffassign: 9\n* staticcheck: 136\n* unused: 51\n",
+  "limitation": "All selected lint diagnostics are retained; no baseline is suppressed."
+}

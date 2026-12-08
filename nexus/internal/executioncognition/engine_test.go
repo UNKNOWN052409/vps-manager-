@@ -250,9 +250,9 @@ func TestReasonCapabilities_NoCells(t *testing.T) {
 func TestReasonCapabilities_WithCells(t *testing.T) {
 	source := &testCapSource{
 		nodes: []*fleet.Node{
-			{ID: "cell-1", Status: fleet.StatusAlive, CPUUsage: 0.3, RAMUsage: 40, RAMTotal: 16384,
-				Offering: fleet.Offering{Type: fleet.OfferingGPU, GPUModel: "A100", VRAMGB: 80}},
-			{ID: "cell-2", Status: fleet.StatusAlive, CPUUsage: 0.1, RAMUsage: 20, RAMTotal: 32768,
+			{ID: "cell-1", Status: fleet.StatusAlive, LastSeen: time.Now(), CPUUsage: 0.3, RAMUsage: 40, RAMTotal: 16384,
+				Offering: fleet.Offering{Type: fleet.OfferingGPU, GPUs: 1, GPUModel: "A100", VRAMGB: 80}},
+			{ID: "cell-2", Status: fleet.StatusAlive, LastSeen: time.Now(), CPUUsage: 0.1, RAMUsage: 20, RAMTotal: 32768,
 				Offering: fleet.Offering{Type: fleet.OfferingCPU}},
 		},
 	}
@@ -423,8 +423,8 @@ func TestExecutionNode_Defaults(t *testing.T) {
 func TestScoreCellForReqs_GPURequired(t *testing.T) {
 	e := New(nil, nil)
 	cell := &fleet.Node{
-		ID: "gpu-cell", Status: fleet.StatusAlive,
-		Offering: fleet.Offering{Type: fleet.OfferingGPU, GPUModel: "A100", VRAMGB: 80},
+		ID: "gpu-cell", Status: fleet.StatusAlive, LastSeen: time.Now(),
+		Offering: fleet.Offering{Type: fleet.OfferingGPU, GPUs: 1, GPUModel: "A100", VRAMGB: 80},
 	}
 	score, reasons, _ := e.scoreCellForReqs(cell, &ResourceReqs{RequiresGPU: true, MinVRAMGB: 16})
 	if score < 0.5 {
@@ -444,7 +444,7 @@ func TestScoreCellForReqs_GPURequired(t *testing.T) {
 func TestScoreCellForReqs_RAMPressure(t *testing.T) {
 	e := New(nil, nil)
 	cell := &fleet.Node{
-		ID: "ram-cell", Status: fleet.StatusAlive,
+		ID: "ram-cell", Status: fleet.StatusAlive, LastSeen: time.Now(),
 		CPUUsage: 0.3, RAMUsage: 90, RAMTotal: 8192,
 	}
 	score, _, risks := e.scoreCellForReqs(cell, &ResourceReqs{MinRAMGB: 4})

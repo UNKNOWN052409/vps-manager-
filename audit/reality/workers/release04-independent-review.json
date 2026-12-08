@@ -1,0 +1,475 @@
+{
+  "schema": 1,
+  "id": "release04-independent-review",
+  "task": "R16",
+  "status": "COMPLETE",
+  "started_utc": "2026-12-07T18:23:38.044Z",
+  "completed_utc": "2026-12-07T18:32:44.008Z",
+  "verdict": "ACCEPT_FROZEN_SOURCE05_ARTIFACT_HANDOFF_WITH_LIMITS",
+  "release_certification": "REJECTED",
+  "scope": "Independent retained-byte and provenance review of frozen release04 source05 artifacts. Does not certify source07/source08, current workspace, deployment, live health, test completeness, capacity, or physical host independence.",
+  "owned_report": "audit/reality/workers/release04-independent-review.json",
+  "write_scope": [
+    "audit/reality/workers/release04-independent-review.json",
+    "audit/reality/raw/release04-independent/**"
+  ],
+  "method": {
+    "local_tools": [
+      "NodeFS",
+      "node:crypto SHA256",
+      "node:zlib decoding",
+      "direct ELF64/PE32+/Mach-O64 and Go build-info parsing"
+    ],
+    "hash_concurrency": 20,
+    "shell_commands": 0,
+    "binary_executions": 0,
+    "builds": 0,
+    "rebuilds": 0,
+    "restarts": 0,
+    "deploys": 0,
+    "artifact_fetches": 0,
+    "production_writes": 0,
+    "handoff_writes": 0,
+    "drive_operations": 0,
+    "delegated_agents": 0
+  },
+  "frozen_inputs": [
+    {
+      "path": "workers/release-actual-04.json",
+      "bytes": 3343,
+      "sha256": "7bbf445f2ccaba585e8fa7be7a0db1f1ef94980d376419df904e761af10a2b5d",
+      "unchanged": true
+    },
+    {
+      "path": "workers/release04-progress.json",
+      "bytes": 3852,
+      "sha256": "e002e201f2fa617efd4d84a145cf72cd39c4630e454e4a29246096c29efee3ca",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/raw/release04/handoff-report.json",
+      "bytes": 28666,
+      "sha256": "32ae908194b336f487d61ed93413dc91243f907774cc55f6c68054e75e88e293",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/raw/release04/raw-manifest.json",
+      "bytes": 294278,
+      "sha256": "a7a28a7303578c20c3dc15b36452c50d7627b694b34be25e33d4e4bfb2596eae",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/raw/release04/handoff-seal.json",
+      "bytes": 6092,
+      "sha256": "0acd526bd3d4e4fedbf4d30d3ea0e5a279d76ab077d936593bd638ddeb636504",
+      "unchanged": true
+    },
+    {
+      "path": "audit/reality/raw/release04/handoff-report.md",
+      "bytes": 3671,
+      "sha256": "e987c5c0e64726a1f122b345919f7091d475ecf8f179d6d1aa2b7404b3295eda",
+      "unchanged": true
+    }
+  ],
+  "acceptance": {
+    "retained_artifacts": {
+      "count": 9,
+      "bytes": 98465585,
+      "hashes_and_sizes_match": true,
+      "target_headers_match": true,
+      "checksum_sidecars_match": 9,
+      "combined_checksum_entries_match": 9,
+      "go_build_info_matches_recovered_records": 9
+    },
+    "raw_evidence": {
+      "manifest_files": 862,
+      "manifest_bytes": 249997144,
+      "manifest_missing_or_mismatched": 0,
+      "actual_files_including_manifest_exclusions_and_delivery": 877,
+      "unexpected_files": 0,
+      "special_files": 0,
+      "seal_pointer_checks_passed": true,
+      "delivery_envelope_files": 11,
+      "preserved_history_files": 277,
+      "preserved_history_bytes": 43843417,
+      "duplicate_content_groups": 118,
+      "duplicate_groups_match": true
+    },
+    "receipts": {
+      "recovered_count": 9,
+      "artifact_and_plan_binding_match": true,
+      "primary_source_maps": 9,
+      "source_entries_each": 752,
+      "normalized_source_canonical_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "original_and_recovery_log_hashes_verified": 72,
+      "failed_first_windows_log_hashes_verified": 5
+    },
+    "source_provenance": {
+      "descriptor_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+      "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+      "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+      "original_to_normalized_changes": 9,
+      "all_changes_in_declared_108_format_paths": true,
+      "frozen_integration05_receipt_zlib_decoded": true,
+      "frozen_receipt_source_and_final_maps_match": true,
+      "held_packet_go_source_files_matching_oracle": 695,
+      "held_packet_total_files": 752,
+      "held_packet_non_go_oracle_differences": [
+        {
+          "path": "scripts/reality/elastic_scheduler.py",
+          "held_sha256": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+          "oracle_sha256": "01ecaf300dd61862fe0ec9c6caee6210c08b7dca7ab70f247d6169e944c65792"
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "held_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+          "oracle_sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8"
+        },
+        {
+          "path": "scripts/reality/packet_worker.py",
+          "held_sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+          "oracle_sha256": "f3965f35d146c73473c9c77054e6d8feedb02894caea95cbb8092ee25f0cb189"
+        },
+        {
+          "path": "scripts/reality/test_elastic_scheduler.py",
+          "held_sha256": "559b8056fcfc94294fcae1c56778252e55a970da3ea943ae95a37571652c6b74",
+          "oracle_sha256": "c71a20abb787f00d807e386deb54dc7519a06e2d73df9ae39833b5b24d898fcf"
+        },
+        {
+          "path": "scripts/reality/test_packet_worker.py",
+          "held_sha256": "c7724ffa4f2e267a77a7653ad8f1796d005d4f97fbf78a43e4a1294b3eace428",
+          "oracle_sha256": "0d0fcf6f507fa9df675561108c189f6e3e8ea2643f629b655e526a7dda555e3a"
+        }
+      ],
+      "complete_source_equality_from_held_packet": false
+    }
+  },
+  "artifacts": [
+    {
+      "artifact": "fabric-linux-amd64",
+      "path": "audit/reality/raw/release04/dist/fabric-linux-amd64",
+      "bytes": 7692553,
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce",
+      "header": {
+        "type": "ELF64",
+        "class": 2,
+        "data": 1,
+        "machine": 62,
+        "file_type": 2,
+        "header_bytes": 64,
+        "program_headers": 9,
+        "section_headers": 29,
+        "table_bounds_valid": true,
+        "segments_within_file": true,
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/fabric",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "fabric-linux-arm64",
+      "path": "audit/reality/raw/release04/dist/fabric-linux-arm64",
+      "bytes": 7078050,
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d",
+      "header": {
+        "type": "ELF64",
+        "class": 2,
+        "data": 1,
+        "machine": 183,
+        "file_type": 2,
+        "header_bytes": 64,
+        "program_headers": 6,
+        "section_headers": 16,
+        "table_bounds_valid": true,
+        "segments_within_file": true,
+        "interpreter": null,
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/fabric",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "fabric-darwin-amd64",
+      "path": "audit/reality/raw/release04/dist/fabric-darwin-amd64",
+      "bytes": 7794576,
+      "sha256": "a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e",
+      "header": {
+        "type": "Mach-O64",
+        "cpu": 16777223,
+        "file_type": 2,
+        "load_commands": 16,
+        "load_commands_bytes": 2288,
+        "load_commands_valid": true,
+        "segments_within_file": true,
+        "code_signature": null,
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/fabric",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "fabric-darwin-arm64",
+      "path": "audit/reality/raw/release04/dist/fabric-darwin-arm64",
+      "bytes": 7235906,
+      "sha256": "b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5",
+      "header": {
+        "type": "Mach-O64",
+        "cpu": 16777228,
+        "file_type": 2,
+        "load_commands": 17,
+        "load_commands_bytes": 2144,
+        "load_commands_valid": true,
+        "segments_within_file": true,
+        "code_signature": {
+          "offset": 7179696,
+          "bytes": 56210,
+          "within_file": true,
+          "code_directories": [
+            {
+              "flags": 131074,
+              "ad_hoc": true,
+              "version": 132096,
+              "identifier": "a.out",
+              "team_identifier_offset": 0
+            }
+          ],
+          "cms_signature_slot_present": false
+        },
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/fabric",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "fabric-windows-amd64.exe",
+      "path": "audit/reality/raw/release04/dist/fabric-windows-amd64.exe",
+      "bytes": 7927296,
+      "sha256": "0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948",
+      "header": {
+        "type": "PE32+",
+        "pe_offset": 128,
+        "machine": 34404,
+        "optional_magic": 523,
+        "sections": 8,
+        "executable_image": true,
+        "dll": false,
+        "security_directory_offset": 0,
+        "security_directory_size": 0,
+        "section_bounds_valid": true,
+        "authenticode_certificate_present": false,
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/fabric",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "nexus-server-linux-amd64",
+      "path": "audit/reality/raw/release04/dist/nexus-server-linux-amd64",
+      "bytes": 21979401,
+      "sha256": "9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761",
+      "header": {
+        "type": "ELF64",
+        "class": 2,
+        "data": 1,
+        "machine": 62,
+        "file_type": 2,
+        "header_bytes": 64,
+        "program_headers": 9,
+        "section_headers": 29,
+        "table_bounds_valid": true,
+        "segments_within_file": true,
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/server",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "nexus-server-windows-amd64.exe",
+      "path": "audit/reality/raw/release04/dist/nexus-server-windows-amd64.exe",
+      "bytes": 22258688,
+      "sha256": "ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae",
+      "header": {
+        "type": "PE32+",
+        "pe_offset": 128,
+        "machine": 34404,
+        "optional_magic": 523,
+        "sections": 8,
+        "executable_image": true,
+        "dll": false,
+        "security_directory_offset": 0,
+        "security_directory_size": 0,
+        "section_bounds_valid": true,
+        "authenticode_certificate_present": false,
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/nexus/cmd/server",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "sentry-agent-linux-amd64",
+      "path": "audit/reality/raw/release04/dist/sentry-agent-linux-amd64",
+      "bytes": 8634633,
+      "sha256": "42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7",
+      "header": {
+        "type": "ELF64",
+        "class": 2,
+        "data": 1,
+        "machine": 62,
+        "file_type": 2,
+        "header_bytes": 64,
+        "program_headers": 9,
+        "section_headers": 29,
+        "table_bounds_valid": true,
+        "segments_within_file": true,
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/sentry/cmd/agent",
+      "original_compile_exit_code": null
+    },
+    {
+      "artifact": "sentry-agent-linux-arm64",
+      "path": "audit/reality/raw/release04/dist/sentry-agent-linux-arm64",
+      "bytes": 7864482,
+      "sha256": "6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9",
+      "header": {
+        "type": "ELF64",
+        "class": 2,
+        "data": 1,
+        "machine": 183,
+        "file_type": 2,
+        "header_bytes": 64,
+        "program_headers": 6,
+        "section_headers": 16,
+        "table_bounds_valid": true,
+        "segments_within_file": true,
+        "interpreter": null,
+        "valid": true
+      },
+      "go_version": "go1.26.3",
+      "package_path": "github.com/omega-vps/sentry/cmd/agent",
+      "original_compile_exit_code": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "R16-F01",
+      "severity": "qualification_limit",
+      "claim": "Successful original compiler exit for all nine retained binaries",
+      "disposition": "NOT_PROVED",
+      "evidence": "All nine recovered receipts retain original_build_exit_code=null and contain zero successful compiler command exits. Present binaries, matching metadata, recovered go version/buildinfo/mod verify, controller exits and transport exits do not reconstruct original compiler exit status."
+    },
+    {
+      "id": "R16-F02",
+      "severity": "qualification_limit",
+      "claim": "Successful unmodified scripts/release.sh run",
+      "disposition": "REJECTED",
+      "evidence": "Retained script SHA256 ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5 and the nine-target contract agree, but every receipt states script_invoked=false. Helpers used parallel workers, copied-source formatting, fixed dev/time, recorded Go/env/cache, CGO differences and a Windows retry proxy. Matrix-contract agreement is the accepted scope."
+    },
+    {
+      "id": "R16-F03",
+      "severity": "preserved_failure",
+      "claim": "The initial Windows server attempt was successful",
+      "disposition": "REJECTED",
+      "evidence": "node-11 build exit 1 and its 169-byte failure log remain intact: missing github.com/ncruces/go-strftime v0.1.9 with GOPROXY=off. The retained node-09 retry02 successor has unknown original compiler exit. The successor does not erase this failed first build.",
+      "receipt": {
+        "artifact": "nexus-server-windows-amd64.exe",
+        "peer": "node-11",
+        "status": "BLOCKED",
+        "compile_exit_code": 1,
+        "error": "build exit 1",
+        "receipt_relative": "receipts-final/node-11--nexus-server-windows-amd64.exe/result.json",
+        "receipt_sha256": "817f55b89b594b1861615938276fa2c189d64cd07a9aaad1064ff7fb5323a33b",
+        "failure_log_sha256": "a51f6b0a7cafdafde2222441489f8e33bf813a1b516c52a6a3cb0cefedf52852",
+        "retained_successor": "existing node-09 retry02 artifact; original retry compiler exit unknown"
+      }
+    },
+    {
+      "id": "R16-F04",
+      "severity": "qualification_limit",
+      "claim": "Unsigned means no code signature structure in every artifact",
+      "disposition": "REJECTED",
+      "evidence": "Darwin ARM64 contains LC_CODE_SIGNATURE with an ad-hoc CodeDirectory (flags 131074), no team identifier and no CMS signature slot. Windows certificate directories are empty. Unsigned here means no authenticated release signing; ad-hoc code pages were not cryptographically validated."
+    },
+    {
+      "id": "R16-F05",
+      "severity": "qualification_limit",
+      "claim": "Original compressed source05 archive bytes were independently rehashed here",
+      "disposition": "NOT_PROVED",
+      "evidence": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362 (2613049 recorded compressed bytes) remains an archive reference. The actual frozen integration05 .json.z receipt and the distinct 2641720-byte ad66f3148f9e74d5b07837c7b0714f85ca618a65324754173358376179e5a6eb held packet were decoded and hashed locally. Neither is substituted for the original archive. No original archive compression format is asserted."
+    },
+    {
+      "id": "R16-F06",
+      "severity": "qualification_limit",
+      "claim": "All raw evidence is backed up to Drive or the 39 remote objects were freshly verified by R16",
+      "disposition": "REJECTED",
+      "evidence": "Retained ms-sync resume receipt and rclone check log record exit 0, 39 matching files, 0 differences for the staged frozen milestone. Prior 240-second timeout is preserved. all_local_raw_evidence_uploaded=false. Stage manifest is only a hash reference, not retained locally; the remote 39 objects were not enumerated/rehashed by this review. Eleven seal delivery files were verified locally."
+    },
+    {
+      "id": "R16-F07",
+      "severity": "qualification_limit",
+      "claim": "Source05 binaries certify current source08 or original integration05 full test cohort success",
+      "disposition": "REJECTED",
+      "evidence": "All reviewed release provenance is source05. Handoff already disclaims source07; current source08 archive/build/checks are a distinct scope. The original integration05 independent report rejected the original cohort because the chaos harness build used the wrong workspace/module context; later correction evidence is separate."
+    }
+  ],
+  "rejected_claims": [
+    "Release/deployment readiness or complete current-source certification",
+    "Original successful compiler exits for all retained artifacts",
+    "Unmodified release.sh invocation or successful exit",
+    "Authenticated release signing",
+    "Hermetic, fresh-cache or reproducible-build proof",
+    "Independent physical-host diversity from logical worker labels",
+    "Complete raw-log Drive backup or a fresh remote Drive verification",
+    "Source08 actual build, eleven system checks, live service health or production capacity"
+  ],
+  "limits": [
+    "Source maps and embedded build metadata corroborate provenance but cannot prove which exact compiler inputs produced a binary without a rebuild or trustworthy original compiler attestation.",
+    "Recorded Go/gofmt and registry hashes were cross-checked in receipts/helpers; remote toolchain and registry bytes were not independently rehashed locally.",
+    "The process snapshot reports an empty head process list and empty lists for ten logical workers at its historical observation time only. No fresh process inspection was performed.",
+    "The local Windows filesystem has one case-insensitive checksum-manifest path for the remote SHA256SUMS.txt and sha256sums.txt names; retained remote comparison exit 0 supplies historical case-alias evidence.",
+    "No semantic production-source audit, binary execution, signature trust validation, dependency vulnerability audit or rebuild was part of R16.",
+    "Static header validation does not establish runtime ABI availability, loader compatibility, correctness or deployment behavior."
+  ],
+  "drive_evidence": {
+    "resume_receipt_sha256": "0a34ba2bbf0209a3b9dddd072830bbb998fed19d1b4c8f157b08c0ae95a96271",
+    "resume_log_sha256": "4dd0fad08b28b7741e8281835e3b5c3035b28cbbf58c22df27370ed822a8d8f5",
+    "historical_check_exit": 0,
+    "historical_matching_files": 39,
+    "historical_differences": 0,
+    "complete_raw_upload_claimed": false,
+    "fresh_drive_verification": false,
+    "stage_manifest_locally_available": false
+  },
+  "evidence": {
+    "path": "audit/reality/raw/release04-independent/evidence-checks.json",
+    "bytes": 639296,
+    "sha256": "583a1b8bcce8cb5b3c25d7f9474a67d8a587732c909efa5dcbc56153876ac5a9"
+  },
+  "invariant_checks": {
+    "manifest": true,
+    "artifacts": true,
+    "maps": true,
+    "receipts": true,
+    "logs": true,
+    "failed_attempt_logs": true,
+    "preservation": true,
+    "seal": true,
+    "delivery": true,
+    "inventory": true,
+    "duplicates": true,
+    "freeze": true,
+    "held_packet": true
+  },
+  "followup_dependency": "None. Source08 build and eleven system checks remain independently owned; R16 does not wait for or certify them."
+}

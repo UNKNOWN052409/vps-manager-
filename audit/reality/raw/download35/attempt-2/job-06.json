@@ -1,0 +1,133 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "robustness",
+    "0",
+    "6",
+    "8"
+  ],
+  "cpusAllowed": [
+    0,
+    1
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796674715.24377,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "0,1",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "f36e1f1cbccdc26b0a408508ab23f45d0427651e2b6b5ff4d53d969cbe12c837",
+    "mode": "robustness",
+    "output": "audit/reality/raw/download35/results/robustness-0-shard6.json",
+    "passedExpectations": 4,
+    "results": [
+      {
+        "expectedPass": true,
+        "name": "old-version-not-reused",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "redirect-loop-bounded",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download redirect limit or missing Location"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "https://ourproxy.sryze.cc/loop",
+            "https://ourproxy.sryze.cc/loop",
+            "https://ourproxy.sryze.cc/loop"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "truncated-response",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Incomplete download"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "cleanup-error-reported",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: SHA256 mismatch for linux-amd64; Download cleanup failed: fixture cleanup denied"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 6,
+    "shardCount": 8,
+    "sourceBinding": [
+      {
+        "sha256": "2239968eee9d2c79b30f879e4574dd43366ce3a8e487586c1f9626f983c77e54",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 0,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 6,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796674713.5676284,
+  "stderr": ""
+}

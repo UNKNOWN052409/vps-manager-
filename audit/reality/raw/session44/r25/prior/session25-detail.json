@@ -1,0 +1,130 @@
+{
+  "old_candidate_receipt": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-tags=system",
+      "-count=1",
+      "-p=2",
+      "-parallel=2",
+      "-timeout=420s",
+      "-run",
+      "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+      "./cmd/server"
+    ],
+    "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "direct_child_reaped": true,
+    "events": [
+      {
+        "Action": "fail",
+        "Elapsed": 10.51,
+        "Test": "TestRealProcess_Session25TLSLifecycle"
+      },
+      {
+        "Action": "fail",
+        "Elapsed": 4.35,
+        "Test": "TestRealProcess_GuestSessionExecDenied"
+      },
+      {
+        "Action": "fail",
+        "Elapsed": 22.59,
+        "Test": "TestRealProcess_GuestSessionExecAllowWhoami"
+      },
+      {
+        "Action": "fail",
+        "Elapsed": 4.4,
+        "Test": "TestRealProcess_MemberSessionMatrix"
+      }
+    ],
+    "exit_code": 1,
+    "head": "vps-5a8c6940",
+    "isolation": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "NoNewPrivs": 1,
+      "affinity": [
+        0,
+        1
+      ],
+      "euid": 65534,
+      "gid": 65534,
+      "groups": [],
+      "interfaces": [
+        "lo"
+      ],
+      "namespace_changed": {
+        "ipc": true,
+        "mnt": true,
+        "net": true,
+        "pid": true,
+        "user": true,
+        "uts": true
+      },
+      "namespaces": {
+        "ipc": "ipc:[4026532435]",
+        "mnt": "mnt:[4026532433]",
+        "net": "net:[4026532437]",
+        "pid": "pid:[4026532436]",
+        "user": "user:[4026532490]",
+        "uts": "uts:[4026532434]"
+      },
+      "readonly_source": true,
+      "uid": 65534
+    },
+    "label": "green-system",
+    "outer_group_gone": true,
+    "seconds": 98.73259917402174,
+    "source_unchanged": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "92d5e3d791c76d67f46d1851bc36ce982f487aa9dbab7cbddb7121b59a540fa3",
+    "temporary_state_removed": true,
+    "timeout": false,
+    "utc": "2026-12-07T20:18:13.615339+00:00",
+    "code_sha256": {
+      "nexus/cmd/server/auth_session.go": "4104c0aeed174c4558ce3f71df60b2ddbdb8e10332a52bdbbf686a2608d1dd25",
+      "nexus/cmd/server/auth_session_system_test.go": "029dfbb7298a3c186bb97874720f0f47449711fd364bb497a0c17ec23313db22",
+      "nexus/cmd/server/auth_session_test.go": "7616737de17f69fb219d262bf82ed40999a733cc07c40695aaeb2cf893f02328",
+      "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+    }
+  },
+  "raw_artifacts": {
+    "red-system.stdout": {
+      "bytes": 4745,
+      "sha256": "3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1",
+      "remote_path": "/root/projects/reality-session25-20261208/red-system.stdout"
+    },
+    "red-system.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_path": "/root/projects/reality-session25-20261208/red-system.stderr"
+    },
+    "green-system.stdout": {
+      "bytes": 3957,
+      "sha256": "c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243",
+      "remote_path": "/root/projects/reality-session25-20261208/green-system.stdout"
+    },
+    "green-system.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_path": "/root/projects/reality-session25-20261208/green-system.stderr"
+    },
+    "green-system-packet01.stdout": {
+      "bytes": 5333,
+      "sha256": "92d5e3d791c76d67f46d1851bc36ce982f487aa9dbab7cbddb7121b59a540fa3",
+      "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.stdout"
+    },
+    "green-system-packet01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.stderr"
+    },
+    "green-system-packet01.json": {
+      "bytes": 164852,
+      "sha256": "e19100c69a4a29ac92ad3412cf9a56924ac9c15b871271a6b25b17cc50650dc4",
+      "remote_path": "/root/projects/reality-session25-20261208/green-system-packet01.json"
+    }
+  },
+  "go_version": "go version go1.26.3 linux/amd64",
+  "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+}

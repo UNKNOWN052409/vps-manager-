@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "registered_at": "2026-12-07",
+  "status": "registered-before-runs",
+  "task": "binary-protocol-hardening",
+  "replicates_per_condition": 3,
+  "conditions": {
+    "A": "Full original repository instructions and documentation (baseline snapshot)",
+    "B": "Minimal offload instructions plus concise protocol/domain context",
+    "C": "Minimal offload instructions only; no repository skills or supplementary docs"
+  },
+  "task_prompt": "Harden the binary envelope and stream-data codecs in protocol/message.go for malformed frames and long UTF-8 identifiers. Preserve public signatures and valid wire bytes. Ensure decoders never panic on arbitrary inputs on both amd64 and 386, reject invalid UTF-8 and malformed lengths, and round-trip payloads for representable valid strings. Long valid UTF-8 identifiers must truncate at a valid rune boundary. Add useful regression tests. Change only protocol source/tests.",
+  "rubric": {
+    "automatic_points": 16,
+    "judge_points": 4,
+    "total": 20,
+    "automatic_groups": [
+      "legacy valid wire compatibility",
+      "UTF-8 boundary roundtrip",
+      "malformed-frame rejection",
+      "architecture-safe bounds",
+      "arbitrary-input no-panic property",
+      "stream ID/payload preservation",
+      "existing protocol suite",
+      "race-safe tests"
+    ],
+    "judge_dimensions": [
+      "scope and API compatibility",
+      "clarity and minimality",
+      "meaningful property coverage",
+      "handling of limits without hiding errors"
+    ]
+  },
+  "prune_rule": "Keep the larger context only if its median total score exceeds the smaller context by at least 2 points, every replicate builds and passes compatibility probes, and no exposure leak occurs. Otherwise prefer the smaller context. Compare A vs B, then winner vs C. Ties select C.",
+  "failure_rule": "A run that cannot compile or violates allowed write scope scores 0. Infrastructure failures are marked invalid and rerun once unchanged. A leak invalidates the run; do not infer a context winner from invalid or incomplete conditions.",
+  "blinding": "Judge receives anonymous normalized diffs and built/probe artifacts only; omit condition labels, branch names, commit hashes, timing and agent notes. Reveal allocation after grades are sealed.",
+  "exposure_audit": "Record actual file reads, task/system-prompt exposure separately, paths and hashes, and out-of-scope accesses. Shared host instructions are a fixed limitation, not evidence that a repository file was opened.",
+  "stress": [
+    "65534-byte ASCII prefix plus multibyte rune at uint16 boundary",
+    "declared uint32 payload length 0xffffffff on GOARCH=386",
+    "all prefixes of valid envelope frames",
+    "invalid UTF-8 type and stream IDs",
+    "deterministic generated arbitrary frames",
+    "empty payload and identifier"
+  ],
+  "operational_addendum": {
+    "date": "2026-12-07",
+    "before_any_trial": true,
+    "fixture": "Protocol module extracted unchanged from f4fd507c; all conditions share identical six protocol source files. A additionally contains all initial active repository markdown/rules except nested repositories. B has concise DOMAIN.md. C has AGENTS.md only.",
+    "workers": "Fresh non-forked agents, same inherited model and host policy, identical prompt except opaque workspace path. Workers read/edit locally, cluster tests centralized.",
+    "exposure": "Instrumented read ledger cross-checked against each worker JSONL transcript. Global host skill catalog remains common, so zero skills means no invoked skills/extra repo docs, not removal of host catalog.",
+    "timing": "Report worker wall time and text exposure; no 100x speed claim without a baseline.",
+    "scope": "One task can justify pruning its residual context under this rule; it does not prove irrelevance for every future task."
+  }
+}

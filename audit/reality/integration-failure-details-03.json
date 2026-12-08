@@ -1,0 +1,1461 @@
+[
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-0",
+    "argv": [
+      "gofmt",
+      "-w",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "nexus/cmd/server/heartbeat_ingest_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/middleware/authorization.go",
+      "nexus/cmd/server/middleware/middleware.go",
+      "nexus/cmd/server/middleware/security_repair_property_test.go",
+      "nexus/cmd/server/pulse_capability_test.go",
+      "nexus/cmd/server/reverse_ingress_property_test.go",
+      "nexus/cmd/server/security_repair_property_test.go",
+      "nexus/cmd/server/trace_adapter_test.go",
+      "nexus/cmd/server/ws.go",
+      "nexus/internal/auth/auth.go",
+      "nexus/internal/auth/device_credentials.go",
+      "nexus/internal/auth/device_uniqueness_property_test.go",
+      "nexus/internal/auth/invite_redemption.go",
+      "nexus/internal/auth/jwt.go",
+      "nexus/internal/auth/permissions.go",
+      "nexus/internal/auth/principal.go",
+      "nexus/internal/auth/security_repair_property_test.go",
+      "nexus/internal/capability/capability.go",
+      "nexus/internal/capability/capacity.go",
+      "nexus/internal/capability/capacity_test.go",
+      "nexus/internal/capability/eligibility_test.go",
+      "nexus/internal/dashboard/deca.go",
+      "nexus/internal/dashboard/deca_reality_test.go",
+      "nexus/internal/dashboard/handler.go",
+      "nexus/internal/dashboard/metrics.go",
+      "nexus/internal/dashboard/metrics_contract_test.go",
+      "nexus/internal/dashboard/registration_contract_test.go",
+      "nexus/internal/deca/colab.go",
+      "nexus/internal/deca/colab_test.go",
+      "nexus/internal/deca/engine.go",
+      "nexus/internal/deca/reality_contract_test.go",
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go",
+      "nexus/internal/distributedfabric/fabric.go",
+      "nexus/internal/distributedfabric/reality_test.go",
+      "nexus/internal/executioncognition/eligibility_test.go",
+      "nexus/internal/executioncognition/engine.go",
+      "nexus/internal/executioncognition/engine_test.go",
+      "nexus/internal/executor/distributed.go",
+      "nexus/internal/executor/distributed_property_test.go",
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/fleet/manager.go",
+      "nexus/internal/fleet/manager_test.go",
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/fleet/result_origin_test.go",
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/fleet/telemetry_contract_test.go",
+      "nexus/internal/fleet/transport_observe_test.go",
+      "nexus/internal/fleet/unregister_current_property_test.go",
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/hypervisor/manager_reality_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "nexus/internal/planner/eligibility_test.go",
+      "nexus/internal/planner/planner.go",
+      "nexus/internal/planner/planner_integration_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go",
+      "nexus/internal/traceui/browser.go",
+      "nexus/internal/traceui/outcome.go",
+      "nexus/internal/traceui/outcome_test.go",
+      "nexus/internal/traceui/traceui.go",
+      "nexus/internal/universalcomputefabric/admission.go",
+      "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/bandwidth_test.go",
+      "nexus/internal/vnc/vnc_test.go",
+      "protocol/capacity.go",
+      "protocol/capacity_test.go",
+      "protocol/heartbeat_sample_test.go",
+      "protocol/message.go",
+      "sentry/cmd/agent/exec_input_property_test.go",
+      "sentry/cmd/agent/exec_process.go",
+      "sentry/cmd/agent/exec_process_buffer_test.go",
+      "sentry/cmd/agent/exec_process_other.go",
+      "sentry/cmd/agent/exec_process_property_test.go",
+      "sentry/cmd/agent/exec_process_unix.go",
+      "sentry/cmd/agent/exec_process_unix_test.go",
+      "sentry/cmd/agent/heartbeat_sample_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/internal/bootstrap/heartbeat.go",
+      "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "sentry/internal/platform/stats.go",
+      "sentry/internal/platform/stats_property_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go"
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-0",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "./cmd/gateway",
+      "./cmd/server/handlers",
+      "./cmd/studio-router",
+      "./internal/adapter",
+      "./internal/autonomy",
+      "./internal/bandwidth_merger/bond",
+      "./internal/bot",
+      "./internal/controller",
+      "./internal/deploy",
+      "./internal/execgraph",
+      "./internal/federated",
+      "./internal/graceful",
+      "./internal/intent",
+      "./internal/lb",
+      "./internal/market",
+      "./internal/mount",
+      "./internal/objectfabric",
+      "./internal/overlay",
+      "./internal/predictor",
+      "./internal/secegn",
+      "./internal/supervisor",
+      "./internal/turbo",
+      "./internal/wireguard"
+    ],
+    "exit": 1,
+    "failed": [
+      "TestIntentPipeline_E2E_ExecuteOnCell"
+    ],
+    "events": [
+      {
+        "Time": "2026-12-07T20:08:26.884129821+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell"
+      },
+      {
+        "Time": "2026-12-07T20:08:26.884173428+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "=== RUN   TestIntentPipeline_E2E_ExecuteOnCell\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:26.884240681+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "=== PAUSE TestIntentPipeline_E2E_ExecuteOnCell\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:26.884245348+08:00",
+        "Action": "pause",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell"
+      },
+      {
+        "Time": "2026-12-07T20:08:26.884646836+08:00",
+        "Action": "cont",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell"
+      },
+      {
+        "Time": "2026-12-07T20:08:26.884650896+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "=== CONT  TestIntentPipeline_E2E_ExecuteOnCell\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:31.961840318+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "    e2e_pipeline_test.go:152: RunDistributed failed: distributed execution failed (1/1 chunks): node cell-test chunk 0: context deadline exceeded\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:31.968086667+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Output": "--- FAIL: TestIntentPipeline_E2E_ExecuteOnCell (5.09s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:31.96811297+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Test": "TestIntentPipeline_E2E_ExecuteOnCell",
+        "Elapsed": 5.09
+      },
+      {
+        "Time": "2026-12-07T20:08:31.971436912+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/intent",
+        "Elapsed": 5.17
+      }
+    ],
+    "stderr": "go: downloading github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1\ngo: downloading github.com/hanwen/go-fuse/v2 v2.10.1\ngo: downloading github.com/hashicorp/raft v1.7.0\ngo: downloading github.com/armon/go-metrics v0.4.1\ngo: downloading github.com/hashicorp/go-hclog v1.6.2\ngo: downloading github.com/hashicorp/go-msgpack/v2 v2.1.1\ngo: downloading github.com/hashicorp/go-immutable-radix v1.0.0\ngo: downloading github.com/fatih/color v1.13.0\ngo: downloading github.com/mattn/go-isatty v0.0.20\ngo: downloading github.com/hashicorp/golang-lru v0.5.0\ngo: downloading github.com/mattn/go-colorable v0.1.12\n"
+  },
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-2",
+    "argv": [
+      "gofmt",
+      "-w",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "nexus/cmd/server/heartbeat_ingest_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/middleware/authorization.go",
+      "nexus/cmd/server/middleware/middleware.go",
+      "nexus/cmd/server/middleware/security_repair_property_test.go",
+      "nexus/cmd/server/pulse_capability_test.go",
+      "nexus/cmd/server/reverse_ingress_property_test.go",
+      "nexus/cmd/server/security_repair_property_test.go",
+      "nexus/cmd/server/trace_adapter_test.go",
+      "nexus/cmd/server/ws.go",
+      "nexus/internal/auth/auth.go",
+      "nexus/internal/auth/device_credentials.go",
+      "nexus/internal/auth/device_uniqueness_property_test.go",
+      "nexus/internal/auth/invite_redemption.go",
+      "nexus/internal/auth/jwt.go",
+      "nexus/internal/auth/permissions.go",
+      "nexus/internal/auth/principal.go",
+      "nexus/internal/auth/security_repair_property_test.go",
+      "nexus/internal/capability/capability.go",
+      "nexus/internal/capability/capacity.go",
+      "nexus/internal/capability/capacity_test.go",
+      "nexus/internal/capability/eligibility_test.go",
+      "nexus/internal/dashboard/deca.go",
+      "nexus/internal/dashboard/deca_reality_test.go",
+      "nexus/internal/dashboard/handler.go",
+      "nexus/internal/dashboard/metrics.go",
+      "nexus/internal/dashboard/metrics_contract_test.go",
+      "nexus/internal/dashboard/registration_contract_test.go",
+      "nexus/internal/deca/colab.go",
+      "nexus/internal/deca/colab_test.go",
+      "nexus/internal/deca/engine.go",
+      "nexus/internal/deca/reality_contract_test.go",
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go",
+      "nexus/internal/distributedfabric/fabric.go",
+      "nexus/internal/distributedfabric/reality_test.go",
+      "nexus/internal/executioncognition/eligibility_test.go",
+      "nexus/internal/executioncognition/engine.go",
+      "nexus/internal/executioncognition/engine_test.go",
+      "nexus/internal/executor/distributed.go",
+      "nexus/internal/executor/distributed_property_test.go",
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/fleet/manager.go",
+      "nexus/internal/fleet/manager_test.go",
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/fleet/result_origin_test.go",
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/fleet/telemetry_contract_test.go",
+      "nexus/internal/fleet/transport_observe_test.go",
+      "nexus/internal/fleet/unregister_current_property_test.go",
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/hypervisor/manager_reality_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "nexus/internal/planner/eligibility_test.go",
+      "nexus/internal/planner/planner.go",
+      "nexus/internal/planner/planner_integration_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go",
+      "nexus/internal/traceui/browser.go",
+      "nexus/internal/traceui/outcome.go",
+      "nexus/internal/traceui/outcome_test.go",
+      "nexus/internal/traceui/traceui.go",
+      "nexus/internal/universalcomputefabric/admission.go",
+      "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/bandwidth_test.go",
+      "nexus/internal/vnc/vnc_test.go",
+      "protocol/capacity.go",
+      "protocol/capacity_test.go",
+      "protocol/heartbeat_sample_test.go",
+      "protocol/message.go",
+      "sentry/cmd/agent/exec_input_property_test.go",
+      "sentry/cmd/agent/exec_process.go",
+      "sentry/cmd/agent/exec_process_buffer_test.go",
+      "sentry/cmd/agent/exec_process_other.go",
+      "sentry/cmd/agent/exec_process_property_test.go",
+      "sentry/cmd/agent/exec_process_unix.go",
+      "sentry/cmd/agent/exec_process_unix_test.go",
+      "sentry/cmd/agent/heartbeat_sample_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/internal/bootstrap/heartbeat.go",
+      "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "sentry/internal/platform/stats.go",
+      "sentry/internal/platform/stats_property_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go"
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-NEXUS-OTHER-2",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "./cmd/fabric",
+      "./cmd/proxy",
+      "./cmd/studio-client",
+      "./cmd/tunnel-server",
+      "./internal/apipublish",
+      "./internal/autossl",
+      "./internal/bandwidth_merger/thermal",
+      "./internal/capsule",
+      "./internal/ddos",
+      "./internal/events",
+      "./internal/executioncognition",
+      "./internal/gossip",
+      "./internal/hybridstate",
+      "./internal/kgraph",
+      "./internal/lifecycle",
+      "./internal/mlbridge",
+      "./internal/netfabric",
+      "./internal/optimizer",
+      "./internal/planner",
+      "./internal/reverse",
+      "./internal/semanticmemory",
+      "./internal/treeml",
+      "./internal/vnc",
+      "./internal/ztp"
+    ],
+    "exit": 1,
+    "failed": [
+      "TestKillCellMigratesWorkload",
+      "TestPureDisconnectHealsWorkload",
+      "TestKillMultiCellIntentCompletes",
+      "TestTTLPreDrain"
+    ],
+    "events": [
+      {
+        "Time": "2026-12-07T20:08:16.102369543+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102405869+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "=== RUN   TestKillCellMigratesWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.10246147+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "=== PAUSE TestKillCellMigratesWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102467205+08:00",
+        "Action": "pause",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102473507+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102478841+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "=== RUN   TestTTLPreDrain\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102487295+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "=== PAUSE TestTTLPreDrain\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102491356+08:00",
+        "Action": "pause",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102499236+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102504428+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "=== RUN   TestKillMultiCellIntentCompletes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.102743659+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "=== PAUSE TestKillMultiCellIntentCompletes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.10275768+08:00",
+        "Action": "pause",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.103207976+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.103213512+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "=== RUN   TestPureDisconnectHealsWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.103295058+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "=== PAUSE TestPureDisconnectHealsWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.103303223+08:00",
+        "Action": "pause",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.569467871+08:00",
+        "Action": "cont",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.56947188+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "=== CONT  TestKillCellMigratesWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.761862801+08:00",
+        "Action": "cont",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.76186766+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "=== CONT  TestPureDisconnectHealsWorkload\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.789615484+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Restored nodes from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.790654755+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 WARN No desired states loaded, reconciler will not auto-revive nodes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.806544847+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Loaded workloads from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.807175863+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Loaded cache entries from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.808315237+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Registered lifecycle node_id=cell-a platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:16+08:00 prewarn_at=2026-12-08T00:03:16+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.808411829+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Registered lifecycle node_id=cell-b platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:16+08:00 prewarn_at=2026-12-08T00:03:16+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.808457027+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO New node registered id=cell-a group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.808524582+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO New node registered id=cell-b group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.81084974+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Node disconnected, RECOVERING id=cell-a\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.817000942+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 ERROR Unhealthy node, migrating workloads id=cell-a status=RECOVERING\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.817018534+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Draining node node_id=cell-a\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:16.817067935+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:16 INFO Redistributing workload workload_id=wl-disconnect-heal type=lightning_ai from=cell-a\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.656561127+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "2026/12/07 20:08:46 ERROR Failed to redistribute workload workload_id=wl-migrate-test target=cell-b err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.65665195+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "    chaos_integration_test.go:64: expected running/deploying workload on cell-b after heal Tick; latency=30.007041549s\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.662365259+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "--- FAIL: TestKillCellMigratesWorkload (30.09s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.697893275+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO Restored nodes from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.699014373+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 WARN No desired states loaded, reconciler will not auto-revive nodes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.715163395+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO Loaded workloads from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.715944365+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO Loaded cache entries from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.716037359+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-src platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.716087962+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-dst platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.716131158+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 INFO New node registered id=cell-dst group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.718107927+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Output": "2026/12/07 20:08:46 ERROR Batch persist error err=\"begin tx: sql: database is closed\" lost_writes=1\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.720806594+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillCellMigratesWorkload",
+        "Elapsed": 30.09
+      },
+      {
+        "Time": "2026-12-07T20:08:46.720849134+08:00",
+        "Action": "cont",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.720853452+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "=== CONT  TestKillMultiCellIntentCompletes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.749448437+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Restored nodes from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.750531655+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 WARN No desired states loaded, reconciler will not auto-revive nodes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.766832281+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Loaded workloads from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.767492101+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Loaded cache entries from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769290688+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-1 platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769370142+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO New node registered id=cell-1 group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769442283+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-2 platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769492763+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO New node registered id=cell-2 group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769558892+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-3 platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.769601376+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO New node registered id=cell-3 group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.777174839+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 WARN Node marked CRASHED id=cell-2 circuit_status=\"&{State:closed Crashes:1 Consecutive:1 OpenedAt:0001-01-01 00:00:00 +0000 UTC}\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.778572658+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 ERROR Unhealthy node, migrating workloads id=cell-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.778588723+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Draining node node_id=cell-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.778594755+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 INFO Redistributing workload workload_id=wl-mc-b type=lightning_ai from=cell-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.822227501+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "2026/12/07 20:08:46 ERROR Failed to redistribute workload workload_id=wl-disconnect-heal target=cell-b err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.82277597+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "    disconnect_heal_test.go:69: expected workload on cell-b after pure-disconnect heal; latency=30.005306105s\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.826838178+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Output": "--- FAIL: TestPureDisconnectHealsWorkload (30.06s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.826859751+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestPureDisconnectHealsWorkload",
+        "Elapsed": 30.06
+      },
+      {
+        "Time": "2026-12-07T20:08:46.949812417+08:00",
+        "Action": "cont",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.949817299+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "=== CONT  TestTTLPreDrain\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.980238202+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO Restored nodes from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.981258469+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 WARN No desired states loaded, reconciler will not auto-revive nodes\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.997533166+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO Loaded workloads from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.998195426+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO Loaded cache entries from DB count=0\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.999155692+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO New node registered id=cell-steady group=default os=linux arch=amd64\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.999250869+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-short platform=lightning_ai lifespan=300ms shutdown_at=2026-12-07T20:08:47+08:00 prewarn_at=2026-12-07T20:03:47+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:46.999322107+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:46 INFO Registered lifecycle node_id=cell-steady platform=lightning_ai lifespan=4h0m0s shutdown_at=2026-12-08T00:08:46+08:00 prewarn_at=2026-12-08T00:03:46+08:00\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.352742969+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Pre-warming caches node_id=cell-short\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.352964751+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Prefetching dependencies count=2 node=cell-steady deps=\"[lightning-sdk python3]\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.355505024+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Pre-warmed dependencies count=2 target=cell-steady\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.355525721+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Draining node node_id=cell-short\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.355531742+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Redistributing workload workload_id=wl-ttl-test type=lightning_ai from=cell-short\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.362948577+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Workload cached node=cell-steady key=lightning-sdk type=data_file\n"
+      },
+      {
+        "Time": "2026-12-07T20:08:47.366285591+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:08:47 INFO Workload cached node=cell-steady key=python3 type=data_file\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:16.783007669+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:16 ERROR Failed to redistribute workload workload_id=wl-mc-b target=cell-1 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:16.783071087+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "    chaos_integration_test.go:186: cell-2 still running workload wl-mc-b after heal\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:16.788213564+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Output": "--- FAIL: TestKillMultiCellIntentCompletes (30.07s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:16.788248772+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestKillMultiCellIntentCompletes",
+        "Elapsed": 30.07
+      },
+      {
+        "Time": "2026-12-07T20:09:17.360070956+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "    chaos_integration_test.go:134: cell-short still has running workload wl-ttl-test after pre-drain\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:17.364909395+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "--- FAIL: TestTTLPreDrain (30.42s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.855165097+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-b target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.855206893+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.855213582+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.855245403+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.860113808+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-b target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.860143887+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.860152032+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.861327861+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.864916426+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-c target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.867096211+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-d target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.867122281+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-1 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.867160694+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-1\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.86728758+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Redistributing workload workload_id=wl-storm-b type=lightning_ai from=storm-1\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.871551234+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-b target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.871568256+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.871576887+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.872314855+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.873473045+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-b target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.873499814+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.87350563+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.877370897+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Redistributing workload workload_id=wl-storm-c type=lightning_ai from=storm-2\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.881809344+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Failed to redistribute workload workload_id=wl-storm-b target=storm-0 err=\"deploy timeout (30s)\"\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.881833094+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 ERROR Unhealthy node, migrating workloads id=storm-2 status=CRASHED\n"
+      },
+      {
+        "Time": "2026-12-07T20:09:46.881924396+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/lifecycle",
+        "Test": "TestTTLPreDrain",
+        "Output": "2026/12/07 20:09:46 INFO Draining node node_id=storm-2\n"
+      }
+    ],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-CHAOS-HARNESS",
+    "argv": [
+      "gofmt",
+      "-w",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "nexus/cmd/server/heartbeat_ingest_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/middleware/authorization.go",
+      "nexus/cmd/server/middleware/middleware.go",
+      "nexus/cmd/server/middleware/security_repair_property_test.go",
+      "nexus/cmd/server/pulse_capability_test.go",
+      "nexus/cmd/server/reverse_ingress_property_test.go",
+      "nexus/cmd/server/security_repair_property_test.go",
+      "nexus/cmd/server/trace_adapter_test.go",
+      "nexus/cmd/server/ws.go",
+      "nexus/internal/auth/auth.go",
+      "nexus/internal/auth/device_credentials.go",
+      "nexus/internal/auth/device_uniqueness_property_test.go",
+      "nexus/internal/auth/invite_redemption.go",
+      "nexus/internal/auth/jwt.go",
+      "nexus/internal/auth/permissions.go",
+      "nexus/internal/auth/principal.go",
+      "nexus/internal/auth/security_repair_property_test.go",
+      "nexus/internal/capability/capability.go",
+      "nexus/internal/capability/capacity.go",
+      "nexus/internal/capability/capacity_test.go",
+      "nexus/internal/capability/eligibility_test.go",
+      "nexus/internal/dashboard/deca.go",
+      "nexus/internal/dashboard/deca_reality_test.go",
+      "nexus/internal/dashboard/handler.go",
+      "nexus/internal/dashboard/metrics.go",
+      "nexus/internal/dashboard/metrics_contract_test.go",
+      "nexus/internal/dashboard/registration_contract_test.go",
+      "nexus/internal/deca/colab.go",
+      "nexus/internal/deca/colab_test.go",
+      "nexus/internal/deca/engine.go",
+      "nexus/internal/deca/reality_contract_test.go",
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go",
+      "nexus/internal/distributedfabric/fabric.go",
+      "nexus/internal/distributedfabric/reality_test.go",
+      "nexus/internal/executioncognition/eligibility_test.go",
+      "nexus/internal/executioncognition/engine.go",
+      "nexus/internal/executioncognition/engine_test.go",
+      "nexus/internal/executor/distributed.go",
+      "nexus/internal/executor/distributed_property_test.go",
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/fleet/manager.go",
+      "nexus/internal/fleet/manager_test.go",
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/fleet/result_origin_test.go",
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/fleet/telemetry_contract_test.go",
+      "nexus/internal/fleet/transport_observe_test.go",
+      "nexus/internal/fleet/unregister_current_property_test.go",
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/hypervisor/manager_reality_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "nexus/internal/planner/eligibility_test.go",
+      "nexus/internal/planner/planner.go",
+      "nexus/internal/planner/planner_integration_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go",
+      "nexus/internal/traceui/browser.go",
+      "nexus/internal/traceui/outcome.go",
+      "nexus/internal/traceui/outcome_test.go",
+      "nexus/internal/traceui/traceui.go",
+      "nexus/internal/universalcomputefabric/admission.go",
+      "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/bandwidth_test.go",
+      "nexus/internal/vnc/vnc_test.go",
+      "protocol/capacity.go",
+      "protocol/capacity_test.go",
+      "protocol/heartbeat_sample_test.go",
+      "protocol/message.go",
+      "sentry/cmd/agent/exec_input_property_test.go",
+      "sentry/cmd/agent/exec_process.go",
+      "sentry/cmd/agent/exec_process_buffer_test.go",
+      "sentry/cmd/agent/exec_process_other.go",
+      "sentry/cmd/agent/exec_process_property_test.go",
+      "sentry/cmd/agent/exec_process_unix.go",
+      "sentry/cmd/agent/exec_process_unix_test.go",
+      "sentry/cmd/agent/heartbeat_sample_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/internal/bootstrap/heartbeat.go",
+      "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "sentry/internal/platform/stats.go",
+      "sentry/internal/platform/stats_property_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go"
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-CHAOS-HARNESS",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "./..."
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-CHAOS-HARNESS",
+    "argv": [
+      "env",
+      "GOWORK=off",
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "./..."
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-FLEET-EXEC",
+    "argv": [
+      "gofmt",
+      "-w",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "nexus/cmd/server/heartbeat_ingest_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/middleware/authorization.go",
+      "nexus/cmd/server/middleware/middleware.go",
+      "nexus/cmd/server/middleware/security_repair_property_test.go",
+      "nexus/cmd/server/pulse_capability_test.go",
+      "nexus/cmd/server/reverse_ingress_property_test.go",
+      "nexus/cmd/server/security_repair_property_test.go",
+      "nexus/cmd/server/trace_adapter_test.go",
+      "nexus/cmd/server/ws.go",
+      "nexus/internal/auth/auth.go",
+      "nexus/internal/auth/device_credentials.go",
+      "nexus/internal/auth/device_uniqueness_property_test.go",
+      "nexus/internal/auth/invite_redemption.go",
+      "nexus/internal/auth/jwt.go",
+      "nexus/internal/auth/permissions.go",
+      "nexus/internal/auth/principal.go",
+      "nexus/internal/auth/security_repair_property_test.go",
+      "nexus/internal/capability/capability.go",
+      "nexus/internal/capability/capacity.go",
+      "nexus/internal/capability/capacity_test.go",
+      "nexus/internal/capability/eligibility_test.go",
+      "nexus/internal/dashboard/deca.go",
+      "nexus/internal/dashboard/deca_reality_test.go",
+      "nexus/internal/dashboard/handler.go",
+      "nexus/internal/dashboard/metrics.go",
+      "nexus/internal/dashboard/metrics_contract_test.go",
+      "nexus/internal/dashboard/registration_contract_test.go",
+      "nexus/internal/deca/colab.go",
+      "nexus/internal/deca/colab_test.go",
+      "nexus/internal/deca/engine.go",
+      "nexus/internal/deca/reality_contract_test.go",
+      "nexus/internal/digitaltwin/twin.go",
+      "nexus/internal/digitaltwin/twin_test.go",
+      "nexus/internal/distributedfabric/fabric.go",
+      "nexus/internal/distributedfabric/reality_test.go",
+      "nexus/internal/executioncognition/eligibility_test.go",
+      "nexus/internal/executioncognition/engine.go",
+      "nexus/internal/executioncognition/engine_test.go",
+      "nexus/internal/executor/distributed.go",
+      "nexus/internal/executor/distributed_property_test.go",
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/fleet/manager.go",
+      "nexus/internal/fleet/manager_test.go",
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/fleet/result_origin_test.go",
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/fleet/telemetry_contract_test.go",
+      "nexus/internal/fleet/transport_observe_test.go",
+      "nexus/internal/fleet/unregister_current_property_test.go",
+      "nexus/internal/hypervisor/hypervisor.go",
+      "nexus/internal/hypervisor/hypervisor_test.go",
+      "nexus/internal/hypervisor/manager_reality_test.go",
+      "nexus/internal/hypervisor/reality_test.go",
+      "nexus/internal/planner/eligibility_test.go",
+      "nexus/internal/planner/planner.go",
+      "nexus/internal/planner/planner_integration_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go",
+      "nexus/internal/traceui/browser.go",
+      "nexus/internal/traceui/outcome.go",
+      "nexus/internal/traceui/outcome_test.go",
+      "nexus/internal/traceui/traceui.go",
+      "nexus/internal/universalcomputefabric/admission.go",
+      "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "nexus/internal/virtual/bandwidth.go",
+      "nexus/internal/virtual/bandwidth_test.go",
+      "nexus/internal/vnc/vnc_test.go",
+      "protocol/capacity.go",
+      "protocol/capacity_test.go",
+      "protocol/heartbeat_sample_test.go",
+      "protocol/message.go",
+      "sentry/cmd/agent/exec_input_property_test.go",
+      "sentry/cmd/agent/exec_process.go",
+      "sentry/cmd/agent/exec_process_buffer_test.go",
+      "sentry/cmd/agent/exec_process_other.go",
+      "sentry/cmd/agent/exec_process_property_test.go",
+      "sentry/cmd/agent/exec_process_unix.go",
+      "sentry/cmd/agent/exec_process_unix_test.go",
+      "sentry/cmd/agent/heartbeat_sample_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/internal/bootstrap/heartbeat.go",
+      "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "sentry/internal/platform/stats.go",
+      "sentry/internal/platform/stats_property_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go"
+    ],
+    "exit": 0,
+    "failed": [],
+    "events": [],
+    "stderr": ""
+  },
+  {
+    "id": "INTEGRATION-03-FLEET-EXEC",
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-race",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "./internal/fleet",
+      "./internal/executor"
+    ],
+    "exit": 1,
+    "failed": [
+      "TestDispatchOne_WithRealWS"
+    ],
+    "events": [
+      {
+        "Time": "2026-12-07T20:07:52.923785116+08:00",
+        "Action": "run",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS"
+      },
+      {
+        "Time": "2026-12-07T20:07:52.923792441+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "=== RUN   TestDispatchOne_WithRealWS\n"
+      },
+      {
+        "Time": "2026-12-07T20:07:52.925665996+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "2026/12/07 20:07:52 INFO Running distributed execution chunks=1 nodes=1 strategy=count reducer=concat\n"
+      },
+      {
+        "Time": "2026-12-07T20:07:53.930495828+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "2026/12/07 20:07:53 INFO Distributed execution completed success=0 total=1 bytes=45\n"
+      },
+      {
+        "Time": "2026-12-07T20:07:53.930540233+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "    distributed_test.go:293: RunDistributed: distributed execution failed (1/1 chunks): node test-node chunk 0: context deadline exceeded\n"
+      },
+      {
+        "Time": "2026-12-07T20:07:53.930554641+08:00",
+        "Action": "output",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Output": "--- FAIL: TestDispatchOne_WithRealWS (1.00s)\n"
+      },
+      {
+        "Time": "2026-12-07T20:07:53.930560725+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Test": "TestDispatchOne_WithRealWS",
+        "Elapsed": 1
+      },
+      {
+        "Time": "2026-12-07T20:07:53.935713123+08:00",
+        "Action": "fail",
+        "Package": "github.com/omega-vps/nexus/internal/executor",
+        "Elapsed": 1.099
+      }
+    ],
+    "stderr": ""
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "started_unix": 1796666984.8998601,
+  "finished_unix": 1796667000.2023878,
+  "head_hostname": "vps-5a8c6940",
+  "operation": "authorized release04-only Google Drive milestone through existing ms-sync",
+  "status": "SYNCED_AND_MILESTONE_FILES_CHECKED",
+  "exit_code": 0,
+  "commands": [
+    {
+      "argv": [
+        "/usr/local/bin/ms-sync",
+        "release04-milestone-control"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "rclone",
+        "check",
+        "/root/projects/release04-milestone-control/frozen",
+        "gdrive:mscompute-projects/release04-milestone-control/frozen",
+        "--one-way"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "error": null,
+  "drive_path": "gdrive:mscompute-projects/release04-milestone-control/frozen",
+  "artifact_count": 9,
+  "report_sha256": "32ae908194b336f487d61ed93413dc91243f907774cc55f6c68054e75e88e293",
+  "raw_manifest_sha256": "a7a28a7303578c20c3dc15b36452c50d7627b694b34be25e33d4e4bfb2596eae",
+  "stage_manifest_sha256": "98135ec5f37408ef8a078dea94b7fd6e1147605f08837475568b2fd9bab5109d",
+  "helper_sha256": "daf5e95053c1351dd2e0d0cce08ae8e10d68287ce9f400802149409b55c1c53f",
+  "configured_ms_sync_sha256": "220463302c40d14b367e2aeaee0b94dbc5a8d71d2689df5515ab844add540b5a",
+  "log_sha256": "4dd0fad08b28b7741e8281835e3b5c3035b28cbbf58c22df27370ed822a8d8f5",
+  "all_local_raw_evidence_uploaded": false,
+  "sync_exclusions": "existing ms-sync excludes dist, build, log, tmp, caches and git; retained artifacts and bounded JSON receipts staged explicitly"
+}

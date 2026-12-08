@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "lane": "infrastructure_probe",
+  "status": "SOURCE_WRITTEN_RUNTIME_UNVERIFIED",
+  "ownership": [
+    "scripts/reality/infrastructure_probe.py",
+    "scripts/reality/test_infrastructure_probe.py",
+    "audit/reality/workers/infrastructure-design.json"
+  ],
+  "execution_performed_by_this_lane": false,
+  "api": {
+    "required_arguments": ["--nexus", "--sentry", "--manifest", "--source-root", "--output"],
+    "optional_arguments": {"--bwrap": "supplied bubblewrap binary; default PATH lookup", "--deadline": "whole sandbox 60..180 seconds; default 120"},
+    "manifest": {"schema": 1, "build_id": "nonempty immutable master packet ID", "binaries": {"nexus": {"sha256": "64 lowercase hex"}, "sentry": {"sha256": "64 lowercase hex"}}, "source_files": "map of repository-relative source paths to SHA256; includes every REQUIRED_SOURCES entry"},
+    "exit_codes": {"0": "all required checks observed PASS", "1": "observed failure", "3": "required evidence/capability BLOCKED"},
+    "evidence": "fresh exclusive JSON path; per-check observations, source and binary hashes, process PID/executable identities, hashed host identity, HTTP statuses/body hashes, TLS transport events, bounded cleanup"
+  },
+  "implementation": {
+    "actual_processes": "one supplied compiled Nexus and two supplied compiled Sentries; no application mocks",
+    "isolation": "mandatory bubblewrap private network/PID/user/IPC/UTS namespaces; zero effective capabilities; minimal read-only runtime mounts; ephemeral writable /work; only loopback interfaces accepted; no host credential directories or host network",
+    "state": "fresh disk-backed Nexus cwd for signed enrollment replay ledger; fresh HOME/TMPDIR; allowlisted environment; ephemeral admin/signing/JWT/device secrets; device tokens never emitted",
+    "transport": "verified TLS with generated public certificate trusted explicitly; transparent loopback TCP relays let probes close actual Sentry WebSocket transport while agent remains alive",
+    "checks": ["hash binding", "isolation", "Nexus identity/health", "untrusted TLS rejection", "missing/wrong HTTP credential rejection", "admin HTTP", "two signed one-use enrollments", "replay rejection", "device credential denied admin health", "two actual Sentry executable identities", "advancing independent heartbeat timestamps", "per-peer execution exact output", "nonzero exit truthfully false", "distributed two-peer exact output", "cluster failure HTTP 502", "execution deadline and PID disappearance", "WebSocket disconnect, recovering state, failed pending request, command PID disappearance", "process group cleanup"],
+    "cleanup": "real children start in dedicated sessions; CONT/TERM then bounded KILL and reap; namespace supervisor has an independent deadline and output bound; namespace destruction kills residual processes; temporary state removed after supervisor exits",
+    "result_semantics": "HTTP non-200/error JSON never positive command success. Current node exec HTTP200 success:false is tested as expected failure, not command success. Missing required checks are BLOCKED, never skipped/PASS. Optional capabilities remain explicitly BLOCKED."
+  },
+  "source_evidence": [
+    {"path": "nexus/cmd/server/main.go", "observed_sha256": "f43cff16386c3a710a71a571261ec305cd1ddff7435bad9a4d8ef61568fa787d", "facts": "fresh enrollment ledger requires new disk state; signed redeem issues per-device tokens; main TLS SAN includes localhost; BW proxy/BOND listeners ignore BIND_HOST; API exec may return HTTP200 success:false; cluster exec errors HTTP502"},
+    {"path": "nexus/cmd/server/ws.go", "observed_sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26", "facts": "device heartbeat authenticates/binds identity; disconnect updates fleet; command result delivery requires DeliverResultFrom"},
+    {"path": "nexus/internal/fleet/registry.go", "observed_sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781", "facts": "read snapshot exposes DeliverResult only; source-aware method integration required through master; helper does not bypass auth"},
+    {"path": "nexus/internal/executor/distributed.go", "observed_sha256": "aaf3175d4b8fc5b2f4e88abb53e5002c0ad0f0f6b20de5edbf057abfa29c9238", "facts": "jsonlist reducer emits per-node results; relative timeout_ms; any failed chunk returns error"},
+    {"path": "sentry/cmd/agent/main.go", "observed_sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7", "facts": "exact exec allowlist; explicit WSS with normal TLS verification; context-bound exec; per-agent storage/proxy disable flags; heartbeat identity and token"},
+    {"path": "sentry/cmd/agent/packetpair.go", "observed_sha256": "fb3208dd155c12e79c90d7e80fe84579a1c8d1da945cc1b31a921e0d1c5ffec9", "facts": "UDP probe wildcard listener requires private network namespace"}
+  ],
+  "remaining_limitations": [
+    "Master must run focused tests and actual compiled-binary packet; no syntax/runtime/test/process/network execution occurred in this lane.",
+    "Bubblewrap and permitted unprivileged namespaces may be absent on peers: runner returns BLOCKED without launching application binaries outside isolation.",
+    "Physical multi-host/persistent SSH control is not implemented in this bounded handoff. Two processes on one host are explicitly not physical multi-host proof. Master must own separate host orchestration and packaging.",
+    "No custom RFC6455 client: positive device WebSocket auth and heartbeat/disconnect exercise real Sentry transport; explicit browser Origin/admin-WebSocket/frame-fuzz probes remain unimplemented.",
+    "No heartbeat staleness pause/recovery probe; this packet checks advancing heartbeats and actual transport disconnect/recovering state.",
+    "No mTLS, LXC, storage writes, deployment, production credentials/state, or external network capabilities exercised.",
+    "Bounded cancellation uses exec sleep to avoid detached descendants; this is not proof of arbitrary detached process tree cancellation.",
+    "Manifest hash matching binds supplied source/binaries to the master manifest but does not independently attest how the binary was built.",
+    "The source-aware WebSocket result delivery integration gap is for master/Cicero/James; no edits made to their source files."
+  ],
+  "prior_packet_evidence": {
+    "release": "MASTER_REPORTED_13_OF_13_ACTUAL_FIXTURES_PASS",
+    "browser": "MASTER_REPORTED_ALL_14_SKIPPED_NODE_ABSENT_NOT_SMOKE_PASS",
+    "browser_rerun": "master bootstraps verified official Node archive; requires OK and no skipped output"
+  },
+  "tests": {"file": "scripts/reality/test_infrastructure_probe.py", "kind": "helper behavioural contracts, not compiled integration proof", "executed": false}
+}

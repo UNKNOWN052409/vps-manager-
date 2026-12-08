@@ -1,0 +1,37 @@
+[
+  {
+    "argv": [
+      "ssh",
+      "-C",
+      "-T",
+      "-p",
+      "2222",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ServerAliveInterval=5",
+      "-o",
+      "ServerAliveCountMax=2",
+      "ms-terminal@ms-dm-02.tail42abc9.ts.net",
+      "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64 a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e 7794576 0 studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6 vps-5a8c6940"
+    ],
+    "attempt": 1,
+    "bytes_after": 7794576,
+    "exit_code": 0,
+    "finished_unix": 1796665683.5339663,
+    "head_hostname": "vps-5a8c6940",
+    "offset": 0,
+    "peer": {
+      "host": "ms-dm-02.tail42abc9.ts.net",
+      "name": "node-06"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "started_unix": 1796665541.8990724,
+    "stderr": "{\"release04_source\": true, \"hostname\": \"studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64\", \"sha256\": \"a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e\", \"bytes\": 7794576, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+    "stderr_sha256": "c7cb5ba93dde06569fab3e9b229017b13ff231132e7e137bbbe456f81160a7d4"
+  }
+]

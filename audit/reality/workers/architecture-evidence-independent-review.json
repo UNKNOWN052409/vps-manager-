@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "review_id": "architecture-01-identity-evidence-independent-review",
+  "reviewer_lane": "Independent advisory sidecar; no implementation or permission gate",
+  "repo": "D:/all project/vps manager-latest",
+  "started_at_utc": "2026-12-07T09:47:40.661Z",
+  "status": "evidence_review_complete_instrumentation_followup_pending",
+  "is_permission_gate": false,
+  "scope": {
+    "requested": "Review SSH-01 identity collision against preregistration; trace hostname uniqueness and assess namespace identity/alias criterion. Preserve exact no-physical-proof scope.",
+    "only_output": "audit/reality/workers/architecture-evidence-independent-review.json",
+    "source_or_test_edits": false,
+    "shell_executed": false,
+    "tests_executed": false,
+    "remote_probes_executed": false,
+    "method": "Local filesystem reads, SHA-256, bounded raw-payload decompression/JSON parsing and evidence reconciliation only. No experiment code imported or executed."
+  },
+  "summary": {
+    "assessment": "The recorded rejection is conservative and correct for the implemented machine-ID uniqueness rule. All 27 performance condition attempts stop before tasks; no eligible performance sample, median, ratio or architecture preference exists. Four stable reported worker hostnames share one reported machine-ID hash. New namespace instrumentation is a measurement/eligibility clarification that can fit the preregistered SSH-worker question, provided it preserves alias rejection, fixed cohorts and claim limits. Its implementation and new samples are pending independent review.",
+    "observed_ssh_target_count": 4,
+    "observed_worker_hostname_count": 4,
+    "observed_machine_id_hash_count": 1,
+    "observed_execution_namespace_count": null,
+    "physical_host_count": null,
+    "physical_ownership": "UNKNOWN",
+    "no_physical_proof": "These records do not establish separate physical hardware, physical ownership, exclusive capacity, or independent failure domains.",
+    "source_supported_findings": 2,
+    "design_guard_counterexamples_are_hypothetical_unless_marked_observed": true
+  },
+  "preregistration_assessment": {
+    "registration_sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+    "locations": [
+      {
+        "path": "audit/reality/experiments.json",
+        "start_line": 38,
+        "end_line": 50,
+        "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+      },
+      {
+        "path": "audit/reality/experiments.json",
+        "start_line": 60,
+        "end_line": 69,
+        "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+      }
+    ],
+    "registered": "Four authorized SSH workers with measured quota, a fixed worker set, fresh processes, rotated H1/H2/H3 conditions, identical tasks and the existing prune rule. Host identities are measured; four unique machine IDs or proven physical ownership are not specified.",
+    "implemented_extra_constraint": "The reviewed script requires four distinct machine-ID-derived hostids, excluding the controller, and pins target-to-hostid across conditions. That is more specific than the preregistered identity measurement.",
+    "proposed_criterion": "Retain the raw machine-ID hash; report hostname, bounded cgroup/namespace/boot fingerprints separately. Define and version a measured execution-environment identity/alias policy, with field provenance and unavailable states. Name its count as observed execution-environment/namespace count only.",
+    "disposition": "Compatible as an explicit measurement/eligibility clarification, not a performance success or a relaxation to four unique labels. Record that it follows this identity-only failed cohort; pin the clarified policy and new source/plan before the next cohort.",
+    "preserve": [
+      "Original registration bytes/hash and all rejected SSH-01 records.",
+      "H1/H2/H3 definitions, fixed task/input descriptors, workload order, rotation, limits, oracle checks, stress requirements and 15%/10% prune thresholds.",
+      "No historical record rewriting or retrospective promotion into an eligible sample. Use a fresh complete cohort with one pinned policy/source/plan and stable target-to-environment mapping."
+    ],
+    "unchanged_prune_consequence": "No valid H1 baseline exists in SSH-01; retain correctness/measurement work only. Do not infer H1 wins from failed H2/H3 or treat zero rates as comparable performance."
+  },
+  "evidence_binding": {
+    "prereg_matches_plan": true,
+    "plan_file_matches_embedded": true,
+    "source_matches_plan": true,
+    "all_records_have_same_registration_source_plan": true,
+    "all_hello_sources_match": true,
+    "resource_declared_probe_hash_matches": true,
+    "new_namespace_fingerprints_absent_from_recorded_hellos": true,
+    "reference_plan_sha256": "d50f3476a4cc903eb4d14c70b022bb8afd0f46ff274203834d5d66c01e10eb5e",
+    "source_sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8",
+    "test_source_sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c",
+    "controller_result_source_matches": true,
+    "all_condition_results_match_summary": true,
+    "raw_capacity_exports_match": true,
+    "limits": "Peer hello contents and source hashes are observations returned over the recorded SSH/protocol path, not hardware attestations. The reviewer did not query peers or the live authorized registry. The resource source hash is declared in resources.json and matches the local probe; raw resource payloads do not contain an executed-source hash.",
+    "registered_rotation_matches_all_records": true
+  },
+  "observed_evidence": {
+    "performance": {
+      "condition_attempts": 27,
+      "condition_errors": 27,
+      "worker_hellos": 108,
+      "worker_cleanup_records": 108,
+      "task_dispatch_messages": 0,
+      "task_observed_events": 0,
+      "completed_unique_tasks": 0,
+      "eligible_samples": 0,
+      "all_task_attempt_vectors_empty": true,
+      "all_recorded_task_input_bytes_zero": true,
+      "all_peak_inflight_zero": true,
+      "recorded_cleanup_all_confirmed": true,
+      "cleanup_claim_limit": "Recorded bye, local child exit, remote_exit_confirmed and zero exit codes reconcile for 108 peers; this is not independent observation of every remote descendant.",
+      "controller_exit_codes": {
+        "plan": 0,
+        "run": 2,
+        "stress": 2
+      },
+      "selection": {
+        "comparability_error": "expected target-to-OS-identity map is incomplete or aliased",
+        "decision": "incomparable_samples",
+        "medians": {},
+        "preferred": null,
+        "prune_rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+        "qualified": [],
+        "ratios_to_H1": {},
+        "rejected": {
+          "H1": "expected target-to-OS-identity map is incomplete or aliased",
+          "H2": "expected target-to-OS-identity map is incomplete or aliased",
+          "H3": "expected target-to-OS-identity map is incomplete or aliased"
+        }
+      },
+      "locations": [
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+          "start_line": 1,
+          "end_line": 31,
+          "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+          "start_line": 707,
+          "end_line": 734,
+          "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-summary.json",
+          "start_line": 8825,
+          "end_line": 8841,
+          "sha256": "f7d6ab7c2f32bd455c6aba51fb851a6dac7261ec30df4dfd48da3ad1fc432f3e"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-controller-results.json",
+          "start_line": 1,
+          "end_line": 45,
+          "sha256": "feb11148c4daec63420d86e37d91b1569c3abc30663a2615f01886f4706f594e"
+        }
+      ]
+    },
+    "identity": {
+      "shared_machine_id_hash": "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f",
+      "target_hostname_provenance": [
+        {
+          "slot": 0,
+          "name": "node-10",
+          "configured_ssh_target": "ms-yo-node-01.tail42abc9.ts.net",
+          "observed_hostnames": [
+            "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx"
+          ],
+          "observed_machine_id_hashes": [
+            "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f"
+          ],
+          "hello_count": 27,
+          "worker_event_target_matches": true,
+          "first_hello_line": 11,
+          "last_hello_line": 713
+        },
+        {
+          "slot": 1,
+          "name": "node-11",
+          "configured_ssh_target": "ms-yo-node-02.tail42abc9.ts.net",
+          "observed_hostnames": [
+            "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw"
+          ],
+          "observed_machine_id_hashes": [
+            "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f"
+          ],
+          "hello_count": 27,
+          "worker_event_target_matches": true,
+          "first_hello_line": 13,
+          "last_hello_line": 717
+        },
+        {
+          "slot": 2,
+          "name": "node-12",
+          "configured_ssh_target": "ms-node-03.tail42abc9.ts.net",
+          "observed_hostnames": [
+            "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv"
+          ],
+          "observed_machine_id_hashes": [
+            "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f"
+          ],
+          "hello_count": 27,
+          "worker_event_target_matches": true,
+          "first_hello_line": 15,
+          "last_hello_line": 715
+        },
+        {
+          "slot": 3,
+          "name": "node-13",
+          "configured_ssh_target": "ms-node-04.tail42abc9.ts.net",
+          "observed_hostnames": [
+            "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2"
+          ],
+          "observed_machine_id_hashes": [
+            "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f"
+          ],
+          "hello_count": 27,
+          "worker_event_target_matches": true,
+          "first_hello_line": 17,
+          "last_hello_line": 719
+        }
+      ],
+      "all_worker_event_targets_match_plan": true,
+      "all_27_conditions_observe_four_hostnames_one_machine_id_hash": true,
+      "controller_hash_distinct_from_recorded_worker_hash": true,
+      "cloned_image_explanation": {
+        "provenance": "User reports cloned image",
+        "independently_established_by_raw_data": false,
+        "qualification": "Equal machine-ID hashes are consistent with cloning but alone do not establish a single machine, multiple machines, or the cause of the collision."
+      },
+      "fingerprints_in_old_hello": "No boot, cgroup or namespace fingerprint fields; namespace topology is unknown.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 290,
+          "end_line": 319,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 632,
+          "end_line": 655,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+          "start_line": 11,
+          "end_line": 17,
+          "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-summary.json",
+          "start_line": 4,
+          "end_line": 8,
+          "sha256": "f7d6ab7c2f32bd455c6aba51fb851a6dac7261ec30df4dfd48da3ad1fc432f3e"
+        }
+      ]
+    },
+    "stress": {
+      "total_cases": 14,
+      "multipeer_fault_cases": 12,
+      "multipeer_fault_cases_rejected_at_identity_gate": 12,
+      "single_peer_cases_with_all_recorded_checks_true": [
+        "invalid_and_oversized_input",
+        "idempotent_replay"
+      ],
+      "claim_limit": "The 12 multipeer cases have zero task work and false retry/duplicate/interrupt/cancellation observation checks. True attempts_bounded/no_oracle_mismatch/exhaustion_rejected fields are insufficient when task attempts are empty. The two single-peer cases support only their recorded input rejection and in-process pure-task replay checks; no distributed retry or remote exactly-once proof.",
+      "locations": [
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-stress-summary.json",
+          "start_line": 5,
+          "end_line": 66,
+          "sha256": "8bc823ab5c6be08f53b3876888c7f58f2e9715989fd2d6d13a4a848a8f214e47"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-stress-summary.json",
+          "start_line": 194,
+          "end_line": 255,
+          "sha256": "8bc823ab5c6be08f53b3876888c7f58f2e9715989fd2d6d13a4a848a8f214e47"
+        }
+      ]
+    },
+    "resource_hostname_provenance": {
+      "declared_unique_hosts": 20,
+      "count_basis": "Distinct probe node strings emitted by platform.node(); not distinct physical machines.",
+      "capacity_raw_probe_count": 20,
+      "capacity_raw_distinct_scheduler_targets": 20,
+      "capacity_raw_distinct_reported_hostnames": 20,
+      "includes_controller": true,
+      "compute_peer_records": 19,
+      "earlier_discovery_probe_count": 20,
+      "earlier_discovery_distinct_reported_hostnames": 19,
+      "summary_node_names_all_match_capacity_export": true,
+      "selected_ssh_peers_match_prior_resource_hostnames": [
+        {
+          "target": "node-10",
+          "resource_scheduler_job": "job-012",
+          "resource_raw_line": 65,
+          "resource_reported_hostname": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+          "architecture_reported_hostname": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+          "hostname_matches": true
+        },
+        {
+          "target": "node-11",
+          "resource_scheduler_job": "job-017",
+          "resource_raw_line": 80,
+          "resource_reported_hostname": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+          "architecture_reported_hostname": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+          "hostname_matches": true
+        },
+        {
+          "target": "node-12",
+          "resource_scheduler_job": "job-016",
+          "resource_raw_line": 77,
+          "resource_reported_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+          "architecture_reported_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+          "hostname_matches": true
+        },
+        {
+          "target": "node-13",
+          "resource_scheduler_job": "job-018",
+          "resource_raw_line": 83,
+          "resource_reported_hostname": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+          "architecture_reported_hostname": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+          "hostname_matches": true
+        }
+      ],
+      "no_namespace_or_boot_or_machine_id_in_resource_payloads": true,
+      "shared_physical_ownership_in_source_summary": "UNKNOWN for all node rows",
+      "locations": [
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "start_line": 49,
+          "end_line": 56,
+          "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61"
+        },
+        {
+          "path": "audit/reality/resources.json",
+          "start_line": 3,
+          "end_line": 22,
+          "sha256": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d"
+        },
+        {
+          "path": "audit/reality/resources.json",
+          "start_line": 311,
+          "end_line": 316,
+          "sha256": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d"
+        },
+        {
+          "path": "audit/reality/raw/capacity-20261207.txt",
+          "start_line": 64,
+          "end_line": 83,
+          "sha256": "f21873a6697e52b01662d158451cdb0bf707db67ec5e262daae78935a1b88ded"
+        },
+        {
+          "path": "audit/reality/raw/capacity-probes.json",
+          "start_line": 1,
+          "end_line": 8,
+          "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+        },
+        {
+          "path": "audit/reality/resource-discovery-events.json",
+          "start_line": 40,
+          "end_line": 58,
+          "sha256": "fe8edada40ac25375f58c8172cb324466cfba6ab338d736d1f32acb06f0e6bfa"
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "AEIR-01",
+      "priority": "P2",
+      "severity": "medium",
+      "kind": "observed_evidence_gap_not_false_pass",
+      "confidence": "high",
+      "title": "SSH-01 cannot distinguish a cloned machine-ID collision from aliases or establish four execution namespaces",
+      "basis": "Source and recorded evidence. Current code safely rejects rather than falsely scoring the cohort.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 290,
+          "end_line": 319,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 834,
+          "end_line": 838,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 939,
+          "end_line": 943,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "start_line": 1056,
+          "end_line": 1083,
+          "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+          "start_line": 11,
+          "end_line": 18,
+          "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+        },
+        {
+          "path": "audit/reality/raw/ssh-01-architecture-summary.json",
+          "start_line": 8827,
+          "end_line": 8838,
+          "sha256": "f7d6ab7c2f32bd455c6aba51fb851a6dac7261ec30df4dfd48da3ad1fc432f3e"
+        }
+      ],
+      "counterexample": "All four target/hostname pairs differ while all hostids are identical in every condition. Because hostid material is only machine-id, and the hellos omit boot/cgroup/namespace evidence, neither hostname uniqueness nor the collision resolves execution topology. This evidence cannot prove cloning or prove an alias.",
+      "minimal_repair": "Noether adds bounded per-component provenance and a versioned stable execution-environment identity policy while preserving the machine-ID hash. Use the same derived policy in startup, controller exclusion, retry pinning, sample eligibility, comparability and prune. Re-run a fresh complete cohort; preserve SSH-01 as rejected.",
+      "not_claimed": "No implementation defect causing false PASS is observed in SSH-01; the guard worked as written. Namespace instrumentation is not yet in this reviewed source."
+    },
+    {
+      "id": "AEIR-02",
+      "priority": "P2",
+      "severity": "medium",
+      "kind": "observed_schema_label_ambiguity",
+      "confidence": "high",
+      "title": "Resource unique_hosts=20 is a reported-hostname count",
+      "locations": [
+        {
+          "path": "audit/reality/resources.json",
+          "start_line": 3,
+          "end_line": 12,
+          "sha256": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d"
+        },
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "start_line": 55,
+          "end_line": 56,
+          "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61"
+        },
+        {
+          "path": "audit/reality/resource-discovery-events.json",
+          "start_line": 40,
+          "end_line": 58,
+          "sha256": "fe8edada40ac25375f58c8172cb324466cfba6ab338d736d1f32acb06f0e6bfa"
+        },
+        {
+          "path": "audit/reality/raw/capacity-probes.json",
+          "start_line": 5,
+          "end_line": 8,
+          "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+        }
+      ],
+      "counterexample": "The capacity file has 20 resource payloads and 20 distinct platform.node() strings. No machine/boot/namespace identity is recorded there; the selected four names subsequently produce one machine-ID hash. Different strings cannot be promoted into 20 physical hosts or independent resource/failure domains.",
+      "minimal_repair": "In derived reports explicitly label observed_reported_hostname_count=20 (or add count_basis with that meaning). Preserve raw evidence and shared_physical_ownership=UNKNOWN; keep physical host count unknown. Do not infer physical count one from the shared hash either.",
+      "not_claimed": "No evidence here shows that the existing partially-verified resource summary asserted physical ownership; this is an ambiguity and downstream claim boundary."
+    }
+  ],
+  "criterion_review": {
+    "implementation_status": "User reports Noether instructed to implement. Reviewed f25748cf source still uses machine-ID identity only; no new policy or successful namespace cohort reviewed.",
+    "alias_protection_requirements": [
+      {
+        "id": "ID-1",
+        "requirement": "Keep authorized registry name and exact SSH target separate from worker-reported hostname and runtime evidence. Normalize equivalent target spellings before string deduplication; do not mistake DNS/SSH target uniqueness, endpoint address or host-key reuse/difference for physical ownership.",
+        "source_context": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 139,
+            "end_line": 170,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 515,
+            "end_line": 524,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 1315,
+            "end_line": 1319,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          }
+        ]
+      },
+      {
+        "id": "ID-2",
+        "requirement": "Define identity material before the run. Keep raw machine-ID hash even when shared. Record bounded boot/namespace/cgroup components and their read sources/status; do not hash labels, process IDs, run IDs, timestamps or session-specific paths into an automatic uniqueness key.",
+        "source_context": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 290,
+            "end_line": 319,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/resource_probe.py",
+            "start_line": 17,
+            "end_line": 25,
+            "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61"
+          }
+        ]
+      },
+      {
+        "id": "ID-3",
+        "requirement": "Require runtime evidence that actually distinguishes execution environments. A changed hostname alone, a per-SSH cgroup leaf, or a unique worker PID is insufficient. Equal or unmeasurable stable evidence must remain aliased/unknown rather than fallback to a distinct name. Scope namespace identifiers by their boot/kernel evidence and retain components so the inference can be audited.",
+        "source_context": [
+          {
+            "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+            "start_line": 11,
+            "end_line": 17,
+            "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98"
+          },
+          {
+            "path": "audit/reality/raw/resource-probes.json",
+            "start_line": 4,
+            "end_line": 7,
+            "sha256": "ee7827b78d0dff23040130721191de5ff7ce836e8b2decdbba31793641fb63bc"
+          },
+          {
+            "path": "audit/reality/raw/resource-probes.json",
+            "start_line": 42,
+            "end_line": 42,
+            "sha256": "ee7827b78d0dff23040130721191de5ff7ce836e8b2decdbba31793641fb63bc"
+          },
+          {
+            "path": "audit/reality/raw/capacity-probes.json",
+            "start_line": 5,
+            "end_line": 8,
+            "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+          },
+          {
+            "path": "audit/reality/raw/capacity-probes.json",
+            "start_line": 43,
+            "end_line": 43,
+            "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+          }
+        ]
+      },
+      {
+        "id": "ID-4",
+        "requirement": "Pin one target-to-execution-environment mapping, including controller exclusion, across all conditions, fresh worker processes and retries. Ignore expected per-process volatility for identity but preserve it as diagnostics; reject unexplained stable identity changes. If a boot/context genuinely changes, mark the cohort incomparable rather than silently repin.",
+        "source_context": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 829,
+            "end_line": 838,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 939,
+            "end_line": 943,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 1056,
+            "end_line": 1083,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          }
+        ]
+      },
+      {
+        "id": "ID-5",
+        "requirement": "Carry the policy version, component evidence and derived observed namespace count into records and offline selection; apply the same validation on startup, restart, record eligibility and prune. A PASS flag or unique composite string cannot override missing evidence.",
+        "source_context": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 1018,
+            "end_line": 1028,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 1056,
+            "end_line": 1083,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "start_line": 1089,
+            "end_line": 1101,
+            "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+          }
+        ]
+      }
+    ],
+    "counterexamples_for_master_checks": [
+      {
+        "case": "Two registered SSH names resolve to the same stable execution environment",
+        "basis": "Hypothetical alias scenario; not observed as resolved topology in SSH-01.",
+        "expected": "Reject or merge as one environment even if destination labels, process IDs or SSH session cgroups differ."
+      },
+      {
+        "case": "Same reported head identity has a new session cgroup",
+        "basis": "Observed input volatility: head path session-3113.scope in earlier resource probe and session-3130.scope in later capacity probe. This does not itself assert simultaneous aliasing.",
+        "expected": "Do not manufacture a second environment from the session suffix.",
+        "locations": [
+          {
+            "path": "audit/reality/raw/resource-probes.json",
+            "start_line": 4,
+            "end_line": 7,
+            "sha256": "ee7827b78d0dff23040130721191de5ff7ce836e8b2decdbba31793641fb63bc"
+          },
+          {
+            "path": "audit/reality/raw/resource-probes.json",
+            "start_line": 42,
+            "end_line": 42,
+            "sha256": "ee7827b78d0dff23040130721191de5ff7ce836e8b2decdbba31793641fb63bc"
+          },
+          {
+            "path": "audit/reality/raw/capacity-probes.json",
+            "start_line": 5,
+            "end_line": 8,
+            "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+          },
+          {
+            "path": "audit/reality/raw/capacity-probes.json",
+            "start_line": 43,
+            "end_line": 43,
+            "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0"
+          }
+        ]
+      },
+      {
+        "case": "Same machine-ID hash but independently observed distinct stable execution namespace evidence",
+        "basis": "Pending proposed instrumentation; no such fingerprint evidence exists in SSH-01.",
+        "expected": "May qualify as distinct measured execution environments under the pinned policy; keep machine-ID collision visible and physical topology unknown."
+      },
+      {
+        "case": "All identity reads fail, or one component is absent",
+        "basis": "Hypothetical instrumentation failure.",
+        "expected": "Explicit unavailable/unknown state; no fabricated hash based on target, hostname, PID or random value."
+      },
+      {
+        "case": "Target changes stable runtime fingerprint on retry, or slot mappings are swapped",
+        "basis": "Hypothetical regression, extending current source tests at 452-467.",
+        "expected": "Reject mixed cohort; no silent identity reset or cross-cohort sample reuse."
+      },
+      {
+        "case": "Namespace inode/link strings repeat across different reported boots",
+        "basis": "Hypothetical identifier-scope collision.",
+        "expected": "Do not compare bare namespace strings globally or infer identical/different physical hosts; preserve boot/context components and uncertainty."
+      }
+    ],
+    "test_review": {
+      "source_sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c",
+      "existing_tests": "Source has exact string-target alias rejection, record hostid alias rejection, and changed/swapped/missing identity-map/physical-claim negatives. It lacks tests for the not-yet-implemented namespace policy.",
+      "locations": [
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "start_line": 148,
+          "end_line": 165,
+          "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c"
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "start_line": 401,
+          "end_line": 411,
+          "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c"
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "start_line": 452,
+          "end_line": 467,
+          "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c"
+        }
+      ],
+      "execution_claim": "No tests executed by this lane."
+    }
+  },
+  "reviewed_sources": [
+    {
+      "path": "audit/reality/experiments.json",
+      "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "bytes": 3157,
+      "line_count": 73,
+      "observed_at_utc": "2026-12-07T09:47:40.667Z",
+      "read_stable": null,
+      "inspection": "Full preregistration read"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-plan.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "line_count": 1,
+      "observed_at_utc": "2026-12-07T09:47:55.153Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-events.jsonl",
+      "sha256": "67baa6648f658bbaab83b2f35eb0e337d36ea7803014056124e8c67f9a496a98",
+      "bytes": 412748,
+      "line_count": 735,
+      "observed_at_utc": "2026-12-07T09:47:55.154Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-plan.stdout",
+      "sha256": "80d5f5293e9dee908cfcab0f7d45f5b5c864e83bb0a03bd3be7470e1b5cc80b8",
+      "bytes": 392,
+      "line_count": 2,
+      "observed_at_utc": "2026-12-07T09:47:55.155Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-run.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "line_count": 1,
+      "observed_at_utc": "2026-12-07T09:47:55.155Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-stress.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "line_count": 1,
+      "observed_at_utc": "2026-12-07T09:47:55.155Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "scripts/reality/architecture_experiment.py",
+      "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8",
+      "bytes": 70583,
+      "line_count": 1332,
+      "observed_at_utc": "2026-12-07T09:47:55.155Z",
+      "read_stable": true,
+      "inspection": "Identity/registry/eligibility/comparability sections reviewed"
+    },
+    {
+      "path": "scripts/reality/test_architecture_experiment.py",
+      "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c",
+      "bytes": 40401,
+      "line_count": 737,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Identity/registry/eligibility/comparability sections reviewed"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-run.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "line_count": 1,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/resource-discovery-events.json",
+      "sha256": "fe8edada40ac25375f58c8172cb324466cfba6ab338d736d1f32acb06f0e6bfa",
+      "bytes": 1977,
+      "line_count": 68,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "audit/reality/resources.json",
+      "sha256": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d",
+      "bytes": 12147,
+      "line_count": 329,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-stress.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "line_count": 1,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-plan.json",
+      "sha256": "18a0609369cb4f811de898704c5003fa57336f1ee905373ee58f9ff45fee7b3e",
+      "bytes": 2311,
+      "line_count": 94,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/main-adapters.json",
+      "sha256": "c61e4b34e0302d64740bd9e47907ef805136edb50ba47d824eb2cd01f9d2092c",
+      "bytes": 2670,
+      "line_count": 63,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-stress-summary.json",
+      "sha256": "8bc823ab5c6be08f53b3876888c7f58f2e9715989fd2d6d13a4a848a8f214e47",
+      "bytes": 11080,
+      "line_count": 336,
+      "observed_at_utc": "2026-12-07T09:47:55.156Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/resource-probes.json",
+      "sha256": "ee7827b78d0dff23040130721191de5ff7ce836e8b2decdbba31793641fb63bc",
+      "bytes": 70984,
+      "line_count": 1397,
+      "observed_at_utc": "2026-12-07T09:47:55.157Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/workers/architecture-design.json",
+      "sha256": "b69d7db5b0b801f4b611c31201670c6f9bae98d1779f9906dd9e057cd0ba6c4a",
+      "bytes": 26807,
+      "line_count": 293,
+      "observed_at_utc": "2026-12-07T09:47:55.157Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-controller-results.json",
+      "sha256": "feb11148c4daec63420d86e37d91b1569c3abc30663a2615f01886f4706f594e",
+      "bytes": 1098,
+      "line_count": 47,
+      "observed_at_utc": "2026-12-07T09:47:55.157Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/capacity-probes.json",
+      "sha256": "75df8d22dc4030f5f84b707f9a699dac97c069ae2cabd03440e7a01653db6fa0",
+      "bytes": 171893,
+      "line_count": 4153,
+      "observed_at_utc": "2026-12-07T09:47:55.157Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-summary.json",
+      "sha256": "f7d6ab7c2f32bd455c6aba51fb851a6dac7261ec30df4dfd48da3ad1fc432f3e",
+      "bytes": 250397,
+      "line_count": 8863,
+      "observed_at_utc": "2026-12-07T09:47:55.159Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/ssh-01-architecture-stress-events.jsonl",
+      "sha256": "f94daefa91fa27f996e32b8ed48cfb92e4857285d3234fb9daf5276c23488120",
+      "bytes": 182635,
+      "line_count": 372,
+      "observed_at_utc": "2026-12-07T09:47:55.160Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/discovery-20261207.txt",
+      "sha256": "cd672f2b25b073d972fd4a4122581fe9add863eebb2deedd99e09456099ec823",
+      "bytes": 31855,
+      "line_count": 43,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "audit/reality/raw/capacity-20261207.txt",
+      "sha256": "f21873a6697e52b01662d158451cdb0bf707db67ec5e262daae78935a1b88ded",
+      "bytes": 61673,
+      "line_count": 90,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Parsed recorded evidence or inspected relevant provenance; no remote execution"
+    },
+    {
+      "path": "scripts/reality/resource_probe.py",
+      "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+      "bytes": 3855,
+      "line_count": 59,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "scripts/reality/node_bootstrap.py",
+      "sha256": "c2ecfd3c712e3cef2a7e6d38bdf783c9b3702bd6789876f1fe060ee2f4774061",
+      "bytes": 3851,
+      "line_count": 69,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "audit/reality/workers/architecture-independent-review.json",
+      "sha256": "31d1853a787b7d255fd3ad9057974f958c54e71311ddd4a338e91bd6f5ec2ec7",
+      "bytes": 34245,
+      "line_count": 656,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    },
+    {
+      "path": "scripts/reality/distribute_snapshot.py",
+      "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "bytes": 4901,
+      "line_count": 100,
+      "observed_at_utc": "2026-12-07T09:48:50.839Z",
+      "read_stable": true,
+      "inspection": "Supporting evidence/source inspected; no edits"
+    }
+  ],
+  "source_freshness": {
+    "stale": false,
+    "policy": "Hash-bound static evidence review. Any changed referenced source invalidates the affected current-source conclusion until independently re-reviewed; immutable historical raw evidence remains bound to its recorded hash.",
+    "checked_at_utc": "2026-12-07T09:56:07.895Z",
+    "checked_file_count": 27,
+    "changed_files": [],
+    "read_errors": []
+  },
+  "handoff": {
+    "recipients": "master / Noether",
+    "actions": [
+      "Preserve SSH-01 as identity-gate rejection, zero completed tasks, no performance score.",
+      "Implement/report the structured execution namespace criterion with machine-ID retained, stable alias checks, bounded reads and an explicit no-physical-proof scope; no workload or prune tuning.",
+      "Describe resource 20 unique as 20 reported hostnames including controller, not 20 proven physical hosts.",
+      "After integration, independent lane re-reads final formatted source/policy/tests and master-produced fresh source-bound raw cohort."
+    ],
+    "permission_gate": false,
+    "source_and_test_changes_left_to_owner": true
+  },
+  "completed_at_utc": "2026-12-07T09:56:07.895Z"
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "id": "METRICS39-CURRENT",
+    "go": true,
+    "scope": "Current source bounded agent metrics regression fixtures, no deployed telemetry claim",
+    "cohort_id": "metrics39-20261208",
+    "attempt_id": "current-attempt01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "./internal/metrics"
+        ],
+        "cwd": "sentry",
+        "expected_exit": 0,
+        "min_tests": 25,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "DATA RACE",
+          "panic:"
+        ]
+      }
+    ],
+    "job_sha256": "848433f28598871edbb3209e7f0b3d0371dcfb94550872b26755b8bebbebbb87"
+  },
+  {
+    "id": "METRICS39-ORIGINAL",
+    "go": true,
+    "scope": "Preserved original metrics with compatible regression tests, candidate-only helper tests excluded",
+    "cohort_id": "metrics39-20261208",
+    "attempt_id": "original-attempt01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "-run",
+          "^TestReality39",
+          "./internal/metrics"
+        ],
+        "cwd": "preimage/sentry",
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "required_output": [
+          "\"Action\":\"fail\""
+        ],
+        "forbidden_output": [
+          "build failed",
+          "DATA RACE"
+        ]
+      }
+    ],
+    "job_sha256": "08b0cea828cfdfda62304b8ff55042972100f2913da8ddeba068c15f2579161c"
+  },
+  {
+    "id": "METRICS39-FORMAT",
+    "go": true,
+    "scope": "Return gofmt bytes only; source changes expected and not semantic test acceptance",
+    "cohort_id": "metrics39-20261208",
+    "attempt_id": "format-attempt01",
+    "return_files": [
+      "sentry/internal/metrics/registry.go",
+      "sentry/internal/metrics/monitoring.go",
+      "sentry/internal/metrics/reality39_test.go",
+      "sentry/internal/metrics/reality39_candidate_test.go"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "gofmt",
+          "-w",
+          "sentry/internal/metrics/registry.go",
+          "sentry/internal/metrics/monitoring.go",
+          "sentry/internal/metrics/reality39_test.go",
+          "sentry/internal/metrics/reality39_candidate_test.go"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 30
+      }
+    ],
+    "job_sha256": "9e7a0e26b3f1dc77dfbfbed624bc59149fec0f5eb2a9ea745692adf2992767e9"
+  }
+]

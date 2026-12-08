@@ -4,13 +4,15 @@ package middleware
 import (
 	"bufio"
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
+
+	"github.com/omega-vps/nexus/internal/auth"
 	"strings"
 	"time"
 
@@ -20,11 +22,11 @@ import (
 )
 
 // Key is a context key type for request-scoped values set by middleware.
-type Key string
+type Key = auth.ContextKey
 
 const (
 	// ContextKeyUser is set by apiAuthMiddleware after successful auth.
-	ContextKeyUser Key = "user"
+	ContextKeyUser = auth.ContextKeyUser
 )
 
 // AuthTokenStore is the interface the auth middleware needs.
@@ -45,13 +47,13 @@ type BandwidthShareStore interface {
 
 // Middleware holds the dependencies for all HTTP middleware.
 type Middleware struct {
-	allowedOrigins   []string
-	rateLimiter      RateLimiter
-	authTokens       AuthTokenStore
-	bandwidthShares  BandwidthShareStore
-	ddosEngine       *ddos.MiddlewareState
-	wafEngine        *waf.Engine
-	wafMLClient      *mlbridge.Client
+	allowedOrigins  []string
+	rateLimiter     RateLimiter
+	authTokens      AuthTokenStore
+	bandwidthShares BandwidthShareStore
+	ddosEngine      *ddos.MiddlewareState
+	wafEngine       *waf.Engine
+	wafMLClient     *mlbridge.Client
 }
 
 // New creates a Middleware with the given dependencies.
@@ -84,16 +86,24 @@ func (m *Middleware) CORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		if origin != "" {
+			allowed := false
 			if m.allowedOrigins == nil {
-				w.Header().Set("Access-Control-Allow-Origin", origin)
+				u, err := url.Parse(origin)
+				allowed = err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host == r.Host
 			} else {
-				for _, allowed := range m.allowedOrigins {
-					if origin == allowed {
-						w.Header().Set("Access-Control-Allow-Origin", origin)
+				for _, candidate := range m.allowedOrigins {
+					if origin == candidate {
+						allowed = true
 						break
 					}
 				}
 			}
+			if !allowed {
+				http.Error(w, "origin not allowed", http.StatusForbidden)
+				return
+			}
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Add("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
@@ -110,10 +120,7 @@ func (m *Middleware) CORS(next http.Handler) http.Handler {
 // RateLimit returns a middleware that rate-limits per client IP.
 func (m *Middleware) RateLimit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip := r.RemoteAddr
-		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-			ip = strings.Split(fwd, ",")[0]
-		}
+		ip := auth.ClientIP(r)
 		if !m.rateLimiter.Allow(ip) {
 			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
 			return
@@ -140,20 +147,36 @@ func (m *Middleware) Auth(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		bearer := auth.BearerToken(r)
 		if r.URL.Path == "/api/proxy/ws" && m.bandwidthShares != nil && m.bandwidthShares.Verify(bearer) {
-			ctx := context.WithValue(r.Context(), ContextKeyUser, "bandwidth-share")
+			ctx := auth.WithPrincipal(r.Context(), auth.Principal{Label: "bandwidth-share", Role: auth.RoleGuest})
 			next.ServeHTTP(w, r.WithContext(ctx))
 			return
 		}
-		userLabel, ok := m.authTokens.UserFor(bearer)
+		principal := auth.Principal{}
+		ok := false
+		if store, typed := m.authTokens.(interface {
+			PrincipalFor(string) (auth.Principal, bool)
+		}); typed {
+			principal, ok = store.PrincipalFor(bearer)
+		} else if m.authTokens != nil {
+			principal.Label, ok = m.authTokens.UserFor(bearer)
+			principal.Role = auth.RoleGuest
+			if principal.Label == auth.RoleAdmin {
+				principal.Role = auth.RoleAdmin
+			}
+		}
 		if !ok {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
 		}
-		ctx := context.WithValue(r.Context(), ContextKeyUser, userLabel)
+		if requiresAdministrator(r) && principal.Role != auth.RoleAdmin {
+			http.Error(w, "administrator permission required", http.StatusForbidden)
+			return
+		}
+		ctx := auth.WithPrincipal(r.Context(), principal)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -198,6 +221,64 @@ func (m *Middleware) Log(next http.Handler) http.Handler {
 	})
 }
 
+// ddosResponseWriter keeps a request lease until the handler returns, or
+// transfers it to a successfully hijacked connection until that connection closes.
+type ddosResponseWriter struct {
+	http.ResponseWriter
+	lease    *ddos.ConnectionLease
+	hijacked net.Conn
+}
+
+func (w *ddosResponseWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
+func (w *ddosResponseWriter) Flush() {
+	_ = w.FlushError()
+}
+
+func (w *ddosResponseWriter) FlushError() error {
+	return http.NewResponseController(w.ResponseWriter).Flush()
+}
+
+func (w *ddosResponseWriter) Push(target string, opts *http.PushOptions) error {
+	if pusher, ok := w.ResponseWriter.(http.Pusher); ok {
+		return pusher.Push(target, opts)
+	}
+	return http.ErrNotSupported
+}
+
+func (w *ddosResponseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	conn, rw, err := http.NewResponseController(w.ResponseWriter).Hijack()
+	if err != nil {
+		return nil, nil, err
+	}
+	w.hijacked = &ddosConn{Conn: conn, lease: w.lease}
+	return w.hijacked, rw, nil
+}
+
+func (w *ddosResponseWriter) finish() {
+	if w.hijacked == nil {
+		w.lease.Release()
+	}
+}
+
+func (w *ddosResponseWriter) abort() {
+	if w.hijacked != nil {
+		_ = w.hijacked.Close()
+	} else {
+		w.lease.Release()
+	}
+}
+
+type ddosConn struct {
+	net.Conn
+	lease *ddos.ConnectionLease
+}
+
+func (c *ddosConn) Close() error {
+	defer c.lease.Release()
+	return c.Conn.Close()
+}
+
 // DDoS returns a middleware that checks each request against the DDoS protection
 // engine. Suspicious IPs get blocked or challenged before reaching application logic.
 func (m *Middleware) DDoS(next http.Handler) http.Handler {
@@ -205,13 +286,20 @@ func (m *Middleware) DDoS(next http.Handler) http.Handler {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip := r.RemoteAddr
-		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-			ip = strings.Split(fwd, ",")[0]
-		}
+		ip := auth.ClientIP(r)
 		ip = ddos.ExtractIP(ip)
 
-		result := m.ddosEngine.EvaluateRequest(ip)
+		result, lease := m.ddosEngine.BeginRequest(ip)
+		owned := &ddosResponseWriter{ResponseWriter: w, lease: lease}
+		completed := false
+		defer func() {
+			if !completed {
+				owned.abort()
+				return
+			}
+			owned.finish()
+		}()
+		w = owned
 
 		// Feed request volume into anomaly detector for ML-augmented analysis
 		// Content-Length approximates request size; feeds EWMA volume detector
@@ -246,6 +334,7 @@ func (m *Middleware) DDoS(next http.Handler) http.Handler {
 		default:
 			next.ServeHTTP(w, r)
 		}
+		completed = true
 	})
 }
 
@@ -300,9 +389,9 @@ func (m *Middleware) WAF(next http.Handler) http.Handler {
 					w.Header().Set("Content-Type", "application/json")
 					w.WriteHeader(http.StatusForbidden)
 					json.NewEncoder(w).Encode(map[string]interface{}{
-						"error":           "request blocked by WAF (ML)",
-						"ml_score":        resp.Probability,
-						"ml_confidence":   resp.Confidence,
+						"error":         "request blocked by WAF (ML)",
+						"ml_score":      resp.Probability,
+						"ml_confidence": resp.Confidence,
 					})
 					return
 				}

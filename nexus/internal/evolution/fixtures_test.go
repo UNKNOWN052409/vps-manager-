@@ -13,7 +13,7 @@ import (
 // The counter is test-only observability (real kernel has no queryable counter).
 
 type kernelBridge struct {
-	k *fabrickernel.Kernel
+	k  *fabrickernel.Kernel
 	mu sync.Mutex
 	n  int
 }
@@ -40,27 +40,25 @@ func (b *kernelBridge) eventsPublished() int {
 	return b.n
 }
 
-// seedTwin returns a real *digitaltwin.Twin pre-seeded with healthy capacity.
+// seedTwin returns a real *digitaltwin.Twin synced with healthy fleet state.
 // The twin implements TwinSimulator directly — no wrapper, no override.
 func seedTwin() *digitaltwin.Twin {
 	t := digitaltwin.NewTwin()
-	t.SimulateChange("placement", map[string]interface{}{
-		"workload_id": "wl-seed",
-		"node_id":     "node-1",
-		"cpu_req":     2.0,
-		"ram_req":     2048,
-		"cpu_cores":   16,
-		"ram_mb":      64000,
-		"disk_mb":     1000000,
+	t.UpdateNodeFromReal(digitaltwin.TwinNode{
+		ID:       "node-1",
+		CPUCores: 16,
+		RAMMB:    64000,
+		DiskMB:   1000000,
+		CPULoad:  2.0 / 16,
+		RAMUsed:  2048.0 / 64000,
 	})
-	t.SimulateChange("placement", map[string]interface{}{
-		"workload_id": "wl-seed-2",
-		"node_id":     "node-2",
-		"cpu_req":     2.0,
-		"ram_req":     2048,
-		"cpu_cores":   32,
-		"ram_mb":      128000,
-		"disk_mb":     2000000,
+	t.UpdateNodeFromReal(digitaltwin.TwinNode{
+		ID:       "node-2",
+		CPUCores: 32,
+		RAMMB:    128000,
+		DiskMB:   2000000,
+		CPULoad:  2.0 / 32,
+		RAMUsed:  2048.0 / 128000,
 	})
 	return t
 }

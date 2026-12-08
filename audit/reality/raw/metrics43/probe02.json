@@ -1,0 +1,74 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "-json",
+    "-count=1",
+    "-p=2",
+    "-parallel=2",
+    "-mod=readonly",
+    "-timeout=60s",
+    "./..."
+  ],
+  "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+  "concurrent_jobs": 1,
+  "cpu_limit": 2,
+  "direct_child_reaped": true,
+  "exit_code": 0,
+  "go_version": "go version go1.26.3 linux/amd64",
+  "head": "vps-5a8c6940",
+  "isolation": {
+    "CapEff": 0,
+    "CapPrm": 0,
+    "NoNewPrivs": 1,
+    "affinity": [
+      0,
+      1
+    ],
+    "euid": 65534,
+    "gid": 65534,
+    "groups": [],
+    "interfaces": [
+      "lo"
+    ],
+    "namespace_changed": {
+      "ipc": true,
+      "mnt": true,
+      "net": true,
+      "pid": true,
+      "user": true,
+      "uts": true
+    },
+    "namespaces": {
+      "ipc": "ipc:[4026532435]",
+      "mnt": "mnt:[4026532433]",
+      "net": "net:[4026532437]",
+      "pid": "pid:[4026532436]",
+      "user": "user:[4026532490]",
+      "uts": "uts:[4026532434]"
+    },
+    "readonly_source": true,
+    "uid": 65534
+  },
+  "outer_group_gone": true,
+  "probe_kind": "registry-only semantic observations, not package or deployed-telemetry acceptance",
+  "schema": 1,
+  "seconds": 30.352058319956996,
+  "source_after": {
+    "go.mod": "0bff3bcf4672694ae3e8aaa2c6c36ba11f8b39118996f0ff4bbb54b9f9ca2dcb",
+    "interfaces.go": "047578a6791db39257d6f40389b7b439ddb2906d39cb968c00804c70eec5a2f8",
+    "metrics43_observation_test.go": "3d74697190297b1df0db825232141c754043b1c07922b357111e55da227fd2f5",
+    "registry.go": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf"
+  },
+  "source_before": {
+    "go.mod": "0bff3bcf4672694ae3e8aaa2c6c36ba11f8b39118996f0ff4bbb54b9f9ca2dcb",
+    "interfaces.go": "047578a6791db39257d6f40389b7b439ddb2906d39cb968c00804c70eec5a2f8",
+    "metrics43_observation_test.go": "3d74697190297b1df0db825232141c754043b1c07922b357111e55da227fd2f5",
+    "registry.go": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf"
+  },
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "a1ff26170a8ac7e60cf9c39d2de45d274a89429908d3b59c5584bf436c1eefba",
+  "task": "R43-METRICS-INDEPENDENT",
+  "temporary_state_removed": true,
+  "timed_out": false
+}

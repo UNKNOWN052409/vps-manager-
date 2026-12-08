@@ -1,0 +1,687 @@
+{
+  "schema": 1,
+  "review_id": "architecture-evidence-independent-review-02",
+  "role": "independent advisory sidecar; not a permission gate",
+  "created_at_utc": "2026-12-07T11:07:53.555Z",
+  "repository": "D:/all project/vps manager-latest",
+  "evidence_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-architecture-ssh-20261207-reality-02",
+  "method": {
+    "shell_commands": 0,
+    "reviewer_tests_run": 0,
+    "source_or_test_edits": 0,
+    "local_analysis": "Node fs/crypto only. Recomputed artifact measurements without importing or executing experiment code.",
+    "only_output": "audit/reality/workers/architecture-evidence-independent-review-02.json"
+  },
+  "verdict": {
+    "preferred": "H3",
+    "controller_agrees": true,
+    "run_exit_code": 2,
+    "overall_run_pass": false,
+    "eligible_samples": "26/27",
+    "conditions": {
+      "H1": "9/9 valid",
+      "H2": "8/9 valid; entire condition rejected",
+      "H3": "9/9 valid"
+    },
+    "stress": "14/14 cases reconciled",
+    "scope": "SSH SHA microbenchmark on four reported execution namespaces; physical host count and ownership UNKNOWN"
+  },
+  "sources": {
+    "experiment": {
+      "path": "scripts/reality/architecture_experiment.py",
+      "bytes": 79886,
+      "sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034"
+    },
+    "tests": {
+      "path": "scripts/reality/test_architecture_experiment.py",
+      "bytes": 53503,
+      "sha256": "96f9462f2a7ced17d569c5f6aa9d7380767ef62a97e5ec30712f7b000889e95e"
+    },
+    "prereg": {
+      "path": "audit/reality/experiments.json",
+      "bytes": 3157,
+      "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+    },
+    "design": {
+      "path": "audit/reality/workers/architecture-design.json",
+      "bytes": 37127,
+      "sha256": "77a0aa95dde85c5d951a4895c4e1aa5be10060d3bdcb57eb5cf69f47ab8ba50c"
+    }
+  },
+  "source_binding": "Announced experiment/tests/preregistration hashes match the manifest, staged copies and current repository bytes. The controller-results manifest agrees; every worker hello reports the experiment hash. Supplied unit logs are external controller evidence, not reviewer execution.",
+  "artifacts": {
+    "architecture-summary.json": {
+      "sha256": "efc64150b2204451bc329ddb876ca1d0c27c0387ff32e59e7522cc0b669cefcb",
+      "bytes": 395029
+    },
+    "architecture-plan.json": {
+      "sha256": "d5a8ad3a3eb51e5a0c6ca3fd0b9e52461d68e70f1cafa8e140176096ff1e0ba8",
+      "bytes": 2440
+    },
+    "architecture-events.jsonl": {
+      "sha256": "d1ae85e13859647ed109599c16087af5276e286520810d70e6ed129371654a0b",
+      "bytes": 5589357
+    },
+    "architecture-stress-summary.json": {
+      "sha256": "768c366af58e31de08f5f55d108802ccc6af0b05ff48fed2563ec80520471709",
+      "bytes": 11495
+    },
+    "architecture-stress-events.jsonl": {
+      "sha256": "5212358ad078171603e01d9db5c4b99904a4d1da65b3f414e9c9143f978d3131",
+      "bytes": 612423
+    },
+    "architecture-unit.stderr": {
+      "sha256": "99aa63435cdaa67790d71728ee0efd9226f5df11f22ce62908b7ff8e0714d65f",
+      "bytes": 9879
+    },
+    "controller-results.json": {
+      "sha256": "8d6cfc73f817c881c6fd360644eb7228e8cb5bd66869a11ce3a22b18fac5e31b",
+      "bytes": 2386
+    },
+    "source-manifest.json": {
+      "sha256": "86c52236b6877e9fdf501dd16ac3828bc91ee958dbf12c0d1f8c8be952354be6",
+      "bytes": 671
+    },
+    "run_head.py": {
+      "sha256": "9555cbeeec095d6294ce07fff7c06c290eaddfaa68a85049abc75b7f5d4e3948",
+      "bytes": 1505
+    }
+  },
+  "unit": {
+    "controller_exit": 0,
+    "tests": 53,
+    "started_names": 53,
+    "success_outcomes": 53,
+    "log_footer_lines": [
+      57,
+      59
+    ],
+    "note": "52 single-line ok outcomes plus one asyncio diagnostic followed by ok; footer 53/OK."
+  },
+  "preregistration": {
+    "plan_sha256": "6162508d0397a78f0ae39b3c4af269db6d05594f4826c7be1c07a85b89325a54",
+    "plan_digest_recomputed": true,
+    "canonical_note": "Sorted compact JSON with six declared timeout limits retaining Python .0 encoding.",
+    "rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+    "rule_line": 60,
+    "scope_lines": [
+      66,
+      69
+    ],
+    "identity_criterion": "Boot/namespace instrumentation distinguishes reported execution environments while retaining machine-ID hashes. Preregistration does not require distinct machine IDs or establish distinct physical machines."
+  },
+  "recomputation": {
+    "registered_schedule_exact": true,
+    "orders": [
+      [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      [
+        "H2",
+        "H3",
+        "H1"
+      ],
+      [
+        "H3",
+        "H1",
+        "H2"
+      ]
+    ],
+    "workloads": [
+      "cpu",
+      "rpc",
+      "locality"
+    ],
+    "run_ids_unique": 27,
+    "raw_summary_record_matches": 27,
+    "raw_event_rows": 14499,
+    "task_observations": 4192,
+    "accepted_outputs_across_runs": 4192,
+    "oracle_mismatches": 0,
+    "performance_duplicates": 0,
+    "whole_H2_rejected": true,
+    "H2_invalid_sample": {
+      "index": 7,
+      "replicate": 0,
+      "workload": "locality",
+      "run_id": "7dbce00587264ba6a47f911c45d3a723",
+      "accepted": 0,
+      "expected": 128,
+      "seconds": 26.782668552012183,
+      "errors": [
+        "ProtocolError"
+      ],
+      "cleanup_confirmed": false
+    },
+    "medians_tasks_per_second": {
+      "H1": {
+        "cpu": 9.705029410180998,
+        "rpc": 14.499458909626602,
+        "locality": 11.673506206334281
+      },
+      "H3": {
+        "cpu": 17.852188894677557,
+        "rpc": 46.35332452347935,
+        "locality": 24.341784988297455
+      }
+    },
+    "ratios_to_H1": {
+      "H3": {
+        "cpu": 1.8394780829772484,
+        "rpc": 3.196900298996955,
+        "locality": 2.0852162630529216
+      }
+    },
+    "qualifies": [
+      "H3"
+    ],
+    "threshold": "H3 >=1.15 on all 3 workloads and >=0.90 on every workload; no H2 selection medians.",
+    "replicate_rates": {
+      "H1": {
+        "cpu": [
+          9.705029410180998,
+          9.739384085088329,
+          9.637828058789562
+        ],
+        "rpc": [
+          13.343802737830249,
+          14.550316558492764,
+          14.499458909626602
+        ],
+        "locality": [
+          11.673506206334281,
+          11.673534863734345,
+          11.615154713361035
+        ]
+      },
+      "H3": {
+        "cpu": [
+          17.954428017076953,
+          17.852188894677557,
+          17.730477945446207
+        ],
+        "rpc": [
+          22.609111125601714,
+          46.364107854183054,
+          46.35332452347935
+        ],
+        "locality": [
+          12.186645541169158,
+          24.341784988297455,
+          24.771801827918704
+        ]
+      }
+    },
+    "discrepancies": []
+  },
+  "identity": {
+    "hello_observations": 167,
+    "performance_hellos": 108,
+    "stress_hellos": 59,
+    "unique_namespace_keys": 4,
+    "unique_boot_hashes": 4,
+    "unique_reported_hostnames": 4,
+    "unique_machine_id_hashes": 1,
+    "shared_machine_id_sha256": "9693857cc8814375f2b165b2a113dd88989a7c7730b36104d3a55b09deee312f",
+    "controller_excluded": true,
+    "controller_run_stress_identity_equal": true,
+    "full_target_pins_stable": true,
+    "canonical_namespace_and_fingerprint_digests_recomputed": true,
+    "targets": [
+      {
+        "name": "node-10",
+        "execution_namespace_id": "3d944e7aa2438ae58f7085041ca920092fbd0f73359ff973086c9250f60ca42e",
+        "hostname_sha256": "142d2f217ec3baf97d99c07c5e53425c5ff5d9d343f0bd8d678d20405a0fc18b",
+        "first_worker_hello_line": 11
+      },
+      {
+        "name": "node-11",
+        "execution_namespace_id": "44ca269c864fabb1011cbf58790db9c500022141a151c9307982e74b70365a1f",
+        "hostname_sha256": "05ad24341fbb7c18b62081693b77032011f1c61c28df1f77b6abb43dcac0d8c9",
+        "first_worker_hello_line": 15
+      },
+      {
+        "name": "node-12",
+        "execution_namespace_id": "d5d2fb328630f9d1ab9bfd352d4b1a7337ec0c255f43eda752a15b10fc83b047",
+        "hostname_sha256": "aa0f2a6a7eb381ceb696866abe85ddb5b1c1d4d4c667e1eeb45f7ba831ff79b7",
+        "first_worker_hello_line": 13
+      },
+      {
+        "name": "node-13",
+        "execution_namespace_id": "61410d975ae976fda5a26c9726f2888dbae3bbb5271e1f97337c5d425508a11b",
+        "hostname_sha256": "6570b607ba4afb5ca51aed36e09cfecaa4e5e3148b1fa234d1c8ecdd1673b752",
+        "first_worker_hello_line": 17
+      }
+    ],
+    "worker_quota": {
+      "measured": true,
+      "mode": "cgroup_v1",
+      "quota_cpus": 2,
+      "affinity_cpus": 2,
+      "all_observations_equal": true
+    },
+    "controller": {
+      "affinity_cpus": 12,
+      "cpu_quota": {
+        "measured": false,
+        "mode": "unavailable",
+        "quota_cpus": null
+      }
+    },
+    "provenance": "Hostname derives from worker socket.gethostname, not configured target name. Namespace key excludes hostname/endpoint/PID; alias renaming cannot create a second key. Raw controller identity was checked against all peers, closing the summary-only controller-exclusion gap for this cohort.",
+    "physical_host_count": "UNKNOWN",
+    "physical_ownership": "UNKNOWN",
+    "resource20unique": "Hostname uniqueness only; not proof of 20 physical hosts.",
+    "refs": [
+      {
+        "source": "experiment",
+        "lines": [
+          306,
+          398
+        ]
+      },
+      {
+        "source": "experiment",
+        "lines": [
+          757,
+          774
+        ]
+      },
+      {
+        "source": "experiment",
+        "lines": [
+          1057,
+          1063
+        ]
+      },
+      {
+        "artifact": "architecture-events.jsonl",
+        "lines": [
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "oracle": {
+    "fixed_descriptors": {
+      "cpu": {
+        "tasks": 96,
+        "unique_inputs": 96,
+        "taskset_sha256": "895a2111012771ca8ac21421ca5db2e135ce52e2b878cf6f85c12ac22918ada8",
+        "inputs_sha256": "7248c8bb51e337b44feafc0a70236ba871c15d9f4e28588ec4f3c8a15e6c73a6"
+      },
+      "rpc": {
+        "tasks": 256,
+        "unique_inputs": 256,
+        "taskset_sha256": "4584aa4c8cd0efa1fb53362517c6b21324309cfddea3c06d92cf22f92904460a",
+        "inputs_sha256": "74be62bc4f52fe09b564933837073036868f6bdb6b5a90ed0e4085c94c94a92e"
+      },
+      "locality": {
+        "tasks": 128,
+        "unique_inputs": 8,
+        "taskset_sha256": "2a6a5b2c72d007983b69983d6211eefa9141413f5d39f71b0669c56e9db17d4d",
+        "inputs_sha256": "9e4afbd2b90092bbf56b6f6db904698ee7b1e225dcc8615431f37194cfcae517"
+      }
+    },
+    "observed_output_maps_hash_to_declared_oracles": true,
+    "cross_run_oracle_drift": false,
+    "independent_rpc_digest_recomputation": true,
+    "independent_replay_digest_recomputation": true,
+    "full_cpu_locality_oracle_rerun": false,
+    "limit": "CPU/locality results reconcile to the logged controller oracles. Separate controller/worker SHA formulas were inspected for equivalence; full CPU/locality workloads were not rerun by this reviewer.",
+    "refs": [
+      {
+        "source": "experiment",
+        "lines": [
+          216,
+          267
+        ]
+      }
+    ]
+  },
+  "boundedness": {
+    "max_attempt": {
+      "performance": 1,
+      "stress": 3
+    },
+    "max_inflight": {
+      "performance": 32,
+      "stress": 24
+    },
+    "max_performance_seconds": 26.782668552012183,
+    "max_cleanup_seconds": 4.505004859995097,
+    "lease_task_scope_and_attempts_reconciled": true,
+    "worker_replacements_follow_prior_cleanup_in_traces": true,
+    "stale_response": "Source rejects run/slot mismatch, stale active lease and task outside leased set before accepting output. Unit test at tests:722 is modeled evidence; no live SSH stale-response injection appears here.",
+    "refs": [
+      {
+        "source": "experiment",
+        "lines": [
+          734,
+          737
+        ]
+      },
+      {
+        "source": "experiment",
+        "lines": [
+          776,
+          816
+        ]
+      },
+      {
+        "source": "experiment",
+        "lines": [
+          1024,
+          1043
+        ]
+      }
+    ]
+  },
+  "bytes": {
+    "raw_rpc_cleanup_summary_totals_match": true,
+    "decoded_payload_reconstructed_from_leases_and_cache_policy": true,
+    "scope": "stdin bytes queued plus stdout bytes read, including bootstrap/JSON/base64 framing; decoded input_payload_bytes counts payload copies submitted by the controller. These are not physical network bytes or proof all queued payload was consumed. SSH/TCP overhead is excluded.",
+    "median_decoded_payload_bytes": {
+      "H1": {
+        "cpu": 196608,
+        "rpc": 131072,
+        "locality": 8388608
+      },
+      "H3": {
+        "cpu": 196608,
+        "rpc": 131072,
+        "locality": 720896
+      }
+    },
+    "note": "Locality H3 includes repeated transfers to different workers; 720896 is not just the 524288-byte unique input set.",
+    "secret_observations": "No credential field names/raw RPC payloads or raw stderr observed in inspected event output; worker stderr count totals zero. This is limited to these artifacts and emitting source paths."
+  },
+  "stress": {
+    "cases": 14,
+    "checks_reconciled": true,
+    "not_performance_samples": true,
+    "multiworker_columns": [
+      "condition",
+      "fault",
+      "accepted",
+      "duplicates",
+      "retries",
+      "max_attempt",
+      "max_inflight",
+      "cleanup_confirmed"
+    ],
+    "multiworker": [
+      [
+        "H1",
+        "interrupt_once",
+        24,
+        1,
+        1,
+        2,
+        4,
+        true
+      ],
+      [
+        "H1",
+        "duplicate_results",
+        24,
+        1,
+        0,
+        1,
+        4,
+        true
+      ],
+      [
+        "H1",
+        "interrupt_always",
+        24,
+        2,
+        2,
+        3,
+        4,
+        true
+      ],
+      [
+        "H1",
+        "cancel_after_result",
+        1,
+        0,
+        0,
+        1,
+        4,
+        true
+      ],
+      [
+        "H2",
+        "interrupt_once",
+        24,
+        2,
+        1,
+        2,
+        24,
+        true
+      ],
+      [
+        "H2",
+        "duplicate_results",
+        24,
+        1,
+        0,
+        1,
+        24,
+        true
+      ],
+      [
+        "H2",
+        "interrupt_always",
+        18,
+        4,
+        2,
+        3,
+        24,
+        true
+      ],
+      [
+        "H2",
+        "cancel_after_result",
+        1,
+        0,
+        0,
+        1,
+        24,
+        true
+      ],
+      [
+        "H3",
+        "interrupt_once",
+        24,
+        2,
+        1,
+        2,
+        24,
+        true
+      ],
+      [
+        "H3",
+        "duplicate_results",
+        24,
+        1,
+        0,
+        1,
+        24,
+        true
+      ],
+      [
+        "H3",
+        "interrupt_always",
+        20,
+        4,
+        2,
+        3,
+        24,
+        true
+      ],
+      [
+        "H3",
+        "cancel_after_result",
+        1,
+        0,
+        0,
+        1,
+        24,
+        true
+      ]
+    ],
+    "invalid_input": "Two execute requests and two request_error replies; reported lease-specific rejections [true,true], no errors, raw cleanup matches and confirms exit.",
+    "replay": {
+      "reply_counts": [
+        3,
+        3
+      ],
+      "all_digests_independently_match": true,
+      "first_executed": [
+        true,
+        true,
+        true
+      ],
+      "replay_executed": [
+        false,
+        false,
+        false
+      ],
+      "replay_rounds": [
+        0,
+        0,
+        0
+      ],
+      "cleanup_confirmed": true
+    },
+    "limit": "Pure SHA tasks and process-local result cache only; interruption retries can recompute work. No durable exactly-once or external-side-effect commit claim."
+  },
+  "findings": [
+    {
+      "id": "SSH02-R1",
+      "severity": "P2",
+      "basis": "observed_in_artifacts",
+      "title": "H2 locality fails and remote cleanup remains unconfirmed",
+      "sample_index": 7,
+      "run_id": "7dbce00587264ba6a47f911c45d3a723",
+      "evidence": {
+        "replicate": 0,
+        "completed_tasks": 0,
+        "expected_tasks": 128,
+        "error_type": "ProtocolError",
+        "ssh_client_exit_codes": [
+          -9,
+          -9,
+          -9,
+          -9
+        ],
+        "remote_exit_confirmed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "bye_seen": [
+          true,
+          false,
+          true,
+          true
+        ],
+        "cleanup_seconds_max": 4.505004859995097,
+        "next_sample_index": 8
+      },
+      "implication": "Reject all H2 performance medians. Local SSH clients exited, but remote process exit is not established for this sample. The next H3 sample proceeds; carryover load is unmeasured, not an observed contamination or a reason to invent a different preregistered decision.",
+      "minimal_repair": "Preserve this failed cohort. Before a separately identified rerun, reconcile uncertain remote workers; stop or quarantine following measurements after unconfirmed cleanup and add a bounded, non-secret failure reason code. Do not tune workloads or pruning from these results.",
+      "refs": [
+        {
+          "artifact": "architecture-events.jsonl",
+          "lines": [
+            4289,
+            4295
+          ]
+        },
+        {
+          "source": "experiment",
+          "lines": [
+            818,
+            871
+          ]
+        },
+        {
+          "source": "experiment",
+          "lines": [
+            1068,
+            1071
+          ]
+        },
+        {
+          "source": "experiment",
+          "lines": [
+            1286,
+            1296
+          ]
+        }
+      ],
+      "root_cause": "Not identifiable from the generic ProtocolError event; no transport, host, or workload root cause asserted."
+    },
+    {
+      "id": "SSH02-R2",
+      "severity": "P2",
+      "basis": "source_supported_conditional_counterexample_not_observed_in_SSH02",
+      "title": "Session cgroup changes can invalidate an unchanged execution namespace",
+      "counterexample": "A later SSH session can retain boot/namespace/hostname/machine identity while /proc/self/cgroup membership changes. The namespace key stays equal but the full execution object differs, so the exact observation pin rejects a retry or later sample.",
+      "observed_in_this_cohort": false,
+      "impact": "Possible safe false rejection, not a demonstrated false PASS; all 167 inspected hellos retained identical target observations.",
+      "minimal_repair": "No cohort change needed. If this deployment condition occurs, separately version a stable execution-continuity criterion while retaining every observed cgroup/fingerprint value; use a fresh cohort and never silently repin.",
+      "refs": [
+        {
+          "source": "experiment",
+          "lines": [
+            306,
+            311
+          ]
+        },
+        {
+          "source": "experiment",
+          "lines": [
+            368,
+            387
+          ]
+        },
+        {
+          "source": "experiment",
+          "lines": [
+            950,
+            960
+          ]
+        },
+        {
+          "source": "tests",
+          "lines": [
+            547,
+            558
+          ]
+        }
+      ]
+    }
+  ],
+  "production": {
+    "runtime_integration_verified": false,
+    "evidence_scope": "Controller commands run the experiment/unit modules, not nexus server or fabric_workload.go. Prior static main wiring is separate; these ratios validate neither production consumers nor admission/cancel/fleet quota behavior.",
+    "physical_proof": false,
+    "no_whole_product_or_100x_claim": true
+  },
+  "handoff": "H3 meets the registered microbenchmark prune threshold; retain exit 2/H2 rejection and uncertain remote-cleanup caveat. Review production integration separately after source-bound integration evidence arrives.",
+  "freshness": {
+    "checked_at_utc": "2026-12-07T11:09:02.434Z",
+    "stale_at_checkpoint": false,
+    "changed_inputs": [],
+    "checked_file_paths": 24,
+    "rule": "Frozen conclusions apply only to the recorded hashes. Any changed reviewed source or artifact makes this checkpoint stale for current-source claims; repeat independent reconciliation before updating it."
+  }
+}

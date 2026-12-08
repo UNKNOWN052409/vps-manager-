@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "role": "independent sidecar evidence review; not a permission gate",
+  "cohort_id": "reality-final04",
+  "attempt_scope": "exact sealed jobs-attempt-02.json; all collected receipts retained",
+  "verdict": "REJECT",
+  "reconciler_exit_code": 2,
+  "archive_sha256": "f14640d7a44a48e51fadbb30a1e72c8b3d4f0c1a1967cac3ba36b4c48e37f2df",
+  "inputs": [
+    {
+      "path": "D:\\all project\\vps manager-latest\\audit\\reality\\integration-source-04.json",
+      "sha256": "ed517b79514acb9ba08e70032441d248728d3b797659578f9eb6d3e209500aac",
+      "bytes": 89790
+    },
+    {
+      "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\jobs-attempt-02.json",
+      "sha256": "413fb0a3e76290bba5f6b69e41ff3754ec42a1cf599f0fb5949a0238a7113bd6",
+      "bytes": 141456
+    },
+    {
+      "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\receipts-attempt-02\\collection.json",
+      "sha256": "3609b59da5258055fec821315e85ad96343838f0dd015aae23b47500e83decc5",
+      "bytes": 15039
+    },
+    {
+      "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\source-packet.json.z",
+      "sha256": "f14640d7a44a48e51fadbb30a1e72c8b3d4f0c1a1967cac3ba36b4c48e37f2df",
+      "bytes": 2597877
+    },
+    {
+      "path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\tasks-attempt-02.txt",
+      "sha256": "1e907751e88a6a7e817965ea822d7dccf7a08298d4130eb8109f2a8c902485b5",
+      "bytes": 147344
+    }
+  ],
+  "frozen_sources": [
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "bytes": 28997
+    },
+    {
+      "file": "scripts/reality/test_reconcile_source_results.py",
+      "sha256": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d",
+      "bytes": 26757
+    }
+  ],
+  "summary": {
+    "planned_attempts": 20,
+    "retained_receipts": 21,
+    "accepted_receipts": 17,
+    "rejected_receipts": 4,
+    "rejected_planned_jobs": 3,
+    "duplicate_planned_identities": 1,
+    "foreign_cohort_receipts": 0,
+    "missing_planned_attempts": 0,
+    "collector_targets": 20,
+    "transport_failures": 0,
+    "worker_receipts_claiming_all_expected": 21,
+    "global_reconciliation_errors": 0
+  },
+  "checks": {
+    "sealed_archive_and_all_746_source_bytes_verified": true,
+    "all_20_canonical_job_digests_independently_recomputed": true,
+    "all_20_submitted_task_payloads_match_exact_sealed_jobs": true,
+    "all_21_raw_receipt_hashes_rechecked_after_pull": true,
+    "exact_cohort_attempt_job_source_environment_command_output_count_timeout_and_final_source_checks": "recomputed by frozen reconciler; per-receipt and per-command findings retained in full report",
+    "duplicate_policy": "both receipts retained and rejected; no any-success selection",
+    "foreign_policy": "none observed; foreign receipts cannot satisfy planned identities"
+  },
+  "oracle": {
+    "method": "independent gofmt reproduction from hash-verified sealed source archive, fresh scratch directory",
+    "archive_sha256": "f14640d7a44a48e51fadbb30a1e72c8b3d4f0c1a1967cac3ba36b4c48e37f2df",
+    "source_files": 746,
+    "declared_format_paths": 104,
+    "changed_paths": [
+      "nexus/cmd/server/cap_scorer_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/planner_admission.go",
+      "nexus/cmd/server/planner_admission_test.go",
+      "nexus/internal/intent/e2e_pipeline_test.go",
+      "nexus/internal/lifecycle/harness_test.go"
+    ],
+    "go_version": "go version go1.26.3 linux/amd64",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "final_source_map_sha256": "9d099ec85e50365152c040cb587e73f7b71dfc4e7b54a532f9d2a35507b87408",
+    "gofmt_exit_code": 0,
+    "execution_transport": "ms-offload assigned node-07; fresh scratch directory; no direct SSH hop",
+    "scope": "formatting oracle only; no component tests or source batches rerun"
+  },
+  "findings": [
+    {
+      "id": "I04-01",
+      "severity": "high for suite-evidence acceptance",
+      "status": "source- and receipt-supported",
+      "job": "INTEGRATION-04-SCALE_TEST",
+      "job_sha256": "35d0e71c7167b64fbf15a40d82f573bb33fc24471acdce6d1291a89498852ac4",
+      "refs": {
+        "file": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\jobs-attempt-02.json",
+        "sha256": "413fb0a3e76290bba5f6b69e41ff3754ec42a1cf599f0fb5949a0238a7113bd6",
+        "job_line": 2701,
+        "command_line": 2827,
+        "command_index_zero_based": 1
+      },
+      "observed": "Exit 0 with valid Go JSON but zero executed tests in scale_test; worker claimed PASS.",
+      "independent_result": "REJECT: EXECUTED_TEST_MINIMUM_NOT_MET and recorded verdict mismatch.",
+      "minimal_repair": "Use go build for the intended compile-only step in a new sealed cohort; preserve 04 unchanged."
+    },
+    {
+      "id": "I04-02",
+      "severity": "high for suite-evidence acceptance",
+      "status": "source- and receipt-supported",
+      "job": "INTEGRATION-04-CHAOS-HARNESS",
+      "job_sha256": "ee892cc5eeafc13053135655a3698802c72f3bbd459c5a1452dec0e4ea8ca74c",
+      "refs": {
+        "file": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\jobs-attempt-02.json",
+        "sha256": "413fb0a3e76290bba5f6b69e41ff3754ec42a1cf599f0fb5949a0238a7113bd6",
+        "job_line": 2542,
+        "command_line": 2688,
+        "command_index_zero_based": 2
+      },
+      "observed": "Nested bandwidth-test/client and bandwidth-test/server Go step exited 0 with zero executed tests; worker claimed PASS.",
+      "independent_result": "REJECT: EXECUTED_TEST_MINIMUM_NOT_MET and recorded verdict mismatch. This does not erase the separately evidenced chaos/harness test executions.",
+      "minimal_repair": "Use go build for the intended nested compile-only step in a new sealed cohort; preserve 04 unchanged."
+    },
+    {
+      "id": "I04-03",
+      "severity": "high for suite-evidence acceptance",
+      "status": "source- and receipt-supported",
+      "job": "INTEGRATION-04-SENTRY-AGENT",
+      "job_sha256": "8aeacacc7c3009720e6743cbe9d0649ed3b24dc1654f838acbfbf6b2fc70854b",
+      "refs": {
+        "file": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-04\\jobs-attempt-02.json",
+        "sha256": "413fb0a3e76290bba5f6b69e41ff3754ec42a1cf599f0fb5949a0238a7113bd6",
+        "job_line": 846,
+        "command_line": 1009,
+        "command_index_zero_based": 4
+      },
+      "observed": "Both receipts show exit 0 for GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c; compilation provides no executed-suite JSON evidence.",
+      "independent_result": "Both REJECT: TEST_EXECUTION_EVIDENCE_INVALID and recorded verdict mismatch.",
+      "minimal_repair": "Use go build for intended Windows cross-compilation in a new sealed cohort; preserve 04 unchanged."
+    },
+    {
+      "id": "I04-04",
+      "severity": "high for exact-attempt attribution",
+      "status": "receipt-supported",
+      "identity": {
+        "cohort_id": "reality-final04",
+        "job": "INTEGRATION-04-SENTRY-AGENT",
+        "attempt_id": "integration-04-sentry-agent-attempt-02"
+      },
+      "receipt_files": [
+        "node-16--INTEGRATION-04-SENTRY-AGENT-118547-1796650006631422040.json.z",
+        "node-17--INTEGRATION-04-SENTRY-AGENT-107815-1796649858688879487.json.z"
+      ],
+      "observed": "Two collected receipts have the same planned cohort/job/attempt identity; collector target labels are node-16 and node-17.",
+      "independent_result": "Both retained and rejected with DUPLICATE_PLANNED_ATTEMPT; no successful duplicate selected.",
+      "minimal_repair": "Assign explicit unique attempt IDs to authorized retries and reconcile the exact sealed plan. A later success must not erase earlier attempts.",
+      "limitation": "Collector target labels do not establish physical host distinctness."
+    }
+  ],
+  "source_refs": [
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "line": 279,
+      "meaning": "Go suite requires JSON evidence"
+    },
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "line": 313,
+      "meaning": "Default executed-suite minimum is one"
+    },
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "line": 439,
+      "meaning": "Duplicate planned attempts are rejected"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "audit/reality/workers/integration-04-independent-reconciliation.json",
+      "sha256": "3e95b654b55a3e3b22ab4a7e08f59dba9c02708125e3afa35b7b2dbbac769117",
+      "bytes": 41217
+    },
+    {
+      "file": "audit/reality/workers/integration-04-independent-format-oracle.json",
+      "sha256": "046f2fb5b922ef73003b570256e511169d7bb4901342df1af3f5a5dc63876f65",
+      "bytes": 91192
+    },
+    {
+      "file": "audit/reality/workers/integration-04-independent-execution.json",
+      "sha256": "6bffdc3bd8d5d83ac967b0f3df16bc2620e951a5ecfdb4639d9ac243796c9605",
+      "bytes": 947
+    }
+  ],
+  "preservation": {
+    "raw_receipts_and_original_collection_unchanged": true,
+    "source_and_tests_unchanged": true,
+    "frozen_reconciler_unchanged": true,
+    "archives_02_03_04_unchanged": true,
+    "only_new_review_sidecars_written": true
+  },
+  "limits": [
+    "This is an offline, source-bound audit of retained evidence, not an independent rerun of component tests.",
+    "Strict evidence rejection does not assert failing production behavior or fabricated results.",
+    "Formatting reproduction and receipt hashes do not prove physical host ownership, live production integration, or exactly-once execution.",
+    "05 is not reviewed by this report.",
+    "Any change to the pinned inputs or frozen reviewer source makes this report stale for the changed bytes."
+  ]
+}

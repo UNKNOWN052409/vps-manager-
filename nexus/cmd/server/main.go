@@ -13,10 +13,10 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
-	"encoding/base64"
 	"fmt"
 	"io"
 	"log/slog"
@@ -38,14 +38,16 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/omega-vps/nexus/cmd/server/middleware"
 	"github.com/omega-vps/nexus/internal/apipublish"
 	"github.com/omega-vps/nexus/internal/audit"
 	"github.com/omega-vps/nexus/internal/auth"
-	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
-	"github.com/omega-vps/nexus/internal/bandwidth_merger/thermal"
 	"github.com/omega-vps/nexus/internal/autonomy"
 	predictscale "github.com/omega-vps/nexus/internal/autoscaler"
+	"github.com/omega-vps/nexus/internal/autossl"
 	"github.com/omega-vps/nexus/internal/backup"
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/bond"
+	"github.com/omega-vps/nexus/internal/bandwidth_merger/thermal"
 	"github.com/omega-vps/nexus/internal/blueprint"
 	"github.com/omega-vps/nexus/internal/bot"
 	"github.com/omega-vps/nexus/internal/capability"
@@ -54,7 +56,9 @@ import (
 	"github.com/omega-vps/nexus/internal/controller"
 	dash "github.com/omega-vps/nexus/internal/dashboard"
 	"github.com/omega-vps/nexus/internal/datalocality"
+	"github.com/omega-vps/nexus/internal/ddos"
 	"github.com/omega-vps/nexus/internal/deca"
+	"github.com/omega-vps/nexus/internal/deploy"
 	"github.com/omega-vps/nexus/internal/digitaltwin"
 	"github.com/omega-vps/nexus/internal/dkm"
 	"github.com/omega-vps/nexus/internal/events"
@@ -65,6 +69,7 @@ import (
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/gossip"
 	"github.com/omega-vps/nexus/internal/gpumanager"
+	"github.com/omega-vps/nexus/internal/graceful"
 	"github.com/omega-vps/nexus/internal/healing"
 	"github.com/omega-vps/nexus/internal/hybridstate"
 	"github.com/omega-vps/nexus/internal/hypervisor"
@@ -76,6 +81,7 @@ import (
 	"github.com/omega-vps/nexus/internal/lifecycle"
 	"github.com/omega-vps/nexus/internal/market"
 	"github.com/omega-vps/nexus/internal/metrics"
+	"github.com/omega-vps/nexus/internal/mlbridge"
 	"github.com/omega-vps/nexus/internal/mount"
 	"github.com/omega-vps/nexus/internal/multiagent"
 	"github.com/omega-vps/nexus/internal/netfabric"
@@ -83,12 +89,6 @@ import (
 	"github.com/omega-vps/nexus/internal/objectfabric"
 	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/nexus/internal/output"
-	"github.com/omega-vps/nexus/internal/autossl"
-	"github.com/omega-vps/nexus/internal/ddos"
-	"github.com/omega-vps/nexus/internal/deploy"
-	"github.com/omega-vps/nexus/internal/graceful"
-	"github.com/omega-vps/nexus/internal/mlbridge"
-	"github.com/omega-vps/nexus/cmd/server/middleware"
 	"github.com/omega-vps/nexus/internal/passive"
 	"github.com/omega-vps/nexus/internal/policy"
 	"github.com/omega-vps/nexus/internal/predictor"
@@ -204,54 +204,26 @@ func (s *kfReliabilitySource) ProviderReliability(provider string) float64 {
 	return -1 // unknown per interface contract
 }
 
-// capScorerAdapter wraps a capability.Graph into planner.CapabilityScorer.
-// It translates planner requests into capability.WorkloadRequirements and
-// returns the top candidate's score.
+// capScorerAdapter scores the fixed CPU/RAM policy floors. Request-specific GPU
+// admission is enforced separately; budget maxima do not imply minimum demand.
 type capScorerAdapter struct {
 	graph *capability.Graph
 }
 
-func (a *capScorerAdapter) ScoreCapabilityFit(cellID string, goal string, budgetMaxRAMGB float64, budgetMaxGPUs int) float64 {
-	req := capability.WorkloadRequirements{
-		Label: goal,
+func (a *capScorerAdapter) ScoreCapabilityFit(cellID string, goal string, _ float64, _ int) float64 {
+	if a == nil || a.graph == nil {
+		return 0
 	}
-	if budgetMaxRAMGB > 0 {
-		req.Requirements = append(req.Requirements, capability.Requirement{
-			Capability: capability.CapRAMGB,
-			MinValue:   budgetMaxRAMGB,
-			IdealValue: budgetMaxRAMGB * 2,
-			Weight:     0.6,
-		})
+	policy, err := newPlannerAdmissionPolicy(goal, false, 0)
+	if err != nil {
+		return 0
 	}
-	if budgetMaxGPUs > 0 {
-		req.Requirements = append(req.Requirements, capability.Requirement{
-			Capability: capability.CapGPUCount,
-			MinValue:   float64(budgetMaxGPUs),
-			IdealValue: float64(budgetMaxGPUs),
-			Weight:     0.4,
-		})
-	}
-	if len(req.Requirements) == 0 {
-		req.Requirements = append(req.Requirements, capability.Requirement{
-			Capability: capability.CapRAMGB,
-			MinValue:   0.5,
-			IdealValue: 4,
-			Weight:     0.5,
-		}, capability.Requirement{
-			Capability: capability.CapCPUCores,
-			MinValue:   0.5,
-			IdealValue: 4,
-			Weight:     0.5,
-		})
-	}
-
-	candidates := a.graph.FindCandidates(req)
-	for _, c := range candidates {
-		if c.NodeID == cellID {
-			return c.Score
+	for _, candidate := range a.graph.FindCandidates(policy.requirements) {
+		if candidate.NodeID == cellID {
+			return candidate.Score
 		}
 	}
-	return 0.0
+	return 0
 }
 
 // traceRecorderAdapter records planner traces into the trace UI store.
@@ -281,11 +253,12 @@ func (a *traceRecorderAdapter) RecordTrace(intentID string, plan *planner.Execut
 		traceBuilder.AddCandidate(c.CellID, c.FinalScore, c.EstimatedCostPerHour, 0,
 			c.RejectReason, c.Accepted)
 	}
-	status := "completed"
-	if len(plan.Steps) == 0 {
-		status = "empty"
+	estimatedCost := plan.TotalCost
+	estimatedDurationMs := plan.TotalTime.Milliseconds()
+	if err := traceBuilder.Plan(traceui.Estimate{CostUSD: &estimatedCost, DurationMs: &estimatedDurationMs}); err != nil {
+		slog.Warn("[TraceUI] invalid planner estimate", "error", err)
+		return
 	}
-	traceBuilder.Complete(status, plan.TotalCost, int64(plan.TotalTime.Milliseconds()))
 	a.store.Record(traceBuilder.Build())
 }
 
@@ -458,10 +431,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 // apiRateLimitMiddleware applies rate limiting per client IP.
 func apiRateLimitMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip := r.RemoteAddr
-		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-			ip = strings.Split(fwd, ",")[0]
-		}
+		ip := auth.ClientIP(r)
 		if !apiRateLimiter.Allow(ip) {
 			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
 			return
@@ -474,49 +444,10 @@ func apiRateLimitMiddleware(next http.Handler) http.Handler {
 // except those in the public allowlist (invite redemption, micro heartbeats, etc.).
 // Non-API paths (/health, /login, /, etc.) are always allowed.
 func apiAuthMiddleware(next http.Handler) http.Handler {
-	// Public API paths that don't require a Bearer token.
-	// These have their own internal auth (e.g., micro tokens, invite codes).
-	publicAPIPaths := map[string]bool{
-		"/api/invites/redeem":      true, // new user invites
-		"/api/invites/redeem-slot": true, // slot-based invites
-		"/api/micro/heartbeat":     true, // cell heartbeats (use microAuth)
-		"/api/micro/poll":          true, // cell polling
-		"/api/micro/result":        true, // cell result submission
-	}
-
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Always allow OPTIONS (CORS preflight) and non-API paths
-		if r.Method == "OPTIONS" || !strings.HasPrefix(r.URL.Path, "/api/") {
-			next.ServeHTTP(w, r)
-			return
-		}
-
-		// Allow public API paths
-		if publicAPIPaths[r.URL.Path] {
-			next.ServeHTTP(w, r)
-			return
-		}
-
-		// Bandwidth share tokens are scoped to the WebSocket proxy endpoint only.
-		// They must not authenticate any admin/API endpoint.
-		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if r.URL.Path == "/api/proxy/ws" && bandwidthShares.Verify(bearer) {
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), auth.ContextKeyUser, "bandwidth-share")))
-			return
-		}
-
-		// Require valid Bearer token for all other /api/* endpoints and bind
-		// the request context to the token's actual user label.
-		userLabel, ok := authTokens.UserFor(bearer)
-		if !ok {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusUnauthorized)
-			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized — provide a valid bearer token"})
-			return
-		}
-
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), auth.ContextKeyUser, userLabel)))
-	})
+	m := middleware.New()
+	m.SetAuthTokens(authTokens)
+	m.SetBandwidthShares(bandwidthShares)
+	return m.Auth(next)
 }
 
 // loggingResponseWriter captures the HTTP status code for structured logging.
@@ -602,11 +533,13 @@ func checkWebSocketOrigin(r *http.Request) bool {
 // Used by /i/<invite> endpoint to verify invites before serving installer.
 
 var (
-	usedMu      sync.Mutex
-	usedInvites = make(map[string]int64) // UID → unix timestamp used
+	usedMu         sync.Mutex
+	usedInvites    = make(map[string]int64) // UID → unix timestamp used
+	usedInvitesErr error                    // fail closed if durable replay state could not be loaded
 )
 
 type microCommand struct {
+	NodeID  string `json:"-"`
 	CmdID   string
 	Command string
 	Result  chan protocol.CommandResult
@@ -643,7 +576,7 @@ func (h *microHub) isRecent(nodeID string) bool {
 func (h *microHub) enqueue(nodeID, cmdID, command string) chan protocol.CommandResult {
 	ch := make(chan protocol.CommandResult, 1)
 	h.mu.Lock()
-	h.pending[nodeID] = append(h.pending[nodeID], &microCommand{CmdID: cmdID, Command: command, Result: ch})
+	h.pending[nodeID] = append(h.pending[nodeID], &microCommand{NodeID: nodeID, CmdID: cmdID, Command: command, Result: ch})
 	h.mu.Unlock()
 	return ch
 }
@@ -664,6 +597,10 @@ func (h *microHub) poll(nodeID string) *microCommand {
 func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
 	h.mu.Lock()
 	cmd := h.inflight[result.CmdID]
+	if cmd != nil && cmd.NodeID != nodeID {
+		h.mu.Unlock()
+		return false
+	}
 	if cmd != nil {
 		delete(h.inflight, result.CmdID)
 	}
@@ -678,8 +615,9 @@ func (h *microHub) deliver(nodeID string, result protocol.CommandResult) bool {
 var microCells = newMicroHub()
 
 type authTokenStore struct {
-	v      atomic.Value // string: legacy admin token
-	lookup atomic.Value // func(string) (string, bool): bearer token -> user label
+	v               atomic.Value // string: legacy admin token
+	lookup          atomic.Value // func(string) (string, bool): bearer token -> user label
+	principalLookup atomic.Value // func(string) (auth.Principal, bool)
 }
 
 func newAuthTokenStore(token string) *authTokenStore {
@@ -715,6 +653,36 @@ func (s *authTokenStore) UserFor(bearer string) (string, bool) {
 		return fn(bearer)
 	}
 	return "", false
+}
+
+func (s *authTokenStore) BindPrincipalLookup(fn func(string) (auth.Principal, bool)) {
+	if fn != nil {
+		s.principalLookup.Store(fn)
+	}
+}
+
+func (s *authTokenStore) PrincipalFor(bearer string) (auth.Principal, bool) {
+	if bearer == "" {
+		return auth.Principal{}, false
+	}
+	token := s.Current()
+	if token != "" && subtle.ConstantTimeCompare([]byte(bearer), []byte(token)) == 1 {
+		return auth.Principal{Label: auth.RoleAdmin, Role: auth.RoleAdmin}, true
+	}
+	if fn, ok := s.principalLookup.Load().(func(string) (auth.Principal, bool)); ok {
+		return fn(bearer)
+	}
+	label, ok := s.UserFor(bearer)
+	role := auth.RoleGuest
+	if label == auth.RoleAdmin {
+		role = auth.RoleAdmin
+	}
+	return auth.Principal{Label: label, Role: role}, ok
+}
+
+func (s *authTokenStore) IsAdmin(bearer string) bool {
+	p, ok := s.PrincipalFor(bearer)
+	return ok && p.Role == auth.RoleAdmin
 }
 
 func (s *authTokenStore) Verify(bearer string) bool {
@@ -1080,22 +1048,57 @@ func verifyInviteCode(invite, signingKey string) (inviteClaim, error) {
 	return parseInvitePayload(payload)
 }
 
-func loadUsedInvites(path string) {
-	data, err := os.ReadFile(path)
-	if err != nil || len(data) == 0 {
-		return
-	}
-	var loaded map[string]int64
-	if err := json.Unmarshal(data, &loaded); err != nil {
-		slog.Info("[Invite] used-invite store ignored:", "err", err)
-		return
-	}
+func loadUsedInvites(path string) error {
 	usedMu.Lock()
+	defer usedMu.Unlock()
+	data, err := os.ReadFile(path)
+	var loaded map[string]int64
+	if err == nil {
+		err = json.Unmarshal(data, &loaded)
+	}
+	if err == nil && loaded == nil {
+		err = fmt.Errorf("replay ledger must be a JSON object")
+	}
+	if err == nil {
+		for uid, ts := range loaded {
+			if uid == "" || ts <= 0 {
+				err = fmt.Errorf("invalid replay ledger entry")
+				break
+			}
+		}
+	}
+	if err != nil {
+		usedInvitesErr = fmt.Errorf("invite replay protection unavailable: %w", err)
+		return usedInvitesErr
+	}
 	for uid, ts := range loaded {
 		usedInvites[uid] = ts
 	}
-	usedMu.Unlock()
-	slog.Info("[Invite] loaded redeemed invite(s)", "count", len(loaded))
+	usedInvitesErr = nil
+	return nil
+}
+
+// Only a completely fresh Core state may initialize an empty replay ledger.
+func prepareInviteLedger(path string, fresh bool) error {
+	if fresh {
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if err == nil {
+			_, err = f.WriteString("{}\n")
+			if err == nil {
+				err = f.Sync()
+			}
+			closeErr := f.Close()
+			if err == nil {
+				err = closeErr
+			}
+			if err != nil {
+				return err
+			}
+		} else if !os.IsExist(err) {
+			return err
+		}
+	}
+	return loadUsedInvites(path)
 }
 
 func markInviteUsed(path, uid string) error {
@@ -1104,19 +1107,61 @@ func markInviteUsed(path, uid string) error {
 	}
 	usedMu.Lock()
 	defer usedMu.Unlock()
+	if usedInvitesErr != nil {
+		return usedInvitesErr
+	}
+	// Detect a missing/corrupted store even after startup. Never recreate it here.
+	data, err := os.ReadFile(path)
+	var disk map[string]int64
+	if err == nil {
+		err = json.Unmarshal(data, &disk)
+	}
+	if err == nil && disk == nil {
+		err = fmt.Errorf("replay ledger must be a JSON object")
+	}
+	if err != nil {
+		return fmt.Errorf("invite replay protection unavailable: %w", err)
+	}
+	for prior, ts := range disk {
+		if prior == "" || ts <= 0 {
+			return fmt.Errorf("invalid replay ledger entry")
+		}
+		usedInvites[prior] = ts
+	}
 	if usedInvites[uid] != 0 {
 		return fmt.Errorf("invite already used")
 	}
 	usedInvites[uid] = time.Now().Unix()
-	data, err := json.MarshalIndent(usedInvites, "", "  ")
+	committed := false
+	defer func() {
+		if !committed {
+			delete(usedInvites, uid)
+		}
+	}()
+	data, err = json.MarshalIndent(usedInvites, "", "  ")
 	if err != nil {
-		delete(usedInvites, uid)
 		return err
 	}
-	if err := os.WriteFile(path, data, 0600); err != nil {
-		delete(usedInvites, uid)
+	f, err := os.CreateTemp(filepath.Dir(path), ".invite-ledger-*")
+	if err != nil {
 		return err
 	}
+	tempPath := f.Name()
+	defer os.Remove(tempPath)
+	if _, err = f.Write(data); err == nil {
+		err = f.Sync()
+	}
+	closeErr := f.Close()
+	if err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return err
+	}
+	if err = os.Rename(tempPath, path); err != nil {
+		return err
+	}
+	committed = true
 	return nil
 }
 
@@ -1172,125 +1217,113 @@ func sendJSON(conn *websocket.Conn, v interface{}) error {
 //
 // mTLS: set NEXUS_MTLS_CA to a CA cert file path. If set, ALL WebSocket
 // clients (nodes + laptops) MUST present a valid client cert signed by this CA.
-// This replaces the token-based auth with certificate-based auth.
+// This adds client certificate verification alongside bearer authentication.
 
 func ensureNexusTLS(dataDir string) *tls.Config {
-	certFile := os.Getenv("TLS_CERT_PATH")
-	keyFile := os.Getenv("TLS_KEY_PATH")
+	certFile, keyFile := os.Getenv("TLS_CERT_PATH"), os.Getenv("TLS_KEY_PATH")
 	mtlsCA := os.Getenv("NEXUS_MTLS_CA")
-
-	tlsConf := &tls.Config{}
-
-	// Load server cert
-	if certFile != "" && keyFile != "" {
+	conf := &tls.Config{MinVersion: tls.VersionTLS12}
+	if certFile != "" || keyFile != "" {
 		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 		if err != nil {
-			slog.Warn("[TLS] Failed to load /: — generating self-signed", "cert", certFile, "key", keyFile, "err", err)
-		} else {
-			slog.Info("[TLS] Using cert= key= 🔒", "cert", certFile, "key", keyFile)
-			tlsConf.Certificates = []tls.Certificate{cert}
-			return finalizeTLS(tlsConf, mtlsCA)
+			slog.Error("TLS certificate configuration invalid", "err", err)
+			return nil
 		}
+		conf.Certificates = []tls.Certificate{cert}
+		return finalizeTLS(conf, mtlsCA)
 	}
-
-	// Generate / load self-signed cert
-	os.MkdirAll(dataDir, 0755)
-	certPath := filepath.Join(dataDir, "nexus-cert.pem")
-	keyPath := filepath.Join(dataDir, "nexus-key.pem")
-
+	if err := os.MkdirAll(dataDir, 0700); err != nil {
+		slog.Error("TLS state directory unavailable", "err", err)
+		return nil
+	}
+	certPath, keyPath := filepath.Join(dataDir, "nexus-cert.pem"), filepath.Join(dataDir, "nexus-key.pem")
 	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
 	if err == nil {
-		slog.Info("[TLS] Using cached self-signed cert from 🔒", "cert", certPath)
-		tlsConf.Certificates = []tls.Certificate{cert}
-		return finalizeTLS(tlsConf, mtlsCA)
+		conf.Certificates = []tls.Certificate{cert}
+		return finalizeTLS(conf, mtlsCA)
 	}
-
-	slog.Info("[TLS] Generating self-signed cert to ...", "cert", certPath)
+	// An existing damaged/incomplete credential is an error, never a rotation.
+	for _, p := range []string{certPath, keyPath} {
+		if _, statErr := os.Stat(p); !os.IsNotExist(statErr) {
+			slog.Error("Existing TLS credential cannot be loaded", "err", err)
+			return nil
+		}
+	}
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
-		slog.Warn("[TLS] Key gen failed: — Nexus will use HTTP ⚠️", "err", err)
+		slog.Error("TLS key generation failed", "err", err)
 		return nil
 	}
-
 	template := x509.Certificate{
 		SerialNumber: big.NewInt(time.Now().UnixNano()),
-		Subject: pkix.Name{
-			Organization: []string{"Nexus"},
-			CommonName:   "nexus-server",
-		},
-		NotBefore:             time.Now().Add(-1 * time.Hour),
-		NotAfter:              time.Now().Add(365 * 24 * time.Hour),
-		KeyUsage:              x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
-		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
-		BasicConstraintsValid: true,
+		Subject:      pkix.Name{Organization: []string{"Nexus"}, CommonName: "nexus-server"},
+		NotBefore:    time.Now().Add(-time.Hour), NotAfter: time.Now().Add(365 * 24 * time.Hour),
+		KeyUsage:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true,
 	}
 	hostname, _ := os.Hostname()
-	template.DNSNames = append(template.DNSNames, hostname, "localhost", "nexus")
-
-	certDER, err := x509.CreateCertificate(rand.Reader, &template, &template, &key.PublicKey, key)
+	template.DNSNames = []string{hostname, "localhost", "nexus"}
+	der, err := x509.CreateCertificate(rand.Reader, &template, &template, &key.PublicKey, key)
 	if err != nil {
-		slog.Warn("[TLS] Cert creation failed: — Nexus will use HTTP ⚠️", "err", err)
+		slog.Error("TLS certificate generation failed", "err", err)
 		return nil
 	}
-
-	certOut, _ := os.Create(certPath)
-	if certOut != nil {
-		pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: certDER})
-		certOut.Close()
+	keyDER, err := x509.MarshalECPrivateKey(key)
+	if err != nil {
+		slog.Error("TLS key encoding failed", "err", err)
+		return nil
 	}
-	keyOut, _ := os.Create(keyPath)
-	if keyOut != nil {
-		b, _ := x509.MarshalECPrivateKey(key)
-		if b != nil {
-			pem.Encode(keyOut, &pem.Block{Type: "EC PRIVATE KEY", Bytes: b})
+	for _, file := range []struct {
+		path, kind string
+		data       []byte
+	}{{keyPath, "EC PRIVATE KEY", keyDER}, {certPath, "CERTIFICATE", der}} {
+		f, err := os.OpenFile(file.path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if err != nil {
+			slog.Error("TLS credential persistence failed", "err", err)
+			return nil
 		}
-		keyOut.Close()
+		err = pem.Encode(f, &pem.Block{Type: file.kind, Bytes: file.data})
+		if err == nil {
+			err = f.Sync()
+		}
+		closeErr := f.Close()
+		if err == nil {
+			err = closeErr
+		}
+		if err != nil {
+			slog.Error("TLS credential persistence failed", "err", err)
+			return nil
+		}
 	}
-
 	cert, err = tls.LoadX509KeyPair(certPath, keyPath)
 	if err != nil {
-		slog.Warn("[TLS] Reload failed: — Nexus will use HTTP ⚠️", "err", err)
+		slog.Error("TLS credential reload failed", "err", err)
 		return nil
 	}
-	tlsConf.Certificates = []tls.Certificate{cert}
-	slog.Info("[TLS] Self-signed cert generated — Nexus will use HTTPS 🔒")
-	return finalizeTLS(tlsConf, mtlsCA)
+	conf.Certificates = []tls.Certificate{cert}
+	return finalizeTLS(conf, mtlsCA)
 }
 
-// finalizeTLS applies mTLS config if NEXUS_MTLS_CA is set.
-// If the CA file doesn't exist and dataDir is provided, auto-generate a self-signed CA.
+// finalizeTLS fails closed for an explicitly configured client CA.
 func finalizeTLS(conf *tls.Config, mtlsCA string) *tls.Config {
+	if conf == nil {
+		return nil
+	}
+	conf = conf.Clone()
 	if mtlsCA == "" {
-		// No mTLS — just server-side TLS
-		slog.Info("[mTLS] NEXUS_MTLS_CA not set — using server-side TLS only. Set NEXUS_MTLS_CA to enable mutual TLS.")
 		return conf
 	}
-
-	caCert, err := os.ReadFile(mtlsCA)
+	data, err := os.ReadFile(mtlsCA)
 	if err != nil {
-		if os.IsNotExist(err) {
-			// Auto-generate a self-signed CA cert
-			slog.Info("[mTLS] not found — auto-generating self-signed CA", "ca", mtlsCA)
-			caCert, err = generateCACert(mtlsCA)
-			if err != nil {
-				slog.Warn("[mTLS] Auto-generation failed: — falling back to TLS-only", "err", err)
-				return conf
-			}
-		} else {
-			slog.Warn("[mTLS] Failed to read CA: — falling back to TLS-only", "ca", mtlsCA, "err", err)
-			return conf
-		}
+		slog.Error("mTLS CA configuration invalid", "err", err)
+		return nil
 	}
-
-	caPool := x509.NewCertPool()
-	if !caPool.AppendCertsFromPEM(caCert) {
-		slog.Info("[mTLS] No valid CA cert in — falling back to TLS-only", "ca", mtlsCA)
-		return conf
+	pool := x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(data) {
+		slog.Error("mTLS CA contains no valid certificate")
+		return nil
 	}
-
-	conf.ClientAuth = tls.RequireAndVerifyClientCert
-	conf.ClientCAs = caPool
-	slog.Info("[mTLS] 🔒 Client certificate verification enabled — nodes must present certs signed by", "ca", mtlsCA)
+	conf.ClientAuth, conf.ClientCAs = tls.RequireAndVerifyClientCert, pool
 	return conf
 }
 
@@ -1384,12 +1417,40 @@ func optimizerStateDir(nexusID string, memoryOnly bool) string {
 	return filepath.Join(fabricStateBase(), "core", nexusID, "optimizer")
 }
 
+// rejectLegacyCoreState refuses to silently replace a Core's old CWD state.
+// Migration must preserve databases and the invite replay ledger together.
+func rejectLegacyCoreState(nexusID, dataDir string) error {
+	for _, name := range []string{"fleet", "workloads", "audit", "auth", "ddos_blacklist", "data"} {
+		legacy := fmt.Sprintf("%s_%s.db", name, nexusID)
+		target := filepath.Join(dataDir, legacy)
+		if name == "data" {
+			legacy = fmt.Sprintf("data_%s", nexusID)
+			target = dataDir
+		}
+		oldAbs, err := filepath.Abs(legacy)
+		if err != nil {
+			return err
+		}
+		newAbs, err := filepath.Abs(target)
+		if err != nil {
+			return err
+		}
+		if oldAbs == newAbs {
+			continue
+		}
+		if _, err := os.Lstat(legacy); err == nil {
+			return fmt.Errorf("legacy Core state %q requires explicit migration to %q", legacy, dataDir)
+		} else if !os.IsNotExist(err) {
+			return fmt.Errorf("inspect legacy Core state %q: %w", legacy, err)
+		}
+	}
+	return nil
+}
+
 func main() {
 	authTokens = newAuthTokenStore(os.Getenv("NEXUS_AUTH_TOKEN"))
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
 	adminChatIDs := os.Getenv("ADMIN_CHAT_IDS")
-	tlsCert := os.Getenv("TLS_CERT_PATH")
-	tlsKey := os.Getenv("TLS_KEY_PATH")
 	maxConns := int64(5000)
 	memoryOnly := os.Getenv("NEXUS_MEMORY_ONLY") == "true"
 	port, listener := findPort(os.Getenv("NEXUS_PORT"), 9090, os.Getenv("BIND_HOST"))
@@ -1399,6 +1460,13 @@ func main() {
 	}
 	isPrimary := os.Getenv("NEXUS_IS_PRIMARY") == "true"
 	peerURLs := parsePeers(os.Getenv("NEXUS_PEERS"))
+	dataDir := filepath.Join(fabricStateBase(), "data", nexusID)
+	if !memoryOnly {
+		if err := rejectLegacyCoreState(nexusID, dataDir); err != nil {
+			slog.Error("Core state migration required", "err", err)
+			os.Exit(1)
+		}
+	}
 
 	// Stateless mode: all DBs in memory (no files written)
 	if memoryOnly {
@@ -1424,9 +1492,21 @@ func main() {
 		if memoryOnly {
 			return fmt.Sprintf("file:mem-%s-%s?mode=memory&cache=shared", nexusID, name)
 		}
-		return fmt.Sprintf("%s_%s.db", name, nexusID)
+		return filepath.Join(dataDir, fmt.Sprintf("%s_%s.db", name, nexusID))
 	}
 
+	// Capture freshness before opening databases. Missing replay history on an
+	// existing Core disables enrollment without disrupting registered devices.
+	freshEnrollmentState := !memoryOnly
+	for _, statePath := range []string{dbPath("fleet"), dbPath("auth"), dataDir} {
+		if _, statErr := os.Stat(statePath); !os.IsNotExist(statErr) {
+			freshEnrollmentState = false
+		}
+	}
+	if err := os.MkdirAll(dataDir, 0700); err != nil {
+		slog.Error("Core data directory init", "path", dataDir, "err", err)
+		os.Exit(1)
+	}
 	manager, err := fleet.NewManager(dbPath("fleet"))
 	if err != nil {
 		slog.Error("Fleet init:", "err", err)
@@ -1797,10 +1877,13 @@ func main() {
 	// ── TLS Auto-Config ──
 	// Generate self-signed cert if no TLS_CERT_PATH/TLS_KEY_PATH provided.
 	// This encrypts ALL WebSocket + HTTP traffic.
-	dataDir := fmt.Sprintf("data_%s", nexusID)
-	os.MkdirAll(dataDir, 0755)
 	usedInvitesPath := filepath.Join(dataDir, "used_invites.json")
-	loadUsedInvites(usedInvitesPath)
+	if err := prepareInviteLedger(usedInvitesPath, freshEnrollmentState); err != nil {
+		usedMu.Lock()
+		usedInvitesErr = err
+		usedMu.Unlock()
+		slog.Error("Signed enrollment disabled; restore the existing replay ledger", "err", err)
+	}
 	bandwidthShares.SetPath(filepath.Join(dataDir, "bandwidth_shares.json"))
 	downloadShares.SetPath(filepath.Join(dataDir, "download_shares.json"))
 	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
@@ -1815,8 +1898,9 @@ func main() {
 			listener = tls.NewListener(listener, tlsConfig)
 			slog.Info("[TLS] Nexus WebSocket + HTTP encrypted with TLS 🔒")
 		} else {
-			slog.Info("[TLS] ⚠️  Nexus running without TLS — set TLS_CERT_PATH/TLS_KEY_PATH")
-			auditLogger.Warn("server", "tls_disabled", "system", "", "Nexus running without TLS", nil)
+			slog.Error("TLS configuration failed; refusing to start the listener")
+			listener.Close()
+			os.Exit(1)
 		}
 	}
 
@@ -1845,6 +1929,45 @@ func main() {
 	// Ensure admin user exists
 	if permMgr.GetUserByLabel("admin") == nil {
 		permMgr.CreateUser("admin", auth.RoleAdmin)
+	}
+
+	authTokens.BindPrincipalLookup(func(token string) (auth.Principal, bool) {
+		session, err := authenticator.ValidateSession(token)
+		if err != nil || session == nil || session.UserLabel == "" {
+			return auth.Principal{}, false
+		}
+		p := auth.Principal{Label: session.UserLabel, Role: auth.RoleGuest}
+		if user := permMgr.GetUserByLabel(session.UserLabel); user != nil {
+			if !user.Active {
+				return auth.Principal{}, false
+			}
+			p.Role = user.Role
+		}
+		return p, true
+	})
+	authenticator.SetEnrollmentAuthorizer(func(r *http.Request) bool {
+		token := auth.BearerToken(r)
+		if token == "" {
+			if cookie, err := r.Cookie("session_token"); err == nil {
+				token = cookie.Value
+			}
+		}
+		return authTokens.IsAdmin(token)
+	})
+
+	deviceAuth := func(token, nodeID, group string, bind bool) bool {
+		legacy := authTokens.Current()
+		if legacy != "" && subtle.ConstantTimeCompare([]byte(token), []byte(legacy)) == 1 {
+			return nodeID != ""
+		}
+		bound, _, ok := authenticator.DeviceIdentity(token)
+		if !ok {
+			return false
+		}
+		if bind && bound == "" && manager.GetNode(nodeID) != nil {
+			return false
+		}
+		return authenticator.AuthorizeDevice(token, nodeID, group, bind)
 	}
 
 	// ── Command Policy Enforcer (Role + Per-Cell allowlists) ──
@@ -2004,8 +2127,6 @@ func main() {
 				virtualComputer.Refresh()
 			}
 
-
-
 		})
 	}()
 
@@ -2112,6 +2233,10 @@ func main() {
 	// ── Capability Graph (Semantic Resource Model) ──
 	// Matches workloads by capabilities instead of hardware names.
 	capGraph := capability.NewGraph()
+	capGraph.SetNodeLiveness(func(nodeID string) bool {
+		node := manager.GetNode(nodeID)
+		return node != nil && node.Status == fleet.StatusAlive && capability.ObservationFresh(node.LastSeen, time.Now())
+	})
 
 	// ── Global Resource Knowledge Graph ──
 	// Tracks relationships, locality, dependencies, and historical behavior between all resources.
@@ -2309,13 +2434,8 @@ func main() {
 	plannerEngine := planner.New(relSrc, dataLocPlanner)
 	// Wire capability graph as semantic capability scorer (replaces built-in RAM/GPU heuristic).
 	plannerEngine.SetCapabilityScorer(&capScorerAdapter{graph: capGraph})
-	// Wire data locality tracking into cell join events (after dataLocPlanner is initialized).
-	manager.RegisterOnNodeJoin(func(nodeID string) {
-		node := manager.GetNode(nodeID)
-		if node != nil {
-			dataLocPlanner.SetBandwidth(nodeID, float64(node.NetSent+node.NetRecv)/1024.0/1024.0)
-		}
-	})	
+	// Heartbeat byte deltas describe observed traffic, not bandwidth capacity.
+	// Leave data-locality bandwidth unknown until independent capacity evidence exists.
 	// SetTraceRecorder deferred until traceStore is initialized below.
 	slog.Info("[Arch] Intent Planner initialized (5-dim scoring)")
 
@@ -2540,7 +2660,11 @@ func main() {
 		defer ticker.Stop()
 		for range ticker.C {
 			signals := make([]autonomy.NodeSignal, 0)
+			sampleNow := time.Now()
 			for _, n := range manager.ListNodes() {
+				if !n.MetricAvailable("cpu", sampleNow) || !n.MetricAvailable("ram", sampleNow) || !n.MetricAvailable("disk", sampleNow) {
+					continue
+				}
 				ramPct := n.RAMUsage
 				if n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {
 					ramPct = n.RAMUsage / n.RAMTotal * 100
@@ -2571,10 +2695,16 @@ func main() {
 			nodes := manager.ListNodes()
 			alive, recovering, crashedRecent := 0, 0, 0
 			var cpuSum, ramSum, diskSum float64
+			metricsComplete := true
+			sampleNow := time.Now()
 			for _, n := range nodes {
 				switch n.Status {
 				case fleet.StatusAlive, fleet.StatusOverloaded:
 					alive++
+					if !n.MetricAvailable("cpu", sampleNow) || !n.MetricAvailable("ram", sampleNow) || !n.MetricAvailable("disk", sampleNow) {
+						metricsComplete = false
+						continue
+					}
 					cpuSum += n.CPUUsage
 					ramPct := n.RAMUsage
 					if n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {
@@ -2593,6 +2723,9 @@ func main() {
 						crashedRecent++
 					}
 				}
+			}
+			if alive == 0 || !metricsComplete {
+				continue // No optimizer evaluation from missing or mixed-coverage metrics.
 			}
 			aliveF := float64(alive)
 			ms := optimizer.MetricSnapshot{
@@ -2641,6 +2774,9 @@ func main() {
 			}
 			if time.Since(n.LastSeen) > 90*time.Second {
 				continue // stale heartbeat — not actionable
+			}
+			if !n.MetricAvailable("cpu", time.Now()) {
+				continue
 			}
 			if bestSrc == nil || n.CPUUsage > bestSrc.CPUUsage {
 				bestSrc = n
@@ -2716,6 +2852,7 @@ func main() {
 			// Remove node from graphs and registries so it stops being a candidate
 			capGraph.UnregisterNode(nodeID)
 			liveCapGraph.RemoveCell(nodeID)
+			twin.RemoveNode(nodeID)
 			slog.Info("[ZTP] Cleanup removed from graph", "id", nodeID[:8])
 		}
 		return nil
@@ -2724,7 +2861,7 @@ func main() {
 		slog.Info("[ZTP] Backup triggered — creating snapshot of Core state")
 		// Backup critical state files
 		backupTargets := map[string]string{
-			"invites":   usedInvitesPath,
+			"invites": usedInvitesPath,
 		}
 		for name, path := range backupTargets {
 			if _, err := os.Stat(path); err == nil {
@@ -2797,6 +2934,13 @@ func main() {
 			WorkloadType: workloadTypeStr,
 		}
 
+		admission, err := newPlannerAdmissionPolicy(workloadTypeStr, cogConstraints.RequiresGPU, cogConstraints.MinVRAMGB)
+		if err != nil {
+			return nil, err
+		}
+		admissionAt := time.Now()
+		admissionCells := admission.eligibleCells(capGraph, admissionAt)
+
 		// GPU-aware filtering: if GPU required, use GPUAllocator to pre-filter
 		var gpuFiltered []livingcap.CellProfileSnapshot
 		if cogConstraints.RequiresGPU && gpuMgr != nil {
@@ -2824,6 +2968,9 @@ func main() {
 			}
 			for _, c := range cellsSlice {
 				if cp, ok := c.(livingcap.CellProfileSnapshot); ok {
+					if !admissionCells[cp.ID] || admission.checkNode(manager.GetNode(cp.ID), admissionAt) != nil {
+						continue
+					}
 					if len(gpuFilterMap) > 0 && !gpuFilterMap[cp.ID] {
 						continue // filtered out by GPU requirements
 					}
@@ -2866,6 +3013,10 @@ func main() {
 					cellSnapshots = append(cellSnapshots, cp)
 				}
 			}
+		}
+
+		if len(cellSnapshots) == 0 {
+			return nil, fmt.Errorf("no cells satisfy request admission for workload %s", workloadID)
 		}
 
 		// ── Planner scoring pass ──
@@ -2920,7 +3071,6 @@ func main() {
 			// Build planner Intent from constraints
 			maxCost := 0.0
 			maxRAM := 0.0
-			maxGPUs := 0
 			deadline := time.Time{}
 			if cm, ok := constraints.(map[string]interface{}); ok {
 				if c, ok := cm["max_cost_usd"].(float64); ok {
@@ -2928,9 +3078,6 @@ func main() {
 				}
 				if r, ok := cm["max_ram_gb"].(float64); ok {
 					maxRAM = r
-				}
-				if g, ok := cm["requires_gpu"].(bool); ok && g {
-					maxGPUs = 1
 				}
 				if ds, ok := cm["deadline"].(string); ok && ds != "" {
 					if t, err := time.Parse(time.RFC3339, ds); err == nil {
@@ -2949,7 +3096,6 @@ func main() {
 				Budget: &intent.Budget{
 					MaxCostUSD: maxCost,
 					MaxRAMGB:   maxRAM,
-					MaxGPUs:    maxGPUs,
 				},
 			}
 			if !deadline.IsZero() {
@@ -2958,27 +3104,44 @@ func main() {
 
 			planResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)
 			if err != nil {
-				slog.Warn("[Planner] Plan error for: — falling back to cognitive scheduler only", "wl_id", workloadID, "err", err)
-			} else if planResult.Status != "solved" {
-				slog.Warn("[Planner] Plan rejected — falling back to cognitive scheduler", "workload", workloadID, "cause", planResult.RejectionCause)
-			} else if len(planResult.Candidates) == 0 {
-				slog.Info("[Planner] Plan solved but no candidates returned — using cognitive scores only", "wl_id", workloadID)
-			} else {
-				// Build score map: cellID → final score
-				plannerScores := make(map[string]float64, len(planResult.Candidates))
-				for _, cand := range planResult.Candidates {
+				return nil, fmt.Errorf("planner admission unavailable: %w", err)
+			}
+			if planResult == nil || planResult.Status != "solved" || planResult.HardEligibilityFailure || len(planResult.EligibleCellIDs) == 0 {
+				return nil, fmt.Errorf("no approved planner placement for workload %s", workloadID)
+			}
+			eligible := make(map[string]bool, len(planResult.EligibleCellIDs))
+			for _, id := range planResult.EligibleCellIDs {
+				eligible[id] = true
+			}
+			plannerScores := make(map[string]float64, len(planResult.Candidates))
+			for _, cand := range planResult.Candidates {
+				if cand.Eligible {
 					plannerScores[cand.CellID] = cand.FinalScore
 				}
-				// Inject planner scores into CellView WorkloadScore as a weighted blend
-				// (30% planner composite + 70% existing workload score)
-				for i, cv := range cellViews {
-					if ps, ok := plannerScores[cv.ID]; ok {
-						originalScore := cellViews[i].WorkloadScore
-						blendedScore := originalScore*0.70 + ps*0.30
-						cellViews[i].WorkloadScore = math.Max(0.01, blendedScore)
-					}
-				}
 			}
+			qualified := cellViews[:0]
+			recheckAt := time.Now()
+			currentAdmissionCells := admission.eligibleCells(capGraph, recheckAt)
+			for _, cv := range cellViews {
+				if !eligible[cv.ID] || !currentAdmissionCells[cv.ID] {
+					continue
+				}
+				if admission.checkNode(manager.GetNode(cv.ID), recheckAt) != nil {
+					continue
+				}
+				if ps, ok := plannerScores[cv.ID]; ok {
+					originalScore := cv.WorkloadScore
+					if math.IsNaN(originalScore) || math.IsInf(originalScore, 0) {
+						originalScore = 0
+					}
+					cv.WorkloadScore = math.Max(0.01, originalScore*0.70+ps*0.30)
+				}
+				qualified = append(qualified, cv)
+			}
+			if len(qualified) == 0 {
+				return nil, fmt.Errorf("eligible placement pool expired before scheduling")
+			}
+			cellViews = qualified
 		}
 
 		plans := cogSched.Plan(workloadID, cogConstraints, cellViews)
@@ -3023,29 +3186,12 @@ func main() {
 		return nil
 	})
 
-	// deploy: send files to Cells via the WebSocket tunnel (distributed execution)
-	intentEngine.RegisterHandler("deploy", func(ctx context.Context, step *intent.ExecutionStep, it *intent.Intent) error {
-		outCollector.RecordSystem(it.ID, step.ID, "Deploying: "+it.Payload)
-		nodeIDs := []string{}
-		for _, n := range manager.ListNodes() {
-			if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
-				nodeIDs = append(nodeIDs, n.ID)
-			}
-		}
-		if len(nodeIDs) == 0 {
-			return fmt.Errorf("no alive Cells available for deployment")
-		}
-		// Send the deploy command to all alive Cells via distributed executor
-		result, err := distExec.RunDistributed(ctx, nodeIDs, "deploy:"+it.Payload, executor.SplitByNode, "concat", 300*time.Second)
-		if err != nil {
-			step.Result = fmt.Sprintf("deploy failed: %v", err)
-			outCollector.RecordSystem(it.ID, step.ID, step.Result)
-			return err
-		}
-		step.Result = fmt.Sprintf("deployed to %d Cells: %s", len(nodeIDs), result)
-		outCollector.RecordSystem(it.ID, step.ID, step.Result)
-		return nil
-	})
+	// deploy: broadcast only to Cells admitted by the default typed resource policy.
+	intentEngine.RegisterHandler("deploy", newAdmittedDeploymentHandler(manager, func(ctx context.Context, nodeIDs []string, command string) (string, error) {
+		return distExec.RunDistributed(ctx, nodeIDs, command, executor.SplitByNode, "concat", 300*time.Second)
+	}, func(intentID, stepID, message string) {
+		outCollector.RecordSystem(intentID, stepID, message)
+	}, time.Now))
 
 	// monitor: inspect fleet health and trace the intent status
 	intentEngine.RegisterHandler("monitor", func(ctx context.Context, step *intent.ExecutionStep, it *intent.Intent) error {
@@ -3053,20 +3199,27 @@ func main() {
 		traceBuilder := traceui.NewTraceBuilder(it.ID, it.Label, it.Goal)
 		traceBuilder.AddDecision("monitor", "Health check", it.Label, "Live monitoring via intent", 1.0, 0, nil)
 		nodes := manager.ListNodes()
-		alive := 0
+		alive, cpuSamples := 0, 0
 		var cpuSum float64
+		sampleNow := time.Now()
 		for _, n := range nodes {
 			if n.Status == fleet.StatusAlive {
 				alive++
-				cpuSum += n.CPUUsage
+				if n.MetricAvailable("cpu", sampleNow) {
+					cpuSamples++
+					cpuSum += n.CPUUsage
+				}
 			}
 		}
-		cpuAvg := safeDiv(cpuSum, float64(alive))
+		cpuText := "unknown (0 measured)"
+		if cpuSamples > 0 {
+			cpuText = fmt.Sprintf("%.1f%% (%d/%d alive measured)", cpuSum/float64(cpuSamples), cpuSamples, alive)
+		}
 		traceBuilder.AddDecision("monitor", "Fleet health", it.Label,
-			fmt.Sprintf("%d/%d cells alive, avg CPU %.1f%%", alive, len(nodes), cpuAvg), 1.0, 0, nil)
+			fmt.Sprintf("%d/%d cells alive, avg CPU %s", alive, len(nodes), cpuText), 1.0, 0, nil)
 		traceStore.Record(traceBuilder.Build())
-		step.Result = fmt.Sprintf("monitoring for %s: %d/%d alive, avg CPU %.1f%%",
-			it.Label, alive, len(nodes), cpuAvg)
+		step.Result = fmt.Sprintf("monitoring for %s: %d/%d alive, avg CPU %s",
+			it.Label, alive, len(nodes), cpuText)
 		return nil
 	})
 
@@ -3120,52 +3273,45 @@ func main() {
 		if it.Budget != nil {
 			budgetUSD = it.Budget.MaxCostUSD
 		}
-		plan, err := eiEngine.Execute(execintelligence.Request{
+		// Intent currently has no CPU/RAM minimum or explicit GPU-demand bridge.
+		// Keep this request local; never infer demand from budget caps or goal text.
+		executionRequest := execintelligence.Request{
 			WorkloadID:   it.ID,
 			WorkloadType: it.Goal,
 			Label:        it.Label,
 			Command:      it.Payload,
 			BudgetUSD:    budgetUSD,
 			Deadline:     deadlineStr,
-		})
+		}
+		plan, err := eiEngine.Execute(executionRequest)
+		if _, selectionErr := plannerSelectedCell(plan, err); selectionErr != nil {
+			err = selectionErr
+		}
+		traceEstimateAvailable := err == nil
 		if err != nil {
-			alive := 0
-			for _, n := range aliveCells {
-				if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
-					alive++
-				}
+			traceBuilder.AddDecision("planning", "Plan failed", it.Payload, err.Error(), 0, 0, nil)
+			if traceErr := traceBuilder.FailPlanning(); traceErr != nil {
+				return traceErr
 			}
-			if alive == 0 {
-				traceBuilder.AddDecision("planning", "Plan failed", it.Payload, err.Error(), 0, 0, nil)
-				traceBuilder.Complete("failed", 0, 0)
-				traceStore.Record(traceBuilder.Build())
+			traceStore.Record(traceBuilder.Build())
+			g.ObserveExecution(genome.ExecSignature{
+				WorkloadID: it.ID, WorkloadType: it.Goal, DurationMs: 0,
+				Failed: true, FailureReason: err.Error(), Timestamp: time.Now(),
+			})
+			return err
+		}
 
-				// Record failure in genome
-				g.ObserveExecution(genome.ExecSignature{
-					WorkloadID:    it.ID,
-					WorkloadType:  it.Goal,
-					DurationMs:    0,
-					Failed:        true,
-					FailureReason: err.Error(),
-					Timestamp:     time.Now(),
-				})
-				return err
+		traceEstimate := traceui.Estimate{}
+		if traceEstimateAvailable {
+			estimatedCost := plan.EstimatedCost
+			traceEstimate.CostUSD = &estimatedCost
+			if estimatedDuration, durationErr := time.ParseDuration(plan.EstimatedDuration); durationErr == nil && estimatedDuration >= 0 {
+				estimatedDurationMs := estimatedDuration.Milliseconds()
+				traceEstimate.DurationMs = &estimatedDurationMs
 			}
-			traceBuilder.AddDecision("planning", "Plan fallback", it.Payload, "Passive planner had no candidate graph yet; falling back to alive Fleet Cells", 0.5, 0, nil)
-			plan = &execintelligence.Plan{
-				ID:                fmt.Sprintf("ei-fallback-%x", time.Now().UnixNano()),
-				WorkloadID:        it.ID,
-				WorkloadType:      it.Goal,
-				Label:             it.Label,
-				SelectedCellID:    "auto",
-				SelectedProvider:  "fleet",
-				EstimatedCost:     0,
-				EstimatedDuration: "unknown",
-				Confidence:        0.5,
-				Candidates:        alive,
-				Reasons:           []string{"fallback to alive Fleet Cells"},
-				CreatedAt:         time.Now(),
-			}
+		}
+		if traceErr := traceBuilder.SetEstimate(traceEstimate); traceErr != nil {
+			return traceErr
 		}
 
 		// Record plan decisions in trace
@@ -3179,30 +3325,33 @@ func main() {
 		traceBuilder.AddDecision("genome", "Execution Genome", it.ID,
 			fmt.Sprintf("%d prior executions, success rate %.0f%%", g.ExecCount, g.SuccessRate*100), 1.0, 0, nil)
 
-		// Execute the command for real on the selected Cell. If planning did not
-		// select a concrete Cell, fall back to all currently alive Cells.
+		// Recheck current typed evidence and this request immediately before dispatch.
 		execStart := time.Now()
-		nodeIDs := []string{}
-		if plan.SelectedCellID != "" && plan.SelectedCellID != "auto" {
-			nodeIDs = append(nodeIDs, plan.SelectedCellID)
-		}
+		execOut, nodeIDs, execErr := dispatchAdmittedPlan(plan, nil, executionRequest, capGraph, manager.GetNode, time.Now(), func(nodeIDs []string) (string, error) {
+			return distExec.RunDistributed(ctx, nodeIDs, it.Payload, executor.SplitByNode, "concat", 120*time.Second)
+		})
 		if len(nodeIDs) == 0 {
-			for _, n := range aliveCells {
-				if n.Status == fleet.StatusAlive || n.Status == fleet.StatusOverloaded {
-					nodeIDs = append(nodeIDs, n.ID)
-				}
+			traceBuilder.AddDecision("planning", "Execution not dispatched", "", execErr.Error(), 0, 0, nil)
+			if traceErr := traceBuilder.FailPlanning(); traceErr != nil {
+				return traceErr
 			}
+			traceStore.Record(traceBuilder.Build())
+			return execErr
 		}
-		if len(nodeIDs) == 0 {
-			return fmt.Errorf("no alive Cells available for intent execution")
-		}
-		execOut, execErr := distExec.RunDistributed(ctx, nodeIDs, it.Payload, executor.SplitByNode, "concat", 120*time.Second)
 		durationMs := time.Since(execStart).Milliseconds()
 		if execErr != nil {
 			traceBuilder.AddDecision("execution", "Command failed", strings.Join(nodeIDs, ","), execErr.Error(), 0, plan.EstimatedCost, nil)
 			traceBuilder.AddDecision("passive_update", "Record failure", "",
 				fmt.Sprintf("Recording failure on cells %v", nodeIDs), 0, 0, nil)
-			traceBuilder.Complete("failed", plan.EstimatedCost, durationMs)
+			outcomeStatus := traceui.OutcomeFailed
+			if ctx.Err() == context.Canceled {
+				outcomeStatus = traceui.OutcomeCancelled
+			}
+			if traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{
+				Status: outcomeStatus, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),
+			}); traceErr != nil {
+				return traceErr
+			}
 			traceStore.Record(traceBuilder.Build())
 
 			// Record negative outcome for passive learning
@@ -3225,10 +3374,8 @@ func main() {
 			CompletedAt: time.Now(),
 		})
 
-		// Update passive engine with successful outcome
-		for _, nid := range nodeIDs {
-			passiveEngine.ObserveBandwidth(nid, int64(durationMs*100), time.Duration(durationMs)*time.Millisecond, true, "")
-		}
+		// Execution duration does not measure transferred bytes. Add bandwidth
+		// observations only when transport supplies byte counts and elapsed time.
 
 		obsSig := genome.ExecSignature{
 			WorkloadID:   it.ID,
@@ -3240,10 +3387,14 @@ func main() {
 		}
 		g.ObserveExecution(obsSig)
 
-		traceBuilder.Complete("completed", plan.EstimatedCost, durationMs/2)
+		if traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{
+			Status: traceui.OutcomeCompleted, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),
+		}); traceErr != nil {
+			return traceErr
+		}
 		traceStore.Record(traceBuilder.Build())
 
-		slog.Info("[Intent] executed via passive execution planner", "intent", it.ID[:8], "cell", plan.SelectedCellID, "cost", plan.EstimatedCost, "exec_count", g.ExecCount)
+		slog.Info("[Intent] executed via passive execution planner", "intent", it.ID[:8], "cell", plan.SelectedCellID, "estimated_cost", plan.EstimatedCost, "exec_count", g.ExecCount)
 		return nil
 	})
 
@@ -3492,7 +3643,7 @@ func main() {
 
 	// ML Bridge client for Python ML engine
 	mlCfg := &mlbridge.Config{
-		BaseURL:    os.Getenv("ML_ENGINE_URL"),
+		BaseURL:     os.Getenv("ML_ENGINE_URL"),
 		HTTPTimeout: 5 * time.Second,
 	}
 	if mlCfg.BaseURL == "" {
@@ -3526,10 +3677,10 @@ func main() {
 
 	// Blue/Green Deploy engine
 	deployCfg := &deploy.Config{
-		HealthCheckEndpoint:  os.Getenv("DEPLOY_HEALTH_PATH"),
-		RequiredSuccessRate:  0.9,
+		HealthCheckEndpoint:   os.Getenv("DEPLOY_HEALTH_PATH"),
+		RequiredSuccessRate:   0.9,
 		MinHealthCheckSamples: 3,
-		RollbackOnFailure:    true,
+		RollbackOnFailure:     true,
 	}
 	if deployCfg.HealthCheckEndpoint == "" {
 		deployCfg.HealthCheckEndpoint = "/health"
@@ -3559,8 +3710,8 @@ func main() {
 
 	// Process Supervisor
 	superCfg := &supervisor.Config{
-		MaxRestarts:   5,
-		RestartWindow: 5 * time.Minute,
+		MaxRestarts:         5,
+		RestartWindow:       5 * time.Minute,
 		HealthCheckInterval: 15 * time.Second,
 	}
 	supervisorEngine := supervisor.NewSupervisor(superCfg)
@@ -3624,6 +3775,7 @@ func main() {
 	mux.HandleFunc("/qr", authenticator.HandleQR)
 	mux.HandleFunc("/auth/status", authenticator.HandleStatus)
 	mux.HandleFunc("/invite/", authenticator.HandleInvite)
+	registerSessionRoutes(mux, authenticator, permMgr, authTokens)
 
 	// VNC routes (auth-protected via middleware)
 	mux.HandleFunc("/vnc", authenticator.AuthMiddleware(vncProxy.HandleNoVNC))
@@ -3638,11 +3790,6 @@ func main() {
 	mux.HandleFunc("/api/invites/redeem", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" && r.Method != "GET" {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		authToken := authTokens.Current()
-		if authToken == "" {
-			http.Error(w, "join token unavailable", http.StatusServiceUnavailable)
 			return
 		}
 		signingKey := os.Getenv("OMEGAVPS_SIGNING_KEY")
@@ -3683,9 +3830,15 @@ func main() {
 			return
 		}
 
+		deviceToken, err := authenticator.IssueDeviceCredential(claim.UID, claim.Group, claim.Role)
+		if err != nil {
+			http.Error(w, "device enrollment persistence failed", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintf(w, "NEXUS_ADDR=%s\n", strconv.Quote(claim.Nexus))
-		fmt.Fprintf(w, "AUTH_TOKEN=%s\n", strconv.Quote(authToken))
+		fmt.Fprintf(w, "AUTH_TOKEN=%s\n", strconv.Quote(deviceToken))
 		fmt.Fprintf(w, "GROUP=%s\n", strconv.Quote(claim.Group))
 		fmt.Fprintf(w, "ROLE=%s\n", strconv.Quote(claim.Role))
 		fmt.Fprintf(w, "INVITE_UID=%s\n", strconv.Quote(claim.UID))
@@ -4680,7 +4833,11 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		nodes := manager.ListNodes()
 		snapshots := make([]scheduler.NodeSnapshot, 0, len(nodes))
+		sampleNow := time.Now()
 		for _, n := range nodes {
+			if !n.MetricAvailable("cpu", sampleNow) || !n.MetricAvailable("ram", sampleNow) || !n.MetricAvailable("disk", sampleNow) || !n.MetricAvailable("uptime", sampleNow) {
+				continue
+			}
 			snapshots = append(snapshots, scheduler.NodeSnapshot{
 				ID:            n.ID,
 				Group:         n.Group,
@@ -4742,7 +4899,7 @@ func main() {
 			http.Error(w, "rate limit", http.StatusTooManyRequests)
 			return
 		}
-		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions, proxySessions)
+		serveWS(w, r, manager, connRegistry, reverseHub, authTokens.Current(), loadBalancer, wlMgr, lifecycleMgr, nodeStorageMgr, auditLogger, distExec, capGraph, twin, terminalSessions, proxySessions, wsAuthorization{Admin: authTokens.IsAdmin, Device: deviceAuth, DeviceToken: func(token string) bool { _, _, ok := authenticator.DeviceIdentity(token); return ok }})
 	})
 
 	// Internal peer API (every Nexus exposes this so primary can poll)
@@ -4755,37 +4912,7 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
 		}
-		local := manager.ListNodes()
-		type nodeOut struct {
-			ID        string  `json:"id"`
-			Group     string  `json:"group"`
-			Status    string  `json:"status"`
-			Platform  string  `json:"platform"`
-			Arch      string  `json:"arch"`
-			CPUUsage  float64 `json:"cpu_usage"`
-			RAMUsage  float64 `json:"ram_usage"`
-			RAMTotal  float64 `json:"ram_total"`
-			DiskFree  uint64  `json:"disk_free"`
-			DiskTotal uint64  `json:"disk_total"`
-			NetSent   uint64  `json:"net_sent"`
-			NetRecv   uint64  `json:"net_recv"`
-			Uptime    uint64  `json:"uptime"`
-			LastSeen  string  `json:"last_seen"`
-			PeerID    string  `json:"peer_id"`
-		}
-		out := make([]nodeOut, 0, len(local))
-		for _, n := range local {
-			out = append(out, nodeOut{
-				ID: n.ID, Group: n.Group, Status: string(n.Status),
-				Platform: n.Platform, Arch: n.Arch,
-				CPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal,
-				DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
-				NetSent: n.NetSent, NetRecv: n.NetRecv, Uptime: n.Uptime,
-				LastSeen: n.LastSeen.Format(time.RFC3339),
-				PeerID:   nexusID,
-			})
-		}
-		json.NewEncoder(w).Encode(out)
+		json.NewEncoder(w).Encode(hdl.LocalNodesSnapshot(time.Now()))
 	})
 	mux.HandleFunc("/internal/stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -4796,30 +4923,7 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
 		}
-		nodes := manager.ListNodes()
-		var s peerStatsData
-		var cpuSum float64
-		for _, n := range nodes {
-			s.Total++
-			switch n.Status {
-			case fleet.StatusAlive:
-				s.Alive++
-			case fleet.StatusCrashed:
-				s.Crashed++
-			case fleet.StatusOverloaded:
-				s.Overloaded++
-			case fleet.StatusUserShutdown:
-				s.UserShutdown++
-			default:
-				s.Unknown++
-			}
-			cpuSum += n.CPUUsage
-			s.TrafficTotal += n.NetSent + n.NetRecv
-		}
-		if s.Total > 0 {
-			s.CPUAvg = cpuSum / float64(s.Total)
-		}
-		json.NewEncoder(w).Encode(s)
+		json.NewEncoder(w).Encode(hdl.LocalStatsSnapshot(time.Now()))
 	})
 	mux.HandleFunc("/internal/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -4857,7 +4961,7 @@ func main() {
 			return
 		}
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !authTokens.Verify(bearer) {
+		if !authTokens.IsAdmin(bearer) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -5005,9 +5109,7 @@ func main() {
 	})
 
 	// ── Micro Cell API (HTTP polling fallback for tiny/no-WebSocket/no-systemd Cells) ──
-	microAuth := func(token string) bool {
-		return authTokens.Verify(token)
-	}
+	microAuth := deviceAuth
 
 	mux.HandleFunc("/api/micro/heartbeat", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -5033,7 +5135,7 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "bad request"})
 			return
 		}
-		if req.NodeID == "" || !microAuth(req.Token) {
+		if req.NodeID == "" || !microAuth(req.Token, req.NodeID, req.Group, true) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -5077,7 +5179,7 @@ func main() {
 			Token  string `json:"token"`
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<14)
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || !microAuth(req.Token) {
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || !microAuth(req.Token, req.NodeID, "", false) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -5106,7 +5208,7 @@ func main() {
 			OutputB64 string `json:"output_b64"`
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || req.CmdID == "" || !microAuth(req.Token) {
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NodeID == "" || req.CmdID == "" || !microAuth(req.Token, req.NodeID, "", false) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -5132,7 +5234,7 @@ func main() {
 			return
 		}
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !authTokens.Verify(bearer) {
+		if !authTokens.IsAdmin(bearer) {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
 			return
@@ -5153,9 +5255,9 @@ func main() {
 				return
 			}
 		}
-		if len(newToken) < 32 {
+		if len(newToken) < 32 || strings.ContainsAny(newToken, "\r\n\x00") {
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]string{"error": "new token must be at least 32 characters"})
+			json.NewEncoder(w).Encode(map[string]string{"error": "new token must be at least 32 characters and contain no line breaks or NUL"})
 			return
 		}
 		persist := true
@@ -5994,22 +6096,12 @@ func main() {
 		}
 
 		// ── Command Policy Enforcement ──
-		// Determine user role from context (set by AuthMiddleware) or default to admin
-		userLabel := "admin"
-		if ctxLabel, ok := r.Context().Value(auth.ContextKeyUser).(string); ok {
-			userLabel = ctxLabel
+		principal, ok := auth.PrincipalFromContext(r.Context())
+		if !ok {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
 		}
-
-		// Resolve role
-		role := auth.RoleAdmin
-		if userLabel != "admin" {
-			u := permMgr.GetUserByLabel(userLabel)
-			if u != nil {
-				role = u.Role
-			} else {
-				role = auth.RoleGuest
-			}
-		}
+		role := principal.Role
 
 		// Check command policy
 		if err := cmdEnforcer.AuthorizeCommand(role, req.NodeID, req.Command); err != nil {
@@ -6944,65 +7036,15 @@ func main() {
 		})
 	})
 
-	mux.HandleFunc("/api/compute-fabric/execute", func(w http.ResponseWriter, r *http.Request) {
-		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !authTokens.Verify(bearer) {
-			w.WriteHeader(http.StatusUnauthorized)
-			json.NewEncoder(w).Encode(map[string]string{"error": "unauthorized"})
-			return
-		}
-		if r.Method != "POST" {
-			http.Error(w, `{"error":"use POST"}`, 405)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		var req struct {
-			WorkloadID  string  `json:"workload_id"`
-			Command     string  `json:"command"`
-			MinCPUCores int     `json:"min_cpu_cores"`
-			MinRAMGB    float64 `json:"min_ram_gb"`
-			Replicas    int     `json:"replicas"`
-			Strategy    string  `json:"strategy"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request"}`, 400)
-			return
-		}
-		reqs := &universalcomputefabric.WorkloadRequirements{
-			MinCPUCores: req.MinCPUCores,
-			MinRAMGB:    req.MinRAMGB,
-			Replicas:    req.Replicas,
-			Strategy:    req.Strategy,
-		}
-		route := ucFabric.ExecuteWorkload(req.WorkloadID, reqs)
-		resp := map[string]interface{}{
-			"workload_id": route.WorkloadID,
-			"cell_ids":    route.CellIDs,
-			"provider":    route.Provider,
-			"parallel":    route.Parallel,
-			"status":      "planned",
-		}
-		if req.Command != "" {
-			if len(route.CellIDs) == 0 {
-				w.WriteHeader(http.StatusServiceUnavailable)
-				resp["status"] = "failed"
-				resp["error"] = "no routed Cells available for execution"
-				json.NewEncoder(w).Encode(resp)
-				return
-			}
-			out, err := distExec.RunDistributed(r.Context(), route.CellIDs, req.Command, executor.SplitByNode, "concat", 120*time.Second)
-			if err != nil {
-				w.WriteHeader(http.StatusBadGateway)
-				resp["status"] = "failed"
-				resp["error"] = err.Error()
-				json.NewEncoder(w).Encode(resp)
-				return
-			}
-			resp["status"] = "completed"
-			resp["output"] = out
-		}
-		json.NewEncoder(w).Encode(resp)
-	})
+	mux.HandleFunc("/api/compute-fabric/execute", newFabricWorkloadHandler(fabricWorkloadDependencies{
+		Verify:         authTokens.Verify,
+		Plan:           ucFabric.Router.Route,
+		Admit:          ucFabric.ExecuteWorkloadContext,
+		Release:        ucFabric.ReleaseWorkload,
+		Lease:          ucFabric.Pool.GetLease,
+		RunDistributed: distExec.RunDistributed,
+		Timeout:        120 * time.Second,
+	}))
 	mux.HandleFunc("/api/compute-fabric/health", func(w http.ResponseWriter, r *http.Request) {
 		bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !authTokens.Verify(bearer) {
@@ -7110,7 +7152,7 @@ func main() {
 	mux.HandleFunc("/api/v1/graceful/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"level": graceManager.Level().String(),
+			"level":           graceManager.Level().String(),
 			"cooldown_active": false,
 		})
 	})
@@ -7223,39 +7265,18 @@ func main() {
 		srv.Shutdown(ctx)
 	}()
 
-	proto := "WS"
-	if tlsCert != "" && tlsKey != "" {
-		proto = "WSS"
-	} else {
-		slog.Info("⚠️ WARNING: TLS not configured — all traffic (including auth cookies) is sent in plaintext. Set TLS_CERT_PATH and TLS_KEY_PATH.")
+	proto := "WSS"
+	if os.Getenv("NEXUS_DISABLE_TLS") == "true" {
+		proto = "WS"
 	}
 	slog.Info("Nexus started", "id", nexusID, "port", port, "proto", proto, "primary", isPrimary, "peers", len(peerURLs))
 
-	if tlsCert != "" && tlsKey != "" {
-		// Use http.ServeTLS with the pre-opened listener to avoid TOCTOU race.
-		// #nosec G114 -- timeouts live on srv (ReadHeader/Read/Write/Idle);
-		// ServeTLS only accepts on the already-open listener.
-		if err := http.ServeTLS(listener, srv.Handler, tlsCert, tlsKey); err != nil && err != http.ErrServerClosed {
-			slog.Error("Server:", "err", err)
-			os.Exit(1)
-		}
-	} else {
-		if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {
-			slog.Error("Server:", "err", err)
-			os.Exit(1)
-		}
+	if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {
+		slog.Error("Server:", "err", err)
+		os.Exit(1)
 	}
+
 	slog.Info("Stopped")
 }
 
 // ── Controller Stats Provider (bridges controller → metrics) ──
-
-
-
-
-
-
-
-
-
-

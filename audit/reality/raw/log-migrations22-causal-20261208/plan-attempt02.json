@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "LOG-MIGRATIONS22-CAUSAL",
+  "cohort_id": "log-migrations22-causal-20261208",
+  "created_at": "2026-12-07T18:54:40.506Z",
+  "findings": [
+    "R18-D05",
+    "R18-D06"
+  ],
+  "preimages": {
+    "_migrate_internal_log.py": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+    "_migrate_log_srv.py": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655"
+  },
+  "candidates": {
+    "_migrate_internal_log.py": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204",
+    "_migrate_log_srv.py": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+  },
+  "test": {
+    "path": "scripts/reality/test_log_migrations.py",
+    "sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648",
+    "roots": 10
+  },
+  "packet": {
+    "path": "source-packet-attempt02.json.z",
+    "sha256": "d198ecd394c17e13e8980550f598f459bbc2fedba22e068c60c4022f9327b62b"
+  },
+  "packet_worker_sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+  "compiler_expected": {
+    "version": "go version go1.26.3 linux/amd64",
+    "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+  },
+  "expected": {
+    "red": {
+      "test_roots": 10,
+      "failures": 9,
+      "errors": 0,
+      "passes": 1
+    },
+    "green": {
+      "test_roots": 10,
+      "failures": 0,
+      "errors": 0,
+      "passes": 10
+    }
+  },
+  "old_execution_adapters": [
+    "Internal before: AST projection includes unmodified imports, ROOT binding and function definitions; unsafe legacy module entrypoint excluded. Original convert_simple body is executed on a temp fixture.",
+    "Server before: only AST assignment of hardcoded path is replaced with a disposable fixture path; all transformation statements execute unchanged.",
+    "A separate D06 exit-only control adds exactly one missing closing parenthesis to the old generated call, with an unconverted log.Print keeping its log import used. This diagnostic control is distinguished from unmodified old output."
+  ],
+  "limits": [
+    "No helper main() or historical target paths invoked; no production application source or master reports edited.",
+    "Fixtures prove the stated default import forms and standalone call shapes, not a general Go AST/type-preservation theorem. Internal Printf parsing and custom Bond replacements retain legacy limitations.",
+    "Fatal tests execute actual built disposable binaries and require exit code 1, no statements after fatal, no defer execution and exactly one argument evaluation.",
+    "No third-party dependency or broad repository migration/test run."
+  ],
+  "driver": {
+    "path": "run22_attempt02.py",
+    "sha256": "c3c84e5ae707a7029b42fd917a569cda7a47703b7ad6e22fe7dc94963a38613b"
+  },
+  "attempt": "attempt02",
+  "prior_attempt": {
+    "status": "SETUP_FAILED_ZERO_TESTS",
+    "raw_path": "audit/reality/raw/log-migrations22-causal-20261208/attempt-01-setup",
+    "cause": "Missing go.work metadata required by pinned Go bootstrap; no candidate/test bytes changed."
+  }
+}

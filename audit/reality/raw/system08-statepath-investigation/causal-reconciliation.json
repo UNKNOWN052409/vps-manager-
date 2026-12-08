@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-07T18:48:45.216Z",
+  "state": "VERIFIED_COMPILED_RED_TO_GREEN_NEW_PROPERTIES_ONLY",
+  "baseline_source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "receipts": [
+    {
+      "variant": "red",
+      "id": "SYSTEM08-STATEPATH-RED-01",
+      "cohort_id": "system08-statepath-investigation",
+      "attempt_id": "red-attempt01",
+      "job_sha256": "4736ae8f0f20987afa02782428756ae2d69a1037b79f41825d1961232282b712",
+      "archive_sha256": "dfece3ecea05ecf9bc4bcdad26adbff04fd51fbadb39341947ea954f081c2243",
+      "receipt_path": "audit/reality/raw/system08-statepath-investigation/red/receipts/node-17--SYSTEM08-STATEPATH-RED-01-139992-1796669249083449799.json.z",
+      "receipt_bytes": 82617,
+      "receipt_sha256": "2d293ede23ca1a0e5b7d7e6c58802391b6690a88fe8a43e7c03224e0f7b0f32c",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "started_utc": "2026-12-07T18:46:53.167Z",
+      "finished_utc": "2026-12-07T18:47:29.083Z",
+      "source_files_verified_initial": 762,
+      "source_files_verified_final": 762,
+      "source_changes_from_frozen08": [
+        "nexus/cmd/server/statepath08_independent_property_test.go"
+      ],
+      "source_deletions": [],
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=180s",
+        "-run",
+        "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+        "./cmd/server"
+      ],
+      "cwd": "nexus",
+      "go": "go version go1.26.3 linux/amd64",
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      },
+      "exit_code": 1,
+      "seconds": 35.54361857601907,
+      "root_counts": {
+        "selected": 4,
+        "pass": 0,
+        "fail": 4,
+        "skip": 0,
+        "missing": 0
+      },
+      "subtest_counts": {
+        "selected": 6,
+        "pass": 0,
+        "fail": 6,
+        "skip": 0
+      },
+      "root_results": [
+        {
+          "name": "TestStatePath08ExplicitRootOwnsAudit",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08DefaultRootOwnsAudit",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08SameIDSeparateRoots",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced",
+          "status": "fail"
+        }
+      ],
+      "legacy_subtest_results": [
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/audit_migrate-core.db",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/auth_migrate-core.db",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/fleet_migrate-core.db",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/workloads_migrate-core.db",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/ddos_blacklist_migrate-core.db",
+          "status": "fail"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/data_migrate-core",
+          "status": "fail"
+        }
+      ],
+      "compiled": true,
+      "setup_failure": false,
+      "timeout": false,
+      "output_limit": false,
+      "race_detected": false,
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "transport_exit": 0,
+      "actual_matches_expected": true,
+      "diagnostic_markers": [
+        "STATEPATH08_CWD_LEAK",
+        "STATEPATH08_AUDIT_NOT_UNDER_ROOT",
+        "STATEPATH08_LEGACY_SILENT_REPLACEMENT"
+      ],
+      "duplicates": 0
+    },
+    {
+      "variant": "green",
+      "id": "SYSTEM08-STATEPATH-GREEN-01",
+      "cohort_id": "system08-statepath-investigation",
+      "attempt_id": "green-attempt01",
+      "job_sha256": "df55d1dd1992e70e01f5464f5b7b53d02f47563f14c720c65c480dd93c5f27d7",
+      "archive_sha256": "1dece41a966e5687ee73fb646cf19483f897a5e3e980ed4281110cf0521c718f",
+      "receipt_path": "audit/reality/raw/system08-statepath-investigation/green/receipts/node-10--SYSTEM08-STATEPATH-GREEN-01-450787-1796669247381476175.json.z",
+      "receipt_bytes": 81467,
+      "receipt_sha256": "76f607efd7955b142d77cf66e6f6741fc3dd93fcb5a6179defbc36bc0601797a",
+      "node": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+      "started_utc": "2026-12-07T18:46:50.993Z",
+      "finished_utc": "2026-12-07T18:47:27.381Z",
+      "source_files_verified_initial": 762,
+      "source_files_verified_final": 762,
+      "source_changes_from_frozen08": [
+        "nexus/cmd/server/main.go",
+        "nexus/cmd/server/statepath08_independent_property_test.go"
+      ],
+      "source_deletions": [],
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=180s",
+        "-run",
+        "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+        "./cmd/server"
+      ],
+      "cwd": "nexus",
+      "go": "go version go1.26.3 linux/amd64",
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      },
+      "exit_code": 0,
+      "seconds": 36.03619647002779,
+      "root_counts": {
+        "selected": 4,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "missing": 0
+      },
+      "subtest_counts": {
+        "selected": 6,
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      "root_results": [
+        {
+          "name": "TestStatePath08ExplicitRootOwnsAudit",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08DefaultRootOwnsAudit",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08SameIDSeparateRoots",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced",
+          "status": "pass"
+        }
+      ],
+      "legacy_subtest_results": [
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/audit_migrate-core.db",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/auth_migrate-core.db",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/fleet_migrate-core.db",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/workloads_migrate-core.db",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/ddos_blacklist_migrate-core.db",
+          "status": "pass"
+        },
+        {
+          "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/data_migrate-core",
+          "status": "pass"
+        }
+      ],
+      "compiled": true,
+      "setup_failure": false,
+      "timeout": false,
+      "output_limit": false,
+      "race_detected": false,
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "transport_exit": 0,
+      "actual_matches_expected": true,
+      "diagnostic_markers": [],
+      "duplicates": 0
+    }
+  ],
+  "original_master_roots_rerun": 0,
+  "total_actual_receipts": 2,
+  "missing_expected_receipts": 0,
+  "duplicate_receipts": 0,
+  "collection_transport_errors": 0,
+  "limits": [
+    "Four new property roots with six legacy subtests were selected; original four system roots were not rerun.",
+    "Memory-only database branch is preserved by source comparison and was not runtime selected.",
+    "Legacy properties assert refusal diagnostic, unchanged legacy bytes and empty new root; they do not directly assert child exit status. Source guard exits before opening stores.",
+    "Staged sources are retained exactly as tested; formatting and source09 composition require master closure."
+  ]
+}

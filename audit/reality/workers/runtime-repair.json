@@ -1,0 +1,655 @@
+{
+  "schema_version": 1,
+  "worker_id": "R03",
+  "mission": "OMEGAVPS Project Reality runtime repair",
+  "snapshot_date": "2026-12-07",
+  "status": "SOURCE_EDITS_READY_CLUSTER_VALIDATION_NOT_RUN",
+  "workspace": "D:/all project/vps manager-latest",
+  "authorization": "Bounded runtime repair; approved platform counter lane; explicitly approved additive Heartbeat.Sample schema, protocol roundtrip tests and both heartbeat producers. Erdos requested coordinated Offering.Capacity pointer; Erdos owns protocol/capacity.go and capacity integration. Master owns formatting, immutable cluster execution, Nexus main/ws/fleet consumers and integration.",
+  "evidence_limits": [
+    "All work used local Node filesystem reads and edits. No shell, Go, Python, test, build, lint, live agent or external service execution occurred.",
+    "Source claims below refer to the captured before/after files. This ledger does not promote the prior audit or concurrently owned component changes to runtime verification.",
+    "Only approved runtime/protocol/producer files, relevant tests and this ledger were edited. No Nexus main/ws/fleet/auth/middleware, resource, hypervisor, UI or metrics/monitoring files were changed here. Erdos owns protocol/capacity.go and resource/fabric/twin/virtual changes; their implementation was read for exact API integration but not executed or otherwise certified by R03."
+  ],
+  "prior_investigation": {
+    "path": "audit/reality/workers/runtime.json",
+    "use": "Finding IDs and captured source counterexamples only; unchanged by this repair."
+  },
+  "stable_files": [
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "change": "modified",
+      "before": {
+        "bytes": 9231,
+        "sha256": "f9251951346dc15f4640a5ae9791336497ff958598310e006b531f9e01e4b9f8"
+      },
+      "after": {
+        "bytes": 12353,
+        "sha256": "aaf3175d4b8fc5b2f4e88abb53e5002c0ad0f0f6b20de5edbf057abfa29c9238"
+      }
+    },
+    {
+      "path": "nexus/internal/executor/distributed_test.go",
+      "change": "modified",
+      "before": {
+        "bytes": 10605,
+        "sha256": "5a363ef20098360273953994631899792ab7f673c53ea6cbbe247315526b794b"
+      },
+      "after": {
+        "bytes": 11602,
+        "sha256": "0222359aba38818139519c52c4ee917a94f47f80670b30f422176f7d32b40f02"
+      }
+    },
+    {
+      "path": "nexus/internal/executor/distributed_property_test.go",
+      "change": "new",
+      "before": null,
+      "after": {
+        "bytes": 7991,
+        "sha256": "aefe53ec860a7393593a5fbd3ad4c58f7b1de50f93ca1c58b449a365a7e90789"
+      }
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "change": "modified",
+      "before": {
+        "bytes": 92885,
+        "sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021"
+      },
+      "after": {
+        "bytes": 96976,
+        "sha256": "a3fd59575d8fe72d212b4331f6ac9cdf591e5ee4fa6fb87ed65c14e11568e6c7"
+      }
+    },
+    {
+      "path": "sentry/cmd/agent/exec_input_property_test.go",
+      "change": "new",
+      "before": null,
+      "after": {
+        "bytes": 6675,
+        "sha256": "d0823f8c22ce7487f526e3ce9a768ff6e8ce5e2c1f52aec33cd869d119bd6818"
+      }
+    },
+    {
+      "path": "sentry/internal/platform/stats.go",
+      "change": "modified",
+      "before": {
+        "bytes": 17889,
+        "sha256": "c4c6c92f96675cbd69cf493dd9f181b1c03572a90ba188bd33e4e320c669886e"
+      },
+      "after": {
+        "bytes": 22261,
+        "sha256": "4ff8531a3e1e0f7552722e568e68b0af12ee1c250f1f37ba14c0b112401e3894"
+      }
+    },
+    {
+      "path": "sentry/internal/platform/stats_property_test.go",
+      "change": "new",
+      "before": null,
+      "after": {
+        "bytes": 14155,
+        "sha256": "809c80b5d8b216abc7cb026dc216f4cb4f99efd145256c73d3bd3802b4274ac4"
+      }
+    },
+    {
+      "path": "protocol/message.go",
+      "after": {
+        "bytes": 32483,
+        "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e"
+      },
+      "change": "modified",
+      "before": null
+    },
+    {
+      "path": "protocol/heartbeat_sample_test.go",
+      "after": {
+        "bytes": 6940,
+        "sha256": "b3f0f6d8020e7252e88e6744e128eb8dd7b7df7a47dde34aef5c4b180ff69aa4"
+      },
+      "change": "new",
+      "before": null
+    },
+    {
+      "path": "sentry/internal/bootstrap/heartbeat.go",
+      "after": {
+        "bytes": 3257,
+        "sha256": "642eeb81f6f8004ff71d0c3bdd3978a380d1f00a50eeca2c9472513500f11e87"
+      },
+      "change": "modified",
+      "before": {
+        "bytes": 3562,
+        "sha256": "6115bb47494733b7d0aef95385bc38d863d247ffe0caec392fa6861424ece5b5"
+      }
+    },
+    {
+      "path": "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "after": {
+        "bytes": 4397,
+        "sha256": "4d8328f2a9cdef886c4a720e9a858664867684f443dbfdcbd16fffafd9605b47"
+      },
+      "change": "new",
+      "before": null
+    },
+    {
+      "path": "sentry/cmd/agent/heartbeat_sample_test.go",
+      "after": {
+        "bytes": 8075,
+        "sha256": "7b37479513e5414d571bebce5cd3005e476dcc7fe55fa7d24060fda92d1683a0"
+      },
+      "change": "new",
+      "before": null
+    }
+  ],
+  "repairs": [
+    {
+      "finding_id": "R03-F005",
+      "component_id": "R03-COMP-DISTRIBUTED-EXEC",
+      "state": "IMPLEMENTED_NOT_EXECUTED",
+      "behavior": [
+        "Both public distributed APIs return errors when any collected chunk fails, all chunks fail, the wait expires, a result channel closes without a result, the registry is absent or the caller context is canceled.",
+        "Partial successful output remains available. concat and fallback concat retain failed-node diagnostics, including silent failures. JSON lists include local error diagnostics.",
+        "Capture execution failures before calling a custom reducer, so mutation of its result slice cannot turn failed execution into aggregate success. Completion success counts are also captured before reduction.",
+        "Context causes remain discoverable with errors.Is. Nonpositive limits are rejected; already-canceled calls do not dispatch.",
+        "Custom-input node IDs are sorted for stable chunk indices/output. Input remains parameter data rather than script interpolation. Public New constructor signature is unchanged; a private dispatch interface permits deterministic matrix fixtures."
+      ],
+      "evidence": [
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line": 151,
+          "anchor": "executionErr := distributedResultError"
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line": 347,
+          "anchor": "func distributedResultError"
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line": 372,
+          "anchor": "func mergeConcat"
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line": 189,
+          "anchor": "sort.Strings(nodeIDs)"
+        }
+      ],
+      "expected_before_counterexample": {
+        "execution": "NOT_RUN",
+        "input": "Actual empty fleet.ConnRegistry; request node offline-node through each public executor API, concat reducer.",
+        "before": "The registry reports Success:false; old concat drops it and the public API returns empty output with nil error.",
+        "after_contract": "Return a non-nil error containing the failed node/offline reason; concat includes [offline-node] FAILED:."
+      },
+      "regression_tests": [
+        "TestRunDistributed_AllFailuresReturnError",
+        "TestMergeConcat_ReportsFailures",
+        "TestDispatchOne_WithRealWS",
+        "TestDistributedFailureMatrixProperty",
+        "TestDistributedCanceledBeforeDispatchProperty",
+        "TestDistributedCancellationDuringWaitProperty",
+        "TestDistributedDeadlineAndClosedResultsProperty",
+        "TestDistributedInputAndLimitParametersProperty",
+        "TestMergeFailureDiagnosticProperty"
+      ],
+      "probe_detail": "Failure matrix covers both public APIs, five reducers including a deliberately mutating custom reducer, and all eight subsets of three failed chunks. The production registry offline test does not depend on the new private dispatcher seam."
+    },
+    {
+      "finding_id": "R03-F007",
+      "component_id": "R03-COMP-HOST-NETWORK-COUNTERS",
+      "state": "IMPLEMENTED_NOT_EXECUTED",
+      "behavior": [
+        "Network counter reads return errors instead of coercing failed/empty reads to valid zero counters.",
+        "The last successful counter/time baseline survives failed reads and windows shorter than one millisecond (the wire resolution). Recovery reports only bytes since that baseline over the measured elapsed duration.",
+        "A first successful read without a baseline seeds it without inventing traffic. A reset in either direction invalidates the whole network interval and rebases both directions together.",
+        "Valid zero traffic is distinct from failure. Stats exposes NetValid, NetWindow, NetSampleAt and bounded NetError locally and emits their validity/original timestamp/window in the approved Heartbeat.Sample extension.",
+        "A collector mutex serializes counter read, clock sample and baseline update; concurrent callers cannot consume a counter interval twice."
+      ],
+      "evidence": [
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line": 446,
+          "observation": "Serialize counter reads and retain/rebase baselines according to failure/reset/window state."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line": 480,
+          "observation": "Reject intervals below wire resolution without consuming last-good baseline."
+        }
+      ],
+      "expected_before_counterexample": {
+        "execution": "NOT_RUN",
+        "input": "1000/2000 baseline at t0; 1100/2200 at t1; failed read at t2; 1200/2400 at t3.",
+        "before": "The failed read committed 0/0; recovery emitted 1200/2400 as interval bytes.",
+        "after_contract": "Emit 100/200 over 1s, then invalid 0/0, then 100/200 over the 2s since the last good read."
+      },
+      "regression_tests": [
+        "TestNetworkReadFailureRecoveryProperty",
+        "TestNetworkStartupAndResetProperty",
+        "TestNetworkInvalidWindowProperty",
+        "TestNetworkFailurePartitionProperty",
+        "TestNetworkConcurrentSnapshotsProperty",
+        "TestStatsNetworkMetadataRecoveryProperty"
+      ],
+      "probe_detail": "Deterministic reader/clock injection avoids actual OS/network probes. All 64 subsets of six intermediate read failures preserve final byte totals and seven seconds of measured windows. A 64-caller synchronized-start test checks unique timestamps and exact interval sums."
+    },
+    {
+      "finding_id": "R03-F015",
+      "component_id": "R03-COMP-REMOTE-EXEC-LIFETIME",
+      "state": "PARTIAL_IMPLEMENTATION_NOT_EXECUTED",
+      "classification": "Original audit item was a candidate ownership warning, not a located documented guarantee. Limited improvement was explicitly authorized.",
+      "behavior": [
+        "Existing exec command parameters now carry a positive relative timeout_ms limit, derived from the remaining local deadline without changing the protocol schema.",
+        "Sentry uses exec.CommandContext for the launched shell, honors timeout_ms, and binds inbound exec to the read-loop connection context through ExecuteContext. Existing Execute and doExec wrappers retain their signatures.",
+        "Sentry passes input as stdin and exports named task parameters as PARAM_ environment values; the exact script allowlist still runs before execution. Unsupported environment parameter names/NUL values and invalid/overflow limits fail explicitly.",
+        "Intentional context cancellation returns failed execution with its context reason, keeps any partial output and avoids reporting a process-crash state event. WaitDelay bounds inherited output-pipe drainage to one second.",
+        "Canceled ExecuteContext cannot remain blocked on a full result queue. A result is still delivered if immediate queue capacity is available."
+      ],
+      "evidence": [
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line": 307,
+          "anchor": "params[\"timeout_ms\"]"
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 168,
+          "anchor": "func (e *Executor) ExecuteContext"
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 659,
+          "anchor": "func (e *Executor) doExecContext"
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 732,
+          "anchor": "cmd.Stdin = strings.NewReader(input)"
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 736,
+          "anchor": "cmd.WaitDelay = time.Second"
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 2086,
+          "anchor": "go a.exec.ExecuteContext(ctx, cmd)"
+        }
+      ],
+      "regression_tests": [
+        "TestExecInputAndChunkParametersProperty",
+        "TestExecInvalidLimitProperty",
+        "TestExecCanceledBeforeLaunchProperty",
+        "TestExecCancellationAfterStartProperty",
+        "TestExecuteCanceledFullResultQueueProperty"
+      ],
+      "probe_detail": "The Go test binary is the actual exec subprocess. It reports stdin, PARAM_INPUT and chunk metadata as JSON. Cancellation waits for a bounded TCP startup handshake, then cancels and joins the execution worker without sleeps. Empty/newline/Unicode/metacharacter data and inherited PARAM_INPUT replacement are asserted.",
+      "remaining": [
+        "Early Nexus caller cancellation has no remote cancel envelope; the new relative limit starts on agent receipt and is not an absolute synchronized deadline. Legacy agents may ignore timeout_ms.",
+        "CommandContext owns the launched shell, not detached descendant process trees. WaitDelay bounds pipe drainage but is not process-tree termination.",
+        "ConnRegistry pending entries and its fixed 60-second response timeout are outside this repair. Returning from the executor wait does not remove the pending entry or cancel its remote command."
+      ]
+    },
+    {
+      "finding_id": "R03-F006",
+      "component_id": "sentry_heartbeat_producers",
+      "state": "PRODUCERS_IMPLEMENTED_CONSUMERS_PENDING_NOT_EXECUTED",
+      "behavior": [
+        "Add optional Heartbeat.Sample without changing binary framing. Absent sample and absent individual Valid keys remain unknown; positive timestamps are preserved rather than replaced with receipt time.",
+        "Bounded clone allowlists cpu, ram, disk, network, load and uptime; returns independent maps; Source is host_os or unknown; error strings are bounded categories only. Invalid source/missing timestamp/conflicting errors fail closed.",
+        "Platform records success/failure separately for each OS probe, accepts measured zeros, rejects empty results and nonfinite/inconsistent numeric results, and retains no stale prior scalar on a failed read.",
+        "Read network last: AtUnixMS is the original collection completion/counter-read timestamp. NetworkWindowMS is elapsed milliseconds since the last successful baseline; no fixed heartbeat cadence is assumed. Failed reads and either-direction reset remain invalid.",
+        "Main agent adds the original bounded sample to its actual heartbeat. Bootstrap reuses one collector per heartbeat loop, sends host uptime rather than process lifetime, now measures network, and uses the parent context with a bounded send.",
+        "MarshalHeartbeat uses the bounded clone helper. JSON or binary consumers using generic unmarshal must explicitly call CloneHeartbeatSample before storage/forwarding; generic json.Unmarshal is not a validation boundary."
+      ],
+      "evidence": [
+        {
+          "source_path": "protocol/message.go",
+          "line": 82,
+          "observation": "Approved additive sample metadata."
+        },
+        {
+          "source_path": "protocol/message.go",
+          "line": 104,
+          "observation": "Bounded, independent sample clone."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line": 352,
+          "observation": "Actual independent probe validity and original endpoint/window."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line": 2501,
+          "observation": "Reachable heartbeat producer forwards original metadata."
+        },
+        {
+          "source_path": "sentry/internal/bootstrap/heartbeat.go",
+          "line": 80,
+          "observation": "Shared collector snapshot and inherited bounded send context."
+        }
+      ],
+      "expected_before_counterexample": "Old Heartbeat has no metadata; failed OS probes serialize indistinguishable zeros. Old bootstrap reports process lifetime as uptime, lacks network sampling and emits no measurement timestamp/window. New metadata-dependent tests require the approved schema/probe seam, so an exact old-source missing-field compile failure is not a behavioral red.",
+      "regression_tests": [
+        "TestHeartbeatSampleEnvelopeRoundTripProperty",
+        "TestHeartbeatSampleValidityPresenceProperty",
+        "TestHeartbeatSampleCloneBoundsAndOwnership",
+        "TestHeartbeatSampleInvalidClaimsFailClosed",
+        "TestStatsMetricValidityProperty",
+        "TestStatsEmptyAndNonFiniteProbeProperty",
+        "TestStatsNetworkMetadataRecoveryProperty",
+        "TestBootstrapHeartbeatSampleProducerProperty",
+        "TestAgentHeartbeatSampleEnvelope"
+      ],
+      "probe_detail": "No tests executed. Protocol properties cover both frame codecs, legacy absent metadata, all 729 unknown/invalid/valid combinations, valid zero, bounded unknown keys/strings, clone isolation and invalid durations. Deterministic collector probes cover 32 failure partitions, empty/nonfinite/inconsistent results, failure recovery/reset and nonuniform windows. Bootstrap fake transport checks exact sender timestamp/host uptime; actual main fixture receives and decodes the WebSocket envelope through a bounded channel and joins its receiver.",
+      "remaining": [
+        "Master must retain cloned metadata through Nexus ws/fleet/API/metrics/decision consumers and distinguish unknown/invalid/stale and sender clock skew.",
+        "Legacy metrics/monitoring gauges were not changed; their cached failure/staleness semantics are not repaired or proven by this lane."
+      ]
+    }
+  ],
+  "protocol_proposal": {
+    "state": "APPROVED_IMPLEMENTED_NOT_EXECUTED",
+    "reason": "Master explicitly approved the exact additive metadata/producers/roundtrip lane. Implementation is written, not formatted or executed.",
+    "heartbeat_addition": {
+      "go": "Sample *HeartbeatSample",
+      "json": "sample,omitempty"
+    },
+    "new_type": {
+      "name": "HeartbeatSample",
+      "fields": [
+        {
+          "go": "AtUnixMS int64",
+          "json": "at_unix_ms",
+          "meaning": "UTC measurement/collection timestamp, not Nexus receipt time. The network interval ends at its counter-read timestamp."
+        },
+        {
+          "go": "NetworkWindowMS int64",
+          "json": "network_window_ms,omitempty",
+          "meaning": "Measured elapsed interval for NetSent/NetRecv byte deltas; required positive for valid network measurement."
+        },
+        {
+          "go": "Source string",
+          "json": "source",
+          "meaning": "Bounded provenance; host_os for directly measured host OS probes."
+        },
+        {
+          "go": "Valid map[string]bool",
+          "json": "valid",
+          "meaning": "Keys cpu, ram, disk, network, load, uptime. Present true=valid; present false=unavailable/invalid; missing=unknown."
+        },
+        {
+          "go": "Errors map[string]string",
+          "json": "errors,omitempty",
+          "meaning": "Optional bounded category per metric, without raw error text or secrets."
+        }
+      ]
+    },
+    "validity_rules": [
+      "Missing sample from an older peer is explicit unknown; never manufacture validity, provenance, a window or a measurement timestamp from LastSeen/receipt time.",
+      "A sample with a missing metric key leaves that metric unknown; consumers must use the map lookup presence boolean.",
+      "A valid zero metric remains usable. Failed reads, no network baseline, counter reset, invalid elapsed window and unattempted probes cannot become measured zeros.",
+      "Network byte deltas are divided exactly once by their positive measured window. Do not difference interval deltas again or assume a 10-second/fixed one-second interval.",
+      "Validity and the original measurement timestamp must be retained through fleet snapshots/API/metrics/decision consumers; transport liveness and receipt time remain separate. Consumers need an explicit stale/unknown policy and clock-skew handling."
+    ],
+    "bounded_error_categories": [
+      "probe_failed",
+      "empty_result",
+      "baseline_unavailable",
+      "counter_reset",
+      "invalid_window",
+      "unsupported"
+    ],
+    "compatibility_evidence": [
+      {
+        "source_path": "protocol/message.go",
+        "line": 495,
+        "observation": "Normalizes/clones optional metadata before JSON payload encoding."
+      },
+      {
+        "source_path": "protocol/message.go",
+        "line": 574,
+        "observation": "Existing binary version/header/type are unchanged and carry JSON payload bytes."
+      }
+    ],
+    "pending_producer_work": [],
+    "pending_consumer_work_owner": "Master/Ram: Nexus ws/fleet/metrics/API/controllers; current consumer integration is not verified here.",
+    "required_regression_probes": [
+      {
+        "id": "R03-REPAIR-PROTOCOL-1",
+        "execution": "IMPLEMENTED_NOT_RUN",
+        "description": "Round-trip JSON and binary envelopes with metadata, plus legacy payloads without sample and partial validity maps. Assert absent remains unknown and values/byte deltas are unchanged."
+      },
+      {
+        "id": "R03-REPAIR-PROTOCOL-2",
+        "execution": "PRODUCER_TESTS_IMPLEMENTED_CONSUMER_TEST_PENDING_NOT_RUN",
+        "description": "Inject failed CPU/RAM/disk probes alongside a valid zero network sample, carry the envelope through actual consumer storage/snapshots, and distinguish invalid, unknown and valid-zero states without refreshing measurement time from receipt."
+      },
+      {
+        "id": "R03-REPAIR-PROTOCOL-3",
+        "execution": "COLLECTOR_AND_WIRE_TESTS_IMPLEMENTED_CONSUMER_FRESHNESS_PENDING_NOT_RUN",
+        "description": "Two/three-second and nonuniform network intervals, intermediate read failure, counter reset, stale timestamp, skewed future timestamp and older peer. Verify bytes/window once and no fabricated rate for invalid/unknown/stale intervals."
+      }
+    ],
+    "api_handoff": {
+      "heartbeat_field": "Heartbeat.Sample *HeartbeatSample `json:\"sample,omitempty\"`",
+      "sample_fields": "AtUnixMS int64; NetworkWindowMS int64; Source string; Valid map[string]bool; Errors map[string]string",
+      "helper": "protocol.CloneHeartbeatSample(*HeartbeatSample) *HeartbeatSample",
+      "constants": {
+        "HeartbeatSourceHostOS": "host_os",
+        "HeartbeatSourceUnknown": "unknown",
+        "MaxHeartbeatNetworkWindowMS": 9223372036854
+      },
+      "keys": [
+        "cpu",
+        "ram",
+        "disk",
+        "network",
+        "load",
+        "uptime"
+      ],
+      "clone_rules": [
+        "nil in => nil out. Missing metric key remains unknown; false remains invalid. True plus zero metric remains usable when metadata is valid.",
+        "Copy only six fixed keys and six allowlisted error categories. Unknown source => unknown with claimed-valid known metrics invalidated unsupported. Unknown raw error => probe_failed; error on a claimed-valid metric invalidates it.",
+        "Positive original AtUnixMS is preserved, including future/skewed timestamps; nonpositive cannot support validity. No wall-clock freshness decision or receipt timestamp substitution.",
+        "Network valid requires NetworkWindowMS in 1..MaxHeartbeatNetworkWindowMS; otherwise invalid_window. Invalid/unknown network carries no usable window.",
+        "Clone returns new maps. Input maps must be owned/locked while cloning. Generic JSON unmarshal must be followed by the helper at consumer ingress."
+      ],
+      "network_units": "NetSent/NetRecv are byte deltas over NetworkWindowMS, not cumulative counters. Rate bytes/sec = delta*1000/window_ms once (guard overflow in arithmetic); never difference interval deltas again. Positive windows are measured, not heartbeat scheduling constants.",
+      "producer_timestamp": "Collector samples network last and stores that counter-read attempt timestamp as AtUnixMS; producer forwarding preserves it.",
+      "consumer_handoff_owner": "Master/Ram: Nexus ws/fleet/metrics/API/controller propagation. Ram acknowledged Node.Sample, trailing variadic sample compatibility and separate LastSeen; reported 2-minute age and 5-second future tolerance consumer policy. R03 did not verify implementation/results."
+    }
+  },
+  "validation": {
+    "execution": "NOT_RUN",
+    "compile": "NOT_RUN",
+    "gofmt": "NOT_RUN_MAIN_OWNED",
+    "race": "NOT_RUN",
+    "red_green": "NOT_RUN",
+    "local_checks": [
+      "Compared every existing target with its captured contents immediately before writing; no concurrent edits were overwritten.",
+      "Read back each written source/test and recorded exact byte length/SHA-256.",
+      "Inspected actual callers, existing fixtures, module Go version and test symbol names.",
+      "Read back all twelve runtime/protocol/producer source/test files and recorded current bytes/SHA-256; this is filesystem verification only, not compile/test execution."
+    ],
+    "cluster_targets": [
+      {
+        "module": "protocol",
+        "packages": [
+          "."
+        ],
+        "focus": [
+          "TestHeartbeatSample.*"
+        ]
+      },
+      {
+        "module": "nexus",
+        "packages": [
+          "./internal/executor"
+        ],
+        "focus": [
+          "TestRunDistributed_AllFailuresReturnError",
+          "TestMergeConcat_ReportsFailures",
+          "TestDispatchOne_WithRealWS",
+          "TestDistributed.*Property",
+          "TestMergeFailureDiagnosticProperty"
+        ]
+      },
+      {
+        "module": "sentry",
+        "packages": [
+          "./internal/platform",
+          "./cmd/agent",
+          "./internal/bootstrap"
+        ],
+        "focus": [
+          "TestNetwork.*Property",
+          "TestExecInputAndChunkParametersProperty",
+          "TestExecInvalidLimitProperty",
+          "TestExecCanceledBeforeLaunchProperty",
+          "TestExecCancellationAfterStartProperty",
+          "TestExecuteCanceledFullResultQueueProperty",
+          "TestStats.*Property",
+          "TestBootstrapHeartbeatSampleProducerProperty",
+          "TestAgentHeartbeatSampleEnvelope",
+          "TestHeartbeatOffering.*"
+        ]
+      }
+    ],
+    "red_green_replay_notes": [
+      "The direct offline public API regression and changed concat diagnostic test compile with original distributed.go. In an isolated module, an explicit source-file test set distributed.go plus distributed_test.go can exclude the new seam-dependent matrix file for exact old-source replay. These are proposed cluster checks only.",
+      "The new deterministic matrix file depends on the new private commandRegistry seam; restoring original distributed.go while compiling every new test will fail to compile, which is not a behavioral red result. Preserve that seam while reverting only failure propagation for its matrix replay, or use the direct public-API old-source regression.",
+      "Stats properties require the new injectable reader/clock seam and metadata. A behavioral red requires a variant retaining that seam but using the old baseline-on-read-error behavior; exact original stats.go cannot compile those new seam-dependent properties. No behavioral red or compile result is claimed.",
+      "The input/limit properties exercise existing doExec. Context properties additionally require the new ExecuteContext/doExecContext API. Separate the legacy-callable tests when replaying an exact old main.go; a missing-method compile failure is not evidence of the runtime bug.",
+      "Metadata properties use the approved new Sample fields and private statsProbes seam. Exact old message.go/stats.go cannot compile those properties; isolate old-API tests or retain the schema/seam while reverting the targeted validity behavior for behavioral red. No red/green execution occurred.",
+      "Compile snapshot includes the coordinated Erdos-owned protocol/capacity.go dependency for Offering.Capacity and resource Inventory.CapacityEnvelope API. No compilation was run by R03.",
+      "Capacity producer properties depend on the new private inventory seam/helper and coordinated resource/protocol types. Missing symbols when compiling exact old source are not behavioral red evidence. Retain the seam and revert only stale/host fallback behavior for a targeted behavioral red fixture."
+    ]
+  },
+  "external_live_requirements": [
+    "No external service, credentials, hypervisor or live Cell is required for the new deterministic tests. Agent exec properties launch the cluster-built Go test binary through the real local shell and use loopback TCP for a bounded startup signal.",
+    "Master should format and compile protocol, nexus and sentry with Erdos coordinated capacity type present; run focused package properties under race/stress and selected full suites from one immutable snapshot.",
+    "A later live two-peer heartbeat check is needed to compare reported network bytes and measured window with independent host counter reads and consumer rates; legacy-peer unknown validity must also be exercised.",
+    "Full immediate remote cancellation/process-tree ownership and end-to-end telemetry are remaining integration tasks, not proven by these source edits."
+  ],
+  "remaining_issues": [
+    "R03-F006 producer metadata is implemented; Nexus consumer propagation, stale/unknown/skew decisions and R03-F003 consumer interval arithmetic remain master/Ram integration work. No end-to-end validity claim is made.",
+    "Capacity producer/pointer integration is complete in R03 scope. Master/Ram must integrate ws/fleet propagation/deep clones and Erdos-owned consumer changes; their runtime correctness/freshness/admission policy is not verified here.",
+    "Existing metrics/monitoring cached gauge failure/staleness semantics remain outside this focused producer repair.",
+    "Early remote cancellation envelope, registry pending-entry cleanup/fixed 60-second timeout and detached process-tree ownership remain as documented in R03-F015.",
+    "Other owners are repairing route assembly, resource capacity, hypervisor and distributedfabric. Their current edits/results were not verified or modified here."
+  ],
+  "capacity_handoff": {
+    "owner": "Erdos",
+    "offering_field": "Capacity *CapacityEnvelope `json:\"capacity,omitempty\"`",
+    "api": "Erdos protocol/capacity.go: CapacityEnvelope{AtUnixMS, Scope, CPUMillicores, MemoryTotalBytes, MemoryAvailableBytes, Limitations}; CloneCapacityEnvelope; BestEffortCPU/BestEffortMemory/BestEffortMemoryAvailable preserve known zero.",
+    "integration_status": "Implemented: Offering.Capacity pointer, one lazily initialized ResourceInventory per agent via sync.Once, Discover on each heartbeat, independent outgoing offering copy with CPU/RAM/Capacity cleared before discovery. Erdos protocol/capacity.go is physically present. Capacity and resource implementation are externally owned dependencies; no compile/test claim.",
+    "agent_producer_remaining": "No source work remains in R03 lane. Reused resource inventory supplies measured-only legacy CPUCount/MemTotalBytes and CapacityEnvelope retaining visible ceilings/uncertainty and original observation time. Unknown/failure legacy CPU/RAM remain zero; errors clear Capacity rather than reusing old/configured data. Positive explicit config values cap both legacy values and already-observed typed bounds; absent bounds stay unknown. Input offering is not mutated.",
+    "consumer_remaining": "Master/Ram: clone and retain Capacity through fleet and ws adapter/TwinNode.Capacity. Erdos owns twin/bandwidth fallback removal.",
+    "coordination": "Exact APIs sent to existing Erdos and Ram chats under master authorization. Ram acknowledged variadic UpdateHeartbeat sample integration, independent Node.Sample original timestamp, 2-minute age/5-second future tolerance policy and capacity cloning at ingress/all node snapshots. Those consumer edits were not verified or modified here.",
+    "parser_compatibility": "parseOffering legacy cpu=0 parser fallback remains for existing parser callers/tests, but is only an optional downward cap. Outgoing capacity no longer comes from runtime.NumCPU or host RAM telemetry; measured inventory is always the source and unknown legacy fields remain zero.",
+    "regression_tests": [
+      "TestHeartbeatOfferingCapacityProperty",
+      "TestHeartbeatOfferingDiscoveryFailureClearsCapacity",
+      "TestAgentHeartbeatSampleEnvelope"
+    ],
+    "evidence": [
+      {
+        "source_path": "protocol/message.go",
+        "line": 38,
+        "observation": "Coordinated pointer in shared Offering."
+      },
+      {
+        "source_path": "sentry/cmd/agent/main.go",
+        "line": 2434,
+        "observation": "Independent outgoing copy, reused inventory, measured-only legacy fields and typed bounds."
+      },
+      {
+        "source_path": "sentry/cmd/agent/main.go",
+        "line": 2446,
+        "observation": "Clear configured/stale capacity before any new discovery."
+      },
+      {
+        "source_path": "sentry/cmd/agent/heartbeat_sample_test.go",
+        "line": 97,
+        "observation": "Deterministic measured/unknown/fractional/zero/error/cap/ownership fixtures, not run."
+      },
+      {
+        "source_path": "sentry/cmd/agent/heartbeat_sample_test.go",
+        "line": 151,
+        "observation": "A failed later discovery must not reuse prior or host capacity, not run."
+      }
+    ]
+  },
+  "source_handoff": {
+    "state": "FROZEN_READY_FOR_MASTER_FORMAT_COMPILE_TEST",
+    "local_execution": "NONE",
+    "scope": "R03 source/test edits complete; current source bytes/SHA-256 are in stable_files. Other owners may subsequently change shared sources, so snapshot them together.",
+    "telemetry_new_tests": 11,
+    "source_dependencies": [
+      "protocol/capacity.go (Erdos)",
+      "sentry/internal/resource Inventory.CapacityEnvelope and NewResourceInventory/Discover (Erdos)"
+    ],
+    "exact_output_path": "D:/all project/vps manager-latest/audit/reality/workers/runtime-repair.json"
+  },
+  "integration01_followup": {
+    "status": "SOURCE_FIXED_READY_FOR_MASTER_REPLAY",
+    "evidence_path": "audit/reality/integration-verification-01.json",
+    "evidence_run_id": "INTEGRATION-01-SENTRY-PRODUCERS",
+    "source_snapshot": "snap1",
+    "matched_original_source_sha256": [
+      {
+        "path": "sentry/internal/platform/stats_property_test.go",
+        "sha256": "34eb2ba784bb5f2b96b1627fe8188d13dbb07c3464b29040e2be87835a476899",
+        "matches_integration_source": true
+      },
+      {
+        "path": "protocol/message.go",
+        "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e",
+        "matches_integration_source": true
+      },
+      {
+        "path": "sentry/internal/platform/stats.go",
+        "sha256": "4ff8531a3e1e0f7552722e568e68b0af12ee1c250f1f37ba14c0b112401e3894",
+        "matches_integration_source": true
+      }
+    ],
+    "confirmed_failure": {
+      "test": "TestStatsMetricValidityProperty",
+      "message": "panic: assignment to entry in nil map",
+      "cluster_formatted_source_line": 283,
+      "local_unformatted_original_source_line": 246,
+      "reason": "The all-success mask has no error categories, so CloneHeartbeatSample correctly leaves optional Errors nil. The independence property wrote Errors[\"network\"] without allocating its caller-owned map."
+    },
+    "repair": {
+      "path": "sentry/internal/platform/stats_property_test.go",
+      "line_start": 246,
+      "line_end": 249,
+      "change": "Initialize Errors only if nil immediately before the deliberate mutation. All assertions and all 32 failure masks remain unchanged.",
+      "after": {
+        "bytes": 14155,
+        "sha256": "809c80b5d8b216abc7cb026dc216f4cb4f99efd145256c73d3bd3802b4274ac4"
+      },
+      "production_changes": "NONE: CloneHeartbeatSample and platform stats source remain unchanged; missing sample/missing validity keys remain unknown and independent clone semantics are preserved."
+    },
+    "validation": {
+      "local_execution": "NONE",
+      "local_verification": "Exact old span matched once; fresh pre-write compare; exact post-write readback; reversing only the inserted guard reproduces the entire original test file.",
+      "cluster_replay": "NOT_RUN_MASTER_OWNED",
+      "suggested_module": "sentry",
+      "suggested_argv": [
+        "go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout",
+        "120s",
+        "./internal/platform",
+        "-run",
+        "^TestStatsMetricValidityProperty$"
+      ],
+      "full_platform_suite": "PENDING_MASTER_RERUN",
+      "scope_limit": "INTEGRATION01 passes apply only to its recorded immutable sources. This follow-up and newer resource schema changes are not claimed tested."
+    }
+  }
+}

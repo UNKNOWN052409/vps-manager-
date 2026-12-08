@@ -1,0 +1,554 @@
+{
+  "schema": "reality.independent-challenge.v1",
+  "worker_id": "R45-CELL-INDEPENDENT",
+  "recorded_at_utc": "2026-12-07T20:39:46.351Z",
+  "status": "REVIEW_COMPLETE_WITH_TWO_CONFIRMED_LIFECYCLE_GAPS",
+  "output": "audit/reality/workers/cell45-independent.json",
+  "verdict": {
+    "r32_source_and_report_binding": "CONFIRMED_NO_INPUT_DRIFT",
+    "r32_49_current_and_28_old_results": "CONFIRMED_FROM_ACTUAL_FINAL_RAW_RECEIPT",
+    "r32_security_and_capacity_improvements": "SUPPORTED_WITH_SCOPED_LIMITS",
+    "hard_startup_deadline": "NOT_FULLY_REPAIRED",
+    "proxy_error_lifecycle": "CLOSE_BEFORE_UPGRADE_GAP_REMAINS",
+    "production_ready": false,
+    "summary": "The exact R32 production and test bytes match the final executed payload and raw receipt. Its 49 passing current checks and 28 failing old controls are real and correctly selected. A separate bounded probe confirms late master readiness beyond the configured deadline and an unresolved WebSocket promise on clean pre-upgrade close. Neither finding is a TLS/pin bypass. Production files were not changed."
+  },
+  "ownership": {
+    "write_allowlist": [
+      "audit/reality/workers/cell45-independent.json",
+      "audit/reality/raw/cell45/**"
+    ],
+    "production_read_only": [
+      "packages/fabric-cell/bin/fabric-cell.js",
+      "packages/fabric-cell/install.js"
+    ],
+    "tests_read_only": [
+      "scripts/reality/test_cell32.py",
+      "scripts/reality/test_cell32_fixture.js"
+    ],
+    "no_production_writes": true,
+    "no_npm_package_changes": true,
+    "no_live_installs": true,
+    "no_live_public_endpoint_tests": true,
+    "no_deployment": true
+  },
+  "reviewed_report": {
+    "path": "audit/reality/workers/cell32-repair.json",
+    "sha256": "cf2b1057961faf3fa3b1b66029590f37f9929967fb9f392e50b0d0ed4c3615ae",
+    "bytes": 102830,
+    "snapshot": "audit/reality/raw/cell45/inputs/cell32-repair.json",
+    "claimed_status": "REPAIRED_IN_OWNED_JS_WITH_CAUSAL_FIXTURES_NATIVE_RELEASE_UNVERIFIED"
+  },
+  "reviewed_files": [
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "bytes": 21589,
+      "current": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "r32": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "embedded": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "receipt": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "all_hashes_agree": true
+    },
+    {
+      "path": "packages/fabric-cell/install.js",
+      "bytes": 5561,
+      "current": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "r32": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "embedded": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "receipt": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "all_hashes_agree": true
+    },
+    {
+      "path": "scripts/reality/test_cell32.py",
+      "bytes": 6466,
+      "current": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+      "r32": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+      "embedded": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+      "receipt": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+      "all_hashes_agree": true
+    },
+    {
+      "path": "scripts/reality/test_cell32_fixture.js",
+      "bytes": 18635,
+      "current": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+      "r32": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+      "embedded": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+      "receipt": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+      "all_hashes_agree": true
+    }
+  ],
+  "source_review": {
+    "path": "audit/reality/raw/cell45/source-semantic-review.json",
+    "topics": {
+      "executable_pins": {
+        "disposition": "SUPPORTED_WITH_RELEASE_AND_EXECUTION_SEAM_LIMITS",
+        "observations": [
+          "Sentry and server have distinct operator-supplied 64-hex digest contracts. No checksum fetched from the mutable artifact URL establishes trust.",
+          "Missing/malformed trust fails before cache/network. Cached and downloaded files must be regular, satisfy a minimum size, match the trusted SHA-256 and carry an OS-specific executable magic.",
+          "Exclusive same-directory random temporary candidates are fully streamed, validated, chmodded, fsynced and atomically renamed; old bytes are preserved until successful publication.",
+          "The cache key is platform/architecture/prefix, not a digest or release version. There is no new cryptographic child-to-binary attestation or final descriptor-bound execution guarantee. This review does not claim immunity from concurrent writers or same-user filesystem replacement.",
+          "The R32 artifact fixtures are magic-tagged byte buffers. Its child fixtures and the R45 probes replace ensureBinary with a synthetic Node child; they do not prove a released native artifact, ABI, architecture or provenance."
+        ]
+      },
+      "redirects_and_errors": {
+        "disposition": "DOWNLOADER_REPAIR_SUPPORTED_PROXY_LIFECYCLE_GAP_CONFIRMED",
+        "observations": [
+          "Downloader permits credential-free HTTPS at each hop, resolves relative Location per current URL, permits at most five redirects, requests normal TLS validation, uses 15-second socket inactivity and a 30-second AbortController deadline per attempt, and limits bytes to 512 MiB. Both mirror attempts retain the same pin.",
+          "Non-200 responses, transport failures, aborted/truncated streams and pipeline failures reject. Unpublished temp paths are removed; unlink failure itself rejects. Normal cleanup/preservation is fixture-covered; forced filesystem cleanup failures are not claimed proven.",
+          "The cWS close-before-upgrade path has no rejection and leaves the caller pending (R45-CELL-02). Header/frame size bounding and a full WebSocket conformance audit were outside this bounded review."
+        ]
+      },
+      "secure_autostart": {
+        "disposition": "SUPPORTED_FOR_NEW_OWNED_STARTUP",
+        "observations": [
+          "New auto-election rejects inherited NEXUS_DISABLE_TLS=true, does not set an insecure opt-in, and leaves native TLS defaults enabled. Health uses a local CA/certificate, certificate hostname validation and expected nexus_id.",
+          "The independent synthetic child received neither NEXUS_DISABLE_TLS=true nor FABRIC_ALLOW_INSECURE_CORE=true. This is not released-native TLS integration evidence.",
+          "Explicit http:// joins/proxies and FABRIC_TLS=false address resolution remain operator-selected plaintext behavior, as disclosed. The launcher does not silently add either setting."
+        ]
+      },
+      "master_success": {
+        "disposition": "CORE_FAILURE_GUARDS_SUPPORTED_DEADLINE_CLAIM_PARTIAL",
+        "observations": [
+          "New owned election checks port availability before spawn, observes child error/exit, requires HTTP 200 JSON status=ok with expected nexus_id over validated TLS, and atomically publishes 0600 state. Main stops joining only for owned=true.",
+          "Retained fixtures and an independent early-exit child confirm failure rather than false success for an exited child. Wrong identity, busy port, spawn error and ordinary readiness timeout are covered by retained fixtures.",
+          "The deadline is checked before the awaited health request but not after it. A valid late response causes ready=true and state publication beyond the configured deadline (R45-CELL-01).",
+          "For reused state, expectedId is conditional on knownMaster.nexusId. A legacy state record without that field does not get an identity equality check; it returns owned=false rather than claiming a newly owned child.",
+          "No kernel socket-owner proof or cryptographic child-to-health attestation is supplied; R32 already disclosed this limit."
+        ]
+      },
+      "capacity": {
+        "disposition": "SUPPORTED_AS_JS_ENVIRONMENT_CLAIM_ONLY",
+        "observations": [
+          "Only os.cpus().length is advertised, explicitly a logical CPU count. RAM-derived disk and canned bandwidth offers were removed. SENTRY_DISABLE_STORAGE=true and unavailable disk/bandwidth status are passed.",
+          "Four retained main-path fixtures intercept joinCore to inspect the extra environment. They do not prove native parsing, actual storage refusal, schedulable CPU quotas or network capacity."
+        ]
+      },
+      "loopback_proxy_boundary": {
+        "disposition": "SUPPORTED_WITH_EXPLICIT_LOCAL_TRUST_AND_REMOTE_TRANSPORT_LIMITS",
+        "observations": [
+          "Default CONNECT and PAC listeners use 127.0.0.1. Non-loopback on either listener requires explicit allowRemote and a separate 16+ character password different from the Core token.",
+          "Configured inbound Proxy-Authorization is verified before cWS can forward the Core bearer. The bearer is written on secureConnect for TLS. Core/proxy credentials do not appear in PAC or the inspected logging paths.",
+          "Retained remote-auth fixtures use real loopback CONNECT sockets, assert 407 and zero upstream requests for absent/wrong credentials, and one upstream request for valid credentials. Their safe listener wrapper remaps requested wildcard binds to loopback; exposure on an actual LAN is not tested.",
+          "Unauthenticated loopback access is intentionally available to local processes by default. Explicit remote opt-in uses Basic authentication over HTTP and relies on an operator-trusted transport/network, as R32 discloses.",
+          "A pre-upgrade clean upstream close still strands an authorized CONNECT caller awaiting cWS (R45-CELL-02)."
+        ]
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "R45-CELL-01",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "classification": "CONFIRMED_RELIABILITY_AND_CONTRACT_GAP",
+      "related_finding": "R17-09",
+      "title": "In-flight health can exceed the startup deadline and still publish master readiness",
+      "location": {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "start_line": 148,
+        "end_line": 169,
+        "related_lines": [
+          81,
+          103
+        ]
+      },
+      "evidence": {
+        "probe": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+        "case": "late-health",
+        "configured_deadline_ms": 800,
+        "observed_elapsed_ms": 1468,
+        "owned": true,
+        "state_published": true,
+        "controls": [
+          "normal-health: owned=true at 656 ms",
+          "child-exits: rejected at 520 ms with no state publication"
+        ]
+      },
+      "cause": "tryElectMaster checks Date.now() only at while entry, then awaits tryHealth. The latter has an inactivity timeout, not a deadline tied to remaining startup time. An alive response is accepted without a post-await deadline check.",
+      "impact": "The advertised startup deadline is not a hard bound. Slow but active health responses can delay rejection or produce a success/state update after expiry. This reproduction involved a live TLS child with matching identity, not dead-child success or a TLS bypass.",
+      "recommendation": "Pass an absolute deadline/AbortSignal into health requests, destroy the request when remaining startup time expires, recheck the deadline immediately before publishing readiness, and stop/reap the owned child on timeout.",
+      "production_changed_by_R45": false
+    },
+    {
+      "id": "R45-CELL-02",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "classification": "CONFIRMED_RELIABILITY_LIFECYCLE_GAP",
+      "related_finding": "R17-07",
+      "title": "Clean upstream close before WebSocket upgrade never settles cWS",
+      "location": {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "start_line": 198,
+        "end_line": 216,
+        "caller_lines": [
+          238,
+          244
+        ]
+      },
+      "evidence": {
+        "probe": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+        "case": "ws-early-close",
+        "peer_closed": true,
+        "observation_window_ms": 350,
+        "promise_settled": false,
+        "control": "ws-upgrade-control resolved and promiseSettled=true"
+      },
+      "cause": "The socket close handler only invokes api.onClose when assigned. Before upgrade api.onClose is null and cWS neither resolves nor rejects. A closed socket no longer supplies its inactivity timer; startProxy awaits the unresolved promise before it can send 502.",
+      "impact": "A normal FIN during handshake can leave a CONNECT client and async work waiting without a response or bounded completion. The experiment observed pending for 350 ms; the persistent lifecycle gap is corroborated by the missing close/end rejection in source.",
+      "recommendation": "Use one settlement/cleanup path, reject end/close before upgrade, retain post-upgrade close callbacks, and enforce a handshake deadline with bounded buffers. Add a CONNECT-level close-before-101 regression.",
+      "present_in_old_source": true,
+      "production_changed_by_R45": false
+    }
+  ],
+  "fixture_verification": {
+    "path": "audit/reality/raw/cell45/fixture-reconciliation.json",
+    "method": "Read exact fixture selection and implementation; decode base64/zlib source cohort embedded in the actual final offload driver; compare SHA-256 with production/test bytes, both reported preimages, final manifest and actual R32_RESULT static hashes; parse each raw result/exit/stdout/stderr and compare exact nested reports and scenario order.",
+    "raw_original_path": "C:/Users/Unkno/.codex/worktrees/project-reality/r32-cell-runtime-20261208/head-final-output.jsonl",
+    "raw_snapshot": "audit/reality/raw/cell45/inputs/head-final-output.jsonl",
+    "raw_sha256": "1bedbbdfbb2dbf17011df8331b38520d4295d1e45b540e7789a6b4d27ecaa575",
+    "driver_original_path": "C:/Users/Unkno/.codex/worktrees/project-reality/r32-cell-runtime-20261208/head-final.py",
+    "driver_sha256": "f11328a1d410584b0d367aaafc3bf566353ac2df32bb06fcc9f52b820b19eb4f",
+    "raw_node": "vps-5a8c6940",
+    "raw_node_runtime": "/usr/bin/node",
+    "raw_cpu_affinity": [
+      0,
+      1
+    ],
+    "raw_suites": [
+      {
+        "mode": "repaired",
+        "process_exit": 0,
+        "suite": "all",
+        "effective_uid": 65534,
+        "total": 49,
+        "passed": 49,
+        "failed": 0,
+        "seconds": 33.728,
+        "exact_order": true,
+        "unique": true,
+        "no_timeouts": true,
+        "exact_report_match": true
+      },
+      {
+        "mode": "baseline",
+        "process_exit": 1,
+        "suite": "causal",
+        "effective_uid": 65534,
+        "total": 28,
+        "passed": 0,
+        "failed": 28,
+        "seconds": 23.623,
+        "exact_order": true,
+        "unique": true,
+        "no_timeouts": true,
+        "exact_report_match": true
+      }
+    ],
+    "current_selection": "47 JS scenarios plus missing-pin hook and transport-failure hook = 49",
+    "old_selection": "27 common-API scenarios plus transport-failure hook = 28",
+    "all_old_selected_in_current": true,
+    "raw_syntax": [
+      {
+        "file": "packages/fabric-cell/install.js",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "file": "packages/fabric-cell/bin/fabric-cell.js",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "file": "scripts/reality/test_cell32_fixture.js",
+        "exit": 0,
+        "stderr": ""
+      }
+    ],
+    "manifest_qualification": "source-manifest.json is an earlier cohort: three hashes differ. final-sources.json, final embedded payload, final raw receipt and current four files all match. Do not bind final results to the initial manifest.",
+    "causal_qualification": [
+      "The final driver outer success gate requires only some old failures, not exactly 28. Independent enumeration here establishes the actual 28/28 old failures.",
+      "Not all 28 old failures are independent behavioral defects: election-success first fails on the new owned field, help is documentation, and download-absolute also traverses a relative hop. These are regression controls, not 28 exploit demonstrations. Old exit/timeout checks do independently reach missing-rejection assertions, and the old transport hook failure exits 0.",
+      "Artifact verification, main-path capacity and synthetic-child execution are separate seams. Neither retained suite nor the new probe establishes a pinned released-native end-to-end execution chain."
+    ],
+    "full_suite_rerun": false
+  },
+  "new_independent_probe": {
+    "purpose": "Close material deadline and pre-upgrade close gaps absent from retained R32 scenarios; do not repeat the full suite.",
+    "jobs": 1,
+    "cpu_per_job": 2,
+    "network": "Loopback-only fixture listeners and guarded HTTP/HTTPS/net/TLS requests. Target example.invalid is only encoded into a loopback WebSocket request; no target DNS lookup or external connection occurs.",
+    "command": "ms-offload -Cmd \"msc status && python3 driver.py\"",
+    "working_directory": "audit/reality/raw/cell45/probe-stage",
+    "retrieval": "ms-pull",
+    "receipt": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+    "receipt_sha256": "872dcf7d1a954c81df04afb5b7b3cef63b6fd66336145f6ec4c56fd36203cd54",
+    "node": "vps-5a8c6940",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "seconds": 4.318,
+    "process_exit": 0,
+    "timeout": false,
+    "control_observations": [
+      {
+        "case": "normal-health",
+        "configuredDeadlineMs": 800,
+        "elapsedMs": 656,
+        "owned": true,
+        "stateExists": true,
+        "childExitCode": null,
+        "childSignalCode": "SIGKILL",
+        "childReaped": true,
+        "logs": [
+          "[fabric] Master ready at https://localhost:45009",
+          "[fabric] Owned Core exited (SIGKILL)."
+        ]
+      },
+      {
+        "case": "child-exits",
+        "configuredDeadlineMs": 800,
+        "elapsedMs": 520,
+        "owned": false,
+        "error": "Core exited before readiness",
+        "stateExists": false,
+        "childExitCode": 9,
+        "childSignalCode": null,
+        "childReaped": true,
+        "logs": []
+      },
+      {
+        "case": "ws-upgrade-control",
+        "observationWindowMs": 350,
+        "peerClosed": false,
+        "outcome": "resolved",
+        "promiseSettled": true
+      }
+    ],
+    "defect_reproductions": [
+      {
+        "case": "late-health",
+        "configuredDeadlineMs": 800,
+        "elapsedMs": 1468,
+        "owned": true,
+        "stateExists": true,
+        "childExitCode": null,
+        "childSignalCode": "SIGKILL",
+        "childReaped": true,
+        "logs": [
+          "[fabric] Master ready at https://localhost:41667",
+          "[fabric] Owned Core exited (SIGKILL)."
+        ]
+      },
+      {
+        "case": "ws-early-close",
+        "observationWindowMs": 350,
+        "peerClosed": true,
+        "outcome": "pending",
+        "promiseSettled": false
+      }
+    ],
+    "input_hashes": [
+      {
+        "path": "fabric-cell.js",
+        "local": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+        "executed": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689"
+      },
+      {
+        "path": "probe.cjs",
+        "local": "7158e3e5685027460c503f756cbb23d15062b7bda03c90b55d2a3309ac6708b4",
+        "executed": "7158e3e5685027460c503f756cbb23d15062b7bda03c90b55d2a3309ac6708b4"
+      },
+      {
+        "path": "driver.py",
+        "local": "11c856a086dba54e367672409477db09deea80206a8a88c03f5052a34701a243",
+        "executed": "11c856a086dba54e367672409477db09deea80206a8a88c03f5052a34701a243"
+      }
+    ],
+    "cleanup": {
+      "children": [
+        {
+          "pid": 2635863,
+          "exitCode": null,
+          "signalCode": "SIGKILL"
+        },
+        {
+          "pid": 2635963,
+          "exitCode": null,
+          "signalCode": "SIGKILL"
+        },
+        {
+          "pid": 2636043,
+          "exitCode": 9,
+          "signalCode": null
+        }
+      ],
+      "allChildrenReaped": true,
+      "openFixtureSockets": 0,
+      "scratchRemoved": true
+    },
+    "harness_exit_meaning": "Exit 0 means the three controls behaved as expected and both defects reproduced. It is not a clean production pass.",
+    "seams": [
+      "Exact frozen CLI source runs in a VM; only module entry is suppressed by require.main not equaling module. Function bodies are not rewritten.",
+      "ensureBinary is replaced by a test-only Node executable path. It launches three real child processes with local TLS/expected-identity behavior; no released native binary is executed.",
+      "The WebSocket probe uses real local TCP sockets and actual cWS logic, an explicit plaintext fixture Core URL and a clean FIN. Production TLS defaults are unchanged."
+    ],
+    "privilege": "New job UID was not separately recorded; no unprivileged-execution claim is made for R45. R32 retained suites record UID 65534.",
+    "infrastructure_note": "msc status emitted the previously observed fleet KeyError: studio. The following driver nevertheless ran and wrote an exit-0 receipt, retrieved with matching source/probe/driver hashes. No infrastructure repair was attempted."
+  },
+  "residual_limits": [
+    "Independent trusted platform-specific release pins still require a release owner; no values were invented or trusted via a mutable neighboring checksum URL.",
+    "No release download, installation, ABI/architecture certification, real enrollment/credentials, native admission/storage behavior or end-to-end distributed joining was verified.",
+    "The old/preimage hashes match the R32 report and its embedded executed payload; this bounded review did not reread or re-certify every auxiliary R17/Go source reference.",
+    "Regular-file cache validation and atomic publication do not provide a descriptor-bound execution proof or prevent all same-user/concurrent path replacements. Native child fixtures bypass this integration seam.",
+    "The proxy is intentionally available to local processes by default. Explicit remote opt-in still requires trusted transport. The safe retained fixture remaps wildcard binds to loopback.",
+    "R32 disclosed no cryptographic child-to-health attestation or OS socket-owner proof. The new late-readiness finding concerns the deadline contract, not an observed wrong-child identity acceptance.",
+    "No production-ready or deployment claim is made; source fixes for the two findings remain with the owning repair agent/main."
+  ],
+  "final_input_readback": {
+    "all_unchanged": true,
+    "files": [
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "initial_sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+        "final_sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+        "unchanged": true
+      },
+      {
+        "path": "packages/fabric-cell/install.js",
+        "initial_sha256": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+        "final_sha256": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+        "unchanged": true
+      },
+      {
+        "path": "scripts/reality/test_cell32.py",
+        "initial_sha256": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+        "final_sha256": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+        "unchanged": true
+      },
+      {
+        "path": "scripts/reality/test_cell32_fixture.js",
+        "initial_sha256": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+        "final_sha256": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/workers/cell32-repair.json",
+        "initial_sha256": "cf2b1057961faf3fa3b1b66029590f37f9929967fb9f392e50b0d0ed4c3615ae",
+        "final_sha256": "cf2b1057961faf3fa3b1b66029590f37f9929967fb9f392e50b0d0ed4c3615ae",
+        "unchanged": true
+      }
+    ]
+  },
+  "evidence": {
+    "raw_root": "audit/reality/raw/cell45",
+    "hash_manifest": "audit/reality/raw/cell45/sha256-manifest.json",
+    "manifest_note": "The manifest binds these raw artifacts and the canonical R45 report. Its own digest is emitted after readback, avoiding a circular self-hash.",
+    "artifacts": [
+      {
+        "path": "audit/reality/raw/cell45/inputs/cell32-repair.json",
+        "bytes": 102830,
+        "sha256": "cf2b1057961faf3fa3b1b66029590f37f9929967fb9f392e50b0d0ed4c3615ae"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/fabric-cell.js",
+        "bytes": 21589,
+        "sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/install.js",
+        "bytes": 5561,
+        "sha256": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/test_cell32.py",
+        "bytes": 6466,
+        "sha256": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/test_cell32_fixture.js",
+        "bytes": 18635,
+        "sha256": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/source-manifest.json",
+        "bytes": 564,
+        "sha256": "42959faaac90116eb6bae2ba54417fc8f8d551425a2a2b28ef6284e902797174"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/final-sources.json",
+        "bytes": 564,
+        "sha256": "3995085d00860ca3cf2eba11e89300f7cbedf40bb90dd7ca598ba43b25978c92"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/head-final.py",
+        "bytes": 51093,
+        "sha256": "f11328a1d410584b0d367aaafc3bf566353ac2df32bb06fcc9f52b820b19eb4f"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/head-final-output.jsonl",
+        "bytes": 58490,
+        "sha256": "1bedbbdfbb2dbf17011df8331b38520d4295d1e45b540e7789a6b4d27ecaa575"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/old-fabric-cell.js",
+        "bytes": 18257,
+        "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc"
+      },
+      {
+        "path": "audit/reality/raw/cell45/inputs/old-install.js",
+        "bytes": 2273,
+        "sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6"
+      },
+      {
+        "path": "audit/reality/raw/cell45/probe-stage/fabric-cell.js",
+        "bytes": 21589,
+        "sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689"
+      },
+      {
+        "path": "audit/reality/raw/cell45/probe-stage/probe.cjs",
+        "bytes": 6861,
+        "sha256": "7158e3e5685027460c503f756cbb23d15062b7bda03c90b55d2a3309ac6708b4"
+      },
+      {
+        "path": "audit/reality/raw/cell45/probe-stage/driver.py",
+        "bytes": 1359,
+        "sha256": "11c856a086dba54e367672409477db09deea80206a8a88c03f5052a34701a243"
+      },
+      {
+        "path": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+        "bytes": 2908,
+        "sha256": "872dcf7d1a954c81df04afb5b7b3cef63b6fd66336145f6ec4c56fd36203cd54"
+      },
+      {
+        "path": "audit/reality/raw/cell45/fixture-reconciliation.json",
+        "bytes": 11882,
+        "sha256": "277a0754e94e5f46deb58c93968538f98ec35d84e627d2cab4f7507f2622e4b0"
+      },
+      {
+        "path": "audit/reality/raw/cell45/source-semantic-review.json",
+        "bytes": 28204,
+        "sha256": "0b16d6b208c75ab89436783fa0589e950e9fa00a79e7d9339516e297db8a17fb"
+      },
+      {
+        "path": "audit/reality/raw/cell45/probe-results.json",
+        "bytes": 2041,
+        "sha256": "27f2f0d0a39042d70c4c39cace77c930970badfca8a2e296d078990752d92f35"
+      }
+    ]
+  },
+  "handoff": {
+    "required_source_followups": [
+      "Enforce the startup absolute deadline across the health request and before publishing state; retain child teardown on timeout.",
+      "Reject WebSocket end/close before upgrade with one bounded settlement/cleanup path; add CONNECT-level regression coverage."
+    ],
+    "retain_supported_repairs": [
+      "Independent sentry/server pins and validated atomic publication",
+      "HTTPS bounded redirect downloader and ordinary stream failure cleanup",
+      "TLS default new auto-election with ordinary child failure rejection",
+      "Loopback proxy/PAC defaults plus explicit separate remote authentication",
+      "Logical CPU only; disk/bandwidth unavailable and storage disabled"
+    ],
+    "no_owned_source_repair_performed": true
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "task": "R42-NPM-NATIVE-DESTINATION",
+  "date": "2026-12-08",
+  "status": "source_repaired_and_remote_regressions_passed",
+  "scope": {
+    "modified": [
+      "npm-package/bin/fabric.js"
+    ],
+    "new": [
+      "scripts/reality/npm42.test.cjs",
+      "scripts/reality/npm42-resolver.py",
+      "audit/reality/workers/npm42-repair.json"
+    ],
+    "raw_directory": "audit/reality/raw/npm42/6c9e42a1",
+    "only_fabric_destination_environment_hunks": true,
+    "other_npm_files_unchanged": true,
+    "central_reports_edited": false,
+    "workspace_git_index_or_history_changed": false,
+    "agents_used": false
+  },
+  "root_cause": {
+    "native_source": "sentry/cmd/agent/main.go",
+    "native_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+    "references": {
+      "wsSchemeForPort": 1719,
+      "url_constructor": 1763,
+      "parseAddr": 1820,
+      "tls_environment": 1913,
+      "tls_verification": 1918,
+      "token_environment": 2932,
+      "address_environment": 2933
+    },
+    "observation": "The native agent consumes NEXUS_ADDR (default localhost:9090), not SENTRY_CORE_URL. The original wrapper left NEXUS_ADDR inherited, so an explicit CLI destination could resolve to a stale inherited host.",
+    "fixture": "Source-extracted unchanged parseAddr/wsSchemeForPort, native main environment reads, actual url.URL expression with /ws, and TLS verification selection. Stdlib-only Go fixture; never dials, enrolls or runs the full agent."
+  },
+  "repair": {
+    "functions": [
+      "cmdAgent",
+      "cmdConnectComputer"
+    ],
+    "description": "Keep legacy SENTRY_CORE_URL while supplying authoritative NEXUS_ADDR. Explicit http/ws selects ws; https/wss selects wss even on custom ports. Raw addresses preserve native default port 9090, inherited SENTRY_WS_SCHEME, and port-443 WSS inference.",
+    "urls": "Scheme URLs use default ports 80/443 when omitted. Empty path, /, /ws and /ws/ map to the native fixed /ws endpoint. Unsupported paths, credentials, query/fragment, whitespace, unsupported schemes and invalid/out-of-range ports fail before native child launch.",
+    "preserved": [
+      "NEXUS_AUTH_TOKEN flag/positional/environment behavior",
+      "TLS certificate verification default and native SENTRY_TLS_INSECURE/FABRIC_TLS_INSECURE precedence",
+      "node identity/group/offering/no-storage handoff",
+      "native child arguments, exit and signal behavior",
+      "all unrelated npm source bytes"
+    ]
+  },
+  "source_hashes": {
+    "preimage_fabric": "cd2bee934a5e3872af891719b9ccaed98f702a03faca10eb3fee04658b6fabca",
+    "candidate": {
+      "npm-package/bin/fabric.js": "711dd23938e286785c7127999684826b59ef30ee13b2d5c5148f4af46bd50936",
+      "scripts/reality/npm42.test.cjs": "466e55a29d8fff6cdccfcb29910f8287a5578102b77cf99f94822f2b3ad290a1",
+      "scripts/reality/npm42-resolver.py": "010fdedc7036883c8a6e06d78c41b6092078faedb9cdfe5faf563951972abbc2"
+    },
+    "unchanged_support": {
+      "sentry/cmd/agent/main.go": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "scripts/reality/npm33.test.cjs": "c219558b10539c798c8488d662bd67c34e62321ccfff69fc5e6d9d64f593d033",
+      "npm-package/bin/artifacts.js": "75e05463f7413c41907945c807422120fd03eb27e32d76f11da736cdd8f1f7e8",
+      "npm-package/bin/child.js": "3c2c9691a67931855bbb4090bf76ec759da4d6fed66a1dac8bc4ab16222e9f87",
+      "npm-package/bin/download.js": "4e0329019819b97127637ce8bb96d224e610d9096431e88408d6390496b9285e",
+      "npm-package/bin/connect.js": "368a92fb40b6f603ca3f37095950bfb66aeb6ced0660ad65b2d03f4e88306c9c",
+      "npm-package/bin/server.js": "4e80683718307cd59835185a6d54bfae8a21d489f0cf638f7fb79ff976c44a8d",
+      "npm-package/bin/agent.js": "6d1bc4a74ede1e98269f1290544064099030315d2b69f836c14a8b710d033847",
+      "npm-package/package.json": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192"
+    }
+  },
+  "verification": {
+    "execution": "ms-offload only; generated files retrieved with ms-pull. Local operations were file reads/edits/hash comparisons only.",
+    "toolchains": {
+      "/home/ms-terminal/.cache/codex-reality-node-v22.16.0-linux-x64/node-v22.16.0-linux-x64/bin/node": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+      "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+    },
+    "node": "v22.16.0",
+    "go": "go version go1.26.3 linux/amd64",
+    "offline_go": {
+      "GOTOOLCHAIN": "local",
+      "GOWORK": "off",
+      "GOPROXY": "off",
+      "GOSUMDB": "off",
+      "GOMAXPROCS": 2,
+      "build_parallelism": 2
+    },
+    "red": {
+      "counts": {
+        "tests": 61,
+        "pass": 3,
+        "fail": 58,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "example_expected": "wss://mesh.invalid:443/ws",
+      "example_actual": "ws://stale.invalid:7777/ws",
+      "receipt": "audit/reality/raw/npm42/6c9e42a1/evidence/red.json",
+      "commit": "9ed8ceaca3ca2d3c16982577f4427494cb126104",
+      "archive_sha256": "918f5db294d4ac0f4e7ac89505c7f2bf821b69842de7a87424d031f01815bf31"
+    },
+    "green": {
+      "counts": {
+        "tests": 61,
+        "pass": 61,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "receipt": "audit/reality/raw/npm42/6c9e42a1/evidence/green.json",
+      "commit": "39cf76ee5210e49e804687c6f451407e4754b533",
+      "archive_sha256": "71eb957632f7d573be46d0eae78c8aa8188c4931b500c15be240f1c092738ca0"
+    },
+    "npm33": {
+      "counts": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "selection": "Whole unchanged scripts/reality/npm33.test.cjs, unsharded; no test-name filter; 38 tests is the denominator.",
+      "actual_child_fixtures": [
+        "status",
+        "server",
+        "agent"
+      ],
+      "source_sha256": "c219558b10539c798c8488d662bd67c34e62321ccfff69fc5e6d9d64f593d033"
+    },
+    "native_fixture_identical_red_green": true,
+    "source_hashes_unchanged_during_both_jobs": true,
+    "all_12_live_source_files_match_green_receipt": true,
+    "cpu_limits": {
+      "task": "R42-NPM-NATIVE-DESTINATION",
+      "max_concurrent_jobs": 2,
+      "actual_max_concurrent_test_jobs": 1,
+      "cpus_per_test_job": 2,
+      "phases": [
+        {
+          "phase": "red",
+          "host": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "archive_sha256": "918f5db294d4ac0f4e7ac89505c7f2bf821b69842de7a87424d031f01815bf31",
+          "started_unix": 1796675209.290918,
+          "finished_unix": 1796675213.9244392,
+          "npm42": {
+            "tests": 61,
+            "pass": 3,
+            "fail": 58,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "phase": "green",
+          "host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "archive_sha256": "71eb957632f7d573be46d0eae78c8aa8188c4931b500c15be240f1c092738ca0",
+          "started_unix": 1796675320.193737,
+          "finished_unix": 1796675325.0651846,
+          "npm42": {
+            "tests": 61,
+            "pass": 61,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "npm33": {
+            "tests": 38,
+            "pass": 38,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ],
+      "metadata_packing": {
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "pack_threads": 2,
+        "initial_metadata_packer_deviation": "Initial bundle output advertised up to 12 threads; test workers were pinned to two CPUs throughout. Initial bundle retained. Subsequent driver and finalizer pin metadata processing to two CPUs.",
+        "initial_bundle_sha256": "1655bae18d8318d263ce4f2e9fa3d7e1cccd96c948fb6ab7a107b34bfc85c10d",
+        "bounded_bundle_sha256": "1655bae18d8318d263ce4f2e9fa3d7e1cccd96c948fb6ab7a107b34bfc85c10d",
+        "bundle_exit": 0,
+        "bundle_stdout": "",
+        "bundle_stderr": "",
+        "verify_exit": 0,
+        "verify_stdout": "The bundle contains these 2 refs:\n39cf76ee5210e49e804687c6f451407e4754b533 refs/heads/codex/npm42-evidence\n39cf76ee5210e49e804687c6f451407e4754b533 HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\n",
+        "verify_stderr": "/root/projects/reality-npm42-20261208-6c9e42a1/evidence/red-green.bundle is okay\n"
+      }
+    }
+  },
+  "evidence": {
+    "staging_directory": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-npm42-20261208-6c9e42a1",
+    "manifest": "audit/reality/raw/npm42/6c9e42a1/evidence-manifest.json",
+    "manifest_sha256": "aab880bda43da037bae6f7a638b1e80542010964548f3616a0bed51bb2ebdf64",
+    "bundle": "audit/reality/raw/npm42/6c9e42a1/evidence/red-green.bundle",
+    "bundle_sha256": "1655bae18d8318d263ce4f2e9fa3d7e1cccd96c948fb6ab7a107b34bfc85c10d",
+    "source_controls": "Separate evidence repository on the offload head; original and repaired snapshots committed with identical tests. Shared workspace git was untouched."
+  },
+  "limits": {
+    "missing_current_build_sentry": {
+      "path": "npm-package/bin/fabric-sentry-linux-amd64",
+      "exists": false,
+      "error": "ENOENT",
+      "owner": "main coordinates current-build artifact"
+    },
+    "not_claimed": [
+      "executable integrity or provenance",
+      "full native agent build/runtime validation",
+      "TLS handshake or live network verification",
+      "live enrollment/admission",
+      "production deployment or production readiness"
+    ],
+    "tested_platform": "Native resolver Go fixture on linux/amd64; npm33 includes VM platform matrix plus three Linux actual-child fixtures.",
+    "operational_deviation": "Initial bundle output advertised up to 12 threads; test workers were pinned to two CPUs throughout. Initial bundle retained. Subsequent driver and finalizer pin metadata processing to two CPUs."
+  }
+}

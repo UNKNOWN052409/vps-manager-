@@ -7,8 +7,8 @@
 package lb
 
 import (
-	"fmt"
 	"context"
+	"fmt"
 	"log/slog"
 	"math"
 	"net"
@@ -36,7 +36,7 @@ const (
 	defaultMaxActiveConns  = 50
 	defaultRateLimit       = 100.0 // req/s
 	defaultRateBurst       = 20
-	defaultCircuitFaults   = 10    // faults before circuit opens
+	defaultCircuitFaults   = 10 // faults before circuit opens
 	defaultCircuitWindow   = 30 * time.Second
 	defaultCircuitCooldown = 60 * time.Second
 	defaultBackendTimeout  = 30 * time.Second
@@ -82,14 +82,14 @@ type Backend struct {
 	BackendTimeout  time.Duration // per-request timeout; 0 = default (30s)
 
 	// circuit breaker state (internal)
-	faults          []time.Time    // sliding window fault timestamps
+	faults          []time.Time // sliding window fault timestamps
 	circuitState    circuitState
 	circuitOpenedAt time.Time
 
 	// rate limiter state (internal)
-	rlTokens   float64
-	rlLast     time.Time
-	rlMu       sync.Mutex
+	rlTokens float64
+	rlLast   time.Time
+	rlMu     sync.Mutex
 
 	mu sync.RWMutex
 }
@@ -151,7 +151,11 @@ func (b *Backend) rlAllow() bool {
 func (b *Backend) circuitAllow() bool {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
+	return b.circuitAllowLocked()
+}
 
+// circuitAllowLocked requires b.mu to be held for reading or writing.
+func (b *Backend) circuitAllowLocked() bool {
 	switch b.circuitState {
 	case circuitClosed:
 		return true
@@ -192,10 +196,30 @@ func (b *Backend) recordFault() {
 	}
 }
 
-// canAccept checks all DDoS guards before forwarding a request.
+// canAccept checks all DDoS guards and consumes a rate token on success,
+// without reserving a connection. Forwarding requests must use tryAcquire.
 func (b *Backend) canAccept() (bool, string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.canAcceptLocked()
+}
+
+// tryAcquire checks admission and reserves a connection in one critical section.
+func (b *Backend) tryAcquire() (bool, string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if ok, reason := b.canAcceptLocked(); !ok {
+		return false, reason
+	}
+	b.ActiveConns++
+	return true, ""
+}
+
+// canAcceptLocked requires b.mu to be held for writing. The lock order is
+// b.mu then b.rlMu; do not call the locking circuitAllow wrapper here.
+func (b *Backend) canAcceptLocked() (bool, string) {
 	// 1. Circuit breaker — fast fail
-	if !b.circuitAllow() {
+	if !b.circuitAllowLocked() {
 		return false, "circuit open"
 	}
 
@@ -217,7 +241,11 @@ func (b *Backend) canAccept() (bool, string) {
 func (b *Backend) Score() float64 {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
+	return b.scoreLocked()
+}
 
+// scoreLocked requires b.mu to be held for reading or writing.
+func (b *Backend) scoreLocked() float64 {
 	if !b.Healthy {
 		return math.MaxFloat64
 	}
@@ -242,7 +270,7 @@ type Balancer struct {
 	ipRL      *fleet.RateLimiter
 	ipRLRate  float64
 	ipRLBurst int
-	mlClient *mlbridge.Client
+	mlClient  *mlbridge.Client
 }
 
 // New creates a load balancer. The proxy listens on a user-configured port.
@@ -396,7 +424,7 @@ func (b *Balancer) BestBackendWithOffering(service, offeringType string) *Backen
 				}
 			}
 		}
-		score := be.Score()
+		score := be.scoreLocked()
 		be.mu.RUnlock()
 		if score < bestScore {
 			bestScore = score
@@ -451,8 +479,8 @@ func (b *Balancer) director(req *http.Request) {
 	addr := best.Address
 	best.mu.RUnlock()
 
-	// DDoS guard check before forwarding
-	if ok, reason := best.canAccept(); !ok {
+	// Check every guard and reserve capacity before forwarding.
+	if ok, reason := best.tryAcquire(); !ok {
 		slog.Warn("[LB] Rejected", "path", req.URL.Path, "backend", addr, "reason", reason)
 		// Use a wrapped error so errorHandler returns 503 instead of 502
 		ctx := context.WithValue(req.Context(), lbRejectReason, reason)
@@ -460,13 +488,9 @@ func (b *Balancer) director(req *http.Request) {
 		return
 	}
 
-	// Track active connection
-	best.mu.Lock()
-	best.ActiveConns++
-	best.mu.Unlock()
-
-	// Store selected backend in request context so errorHandler can find it
+	// Share completion state across request copies and both proxy hooks.
 	ctx := context.WithValue(req.Context(), lbBackendKey, best)
+	ctx = context.WithValue(ctx, lbDecrementSentinel, &sync.Once{})
 
 	*req = *req.WithContext(ctx)
 
@@ -476,27 +500,47 @@ func (b *Balancer) director(req *http.Request) {
 	req.URL.Host = target.Host
 	req.Host = target.Host
 
-	slog.Info("[LB] Route", "path", req.URL.Path, "backend", addr, "score", best.Score(), "cpu", best.CPUUsage, "ram", best.RAMUsagePercent)
+	best.mu.RLock()
+	score, cpu, ram := best.scoreLocked(), best.CPUUsage, best.RAMUsagePercent
+	best.mu.RUnlock()
+	slog.Info("[LB] Route", "path", req.URL.Path, "backend", addr, "score", score, "cpu", cpu, "ram", ram)
+}
+
+// completeBackendRequest releases a reservation at most once across response and
+// error callbacks, including callbacks receiving different request copies.
+func completeBackendRequest(req *http.Request, complete func(*Backend)) {
+	best, ok := req.Context().Value(lbBackendKey).(*Backend)
+	if !ok || best == nil {
+		return
+	}
+	if once, ok := req.Context().Value(lbDecrementSentinel).(*sync.Once); ok {
+		once.Do(func() { complete(best) })
+		return
+	}
+	// Retain support for callers supplying a backend context without director.
+	if req.Context().Value(lbDecrementSentinel) != nil {
+		return
+	}
+	complete(best)
+	ctx := context.WithValue(req.Context(), lbDecrementSentinel, true)
+	*req = *req.WithContext(ctx)
 }
 
 func (b *Balancer) modifyResponse(resp *http.Response) error {
-	// Decrement active conn after a successful backend response.
-	if best, ok := resp.Request.Context().Value(lbBackendKey).(*Backend); ok && best != nil {
+	// Any backend HTTP response, including 500, completes the reservation.
+	completeBackendRequest(resp.Request, func(best *Backend) {
 		best.mu.Lock()
 		if best.ActiveConns > 0 {
 			best.ActiveConns--
 		}
-		// If circuit was half-open, successful response means it's healed
+		// If circuit was half-open, a backend response means it's healed.
 		if best.circuitState == circuitHalfOpen || best.circuitState == circuitOpen {
 			best.circuitState = circuitClosed
 			best.faults = nil
 			slog.Info("[LB] Circuit CLOSED", "node", best.NodeID, "service", best.Service)
 		}
 		best.mu.Unlock()
-		// Mark so errorHandler won't double-decrement.
-		ctx := context.WithValue(resp.Request.Context(), lbDecrementSentinel, true)
-		*resp.Request = *resp.Request.WithContext(ctx)
-	}
+	})
 	return nil
 }
 
@@ -515,20 +559,15 @@ func (b *Balancer) errorHandler(w http.ResponseWriter, r *http.Request, err erro
 		return
 	}
 
-	// Skip decrement if modifyResponse already handled it.
-	if r.Context().Value(lbDecrementSentinel) != nil {
-		http.Error(w, "Backend unavailable: "+err.Error(), http.StatusBadGateway)
-		return
-	}
-	if best, ok := r.Context().Value(lbBackendKey).(*Backend); ok && best != nil {
+	completeBackendRequest(r, func(best *Backend) {
 		best.mu.Lock()
 		if best.ActiveConns > 0 {
 			best.ActiveConns--
 		}
 		best.mu.Unlock()
-		// Record fault for circuit breaker
+		// Record only the first terminal callback's transport failure.
 		best.recordFault()
-	}
+	})
 	http.Error(w, "Backend unavailable: "+err.Error(), http.StatusBadGateway)
 }
 

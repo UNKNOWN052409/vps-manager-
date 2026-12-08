@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/protocol"
 )
 
 // ── Bandwidth Aggregator ──
@@ -142,12 +143,12 @@ func (bp *BandwidthProxy) Stats() map[string]interface{} {
 		totalBW += r.Weight
 	}
 	return map[string]interface{}{
-		"total_nodes":  len(bp.routes),
-		"total_bw_gb":  totalBW,
-		"routes":       routes,
-		"proxy_port":   bp.port,
-		"proxy_url":    fmt.Sprintf("http://localhost:%d", bp.port),
-		"scheduler":    bp.scheduler != nil,
+		"total_nodes": len(bp.routes),
+		"total_bw_gb": totalBW,
+		"routes":      routes,
+		"proxy_port":  bp.port,
+		"proxy_url":   fmt.Sprintf("http://localhost:%d", bp.port),
+		"scheduler":   bp.scheduler != nil,
 	}
 }
 
@@ -729,17 +730,20 @@ func (ss *SOCKSServer) writeSOCKSError(conn net.Conn, replyCode byte) {
 // ComputerSpec describes the aggregated resources of the virtual computer.
 // This is what clients see when they connect — one machine, not 10 VPS.
 type ComputerSpec struct {
-	CPUCores    int            `json:"cpu_cores"`
-	CPUGHz      float64        `json:"cpu_ghz"`
-	RAMGB       float64        `json:"ram_gb"`
-	GPUs        int            `json:"gpus"`
-	GPUModels   []string       `json:"gpu_models"`
-	VRAMGB      float64        `json:"vram_gb"`
-	DiskGB      uint64         `json:"disk_gb"`
-	BandwidthGB uint64         `json:"bandwidth_gb"`
-	NodeCount   int            `json:"node_count"`
-	OnlineNodes int            `json:"online_nodes"`
-	Offering    map[string]int `json:"offering"` // type → count (e.g., "gpu": 3, "storage": 2)
+	// Capacity reports scoped visible ceilings; legacy CPU/RAM remain zero
+	// unless every online contribution has measured effective evidence.
+	Capacity    *protocol.CapacityEnvelope `json:"capacity,omitempty"`
+	CPUCores    int                        `json:"cpu_cores"`
+	CPUGHz      float64                    `json:"cpu_ghz"`
+	RAMGB       float64                    `json:"ram_gb"`
+	GPUs        int                        `json:"gpus"`
+	GPUModels   []string                   `json:"gpu_models"`
+	VRAMGB      float64                    `json:"vram_gb"`
+	DiskGB      uint64                     `json:"disk_gb"`
+	BandwidthGB uint64                     `json:"bandwidth_gb"`
+	NodeCount   int                        `json:"node_count"`
+	OnlineNodes int                        `json:"online_nodes"`
+	Offering    map[string]int             `json:"offering"` // type → count (e.g., "gpu": 3, "storage": 2)
 }
 
 // ── VirtualComputer — the unified machine ──
@@ -754,6 +758,7 @@ type VirtualComputer struct {
 	manager     *fleet.Manager
 	nodes       []string // all known node IDs
 	lastCompute time.Time
+	now         func() time.Time
 
 	// Aggregated specs (computed on each refresh)
 	spec ComputerSpec
@@ -764,6 +769,7 @@ type VirtualComputer struct {
 
 // NodeResources tracks what a single node contributes.
 type NodeResources struct {
+	Capacity *protocol.CapacityEnvelope `json:"capacity,omitempty"`
 	NodeID   string
 	CPUCores int
 	CPUGHz   float64
@@ -782,8 +788,18 @@ type NodeResources struct {
 
 // NewVirtualComputer creates a virtual computer backed by the fleet manager.
 func NewVirtualComputer(mgr *fleet.Manager) *VirtualComputer {
+	return NewVirtualComputerWithClock(mgr, time.Now)
+}
+
+// NewVirtualComputerWithClock injects consumer time without restamping observations.
+// A nil clock uses the current time.
+func NewVirtualComputerWithClock(mgr *fleet.Manager, now func() time.Time) *VirtualComputer {
+	if now == nil {
+		now = time.Now
+	}
 	return &VirtualComputer{
 		manager:       mgr,
+		now:           now,
 		nodeResources: make(map[string]NodeResources),
 	}
 }
@@ -794,8 +810,11 @@ func (vc *VirtualComputer) Refresh() {
 	vc.mu.Lock()
 	defer vc.mu.Unlock()
 
+	now := vc.currentTime()
 	allNodes := vc.manager.ListNodes()
 	spec := ComputerSpec{}
+	vc.nodeResources = make(map[string]NodeResources, len(allNodes))
+	var capacities []*protocol.CapacityEnvelope
 	offeringCounts := make(map[string]int)
 	gpuModels := make(map[string]int)
 
@@ -810,29 +829,20 @@ func (vc *VirtualComputer) Refresh() {
 
 		// Only alive nodes contribute to available resource totals
 		if n.Status == fleet.StatusAlive {
-			// Aggregate CPU
-			if n.Offering.CPUCores > 0 {
-				res.CPUCores = n.Offering.CPUCores
-				spec.CPUCores += n.Offering.CPUCores
-				spec.CPUGHz += n.Offering.CPUGHz
-			} else {
-				// Estimate: assume 2 cores if not declared
-				spec.CPUCores += 2
-				spec.CPUGHz += 2.0
-				res.CPUCores = 2
+			// Host utilization totals and legacy declarations cannot establish
+			// effective capacity. Preserve unknown and expose visible bounds in
+			// the envelope so a consumer can choose best effort explicitly.
+			res.Capacity = virtualCapacityAt(n.Offering.Capacity, now)
+			capacities = append(capacities, res.Capacity)
+			if cpu, ok := res.Capacity.BestEffortCPU(); ok && res.Capacity.CPUMillicores.State == protocol.CapacityMeasured && cpu/1000 <= int64(^uint(0)>>1) {
+				res.CPUCores = int(cpu / 1000)
+				if res.CPUCores > 0 && n.Offering.CPUGHz > 0 && !math.IsNaN(n.Offering.CPUGHz) && !math.IsInf(n.Offering.CPUGHz, 0) {
+					res.CPUGHz = n.Offering.CPUGHz
+					spec.CPUGHz += res.CPUGHz
+				}
 			}
-
-			// Aggregate RAM
-			if n.RAMTotal > 0 {
-				ramGB := n.RAMTotal / 1024 // MB → GB
-				spec.RAMGB += math.Max(ramGB, 0.5)
-				res.RAMGB = ramGB
-			} else if n.Offering.RAMGB > 0 {
-				spec.RAMGB += n.Offering.RAMGB
-				res.RAMGB = n.Offering.RAMGB
-			} else {
-				spec.RAMGB += 1.0 // minimum 1GB
-				res.RAMGB = 1.0
+			if ram, ok := res.Capacity.BestEffortMemory(); ok && res.Capacity.MemoryTotalBytes.State == protocol.CapacityMeasured {
+				res.RAMGB = float64(ram) / float64(1<<30)
 			}
 
 			// Aggregate GPU
@@ -859,9 +869,6 @@ func (vc *VirtualComputer) Refresh() {
 			if n.Offering.BWGB > 0 {
 				spec.BandwidthGB += n.Offering.BWGB
 				res.BWGB = n.Offering.BWGB
-			} else {
-				spec.BandwidthGB += 100 // assume 100GB if not declared
-				res.BWGB = 100
 			}
 
 			offering := string(n.Offering.Type)
@@ -884,6 +891,18 @@ func (vc *VirtualComputer) Refresh() {
 
 	spec.NodeCount = len(allNodes)
 	spec.Offering = offeringCounts
+	spec.Capacity = aggregateVisibleCapacity(capacities)
+	if cpu, ok := spec.Capacity.BestEffortCPU(); ok && spec.Capacity.CPUMillicores.State == protocol.CapacityMeasured && cpu/1000 <= int64(^uint(0)>>1) {
+		spec.CPUCores = int(cpu / 1000)
+	} else {
+		spec.CPUGHz = 0
+	}
+	if spec.CPUCores == 0 || math.IsNaN(spec.CPUGHz) || math.IsInf(spec.CPUGHz, 0) {
+		spec.CPUGHz = 0
+	}
+	if ram, ok := spec.Capacity.BestEffortMemory(); ok && spec.Capacity.MemoryTotalBytes.State == protocol.CapacityMeasured {
+		spec.RAMGB = float64(ram) / float64(1<<30)
+	}
 
 	// Collect GPU models
 	for model, count := range gpuModels {
@@ -895,7 +914,7 @@ func (vc *VirtualComputer) Refresh() {
 	sort.Strings(spec.GPUModels)
 
 	vc.spec = spec
-	vc.lastCompute = time.Now()
+	vc.lastCompute = now
 	vc.nodes = make([]string, len(allNodes))
 	for i, n := range allNodes {
 		vc.nodes[i] = n.ID
@@ -904,11 +923,122 @@ func (vc *VirtualComputer) Refresh() {
 	slog.Info("Virtual computer spec", "cores", spec.CPUCores, "ram_gb", spec.RAMGB, "gpus", spec.GPUs, "disk_gb", spec.DiskGB, "bandwidth_gb", spec.BandwidthGB, "nodes_online", spec.OnlineNodes, "nodes_total", spec.NodeCount)
 }
 
-// GetSpec returns the current aggregated computer spec.
+func (vc *VirtualComputer) currentTime() time.Time {
+	if vc.now != nil {
+		return vc.now()
+	}
+	return time.Now()
+}
+
+func virtualCapacityCurrent(capacity *protocol.CapacityEnvelope, now time.Time) bool {
+	if capacity == nil || capacity.AtUnixMS <= 0 || now.UnixMilli() <= 0 {
+		return false
+	}
+	age := now.Sub(time.UnixMilli(capacity.AtUnixMS))
+	return age >= -fleet.TelemetryFutureSkew && age <= fleet.TelemetryMaxAge
+}
+
+// Invalidation preserves provenance and original time, but withdraws numeric
+// bounds. Unknown is not measured zero, including for a once-measured zero.
+func invalidateVirtualCapacity(capacity *protocol.CapacityEnvelope) {
+	if capacity == nil {
+		return
+	}
+	for _, bound := range []*protocol.CapacityBound{&capacity.CPUMillicores, &capacity.MemoryTotalBytes, &capacity.MemoryAvailableBytes} {
+		bound.State = protocol.CapacityUnknown
+		bound.UpperBound = nil
+		bound.Uncertainty = append(bound.Uncertainty, protocol.CapacityIncompleteSample)
+	}
+	capacity.Limitations = append(capacity.Limitations, "Capacity timestamp is missing, stale, or too far in the future at consumer use.")
+}
+
+func virtualCapacityAt(capacity *protocol.CapacityEnvelope, now time.Time) *protocol.CapacityEnvelope {
+	out := protocol.CloneCapacityEnvelope(capacity)
+	if !virtualCapacityCurrent(out, now) {
+		invalidateVirtualCapacity(out)
+	}
+	return out
+}
+
+// aggregateVisibleCapacity sums ceilings only when every online node has usable
+// evidence for that resource. A partial sum is not a fleet upper bound. Sources,
+// oldest collection time and hidden-ancestor uncertainty survive aggregation.
+func aggregateVisibleCapacity(entries []*protocol.CapacityEnvelope) *protocol.CapacityEnvelope {
+	zeroCPU, zeroMemory, zeroAvailable := int64(0), int64(0), int64(0)
+	out := &protocol.CapacityEnvelope{
+		Scope:                protocol.CapacityScopeVisible,
+		CPUMillicores:        protocol.CapacityBound{State: protocol.CapacityMeasured, UpperBound: &zeroCPU},
+		MemoryTotalBytes:     protocol.CapacityBound{State: protocol.CapacityMeasured, UpperBound: &zeroMemory},
+		MemoryAvailableBytes: protocol.CapacityBound{State: protocol.CapacityMeasured, UpperBound: &zeroAvailable},
+		Limitations:          []string{"Sum of shared visible ceilings, not a dedicated machine, reservation, or workload admission decision."},
+	}
+	for _, entry := range entries {
+		if entry == nil {
+			entry = &protocol.CapacityEnvelope{}
+		}
+		if entry.AtUnixMS > 0 && (out.AtUnixMS == 0 || entry.AtUnixMS < out.AtUnixMS) {
+			out.AtUnixMS = entry.AtUnixMS
+		}
+		cpu, cpuOK := entry.BestEffortCPU()
+		ram, ramOK := entry.BestEffortMemory()
+		available, availableOK := entry.BestEffortMemoryAvailable()
+		addVisibleCapacity(&out.CPUMillicores, entry.CPUMillicores, cpu, cpuOK)
+		addVisibleCapacity(&out.MemoryTotalBytes, entry.MemoryTotalBytes, ram, ramOK)
+		addVisibleCapacity(&out.MemoryAvailableBytes, entry.MemoryAvailableBytes, available, availableOK)
+		out.Limitations = append(out.Limitations, entry.Limitations...)
+	}
+	if len(entries) == 0 {
+		addVisibleCapacity(&out.CPUMillicores, protocol.CapacityBound{}, 0, false)
+		addVisibleCapacity(&out.MemoryTotalBytes, protocol.CapacityBound{}, 0, false)
+		addVisibleCapacity(&out.MemoryAvailableBytes, protocol.CapacityBound{}, 0, false)
+	}
+	return out
+}
+
+func addVisibleCapacity(sum *protocol.CapacityBound, sample protocol.CapacityBound, value int64, usable bool) {
+	sum.Sources = append(sum.Sources, sample.Sources...)
+	sum.Uncertainty = append(sum.Uncertainty, sample.Uncertainty...)
+	if !usable || (sum.UpperBound != nil && value > math.MaxInt64-*sum.UpperBound) {
+		sum.State = protocol.CapacityUnknown
+		sum.UpperBound = nil
+		sum.Uncertainty = append(sum.Uncertainty, protocol.CapacityIncompleteSample)
+		return
+	}
+	if sample.State == protocol.CapacityUnknown {
+		sum.State = protocol.CapacityUnknown
+	}
+	if sum.UpperBound != nil {
+		*sum.UpperBound += value
+	}
+}
+
+// GetSpec returns an independent snapshot of the current aggregated spec.
 func (vc *VirtualComputer) GetSpec() ComputerSpec {
 	vc.mu.RLock()
 	defer vc.mu.RUnlock()
-	return vc.spec
+	spec := vc.spec
+	now := vc.currentTime()
+	spec.Capacity = virtualCapacityAt(spec.Capacity, now)
+	// Check every contribution: the oldest aggregate timestamp alone can hide
+	// a future-dated member if the consumer clock moves backwards.
+	for _, res := range vc.nodeResources {
+		if res.Status == string(fleet.StatusAlive) && !virtualCapacityCurrent(res.Capacity, now) {
+			invalidateVirtualCapacity(spec.Capacity)
+			break
+		}
+	}
+	if _, ok := spec.Capacity.BestEffortCPU(); !ok {
+		spec.CPUCores, spec.CPUGHz = 0, 0
+	}
+	if _, ok := spec.Capacity.BestEffortMemory(); !ok {
+		spec.RAMGB = 0
+	}
+	spec.GPUModels = append([]string(nil), spec.GPUModels...)
+	spec.Offering = make(map[string]int, len(vc.spec.Offering))
+	for kind, count := range vc.spec.Offering {
+		spec.Offering[kind] = count
+	}
+	return spec
 }
 
 // GetNodeResources returns resource info for all nodes.
@@ -916,7 +1046,15 @@ func (vc *VirtualComputer) GetNodeResources() []NodeResources {
 	vc.mu.RLock()
 	defer vc.mu.RUnlock()
 	out := make([]NodeResources, 0, len(vc.nodeResources))
+	now := vc.currentTime()
 	for _, res := range vc.nodeResources {
+		res.Capacity = virtualCapacityAt(res.Capacity, now)
+		if _, ok := res.Capacity.BestEffortCPU(); !ok {
+			res.CPUCores, res.CPUGHz = 0, 0
+		}
+		if _, ok := res.Capacity.BestEffortMemory(); !ok {
+			res.RAMGB = 0
+		}
 		out = append(out, res)
 	}
 	return out

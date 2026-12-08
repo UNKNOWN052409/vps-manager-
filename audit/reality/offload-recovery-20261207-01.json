@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-07T17:08:35.801Z",
+  "status": "HEAD_OFFLOAD_RECOVERED",
+  "session_id": 85700,
+  "command": "ms-offload \"msc status\"",
+  "cwd": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-integration-20261207-reality-06",
+  "exit_code": 0,
+  "observations": {
+    "daemon_keepalive": "RUNNING",
+    "daemon_repair": "RUNNING",
+    "fleet_http": {
+      "ok": 15,
+      "auth": 4,
+      "local_skipped": 1
+    },
+    "provider_auth_targets": [
+      "node-10",
+      "node-11",
+      "node-12",
+      "node-13"
+    ],
+    "http_serving_denominator": "15/20 according to msc status"
+  },
+  "limits": [
+    "Provider HTTP health is not authenticated SSH capacity eligibility.",
+    "No test, build, application start or live scheduler task ran in this command.",
+    "The local fallback TCP probes remain a separate reachability observation."
+  ],
+  "preserved_failures": [
+    "audit/reality/offload-transport-20261207-01.json",
+    "audit/reality/offload-connectivity-20261207-01.json"
+  ]
+}

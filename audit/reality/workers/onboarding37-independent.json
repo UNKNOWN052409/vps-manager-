@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "task_id": "R37-INSTALLER-INDEPENDENT",
+  "recorded_utc": "2026-12-07T20:16:39.458Z",
+  "status": "ACCEPT_BOUNDED_SOURCE_AND_EXECUTED_FIXTURE_CONTRACT",
+  "reviewer": "master independent of R28 implementation",
+  "implementation_report": {
+    "path": "audit/reality/workers/onboarding28-repair.json",
+    "sha256": "c535af6465a9fca7055181b603a0ea6001e38f49bacea80b32a79b9fb8253de0"
+  },
+  "review_method": "Read full production installer and regression suite; independently recompute original/normalized/current/test hashes; parse retained actual remote receipts and finalization envelope. No additional execution claimed.",
+  "source_bindings": {
+    "original_sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+    "normalized_preimage_sha256": "80539904138fcb8a5b39c84f59bf0798faae19bd452cdbead6dabd55b1cbf695",
+    "normalization": "CRLF to LF only; independently confirmed equality to preserved baseline original",
+    "candidate_sha256": "324430cac1707a2f51b2a05c23100b7bc0caf6e420a203886c4bf93f10a6b51e",
+    "test_sha256": "809d882cfd34aee9cb31cd568dec3e27f2f7635e6e01aa3c3e5254c7a8ddb087"
+  },
+  "actual_outcomes": {
+    "original_runtime": {
+      "root_tests": 24,
+      "unique_root_ids": 24,
+      "failed_root_methods": 20,
+      "failed_assertions": 28,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 1
+    },
+    "candidate_runtime": {
+      "root_tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0,
+      "euid": 0
+    },
+    "candidate_static": {
+      "root_tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0
+    },
+    "candidate_unprivileged": {
+      "root_tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0,
+      "euid": 65534
+    }
+  },
+  "accepted_contracts": [
+    "A required operator-trusted SHA-256 gates installed cache reuse and downloaded executable publication",
+    "Temporary file in destination directory; verification and executable mode precede rename; existing artifact survives tested failures",
+    "HTTPS restrictions, finite downloader waits, failure/child exit propagation",
+    "Connect validates required arguments before mutation and preserves tested argument boundaries and credential/TLS environment"
+  ],
+  "limits": [
+    "Fixture downloaders and synthetic native process; no live download or native enrollment",
+    "Trusted release digest publication and native platform ABI remain unverified",
+    "Actual shell asset naming versus published releases remains unverified",
+    "No release or production deployment approval"
+  ],
+  "evidence_files": [
+    {
+      "path": "audit/reality/raw/onboarding37-independent/batch-output.json",
+      "bytes": 34735,
+      "sha256": "9a286e3c3edf0474ae3da1b406efd2823c5c1eecad00b1b396e36c9f35810951"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/verification-receipts.json",
+      "bytes": 37800,
+      "sha256": "a76da93c7b74ee9b03041e02c7d2097437ef133ff7050221081cd0bc2ac2b632"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/finalization-output.json",
+      "bytes": 20169,
+      "sha256": "4c273674774d356b47c246f1a16537a837bcbd1038a27d9b9cf37c285e71cf9e"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/staging-input.json",
+      "bytes": 418,
+      "sha256": "74af31be25e3c604ba1c2f9134f7cef1379d50cb098053e557c005ded4d03c61"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/run-runtime.py",
+      "bytes": 20771,
+      "sha256": "7b5e582db9f08860208bbd0023f5316cc7d92d5314f1432a27c5acbe1865bd87"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/run-static.py",
+      "bytes": 20770,
+      "sha256": "c13dd32efe6200cb40043a29b42718656149ebc02a318edb3e0b1a050147ed56"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/finalize-report.py",
+      "bytes": 34511,
+      "sha256": "fa6c07a97de0ede3833cfb619beb8431c77dd1550f72d2a21d7742c30b7b911d"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/tasks.txt",
+      "bytes": 55563,
+      "sha256": "14ec4abdd62cb42f1bea484bbe7871c249a4054cc20fa9ef97f87413b9a602c4"
+    },
+    {
+      "path": "audit/reality/raw/onboarding37-independent/finalize-tasks.txt",
+      "bytes": 46103,
+      "sha256": "71a7cd6b2a09cfc87af5c09637f52e9d737d0278442874af0eb4a1c42ea5b192"
+    }
+  ]
+}

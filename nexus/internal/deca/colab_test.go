@@ -24,8 +24,8 @@ func TestNewColabEngine(t *testing.T) {
 func TestColabEngineCapabilities(t *testing.T) {
 	e := NewColabEngine()
 	caps := e.Capabilities()
-	if !caps.SupportsGPU {
-		t.Error("should support GPU")
+	if caps.SupportsGPU {
+		t.Error("unverified Colab adapter must not advertise GPU support")
 	}
 	if caps.NeedsBinaryDeploy {
 		t.Error("should not need binary deploy")
@@ -100,11 +100,11 @@ func TestColabEngineStatus(t *testing.T) {
 	}()
 
 	status, err := e.Status(ctx, "test-colab-st")
-	if err != nil {
-		t.Fatalf("Status failed: %v", err)
+	if err == nil {
+		t.Fatal("unverified Colab status must report unavailable")
 	}
-	if status != StatusConnected {
-		t.Errorf("Status = %v, want %v", status, StatusConnected)
+	if status != StatusUnknown {
+		t.Errorf("Status = %v, want %v", status, StatusUnknown)
 	}
 }
 
@@ -125,8 +125,8 @@ func TestColabEngineListNodes(t *testing.T) {
 	ctx := context.Background()
 
 	nodes, err := e.ListNodes(ctx)
-	if err != nil {
-		t.Fatalf("ListNodes failed: %v", err)
+	if err == nil {
+		t.Fatal("ListNodes must expose unavailable provider enumeration")
 	}
 	if len(nodes) != 0 {
 		t.Errorf("ListNodes returned %d nodes, want 0", len(nodes))
@@ -142,8 +142,8 @@ func TestColabEngineListNodes(t *testing.T) {
 	e.mu.Unlock()
 
 	nodes, err = e.ListNodes(ctx)
-	if err != nil {
-		t.Fatalf("ListNodes failed: %v", err)
+	if err == nil {
+		t.Fatal("ListNodes must expose unavailable provider enumeration")
 	}
 	if len(nodes) != 2 {
 		t.Errorf("ListNodes returned %d nodes, want 2", len(nodes))
@@ -173,8 +173,8 @@ func TestColabEngineGetNode(t *testing.T) {
 	if retrieved.ID != "test-colab-get" {
 		t.Errorf("ID = %q, want 'test-colab-get'", retrieved.ID)
 	}
-	if retrieved.Provider != "colab" {
-		t.Errorf("Provider = %q, want 'colab'", retrieved.Provider)
+	if retrieved.Provider != "google.colab" {
+		t.Errorf("Provider = %q, want 'google.colab'", retrieved.Provider)
 	}
 	_, err = e.GetNode(ctx, "nonexistent")
 	if err == nil {

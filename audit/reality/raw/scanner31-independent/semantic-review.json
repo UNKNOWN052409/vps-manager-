@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "task": "R31",
+  "scope": "Independent semantic review of the frozen R29 attempt03 against R18-D01 through R18-D04; no production edit or exhaustive scanner audit.",
+  "source_archive_sha256": "e4e37d21da89966e291f4ab549ac34d216533323ae69c243f457e818972dd20b",
+  "r18_sha256": "f3eaa7481a55072564291717246c1f0322c4cc2aefa898aac717b29997e55e62",
+  "preimage_binding": [
+    {
+      "path": "vault/audit/scanner.go",
+      "r18_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "preimage_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "matches": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "r18_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "preimage_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "matches": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "r18_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "preimage_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "matches": true
+    }
+  ],
+  "repair_adjudications": [
+    {
+      "id": "R18-D01",
+      "verdict": "PARTIAL_REPAIR_MATERIAL_DIRECTORY_SYMLINK_GAP",
+      "confirmed": [
+        "All variants report missing roots, invalid root files, .go symlinks and parser failures as INCOMPLETE with exit 2.",
+        "Independent non-root UID 1000 permission fixture produced two permission-denied diagnostics and exit 2 for all variants."
+      ],
+      "gap": "An unexcluded directory symlink containing known positive Go source is silently ignored, producing COMPLETE candidates=0 scanned=0 failed=0 excluded_dirs=0 for all variants.",
+      "policy": "Default policy must reject an unexcluded directory symlink with INCOMPLETE/exit 2 and a path diagnostic without following it. A deliberately adopted no-follow exclusion policy could instead count and identify the excluded directory and qualify COMPLETE as scoped; the current output does neither.",
+      "evidence": [
+        "independent-runtime.json#probes:permission_read_and_traversal_error",
+        "independent-runtime.json#probes:directory_symlink_scope"
+      ]
+    },
+    {
+      "id": "R18-D02",
+      "verdict": "ACCEPTED_SCOPED_REPAIR",
+      "mechanism": "v3 saves the discovered absolute path at line 58 and reads that path at line 135.",
+      "causal_evidence": "The independent valid-decoy fixture reports CwdDecoy/bridgeCwdDecoy from original v3, versus Requested/bridgeRequested from current v3. The main old-root fixture first fails on the missing new counters and alone is not adequate positive source-lineage proof."
+    },
+    {
+      "id": "R18-D03",
+      "verdict": "ACCEPTED_SCOPED_NO_PANIC_REPAIR",
+      "mechanism": "v2 line 261 uses a checked *ast.FuncType assertion.",
+      "causal_evidence": "Original valid interface-typed function literal panics at preimage line 245 and exits 2. Current v2 exits 0. Inferred, interface or named types are not thereby proven exhaustively detected as findings."
+    },
+    {
+      "id": "R18-D04",
+      "verdict": "ACCEPTED_CANDIDATE_LABEL_REPAIR",
+      "mechanism": "v3 line 476 describes literal Success:true and explicitly requires result-type/reachable-failure-path review.",
+      "causal_evidence": "The valid Result branch fixture retains a false-returning branch. Original reports production CommandResult always returns Success:true; current reports the literal review candidate. Category name SUCCESS_TRUE_PROD remains and is not type or control-flow proof."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R31-F01",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "v1 loses finding filenames for the default scan root",
+      "locations": [
+        {
+          "path": "vault/audit/scanner.go",
+          "lines": [
+            34,
+            102,
+            280
+          ]
+        }
+      ],
+      "cause": "scanRoot normalizes every input to absolute, but scanFile still calls filepath.Rel(\".\", path), combining a relative base with an absolute target and discarding the error. The returned empty string becomes the finding file identity.",
+      "counterexample": "Compile original and current v1 separately. In the same directory containing finding.go with var callback = func() {}, invoke each with no root argument. Both report two findings and exit 0. Original reports finding.go:2; current reports :2.",
+      "evidence": "default-root-runtime.json#calls:case=no_argument_default_root",
+      "required": "Preserve a valid reporting path, handle Rel errors, and add assertions for nonempty correct filenames under default, relative and absolute roots. Bind fresh receipts to the resulting new bytes."
+    },
+    {
+      "id": "R31-F02",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "Undeclared directory-symlink omission produces an unqualified COMPLETE scan",
+      "locations": [
+        {
+          "path": "vault/audit/scanner.go",
+          "lines": [
+            47,
+            54,
+            58
+          ]
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "lines": [
+            49,
+            56,
+            60
+          ]
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "lines": [
+            43,
+            50,
+            54
+          ]
+        }
+      ],
+      "cause": "filepath.Walk reports the link itself; info.IsDir() is false and the extension check returns before the nonregular-entry guard. A link named linked therefore never increments failure or exclusion counters.",
+      "counterexample": "An otherwise empty scan root contains linked -> requested, where requested/target.go contains the positive Requested/bridgeRequested source used by the direct-path probe. All three variants exit 0 and print COMPLETE with all four counters zero.",
+      "expected_policy": "Do not follow the link. Treat it as incomplete by default; only a declared, counted, path-identifiable exclusion policy can justify a scoped COMPLETE.",
+      "evidence": "independent-runtime.json#probes:directory_symlink_scope",
+      "required": "Choose and encode the policy, add a causal positive-source directory-link fixture for all variants, and issue a fresh source-bound cohort."
+    },
+    {
+      "id": "R31-F03",
+      "severity": "MEDIUM",
+      "blocking": false,
+      "title": "Class setup failure lacks deterministic temporary-directory cleanup",
+      "locations": [
+        {
+          "path": "scripts/reality/test_audit_scanners.py",
+          "lines": [
+            20,
+            24,
+            50
+          ]
+        }
+      ],
+      "counterexample": "A nonexistent SCANNER_BINARY raises in setUpClass: Ran 0 tests, errors=1, skips=0. The created scanner-contracts directory still exists immediately after the suite; the independent observer explicitly cleans it and verifies absence.",
+      "evidence": "default-root-runtime.json#invalid_binary_setup",
+      "required": "Register addClassCleanup immediately after allocating the build directory so it also runs when setUpClass fails. Normal tearDownClass alone does not cover this path.",
+      "limit": "This is an observed lifetime gap before explicit cleanup, not evidence of a permanent leak after interpreter finalization."
+    },
+    {
+      "id": "R31-F04",
+      "severity": "LOW",
+      "blocking": false,
+      "title": "v2 and v3 require gofmt",
+      "evidence": "independent-runtime.json#format",
+      "required": "Run gofmt locally through the authorized workflow before sealing new source hashes; v1 is already gofmt-clean."
+    },
+    {
+      "id": "R31-O01",
+      "severity": "NOTE",
+      "blocking": false,
+      "title": "failed is an error count, not a failed-file denominator",
+      "observation": "The non-root permission fixture reports candidates=2 scanned=1 failed=2 because one error is directory traversal and one is file read. Do not compute total files as scanned+failed or assume candidates=scanned+failed.",
+      "required": "Document or separate traversal/root error and failed-file counts when reporting coverage denominators."
+    }
+  ],
+  "test_review": {
+    "unique_methods": 8,
+    "variants": 3,
+    "current_variant_cases": 24,
+    "no_skip_decorators_or_SkipTest": true,
+    "gaps": [
+      "No filename identity assertion; all 24 current cases pass despite R31-F01.",
+      "No directory-symlink fixture; all 24 current cases pass despite R31-F02.",
+      "No non-root permission fixture in the submitted suite; the independent observer supplied one with UID 1000.",
+      "Several original failures stop at new summary/disclaimer assertions and do not causally prove the behavioral defect named by the test.",
+      "No independent compiler-failure injection was performed; successful builds and source check=True behavior are separately evidenced."
+    ],
+    "not_exhaustive": true
+  },
+  "diffs": {
+    "scanner.go": "+ old:1 new:1 // go-mock-audit scans readable, parseable .go files for mock/stub/fake/dummy/placeholder patterns.\n+ old:1 new:2 // It reports lexical review candidates; it does not prove mocked behavior.\n- old:1 new:3 // go-mock-audit scans ALL .go files for mock/stub/fake/dummy/placeholder patterns.\n- old:2 new:3 // It's a zero-trust scanner that detects behavioral mock patterns, not just naming.\n  old:3 new:3 // Usage: go run vault/audit/scanner.go [path]\n  old:4 new:4 package main\n  old:5 new:5 \n...\n  old:30 new:30 \tif flag.NArg() > 0 {\n  old:31 new:31 \t\troot = flag.Arg(0)\n  old:32 new:32 \t}\n+ old:33 new:33 \tvar valid bool\n+ old:33 new:34 \troot, valid = scanRoot(root)\n+ old:33 new:35 \tif !valid {\n+ old:33 new:36 \t\tfinishScan()\n+ old:33 new:37 \t\treturn\n+ old:33 new:38 \t}\n  old:33 new:39 \n  old:34 new:40 \tfmt.Printf(\"🔍 Zero-Trust Mock Scanner — scanning %s\\n\\n\", root)\n  old:35 new:41 \n+ old:36 new:42 \twalkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n+ old:36 new:43 \t\tif err != nil {\n+ old:36 new:44 \t\t\tscanErrors = append(scanErrors, err)\n+ old:36 new:45 \t\t\treturn nil\n+ old:36 new:46 \t\t}\n+ old:36 new:47 \t\tif info.IsDir() {\n+ old:36 new:48 \t\t\tif excludedDirectory(root, path) {\n+ old:36 new:49 \t\t\t\texcludedDirs++\n+ old:36 new:50 \t\t\t\treturn filepath.SkipDir\n+ old:36 new:51 \t\t\t}\n- old:36 new:52 \tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n- old:37 new:52 \t\tif err != nil || info.IsDir() {\n  old:38 new:52 \t\t\treturn nil\n  old:39 new:53 \t\t}\n  old:40 new:54 \t\tif !strings.HasSuffix(path, \".go\") {\n  old:41 new:55 \t\t\treturn nil\n  old:42 new:56 \t\t}\n+ old:43 new:57 \t\tcandidateFiles++\n+ old:43 new:58 \t\tif !info.Mode().IsRegular() {\n+ old:43 new:59 \t\t\tscanErrors = append(scanErrors, fmt.Errorf(\"not a regular Go source file: %s\", path))\n- old:43 new:60 \t\tif strings.Contains(path, \".claude\") || strings.Contains(path, \"node_modules\") || strings.Contains(path, \".git\") {\n  old:44 new:60 \t\t\treturn nil\n  old:45 new:61 \t\t}\n- old:46 new:62 \n  old:47 new:62 \t\tdata, err := os.ReadFile(path)\n  old:48 new:63 \t\tif err != nil {\n+ old:49 new:64 \t\t\tscanErrors = append(scanErrors, err)\n  old:49 new:65 \t\t\treturn nil\n  old:50 new:66 \t\t}\n+ old:51 new:67 \t\tif _, err := parser.ParseFile(token.NewFileSet(), path, data, parser.AllErrors); err != nil {\n+ old:51 new:68 \t\t\tscanErrors = append(scanErrors, err)\n+ old:51 new:69 \t\t\treturn nil\n+ old:51 new:70 \t\t}\n- old:51 new:71 \n  old:52 new:71 \t\tscanFile(path, data)\n+ old:53 new:72 \t\tscannedFiles++\n  old:53 new:73 \t\treturn nil\n  old:54 new:74 \t})\n+ old:55 new:75 \tif walkErr != nil {\n+ old:55 new:76 \t\tscanErrors = append(scanErrors, walkErr)\n+ old:55 new:77 \t}\n- old:55 new:78 \n  old:56 new:78 \tfmt.Printf(\"\\n📋 REPORT\\n\")\n  old:57 new:79 \tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\n  old:58 new:80 \n...\n  old:72 new:94 \t\tfmt.Printf(\"  Snippet: %s\\n\", f.Snippet)\n  old:73 new:95 \t\tfmt.Println()\n  old:74 new:96 \t}\n+ old:75 new:97 \tfinishScan()\n  old:75 new:98 }\n  old:76 new:99 \n  old:77 new:100 func scanFile(path string, data []byte) {\n...\n  old:111 new:134 \t\t\t\t// Check if it's inside a test-only function\n  old:112 new:135 \t\t\t\t// We still flag it — test or not, rule.md forbids fake success\n  old:113 new:136 \t\t\t\tctx := getContext(lines, i, 2)\n+ old:114 new:137 \t\t\t\tadd(rel, ln, \"CAT-C\", \"literal Success:true candidate; control-flow review required\", ctx)\n- old:114 new:138 \t\t\t\tadd(rel, ln, \"CAT-C\", \"unconditional Success:true\", ctx)\n  old:115 new:138 \t\t\t}\n  old:116 new:139 \t\t}\n  old:117 new:140 \n...\n  old:249 new:272 \t_ = parser.ParseFile\n  old:250 new:273 }\n  old:251 new:274 \n+ old:252 new:275 // These standalone commands report candidates, not proof of mocked behavior.\n+ old:252 new:276 var candidateFiles, scannedFiles, excludedDirs int\n+ old:252 new:277 var scanErrors []error\n+ old:252 new:278 \n+ old:252 new:279 func scanRoot(root string) (string, bool) {\n+ old:252 new:280 \tabsolute, err := filepath.Abs(root)\n+ old:252 new:281 \tif err != nil {\n+ old:252 new:282 \t\tscanErrors = append(scanErrors, err)\n+ old:252 new:283 \t\treturn root, false\n+ old:252 new:284 \t}\n+ old:252 new:285 \tinfo, err := os.Lstat(absolute)\n+ old:252 new:286 \tif err != nil {\n+ old:252 new:287 \t\tscanErrors = append(scanErrors, err)\n+ old:252 new:288 \t\treturn absolute, false\n+ old:252 new:289 \t}\n+ old:252 new:290 \tif !info.IsDir() {\n+ old:252 new:291 \t\tscanErrors = append(scanErrors, fmt.Errorf(\"scan root must be a directory, not a symlink or file: %s\", absolute))\n+ old:252 new:292 \t\treturn absolute, false\n+ old:252 new:293 \t}\n+ old:252 new:294 \treturn absolute, true\n+ old:252 new:295 }\n+ old:252 new:296 \n+ old:252 new:297 func excludedDirectory(root, path string) bool {\n+ old:252 new:298 \tif path == root {\n+ old:252 new:299 \t\treturn false\n+ old:252 new:300 \t}\n+ old:252 new:301 \tbase := filepath.Base(path)\n+ old:252 new:302 \trel, err := filepath.Rel(root, path)\n+ old:252 new:303 \treturn base == \".git\" || base == \".claude\" || base == \"node_modules\" ||\n+ old:252 new:304 \t\t(err == nil && filepath.ToSlash(rel) == \"vault/audit\")\n+ old:252 new:305 }\n+ old:252 new:306 \n+ old:252 new:307 func finishScan() {\n+ old:252 new:308 \tstatus := \"COMPLETE\"\n+ old:252 new:309 \tif len(scanErrors) != 0 {\n+ old:252 new:310 \t\tstatus = \"INCOMPLETE\"\n+ old:252 new:311 \t}\n+ old:252 new:312 \tfmt.Printf(\"\\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\\n\", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)\n+ old:252 new:313 \tfmt.Println(\"Findings are review candidates; counts do not establish production behavior.\")\n+ old:252 new:314 \tfor _, err := range scanErrors {\n+ old:252 new:315 \t\tfmt.Fprintf(os.Stderr, \"scan error: %v\\n\", err)\n+ old:252 new:316 \t}\n+ old:252 new:317 \tif len(scanErrors) != 0 {\n+ old:252 new:318 \t\tos.Exit(2)\n+ old:252 new:319 \t}\n+ old:252 new:320 }\n+ old:252 new:321 ",
+    "scanner_v2.go": "  old:31 new:31 \tif flag.NArg() > 0 {\n  old:32 new:32 \t\troot = flag.Arg(0)\n  old:33 new:33 \t}\n+ old:34 new:34 \tvar valid bool\n+ old:34 new:35 \troot, valid = scanRoot(root)\n+ old:34 new:36 \tif !valid {\n+ old:34 new:37 \t\tfinishScan()\n+ old:34 new:38 \t\treturn\n+ old:34 new:39 \t}\n  old:34 new:40 \n- old:35 new:41 \texcludeDirs := map[string]bool{\n- old:36 new:41 \t\t\".claude\": true, \".git\": true, \"node_modules\": true,\n- old:37 new:41 \t\t\"vault/audit\": true,\n- old:38 new:41 \t}\n  old:39 new:41 \n  old:40 new:42 \tfmt.Printf(\"🔍 AST Mock Scanner v2 — scanning %s\\n\\n\", root)\n  old:41 new:43 \n+ old:42 new:44 \twalkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n+ old:42 new:45 \t\tif err != nil {\n+ old:42 new:46 \t\t\tscanErrors = append(scanErrors, err)\n+ old:42 new:47 \t\t\treturn nil\n+ old:42 new:48 \t\t}\n+ old:42 new:49 \t\tif info.IsDir() {\n+ old:42 new:50 \t\t\tif excludedDirectory(root, path) {\n+ old:42 new:51 \t\t\t\texcludedDirs++\n+ old:42 new:52 \t\t\t\treturn filepath.SkipDir\n+ old:42 new:53 \t\t\t}\n- old:42 new:54 \tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n- old:43 new:54 \t\tif err != nil || info.IsDir() {\n  old:44 new:54 \t\t\treturn nil\n  old:45 new:55 \t\t}\n  old:46 new:56 \t\tif !strings.HasSuffix(path, \".go\") {\n  old:47 new:57 \t\t\treturn nil\n  old:48 new:58 \t\t}\n+ old:49 new:59 \t\tcandidateFiles++\n+ old:49 new:60 \t\tif !info.Mode().IsRegular() {\n+ old:49 new:61 \t\t\tscanErrors = append(scanErrors, fmt.Errorf(\"not a regular Go source file: %s\", path))\n+ old:49 new:62 \t\t\treturn nil\n+ old:49 new:63 \t\t}\n+ old:49 new:64 \t\trel, err := filepath.Rel(root, path)\n+ old:49 new:65 \t\tif err != nil {\n+ old:49 new:66 \t\t\tscanErrors = append(scanErrors, err)\n+ old:49 new:67 \t\t\treturn nil\n- old:49 new:68 \t\trel, _ := filepath.Rel(root, path)\n- old:50 new:68 \t\tfor d := range excludeDirs {\n- old:51 new:68 \t\t\tif strings.Contains(rel, d) {\n- old:52 new:68 \t\t\t\treturn nil\n- old:53 new:68 \t\t\t}\n  old:54 new:68 \t\t}\n- old:55 new:69 \n  old:56 new:69 \t\tfset := token.NewFileSet()\n  old:57 new:70 \t\tf, err := parser.ParseFile(fset, path, nil, parser.ParseComments)\n  old:58 new:71 \t\tif err != nil {\n+ old:59 new:72 \t\t\tscanErrors = append(scanErrors, err)\n  old:59 new:73 \t\t\treturn nil\n  old:60 new:74 \t\t}\n- old:61 new:75 \n  old:62 new:75 \t\tscanAST(fset, f, rel)\n+ old:63 new:76 \t\tscannedFiles++\n  old:63 new:77 \t\treturn nil\n  old:64 new:78 \t})\n+ old:65 new:79 \tif walkErr != nil {\n+ old:65 new:80 \t\tscanErrors = append(scanErrors, walkErr)\n+ old:65 new:81 \t}\n- old:65 new:82 \n  old:66 new:82 \t// Summary\n  old:67 new:83 \tfmt.Printf(\"\\n📋 FINAL REPORT\\n\")\n  old:68 new:84 \tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\n...\n  old:96 new:112 \t\t\tfmt.Printf(\"  Function: %s\\n\", f.FuncName)\n  old:97 new:113 \t\t}\n  old:98 new:114 \t}\n+ old:99 new:115 \tfinishScan()\n  old:99 new:116 }\n  old:100 new:117 \n  old:101 new:118 func scanAST(fset *token.FileSet, f *ast.File, filename string) {\n...\n  old:241 new:258 \t\t\t\tif _, ok := v.(*ast.FuncLit); ok {\n  old:242 new:259 \t\t\t\t\tfor _, name := range vs.Names {\n  old:243 new:260 \t\t\t\t\t\t// Check if type is func\n+ old:244 new:261 \t\t\t\t\t\tif _, ok := vs.Type.(*ast.FuncType); ok {\n- old:244 new:262 \t\t\t\t\t\tif vs.Type != nil {\n- old:245 new:262 \t\t\t\t\t\t\t_ = vs.Type.(*ast.FuncType)\n  old:246 new:262 \t\t\t\t\t\t\tpos := fset.Position(vs.Pos())\n  old:247 new:263 \t\t\t\t\t\t\tif isTest {\n  old:248 new:264 \t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR\", fmt.Sprintf(\"global func var '%s' = func literal (overridable)\", name), \"\")\n...\n  old:439 new:455 \t_ = os.Args\n  old:440 new:456 }\n  old:441 new:457 \n+ old:442 new:458 // These standalone commands report candidates, not proof of mocked behavior.\n+ old:442 new:459 var candidateFiles, scannedFiles, excludedDirs int\n+ old:442 new:460 var scanErrors []error\n+ old:442 new:461 \n+ old:442 new:462 func scanRoot(root string) (string, bool) {\n+ old:442 new:463 \tabsolute, err := filepath.Abs(root)\n+ old:442 new:464 \tif err != nil {\n+ old:442 new:465 \t\tscanErrors = append(scanErrors, err)\n+ old:442 new:466 \t\treturn root, false\n+ old:442 new:467 \t}\n+ old:442 new:468 \tinfo, err := os.Lstat(absolute)\n+ old:442 new:469 \tif err != nil {\n+ old:442 new:470 \t\tscanErrors = append(scanErrors, err)\n+ old:442 new:471 \t\treturn absolute, false\n+ old:442 new:472 \t}\n+ old:442 new:473 \tif !info.IsDir() {\n+ old:442 new:474 \t\tscanErrors = append(scanErrors, fmt.Errorf(\"scan root must be a directory, not a symlink or file: %s\", absolute))\n+ old:442 new:475 \t\treturn absolute, false\n+ old:442 new:476 \t}\n+ old:442 new:477 \treturn absolute, true\n+ old:442 new:478 }\n+ old:442 new:479 \n+ old:442 new:480 func excludedDirectory(root, path string) bool {\n+ old:442 new:481 \tif path == root {\n+ old:442 new:482 \t\treturn false\n+ old:442 new:483 \t}\n+ old:442 new:484 \tbase := filepath.Base(path)\n+ old:442 new:485 \trel, err := filepath.Rel(root, path)\n+ old:442 new:486 \treturn base == \".git\" || base == \".claude\" || base == \"node_modules\" ||\n+ old:442 new:487 \t\t(err == nil && filepath.ToSlash(rel) == \"vault/audit\")\n+ old:442 new:488 }\n+ old:442 new:489 \n+ old:442 new:490 func finishScan() {\n+ old:442 new:491 \tstatus := \"COMPLETE\"\n+ old:442 new:492 \tif len(scanErrors) != 0 {\n+ old:442 new:493 \t\tstatus = \"INCOMPLETE\"\n+ old:442 new:494 \t}\n+ old:442 new:495 \tfmt.Printf(\"\\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\\n\", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)\n+ old:442 new:496 \tfmt.Println(\"Findings are review candidates; counts do not establish production behavior.\")\n+ old:442 new:497 \tfor _, err := range scanErrors {\n+ old:442 new:498 \t\tfmt.Fprintf(os.Stderr, \"scan error: %v\\n\", err)\n+ old:442 new:499 \t}\n+ old:442 new:500 \tif len(scanErrors) != 0 {\n+ old:442 new:501 \t\tos.Exit(2)\n+ old:442 new:502 \t}\n+ old:442 new:503 }\n+ old:442 new:504 ",
+    "scanner_v3.go": "  old:27 new:27 \tif flag.NArg() > 0 {\n  old:28 new:28 \t\troot = flag.Arg(0)\n  old:29 new:29 \t}\n+ old:30 new:30 \tvar valid bool\n+ old:30 new:31 \troot, valid = scanRoot(root)\n+ old:30 new:32 \tif !valid {\n+ old:30 new:33 \t\tfinishScan()\n+ old:30 new:34 \t\treturn\n+ old:30 new:35 \t}\n  old:30 new:36 \n- old:31 new:37 \texcludeDirs := map[string]bool{\".claude\": true, \".git\": true, \"vault/audit\": true}\n- old:32 new:37 \n- old:33 new:37 \t// Count files\n  old:34 new:37 \tgoFiles := []string{}\n+ old:35 new:38 \twalkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n+ old:35 new:39 \t\tif err != nil {\n+ old:35 new:40 \t\t\tscanErrors = append(scanErrors, err)\n+ old:35 new:41 \t\t\treturn nil\n+ old:35 new:42 \t\t}\n+ old:35 new:43 \t\tif info.IsDir() {\n+ old:35 new:44 \t\t\tif excludedDirectory(root, path) {\n+ old:35 new:45 \t\t\t\texcludedDirs++\n+ old:35 new:46 \t\t\t\treturn filepath.SkipDir\n+ old:35 new:47 \t\t\t}\n- old:35 new:48 \tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n- old:36 new:48 \t\tif err != nil || info.IsDir() {\n  old:37 new:48 \t\t\treturn nil\n  old:38 new:49 \t\t}\n  old:39 new:50 \t\tif !strings.HasSuffix(path, \".go\") {\n  old:40 new:51 \t\t\treturn nil\n  old:41 new:52 \t\t}\n+ old:42 new:53 \t\tcandidateFiles++\n+ old:42 new:54 \t\tif !info.Mode().IsRegular() {\n+ old:42 new:55 \t\t\tscanErrors = append(scanErrors, fmt.Errorf(\"not a regular Go source file: %s\", path))\n+ old:42 new:56 \t\t\treturn nil\n- old:42 new:57 \t\trel, _ := filepath.Rel(root, path)\n- old:43 new:57 \t\tfor d := range excludeDirs {\n- old:44 new:57 \t\t\tif strings.Contains(rel, d) {\n- old:45 new:57 \t\t\t\treturn nil\n- old:46 new:57 \t\t\t}\n  old:47 new:57 \t\t}\n+ old:48 new:58 \t\tgoFiles = append(goFiles, path)\n- old:48 new:59 \t\tgoFiles = append(goFiles, rel)\n  old:49 new:59 \t\treturn nil\n  old:50 new:60 \t})\n+ old:51 new:61 \tif walkErr != nil {\n+ old:51 new:62 \t\tscanErrors = append(scanErrors, walkErr)\n+ old:51 new:63 \t}\n  old:51 new:64 \n+ old:52 new:65 \tfmt.Printf(\"🔍 Scanning %d Go files for mock/stub/fake/dummy/placeholder candidates...\\n\\n\", len(goFiles))\n- old:52 new:66 \tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\n  old:53 new:66 \n  old:54 new:67 \tfor _, f := range goFiles {\n  old:55 new:68 \t\tscanFile(f)\n...\n  old:115 new:128 \tfor _, f := range allFindings {\n  old:116 new:129 \t\tfmt.Printf(\"[%s] %s:%d — %s\\n\", f.Category, f.File, f.Line, f.Detail)\n  old:117 new:130 \t}\n+ old:118 new:131 \tfinishScan()\n  old:118 new:132 }\n  old:119 new:133 \n  old:120 new:134 func scanFile(path string) {\n  old:121 new:135 \tdata, err := os.ReadFile(path)\n  old:122 new:136 \tif err != nil {\n+ old:123 new:137 \t\tscanErrors = append(scanErrors, err)\n  old:123 new:138 \t\treturn\n  old:124 new:139 \t}\n  old:125 new:140 \n  old:126 new:141 \tfset := token.NewFileSet()\n  old:127 new:142 \tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\n  old:128 new:143 \tif err != nil {\n+ old:129 new:144 \t\tscanErrors = append(scanErrors, err)\n  old:129 new:145 \t\treturn\n  old:130 new:146 \t}\n+ old:131 new:147 \tscannedFiles++\n  old:131 new:148 \n  old:132 new:149 \tisTest := strings.HasSuffix(path, \"_test.go\")\n  old:133 new:150 \ttext := string(data)\n...\n  old:437 new:454 \t\t}\n  old:438 new:455 \t}\n  old:439 new:456 \n+ old:440 new:457 \t// ===== PASS 9: Literal success candidates requiring control-flow review =====\n- old:440 new:458 \t// ===== PASS 9: Production code returning always-success =====\n  old:441 new:458 \tast.Inspect(f, func(n ast.Node) bool {\n  old:442 new:459 \t\tcl, ok := n.(*ast.CompositeLit)\n  old:443 new:460 \t\tif !ok {\n...\n  old:456 new:473 \t\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\n  old:457 new:474 \t\t\t\tpos := fset.Position(cl.Pos())\n  old:458 new:475 \t\t\t\tif !isTest {\n+ old:459 new:476 \t\t\t\t\tadd(path, pos.Line, \"SUCCESS_TRUE_PROD\", \"literal Success: true; result type and reachable failure paths require review\")\n- old:459 new:477 \t\t\t\t\tadd(path, pos.Line, \"SUCCESS_TRUE_PROD\", \"production CommandResult always returns Success: true\")\n  old:460 new:477 \t\t\t\t}\n  old:461 new:478 \t\t\t}\n  old:462 new:479 \t\t}\n...\n  old:579 new:596 \treturn count\n  old:580 new:597 }\n  old:581 new:598 \n+ old:582 new:599 // These standalone commands report candidates, not proof of mocked behavior.\n+ old:582 new:600 var candidateFiles, scannedFiles, excludedDirs int\n+ old:582 new:601 var scanErrors []error\n+ old:582 new:602 \n+ old:582 new:603 func scanRoot(root string) (string, bool) {\n+ old:582 new:604 \tabsolute, err := filepath.Abs(root)\n+ old:582 new:605 \tif err != nil {\n+ old:582 new:606 \t\tscanErrors = append(scanErrors, err)\n+ old:582 new:607 \t\treturn root, false\n+ old:582 new:608 \t}\n+ old:582 new:609 \tinfo, err := os.Lstat(absolute)\n+ old:582 new:610 \tif err != nil {\n+ old:582 new:611 \t\tscanErrors = append(scanErrors, err)\n+ old:582 new:612 \t\treturn absolute, false\n+ old:582 new:613 \t}\n+ old:582 new:614 \tif !info.IsDir() {\n+ old:582 new:615 \t\tscanErrors = append(scanErrors, fmt.Errorf(\"scan root must be a directory, not a symlink or file: %s\", absolute))\n+ old:582 new:616 \t\treturn absolute, false\n+ old:582 new:617 \t}\n+ old:582 new:618 \treturn absolute, true\n+ old:582 new:619 }\n+ old:582 new:620 \n+ old:582 new:621 func excludedDirectory(root, path string) bool {\n+ old:582 new:622 \tif path == root {\n+ old:582 new:623 \t\treturn false\n+ old:582 new:624 \t}\n+ old:582 new:625 \tbase := filepath.Base(path)\n+ old:582 new:626 \trel, err := filepath.Rel(root, path)\n+ old:582 new:627 \treturn base == \".git\" || base == \".claude\" || base == \"node_modules\" ||\n+ old:582 new:628 \t\t(err == nil && filepath.ToSlash(rel) == \"vault/audit\")\n+ old:582 new:629 }\n+ old:582 new:630 \n+ old:582 new:631 func finishScan() {\n+ old:582 new:632 \tstatus := \"COMPLETE\"\n+ old:582 new:633 \tif len(scanErrors) != 0 {\n+ old:582 new:634 \t\tstatus = \"INCOMPLETE\"\n+ old:582 new:635 \t}\n+ old:582 new:636 \tfmt.Printf(\"\\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\\n\", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)\n+ old:582 new:637 \tfmt.Println(\"Findings are review candidates; counts do not establish production behavior.\")\n+ old:582 new:638 \tfor _, err := range scanErrors {\n+ old:582 new:639 \t\tfmt.Fprintf(os.Stderr, \"scan error: %v\\n\", err)\n+ old:582 new:640 \t}\n+ old:582 new:641 \tif len(scanErrors) != 0 {\n+ old:582 new:642 \t\tos.Exit(2)\n+ old:582 new:643 \t}\n+ old:582 new:644 }\n+ old:582 new:645 "
+  }
+}

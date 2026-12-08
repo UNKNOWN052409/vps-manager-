@@ -1,0 +1,104 @@
+[
+  {
+    "timestamp_unix": 1796631416.5976949,
+    "checks": [
+      {
+        "command": [
+          "git",
+          "init",
+          "--bare",
+          "/tmp/omegavps-reality-origin-20261207.git"
+        ],
+        "exit_code": 0,
+        "seconds": 0.00573617999907583,
+        "output": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint: \nhint: \tgit config --global init.defaultBranch <name>\nhint: \nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint: \nhint: \tgit branch -m <name>\nInitialized empty Git repository in /tmp/omegavps-reality-origin-20261207.git/\n"
+      },
+      {
+        "command": [
+          "git",
+          "-C",
+          "/tmp/omegavps-reality-origin-20261207.git",
+          "fetch",
+          "--filter=blob:none",
+          "--depth=300",
+          "https://github.com/UNKNOWN052409/vps-manager-.git",
+          "+refs/heads/*:refs/heads/*"
+        ],
+        "exit_code": 0,
+        "seconds": 1.0375023540109396,
+        "output": "From https://github.com/UNKNOWN052409/vps-manager-\n * [new branch]      auto-backup/daily/vps-manager -> auto-backup/daily/vps-manager\n * [new branch]      master     -> master\n"
+      },
+      {
+        "command": [
+          "git",
+          "-C",
+          "/tmp/omegavps-reality-origin-20261207.git",
+          "for-each-ref",
+          "--format=%(refname) %(objectname)"
+        ],
+        "exit_code": 0,
+        "seconds": 0.0021278889616951346,
+        "output": "refs/heads/auto-backup/daily/vps-manager c93acdf45e6a080e2224fe3e6f6a36194091ee59\nrefs/heads/master f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f\n"
+      },
+      {
+        "command": [
+          "git",
+          "-C",
+          "/tmp/omegavps-reality-origin-20261207.git",
+          "log",
+          "--all",
+          "-8",
+          "--format=%H %aI %s"
+        ],
+        "exit_code": 0,
+        "seconds": 0.00227890198584646,
+        "output": "c93acdf45e6a080e2224fe3e6f6a36194091ee59 2026-12-07T03:35:27+05:30 auto: daily source backup vps manager 2026-12-07 03:35\nadcb9d220cf1d4e647dead166b06d751f4b2747f 2026-12-02T12:14:41+05:30 auto: daily source backup vps manager 2026-12-02 12:14\nf4fd507c1ce907c4b2ea24d277fa52008f4d3d3f 2026-09-13T16:00:39+05:30 fix: test harness move — rebuild imports after relay_common split\nefce9a1568447dc271b52d402d18121f1bf5831b 2026-09-13T15:46:21+05:30 feat: SSH-replacement tunnel — SOCKS5 over mesh, real VPS egress, kernel tuning\nebff84a5edd84dad244a178dc41fb2c15946f399 2026-09-13T04:53:07+05:30 feat: complete every partial system — real wiring for runtime, relay, deploy, thermal\n217358c49b9ea32ab3d38f5905b944e120889e7f 2026-09-12T13:52:35+05:30 security: remove all hardcoded secrets from tracked files\n5b775af9dc777ea05c72b34990f8cd09ebbc93ab 2026-07-22T20:27:39+05:30 docs: add vault references and verification docs — ceiling benchmarks, ML architecture, code gen harness\n04675f7b92bfabdf717b143ca71e8a9ea87d204a 2026-07-22T20:27:20+05:30 feat: add Nexus sentry components — Dockerfiles, bridge, healing, kernel, provider, security\n"
+      }
+    ],
+    "prior_art": [
+      {
+        "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+        "status": 200,
+        "bytes": 175364,
+        "sha256": "3ebf8683f1364030a1223c5d53ab1efa99d70000762e1f4bf43f5357d15b62ec",
+        "seconds": 0.04724861599970609,
+        "excerpts": [
+          {
+            "term": "cpu.max",
+            "html": "ode class=\"docutils literal notranslate\"><span class=\"pre\">cgroup_set_weight</span></code> callback depending on what the\ncallback actually does.</p>\n</dd>\n<dt>cpu.max</dt><dd><p>A read-write two value file which exists on non-root cgroups.\nThe default is “max 100000”.</p>\n<p>The maximum bandwidth limit.  It’s in the following format:</p>\n<div class=\"highlight-none notranslate\"><div class=\"highlight\"><pre><span></span>$MAX $PERIOD\n</pre></div>\n</div>\n<p>which indicates that the group may consume up to $MAX in each\n$PERIOD duration.  “max” for $MAX indicates no limit.  If only\none number is written, $MAX is updated.</p>\n<p>This file affects only processes under the fair-class scheduler and a BPF\nscheduler with the <code class=\"docutils literal notranslate\"><span class=\"pre\">cgroup_set_bandwidth</span></code> callback depending on what\nthe callback a"
+          },
+          {
+            "term": "memory.max",
+            "html": "may take indefinite amount of time to\nreduce usage below the limit due to delayed charge request or\nbusy-hitting its memory to slow down reclaim.</p>\n</dd>\n<dt>memory.max</dt><dd><p>A read-write single value file which exists on non-root\ncgroups.  The default is “max”.</p>\n<p>Memory usage hard limit.  This is the main mechanism to limit\nmemory usage of a cgroup.  If a cgroup’s memory usage reaches\nthis limit and can’t be reduced, the OOM killer is invoked in\nthe cgroup. Under certain circumstances, the usage may go\nover the limit temporarily.</p>\n<p>In default configuration regular 0-order allocations always\nsucceed unless OOM killer chooses current task as a victim.</p>\n<p>Some kinds of allocations don’t invoke the OOM killer.\nCaller could retry them differently, return into userspace\nas -ENOMEM or silently ignore in cases like disk readahead.</p>"
+          },
+          {
+            "term": "locality",
+            "html": "ype-specific details, and other information\nper node on the state of the memory management system.</p>\n<p>This is useful for providing visibility into the NUMA locality\ninformation within an memcg since the pages are allowed to be\nallocated from any physical node. One of the use case is evaluating\napplication performance by combining this information with the\napplication’s CPU allocation.</p>\n<p>All memory amounts are in bytes.</p>\n<p>The output format of memory.numa_stat is:</p>\n<div class=\"highlight-none notranslate\"><div class=\"highlight\"><pre><span></span>type N0=&lt;bytes in node 0&gt; N1=&lt;bytes in node 1&gt; ...\n</pre></div>\n</div>\n<p>The entries are ordered to be human readable, and new entries\ncan show up in the middle. Don’t rely on items remaining in a\nfixed position; use the keys to look up specific values!</p>\n<p>The entries can refe"
+          },
+          {
+            "term": "resources",
+            "html": "erlink\" href=\"#what-is-cgroup\" title=\"Permalink to this heading\">¶</a></h3>\n<p>cgroup is a mechanism to organize processes hierarchically and\ndistribute system resources along the hierarchy in a controlled and\nconfigurable manner.</p>\n<p>cgroup is largely composed of two parts - the core and controllers.\ncgroup core is primarily responsible for hierarchically organizing\nprocesses.  A cgroup controller is usually responsible for\ndistributing a specific type of system resource along the hierarchy\nalthough there are utility controllers which serve purposes other than\nresource distribution.</p>\n<p>cgroups form a tree structure and every process in the system belongs\nto one and only one cgroup.  All threads of a process belong to the\nsame cgroup.  On creation, all processes are put in the cgroup that\nthe parent process belongs to at the time.  A process"
+          },
+          {
+            "term": "scheduling",
+            "html": "ng\">¶</a></h3>\n<p>The “cpu” controllers regulates distribution of CPU cycles.  This\ncontroller implements weight and absolute bandwidth limit models for\nnormal scheduling policy and absolute bandwidth allocation model for\nrealtime scheduling policy.</p>\n<p>In all the above models, cycles distribution is defined only on a temporal\nbase and it does not account for the frequency at which tasks are executed.\nThe (optional) utilization clamping support allows to hint the schedutil\ncpufreq governor about the minimum desired frequency which should always be\nprovided by a CPU, as well as the maximum desired frequency, which should not\nbe exceeded by a CPU.</p>\n<p>WARNING: cgroup2 cpu controller doesn’t yet support the (bandwidth) control of\nrealtime processes. For a kernel built with the CONFIG_RT_GROUP_SCHED option\nenabled for group scheduling of realtime"
+          },
+          {
+            "term": "cpu.stat",
+            "html": "\n<p>For each of the following interface files, the above categories\nwill be referred to. All time durations are in microseconds.</p>\n<blockquote>\n<div><dl>\n<dt>cpu.stat</dt><dd><p>A read-only flat-keyed file.\nThis file exists whether the controller is enabled or not.</p>\n<p>It always reports the following three stats, which account for all the\nprocesses in the cgroup (including those in descendant cgroups):</p>\n<ul class=\"simple\">\n<li><p>usage_usec</p></li>\n<li><p>user_usec</p></li>\n<li><p>system_usec</p></li>\n</ul>\n<p>and the following five when the controller is enabled, which account for\nonly the processes under the fair-class scheduler:</p>\n<ul class=\"simple\">\n<li><p>nr_periods</p></li>\n<li><p>nr_throttled</p></li>\n<li><p>throttled_usec</p></li>\n<li><p>nr_bursts</p></li>\n<li><p>burst_usec</p></li>\n</ul>\n<p>Note that the above five CFS bandwidth"
+          }
+        ]
+      },
+      {
+        "url": "https://distributed.dask.org/en/stable/work-stealing.html",
+        "error": "HTTP Error 403: Forbidden",
+        "seconds": 0.06412448605988175
+      },
+      {
+        "url": "https://docs.ray.io/en/latest/ray-core/scheduling/index.html",
+        "error": "HTTP Error 429: Too Many Requests",
+        "seconds": 0.040323645109310746
+      }
+    ]
+  }
+]

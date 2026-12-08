@@ -16,53 +16,109 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/audit"
+	"github.com/omega-vps/nexus/internal/auth"
 	"github.com/omega-vps/nexus/internal/capability"
+	"github.com/omega-vps/nexus/internal/digitaltwin"
 	"github.com/omega-vps/nexus/internal/executor"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/lb"
 	"github.com/omega-vps/nexus/internal/lifecycle"
 	"github.com/omega-vps/nexus/internal/mount"
-	"github.com/omega-vps/nexus/internal/digitaltwin"
 	"github.com/omega-vps/nexus/internal/reverse"
 	"github.com/omega-vps/nexus/internal/workload"
 	"github.com/omega-vps/protocol"
 )
 
-func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph, twin *digitaltwin.Twin, ts *terminalSessions, ps *terminalSessions) {
-	origin := r.Header.Get("Origin")
-	if origin == "" {
-		origin = r.Header.Get("Referer")
-	}
-	if origin != "" && allowedOrigins != nil {
-		allowed := false
-		for _, ao := range allowedOrigins {
-			if strings.HasPrefix(origin, ao) {
-				allowed = true
-				break
-			}
-		}
-		if !allowed {
-			auditLogger.Warn("ws", "csrf_blocked", r.RemoteAddr, origin, "WebSocket upgrade blocked — origin not allowed", nil)
-			http.Error(w, "origin not allowed", http.StatusForbidden)
-			return
-		}
-	}
+// wsAuthorization keeps administrator and device authentication distinct.
+// Optional arguments preserve the existing serveWS call contract for fixtures.
+type wsAuthorization struct {
+	Admin       func(string) bool
+	DeviceToken func(string) bool
+	Device      func(token, nodeID, group string, bind bool) bool
+}
 
-	// Prefer Authorization bearer for mesh/client auth. Query ?token= is intentionally ignored
-	// so credentials do not land in proxy logs or browser history.
-	headerBearer := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-	if headerBearer == "" {
-		headerBearer = strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "bearer "))
+func wsFrameAllowed(kind string, administrator, deviceReady, clientReady bool) bool {
+	switch kind {
+	case protocol.TypeHeartbeat:
+		return !clientReady
+	case protocol.TypeClientSession:
+		return administrator && !deviceReady
+	case protocol.TypeCommand:
+		return administrator && !deviceReady
+	case protocol.TypeClientResource:
+		return administrator && clientReady
+	default:
+		return deviceReady
 	}
-	headerAuthed := false
-	if authToken != "" && headerBearer != "" {
-		if subtle.ConstantTimeCompare([]byte(headerBearer), []byte(authToken)) == 1 {
-			headerAuthed = true
-		} else {
-			auditLogger.Warn("ws", "auth_fail", r.RemoteAddr, "", "WebSocket Authorization bearer rejected", nil)
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
+}
+
+func validWSDeviceID(id string) bool {
+	if len(id) == 0 || len(id) > 128 {
+		return false
+	}
+	for _, c := range id {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.') {
+			return false
 		}
+	}
+	return true
+}
+
+// Pending owner and current connection must be checked together by the registry.
+// Reject a result if that source-aware API is unavailable; never fall back to
+// delivery by caller-supplied CmdID alone.
+func deliverWSResult(reg interface{}, nodeID string, conn *websocket.Conn, result protocol.CommandResult) bool {
+	source, ok := reg.(interface {
+		DeliverResultFrom(string, *websocket.Conn, protocol.CommandResult) bool
+	})
+	return ok && source.DeliverResultFrom(nodeID, conn, result)
+}
+
+// Hold the binding lock through forwarding/removal so a late output frame cannot
+// be delivered to, or remove, a replacement session owned by another node.
+func (t *terminalSessions) deliverFromNode(nodeID, sessionID string, env protocol.Envelope, closed bool) bool {
+	if t == nil {
+		return false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	conn := t.sessions[sessionID]
+	if conn == nil || t.targetOf[sessionID] != nodeID {
+		return false
+	}
+	err := sendJSON(conn, env)
+	if err != nil || closed {
+		delete(t.sessions, sessionID)
+		delete(t.targetOf, sessionID)
+	}
+	return err == nil
+}
+
+func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg *fleet.ConnRegistry, reverseHub *reverse.Hub, authToken string, loadBalancer *lb.Balancer, wlMgr *workload.Manager, lifecycleMgr *lifecycle.Manager, nodeStorageMgr *mount.NodeStorageManager, auditLogger *audit.Logger, distExec *executor.DistributedExecutor, capGraph *capability.Graph, twin *digitaltwin.Twin, ts *terminalSessions, ps *terminalSessions, authorization ...wsAuthorization) {
+	origin := r.Header.Get("Origin")
+	if !checkWebSocketOrigin(r) {
+		http.Error(w, "origin not allowed", http.StatusForbidden)
+		return
+	}
+	options := wsAuthorization{}
+	if len(authorization) > 0 {
+		options = authorization[0]
+	}
+	legacyValid := func(token string) bool {
+		return authToken != "" && subtle.ConstantTimeCompare([]byte(token), []byte(authToken)) == 1
+	}
+	adminValid := options.Admin
+	if adminValid == nil {
+		adminValid = legacyValid
+	}
+	deviceValid := options.Device
+	if deviceValid == nil {
+		deviceValid = func(token, id, group string, bind bool) bool { return id != "" && legacyValid(token) }
+	}
+	headerBearer := auth.BearerToken(r)
+	if headerBearer != "" && !adminValid(headerBearer) && (options.DeviceToken == nil || !options.DeviceToken(headerBearer)) {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
 	}
 
 	conn, err := upgrader.Upgrade(w, r, nil)
@@ -89,30 +145,45 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 
 	pingTicker := time.NewTicker(20 * time.Second)
 	defer pingTicker.Stop()
+	pingDone := make(chan struct{})
+	defer close(pingDone)
 	go func() {
-		for range pingTicker.C {
-			deadline := time.Now().Add(10 * time.Second)
-			if err := conn.WriteControl(websocket.PingMessage, []byte("ka"), deadline); err != nil {
+		for {
+			select {
+			case <-pingDone:
 				return
+			case <-pingTicker.C:
+				if err := conn.WriteControl(websocket.PingMessage, []byte("ka"), time.Now().Add(10*time.Second)); err != nil {
+					return
+				}
 			}
 		}
 	}()
 
 	var nodeID string
 	registered := false
+	isClient := false
+	deviceToken := ""
 	nodeTLS := make(map[string]bool)
 	var mu sync.Mutex // for nodeTLS writes
 
 	defer func() {
 		if registered {
-			reg.Unregister(conn)
-			if nodeID != "" {
-				if !strings.HasPrefix(nodeID, "client-") {
-					manager.HandleDisconnect(nodeID)
-					lifecycleMgr.UnregisterNode(nodeID)
-					auditLogger.Info("fleet", "node_disconnect", nodeID, r.RemoteAddr, "Node WSS disconnected, awaiting reconnection", nil)
+			departed := reg.UnregisterCurrent(conn, func(currentNodeID string) {
+				if !isClient {
+					manager.HandleDisconnect(currentNodeID)
+					lifecycleMgr.UnregisterNode(currentNodeID)
+					if capGraph != nil {
+						capGraph.UnregisterNode(currentNodeID)
+					}
+					if twin != nil {
+						twin.RemoveNode(currentNodeID)
+					}
 				}
-				nodeStorageMgr.RemoveNode(nodeID)
+				nodeStorageMgr.RemoveNode(currentNodeID)
+			})
+			if departed && !isClient {
+				auditLogger.Info("fleet", "node_disconnect", nodeID, r.RemoteAddr, "Node WSS disconnected, awaiting reconnection", nil)
 			}
 		}
 		conn.Close()
@@ -149,23 +220,29 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			}
 		}
 
+		deviceReady := registered && !isClient && deviceValid(deviceToken, nodeID, "", false)
+		if !wsFrameAllowed(env.Type, adminValid(headerBearer), deviceReady, registered && isClient) {
+			sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"unauthorized"}`))
+			return
+		}
 		switch env.Type {
 		case protocol.TypeHeartbeat:
 			msg, err := protocol.UnmarshalHeartbeat(env.Data)
 			if err != nil {
 				continue
 			}
-			if authToken != "" {
-				tokenOK := subtle.ConstantTimeCompare([]byte(msg.Token), []byte(authToken)) == 1
-				if !tokenOK && !headerAuthed {
-					slog.Warn("WebSocket auth failure", "node", msg.NodeID)
-					sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"unauthorized"}`))
-					auditLogger.Warn("ws", "auth_fail", r.RemoteAddr, msg.NodeID, "Node auth token rejected", nil)
-					// Per audit P1-5: close WS on auth failure to prevent brute-force probing
-					conn.Close()
-					return
-				}
+			if isClient || !validWSDeviceID(msg.NodeID) || (registered && nodeID != msg.NodeID) {
+				return
 			}
+			token := msg.Token
+			if token == "" {
+				token = headerBearer
+			}
+			if !deviceValid(token, msg.NodeID, msg.NodeGroup, true) {
+				return
+			}
+			deviceToken = token
+
 			if nodeID == "" {
 				nodeID = msg.NodeID
 				if !reg.Register(nodeID, conn) {
@@ -186,28 +263,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			remoteAddr := conn.RemoteAddr().String()
 			clientIP, _, _ := net.SplitHostPort(remoteAddr)
 
-			manager.UpdateHeartbeat(
-				msg.NodeID, msg.NodeGroup, msg.Platform, msg.Distro, msg.Arch,
-				msg.CPU, msg.RAM, msg.RAMTotal,
-				msg.Disk, msg.DiskTotal,
-				msg.NetSent, msg.NetRecv,
-				msg.Load1, msg.Load5, msg.Uptime,
-				clientIP,
-			)
-
-			if msg.Offering != nil {
-				manager.SetOffering(msg.NodeID, fleet.Offering{
-					Type:     fleet.OfferingType(msg.Offering.Type),
-					CPUCores: msg.Offering.CPUCores,
-					CPUGHz:   msg.Offering.CPUGHz,
-					RAMGB:    msg.Offering.RAMGB,
-					GPUs:     msg.Offering.GPUs,
-					GPUModel: msg.Offering.GPUModel,
-					VRAMGB:   msg.Offering.VRAMGB,
-					DiskGB:   msg.Offering.DiskGB,
-					BWGB:     msg.Offering.BWGB,
-				})
-			}
+			ingestHeartbeatMetrics(manager, twin, msg, clientIP)
 
 			// ── Wire Pulse data into Capability Graph ──
 			// Convert the heartbeat's resource data into a CapabilitySet
@@ -221,50 +277,24 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				capGraph.UpdateNode(cs)
 			}
 
-			// ── Mirror the live node into the digital twin ──
-			// The twin's simulations are only meaningful over synced real
-			// state; every heartbeat refreshes the node's measured reality.
-			if twin != nil {
-				offeringCores := 1
-				ramTotalMB := int(msg.RAMTotal)
-				diskTotalMB := int(msg.DiskTotal)
-				if msg.Offering != nil && msg.Offering.CPUCores > 0 {
-					offeringCores = msg.Offering.CPUCores
+			cpuPct, ramPct, load, metricsOK := heartbeatBackendMetrics(msg, time.Now())
+			if !metricsOK {
+				loadBalancer.RemoveBackend(msg.NodeID)
+			} else {
+				host, _, _ := net.SplitHostPort(remoteAddr)
+				for _, svc := range msg.Services {
+					addr := net.JoinHostPort(host, strconv.Itoa(svc.Port))
+					offeringType := "full"
+					gpuCapable := false
+					var bw uint64
+					if msg.Offering != nil {
+						offeringType = string(msg.Offering.Type)
+						gpuCapable = msg.Offering.GPUs > 0
+						bw = msg.Offering.BWGB
+					}
+					loadBalancer.UpdateBackend(msg.NodeID, addr, svc.Name, cpuPct, ramPct, load, offeringType, gpuCapable, bw)
 				}
-				cpuLoad := msg.CPU / 100
-				if cpuLoad < 0 {
-					cpuLoad = 0
-				} else if cpuLoad > 1 {
-					cpuLoad = 1
-				}
-				twin.UpdateNodeFromReal(digitaltwin.TwinNode{
-					ID:       msg.NodeID,
-					CPUCores: offeringCores,
-					RAMMB:    ramTotalMB,
-					DiskMB:   diskTotalMB,
-					CPULoad:  cpuLoad,
-					RAMUsed:  msg.RAM / max64(msg.RAMTotal, 1),
-					// Disk heartbeat reports MB free; convert to used fraction.
-					DiskUsed: 1 - float64(msg.Disk)/max64(float64(msg.DiskTotal), 1),
-				})
-			}
 
-			ramPct := 0.0
-			if msg.RAMTotal > 0 {
-				ramPct = (msg.RAM / msg.RAMTotal) * 100
-			}
-			host, _, _ := net.SplitHostPort(remoteAddr)
-			for _, svc := range msg.Services {
-				addr := net.JoinHostPort(host, strconv.Itoa(svc.Port))
-				offeringType := "full"
-				gpuCapable := false
-				var bw uint64
-				if msg.Offering != nil {
-					offeringType = string(msg.Offering.Type)
-					gpuCapable = msg.Offering.GPUs > 0
-					bw = msg.Offering.BWGB
-				}
-				loadBalancer.UpdateBackend(msg.NodeID, addr, svc.Name, msg.CPU, ramPct, msg.Load1, offeringType, gpuCapable, bw)
 			}
 
 		case protocol.TypeShutdown:
@@ -272,8 +302,8 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err != nil {
 				continue
 			}
-			if authToken != "" && subtle.ConstantTimeCompare([]byte(msg.Token), []byte(authToken)) != 1 {
-				continue
+			if msg.NodeID != nodeID {
+				return
 			}
 			manager.MarkUserShutdown(msg.NodeID)
 			go loadBalancer.RemoveBackend(msg.NodeID)
@@ -284,29 +314,14 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err != nil {
 				continue
 			}
-			// Agent shell output → the client that owns this session.
-			if !ts.deliver(msg.SessionID, env) {
-				slog.Debug("[Terminal] output for unowned session", "session", msg.SessionID, "node", nodeID)
-				if msg.Closed {
-					ts.detach(msg.SessionID)
-				}
-			}
-			if msg.Closed {
-				ts.detach(msg.SessionID)
-			}
+			ts.deliverFromNode(nodeID, msg.SessionID, env, msg.Closed)
 
 		case protocol.TypeProxyOut:
 			pmsg, err := decodeProxyMsg(env.Data)
 			if err != nil {
 				continue
 			}
-			// Tunnel data → the client that owns this proxy session.
-			if !ps.deliver(pmsg.SessionID, env) {
-				slog.Debug("[Proxy] data for unowned session", "session", pmsg.SessionID, "node", nodeID)
-			}
-			if pmsg.EOF || pmsg.Err != "" {
-				ps.detach(pmsg.SessionID)
-			}
+			ps.deliverFromNode(nodeID, pmsg.SessionID, env, pmsg.EOF || pmsg.Err != "")
 
 		case protocol.TypeResult:
 			msg, err := protocol.UnmarshalResult(env.Data)
@@ -314,8 +329,8 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				continue
 			}
 			slog.Info("Command result",
-				"node", nodeID, "cmd", msg.CmdID, "success", msg.Success, "output", msg.Output)
-			reg.DeliverResult(msg)
+				"node", nodeID, "cmd", msg.CmdID, "success", msg.Success)
+			deliverWSResult(reg, nodeID, conn, msg)
 
 		case protocol.TypeCommand:
 			var cmd protocol.Command
@@ -427,6 +442,9 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err != nil {
 				continue
 			}
+			if msg.NodeID != nodeID {
+				return
+			}
 			slog.Info("State event", "node", msg.NodeID, "type", string(msg.Type))
 			manager.HandleStateEvent(msg)
 
@@ -435,7 +453,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err := json.Unmarshal(env.Data, &frame); err != nil {
 				continue
 			}
-			reverseHub.Deliver(frame)
+			reverseHub.DeliverFrom(nodeID, conn, frame)
 
 		case protocol.TypeStreamData:
 			streamID, payload, err := protocol.UnmarshalStreamDataBinary(env.Data)
@@ -443,7 +461,7 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				slog.Warn("Stream bad binary payload", "node", nodeID, "err", err)
 				continue
 			}
-			if !reverseHub.DeliverData(streamID, payload) {
+			if !reverseHub.DeliverDataFrom(nodeID, conn, streamID, payload) {
 				slog.Warn("Stream data for unknown stream", "stream", streamID, "node", nodeID)
 			}
 
@@ -452,15 +470,17 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			if err := json.Unmarshal(env.Data, &session); err != nil {
 				continue
 			}
-			if authToken != "" && !headerAuthed {
-				sendWS(conn, websocket.TextMessage, []byte(`{"type":"error","data":"unauthorized"}`))
-				auditLogger.Warn("ws", "auth_fail", r.RemoteAddr, session.ClientID, "Client session missing valid Authorization bearer", nil)
-				conn.Close()
+			if !adminValid(headerBearer) || !validWSDeviceID(session.ClientID) || (registered && (!isClient || session.ClientID != nodeID)) {
 				return
 			}
+			if !registered && manager.GetNode(session.ClientID) != nil {
+				return
+			}
+			isClient = true
+
 			slog.Info("Client session",
 				"client", session.ClientID, "type", string(session.Type), "name", session.Name)
-			if !reg.Register(session.ClientID, conn) {
+			if !registered && !reg.Register(session.ClientID, conn) {
 				slog.Warn("Capacity limit, rejecting client", "client", session.ClientID)
 				continue
 			}
@@ -472,6 +492,9 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 			var req protocol.ClientResourceRequest
 			if err := json.Unmarshal(env.Data, &req); err != nil {
 				continue
+			}
+			if req.ClientID != nodeID {
+				return
 			}
 			slog.Info("Resource request",
 				"client", req.ClientID,
@@ -558,13 +581,16 @@ func heartbeatToCapabilitySet(msg protocol.Heartbeat, clientIP string) *capabili
 
 	// ── Compute Capabilities from Offering (declared resources) ──
 	if msg.Offering != nil {
-		if msg.Offering.CPUCores > 0 {
+		if msg.Offering.Capacity != nil {
+			cs.SetCapacityEnvelope(msg.Offering.Capacity)
+		}
+		if msg.Offering.Capacity == nil && msg.Offering.CPUCores > 0 {
 			cs.Set(capability.CapCPUCores, capability.TypeCompute, float64(msg.Offering.CPUCores), "cores", "declared")
 		}
 		if msg.Offering.CPUGHz > 0 {
 			cs.Set(capability.CapCPUGHz, capability.TypeCompute, msg.Offering.CPUGHz, "GHz", "declared")
 		}
-		if msg.Offering.RAMGB > 0 {
+		if msg.Offering.Capacity == nil && msg.Offering.RAMGB > 0 {
 			cs.Set(capability.CapRAMGB, capability.TypeMemory, msg.Offering.RAMGB, "GB", "declared")
 		}
 		if msg.Offering.GPUs > 0 {
@@ -581,14 +607,6 @@ func heartbeatToCapabilitySet(msg protocol.Heartbeat, clientIP string) *capabili
 		}
 		if msg.Offering.BWGB > 0 {
 			cs.Set(capability.CapNetBandwidth, capability.TypeNetwork, float64(msg.Offering.BWGB), "GB/month", "declared")
-		}
-	} else {
-		// No Offering: derive capabilities from heartbeat usage fields
-		if msg.RAMTotal > 0 {
-			cs.Set(capability.CapRAMGB, capability.TypeMemory, msg.RAMTotal/1024.0, "GB", "inferred")
-		}
-		if msg.DiskTotal > 0 {
-			cs.Set(capability.CapDiskGB, capability.TypeStorage, float64(msg.DiskTotal/1024), "GB", "inferred")
 		}
 	}
 

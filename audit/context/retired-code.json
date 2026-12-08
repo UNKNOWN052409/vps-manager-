@@ -1,0 +1,435 @@
+{
+  "baseline_commit": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "criterion": "Internal non-main packages with zero external package importers in a Go AST scan including tests and all build-tag files. Entire directory preserved if any tracked file differs from the starting commit or any file is untracked.",
+  "scope_limitations": "Static Go imports do not prove every external operational use. Retained adapter, evolution and user-modified/untracked directories. Baseline full module builds and tests recorded before deletion; post-deletion verification required.",
+  "directories": [
+    "nexus/internal/bandwidth_merger/knowledge",
+    "nexus/internal/bandwidth_merger/performance",
+    "nexus/internal/bandwidth_merger/platform",
+    "nexus/internal/bandwidth_merger/reliability",
+    "nexus/internal/bandwidth_merger/security",
+    "nexus/internal/bandwidth_merger/telemetry",
+    "nexus/internal/hermes",
+    "nexus/internal/rfc",
+    "sentry/internal/fflags",
+    "sentry/internal/observability",
+    "sentry/internal/perform",
+    "sentry/internal/security"
+  ],
+  "files": [
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge.go",
+      "bytes": 22308,
+      "lines": 857,
+      "sha256": "d6a4ae9a8becf6d2414008df5c1229062623e972784f98ef899266408414ef48",
+      "baseline_blob": "39346396d2e7df87f22ff4ff36fee33d9a0b2bf2"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_coverage_test.go",
+      "bytes": 5965,
+      "lines": 244,
+      "sha256": "3edff4272a111893e8811f56717e257ac6e50b42a76bbcc8221b583f61929870",
+      "baseline_blob": "49e68977daae821fc1e3fcd33527bcb24466584c"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_edge_test.go",
+      "bytes": 1122,
+      "lines": 45,
+      "sha256": "611a6b979b895a22918d419e6f6b66ef9b8778c5248426c90859d94cc044327d",
+      "baseline_blob": "0795a1f1897e8e04857f00e2c5e8db280a70456e"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_final2_test.go",
+      "bytes": 880,
+      "lines": 41,
+      "sha256": "c7ab9365b90123b72ea34378f39a9d5754b5e48415e93bd34bffc0c24351e536",
+      "baseline_blob": "2ab9282c98943f56dd32141e268eec0835eadd4d"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_final_test.go",
+      "bytes": 3504,
+      "lines": 149,
+      "sha256": "9a10f3561262a0c7bb77642e0339f6daaba5fbe56592f608b946347370ab68f0",
+      "baseline_blob": "b68e4afb5b2721b22583bf8f7b0d6e2c321994f7"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_test.go",
+      "bytes": 9512,
+      "lines": 408,
+      "sha256": "2b48cce540f226a4041d0ef83cafbfab8c0cbfc3ecb18a07e155a9c4c1bc7c1a",
+      "baseline_blob": "60646b9d7ee66a41a3f8f91df818fb5f7292c2f4"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/knowledge/knowledge_unique_test.go",
+      "bytes": 2629,
+      "lines": 123,
+      "sha256": "2f3691683a83d963b4db4fa5212752a6e86d0b6051811e67a26a0e4a7418f173",
+      "baseline_blob": "a85d27945dc05dafb220daa0e88d3a2b07153a63"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/performance/performance.go",
+      "bytes": 9364,
+      "lines": 395,
+      "sha256": "33abea80ed53ecc8617c25bdeeccfb966e7860354b2f2adb63168deb2694a195",
+      "baseline_blob": "fb3063b49a8264207ff0f35425512e1690675d44"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/performance/performance_coverage_test.go",
+      "bytes": 1467,
+      "lines": 70,
+      "sha256": "b892b60dc2feb45137487970acf9eebf385e8b1b60ccae5cad60f0f40a073258",
+      "baseline_blob": "45130b00e8cc7d396868bb03b440ba6d241c03bb"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/performance/performance_final_test.go",
+      "bytes": 3155,
+      "lines": 138,
+      "sha256": "ed6a8b24e6f655fb5bf49cc23005762e49cdb05f008d9e53c062696575f856ad",
+      "baseline_blob": "afbfd578944d095038021f9bf7c293deb1b598e1"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/performance/performance_test.go",
+      "bytes": 4854,
+      "lines": 245,
+      "sha256": "106512adfc3560c1ee15ea6b7cf4ca961562adff5e45f406d8e44e983cda3658",
+      "baseline_blob": "b411cb8aa52ca9964461d117b37ce0e7d21020ed"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/platform/platform.go",
+      "bytes": 9874,
+      "lines": 378,
+      "sha256": "6f569d94e169949fda44cb5d276a2de81e0741936ad789adbb73d6a77d798a15",
+      "baseline_blob": "a3c19287aefadc8f5533f1c5d9b3a675c215ca29"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/platform/platform_coverage_test.go",
+      "bytes": 1529,
+      "lines": 58,
+      "sha256": "b0f4e4bea37c6a569d007aa9b8e6fba6aa352bbf2f9d96d1e14b70ba06d72d5d",
+      "baseline_blob": "9e69a8a69f60732916cbeb41707c075af99e49d6"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/platform/platform_extended_test.go",
+      "bytes": 2920,
+      "lines": 120,
+      "sha256": "bbe11ec4a58c4e7b60dace7d29f73212350cf121764c0122e7b6b9fbef462e5e",
+      "baseline_blob": "fe2670a0eedcca5d676a0cb7576779a1d4957058"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/platform/platform_test.go",
+      "bytes": 6067,
+      "lines": 251,
+      "sha256": "865b3821a787a4bb63d8f308052c580f5ac3206e61a1d141a8d186b9348c8457",
+      "baseline_blob": "3aa97e0a08810711cddb3f23377002899fd78b55"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/reliability/reliability.go",
+      "bytes": 11636,
+      "lines": 453,
+      "sha256": "9997c4a0a8bc0200adc5a7a2914a2b3ecac202f448a3f812439aafce4db8c2f2",
+      "baseline_blob": "7bdeb42f011448a8dac7f364b408d69c77061f7a"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/reliability/reliability_coverage_test.go",
+      "bytes": 7025,
+      "lines": 268,
+      "sha256": "1aa8e0afeb2063674ed7c287255197ef8fac3c9b8dc8c4b17a5221a6aa2a2d25",
+      "baseline_blob": "4ccb8cbba95429c7d89b2519a0a51a7297791bd0"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/reliability/reliability_extra_test.go",
+      "bytes": 2148,
+      "lines": 75,
+      "sha256": "b1a38d52369cd2c2171ef35c69b0b0cc2400af5a712d375150171679fea22f4b",
+      "baseline_blob": "2e4b12ed04fd1e6aa0d97bee09b9e20b83210fbf"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/reliability/reliability_targeted_test.go",
+      "bytes": 6748,
+      "lines": 254,
+      "sha256": "9f9d0cdf567de886fd0caeb965838f825ba66633c7ad80c5997348b26e8a6d50",
+      "baseline_blob": "c2d53e73cdc74b3489ed4ad593474e80183db0ed"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/reliability/reliability_test.go",
+      "bytes": 6447,
+      "lines": 259,
+      "sha256": "c30370086e688c4e4c31ccc7de8aa79c19d7e964c45501a242d6bb0a4d34ab11",
+      "baseline_blob": "eb4e49aa3a5949a7d684ae2404b35d555b6bc931"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security.go",
+      "bytes": 26323,
+      "lines": 957,
+      "sha256": "77d8b962d8b33c63f15b6f0816fb8f6f79a151659c888fcb2441a6429f684367",
+      "baseline_blob": "0dcfdb28b6c9ebde1ccb97d2a53d0b6126bf01cf"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_100_test.go",
+      "bytes": 6788,
+      "lines": 291,
+      "sha256": "6fb1f4d60dfb208415bf65f14b133694b35d8425f98155781eca57967fc4de68",
+      "baseline_blob": "8cc1ed21b25e74ff4084d795b09dae77c115b7c7"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_coverage2_test.go",
+      "bytes": 1435,
+      "lines": 62,
+      "sha256": "e1733566b8b22dff290a0d453c2b2042adcf143c3a5b7a5dc1c467dfa0335f12",
+      "baseline_blob": "5c91fe7a1eb2608f6ecb13c4ae4235b255e300e5"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_coverage_test.go",
+      "bytes": 9189,
+      "lines": 365,
+      "sha256": "625e8f72c1f62fc4364e99eb79bde63da65604c1c695e6ce7f62f1ced7ae9315",
+      "baseline_blob": "d13b7defca3899b964d62ae29dbf452123c3578f"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_edge_test.go",
+      "bytes": 1708,
+      "lines": 60,
+      "sha256": "195043b8e912cd3843a648c939d73408c6a8e03b74925c22034215384349e4cc",
+      "baseline_blob": "cbe7829d6c29ff2ebc49da6ac6e07b867e759b8c"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_extra_test.go",
+      "bytes": 3622,
+      "lines": 148,
+      "sha256": "fac30c21591197422aa885647da7de82d81d5ce7855dae70fc441d49f20011c1",
+      "baseline_blob": "0b42dc999883e7e00416ce10a2671dd9945211e1"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_final_test.go",
+      "bytes": 4536,
+      "lines": 178,
+      "sha256": "3f795df4c3bcc913e69b8991ba7ec7b068c49890f2c8c5e0cee441b3d5b3bfe5",
+      "baseline_blob": "eb93a67cfa546c0449b4497a92670794f34b4960"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_targeted2_test.go",
+      "bytes": 1265,
+      "lines": 57,
+      "sha256": "7b0dbcbe3680ab8023afafe4296a6809dcc9b3b4658a29fbdda08f9190010f68",
+      "baseline_blob": "51ff467576ab6a207a99569b21a5f957bb36b93a"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security_test.go",
+      "bytes": 8891,
+      "lines": 381,
+      "sha256": "7f2d7cf83f8ef7df1b9a46b4c7d34cdf2fd2253c099367df2ebedb422a9c45a3",
+      "baseline_blob": "440ba12d9eb01bebd2212abe6ce4c77b26cb5078"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/telemetry/telemetry.go",
+      "bytes": 10353,
+      "lines": 390,
+      "sha256": "0fec25da34e3dde7ec26f8db207e35146db22ed5eef597ebd2ab06f4936f1410",
+      "baseline_blob": "e13f289bd74986bce5dfbb75dcb7451f9f8cf44c"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/telemetry/telemetry_coverage_test.go",
+      "bytes": 3317,
+      "lines": 126,
+      "sha256": "561ebe80d17811ca90452f6c39a5e8d802a16abd9651dd0a95b32c7c3f452bb5",
+      "baseline_blob": "3ff383755d0c9dfded2a77981dca7ea7da55e0e3"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/telemetry/telemetry_final_test.go",
+      "bytes": 1568,
+      "lines": 66,
+      "sha256": "8b6924d8d30a2d4b6f1ff50888fedb5c94af131a6d3a59352acd7c161e3cae75",
+      "baseline_blob": "1d95a64f439742cc9badd4d956efc62dbf5a4d52"
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/telemetry/telemetry_test.go",
+      "bytes": 4538,
+      "lines": 185,
+      "sha256": "fcecbc6b8f200347840446875263b39c8de5b2cbf42737ea5fee2390a3034c44",
+      "baseline_blob": "82695115a1c8391548766cf6743decfb181de901"
+    },
+    {
+      "path": "nexus/internal/hermes/hermes.go",
+      "bytes": 10548,
+      "lines": 416,
+      "sha256": "2ab7c07abf7975b83548f868d357796a6ddba574e5b8ca92a32c1ebf33ebef49",
+      "baseline_blob": "6d873bd70561b8cd75ef8360887d7bdb79a9006b"
+    },
+    {
+      "path": "nexus/internal/hermes/hermes_test.go",
+      "bytes": 2963,
+      "lines": 123,
+      "sha256": "7397caf518b0c6a34147b31ddc6ffcff20083f337ec791436863e3a4a3c59cf8",
+      "baseline_blob": "6c18a922283d730f1d25263bc09ace360d96d7a2"
+    },
+    {
+      "path": "nexus/internal/rfc/fsm.go",
+      "bytes": 12391,
+      "lines": 419,
+      "sha256": "c3a5e781a394a22096dca0e76ce2999234051250c99ce05950e00d12d313808f",
+      "baseline_blob": "341bda24d0f1a0d96714cf5c0e2cbd7f78bc91f1"
+    },
+    {
+      "path": "nexus/internal/rfc/fsm_test.go",
+      "bytes": 14210,
+      "lines": 555,
+      "sha256": "cf9e146820802ca206a8ad14bc125ea7aea2e0b9fdc880dc617d57a37a453d69",
+      "baseline_blob": "4d701df4d4e0c4d916534eda5f1ff6f96d400ccf"
+    },
+    {
+      "path": "nexus/internal/rfc/tlv.go",
+      "bytes": 8821,
+      "lines": 366,
+      "sha256": "d8bd4ef6c2d0cc7f86629170165ad029f7e8756baaa589f4ac0b08630f4b45c6",
+      "baseline_blob": "11a1919700ae6093b4a818453343428cec92df42"
+    },
+    {
+      "path": "nexus/internal/rfc/tlv_test.go",
+      "bytes": 11675,
+      "lines": 503,
+      "sha256": "a77634c5688a65d906768c078a868f9312a09d7f2d051c43187301980cd37f8b",
+      "baseline_blob": "2a4dc2a38042e3b76ab535e55b887130820bd79d"
+    },
+    {
+      "path": "nexus/internal/rfc/wire.go",
+      "bytes": 8460,
+      "lines": 269,
+      "sha256": "a2cebe74d89200a08ffa9109a8a1d677f603f8b7ce9767b678d91697530c5639",
+      "baseline_blob": "79efbbeb2e454dbe3ec26363843e1e0cdac244ed"
+    },
+    {
+      "path": "nexus/internal/rfc/wire_test.go",
+      "bytes": 9046,
+      "lines": 351,
+      "sha256": "556d573022124ed68e1344df9060a77bc9275a2daa0c7542656d64471ca8a2a4",
+      "baseline_blob": "817a7c25229ef0e7cdb0a38b6f47021f4ab2b62f"
+    },
+    {
+      "path": "sentry/internal/fflags/compile_test.go",
+      "bytes": 255,
+      "lines": 9,
+      "sha256": "ca3fb3a3d15b7a2af6dfe4d564cec7f563924146062c5ffab22ca64921ebb23c",
+      "baseline_blob": "2a512e8d862d2e6804c7bbea1cffa3346806fa57"
+    },
+    {
+      "path": "sentry/internal/observability/block.pprof",
+      "bytes": 239,
+      "lines": 2,
+      "sha256": "e6933375b5a02089f47a21d48bd7e13a8c59b8298f4ec0cf6cd2083b7c0318fe",
+      "baseline_blob": "cc5db16a716a6a5aa238251cd95222410653ae5c"
+    },
+    {
+      "path": "sentry/internal/observability/cpu.pprof",
+      "bytes": 240,
+      "lines": 2,
+      "sha256": "039e680601cf2f19eae38345681eb1fb5500190f45272205dbabece8f0f7ef38",
+      "baseline_blob": "d464b13838984e81114e8d7f7b322ffe5355ec89"
+    },
+    {
+      "path": "sentry/internal/observability/goroutine.pprof",
+      "bytes": 957,
+      "lines": 1,
+      "sha256": "783b150248be11db1c79af00a6dd9b85a767250ecfd897115f62a2fb0374ec54",
+      "baseline_blob": "bf195e84ee8bb59e2e8642d819003872b0bbcf54"
+    },
+    {
+      "path": "sentry/internal/observability/mem.pprof",
+      "bytes": 1839,
+      "lines": 11,
+      "sha256": "a3ab484926e828d9baf40b8e78334caa7041a01d6317fac1d71518355ff76cc0",
+      "baseline_blob": "b1ddc413a442f329fecc95d55e0df22bbdca414b"
+    },
+    {
+      "path": "sentry/internal/observability/observability.go",
+      "bytes": 14078,
+      "lines": 441,
+      "sha256": "96eeb92010dd0b55f76fec22d547f8954023d233b7c13ace6834d8080e39c7e0",
+      "baseline_blob": "727a7a768921dba65572e130f22d9f88a8f2905a"
+    },
+    {
+      "path": "sentry/internal/observability/observability_test.go",
+      "bytes": 8116,
+      "lines": 368,
+      "sha256": "3bbb943381d1b5e43227cd077749ac2e0895400776cb4129027809d6afe878d6",
+      "baseline_blob": "5b7ead208e24b4c98304f0481421f012bfe1c1fd"
+    },
+    {
+      "path": "sentry/internal/perform/interfaces.go",
+      "bytes": 16710,
+      "lines": 561,
+      "sha256": "8e8afbf7894210fa558f073975e5f0ca8476d18c8d80293f9ad67193719a9039",
+      "baseline_blob": "dcdceac64ad16dbf76fe9639666c962dedc5d7c0"
+    },
+    {
+      "path": "sentry/internal/perform/interfaces_test.go",
+      "bytes": 21166,
+      "lines": 902,
+      "sha256": "7234633e8d1194c66f6844a6ae0a4e324a6886e69191584c87cde9448b9b93f1",
+      "baseline_blob": "e04409eff3bfffdc086cfbea96cc49f1db5d9f98"
+    },
+    {
+      "path": "sentry/internal/perform/perform_test.go",
+      "bytes": 5565,
+      "lines": 298,
+      "sha256": "840730d2ecb8c541662128c7c01def44ce452ae5c1a38e8965888652d4b84e06",
+      "baseline_blob": "5379fbaf024c619682d5a5c55c5694392cad9f32"
+    },
+    {
+      "path": "sentry/internal/security/security.go",
+      "bytes": 12365,
+      "lines": 376,
+      "sha256": "deac4ac4733868f47563f0bb14fd3dafa7d25144858b45ce87ecf0f4b31115b4",
+      "baseline_blob": "fef6aec7ec9283463f2fde4d81d37925d028838d"
+    },
+    {
+      "path": "sentry/internal/security/security_test.go",
+      "bytes": 10432,
+      "lines": 460,
+      "sha256": "226fcc6209f0592565464e7295e5769ac3b46960b7dcfde20dec3da15a2ddded",
+      "baseline_blob": "4cfb21319c27bc23243377d37f6ad7c2b7b4c478"
+    },
+    {
+      "path": "sentry/internal/security/security_unix.go",
+      "bytes": 994,
+      "lines": 46,
+      "sha256": "0f6e30a7882c3355e509c6cbdbdbcb4a5f715f6c0ece2637a824dfdfd92dd88c",
+      "baseline_blob": "c703702cf74ef8d5fdfc910b93daa612ea52d98f"
+    }
+  ],
+  "excluded_directories": [
+    "nexus/internal/bandwidth_merger/gpb",
+    "nexus/internal/overlay",
+    "nexus/internal/tracing"
+  ],
+  "status": "deleted-and-all-six-module-build-vet-ordinary-tests-pass",
+  "measured_retirement": {
+    "all": {
+      "files": 54,
+      "bytes": 373757,
+      "lines": 14576
+    },
+    "go": {
+      "files": 50,
+      "bytes": 370482,
+      "lines": 14560
+    },
+    "productionGo": {
+      "files": 14,
+      "bytes": 174225,
+      "lines": 6324
+    },
+    "testGo": {
+      "files": 36,
+      "bytes": 196257,
+      "lines": 8236
+    },
+    "other": {
+      "files": 4,
+      "bytes": 3275,
+      "lines": 16
+    }
+  },
+  "verification": [
+    "audit/context/results/final-core.json"
+  ]
+}

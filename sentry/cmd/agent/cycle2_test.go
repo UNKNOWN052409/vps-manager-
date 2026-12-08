@@ -19,9 +19,10 @@ import (
 // ── doShutdown ──
 
 func TestDoShutdownReturnsSuccess(t *testing.T) {
-	exitCalled := false
+	exitCodes := make(chan int, 1)
 	e := newExecutor("test", "tok", nil, nil, nil)
-	e.exitFn = func(_ int) { exitCalled = true } // DI — real code path with safe callback
+	e.exitFn = func(code int) { exitCodes <- code }
+	started := time.Now()
 	res := e.doShutdown()
 	if !res.Success {
 		t.Fatalf("expected success, got %v", res)
@@ -29,8 +30,15 @@ func TestDoShutdownReturnsSuccess(t *testing.T) {
 	if !strings.Contains(res.Output, "shutting") {
 		t.Fatalf("expected 'shutting', got %q", res.Output)
 	}
-	time.Sleep(1500 * time.Millisecond)
-	if !exitCalled {
+	select {
+	case code := <-exitCodes:
+		if code != 0 {
+			t.Fatalf("exit code = %d, want 0", code)
+		}
+		if elapsed := time.Since(started); elapsed < time.Second {
+			t.Fatalf("exitFn called after %s, want at least 1s", elapsed)
+		}
+	case <-time.After(5 * time.Second):
 		t.Fatal("exitFn was not called — shutdown should trigger exit after 1s")
 	}
 }
@@ -41,7 +49,7 @@ func TestDoShutdownReturnsSuccess(t *testing.T) {
 
 func TestConnectLoopConnectsAndExitsOnCancel(t *testing.T) {
 	var upgrader = websocket.Upgrader{
-		CheckOrigin: checkTestOrigin,
+		CheckOrigin:  checkTestOrigin,
 		Subprotocols: []string{protocol.BinaryProtocolName},
 	}
 
@@ -70,18 +78,18 @@ func TestConnectLoopConnectsAndExitsOnCancel(t *testing.T) {
 	resultCh := make(chan protocol.CommandResult, 1024)
 
 	a := &agent{
-		id:        "test-node",
-		token:     "test-token",
-		baseHost:  host,
-		basePort:  9090, // won't connect — httptest uses random port
-		nexusURL:  url.URL{Scheme: "ws", Host: addr, Path: "/ws"},
-		resultCh:  resultCh,
-		statsCol:  nil,
-		ctx:       ctx,
-		cancel:    cancel,
-		proxyPort: 3128,
+		id:          "test-node",
+		token:       "test-token",
+		baseHost:    host,
+		basePort:    9090, // won't connect — httptest uses random port
+		nexusURL:    url.URL{Scheme: "ws", Host: addr, Path: "/ws"},
+		resultCh:    resultCh,
+		statsCol:    nil,
+		ctx:         ctx,
+		cancel:      cancel,
+		proxyPort:   3128,
 		storagePort: 8081,
-		storageDir: t.TempDir(),
+		storageDir:  t.TempDir(),
 	}
 
 	done := make(chan bool, 1)
@@ -118,7 +126,7 @@ func TestConnectLoopConnectsDirectly(t *testing.T) {
 	// the server closes the connection (readLoop returns error -> connectLoop reconnects
 	// back to the top of the loop where it checks ctx.Done)
 	var upgrader = websocket.Upgrader{
-		CheckOrigin: checkTestOrigin,
+		CheckOrigin:  checkTestOrigin,
 		Subprotocols: []string{protocol.BinaryProtocolName},
 	}
 
@@ -330,19 +338,28 @@ func TestStartForwardProxyOnZeroPort(t *testing.T) {
 	}
 }
 
-// ── doRestartVPS (skipped on non-Linux) ──
+// ── doRestartVPS (non-Linux supervisor restart) ──
 
 func TestDoRestartVPSSkipOnNonLinux(t *testing.T) {
-	// doRestartVPS spawns exitFn goroutine after 2s — verify result + DI hook
-	exitCalled := false
-	e := &Executor{exitFn: func(_ int) { exitCalled = true }}
+	exitCodes := make(chan int, 1)
+	e := &Executor{goos: "windows", exitFn: func(code int) { exitCodes <- code }}
+	rebootCalls := recordRebootInvocations(e)
+	started := time.Now()
 	res := e.doRestartVPS(map[string]string{"reason": "testing"})
-	if !res.Success {
-		t.Fatalf("expected success, got: %s", res.Output)
+	if !res.Success || res.Output != "restart initiated (exit + supervisor)" {
+		t.Fatalf("expected supervisor restart, got: %+v", res)
 	}
-	// Give the 2s goroutine time to fire
-	time.Sleep(2500 * time.Millisecond)
-	if !exitCalled {
+	select {
+	case code := <-exitCodes:
+		if code != 0 {
+			t.Fatalf("exit code = %d, want 0", code)
+		}
+		if elapsed := time.Since(started); elapsed < 2*time.Second {
+			t.Fatalf("exitFn called after %s, want at least 2s", elapsed)
+		}
+	case call := <-rebootCalls:
+		t.Fatalf("non-Linux restart invoked reboot command %q", call.args)
+	case <-time.After(5 * time.Second):
 		t.Fatal("exitFn was not called — restart_vps should trigger exit after 2s")
 	}
 }

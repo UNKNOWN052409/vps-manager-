@@ -33,10 +33,31 @@ func TestVPSProviderProvisionWithoutSSHHostFails(t *testing.T) {
 }
 
 func TestVPSProviderDestroy(t *testing.T) {
+	t.Setenv("VPS_SSH_HOST", "configured.example")
 	p := NewVPSProvider("test-provider")
-	err := p.Destroy(context.Background(), "nonexistent-instance")
-	if err != nil {
-		t.Fatalf("Destroy failed: %v", err)
+	sshCalls := 0
+	p.runSSH = func(context.Context, string, string, string) ([]byte, error) {
+		sshCalls++
+		return nil, nil
+	}
+	for _, tc := range []struct {
+		id      string
+		message string
+	}{
+		{"", "invalid VPS instance ID"},
+		{"x", "invalid VPS instance ID"},
+		{"nonexistent-instance", "invalid VPS instance ID"},
+		{"vps-0123456789abcdef0123456789abcdef", "not managed by this provider"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			err := p.Destroy(context.Background(), tc.id)
+			if err == nil || !strings.Contains(err.Error(), tc.message) {
+				t.Fatalf("Destroy(%q) = %v, want error containing %q", tc.id, err, tc.message)
+			}
+		})
+	}
+	if sshCalls != 0 {
+		t.Fatalf("Destroy invoked SSH %d times for invalid or unowned instances", sshCalls)
 	}
 }
 

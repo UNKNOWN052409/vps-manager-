@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "artifact": "handoff-index-validator19",
+  "status": "PASS_BOUNDED_IMPLEMENTATION_AND_OFFLOADED_MUTATION_TESTS",
+  "recorded_at_utc": "2026-12-07T18:47:07.992Z",
+  "source_files": [
+    {
+      "path": "scripts/reality/verify_handoff.py",
+      "size": 6283,
+      "sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97",
+      "offload_sha256_confirmed": true,
+      "post_execution_local_sha256_confirmed": true
+    },
+    {
+      "path": "scripts/reality/test_verify_handoff.py",
+      "size": 14424,
+      "sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34",
+      "offload_sha256_confirmed": true,
+      "post_execution_local_sha256_confirmed": true
+    }
+  ],
+  "api": {
+    "command": "python3 scripts/reality/verify_handoff.py --index HANDOFF-index.json --root REPOSITORY",
+    "output": {
+      "valid": "boolean integrity result",
+      "files_checked": "number of indexed files read",
+      "errors": "list of validation errors"
+    },
+    "exit_codes": {
+      "valid": 0,
+      "invalid": 1,
+      "usage_error": 2
+    },
+    "index_schema": {
+      "required_keys": [
+        "schema_version",
+        "files"
+      ],
+      "schema_version": 1,
+      "files": "nonempty list of exact objects {path,size,sha256}",
+      "path": "canonical relative POSIX spelling; no absolute paths, parent segments, backslashes, controls, trailing dots/spaces or colon; host-normalized and resolved path duplicates rejected; symlinks must resolve inside root",
+      "size": "nonnegative JSON integer; booleans, floats, strings and -0 rejected",
+      "sha256": "exactly 64 lowercase hexadecimal characters",
+      "optional_acceptance": {
+        "keys": [
+          "status",
+          "total",
+          "passed",
+          "failed"
+        ],
+        "counts": "nonnegative integers, total positive and equal passed + failed",
+        "status": "PASS iff failed == 0; otherwise FAIL",
+        "meaning": "Only tally consistency is verified. A consistent FAIL tally can pass integrity validation."
+      },
+      "unknown_fields": "rejected",
+      "duplicate_json_members": "rejected",
+      "indexed_file_contents": "opaque bytes; no recursive JSON interpretation"
+    }
+  },
+  "execution": {
+    "transport": "ms-offload",
+    "session_id": 79287,
+    "worker": "node-14",
+    "worker_host": "ms-mw-fastghost.tail42abc9.ts.net",
+    "staging_root": "C:\\Users\\Unkno\\AppData\\Local\\Temp/handoff-index-validator19-E7r52a",
+    "command": "sha256sum scripts/reality/verify_handoff.py scripts/reality/test_verify_handoff.py && python3 -m unittest discover -s scripts/reality -p test_verify_handoff.py -v",
+    "exit_code": 0,
+    "tests": {
+      "run": 32,
+      "passed": 32,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.501
+    },
+    "generated_cases": {
+      "exact_payload_files": 24,
+      "same_size_byte_mutations": 24,
+      "consistent_terminal_tallies": 90,
+      "false_pass_terminal_tallies_rejected": 78
+    },
+    "raw_output": {
+      "path": "audit/reality/workers/handoff-index-validator19-tests.txt",
+      "size": 4578,
+      "sha256": "9ccb10b2ca3c000707befa034818a4fe28524630422337f4ad226a42f03762c7",
+      "capture": "Observed merged stdout/stderr tool transcript, stored with LF line endings."
+    }
+  },
+  "coverage": [
+    "wrong bytes with unchanged size",
+    "wrong canonical hash and wrong size",
+    "missing files and mixed missing/valid entries",
+    "absolute paths, parent paths, noncanonical paths and symlink escapes through files/directories",
+    "duplicate indexed paths, resolved aliases and duplicate JSON members",
+    "noncanonical hash/size, malformed JSON and closed-schema violations",
+    "false PASS counts including total11/passed3/failed8, inconsistent totals and nonterminal status",
+    "CLI exit codes and JSON results",
+    "indexed arbitrary historical JSON citations remain opaque"
+  ],
+  "protected_artifacts": [
+    {
+      "path": "audit/reality/claim-adjudication-02.json",
+      "sha256": "03f117c6f80e38b5d485712d1589c9ce2c88202565b9c107add4823744f92250",
+      "post_execution_hash_confirmed": true
+    },
+    {
+      "path": "audit/reality/claim-adjudication-03.json",
+      "sha256": "2a6a40a3a788de56889a1e7612a7f583bfd10022f918e6364bf44115329cf3bf",
+      "post_execution_hash_confirmed": true
+    },
+    {
+      "path": "audit/reality/claim-adjudication-03-validation-report.json",
+      "sha256": "746e01d346949bf2f7615cd9455709d51404b64eb1b1a41ab702c15df2f2cb0e",
+      "post_execution_hash_confirmed": true
+    }
+  ],
+  "limits": {
+    "explicit_active_handoff_index_created": false,
+    "current_master_reports_validated": false,
+    "ci_hooks_modified": false,
+    "production_sources_modified": false,
+    "claim03_tests_rerun": false,
+    "claim_semantic_passes_claimed": false,
+    "whole_source_audit_complete": false,
+    "commit_or_deployment_performed": false
+  },
+  "next_owner_action": "Master creates the explicit active index and selects a hook target after bounded acceptance."
+}

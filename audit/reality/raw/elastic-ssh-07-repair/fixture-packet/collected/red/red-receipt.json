@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "phase": "red",
+  "started_utc": "2026-12-07T17:53:40.428240+00:00",
+  "finished_utc": "2026-12-07T17:53:40.465923+00:00",
+  "hostname": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+  "pid": 547581,
+  "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+  "tests_run": 3,
+  "failures": 0,
+  "errors": 3,
+  "skipped": 0,
+  "all_passed": false,
+  "test_failures": [
+    {
+      "test": "test_repair_permission_denied_inspect_retains_indeterminate_and_measures (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_inspect_retains_indeterminate_and_measures)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 918, in test_repair_permission_denied_inspect_retains_indeterminate_and_measures\n    row = self.inspect()\n          ^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 734, in inspect\n    return self.program(adapter_module.INSPECT, ['/snapshot', base64.b64encode(b'{}').decode(),\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 149, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpj8d5kqm_/root/mscompute/gradio-terminal/studios.json'\n"
+    },
+    {
+      "test": "test_repair_permission_denied_stage_installs_with_indeterminate_marker (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 931, in test_repair_permission_denied_stage_installs_with_indeterminate_marker\n    row = self.program(adapter_module.STAGE, args, blob)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 25, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpo29f5t2w/root/mscompute/gradio-terminal/studios.json'\n"
+    },
+    {
+      "test": "test_repair_permission_denied_execute_passes_identity_before_first_write (test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write)",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 945, in test_repair_permission_denied_execute_passes_identity_before_first_write\n    self.program(adapter_module.EXECUTE, execute)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 730, in program\n    exec(compile(source, '<actual-embedded-program>', 'exec'), {'__name__': '__fixture__'})\n  File \"<actual-embedded-program>\", line 26, in <module>\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 860, in exists\n    self.stat(follow_symlinks=follow_symlinks)\n  File \"/tmp/mscompute/fixture-packet/scripts/reality/test_elastic_ssh.py\", line 906, in stat\n    raise PermissionError(13, 'Permission denied', str(path))\nPermissionError: [Errno 13] Permission denied: '/tmp/tmpjb7gfafb/root/mscompute/gradio-terminal/studios.json'\n"
+    }
+  ],
+  "inputs": {
+    "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "scripts/reality/elastic_ssh.py": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+    "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+    "scripts/reality/test_elastic_ssh.py": "3d2f61003598d44b0417d0a4e5c7d5115b38b281a302a169544304b04cb9280b"
+  },
+  "log_sha256": "642203a08fd53508d2bd5f0894c7bbe3bac8b12ddc06a35807d999f74f9d7ec7",
+  "live_pilot": false,
+  "ssh_connections": 0
+}

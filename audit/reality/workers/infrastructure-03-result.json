@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "worker": "R04",
+  "mission": "Project Reality infrastructure03",
+  "run_id": "infrastructure03-20261207-cfb3d6c4",
+  "status": "FAIL_PROBE_ENVIRONMENT",
+  "raw_probe_status": "FAIL",
+  "probe_exit_code": 1,
+  "summary": "Built exact immutable05 Nexus and Sentry on registered node-12, transferred and hash-verified bundle on head, and ran unchanged isolation-gated probe as nobody. Manifest, isolation, Nexus process identity and cleanup passed. Health probe failed because localhost cannot resolve in the constructed sandbox. No Sentry processes or dependent protocol assertions were reached.",
+  "source": {
+    "immutable_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_files": 752,
+    "gofmt_inputs": 108,
+    "independent_format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "independent_formatted_map_matches_all_752": true,
+    "source_unchanged_after_build": true,
+    "manifest_source_files": 694,
+    "manifest_scope": "Unchanged prepare_infra_manifest.py selects Go/module/HTML/JS files under nexus, sentry and protocol; the separate build receipt binds all 752 sealed files.",
+    "manifest_sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c",
+    "main_formatted_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+    "probe_helper": {
+      "path": "scripts/reality/infrastructure_probe.py",
+      "sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+      "unchanged_from_archive": true
+    },
+    "manifest_helper": {
+      "path": "scripts/reality/prepare_infra_manifest.py",
+      "sha256": "fdde60db709dd5ca4b73f6acdbef8b2c146df76065c38df63c5ca379fece2db7",
+      "unchanged_from_archive": true
+    }
+  },
+  "build": {
+    "status": "BUILD_PASS_SOURCE_BOUND",
+    "registered_target": "node-12",
+    "reported_peer_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "registry_host_sha256": "82813fe045525cae87f5b1ff1329400c5b3d581825912cd6d30d87a24c03c5a6",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "environment": {
+      "GOFLAGS": "-p=2",
+      "GOMAXPROCS": "2",
+      "GOPROXY": "off",
+      "GOSUMDB": "off",
+      "GOTOOLCHAIN": "local"
+    },
+    "commands": [
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "version"
+        ],
+        "exit_code": 0,
+        "label": "go-version",
+        "seconds": 0.010813953005708754,
+        "stderr": "go-version.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "go-version.stdout.log",
+        "stdout_bytes": 32,
+        "stdout_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+          "-w",
+          "nexus/cmd/server/cap_scorer_test.go",
+          "nexus/cmd/server/deployment_admission.go",
+          "nexus/cmd/server/deployment_admission_test.go",
+          "nexus/cmd/server/fabric_workload.go",
+          "nexus/cmd/server/fabric_workload_test.go",
+          "nexus/cmd/server/heartbeat_ingest.go",
+          "nexus/cmd/server/heartbeat_ingest_test.go",
+          "nexus/cmd/server/main.go",
+          "nexus/cmd/server/middleware/authorization.go",
+          "nexus/cmd/server/middleware/middleware.go",
+          "nexus/cmd/server/middleware/security_repair_property_test.go",
+          "nexus/cmd/server/planner_admission.go",
+          "nexus/cmd/server/planner_admission_test.go",
+          "nexus/cmd/server/pulse_capability_test.go",
+          "nexus/cmd/server/reverse_ingress_property_test.go",
+          "nexus/cmd/server/security_repair_property_test.go",
+          "nexus/cmd/server/trace_adapter_test.go",
+          "nexus/cmd/server/ws.go",
+          "nexus/internal/auth/auth.go",
+          "nexus/internal/auth/device_credentials.go",
+          "nexus/internal/auth/device_uniqueness_property_test.go",
+          "nexus/internal/auth/invite_redemption.go",
+          "nexus/internal/auth/jwt.go",
+          "nexus/internal/auth/permissions.go",
+          "nexus/internal/auth/principal.go",
+          "nexus/internal/auth/security_repair_property_test.go",
+          "nexus/internal/capability/capability.go",
+          "nexus/internal/capability/capacity.go",
+          "nexus/internal/capability/capacity_test.go",
+          "nexus/internal/capability/eligibility_test.go",
+          "nexus/internal/dashboard/deca.go",
+          "nexus/internal/dashboard/deca_reality_test.go",
+          "nexus/internal/dashboard/handler.go",
+          "nexus/internal/dashboard/metrics.go",
+          "nexus/internal/dashboard/metrics_contract_test.go",
+          "nexus/internal/dashboard/registration_contract_test.go",
+          "nexus/internal/deca/colab.go",
+          "nexus/internal/deca/colab_test.go",
+          "nexus/internal/deca/engine.go",
+          "nexus/internal/deca/reality_contract_test.go",
+          "nexus/internal/digitaltwin/twin.go",
+          "nexus/internal/digitaltwin/twin_test.go",
+          "nexus/internal/distributedfabric/fabric.go",
+          "nexus/internal/distributedfabric/reality_test.go",
+          "nexus/internal/executioncognition/eligibility_test.go",
+          "nexus/internal/executioncognition/engine.go",
+          "nexus/internal/executioncognition/engine_test.go",
+          "nexus/internal/executor/context_dispatch_property_test.go",
+          "nexus/internal/executor/distributed.go",
+          "nexus/internal/executor/distributed_property_test.go",
+          "nexus/internal/executor/distributed_test.go",
+          "nexus/internal/fleet/manager.go",
+          "nexus/internal/fleet/manager_test.go",
+          "nexus/internal/fleet/queued_cancel_property_test.go",
+          "nexus/internal/fleet/registry.go",
+          "nexus/internal/fleet/result_origin_test.go",
+          "nexus/internal/fleet/stream_binding.go",
+          "nexus/internal/fleet/stream_binding_test.go",
+          "nexus/internal/fleet/telemetry_contract_test.go",
+          "nexus/internal/fleet/transport_observe_test.go",
+          "nexus/internal/fleet/unregister_current_property_test.go",
+          "nexus/internal/hypervisor/hypervisor.go",
+          "nexus/internal/hypervisor/hypervisor_test.go",
+          "nexus/internal/hypervisor/manager_reality_test.go",
+          "nexus/internal/hypervisor/reality_test.go",
+          "nexus/internal/intent/e2e_pipeline_test.go",
+          "nexus/internal/lifecycle/harness_test.go",
+          "nexus/internal/lifecycle/result_fixture_test.go",
+          "nexus/internal/planner/eligibility_test.go",
+          "nexus/internal/planner/planner.go",
+          "nexus/internal/planner/planner_integration_test.go",
+          "nexus/internal/reverse/reverse.go",
+          "nexus/internal/reverse/source_ownership_test.go",
+          "nexus/internal/traceui/browser.go",
+          "nexus/internal/traceui/outcome.go",
+          "nexus/internal/traceui/outcome_test.go",
+          "nexus/internal/traceui/traceui.go",
+          "nexus/internal/universalcomputefabric/admission.go",
+          "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "nexus/internal/universalcomputefabric/fabric.go",
+          "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "nexus/internal/virtual/bandwidth.go",
+          "nexus/internal/virtual/bandwidth_test.go",
+          "nexus/internal/vnc/vnc_test.go",
+          "protocol/capacity.go",
+          "protocol/capacity_test.go",
+          "protocol/heartbeat_sample_test.go",
+          "protocol/message.go",
+          "sentry/cmd/agent/exec_input_property_test.go",
+          "sentry/cmd/agent/exec_process.go",
+          "sentry/cmd/agent/exec_process_buffer_test.go",
+          "sentry/cmd/agent/exec_process_other.go",
+          "sentry/cmd/agent/exec_process_property_test.go",
+          "sentry/cmd/agent/exec_process_unix.go",
+          "sentry/cmd/agent/exec_process_unix_test.go",
+          "sentry/cmd/agent/heartbeat_sample_test.go",
+          "sentry/cmd/agent/main.go",
+          "sentry/internal/bootstrap/heartbeat.go",
+          "sentry/internal/bootstrap/heartbeat_property_test.go",
+          "sentry/internal/fabric/fabric.go",
+          "sentry/internal/fabric/fabric_test.go",
+          "sentry/internal/platform/stats.go",
+          "sentry/internal/platform/stats_property_test.go",
+          "sentry/internal/resource/engine.go",
+          "sentry/internal/resource/engine_test.go",
+          "sentry/internal/resource/limits.go",
+          "sentry/internal/resource/reality_test.go"
+        ],
+        "exit_code": 0,
+        "label": "gofmt",
+        "seconds": 0.35769065795466304,
+        "stderr": "gofmt.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "gofmt.stdout.log",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/tmp/infrastructure03-20261207-cfb3d6c4-9y6yux_t/source/bin/nexus",
+          "./cmd/server"
+        ],
+        "exit_code": 0,
+        "label": "nexus-build",
+        "seconds": 71.47384244098794,
+        "stderr": "nexus-build.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "nexus-build.stdout.log",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "-trimpath",
+          "-buildvcs=false",
+          "-o",
+          "/tmp/infrastructure03-20261207-cfb3d6c4-9y6yux_t/source/bin/sentry",
+          "./cmd/agent"
+        ],
+        "exit_code": 0,
+        "label": "sentry-build",
+        "seconds": 8.322630378999747,
+        "stderr": "sentry-build.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "sentry-build.stdout.log",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "/usr/local/bin/python3",
+          "/tmp/infrastructure03-20261207-cfb3d6c4-9y6yux_t/source/scripts/reality/prepare_infra_manifest.py",
+          "infrastructure03-20261207-cfb3d6c4-source05-bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362"
+        ],
+        "exit_code": 0,
+        "label": "prepare-manifest",
+        "seconds": 0.3761554629309103,
+        "stderr": "prepare-manifest.stderr.log",
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "prepare-manifest.stdout.log",
+        "stdout_bytes": 344,
+        "stdout_sha256": "ba6d13247e65008bf793af7b22f1338690d21c0e94dae3dc3f87f2fc0838ff71",
+        "timed_out": false
+      }
+    ],
+    "receipt_sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56",
+    "artifact_hashes": {
+      "nexus": {
+        "bytes": 31491897,
+        "sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323"
+      },
+      "sentry": {
+        "bytes": 12454427,
+        "sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd"
+      }
+    },
+    "bundle": {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-compiled-bundle.tar.gz",
+      "bytes": 26804491,
+      "sha256": "0d14a909447407ecd4a3d50535df061dddc3d8aa2e2dbc3c6a9a532b6080ee71"
+    },
+    "downloads": false,
+    "installs": false
+  },
+  "transfer": {
+    "transport": "Authenticated registered-peer SSH/SCP; BatchMode=yes, StrictHostKeyChecking=yes; registry-selected exact node-12.",
+    "head": "vps-5a8c6940",
+    "copy_bundle_sha256": "0d14a909447407ecd4a3d50535df061dddc3d8aa2e2dbc3c6a9a532b6080ee71",
+    "head_verified_all_formatted_source_files": true,
+    "head_verified_binary_size_and_hash": true,
+    "head_verified_build_receipt_and_manifest_hashes": true,
+    "local_pull_verified_bundle_and_embedded_binary_hashes": true,
+    "raw_steps": [
+      {
+        "exit_code": 0,
+        "label": "peer-build",
+        "seconds": 87.84679222793784,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 825,
+        "stdout_sha256": "1f5e7b0e69b5c33399cf500cec296eb79492680804e1fdcedcf87a0a2eb4a8c1"
+      },
+      {
+        "exit_code": 0,
+        "label": "bundle-scp",
+        "seconds": 8.652248347061686,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "exit_code": 0,
+        "label": "peer-cleanup",
+        "seconds": 2.5208875139942393,
+        "stderr_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 23,
+        "stdout_sha256": "28f14e3f1d15de489d50c0a97d1ab621b619957e2dde475b26518051fc5eba44"
+      }
+    ]
+  },
+  "execution": {
+    "head": "vps-5a8c6940",
+    "started_utc": "2026-12-07T16:12:13.112Z",
+    "finished_utc": "2026-12-07T16:14:18.475Z",
+    "probe_seconds": 24.43704206997063,
+    "unprivileged_identity": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "gid": 65534,
+      "name": "nobody",
+      "supplementary_groups": [],
+      "uid": 65534
+    },
+    "bwrap_path": "/usr/bin/bwrap",
+    "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "generated_test_credentials": true,
+    "disposable_private_state": true,
+    "host_network_used_by_applications": false,
+    "policy_changes": false,
+    "installs": false,
+    "probe_evidence_sha256": "3b294e25b8ef29e87dd1c7664c000bb15897cc1c80d3a21b8cc90757025db922",
+    "check_counts": {
+      "PASS": 4,
+      "FAIL": 1,
+      "BLOCKED": 16
+    },
+    "checks": {
+      "cleanup": {
+        "elapsed_seconds": 3.0217,
+        "observed": {
+          "all_groups_gone": true,
+          "count": 1
+        },
+        "status": "PASS"
+      },
+      "device_admin_denied": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "disconnect": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "disconnect_process_stopped": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "enrollment": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "enrollment_replay": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "exec_false": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "exec_timeout": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "exec_true": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "health": {
+        "elapsed_seconds": 20.0331,
+        "exception": "AssertionError",
+        "reason": "deadline waiting for authenticated TLS health endpoint: gaierror: [Errno -3] Temporary failure in name resolution",
+        "status": "FAIL"
+      },
+      "heartbeats": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "http_admin_auth": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "http_no_auth": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "http_wrong_auth": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "isolation": {
+        "elapsed_seconds": 0.0014,
+        "observed": {
+          "effective_capabilities": 0,
+          "interfaces": [
+            "lo"
+          ],
+          "netns": "net:[4026532435]",
+          "pidns": "pid:[4026532434]",
+          "read_only_packet": true
+        },
+        "status": "PASS"
+      },
+      "manifest": {
+        "observed": "outer validated hashes and staged immutable copies",
+        "status": "PASS"
+      },
+      "multi_peer_exec": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "nexus_process": {
+        "elapsed_seconds": 0.1105,
+        "observed": {
+          "exe": "/packet/nexus",
+          "exe_sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323",
+          "pid": 3,
+          "pid_scope": "private PID namespace",
+          "start_ticks": "69067079",
+          "state": "S"
+        },
+        "status": "PASS"
+      },
+      "sentry_processes": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "timeout_process_stopped": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      },
+      "tls_verification": {
+        "reason": "prerequisite unavailable",
+        "status": "BLOCKED"
+      }
+    },
+    "observed_processes": [
+      {
+        "name": "nexus",
+        "exe": "/packet/nexus",
+        "exe_sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323",
+        "pid": 3,
+        "pid_scope": "private PID namespace",
+        "returncode": -9,
+        "group_gone": true,
+        "log_bytes": 8646,
+        "log_sha256": "e77b515d79defc7a72b0199b073394c2b383911835f8a2573897fcca2d2663c5",
+        "log_overflow": false,
+        "startup_panic": false,
+        "startup_fatal": false
+      }
+    ],
+    "actual_scope": "One real Nexus process; zero real Sentry processes launched because health prerequisite failed."
+  },
+  "findings": [
+    {
+      "id": "INFRA03-001",
+      "kind": "probe_environment_defect",
+      "confidence": "high",
+      "title": "Sandbox omits local name resolution required by the unchanged HTTP client",
+      "failure": "deadline waiting for authenticated TLS health endpoint: gaierror: [Errno -3] Temporary failure in name resolution",
+      "source_hash": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+      "evidence": [
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "lines": [
+            409,
+            410
+          ],
+          "fact": "API.request constructs HTTPSConnection(\"localhost\", self.port, ...) for every HTTP request."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "lines": [
+            742,
+            743,
+            744
+          ],
+          "fact": "sandbox_command creates a fresh tmpfs root with a private network namespace."
+        },
+        {
+          "path": "scripts/reality/infrastructure_probe.py",
+          "lines": [
+            751,
+            752,
+            753,
+            754
+          ],
+          "fact": "Sandbox /etc receives only os-release and ld.so.cache; no /etc/hosts, nsswitch.conf or resolver file is supplied."
+        },
+        {
+          "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-evidence.json",
+          "json_pointer": "/checks/health",
+          "fact": "Health failed after 20.0331 seconds with gaierror -3; isolation and Nexus executable identity had already passed."
+        }
+      ],
+      "entrypoint_to_failure": "unchanged probe main -> sandbox_command -> private sandbox worker -> API.request -> HTTPSConnection(localhost) -> getaddrinfo -> gaierror -> health prerequisite FAIL -> later checks BLOCKED",
+      "not_established": "No Nexus TLS/HTTP health failure, authentication failure, enrollment failure or Sentry defect is established by this run.",
+      "smallest_proposed_repair": "In a separately authorized helper change, generate a loopback-only hosts file in disposable helper staging and mount it read-only as /etc/hosts inside sandbox_command. Keep the private namespaces, cap-drop, read-only packet and every mandatory gate unchanged. Supply a minimal files-based nsswitch.conf only if required by the chosen runtime.",
+      "focused_probe": "Use the same sandbox builder to assert socket.getaddrinfo(\"localhost\", ...) resolves only loopback addresses without starting applications; then rerun the unchanged immutable05 compiled bundle with the corrected helper in a new, separately named run.",
+      "applied": false
+    }
+  ],
+  "cleanup": {
+    "probe_process_groups": {
+      "elapsed_seconds": 3.0217,
+      "observed": {
+        "all_groups_gone": true,
+        "count": 1
+      },
+      "status": "PASS"
+    },
+    "probe_supervisor_reaped": true,
+    "probe_parent_reaped": true,
+    "probe_temporary_state_removed": true,
+    "head_temporary_state_removed": true,
+    "peer_temporary_state_removed": true,
+    "final_nexus_returncode": -9,
+    "limit": "Cleanup passed by removing the supervised process group; graceful Nexus shutdown was not demonstrated."
+  },
+  "verification": {
+    "pulled_artifact_checks": {
+      "archiveExact": true,
+      "oracleExact": true,
+      "formattedMapExact": true,
+      "receiptExact": true,
+      "manifestExact": true,
+      "evidenceExact": true,
+      "bundleExact": true,
+      "manifestSourcesExact": true,
+      "stepsRawMatch": true
+    },
+    "embedded_bundle_hashes": {
+      "source/bin/nexus": {
+        "bytes": 31491897,
+        "sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323"
+      },
+      "source/bin/sentry": {
+        "bytes": 12454427,
+        "sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd"
+      },
+      "source/infra-build.json": {
+        "bytes": 79463,
+        "sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c"
+      },
+      "source/scripts/reality/infrastructure_probe.py": {
+        "bytes": 46541,
+        "sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8"
+      },
+      "source/scripts/reality/prepare_infra_manifest.py": {
+        "bytes": 988,
+        "sha256": "fdde60db709dd5ca4b73f6acdbef8b2c146df76065c38df63c5ca379fece2db7"
+      },
+      "build-receipt.json": {
+        "bytes": 95486,
+        "sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56"
+      }
+    },
+    "original_existing_input_reads": 5,
+    "additional_existing_source_reads": false,
+    "source_or_helper_writes": false,
+    "execution_commands": [
+      "ms-offload \"msc status >/dev/null && python3 run_infrastructure03.py\"",
+      "ms-pull"
+    ],
+    "shell_commands_outside_ms_offload": false,
+    "output_files_created_exclusively": true
+  },
+  "limits": [
+    "The original failed run is preserved; no retry or safety fallback was used.",
+    "Source-to-binary binding is recorded by the single peer build and exact independent format map. It is not independent build or release attestation; cached toolchain/module/build state was used.",
+    "The evidence metadata scope string describes the intended one-Nexus/two-Sentry plan. Observed process count is one Nexus only.",
+    "Sixteen required downstream checks are BLOCKED, including TLS verification, HTTP authorization, enrollment/replay, heartbeats and command execution.",
+    "Physical multi-host execution, mTLS and privileged LXC/storage are outside this run and remain BLOCKED.",
+    "The unchanged probe preserves application log byte counts, digests and panic/fatal scan flags, not raw application log bodies; raw driver/probe/build/transfer/cleanup outputs are retained.",
+    "The compiled bundle and audit evidence remain retained in the owned stage/raw directory; disposable remote execution and build roots were removed.",
+    "The narrower helper proposal was not applied because the user requested unchanged probe/manifest helpers."
+  ],
+  "raw_artifacts": [
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/distribute_snapshot.py",
+      "bytes": 4901,
+      "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/format-oracle-05.json",
+      "bytes": 92424,
+      "sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-go-version.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-go-version.stdout.log",
+      "bytes": 32,
+      "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-gofmt.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-gofmt.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-nexus-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-nexus-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-prepare-manifest.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-prepare-manifest.stdout.log",
+      "bytes": 344,
+      "sha256": "ba6d13247e65008bf793af7b22f1338690d21c0e94dae3dc3f87f2fc0838ff71"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-receipt.json",
+      "bytes": 95486,
+      "sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-sentry-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-sentry-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-build-start.json",
+      "bytes": 178,
+      "sha256": "88717d379e7afdec4437a77598525e01c61a96002850f33ecf11266e5e8bf983"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-bundle-scp.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-bundle-scp.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-bundle-verified.json",
+      "bytes": 408,
+      "sha256": "3ec045be2c0bbc760e1145b0f963fead8acf65cea591942e19d8a6922f5a7b45"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-compiled-bundle.tar.gz",
+      "bytes": 26804491,
+      "sha256": "0d14a909447407ecd4a3d50535df061dddc3d8aa2e2dbc3c6a9a532b6080ee71"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-evidence.json",
+      "bytes": 86316,
+      "sha256": "3b294e25b8ef29e87dd1c7664c000bb15897cc1c80d3a21b8cc90757025db922"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-export-receipt.json",
+      "bytes": 897,
+      "sha256": "7c74e1a8a9607e68715cf6aba1727ce25b29162255d03af84f3b97379734ec3c"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-infra-build.json",
+      "bytes": 79463,
+      "sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-peer-build.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-peer-build.stdout",
+      "bytes": 825,
+      "sha256": "1f5e7b0e69b5c33399cf500cec296eb79492680804e1fdcedcf87a0a2eb4a8c1"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-peer-cleanup.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-peer-cleanup.stdout",
+      "bytes": 23,
+      "sha256": "28f14e3f1d15de489d50c0a97d1ab621b619957e2dde475b26518051fc5eba44"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-probe-finished.json",
+      "bytes": 727,
+      "sha256": "49a43095fd7401672363e92949b21fea7e3b47ea64f63f29291edd3f4c9fc100"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-probe-start.json",
+      "bytes": 241,
+      "sha256": "6eb908fb80b93ab12d15ed4fa2ec62db7db03333432724569c48c14f70543545"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-probe-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-probe-stdout.log",
+      "bytes": 218,
+      "sha256": "bfe5590df2681480241cbd124c485680058cf8b4ddee0c8cdae96f378b0156a8"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-result.json",
+      "bytes": 3930,
+      "sha256": "00bece66f835af8f5e2629639cad73ab694612ce3694939ea7014d983d76183c"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/run_infrastructure03.py",
+      "bytes": 21091,
+      "sha256": "d9a03bd1f1852817374999a2241a7225d483f8675dcc8268d607d8eada5dc7f6"
+    },
+    {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/source-packet.json.z",
+      "bytes": 2613049,
+      "sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362"
+    }
+  ]
+}

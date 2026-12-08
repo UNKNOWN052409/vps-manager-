@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "status": "SOURCE08_ACTUAL_ELASTIC_PILOT_COMPLETE_PASS",
+  "updated_at_utc": "2026-12-07T18:40:32.680Z",
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "stage_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+  "source_count": 761,
+  "exclusive_candidate_sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+  "closure_verified": true,
+  "owned_python_frozen": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "expected": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822"
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+      "expected": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    }
+  ],
+  "prior_repair07_live_report": {
+    "path": "audit/reality/workers/elastic07-live-positive.json",
+    "sha256": "997f7071b3772cf898224b5b347ca089e989c5752fbf8499aa9ab3991805fead",
+    "actual_workers": [
+      "node-19"
+    ],
+    "actual_tasks": 2
+  },
+  "bounds": {
+    "registered_peers": 20,
+    "preflight_parallel": 4,
+    "preflight_ssh_seconds": 12,
+    "preexecution_wall_seconds": 240,
+    "actual_peer_negative_contracts": 9,
+    "actual_controller_local_denials": 3,
+    "task_count": 2,
+    "max_attempts_per_task": 1,
+    "positive_driver_deadline_seconds": 120,
+    "task_timeout_seconds": 90,
+    "command_timeout_seconds": 20,
+    "max_parallel": 2,
+    "global_cpu_millis": 2000,
+    "global_memory_bytes": 536870912,
+    "task_cpu_millis": 1000,
+    "task_memory_bytes": 268435456,
+    "worker_memory_cap_bytes": 536870912
+  },
+  "source08_actual_receipts": "VERIFIED",
+  "source08_accepted_task_count": 2,
+  "source08_executed_worker_count": 2,
+  "raw_evidence_root": "audit/reality/raw/elastic-ssh-08-pilot/pilot01",
+  "completed71_or82_suite_rerun": false,
+  "actual_controller_started_at_utc": "2026-12-07T18:31:15.503266+00:00",
+  "inspection_partial": {
+    "completed": 12,
+    "identity_proven": 12,
+    "failed": 0
+  },
+  "source08_executed_workers": [
+    "node-19",
+    "node-15"
+  ],
+  "actual_test_count": 4,
+  "actual_skipped": 0,
+  "actual_negative_controls": 12,
+  "preflight": {
+    "registered": 19,
+    "identity_proven": 19,
+    "failed": 0
+  },
+  "scheduler_admitted_capacity_count": 10,
+  "positive_stage_supplement_status": "PASS_CACHED_ROOT_2_STAGE_CALLS_0_NEW_TASKS",
+  "positive_stage_verification_sha256": "40a1895515b8bedca4069e7d4dd3a25d7851c0c73882ee4ef028e81e2f1f6835",
+  "report_path": "audit/reality/workers/elastic08-live-pilot.json",
+  "report_sha256": "f9a6e411deef0b00b59c70ff4084f5ec95c8279142668c38756c6212d3b3e0f2",
+  "evidence_manifest_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/evidence-manifest.json",
+  "evidence_manifest_sha256": "f40208bfed311ec2b3903d6eed89770821af9a4e9e7a78aa103907c18a9b2f50",
+  "source08_actual_attempts": 2,
+  "blockers": []
+}

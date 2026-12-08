@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "observed": [
+    "Pinned golangci-lint v2.10.1 downloaded with a verified release archive digest, but rejected the v1 configuration.",
+    "actionlint rejected secrets context in step if and obsolete release-action runner."
+  ],
+  "changes": [
+    "Migrate existing enabled linters and staticcheck exclusions to v2 schema; typecheck remains mandatory compiler behavior.",
+    "Use a job environment boolean for conditional npm publishing, retain the token only at the publish step, expand it as a shell variable.",
+    "Use the softprops/action-gh-release v3 (accepted by actionlint; actual release execution not tested)."
+  ],
+  "validation": {
+    "workflow_lint": "PASS: results/final-acceptance-repairs.json; workflows unchanged in final source manifest.",
+    "lint_config": "v2 configuration loads. Refreshed uncapped run reports 196 current diagnostics (9 ineffassign, 136 staticcheck, 51 unused), complete JSON and final source hashes in results/lint.json. Failing gate; no suppression.",
+    "changed_go_format": "PASS: all 36 changed Go files in results/final-delta.json.",
+    "python_compatibility": "Streaming checksums and regular-file-only archive extraction avoid Python 3.11-only APIs; 21 Python tests pass, including three archive/checksum regressions.",
+    "hosted_execution": "GitHub-hosted CI has not run; whole-repo format, govulncheck, shellcheck and external services are unverified."
+  },
+  "sources": [
+    "https://golangci-lint.run/docs/product/migration-guide/",
+    "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets",
+    "https://github.com/softprops/action-gh-release"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "target": {
+    "name": "node-19",
+    "host": "ms-unkn-node-5.tail42abc9.ts.net"
+  },
+  "status": "PASS",
+  "at_utc": "2026-12-07T18:35:13.874035+00:00",
+  "fresh_inspection": {
+    "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "runtime_identity": {
+      "schema": 1,
+      "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+      "namespaces": {
+        "mnt": 4026532392,
+        "pid": 4026532393,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+    },
+    "head_identity": {
+      "decision": "peer",
+      "basis": "distinct_kernel_boot_and_bound_namespaces",
+      "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+    },
+    "head_marker": {
+      "status": "indeterminate",
+      "error": {
+        "type": "PermissionError",
+        "errno": 13,
+        "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+      }
+    },
+    "on_head": null,
+    "tools": {
+      "python": "3.12.13",
+      "go": {
+        "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "version": "go1.26.3",
+        "complete": true
+      },
+      "node": null
+    },
+    "source_ok": true,
+    "cpu_millis": 2000,
+    "memory_bytes": 536870912,
+    "cpu_ids": [
+      0,
+      1
+    ],
+    "capacity_provenance": {
+      "schema": 1,
+      "basis": "visible_cgroup_bounds",
+      "ancestor_coverage": "UNKNOWN",
+      "effective_capacity": "UNKNOWN",
+      "dedicated_capacity": "NOT_ESTABLISHED",
+      "affinity_cpu_count": 2,
+      "cpu": {
+        "mapping_status": "resolved",
+        "hidden_ancestors": "UNKNOWN",
+        "visible_reads_complete": true,
+        "observations": [
+          {
+            "path": "/sys/fs/cgroup/cpu,cpuacct",
+            "status": "finite",
+            "quota_us": "200000",
+            "period_us": "100000",
+            "cpu_millis": 2000
+          }
+        ],
+        "errors": [],
+        "version": 1,
+        "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+        "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+        "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+        "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+        "candidate_mounts": 1
+      },
+      "memory": {
+        "mapping_status": "resolved",
+        "hidden_ancestors": "UNKNOWN",
+        "visible_reads_complete": true,
+        "observations": [
+          {
+            "path": "/sys/fs/cgroup/memory",
+            "status": "finite",
+            "limit": "17179869184",
+            "usage_bytes": 6592045056,
+            "headroom_bytes": 10587824128
+          }
+        ],
+        "errors": [],
+        "version": 1,
+        "membership": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+        "mount_root": "/kubepods/burstable/pod84da18c2-5e44-405d-a07a-3ee60c2d886c/9aad2364ae40a858f5ba6224d68dfc1903e3fbce1f27f30e4d57f26002f64206",
+        "mountpoint": "/sys/fs/cgroup/memory",
+        "resolved_path": "/sys/fs/cgroup/memory",
+        "candidate_mounts": 1
+      },
+      "cpu_bound_kind": "visible_quota_and_affinity",
+      "mem_available_bytes": 14277287936
+    },
+    "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN"
+  },
+  "positive_stage": {
+    "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "runtime_identity": {
+      "schema": 1,
+      "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+      "namespaces": {
+        "mnt": 4026532392,
+        "pid": 4026532393,
+        "uts": 4026531838,
+        "net": 4026531994,
+        "ipc": 4026532373,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+    },
+    "head_identity": {
+      "decision": "peer",
+      "basis": "distinct_kernel_boot_and_bound_namespaces",
+      "controller_sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+    },
+    "head_marker": {
+      "status": "indeterminate",
+      "error": {
+        "type": "PermissionError",
+        "errno": 13,
+        "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+      }
+    },
+    "on_head": null,
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "source_ok": true
+  },
+  "stage_seconds": 4.15575712302234,
+  "stage_program_sha256": "494590a7c59d3f9ee401b6f540707f1db91242e4bc2fd00fde0612c1d7463eb0",
+  "branch": "EXISTING_VERIFIED_SNAPSHOT",
+  "new_task_executions": 0
+}

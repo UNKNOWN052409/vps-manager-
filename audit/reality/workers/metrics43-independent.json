@@ -1,0 +1,520 @@
+{
+  "schema": "R43-METRICS-INDEPENDENT/v1",
+  "worker": "R43-METRICS-INDEPENDENT",
+  "recorded_at": "2026-12-08T00:00:00Z",
+  "status": "COMPLETE_BOUNDED_INDEPENDENT_RECONCILIATION",
+  "verdict": "PACKAGE_REGRESSIONS_ACCEPTED_PRODUCTION_TELEMETRY_NOT_ESTABLISHED",
+  "scope": {
+    "workspace": "D:/all project/vps manager-latest",
+    "owned_report": "audit/reality/workers/metrics43-independent.json",
+    "owned_raw": "audit/reality/raw/metrics43/**",
+    "reviewed_source": [
+      "sentry/internal/metrics/interfaces.go",
+      "sentry/internal/metrics/registry.go",
+      "sentry/internal/metrics/monitoring.go",
+      "sentry/internal/metrics/registry_test.go",
+      "sentry/internal/metrics/monitoring_test.go",
+      "sentry/internal/metrics/reality39_test.go",
+      "sentry/internal/metrics/reality39_candidate_test.go"
+    ],
+    "exact_prior_attempt": "audit/reality/raw/metrics39/attempt01",
+    "followup": "audit/reality/raw/metrics39/followup02",
+    "followup_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-metrics39-scanner29-followup-20261208",
+    "followup_archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+    "source_edits": 0,
+    "production_writes": 0,
+    "central_index_or_plan_writes": 0,
+    "reviewer_shell_commands": 2,
+    "additional_probes": 2,
+    "probe_cpu_limit": 2,
+    "probe_concurrency": 1
+  },
+  "summary": {
+    "cause": "The R39 candidate behavior is implemented and the corrected formatted source passes the exact 25 declared metrics test roots in both ordinary and race runs. The package tests establish registry and monitor behavior only. Bootstrap constructs a Sentry RegistryImpl and exposes its export, while production startup heartbeat sampling calls platform.NewCollector; no production call to metrics.NewSystemMonitor, NewReporter, or NewTaskMetricsReporter was found in the 684-file Sentry/Nexus Go scan.",
+    "accepted_results": [
+      "METRICS39-FINAL: 25 pass, 0 fail, 0 skip, exit 0, all_expected true",
+      "METRICS39-RACE: 25 pass, 0 fail, 0 skip, exit 0, all_expected true"
+    ],
+    "preserved_results": [
+      "METRICS39-ORIGINAL: 11 roots, 1 pass, 10 fail, 0 skip, expected exit 1",
+      "METRICS39-CURRENT attempt01: 25 pass, 0 fail, 0 skip, exit 0",
+      "METRICS39-FORMAT attempt01: exit 0; returned files equal final local/followup hashes"
+    ],
+    "excluded_results": "The six scanner jobs in the followup02 cohort were not used as metrics evidence; their rejected forbidden-regex/fixture assumptions remain separate.",
+    "main_limit": "Package success is not deployed telemetry proof. No production SystemMonitor startup or live adapter delivery was verified."
+  },
+  "evidence": {
+    "archive_and_binding": "input-reconciliation.json independently decodes both source archives, verifies each contained file digest, sealed job canonical digest, cohort/attempt identity, task contract, and receipt archive association.",
+    "root_events": "root-event-reconciliation.json recomputes exact root declaration membership from the candidate packet and counts terminal events; all 25 current roots pass in each corrected job, with no duplicate/unpaired root events.",
+    "formatting": "The four format-returned metric files hash exactly to the followup archive and current local source; no post-receipt source drift.",
+    "reachability": "production-reachability.json records the static constructor/import scan and exact bootstrap/fabric/heartbeat chain.",
+    "probe": "probe.json and probe02.json retain both bounded attempts; probe.json records the first staging-path setup failure before test execution, while probe02.json records the successful isolated result."
+  },
+  "test_receipts": [
+    {
+      "id": "METRICS39-CURRENT",
+      "source_archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "receipt_path": "audit/reality/raw/metrics39/attempt01/receipts/node-16--METRICS39-CURRENT-159336-1796675010897286606.json.z",
+      "receipt_sha256": "2a50024552c9a09af2a04656bc5411267bfd0455ce09ba0b13bed116d7309440",
+      "cohort_id": "metrics39-20261208",
+      "attempt_id": "current-attempt01",
+      "job_sha256": "848433f28598871edbb3209e7f0b3d0371dcfb94550872b26755b8bebbebbb87",
+      "canonical_job_sha256": "848433f28598871edbb3209e7f0b3d0371dcfb94550872b26755b8bebbebbb87",
+      "binding_status": "bound",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "archive_matches_expected": true,
+      "source_path_set_matches": true,
+      "source_hash_mismatches": [],
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "all_expected": true,
+      "tests_run": 25,
+      "tests_executed": 25,
+      "skipped": 0,
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "failure_output": []
+    },
+    {
+      "id": "METRICS39-ORIGINAL",
+      "source_archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "receipt_path": "audit/reality/raw/metrics39/attempt01/receipts/node-17--METRICS39-ORIGINAL-148951-1796675010704574094.json.z",
+      "receipt_sha256": "1b5a6873edba0d7ee039edbb8623641abf3bd0bf3fd4c5064a8e26c243a5320f",
+      "cohort_id": "metrics39-20261208",
+      "attempt_id": "original-attempt01",
+      "job_sha256": "08b0cea828cfdfda62304b8ff55042972100f2913da8ddeba068c15f2579161c",
+      "canonical_job_sha256": "08b0cea828cfdfda62304b8ff55042972100f2913da8ddeba068c15f2579161c",
+      "binding_status": "bound",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "archive_matches_expected": true,
+      "source_path_set_matches": true,
+      "source_hash_mismatches": [],
+      "final_source_changed": [],
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "all_expected": true,
+      "tests_run": 11,
+      "tests_executed": 11,
+      "skipped": 0,
+      "root_count": 11,
+      "root_runs": 11,
+      "root_pass": 1,
+      "root_fail": 10,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "forbidden_patterns": [
+        "build failed",
+        "DATA RACE"
+      ],
+      "forbidden_matches": [],
+      "failure_output": [
+        {
+          "test": "TestReality39LabelIdentity",
+          "output": "    reality39_test.go:20: distinct label series collapsed: got 3, want 6\n"
+        },
+        {
+          "test": "TestReality39LabelIdentity",
+          "output": "--- FAIL: TestReality39LabelIdentity (0.00s)\n"
+        },
+        {
+          "test": "TestReality39LabelInputOwnership",
+          "output": "    reality39_test.go:38: caller mutated registered labels: # HELP owned owned\n"
+        },
+        {
+          "test": "TestReality39LabelInputOwnership",
+          "output": "--- FAIL: TestReality39LabelInputOwnership (0.00s)\n"
+        },
+        {
+          "test": "TestReality39CounterPrecisionAndMonotonicity",
+          "output": "    reality39_test.go:47: small measured increments lost: 0\n"
+        },
+        {
+          "test": "TestReality39CounterPrecisionAndMonotonicity",
+          "output": "--- FAIL: TestReality39CounterPrecisionAndMonotonicity (0.00s)\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"1\\\",node=\\\"a\\\"} 1\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"5\\\",node=\\\"a\\\"} 2\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"10\\\",node=\\\"a\\\"} 3\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"+Inf\\\",node=\\\"a\\\"} 4\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:85: nested label braces are invalid Prometheus syntax\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "--- FAIL: TestReality39HistogramPrometheus (0.00s)\n"
+        },
+        {
+          "test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "output": "    reality39_test.go:96: nonfinite observations counted: 3\n"
+        },
+        {
+          "test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "output": "--- FAIL: TestReality39HistogramOwnsCanonicalBuckets (0.00s)\n"
+        },
+        {
+          "test": "TestReality39ExpiredSampleBecomesStale",
+          "output": "    reality39_test.go:111: measured gauge has no expiry/provenance contract\n"
+        },
+        {
+          "test": "TestReality39ExpiredSampleBecomesStale",
+          "output": "--- FAIL: TestReality39ExpiredSampleBecomesStale (0.00s)\n"
+        },
+        {
+          "test": "TestReality39FreshSampleMetadata",
+          "output": "    reality39_test.go:127: measured gauge has no sample contract\n"
+        },
+        {
+          "test": "TestReality39FreshSampleMetadata",
+          "output": "--- FAIL: TestReality39FreshSampleMetadata (0.00s)\n"
+        },
+        {
+          "test": "TestReality39UnavailableSampleJSON",
+          "output": "    reality39_test.go:139: failed measurement is numeric: map[string]interface {}{\"help\":\"unknown\", \"type\":\"gauge\", \"value\":-9.223372036854776e+15}\n"
+        },
+        {
+          "test": "TestReality39UnavailableSampleJSON",
+          "output": "--- FAIL: TestReality39UnavailableSampleJSON (0.00s)\n"
+        },
+        {
+          "test": "TestReality39ReporterLifecycle",
+          "output": "    reality39_test.go:144: lifecycle panicked: close of closed channel\n"
+        },
+        {
+          "test": "TestReality39ReporterLifecycle",
+          "output": "--- FAIL: TestReality39ReporterLifecycle (0.00s)\n"
+        },
+        {
+          "test": "TestReality39SystemMonitorLifecycle",
+          "output": "    reality39_test.go:157: monitor lifecycle panicked: close of closed channel\n"
+        },
+        {
+          "test": "TestReality39SystemMonitorLifecycle",
+          "output": "--- FAIL: TestReality39SystemMonitorLifecycle (0.00s)\n"
+        },
+        {
+          "output": "FAIL\n"
+        },
+        {
+          "output": "FAIL\tgithub.com/omega-vps/sentry/internal/metrics\t0.008s\n"
+        }
+      ]
+    },
+    {
+      "id": "METRICS39-RACE",
+      "source_archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+      "receipt_path": "audit/reality/raw/metrics39/followup02/receipts/node-11--METRICS39-RACE-449612-1796675368643906291.json.z",
+      "receipt_sha256": "7844d1004e7c4c86ba75678165e07ea9386afe5a2a31b8403dc4422caaf6535f",
+      "cohort_id": "metrics39-scanner29-followup-20261208",
+      "attempt_id": "formatted-race-01",
+      "job_sha256": "c930deea19d7575f4bd09f4416904c474a87e8abdb394e97b673f354d26ea70b",
+      "canonical_job_sha256": "c930deea19d7575f4bd09f4416904c474a87e8abdb394e97b673f354d26ea70b",
+      "binding_status": "bound",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "archive_matches_expected": true,
+      "source_path_set_matches": true,
+      "source_hash_mismatches": [],
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "all_expected": true,
+      "tests_run": 25,
+      "tests_executed": 25,
+      "skipped": 0,
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "failure_output": []
+    },
+    {
+      "id": "METRICS39-FINAL",
+      "source_archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+      "receipt_path": "audit/reality/raw/metrics39/followup02/receipts/node-16--METRICS39-FINAL-159779-1796675367157338098.json.z",
+      "receipt_sha256": "5affa1f4ff9ac63bee477bac624c0a2fba643f5f04db07599eea64a035c76f19",
+      "cohort_id": "metrics39-scanner29-followup-20261208",
+      "attempt_id": "formatted-final-01",
+      "job_sha256": "f9fd1ad3f55d94254763024072ee0373fccd1884bde30faa32297aa149004156",
+      "canonical_job_sha256": "f9fd1ad3f55d94254763024072ee0373fccd1884bde30faa32297aa149004156",
+      "binding_status": "bound",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "archive_matches_expected": true,
+      "source_path_set_matches": true,
+      "source_hash_mismatches": [],
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "all_expected": true,
+      "tests_run": 25,
+      "tests_executed": 25,
+      "skipped": 0,
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "failure_output": []
+    }
+  ],
+  "production_reachability": {
+    "go_files_scanned": 684,
+    "sentry_go_files": 219,
+    "nexus_go_files": 465,
+    "registry_constructor": "sentry/internal/bootstrap/bootstrap.go:506-509 -> metrics.NewRegistry()",
+    "monitor_constructor_calls": 0,
+    "reporter_constructor_calls": 0,
+    "task_reporter_constructor_calls": 0,
+    "heartbeat_source": "sentry/internal/bootstrap/heartbeat.go:25 -> platform.NewCollector()",
+    "registry_export": "sentry/internal/bootstrap/bootstrap.go:760-772 -> REST handler SetStatsFn -> RegistryImpl.ExportPrometheus()",
+    "fabric_facade": "sentry/internal/fabric/fabric.go:71-101,315-327 -> supplied Registry only; no collector start",
+    "nexus_package_boundary": "nexus/cmd/server uses nexus/internal/metrics.NewExporter, a separate package; excluded from Sentry reachability."
+  },
+  "semantic_limits": [
+    {
+      "id": "METRICS43-UNOBSERVED-GAUGE",
+      "severity": "medium",
+      "finding": "NewRegistry().Gauge(...) without a sample is exported as value 0 with status current, zero observed_at, and empty provenance fields.",
+      "evidence": "probe02 stdout event TestMetrics43ObserveUninitializedGauge; registry.go sample logic; probe exit 0."
+    },
+    {
+      "id": "METRICS43-REPORTER-STALE-VALUE",
+      "severity": "medium",
+      "finding": "ReporterImpl.report skips NaN/Inf callback results, so the previous dynamic gauge remains value 42/current after four unavailable observations and has no stale_at.",
+      "evidence": "probe02 stdout event TestMetrics43ObserveReporterAfterUnavailable; registry.go ReporterImpl.report; probe exit 0."
+    },
+    {
+      "id": "METRICS43-SYSTEM-MONITOR-UNWIRED",
+      "severity": "high",
+      "finding": "The expiring/provenanced SystemMonitor implementation is not reached by the production bootstrap path found in source.",
+      "evidence": "production-reachability.json; zero production constructor call sites; heartbeat uses platform.NewCollector."
+    }
+  ],
+  "limits": [
+    "Static source scan cannot prove deployment inventory, runtime call graph, scheduling, endpoint reachability, or live telemetry delivery.",
+    "The retained remote receipts prove source-bound test execution and their recorded process isolation; R43 did not rerun the R39 package jobs.",
+    "The two semantic probes are registry-only observations and do not establish production behavior.",
+    "No fix was authorized or made for the remaining semantic limits; this lane was review-only."
+  ],
+  "changed_files": [
+    {
+      "path": "audit/reality/raw/metrics43/input-reconciliation.json",
+      "sha256": "033f2511a5a670f20c2d31999c5add03e867ca756dd3fb1e8c6591d3c15efc77"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/root-event-reconciliation.json",
+      "sha256": "41ba745f6f70753e4298a908a20071f2563d6444a052d7176b5db06a03eecd37"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/production-reachability.json",
+      "sha256": "5ce3804af2666df43efc6f0c7290b4bacc8f335c7e01f73f54a161f28be585c9"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe.json",
+      "sha256": "2d7bbd057d47afba0f276d97bd48c03512c0bb675449e22bd851b6eaa1468513"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe02.json",
+      "sha256": "192e456529880fb479a9721796c680a5dd5c4761b6f400a5f4da1d15afa00c40"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe.stderr",
+      "sha256": "f313aacf34bb7263d47f2c305d6e10b4f43541deab28b2c678e962f71feeca46"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe02.stdout",
+      "sha256": "a1ff26170a8ac7e60cf9c39d2de45d274a89429908d3b59c5584bf436c1eefba"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe02.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/metrics43_observation_test.go",
+      "sha256": "3d74697190297b1df0db825232141c754043b1c07922b357111e55da227fd2f5"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe-inner.py",
+      "sha256": "45b87a8f3065d191a4deef005cc1650fa64a4223832adc07301a856846b79653"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe01-driver.py",
+      "sha256": "7971ca44d922e03b2c834344b4a518ed4cfdc31c95c9dc5d328ac3826753d7c7"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe02-driver.py",
+      "sha256": "44c4905dd1e1be13a2e5c3997ee75c15568e392380f096b3071d903e6ff53c18"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/probe-source-manifest.json",
+      "sha256": "48440d9517bbb0eeb66ce8df997a305380f68c357e456c4a4b37174223b87267"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/retained-receipts/node-13--METRICS39-FORMAT-450124-1796675009856208072.json.z",
+      "sha256": "74b2cc6c64e3c5d53a48a02de0456110f640bfacd9d27e950020ef82ef32ae1e"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/retained-receipts/node-16--METRICS39-CURRENT-159336-1796675010897286606.json.z",
+      "sha256": "2a50024552c9a09af2a04656bc5411267bfd0455ce09ba0b13bed116d7309440"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/retained-receipts/node-17--METRICS39-ORIGINAL-148951-1796675010704574094.json.z",
+      "sha256": "1b5a6873edba0d7ee039edbb8623641abf3bd0bf3fd4c5064a8e26c243a5320f"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/retained-receipts/node-11--METRICS39-RACE-449612-1796675368643906291.json.z",
+      "sha256": "7844d1004e7c4c86ba75678165e07ea9386afe5a2a31b8403dc4422caaf6535f"
+    },
+    {
+      "path": "audit/reality/raw/metrics43/retained-receipts/node-16--METRICS39-FINAL-159779-1796675367157338098.json.z",
+      "sha256": "5affa1f4ff9ac63bee477bac624c0a2fba643f5f04db07599eea64a035c76f19"
+    }
+  ],
+  "raw_source_hashes": [
+    {
+      "path": "sentry/internal/metrics/interfaces.go",
+      "bytes": 3205,
+      "sha256": "047578a6791db39257d6f40389b7b439ddb2906d39cb968c00804c70eec5a2f8",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/monitoring.go",
+      "bytes": 16170,
+      "sha256": "b50fb9acbee506b10283f9dbc08542f0d51792943ea53c0f661b27c28b040a3d",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/registry.go",
+      "bytes": 11304,
+      "sha256": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/registry_test.go",
+      "bytes": 1361,
+      "sha256": "c96f9ea15bff9a9478043a61368d8d5fb6bafc2d231e75848b27beabcf281e1d",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/monitoring_test.go",
+      "bytes": 2155,
+      "sha256": "11f3574c452d751f9dff3b68e21628e4babb2a47dcbba02b739134487dda0027",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/reality39_test.go",
+      "bytes": 6211,
+      "sha256": "fc7269b61dd52f8ca3018ba809744be8a7364dfcf433736bf05b1d958044af91",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    },
+    {
+      "path": "sentry/internal/metrics/reality39_candidate_test.go",
+      "bytes": 1183,
+      "sha256": "49e6e5d462e65beddfbdbe2a9fed3a30482ffdc03afe1903d4a21217aaa2fb9f",
+      "matches_reviewed": true,
+      "matches_frozen_packet": true
+    }
+  ],
+  "verification": {
+    "json_written": true,
+    "source_unchanged": true,
+    "report_hashes_filled": true,
+    "changed_file_count": 20,
+    "raw_manifest_complete": true,
+    "report_path": "audit/reality/workers/metrics43-independent.json",
+    "report_sha256_embedded": false,
+    "report_sha256_scope": "Exact final report hash is returned after the final write; embedding it would change the report bytes."
+  }
+}

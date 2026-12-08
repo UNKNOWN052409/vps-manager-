@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "frozen_utc": "2026-12-07T18:02:38.245Z",
+  "owned_paths": [
+    "audit/reality/raw/release04/**",
+    "workers/release-actual-04.json"
+  ],
+  "resumption_activity": "Status inspection, existing artifact transfer, local retention, checksum/header/provenance verification, frozen handoff.",
+  "builds_restarted": 0,
+  "release_script_executed": false,
+  "sign_deploy_publish_performed": false,
+  "production_source_config_credentials_git_writes_performed": false,
+  "current07_source_closure_owner": "master",
+  "independent_review": "PENDING_DIFFERENT_AGENT_AFTER_FROZEN_HANDOFF",
+  "command_policy": {
+    "shell": "ms-offload",
+    "parallel_shell_batch": "ms-offload msc rs batch",
+    "local_transfer": "ms-pull",
+    "file_read_edit": "local Node filesystem APIs"
+  },
+  "completed_handles": [
+    {
+      "handle": "55826",
+      "operation": "existing artifact retrieval v4",
+      "exit_code": 0
+    },
+    {
+      "handle": "91621",
+      "operation": "final head and ten-worker process observation",
+      "exit_code": 0
+    },
+    {
+      "handle": "18290",
+      "operation": "binary-safe local collection pull",
+      "exit_code": 0
+    }
+  ],
+  "active_operation": null,
+  "drive_milestone_authorized": true,
+  "drive_scope": "release04-milestone-control only",
+  "drive_sync_result": "recorded separately after report freeze in handoff-seal.json and workers/release-actual-04.json"
+}

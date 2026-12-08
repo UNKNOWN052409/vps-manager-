@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "status": "SOURCE08_PRIMARY_PILOT_RECEIPTS_VERIFIED",
+  "verified_at_utc": "2026-12-07T18:35:52.566Z",
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "exclusive_candidate_sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+  "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+  "checkpoint_data_sha256": "9bd655f5b52b62ded171eaaecb845b113a55e0669f6d3c3731c1cef283d879cb",
+  "checkpoint_checksum_verified": true,
+  "actual_executed_workers": [
+    "node-15",
+    "node-19"
+  ],
+  "actual_distinct_tasks": 2,
+  "attempts": 2,
+  "tests_executed": 4,
+  "skipped": 0,
+  "negative_controls": 12,
+  "expected_peer_ssh_denials": 9,
+  "actual_controller_denials": 3,
+  "unexpected_network_failures": 0,
+  "real_pipe_transcripts_verified": 53,
+  "all761_initial_and_final_hashes_verified_per_receipt": true,
+  "owned_python_unchanged": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "expected": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822"
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+      "expected": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    }
+  ],
+  "frozen82_report_unchanged_sha256": "c363473263c412955f2e1eb8473bb4b3609d2ce25301d1a27583fca82e82efc9",
+  "receipts": [
+    {
+      "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+      "worker": "node-15",
+      "peer_host": "ms-unkn-node.tail42abc9.ts.net",
+      "observed_node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "state": "SUCCEEDED",
+      "attempts": 1,
+      "job_sha256": "8ac1c94fa0fd007538e3aa3c76c217efd14561026937324b31ee03b742aa46cf",
+      "source_count": 761,
+      "initial_and_final_source_verified": true,
+      "receipt_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-CGROUP-5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672.json.z",
+      "compressed_sha256": "5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672",
+      "compressed_bytes": 81088,
+      "transport_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-CGROUP-5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672.json.z.transport.json",
+      "transport_sha256": "a429e4ad6e58bd2019e1304eb42c449d63b02ddc21619ecfd474da180462fe7d",
+      "completion_sha256": "adc27bdc4d7a33cd0c2f0fc396d42078a470d730143336403e4afec19f013317",
+      "tests_executed": 2,
+      "skipped": 0,
+      "command_seconds": 0.2325389119796455,
+      "packet_started_unix": 1796668331.040966,
+      "packet_finished_unix": 1796668331.5904074,
+      "runtime_identity": {
+        "boot_id": "216c9b28-e65f-43e2-8558-91ac6a94accd",
+        "namespaces": {
+          "cgroup": 4026531835,
+          "ipc": 4026532477,
+          "mnt": 4026532490,
+          "net": 4026531994,
+          "pid": 4026532491,
+          "user": 4026531837,
+          "uts": 4026531838
+        },
+        "schema": 1,
+        "sha256": "1af0c5d23be85ce3325d8a42d547d05b90506f81e9a3d9ddfc033bf793c63b47"
+      },
+      "head_marker": {
+        "error": {
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+          "type": "PermissionError"
+        },
+        "status": "indeterminate"
+      },
+      "on_head": null,
+      "process_group_cleanup_confirmed": true,
+      "cleanup_scope": "runner_process_group",
+      "descendant_containment": "NOT_ESTABLISHED",
+      "terminal": {
+        "cleanup_scope": "runner_process_group",
+        "descendant_containment": "NOT_ESTABLISHED",
+        "event": {
+          "all_expected": true,
+          "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+          "attempt_id": "EXECUTION-01",
+          "binding_status": "bound",
+          "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+          "environment": {
+            "GOFLAGS": "-p=2",
+            "GOMAXPROCS": "2"
+          },
+          "event": "validation_finished",
+          "job": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+          "job_sha256": "8ac1c94fa0fd007538e3aa3c76c217efd14561026937324b31ee03b742aa46cf",
+          "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6"
+        },
+        "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "process_group_cleanup_confirmed": true,
+        "receipt_bytes": 81088,
+        "receipt_name": "ELASTIC08-P01-SOURCE-AND-CGROUP-126287-1796668331590517106.json.z",
+        "receipt_sha256": "5109e1a2a706e194beba4b2a950291ece84a5bb44daaf631cf72802cdeeed672",
+        "runner_exit": 0,
+        "runner_pid": 126287,
+        "wrapper_pid": 126283
+      }
+    },
+    {
+      "task_id": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+      "worker": "node-19",
+      "peer_host": "ms-unkn-node-5.tail42abc9.ts.net",
+      "observed_node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "state": "SUCCEEDED",
+      "attempts": 1,
+      "job_sha256": "dbec4645ca23fc974f55bd4483ef23fe7fa4fb170bce7fe1b491608d975287c5",
+      "source_count": 761,
+      "initial_and_final_source_verified": true,
+      "receipt_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-KERNEL-0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a.json.z",
+      "compressed_sha256": "0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a",
+      "compressed_bytes": 80776,
+      "transport_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage/outputs/receipts/ELASTIC08-P01-SOURCE-AND-KERNEL-0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a.json.z.transport.json",
+      "transport_sha256": "1e0cfef84085e907c99b3353fac59cf31214491229d581195ba9e8d43cd2e8cd",
+      "completion_sha256": "c29954f0da24781e0e9af1cf01cdd64b9007bca56d058c4dee99f25d29513114",
+      "tests_executed": 2,
+      "skipped": 0,
+      "command_seconds": 0.21652075598831289,
+      "packet_started_unix": 1796668330.1297944,
+      "packet_finished_unix": 1796668330.6560307,
+      "runtime_identity": {
+        "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+        "namespaces": {
+          "cgroup": 4026531835,
+          "ipc": 4026532373,
+          "mnt": 4026532392,
+          "net": 4026531994,
+          "pid": 4026532393,
+          "user": 4026531837,
+          "uts": 4026531838
+        },
+        "schema": 1,
+        "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+      },
+      "head_marker": {
+        "error": {
+          "errno": 13,
+          "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'",
+          "type": "PermissionError"
+        },
+        "status": "indeterminate"
+      },
+      "on_head": null,
+      "process_group_cleanup_confirmed": true,
+      "cleanup_scope": "runner_process_group",
+      "descendant_containment": "NOT_ESTABLISHED",
+      "terminal": {
+        "cleanup_scope": "runner_process_group",
+        "descendant_containment": "NOT_ESTABLISHED",
+        "event": {
+          "all_expected": true,
+          "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+          "attempt_id": "EXECUTION-01",
+          "binding_status": "bound",
+          "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+          "environment": {
+            "GOFLAGS": "-p=2",
+            "GOMAXPROCS": "2"
+          },
+          "event": "validation_finished",
+          "job": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+          "job_sha256": "dbec4645ca23fc974f55bd4483ef23fe7fa4fb170bce7fe1b491608d975287c5",
+          "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x"
+        },
+        "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+        "process_group_cleanup_confirmed": true,
+        "receipt_bytes": 80776,
+        "receipt_name": "ELASTIC08-P01-SOURCE-AND-KERNEL-122924-1796668330656134561.json.z",
+        "receipt_sha256": "0fb1017f2941a6b4dcf6648727a8c78591c4ce1eb133ea33a0705e21a2aadb4a",
+        "runner_exit": 0,
+        "runner_pid": 122924,
+        "wrapper_pid": 122923
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "ELASTIC08_CAPACITY_OBSERVATION",
+      "value": {
+        "cpu_millis": 1000,
+        "memory_bytes": 536870912,
+        "cpu_ids": [
+          0
+        ],
+        "capacity_provenance": {
+          "schema": 1,
+          "basis": "visible_cgroup_bounds",
+          "ancestor_coverage": "UNKNOWN",
+          "effective_capacity": "UNKNOWN",
+          "dedicated_capacity": "NOT_ESTABLISHED",
+          "affinity_cpu_count": 1,
+          "cpu": {
+            "mapping_status": "resolved",
+            "hidden_ancestors": "UNKNOWN",
+            "visible_reads_complete": true,
+            "observations": [
+              {
+                "path": "/sys/fs/cgroup/cpu,cpuacct",
+                "status": "finite",
+                "quota_us": "200000",
+                "period_us": "100000",
+                "cpu_millis": 2000
+              }
+            ],
+            "errors": [],
+            "version": 1,
+            "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+            "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+            "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+            "resolved_path": "/sys/fs/cgroup/cpu,cpuacct",
+            "candidate_mounts": 1
+          },
+          "memory": {
+            "mapping_status": "resolved",
+            "hidden_ancestors": "UNKNOWN",
+            "visible_reads_complete": true,
+            "observations": [
+              {
+                "path": "/sys/fs/cgroup/memory",
+                "status": "finite",
+                "limit": "17179869184",
+                "usage_bytes": 6865022976,
+                "headroom_bytes": 10314846208
+              }
+            ],
+            "errors": [],
+            "version": 1,
+            "membership": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+            "mount_root": "/kubepods/burstable/pod4a1f9279-a24e-4de6-bb74-6c552497f78d/f291a23368083efa63afc60148f9fd71e68ccb2cb1fa379321d93170558cdea3",
+            "mountpoint": "/sys/fs/cgroup/memory",
+            "resolved_path": "/sys/fs/cgroup/memory",
+            "candidate_mounts": 1
+          },
+          "cpu_bound_kind": "visible_quota_and_affinity",
+          "mem_available_bytes": 14224707584
+        },
+        "reason": "visible bounds only; hidden ancestors/effective capacity UNKNOWN"
+      },
+      "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+      "worker": "node-15"
+    },
+    {
+      "kind": "ELASTIC08_SOURCE_OBSERVATION",
+      "value": {
+        "part": "B",
+        "members": 380,
+        "rounds": 2,
+        "bytes_hashed": 7306438,
+        "seconds": 0.05212626501452178,
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+      },
+      "task_id": "ELASTIC08-P01-SOURCE-AND-CGROUP",
+      "worker": "node-15"
+    },
+    {
+      "kind": "ELASTIC08_RUNTIME_OBSERVATION",
+      "value": {
+        "runtime_identity": {
+          "schema": 1,
+          "boot_id": "cdf26ed6-ece4-493f-97a2-1814af8beb03",
+          "namespaces": {
+            "mnt": 4026532392,
+            "pid": 4026532393,
+            "uts": 4026531838,
+            "net": 4026531994,
+            "ipc": 4026532373,
+            "user": 4026531837,
+            "cgroup": 4026531835
+          },
+          "sha256": "e46639bba886d89dfaaf611ed7b6930e0e7bfaed77d9e8f348e8f3950c0e25ff"
+        },
+        "head_marker": {
+          "status": "indeterminate",
+          "error": {
+            "type": "PermissionError",
+            "errno": 13,
+            "reason": "[Errno 13] Permission denied: '/root/mscompute/gradio-terminal/studios.json'"
+          }
+        },
+        "on_head": null
+      },
+      "task_id": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+      "worker": "node-19"
+    },
+    {
+      "kind": "ELASTIC08_SOURCE_OBSERVATION",
+      "value": {
+        "part": "A",
+        "members": 381,
+        "rounds": 2,
+        "bytes_hashed": 6596646,
+        "seconds": 0.04878782798186876,
+        "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+      },
+      "task_id": "ELASTIC08-P01-SOURCE-AND-KERNEL",
+      "worker": "node-19"
+    }
+  ],
+  "scope": "Primary live pilot is complete; separate cached-root positive STAGE control supplement is in progress."
+}

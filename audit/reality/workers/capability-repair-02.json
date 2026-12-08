@@ -1,0 +1,533 @@
+{
+  "schema": "omegavps.reality.capability-repair-02.v1",
+  "worker": "R05",
+  "date": "2026-12-07",
+  "status": "production_source_frozen_tests_unexecuted",
+  "scope": {
+    "production_roots": [
+      "nexus/internal/capability/",
+      "nexus/internal/planner/",
+      "nexus/internal/executioncognition/"
+    ],
+    "report": "audit/reality/workers/capability-repair-02.json",
+    "production_files_written": 4,
+    "test_files_written": 5,
+    "total_source_files_written": 9,
+    "forbidden_production_writes_performed": [],
+    "no_further_source_writes": true
+  },
+  "verification": {
+    "file_readback": "all nine written files re-read byte/hash identity",
+    "exact_proposal_preimages": "three main.go old_text spans each matched once in the stated read hash; not applied",
+    "build": "not_run",
+    "tests": "not_run",
+    "race": "not_run",
+    "gofmt": "not_run",
+    "browser_api": "not_run",
+    "reason": "User requested source-only local work; master owns immutable cluster validation. Static source readback is not compilation or runtime proof.",
+    "compiler_status": "unverified; no known missing declaration after final source inspection"
+  },
+  "agreed_api": {
+    "method": "func (cs *CapabilitySet) SetCapacityEnvelope(envelope *protocol.CapacityEnvelope)",
+    "file": "nexus/internal/capability/capacity.go",
+    "line": 27,
+    "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44",
+    "additive_apis": [
+      "func (cs *CapabilitySet) CapacityEnvelope() *protocol.CapacityEnvelope",
+      "func (cs *CapabilitySet) Clone() *CapabilitySet",
+      "func (cs *CapabilitySet) SetObserved(name string, typ Type, value float64, unit, source string, observedAt time.Time)",
+      "func ObservationFresh(at, now time.Time) bool",
+      "func CheckResourceRequirements(envelope *protocol.CapacityEnvelope, minCPUCores, minRAMGiB float64, now time.Time) error",
+      "func (g *Graph) SetNodeLiveness(isLive func(string) bool)",
+      "func (g *Graph) FindCandidatesAt(req WorkloadRequirements, now time.Time) []ScoredNode"
+    ],
+    "freshness": {
+      "max_age_ms": 120000,
+      "future_skew_ms": 5000,
+      "boundaries_inclusive": true,
+      "zero_or_missing_time": "unusable",
+      "original_time_preserved": true
+    },
+    "units": {
+      "CapCPUCores": "millicores / 1000, fractional float64 cores",
+      "CapRAMGB": "total bytes / (1<<30), GiB; available memory is checked separately for positive admission",
+      "execution_disk": "heartbeat MiB / 1024 for requested GiB; not bytes"
+    },
+    "source": "visible_best_effort",
+    "known_zero": "stored with presence=true; rejects positive demand",
+    "ownership": "envelope cloned under cs.mu; uncertainty, limitations, pointers and original At retained; getters/graph ingress/egress return independent copies",
+    "invalid_typed": "withdraw old CPU/RAM; present typed envelope blocks later legacy Set/SetObserved CPU/RAM overwrite",
+    "nil": "withdraw stored envelope and CPU/RAM; nil does not manufacture zero",
+    "master_heartbeat_contract": "Call SetCapacityEnvelope once for msg.Offering.Capacity when offering present, including invalid envelopes. Skip legacy CPU/RAM setters when typed pointer is present. New capacity.go MUST be included in snapshot. No ws edits by R05.",
+    "planner_contract": {
+      "new_fields": [
+        "CandidateEvaluation.Eligible bool",
+        "PlanResult.EligibleCellIDs []string",
+        "PlanResult.HardEligibilityFailure bool"
+      ],
+      "eligible_pool": "all hard-eligible IDs before display truncation; not CandidateEvaluation.Accepted ranking selection",
+      "zero_pool": "rejected; nil ExecutionPlan; HardEligibilityFailure true; AllowFallbackToAnyCell cannot rescue zero/invalid capability",
+      "main_action_required": "Apply CAPR02-MAIN-01; current main source falls back after rejection."
+    }
+  },
+  "denominator": {
+    "loaded_source_and_module_files": 24,
+    "loaded_files_in_authorized_packages": 16,
+    "read_only_dependency_or_adapter_files": 8,
+    "production_changed": 4,
+    "test_files_changed": 5,
+    "new_test_functions": 21,
+    "property_test_functions": 4,
+    "test_functions_executed": 0,
+    "review_basis": "Exact named functions/ranges below and affected fixtures; loading bytes is not asserted to be full semantic review of all lines. No repository-wide or claims-wide extrapolation.",
+    "loaded_paths": [
+      "nexus/internal/planner/logging.go",
+      "nexus/internal/planner/doc.go",
+      "nexus/internal/capability/capability.go",
+      "nexus/internal/capability/update_test.go",
+      "nexus/internal/capability/capability_test.go",
+      "nexus/internal/planner/planner_test.go",
+      "nexus/internal/planner/planner.go",
+      "nexus/internal/executioncognition/doc.go",
+      "nexus/internal/planner/planner_integration_test.go",
+      "nexus/internal/executioncognition/engine.go",
+      "nexus/internal/executioncognition/engine_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/ws.go",
+      "protocol/capacity.go",
+      "nexus/internal/intent/intent.go",
+      "nexus/go.mod",
+      "nexus/internal/capability/capacity.go",
+      "nexus/internal/capability/capacity_test.go",
+      "nexus/internal/capability/eligibility_test.go",
+      "nexus/internal/fleet/manager.go",
+      "nexus/internal/planner/eligibility_test.go",
+      "nexus/internal/executioncognition/eligibility_test.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "protocol/message.go"
+    ]
+  },
+  "records": [
+    {
+      "id": "CAPR02-001",
+      "related": [
+        "RCR01"
+      ],
+      "user_status": "source_written_pending_master_bridge_and_tests",
+      "summary": "Typed capacity API preserves fractional units, known zero, original observation time, structured uncertainty and owned snapshots.",
+      "evidence": [
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "line_start": 27,
+          "line_end": 58,
+          "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "line_start": 77,
+          "line_end": 98,
+          "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb"
+        }
+      ],
+      "reproducer": "Fresh visible 250 millicores / 2 GiB produces .25 cores and 2 GiB at original At; mutate input pointers/slices and verify no effect. Invalid or expired envelope plus legacy positive999 must not restore CPU/RAM.",
+      "what_fixed_now": "Exact agreed API and source-level regression/property tests written.",
+      "remaining": "Master heartbeat bridge/test not edited; compilation and integration unexecuted."
+    },
+    {
+      "id": "CAPR02-002",
+      "related": [
+        "RCR02"
+      ],
+      "user_status": "source_written_verification_pending",
+      "summary": "Positive graph minima are eligibility vetoes independent of weights; missing optional evidence retains its denominator.",
+      "evidence": [
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "line_start": 282,
+          "line_end": 315,
+          "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb"
+        },
+        {
+          "path": "nexus/internal/capability/capacity.go",
+          "line_start": 89,
+          "line_end": 89,
+          "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44"
+        }
+      ],
+      "reproducer": "CPU1 min4 with weight0 plus RAM16 min1 weight1 must yield no candidate; CPU missing/known0 cannot be hidden by matching RAM; NaN/Inf/negative requirements rejected.",
+      "what_fixed_now": "Hard pre-ranking checks, fresh typed CPU ceilings and memory headroom checks; generic missing/insufficient minima reject.",
+      "remaining": "Visible best-effort ceilings/headroom do not prove reservations or concurrent entitlement."
+    },
+    {
+      "id": "CAPR02-003",
+      "related": [
+        "RCR02"
+      ],
+      "user_status": "source_written_server_glue_blocked_until_master_applies",
+      "summary": "Planner no longer combines a zero/invalid capability result with positive cost/reliability weights to form a placement.",
+      "evidence": [
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "line_start": 343,
+          "line_end": 367,
+          "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "line_start": 452,
+          "line_end": 461,
+          "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89"
+        }
+      ],
+      "reproducer": "Capability scorer returns0, weight capability0/cost1, cheap node, fallback enabled: rejected with no plan. Mixed pool must never assign hard-ineligible node.",
+      "what_fixed_now": "Eligible diagnostics, complete EligibleCellIDs pool and nonrecoverable empty-pool flag.",
+      "remaining": "Current main.go rejection and mixed-pool bypass needs exact CAPR02-MAIN-01 proposal."
+    },
+    {
+      "id": "CAPR02-004",
+      "related": [
+        "RCR02"
+      ],
+      "user_status": "source_written_verification_pending",
+      "summary": "Execution cognition enforces positive CPU/RAM/GPU/VRAM/disk requirements and rechecks current source before assignment; cross-step reduced-requirement fallback removed.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executioncognition/engine.go",
+          "line_start": 496,
+          "line_end": 552,
+          "sha256": "eccb1bd2118d3b3cb8fdb9d32169c9c2d8c13c856fdcf6b8939f099b422cb93f"
+        },
+        {
+          "path": "nexus/internal/executioncognition/engine.go",
+          "line_start": 556,
+          "line_end": 631,
+          "sha256": "eccb1bd2118d3b3cb8fdb9d32169c9c2d8c13c856fdcf6b8939f099b422cb93f"
+        },
+        {
+          "path": "protocol/message.go",
+          "line_start": 61,
+          "line_end": 62,
+          "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e"
+        }
+      ],
+      "reproducer": "Provision matches nodeCPU1, execute needsCPU4 and has no match: error, no stored/countable plan. Forged positive match, dead/absent/stale/future source, wrong step ID, zero/NaN/Inf score must not rescue it.",
+      "what_fixed_now": "Hard checks precede genome weighting. Actual CPU percent and used/total RAM MiB used only when valid telemetry. Removed fabricated BWGB*100 Mbps evidence.",
+      "remaining": "GPU declaration remains an offering, not an independently timestamped measurement or reservation. Bandwidth/latency preferences are not demonstrated service guarantees."
+    },
+    {
+      "id": "CAPR02-005",
+      "related": [
+        "RCR04"
+      ],
+      "user_status": "source_written_lifecycle_glue_and_validation_pending",
+      "summary": "Graph registration/update and getters clone; query-time freshness uses capability Updated and LastScan; caller can retain original observation via SetObserved.",
+      "evidence": [
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "line_start": 163,
+          "line_end": 217,
+          "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb"
+        },
+        {
+          "path": "nexus/internal/capability/capability.go",
+          "line_start": 225,
+          "line_end": 278,
+          "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb"
+        }
+      ],
+      "reproducer": "Register current observation, mutate input/getter snapshots, verify graph unchanged; query at original time+2m+1ms excludes cached evidence; fresh live callback=false excludes node.",
+      "what_fixed_now": "Owned graph snapshots, deterministic-time query helper, per-required-dimension expiry, authoritative liveness hook.",
+      "remaining": "Master must bind liveness hook. Legacy Set still means observed now for API compatibility; original remote times must be passed via SetObserved, not replaced with receipt time. Missing independent offering timestamps must remain unknown for measurement claims."
+    },
+    {
+      "id": "CAPR02-006",
+      "related": [
+        "RCR02"
+      ],
+      "user_status": "open_adapter_policy_blocker",
+      "summary": "Current main scorer converts budget maxima into minima; actual workload-demand mapping is not supplied by Intent.Budget.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 214,
+          "line_end": 257,
+          "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+        },
+        {
+          "path": "nexus/internal/intent/intent.go",
+          "line_start": 58,
+          "line_end": 66,
+          "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735"
+        }
+      ],
+      "reproducer": "Budget MaxRAMGB64 alone is a ceiling, not evidence that workload needs64GiB. Do not claim fit for an explicit positive request that was never forwarded.",
+      "what_fixed_now": "No intent/schema edit invented. Exact minimal removal proposal included; explicit actual demands still need an authoritative caller mapping.",
+      "remaining": "Master owns server requirement mapping; R05 does not claim end-to-end resource admission closure."
+    }
+  ],
+  "fixture_changes": {
+    "path": "nexus/internal/executioncognition/engine_test.go",
+    "assertions_changed": false,
+    "details": [
+      "Four existing ALIVE fixtures now carry explicit fresh LastSeen.",
+      "Two existing A100 offering fixtures explicitly declare GPUs:1; type/model label alone no longer manufactures a count."
+    ]
+  },
+  "tests": {
+    "new_named_functions": [
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestSetCapacityEnvelopeUnitsZeroAndOwnership"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestSetCapacityEnvelopeInvalidNeverFallsBack"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestCheckResourceRequirementsFailsClosed"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestCapacityPositiveRequirementProperty"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestObservationFreshBoundaries"
+      },
+      {
+        "path": "nexus/internal/capability/capacity_test.go",
+        "name": "TestCapacityDimensionsRemainIndependent"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "name": "TestGraphPositiveMinimaCannotBeAveragedAway"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "name": "TestGraphMissingOptionalEvidenceKeepsDenominator"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "name": "TestGraphOriginalTimeAndCloneOwnership"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "name": "TestGraphInvalidNumbersRejected"
+      },
+      {
+        "path": "nexus/internal/capability/eligibility_test.go",
+        "name": "TestGraphMinimumDominatesRankingProperty"
+      },
+      {
+        "path": "nexus/internal/planner/eligibility_test.go",
+        "name": "TestPlannerHardZeroCannotUseFallbackOrOtherWeights"
+      },
+      {
+        "path": "nexus/internal/planner/eligibility_test.go",
+        "name": "TestPlannerEligiblePoolIndependentOfDisplayLimit"
+      },
+      {
+        "path": "nexus/internal/planner/eligibility_test.go",
+        "name": "TestPlannerRejectsNonfiniteWeights"
+      },
+      {
+        "path": "nexus/internal/planner/eligibility_test.go",
+        "name": "TestPlannerHardEligibilityDominatesRankingProperty"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionHardRequirementsBeforeReliability"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionNoCrossStepFallbackOrForgedMatch"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionAssignmentRechecksAgeLivenessAndScore"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionPositiveMinimumProperty"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionDiskHeadroomUsesHeartbeatMiB"
+      },
+      {
+        "path": "nexus/internal/executioncognition/eligibility_test.go",
+        "name": "TestExecutionGPUDeclarationCannotRescueMissingOrInsufficientGPU"
+      }
+    ],
+    "property_names": [
+      "TestCapacityPositiveRequirementProperty",
+      "TestGraphMinimumDominatesRankingProperty",
+      "TestPlannerHardEligibilityDominatesRankingProperty",
+      "TestExecutionPositiveMinimumProperty"
+    ],
+    "max_count_per_property": 300,
+    "execution_count": 0,
+    "old_source_witnesses": [
+      "Graph CPU minimum below availability previously earned partial credit or disappeared from denominator when missing.",
+      "Planner zero capability with positive other weights previously remained selectable.",
+      "Execution cross-step fallback previously reused another node’s matches.",
+      "Graph ingress/getters previously exposed aliases and query did not inspect observation age."
+    ],
+    "note": "Witnesses are source-traced hypotheses for master old-source controls, not executed red/green proof."
+  },
+  "main_proposals": [
+    {
+      "id": "CAPR02-MAIN-01",
+      "owner": "master",
+      "status": "proposal_not_applied",
+      "path": "nexus/cmd/server/main.go",
+      "read_sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361",
+      "anchor": {
+        "path": "nexus/cmd/server/main.go",
+        "line_start": 2955,
+        "line_end": 2980,
+        "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+      },
+      "old_text": "\t\t\tplanResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)\n\t\t\tif err != nil {\n\t\t\t\tslog.Warn(\"[Planner] Plan error for: — falling back to cognitive scheduler only\", \"wl_id\", workloadID, \"err\", err)\n\t\t\t} else if planResult.Status != \"solved\" {\n\t\t\t\tslog.Warn(\"[Planner] Plan rejected — falling back to cognitive scheduler\", \"workload\", workloadID, \"cause\", planResult.RejectionCause)\n\t\t\t} else if len(planResult.Candidates) == 0 {\n\t\t\t\tslog.Info(\"[Planner] Plan solved but no candidates returned — using cognitive scores only\", \"wl_id\", workloadID)\n\t\t\t} else {\n\t\t\t\t// Build score map: cellID → final score\n\t\t\t\tplannerScores := make(map[string]float64, len(planResult.Candidates))\n\t\t\t\tfor _, cand := range planResult.Candidates {\n\t\t\t\t\tplannerScores[cand.CellID] = cand.FinalScore\n\t\t\t\t}\n\t\t\t\t// Inject planner scores into CellView WorkloadScore as a weighted blend\n\t\t\t\t// (30% planner composite + 70% existing workload score)\n\t\t\t\tfor i, cv := range cellViews {\n\t\t\t\t\tif ps, ok := plannerScores[cv.ID]; ok {\n\t\t\t\t\t\toriginalScore := cellViews[i].WorkloadScore\n\t\t\t\t\t\tblendedScore := originalScore*0.70 + ps*0.30\n\t\t\t\t\t\tcellViews[i].WorkloadScore = math.Max(0.01, blendedScore)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}",
+      "new_text": "\t\t\tplanResult, err := plannerEngine.Plan(shutdownCtx, plannerCells, plannerIntent, nil)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, fmt.Errorf(\"planner admission unavailable: %w\", err)\n\t\t\t}\n\t\t\tif planResult == nil || planResult.Status != \"solved\" || planResult.HardEligibilityFailure || len(planResult.EligibleCellIDs) == 0 {\n\t\t\t\treturn nil, fmt.Errorf(\"no approved planner placement for workload %s\", workloadID)\n\t\t\t}\n\t\t\teligible := make(map[string]bool, len(planResult.EligibleCellIDs))\n\t\t\tfor _, id := range planResult.EligibleCellIDs { eligible[id] = true }\n\t\t\tplannerScores := make(map[string]float64, len(planResult.Candidates))\n\t\t\tfor _, cand := range planResult.Candidates {\n\t\t\t\tif cand.Eligible { plannerScores[cand.CellID] = cand.FinalScore }\n\t\t\t}\n\t\t\tqualified := cellViews[:0]\n\t\t\tfor _, cv := range cellViews {\n\t\t\t\tif !eligible[cv.ID] { continue }\n\t\t\t\tnode := manager.GetNode(cv.ID)\n\t\t\t\tif node == nil || node.Status != fleet.StatusAlive || !capability.ObservationFresh(node.LastSeen, time.Now()) { continue }\n\t\t\t\tif ps, ok := plannerScores[cv.ID]; ok {\n\t\t\t\t\toriginalScore := cv.WorkloadScore\n\t\t\t\t\tif math.IsNaN(originalScore) || math.IsInf(originalScore, 0) { originalScore = 0 }\n\t\t\t\t\tcv.WorkloadScore = math.Max(0.01, originalScore*0.70+ps*0.30)\n\t\t\t\t}\n\t\t\t\tqualified = append(qualified, cv)\n\t\t\t}\n\t\t\tif len(qualified) == 0 { return nil, fmt.Errorf(\"eligible placement pool expired before scheduling\") }\n\t\t\tcellViews = qualified",
+      "purpose": "Reject planner errors/rejections and filter every cognitive candidate through the full hard-eligible pool. Display MaxCandidates is not the admission denominator. Recheck fleet liveness before cognitive scheduling.",
+      "caveat": "This is not an atomic resource reservation; request minima still must reach the hard checker."
+    },
+    {
+      "id": "CAPR02-MAIN-02",
+      "owner": "master",
+      "status": "proposal_not_applied",
+      "path": "nexus/cmd/server/main.go",
+      "read_sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361",
+      "anchor": {
+        "path": "nexus/cmd/server/main.go",
+        "line_start": 2099,
+        "line_end": 2099,
+        "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+      },
+      "old_text": "\tcapGraph := capability.NewGraph()",
+      "new_text": "\tcapGraph := capability.NewGraph()\n\tcapGraph.SetNodeLiveness(func(nodeID string) bool {\n\t\tnode := manager.GetNode(nodeID)\n\t\treturn node != nil && node.Status == fleet.StatusAlive && capability.ObservationFresh(node.LastSeen, time.Now())\n\t})",
+      "purpose": "Use authoritative fleet status at graph query time. No generic disconnect deletion can remove a newer connection generation."
+    },
+    {
+      "id": "CAPR02-MAIN-03",
+      "owner": "master",
+      "status": "proposal_not_applied_policy_mapping_blocker",
+      "path": "nexus/cmd/server/main.go",
+      "read_sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361",
+      "anchor": {
+        "path": "nexus/cmd/server/main.go",
+        "line_start": 218,
+        "line_end": 234,
+        "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361"
+      },
+      "old_text": "\tif budgetMaxRAMGB > 0 {\n\t\treq.Requirements = append(req.Requirements, capability.Requirement{\n\t\t\tCapability: capability.CapRAMGB,\n\t\t\tMinValue:   budgetMaxRAMGB,\n\t\t\tIdealValue: budgetMaxRAMGB * 2,\n\t\t\tWeight:     0.6,\n\t\t})\n\t}\n\tif budgetMaxGPUs > 0 {\n\t\treq.Requirements = append(req.Requirements, capability.Requirement{\n\t\t\tCapability: capability.CapGPUCount,\n\t\t\tMinValue:   float64(budgetMaxGPUs),\n\t\t\tIdealValue: float64(budgetMaxGPUs),\n\t\t\tWeight:     0.4,\n\t\t})\n\t}\n",
+      "new_text": "\t// Budget maxima are ceilings, not workload minima. The existing 0.5-core /\n\t// 0.5-GiB default below is an explicit server policy floor only. Actual\n\t// workload requirements must be forwarded separately; do not infer them here.\n",
+      "purpose": "Remove conversion of budget maxima into minimum requirements while retaining the existing explicit default server floor.",
+      "caveat": "Intent.Budget has maximum fields only. This proposal does not invent per-workload CPU/RAM/GPU minima; master must forward actual demand independently if available. Existing GPU requirement/prefilter must not be silently removed."
+    }
+  ],
+  "integration_blockers": [
+    {
+      "id": "MASTER-BRIDGE",
+      "blocking_for": "RCR01 typed consumer",
+      "action": "Include new capacity.go and call exact SetCapacityEnvelope API, skip typed-present legacy CPU/RAM; master owns ws heartbeat adapter."
+    },
+    {
+      "id": "MASTER-GUARD",
+      "blocking_for": "end-to-end RCR02 bypass closure",
+      "action": "Apply CAPR02-MAIN-01; planner rejection must not fall through to cognitive scheduler."
+    },
+    {
+      "id": "MASTER-LIVENESS",
+      "blocking_for": "authoritative disconnect/removal exclusion before TTL",
+      "action": "Apply CAPR02-MAIN-02 or equivalent current-generation authoritative hook; do not delete a newer connection generation from an old disconnect."
+    },
+    {
+      "id": "DEMAND-MAPPING",
+      "blocking_for": "per-workload positive-resource admission claim",
+      "action": "Do not reinterpret budget maxima as requests; carry actual positive demand to CheckResourceRequirements/WorkloadRequirements."
+    },
+    {
+      "id": "RESERVATIONS",
+      "blocking_for": "guaranteed simultaneous allocation claim",
+      "action": "Separate future atomic commitment/reservation accounting; current patch establishes only a necessary visible-capacity/headroom check."
+    },
+    {
+      "id": "VALIDATION",
+      "blocking_for": "runtime/compile/regression claim",
+      "action": "Master source-bound focused03 package tests plus old-source negative controls and integration. No local execution performed."
+    }
+  ],
+  "source_manifest": [
+    {
+      "path": "nexus/internal/capability/capability.go",
+      "status": "modified",
+      "bytes": 12655,
+      "sha256": "662f081eb4f5f0575f6b559ed44e49453d2aed981ecff66fc58c1c0216cb12cb",
+      "preimage_sha256": "8bbdbfe1b4e3e28221df5df47b97cdea5fc4486944e895bb19b25617a14da1ac"
+    },
+    {
+      "path": "nexus/internal/capability/capacity.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 3746,
+      "sha256": "e88644a1e2ff1b4caa4df785240ec6884a173e16b7836b85396a03c115337b44",
+      "preimage_sha256": null
+    },
+    {
+      "path": "nexus/internal/capability/capacity_test.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 6165,
+      "sha256": "7cb0bd4541a9d6cae632a21cb3998ff4b19dd6feaa35127d6bd54258b9758dad",
+      "preimage_sha256": null
+    },
+    {
+      "path": "nexus/internal/capability/eligibility_test.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 4372,
+      "sha256": "f73017e6006d50082b59a78b5749a229251ea0832788c84de2fa6f6644950dc5",
+      "preimage_sha256": null
+    },
+    {
+      "path": "nexus/internal/planner/planner.go",
+      "status": "modified",
+      "bytes": 26022,
+      "sha256": "f71d1178173e2f17428ff601939c46de8b5651b57f01cd0ecb0ea136dd489e89",
+      "preimage_sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0"
+    },
+    {
+      "path": "nexus/internal/planner/eligibility_test.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 2998,
+      "sha256": "0ccbe2fd609d813c7183f708d7a783cc9f16f036f7f62aade10dffd986d43e77",
+      "preimage_sha256": null
+    },
+    {
+      "path": "nexus/internal/executioncognition/engine.go",
+      "status": "modified",
+      "bytes": 32227,
+      "sha256": "eccb1bd2118d3b3cb8fdb9d32169c9c2d8c13c856fdcf6b8939f099b422cb93f",
+      "preimage_sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8"
+    },
+    {
+      "path": "nexus/internal/executioncognition/engine_test.go",
+      "status": "modified",
+      "bytes": 14098,
+      "sha256": "22096fd87e75bc4f15a7ac8fc3afbe66daa1ed5e06102e170ca39208307d719e",
+      "preimage_sha256": "11ae02f9d4b2b9e30b4e236ff1994f44871f0dbdb64888345e35b3c98b7acc27"
+    },
+    {
+      "path": "nexus/internal/executioncognition/eligibility_test.go",
+      "status": "new_file_include_in_snapshot",
+      "bytes": 6966,
+      "sha256": "7b136dac8aa08d9527b4c3a5c5de5896c44ad42580742f85fc87e7635779d580",
+      "preimage_sha256": null
+    }
+  ],
+  "previous_coverage_checkpoint": {
+    "path": "audit/reality/coverage-ledger.json",
+    "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce",
+    "status": "prior source-only checkpoint; this repair is not retroactively counted as integration02 review"
+  }
+}

@@ -265,10 +265,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Build connection URL with auth
+	// Keep credentials in the handshake header.
 	q := u.Query()
+	q.Del("token")
+	header := make(http.Header)
 	if *token != "" {
-		q.Set("token", *token)
+		header.Set("Authorization", "Bearer "+*token)
 	}
 	q.Set("client_id", *clientID)
 	q.Set("client_type", string(protocol.ClientLaptop))
@@ -307,7 +309,7 @@ func main() {
 
 	// Main loop (with auto-reconnect)
 	for ctx.Err() == nil {
-		err := runClient(ctx, u.String(), *clientID, *name, nodes)
+		err := runClient(ctx, u.String(), *clientID, *name, nodes, header)
 		if err != nil {
 			slog.Warn("Connection error, reconnecting in 5s", "error", err)
 			select {
@@ -321,8 +323,8 @@ func main() {
 
 var defaultStoragePort int
 
-func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry) error {
-	conn, _, err := websocket.DefaultDialer.Dial(serverURL, nil)
+func runClient(ctx context.Context, serverURL, clientID, name string, nodes *nodeRegistry, header http.Header) error {
+	conn, _, err := websocket.DefaultDialer.DialContext(ctx, serverURL, header)
 	if err != nil {
 		return fmt.Errorf("dial: %w", err)
 	}

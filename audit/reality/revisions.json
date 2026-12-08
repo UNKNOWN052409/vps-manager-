@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "observed_at": "2026-12-07T08:16:56.597Z",
+  "local_head": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "fetch_scope": "isolated temporary bare repository on a cluster worker; depth=300 filtered blobs; no workspace Git changes",
+  "checks": [
+    {
+      "command": [
+        "git",
+        "init",
+        "--bare",
+        "/tmp/omegavps-reality-origin-20261207.git"
+      ],
+      "exit_code": 0,
+      "seconds": 0.00573617999907583,
+      "output": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint: \nhint: \tgit config --global init.defaultBranch <name>\nhint: \nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint: \nhint: \tgit branch -m <name>\nInitialized empty Git repository in /tmp/omegavps-reality-origin-20261207.git/\n"
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/omegavps-reality-origin-20261207.git",
+        "fetch",
+        "--filter=blob:none",
+        "--depth=300",
+        "https://github.com/UNKNOWN052409/vps-manager-.git",
+        "+refs/heads/*:refs/heads/*"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0375023540109396,
+      "output": "From https://github.com/UNKNOWN052409/vps-manager-\n * [new branch]      auto-backup/daily/vps-manager -> auto-backup/daily/vps-manager\n * [new branch]      master     -> master\n"
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/omegavps-reality-origin-20261207.git",
+        "for-each-ref",
+        "--format=%(refname) %(objectname)"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0021278889616951346,
+      "output": "refs/heads/auto-backup/daily/vps-manager c93acdf45e6a080e2224fe3e6f6a36194091ee59\nrefs/heads/master f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f\n"
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/omegavps-reality-origin-20261207.git",
+        "log",
+        "--all",
+        "-8",
+        "--format=%H %aI %s"
+      ],
+      "exit_code": 0,
+      "seconds": 0.00227890198584646,
+      "output": "c93acdf45e6a080e2224fe3e6f6a36194091ee59 2026-12-07T03:35:27+05:30 auto: daily source backup vps manager 2026-12-07 03:35\nadcb9d220cf1d4e647dead166b06d751f4b2747f 2026-12-02T12:14:41+05:30 auto: daily source backup vps manager 2026-12-02 12:14\nf4fd507c1ce907c4b2ea24d277fa52008f4d3d3f 2026-09-13T16:00:39+05:30 fix: test harness move — rebuild imports after relay_common split\nefce9a1568447dc271b52d402d18121f1bf5831b 2026-09-13T15:46:21+05:30 feat: SSH-replacement tunnel — SOCKS5 over mesh, real VPS egress, kernel tuning\nebff84a5edd84dad244a178dc41fb2c15946f399 2026-09-13T04:53:07+05:30 feat: complete every partial system — real wiring for runtime, relay, deploy, thermal\n217358c49b9ea32ab3d38f5905b944e120889e7f 2026-09-12T13:52:35+05:30 security: remove all hardcoded secrets from tracked files\n5b775af9dc777ea05c72b34990f8cd09ebbc93ab 2026-07-22T20:27:39+05:30 docs: add vault references and verification docs — ceiling benchmarks, ML architecture, code gen harness\n04675f7b92bfabdf717b143ca71e8a9ea87d204a 2026-07-22T20:27:20+05:30 feat: add Nexus sentry components — Dockerfiles, bridge, healing, kernel, provider, security\n"
+    }
+  ],
+  "conclusion": "Remote master matches localHEAD. 443/472 remote changed paths already equal preserved dirty baseline; 16 local divergences preserved; 12 absent paths reviewed separately; sole unchanged-master candidate is backup deletion of a prebuilt EXE. No automatic merge justified.",
+  "merge_performed": false,
+  "comparison": "remote-baseline-comparison.json",
+  "changed_paths": 472,
+  "comparison_counts": {
+    "ABSENT_IN_BASELINE": 12,
+    "PRESERVED_LOCAL_DIVERGENCE": 16,
+    "BACKUP_ALREADY_IN_PRESERVED_WORK": 443,
+    "BACKUP_CHANGE_NOT_IN_BASELINE": 1
+  }
+}

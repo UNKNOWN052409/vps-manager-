@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "artifact": "claim-adjudication-03-validation-report",
+  "state": "PASS_BOUNDED_PROVENANCE_AND_ADVERSARIAL_VALIDATOR_TESTS",
+  "recorded_at_utc": "2026-12-07T18:30:03.970Z",
+  "report": {
+    "path": "audit/reality/claim-adjudication-03.json",
+    "sha256": "2a6a40a3a788de56889a1e7612a7f583bfd10022f918e6364bf44115329cf3bf",
+    "bytes": 12529467
+  },
+  "immutable_parent": {
+    "path": "audit/reality/claim-adjudication-02.json",
+    "sha256": "03f117c6f80e38b5d485712d1589c9ce2c88202565b9c107add4823744f92250",
+    "bytes": 6298051,
+    "post_execution_hash_confirmed": true,
+    "modified_by_claim03": false
+  },
+  "frozen_toolchain": [
+    {
+      "path": "audit/reality/claim-adjudication-03-validator.mjs",
+      "sha256": "a0ce4f50de6b2c2a585a865cd58056dd90cf4059029f4d45ca856b9d6cdd25b8",
+      "bytes": 33436,
+      "role": "FROZEN_READ_ONLY_PROVENANCE_VALIDATOR"
+    },
+    {
+      "path": "audit/reality/claim-adjudication-03-validator.test.mjs",
+      "sha256": "90c7358a4520e1ce6770e11ef2bf6beccfb6f0bf4bfbfa88dc798bcce3b7d644",
+      "bytes": 12310,
+      "role": "FROZEN_POSITIVE_AND_ADVERSARIAL_VALIDATOR_TESTS"
+    }
+  ],
+  "execution": {
+    "transport": "ms-offload",
+    "session_id": 4495,
+    "worker": "node-13",
+    "worker_host": "ms-node-04.tail42abc9.ts.net",
+    "exit_code": 0,
+    "runtime": "Node.js v24.11.0 Linuxx64",
+    "runtime_path": "/tmp/claim03-node-v24.11.0/bin/node",
+    "runtime_archive_checksum": "Official SHASUMS256.txt verification printed node-v24.11.0-linux-x64.tar.xz: OK",
+    "test_command": "/tmp/claim03-node-v24.11.0/bin/node --test audit/reality/claim-adjudication-03-validator.test.mjs",
+    "cli_command": "/tmp/claim03-node-v24.11.0/bin/node audit/reality/claim-adjudication-03-validator.mjs",
+    "command_sequence": "Runtime bootstrap and checksum check, then node --test; CLI executes only when tests exit0.",
+    "tests": {
+      "total": 45,
+      "passed": 45,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 10190.858653,
+      "actual_report_positive": 1,
+      "explicit_encoding_fixtures": 4,
+      "negative_rejection_cases": 40
+    },
+    "cli_valid": true,
+    "staging": {
+      "local_root": "C:\\Users\\Unkno\\AppData\\Local\\Temp\\claim03-verify-a02da5a1-eeca-403e-809b-67f053df40b5",
+      "exact_dependency_inputs": 68,
+      "selection": "Report, frozen02,13 frozen reference files,51 exact cited source/document files and frozen validator/test; all bytes checked before staging.",
+      "post_execution_local_input_hash_checks": 68,
+      "post_execution_local_input_mismatches": [],
+      "production_source_writes": false
+    },
+    "attempt_history": [
+      {
+        "session_id": 41553,
+        "exit_code": 1,
+        "worker": "node-06",
+        "result": "NODE_COMMAND_NOT_FOUND_NO_TESTS_EXECUTED"
+      },
+      {
+        "session_id": 58886,
+        "exit_code": 1,
+        "worker": "node-18",
+        "result": "RUNTIME_DISCOVERY_FOUND_CURL_AND_PYTHON_NO_NODE"
+      },
+      {
+        "session_id": 72197,
+        "exit_code": 1,
+        "result": "ORIGINAL_FULL_REPO_SYNC_CANCELLED_BEFORE_ANY_TEST_OUTPUT_BOUNDED_RUN_USED_INSTEAD"
+      }
+    ]
+  },
+  "observed_cli_result": {
+    "valid": true,
+    "lexical_candidates": 933,
+    "reported_finalized": 933,
+    "inherited_02_strict_accepted": 851,
+    "historical_02_provenance_rejected": 82,
+    "original70_rebound_and_reaffirmed": 70,
+    "post07_drift_rebound_and_reaffirmed": 0,
+    "newly_accepted_bounded_provenance": 82,
+    "aggregate_accepted_provenance": 933,
+    "remaining_provenance_rejected": 0,
+    "unreviewed": 0,
+    "reported_status_counts": {
+      "NONASSERTIVE": 362,
+      "HISTORICAL_NOT_REPRODUCED": 291,
+      "CONTRADICTED_BY_SOURCE": 78,
+      "TEST_SUPPORTED_WITHIN_SCOPE": 0,
+      "UNKNOWN": 202
+    },
+    "current_evidence_records_rebound": 225,
+    "current_anchor_proofs": 82,
+    "context_heading_proofs": 168,
+    "current_range_bindings": 313,
+    "current_source_paths": 51,
+    "explicit_eof_phantom_line_corrections": 11,
+    "explicit_post07_relocations": 0,
+    "post08_drift_rebound_and_reaffirmed": 12,
+    "source08_affected_records_reread": 15,
+    "blocked_drift12": 0,
+    "explicit_post08_relocations": 11,
+    "frozen_reference_files_verified": 13,
+    "frozen_record_ref_digests_verified": 3037,
+    "canonical_input_anchor_refs_verified": 933,
+    "inherited_baseline_anchor_records_preserved": 933,
+    "legacy_evidence_references_preserved_and_resolved": 2038,
+    "current_source_paths_checked": 51,
+    "source08_packet_files_digest_verified": 761,
+    "source08_cited_live_paths_verified": 18,
+    "source08_actual_artifact_captures_verified": 3,
+    "prior03_lossless_history_verified": true,
+    "semantic_judgments_validated_by_machine": false,
+    "product_runtime_tests_run": false,
+    "whole_source_audit_complete": false,
+    "report_path": "audit/reality/claim-adjudication-03.json",
+    "report_sha256": "2a6a40a3a788de56889a1e7612a7f583bfd10022f918e6364bf44115329cf3bf",
+    "report_bytes": 12529467,
+    "parent_sha256": "03f117c6f80e38b5d485712d1589c9ce2c88202565b9c107add4823744f92250",
+    "frozen_toolchain": [
+      {
+        "path": "audit/reality/claim-adjudication-03-validator.mjs",
+        "sha256": "a0ce4f50de6b2c2a585a865cd58056dd90cf4059029f4d45ca856b9d6cdd25b8",
+        "bytes": 33436,
+        "role": "FROZEN_READ_ONLY_PROVENANCE_VALIDATOR"
+      },
+      {
+        "path": "audit/reality/claim-adjudication-03-validator.test.mjs",
+        "sha256": "90c7358a4520e1ce6770e11ef2bf6beccfb6f0bf4bfbfa88dc798bcce3b7d644",
+        "bytes": 12310,
+        "role": "FROZEN_POSITIVE_AND_ADVERSARIAL_VALIDATOR_TESTS"
+      }
+    ]
+  },
+  "meaningful_rejection_cases": [
+    "Altered literal anchor or candidate hash",
+    "Altered raw/canonical range hash, offsets or silent line relocation",
+    "Missing current evidence, source reader, anchor, evidence rebind or authored reaffirmation",
+    "UNKNOWN changed to UNREVIEWED, machine semantic inference or historical runtime PASS promotion",
+    "Changed frozen02 bytes, rejection history, prior record digest or prior03 lossless history",
+    "Changed live source or frozen worker/reference/validator file",
+    "Absent08 freeze or affected reread,07 reaffirmation substituted for08, declared archive hash substituted for bytes",
+    "Missing or altered actual source08 packet and altered formatter oracle",
+    "Erased07 failure counts or source closure promoted to runtime/full-source proof"
+  ],
+  "source08_actual_artifacts": [
+    {
+      "role": "RECEIPT",
+      "original_path": "D:/all project/vps manager-latest/audit/reality/application-source-08.json",
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+      "bytes": 1355
+    },
+    {
+      "role": "SOURCE_PACKET_ZLIB",
+      "original_path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1/source08-packet.json.z",
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "bytes": 2692323
+    },
+    {
+      "role": "FORMAT_ORACLE",
+      "original_path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1/format-oracle-08.json",
+      "sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+      "bytes": 88971
+    }
+  ],
+  "source08_post_execution_actual_artifact_checks": [
+    {
+      "role": "RECEIPT",
+      "path": "D:/all project/vps manager-latest/audit/reality/application-source-08.json",
+      "captured_sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+      "observed_sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+      "matched": true,
+      "closure_fields_match_if_execution_metadata_changed": null
+    },
+    {
+      "role": "SOURCE_PACKET_ZLIB",
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1/source08-packet.json.z",
+      "captured_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "observed_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+      "matched": true,
+      "closure_fields_match_if_execution_metadata_changed": null
+    },
+    {
+      "role": "FORMAT_ORACLE",
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1/format-oracle-08.json",
+      "captured_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+      "observed_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+      "matched": true,
+      "closure_fields_match_if_execution_metadata_changed": null
+    }
+  ],
+  "reread_scope": {
+    "original70": 70,
+    "source08_affected_original70": 3,
+    "source08_drift12": 12,
+    "source08_affected_total": 15,
+    "whole933_semantic_review_repeated": false,
+    "authored_rationale_corrections_preserved": true,
+    "legacy_hashes_reinterpreted": false,
+    "prior03_lossless_history_sha256": "a8349a1c6e3a698c25b688ceb8f9b60ff3198d9932e7a2281c2bc08dcb72363d",
+    "temporary12_freeze_block_preserved_as_history": true,
+    "genuinely_blocked_records_at_completion": []
+  },
+  "limits": {
+    "provenance_acceptance_only": true,
+    "inherited851_not_reaudited": true,
+    "semantic_judgments_validated_by_machine": false,
+    "source08_runtime_result_inferred": false,
+    "product_runtime_tests_run": false,
+    "whole_source_audit_complete": false,
+    "changing_production_bytes_certified": false,
+    "future_source_changes_require_new_hash_binding_and_bounded_review": true
+  }
+}

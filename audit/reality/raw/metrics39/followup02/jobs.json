@@ -1,0 +1,289 @@
+[
+  {
+    "id": "METRICS39-FINAL",
+    "go": true,
+    "scope": "Current source bounded agent metrics regression fixtures, no deployed telemetry claim",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "formatted-final-01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "./internal/metrics"
+        ],
+        "cwd": "sentry",
+        "expected_exit": 0,
+        "min_tests": 25,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "DATA RACE",
+          "panic:"
+        ]
+      }
+    ],
+    "job_sha256": "f9fd1ad3f55d94254763024072ee0373fccd1884bde30faa32297aa149004156"
+  },
+  {
+    "id": "METRICS39-RACE",
+    "go": true,
+    "scope": "Current source bounded agent metrics regression fixtures, no deployed telemetry claim",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "formatted-race-01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "./internal/metrics"
+        ],
+        "cwd": "sentry",
+        "expected_exit": 0,
+        "min_tests": 25,
+        "timeout_seconds": 240,
+        "forbidden_output": [
+          "DATA RACE",
+          "panic:"
+        ]
+      }
+    ],
+    "job_sha256": "c930deea19d7575f4bd09f4416904c474a87e8abdb394e97b673f354d26ea70b"
+  },
+  {
+    "id": "SCANNER29-CURRENT-0",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-0",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=0",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ],
+    "job_sha256": "47ded041c7fbe2c271749661bb5ac43af6cb0ed21df64499597c3cedcd73c8ff"
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-0",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-0",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=0",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ],
+    "job_sha256": "efae68c947d1fde38c6124f1c702f8acb3ca9e44ec879ade8fabc734ea979a11"
+  },
+  {
+    "id": "SCANNER29-CURRENT-1",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-1",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ],
+    "job_sha256": "75bae42e3c1ebec6c783f7e1033cd99f6856d9202e227e608f4d3cb9395a937f"
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-1",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-1",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=1",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ],
+    "job_sha256": "921bdb88c4fe4824e689f5acaf1ecbd96217a6861ab76adb9828ccc7940fb84b"
+  },
+  {
+    "id": "SCANNER29-CURRENT-2",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-2",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=2",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ],
+    "job_sha256": "33c0952a033fbbfb6c114b704eda389861e9dcdfc8337b668bbc5a48fc64aecf"
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-2",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-2",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=2",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ],
+    "job_sha256": "7d6d5e59ec8eedc0776cafaaf6f4592dc369b82bdab6eb1c556e0c553a60f355"
+  },
+  {
+    "id": "SCANNER29-FORMAT",
+    "go": true,
+    "scope": "Format scanner source only, not final semantic verification",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "format-followup",
+    "return_files": [
+      "vault/audit/scanner.go",
+      "vault/audit/scanner_v2.go",
+      "vault/audit/scanner_v3.go"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "gofmt",
+          "-w",
+          "vault/audit/scanner.go",
+          "vault/audit/scanner_v2.go",
+          "vault/audit/scanner_v3.go"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 30
+      }
+    ],
+    "job_sha256": "3b8a893075cc4afe4d795e858683fcb2ee63beb905c8c0a708001391155eb4f4"
+  }
+]

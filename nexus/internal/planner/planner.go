@@ -96,6 +96,11 @@ type ScoreWeights struct {
 
 // Validate ensures weights sum to approximately 1.0.
 func (w ScoreWeights) Validate() error {
+	for _, value := range []float64{w.CapabilityFit, w.CostEfficiency, w.Reliability, w.DataLocality, w.Affinity} {
+		if math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
+			return fmt.Errorf("score weights must be finite and nonnegative")
+		}
+	}
 	total := w.CapabilityFit + w.CostEfficiency + w.Reliability + w.DataLocality + w.Affinity
 	if total < 0.99 || total > 1.01 {
 		return fmt.Errorf("score weights sum to %.2f, expected ~1.0", total)
@@ -113,7 +118,7 @@ type Planner struct {
 	rel      ReliabilitySource
 	dlq      DataLocalityQuerier
 	traceRec TraceRecorder
-	capScr  CapabilityScorer
+	capScr   CapabilityScorer
 
 	// Statistics
 	totalPlans       int
@@ -135,7 +140,7 @@ type Config struct {
 	MinReliabilityScore    float64 // Cells below this are excluded (0.0–1.0, 0 = no filter)
 	DefaultCostPerHour     float64 // used when Cell doesn't report cost
 	BudgetOvershootRatio   float64 // how much over budget is tolerated (1.0 = none, 1.1 = 10%)
-	AllowFallbackToAnyCell bool    // if no Cell matches requirements, fall back to any alive Cell
+	AllowFallbackToAnyCell bool    // soft preference fallback only; never overrides hard eligibility
 }
 
 // DefaultConfig returns a sensible default configuration.
@@ -204,16 +209,18 @@ func (p *Planner) SetConfig(cfg Config) error {
 
 // PlanResult is the output of a planning operation.
 type PlanResult struct {
-	IntentID       string                 `json:"intent_id"`
-	Label          string                 `json:"label"`
-	Goal           string                 `json:"goal"`
-	Status         string                 `json:"status"` // "solved", "rejected", "partial"
-	ExecutionPlan  *ExecutionPlan         `json:"execution_plan,omitempty"`
-	Candidates     []CandidateEvaluation  `json:"candidates"`
-	TotalCostUSD   float64                `json:"total_cost_usd"`
-	TotalTimeEst   time.Duration          `json:"total_time_est"`
-	RejectionCause string                 `json:"rejection_cause,omitempty"`
-	CreatedAt      time.Time              `json:"created_at"`
+	IntentID               string                `json:"intent_id"`
+	Label                  string                `json:"label"`
+	Goal                   string                `json:"goal"`
+	Status                 string                `json:"status"` // "solved", "rejected", "partial"
+	ExecutionPlan          *ExecutionPlan        `json:"execution_plan,omitempty"`
+	Candidates             []CandidateEvaluation `json:"candidates"`
+	EligibleCellIDs        []string              `json:"eligible_cell_ids"` // complete pool, independent of MaxCandidates
+	HardEligibilityFailure bool                  `json:"hard_eligibility_failure,omitempty"`
+	TotalCostUSD           float64               `json:"total_cost_usd"`
+	TotalTimeEst           time.Duration         `json:"total_time_est"`
+	RejectionCause         string                `json:"rejection_cause,omitempty"`
+	CreatedAt              time.Time             `json:"created_at"`
 }
 
 // ExecutionPlan is the final plan with Cell assignments for each intent step.
@@ -236,9 +243,9 @@ type AssignedStep struct {
 
 // CandidateEvaluation is the full scoring breakdown for a single Cell.
 type CandidateEvaluation struct {
-	CellID    string  `json:"cell_id"`
-	Provider  string  `json:"provider"`
-	Region    string  `json:"region"`
+	CellID     string  `json:"cell_id"`
+	Provider   string  `json:"provider"`
+	Region     string  `json:"region"`
 	FinalScore float64 `json:"final_score"` // weighted composite 0.0–1.0
 
 	// Per-dimension scores (raw, before weighting)
@@ -253,10 +260,11 @@ type CandidateEvaluation struct {
 	EstimatedTotalCost   float64 `json:"estimated_total_cost"`
 
 	// Human-readable reasons
-	Accepted      bool     `json:"accepted"`
-	RejectReason  string   `json:"reject_reason,omitempty"`
-	Strengths     []string `json:"strengths,omitempty"`
-	Weaknesses    []string `json:"weaknesses,omitempty"`
+	Eligible     bool     `json:"eligible"` // hard minima checked before preference ranking
+	Accepted     bool     `json:"accepted"`
+	RejectReason string   `json:"reject_reason,omitempty"`
+	Strengths    []string `json:"strengths,omitempty"`
+	Weaknesses   []string `json:"weaknesses,omitempty"`
 }
 
 // ── Core Planning Logic ──
@@ -333,9 +341,27 @@ func (p *Planner) Plan(ctx context.Context, cells []CellInfo, it *intent.Intent,
 	p.mu.Unlock()
 
 	var scoredList []scoredCell
+	var ineligible []CandidateEvaluation
+	var eligibleIDs []string
 	for _, cell := range filteredCells {
 		eval := p.evaluateCell(cell, it, requiredDataIDs)
+		if !eval.Eligible {
+			ineligible = append(ineligible, eval)
+			continue
+		}
+		eligibleIDs = append(eligibleIDs, cell.ID)
 		scoredList = append(scoredList, scoredCell{info: cell, evaluation: eval})
+	}
+	if len(scoredList) == 0 {
+		p.mu.Lock()
+		p.totalRejected++
+		p.mu.Unlock()
+		return &PlanResult{
+			IntentID: it.ID, Label: it.Label, Goal: it.Goal, Status: "rejected",
+			Candidates: ineligible, HardEligibilityFailure: true,
+			RejectionCause: "no hard-eligible Cells; fallback must not relax resource requirements",
+			CreatedAt:      time.Now(),
+		}, nil
 	}
 
 	// Phase 2: Sort by final score descending.
@@ -387,15 +413,16 @@ func (p *Planner) Plan(ctx context.Context, cells []CellInfo, it *intent.Intent,
 	}
 
 	result := &PlanResult{
-		IntentID:      it.ID,
-		Label:         it.Label,
-		Goal:          it.Goal,
-		Status:        "solved",
-		ExecutionPlan: plan,
-		Candidates:    evals,
-		TotalCostUSD:  plan.TotalCost,
-		TotalTimeEst:  plan.TotalTime,
-		CreatedAt:     time.Now(),
+		IntentID:        it.ID,
+		Label:           it.Label,
+		Goal:            it.Goal,
+		Status:          "solved",
+		ExecutionPlan:   plan,
+		Candidates:      evals,
+		EligibleCellIDs: eligibleIDs,
+		TotalCostUSD:    plan.TotalCost,
+		TotalTimeEst:    plan.TotalTime,
+		CreatedAt:       time.Now(),
 	}
 
 	// Phase 6: Record trace if recorder is attached.
@@ -424,6 +451,11 @@ func (p *Planner) evaluateCell(cell CellInfo, it *intent.Intent, dataIDs []strin
 
 	// 1. Capability fit
 	capScore := p.scoreCapabilityFit(cell, it)
+	if math.IsNaN(capScore) || math.IsInf(capScore, 0) || capScore <= 0 || capScore > 1 {
+		eval.RejectReason = "capability eligibility absent, zero, or invalid"
+		return eval
+	}
+	eval.Eligible = true
 	eval.CapabilityFitScore = capScore
 
 	// 2. Cost efficiency
@@ -451,6 +483,13 @@ func (p *Planner) evaluateCell(cell CellInfo, it *intent.Intent, dataIDs []strin
 			affScore*w.Affinity,
 		0, 1,
 	)
+
+	if math.IsNaN(eval.FinalScore) || math.IsInf(eval.FinalScore, 0) {
+		eval.Eligible = false
+		eval.FinalScore = 0
+		eval.RejectReason = "invalid ranking evidence"
+		return eval
+	}
 
 	// Build strengths and weaknesses
 	eval.Strengths = buildStrengths(capScore, costScore, relScore, locScore, affScore)

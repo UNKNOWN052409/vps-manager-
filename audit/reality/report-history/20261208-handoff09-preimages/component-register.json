@@ -1,0 +1,1520 @@
+{
+  "schema_version": 1,
+  "register_id": "component-register",
+  "as_of_date": "2026-12-07",
+  "repository": "D:/all project/vps manager-latest",
+  "purpose": "Bounded inventory of functional components and the strength of existing evidence; not a full repository audit or production-readiness certification.",
+  "scope": {
+    "write_paths": [
+      "audit/reality/component-register.json"
+    ],
+    "production_source_writes": 0,
+    "shell_commands": 0,
+    "tests_or_processes_started": 0,
+    "method": "Read existing worker reports and immutable verification results locally; inspect selected current source text and hashes. Report authorship is not another execution gate.",
+    "coverage": "Nine requested component groups. Ancillary directories, nested modules, platform variants and every endpoint are not exhaustively inventoried. No coverage percentage is inferred from file counts, passing packages or lexical scans.",
+    "temporal_rule": "A passing packet supports only its captured source and exercised assertions. Worker findings retain their checkpoint scope; later source repairs do not acquire a pass from an older packet. No unreferenced inference that a historical defect remains in current production is intended.",
+    "denominators": {
+      "component_groups": 9,
+      "functional_surfaces": 34,
+      "selected03_receipts_inspected": 3,
+      "submitted03_tasks": 20,
+      "selected_source_files_hash_compared": 36,
+      "not_a_coverage_fraction": true,
+      "not_a_full03_reconciliation": true
+    }
+  },
+  "status_definitions": {
+    "observed": "Source or recorded behavior inspected; neither a successful execution nor a complete production implementation is implied. Can describe a confirmed placeholder or nonfunctional surface.",
+    "implemented-unverified": "Implementation/repair exists or is reported frozen; matching compile/behavior/race or integration results are absent for the current revision.",
+    "tested-inprocess": "An existing referenced package, fixture, subprocess or loopback gate passed in its stated scope. Does not establish live fleet, privileged infrastructure, all platforms or performance claims.",
+    "blocked-realinfra": "The relevant infrastructure proof is blocked or unavailable; source and fixture passes do not substitute for it."
+  },
+  "evidence_reference_format": "Each evidence ref is <evidence_manifest key>#<RFC6901 JSON pointer>; source refs instead use inclusive line anchors and the manifest content hash. Paths are repository-relative. An empty pointer denotes the complete artifact. For zlib-json-receipt artifacts, pointers address the inflated JSON; both packed and decoded hashes are recorded.",
+  "checkpoint": {
+    "latest_source_capture": {
+      "status": "observed",
+      "description": "source03 metadata retains CAPTURED_NOT_TESTED; selected ownership/protocol/producer raw03 result receipts are now inspected. Server admission is expressly outside this capture.",
+      "refs": [
+        "source03#/status",
+        "source03#/scope",
+        "ownership03#/binding_status",
+        "protocol03#/binding_status",
+        "producers03#/binding_status"
+      ]
+    },
+    "results_seen": "Selected raw03 receipts inspected: ownership, protocol and Sentry producers only. Full20-task reconciliation remains Planck-owned; no verification matrix is produced by this lane.",
+    "live_resource_scope": "One production resource-discovery acceptance probe and a separate 20-host observation inventory exist. Neither proves dedicated physical ownership, sustained quota entitlement or all cgroup namespace layouts.",
+    "pending03_required": true,
+    "cohort03_reported_summary": {
+      "status": "observed",
+      "source": "Master checkpoint in this chat on 2026-12-07; job denominator cross-checked against jobs03 length20, not a full result reconciliation.",
+      "expected_outcomes_matched": 16,
+      "submitted_tasks": 20,
+      "includes_negative_control": true,
+      "qualification": "16/20 expected outcomes is not16 functional passes or repository coverage. Negative-control success means the expected failure was observed. Unknown/unreviewed outcomes are not inferred.",
+      "refs": [
+        "jobs03#"
+      ]
+    }
+  },
+  "components": [
+    {
+      "id": "nexus",
+      "name": "Nexus control plane",
+      "paths": [
+        "nexus/cmd/server",
+        "nexus/internal/auth",
+        "nexus/internal/fleet",
+        "nexus/internal/executor",
+        "nexus/internal/digitaltwin",
+        "nexus/internal/virtual",
+        "nexus/internal/capability",
+        "nexus/internal/planner"
+      ],
+      "status": "implemented-unverified",
+      "summary": "HTTP/WebSocket control plane, enrollment/auth, fleet state, command routing and placement consumers exist. Current consumer/admission and connection-generation integration is not covered by the older package passes.",
+      "surfaces": [
+        {
+          "name": "Auth, fleet and server composition",
+          "status": "implemented-unverified",
+          "tags": [
+            "historical-pass",
+            "historical-failure",
+            "integration-pending"
+          ],
+          "detail": "INTEGRATION-01-AUTH passed. INTEGRATION-01-FLEET-EXEC failed TestPruneHistoricalCrashedKeepsActiveNodes, and INTEGRATION-01-SERVER failed source-aware result delivery. Newer fleet/UI/heartbeat repairs and main adapters must be judged by their own rerun; they do not erase these recorded failures.",
+          "refs": [
+            "integration01#/0/commands/1",
+            "integration01#/1/commands/1",
+            "integration01#/5/commands/1",
+            "uiRepair#/records",
+            "mainAdapters#/status"
+          ]
+        },
+        {
+          "name": "Twin and virtual capacity consumers",
+          "status": "tested-inprocess",
+          "tags": [
+            "receipt03-pass",
+            "simulation",
+            "unknown-preserved",
+            "server-hook-unverified"
+          ],
+          "detail": "03 ownership race gate passed current twin/virtual package files, including freshness boundaries and concurrent Snapshot/Stats. Capacity/load use original independent timestamps; invalid or stale capacity stays unknown. Explicit untimed simulation fixtures remain simulations. This verifies in-process contracts, not current server forwarding/disconnect generation integration or hard admission.",
+          "refs": [
+            "ownership03#/commands/1",
+            "ownership03#/final_source",
+            "consumerRepair#/semantics"
+          ]
+        },
+        {
+          "name": "Capability graph, planner and execution eligibility",
+          "status": "implemented-unverified",
+          "tags": [
+            "heuristic-ranking",
+            "admission-blocker"
+          ],
+          "detail": "Typed-capacity eligibility vetoes, query-time graph freshness and removal of reduced-requirement fallback are source repairs. Workload demand must not be invented from budget maxima; local commitments/reservations and actual server admission remain integration requirements. Latest source03 explicitly excludes server admission.",
+          "refs": [
+            "capabilityRepair#/records",
+            "capabilityRepair#/integration_blockers",
+            "source03#/scope"
+          ]
+        },
+        {
+          "name": "Reverse-stream and reconnect ownership",
+          "status": "implemented-unverified",
+          "tags": [
+            "generation-sensitive",
+            "integration-pending"
+          ],
+          "detail": "Source-level stream-origin/current-connection guards are reported. Application of matching WebSocket generation cleanup and result ownership requires a current server integration result; an auth-only pass does not cover this boundary.",
+          "refs": [
+            "reverseRepair#/status",
+            "reverseRepair#/master_handoff",
+            "integration01#/5/commands/1"
+          ]
+        },
+        {
+          "name": "Actual compiled server/agent exercise",
+          "status": "blocked-realinfra",
+          "tags": [
+            "not-exercised"
+          ],
+          "detail": "infrastructure-02 stopped with exit3 because bubblewrap was unavailable; it refused public/wildcard application listeners and recorded no launched application processes. Required checks and capability exercise are false.",
+          "refs": [
+            "infrastructure02#/blocker",
+            "infrastructure02#/processes",
+            "infrastructure02#/required_checks_passed",
+            "infrastructure02#/all_capabilities_exercised"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry node agent and resource discovery",
+      "paths": [
+        "sentry/cmd/agent",
+        "sentry/cmd/fabric-agent",
+        "sentry/internal/resource",
+        "sentry/internal/platform",
+        "sentry/internal/fabric",
+        "sentry/internal/task",
+        "sentry/internal/runtime"
+      ],
+      "status": "implemented-unverified",
+      "summary": "Agent transport, local command/file handlers, resource discovery and metric producers exist. Current03 platform/resource/bootstrap package gates passed, with explicit skips; actual current server integration and complete namespace/physical-entitlement proof remain unknown.",
+      "surfaces": [
+        {
+          "name": "Production resource discovery",
+          "status": "tested-inprocess",
+          "tags": [
+            "live-proc-reading",
+            "bounded-observation"
+          ],
+          "detail": "RESOURCE-quota-properties-live-01 passed parser/generated inventory race tests and one real production Discover probe on a cgroup-v1 peer. The probe found a 2000-millicore quota and 16 GiB visible cgroup memory limit; host memory can impose a smaller bound. Hidden ancestors kept effective capacity unknown and legacy CPU/memory zero. This packet predates later typed consumer integration. Current03 resource package records65 passing test/subtest events,0 failures and1 skipped live-acceptance hook; it is not a new live probe.",
+          "refs": [
+            "resource01#/results/0/scope",
+            "resource01#/results/0/commands/1",
+            "resource01#/results/0/commands/2",
+            "resourceRepair#/capacity_integration",
+            "producers03#/commands/1",
+            "producers03#/final_source"
+          ]
+        },
+        {
+          "name": "Discovery semantics and limits",
+          "status": "observed",
+          "tags": [
+            "visible-upper-bound",
+            "not-dedicated",
+            "partial-namespace-support"
+          ],
+          "detail": "Parser design resolves membership against mountinfo root/mountpoint and walks visible v1/v2 ancestors; host memory and known finite limits bound observations. Unlimited is not dedicated. Hidden ancestors, unreadable/partial or changing samples remain explicit uncertainty. Thread-specific affinity, threaded cgroups, namespace remapping, non-atomic samples and cached TTL limit the result; swap/weights are not guaranteed scheduling capacity.",
+          "refs": [
+            "resourceRepair#/implementation",
+            "resourceRepair#/detection_limitations",
+            "resourceRepair#/capacity_integration/api"
+          ]
+        },
+        {
+          "name": "Heartbeat sample and offering producers",
+          "status": "implemented-unverified",
+          "tags": [
+            "original-timestamp",
+            "owned-snapshot"
+          ],
+          "detail": "Persistent inventory and detached capacity/sample producers preserve original observation time and withdraw capacity on discovery failure.03 platform/resource/bootstrap packages pass their captured race gate (147 pass,0 fail,2 skip test/subtest events); this supersedes the earlier platform panic for that captured source. Agent-main/WebSocket integration is outside this selected receipt review and remains unpromoted.",
+          "refs": [
+            "runtimeRepair#/capacity_handoff",
+            "runtimeRepair#/repairs/3",
+            "runtimeRepair#/integration01_followup",
+            "integration01#/7/commands/1",
+            "integration01#/6/commands/1",
+            "producers03#/commands/1",
+            "producers03#/final_source"
+          ]
+        },
+        {
+          "name": "Commands and process ownership",
+          "status": "implemented-unverified",
+          "tags": [
+            "real-effects",
+            "bounded-cancellation"
+          ],
+          "detail": "Command failure propagation and Linux process-group cleanup repairs are frozen. Cancellation does not prove arbitrary detached/session-escaping descendants stopped; non-Linux ownership is narrower and default deadlines are not universal. File staging/read/write handlers are real I/O paths, not evidence of distributed durability.",
+          "refs": [
+            "runtimeRepair#/repairs/0",
+            "runtimeRepair#/repairs/2",
+            "execRepair#/implementation_status",
+            "execRepair#/remaining_issues",
+            "fabricReview#/records/12"
+          ]
+        },
+        {
+          "name": "Modular runtime composition and configuration rollout",
+          "status": "observed",
+          "tags": [
+            "unwired",
+            "mock"
+          ],
+          "detail": "The earlier bounded composition review found modular task/resource-cgroup runtime features outside the packaged legacy execution path. It also found update_config only acknowledged/logged while rollout completion did not await apply/health. These are checkpoint findings, not validated configuration application or proof that every optional runtime is wired; no later cited effect-validation result closes them.",
+          "refs": [
+            "fabricReview#/records/0",
+            "fabricReview#/records/7",
+            "runtimeReview#/findings/8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "name": "Shared protocol and capacity envelope",
+      "paths": [
+        "protocol"
+      ],
+      "status": "tested-inprocess",
+      "summary": "Wire structures, codecs, validation, TLS helpers and capacity/sample contracts have a source-bound03 race package pass. All ten selected protocol files match03 formatted source; deployed/server compatibility is outside this gate.",
+      "surfaces": [
+        {
+          "name": "Wire and codec tests",
+          "status": "tested-inprocess",
+          "tags": [
+            "receipt03-pass"
+          ],
+          "detail": "INTEGRATION-03-PROTOCOL exited0 with118 passing test/subtest terminal events (39 top-level),0 failures and0 skips. All ten captured protocol files match current local hashes. This supersedes the01-to-current source drift warning for package tests, not server integration.",
+          "refs": [
+            "protocol03#/commands/1",
+            "protocol03#/final_source"
+          ],
+          "source_binding": "selected_receipt03.source_binding"
+        },
+        {
+          "name": "Capacity envelope contract",
+          "status": "tested-inprocess",
+          "tags": [
+            "finite-units",
+            "unknown-preserved",
+            "not-entitlement"
+          ],
+          "detail": "Offering.Capacity carries original AtUnixMS; int64 CPU millicores and memory bytes distinguish nil unknown, measured zero and finite visible ceilings. BestEffortCPU/Memory/MemoryAvailable accept complete visible evidence, including hidden-ancestor-only uncertainty, but reject incomplete/unsupported/changed evidence. CloneCapacityEnvelope owns nested data. Getters do not supply TTL admission, free headroom, physical ownership or a reservation.",
+          "refs": [
+            "resourceRepair#/capacity_integration/api",
+            "capabilityRepair#/records/0",
+            "runtimeRepair#/repairs/3",
+            "protocol03#/commands/1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "name": "Client CLI, TUI, terminal and tunnel",
+      "paths": [
+        "client"
+      ],
+      "status": "tested-inprocess",
+      "summary": "CLI/TUI, remote execution, terminal and tunnel paths have a passing captured Linux in-process/loopback test gate. All eleven captured client file hashes still match locally; shared dependency revisions and other platforms are not covered by that comparison.",
+      "surfaces": [
+        {
+          "name": "Client command and tunnel contracts",
+          "status": "tested-inprocess",
+          "tags": [
+            "fixtures",
+            "loopback",
+            "not-live-deployment"
+          ],
+          "detail": "INTEGRATION-01-CLIENT passed the client/cmd/omegavps race gate. Current dispatch includes exec/cluster-exec/list/shell/term/tunnel/runtime/install and default TUI. Tests establish their captured contracts, not successful installation or transport to every real provider/OS.",
+          "refs": [
+            "integration01#/17/commands/1",
+            "integration01#/17/final_source"
+          ],
+          "source_refs": [
+            {
+              "id": "clientMain",
+              "lines": [
+                75,
+                115
+              ]
+            }
+          ],
+          "source_binding": "selected_source_bindings.client_vs_integration01"
+        },
+        {
+          "name": "Install/configuration and platform limits",
+          "status": "observed",
+          "tags": [
+            "unverified-platforms",
+            "reported-unaddressed"
+          ],
+          "detail": "The security repair checkpoint leaves installer/config file-permission and unchecked-write concerns outside its completed fixes. No fresh installation, credential provisioning, native terminal interaction or cross-platform artifact signing was performed for this register.",
+          "refs": [
+            "securityRepair#/findings/13",
+            "releaseRepair#/remaining_limitations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fabric-runtime",
+      "name": "Compute, storage and network fabric runtime",
+      "paths": [
+        "nexus/internal/universalcomputefabric",
+        "nexus/internal/distributedfabric",
+        "nexus/internal/cognitive",
+        "nexus/internal/dkm",
+        "nexus/internal/objectfabric",
+        "nexus/internal/storage",
+        "nexus/internal/mount",
+        "nexus/internal/netfabric",
+        "nexus/internal/reverse",
+        "nexus/internal/turbo",
+        "nexus/internal/adaptivetransport"
+      ],
+      "status": "implemented-unverified",
+      "summary": "Planning, local admission/ownership, command-backed I/O and selected data planes exist. Memory/storage/network abstractions have different semantics; a pool or metadata total is not shared RAM, acknowledged replication or guaranteed bandwidth.",
+      "surfaces": [
+        {
+          "name": "Compute pool ownership and HTTP dispatch",
+          "status": "implemented-unverified",
+          "tags": [
+            "historical-pass",
+            "integration-pending"
+          ],
+          "detail": "Pool reindexing, owned snapshots, freshness, atomic all-or-none ownership, TTL/idempotency and token-checked release have source repairs. INTEGRATION-01-FABRIC passed the captured universal/distributed/cognitive package gate. Later HTTP plan-only/idempotent dispatch adapters and main wiring remain separately versioned; collector cancellation alone cannot establish remote stop or pending transport drain.",
+          "refs": [
+            "fabricRepair#/records/0",
+            "fabricRepair#/records/5",
+            "fabricRepair#/records/6",
+            "fabricRepair#/records/7",
+            "fabricRepair#/http_integration",
+            "fabricRepair#/records/17",
+            "integration01#/3/commands/1",
+            "mainAdapters#/fabric_workload"
+          ]
+        },
+        {
+          "name": "DKM memory tiers",
+          "status": "observed",
+          "tags": [
+            "local-map",
+            "mock-replication",
+            "simulated-persistence"
+          ],
+          "detail": "Reviewed tiers use process-local maps; replication logs would-replicate without a transport acknowledgment. The reviewed server path exposes Stats rather than a remote load/store composition. Persistent L4 and cross-cell memory replication are not demonstrated; summing peer RAM does not create one address space.",
+          "refs": [
+            "fabricReview#/records/9"
+          ]
+        },
+        {
+          "name": "Storage ring and object durability",
+          "status": "observed",
+          "tags": [
+            "metadata-only",
+            "nonfunctional-recovery-path"
+          ],
+          "detail": "Ring/GC bookkeeping and storage-sync target metadata are implemented. The checkpoint found replica registration without acknowledged byte writes; default object storage is one process-local MemoryBackend, requested replica metadata can overstate stores, and erasure reconstruct concatenates surviving data without parity repair. Ring race passes test bookkeeping, not durable multi-host storage.",
+          "refs": [
+            "fabricReview#/records/10",
+            "fabricReview#/records/11",
+            "repairs03#/results/1"
+          ]
+        },
+        {
+          "name": "Acknowledged file I/O and remote namespaces",
+          "status": "observed",
+          "tags": [
+            "real-io",
+            "union-not-replication"
+          ],
+          "detail": "FileStager and Sentry regular/chunk handlers check write acknowledgments/checksums; command-backed CellBackend hooks and remote HTTP/WebDAV namespace backends exist. Reviewed MultiBackend searches on reads and selects the first backend for mutations; this is not striping or replication. CellBackend production construction was not located by that bounded review.",
+          "refs": [
+            "fabricReview#/records/12",
+            "integration01#/11/commands/1"
+          ]
+        },
+        {
+          "name": "Network data planes and path models",
+          "status": "observed",
+          "tags": [
+            "real-sockets",
+            "heuristic-model",
+            "unverified-bonding"
+          ],
+          "detail": "Reverse HTTP/CONNECT forwarding and bounded byte-range download perform I/O. netfabric path selection is an in-memory model; optional Linux WireGuard bond uses per-flow UDP sockets. No cited gate proves aggregate WAN gain, public-network reliability or bonded service guarantees.",
+          "refs": [
+            "fabricReview#/records/13"
+          ]
+        },
+        {
+          "name": "Bandwidth and virtual-computer totals",
+          "status": "implemented-unverified",
+          "tags": [
+            "heuristic-weight",
+            "quota-not-rate"
+          ],
+          "detail": "BWGB/month and route weights are not measured bit/s or reserved bandwidth. The reviewed adaptive pool allocation counters do not themselves enforce a global bandwidth budget. CPU/RAM virtual totals now preserve unknown and validate each member at use time; those freshness changes have a03 package race pass, and do not convert bandwidth weights into capacity measurements.",
+          "refs": [
+            "fabricReview#/records/14",
+            "consumerRepair#/semantics/virtual",
+            "consumerRepair#/semantics/guarantees_not_claimed",
+            "ownership03#/commands/1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hypervisor",
+      "name": "Hypervisor and VPS provisioning adapters",
+      "paths": [
+        "nexus/internal/hypervisor"
+      ],
+      "status": "blocked-realinfra",
+      "summary": "Validation, ownership, SSH/LXC command construction and manager snapshot repairs have fixture evidence. No cited actual LXC/SSH/storage lifecycle or physical isolation result validates production provisioning.",
+      "surfaces": [
+        {
+          "name": "Provider and manager correctness fixtures",
+          "status": "tested-inprocess",
+          "tags": [
+            "injected-runner",
+            "historical-pass"
+          ],
+          "detail": "Manager fixed packet passed its focused race gate after the pointer-escape counterexample. Later INTEGRATION-01-OWNERSHIP passed hypervisor/virtual/twin packages. HYP-fixed-02 passed tests/fuzz but failed its format check; it is not an all-gates pass. Current03 ownership gate also passes hypervisor:83 test/subtest events,0 failures,0 skips; this is still injected/in-process behavior, not real LXC provisioning.",
+          "refs": [
+            "manager01#/results/1",
+            "repairs03#/results/2",
+            "integration01#/4/commands/1",
+            "ownership03#/commands/1"
+          ]
+        },
+        {
+          "name": "LXC, SSH and ownership contract",
+          "status": "implemented-unverified",
+          "tags": [
+            "real-command-adapter",
+            "in-memory-ownership"
+          ],
+          "detail": "Repairs validate CPU/memory/disk limits and exact RUNNING state, propagate failures, capture host/key and use owned IDs. Ownership is in-memory, not restart adoption; uncertain provision outcomes may retain ownership for cleanup. SSH cancellation is not proof of remote rollback.",
+          "refs": [
+            "hypervisorRepair#/changes",
+            "hypervisorRepair#/limitations"
+          ]
+        },
+        {
+          "name": "Local provider and privileged lifecycle",
+          "status": "blocked-realinfra",
+          "tags": [
+            "not-vm-isolation",
+            "unsupported-metrics"
+          ],
+          "detail": "LocalProvider is local command execution rather than VM/container resource reservation. VPS metric methods remain explicitly unsupported and IP discovery is not established. Actual LXC flag support, sudo/storage/image availability, create/status/destroy and cleanup require real infrastructure; infrastructure-02 did not exercise privileged LXC/storage.",
+          "refs": [
+            "hypervisorRepair#/limitations",
+            "infrastructure02#/capabilities",
+            "infrastructureDesign#/remaining_limitations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "Dashboard, trace UI and browser contracts",
+      "paths": [
+        "nexus/internal/dashboard",
+        "nexus/internal/traceui",
+        "nexus/internal/deca",
+        "nexus/cmd/server"
+      ],
+      "status": "implemented-unverified",
+      "summary": "Served dashboards, trace rendering and shared API-client/browser contract fixtures exist. New validity/fleet/server adapters lack a current full integration result; contract fixtures are not a real browser session.",
+      "surfaces": [
+        {
+          "name": "Dashboard/trace rendering and validity",
+          "status": "implemented-unverified",
+          "tags": [
+            "historical-pass",
+            "nullable-observations"
+          ],
+          "detail": "INTEGRATION-01-UI passed captured dashboard and traceui race tests. UI/fleet repairs distinguish failed/stale/unknown observations and plan estimates from completed execution; current main adapters are marked applied-unverified. Restored database rows and peer coverage still need their stated validity constraints.",
+          "refs": [
+            "integration01#/2/commands/1",
+            "uiRepair#/records",
+            "uiRepair#/remaining_limits",
+            "mainAdapters#/status"
+          ]
+        },
+        {
+          "name": "Browser/API-client regression fixtures",
+          "status": "tested-inprocess",
+          "tags": [
+            "fixture-driven",
+            "not-browser-session"
+          ],
+          "detail": "BROWSER-behavior-03 passed 14 Node CLI/browser-contract fixtures and 10 shared API-client regressions. Earlier release evidence skipped browser tests because Node was absent; these later fixture results close that specific skip only. No actual browser UI, provider login or native release artifact was exercised.",
+          "refs": [
+            "browser03#/0/scope",
+            "browser03#/0/commands/0",
+            "browser03#/0/commands/1",
+            "release01#/0/commands/1"
+          ]
+        },
+        {
+          "name": "Deca provider/onboarding surfaces",
+          "status": "observed",
+          "tags": [
+            "placeholder-ack",
+            "invented-hardware",
+            "catalog-not-running-engines"
+          ],
+          "detail": "R05 checkpoint found launch/done acknowledgments without verified browser work, arbitrary Colab runtime IDs becoming invented GPU inventory, and engine catalog size masking enumeration failures. These findings are not closed by dashboard fixture passes; no cited live provider repair/verification establishes real hardware discovery or execution for these paths.",
+          "refs": [
+            "claimsUI#/findings/8",
+            "claimsUI#/findings/9",
+            "claimsUI#/findings/10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml",
+      "name": "ML serving, prediction and benchmark surfaces",
+      "paths": [
+        "ml-engine",
+        "ml/services",
+        "ml/train",
+        "nexus/internal/inference",
+        "nexus/internal/predictor"
+      ],
+      "status": "observed",
+      "summary": "Model-loading/serving and prediction wrappers exist alongside optional models and heuristic ceiling behavior. Endpoint contracts, synthetic expert timings and claimed product/model quality have different evidence requirements.",
+      "surfaces": [
+        {
+          "name": "Model serving and optional-model behavior",
+          "status": "observed",
+          "tags": [
+            "optional-models",
+            "heuristic-fallback",
+            "not-accuracy-proof"
+          ],
+          "detail": "Current service exposes model-loaded/not_found health and rejects unavailable direct predictors with 503. The prior functional report counted expected validation errors, missing-model responses and fallback 200s; its historical counts lack the cited raw verdicts. That is endpoint-contract evidence, not trained-model accuracy, real-traffic soak or production readiness.",
+          "refs": [
+            "claimsUI#/qualified_claim_checks/7",
+            "claimsUI#/findings/16"
+          ],
+          "source_refs": [
+            {
+              "id": "mlService",
+              "lines": [
+                290,
+                310
+              ]
+            },
+            {
+              "id": "mlService",
+              "lines": [
+                461,
+                472
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ceiling benchmark and capacity projections",
+          "status": "implemented-unverified",
+          "tags": [
+            "synthetic-microbenchmark",
+            "projection-warning"
+          ],
+          "detail": "Current bench_ceiling.py now reads ru_maxrss with platform units and labels linear 100x expert timing projections as warnings, unlike the earlier constant-memory/0.01-core findings. This source correction has not been executed for this register. Expert-call timing is not measured quota-limited token generation or a whole-product speedup.",
+          "refs": [
+            "claimsUI#/findings/14",
+            "claimsUI#/findings/15"
+          ],
+          "source_refs": [
+            {
+              "id": "mlBench",
+              "lines": [
+                81,
+                89
+              ]
+            },
+            {
+              "id": "mlBench",
+              "lines": [
+                297,
+                310
+              ]
+            },
+            {
+              "id": "mlBench",
+              "lines": [
+                368,
+                375
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Production/model-quality proof",
+          "status": "blocked-realinfra",
+          "tags": [
+            "missing-evidence"
+          ],
+          "detail": "No referenced artifact establishes deployed full models, representative production traffic, prediction accuracy, sustained load or cross-platform acceleration. Historical perfect-score report prose is not a reproducible acceptance result.",
+          "refs": [
+            "claimsUI#/qualified_claim_checks/7",
+            "claimsUI#/findings/16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scheduler-ops",
+      "name": "Scheduling experiments, operations and release validation",
+      "paths": [
+        "scripts/reality",
+        "chaos/harness",
+        "scale_test",
+        "infra",
+        "scripts"
+      ],
+      "status": "implemented-unverified",
+      "summary": "A bounded scheduler model, validation runners and release-test harnesses exist. Model/fixture results and short cluster probes do not establish deployed elastic orchestration or dedicated fleet capacity.",
+      "surfaces": [
+        {
+          "name": "Elastic scheduler prototype",
+          "status": "implemented-unverified",
+          "tags": [
+            "injected-transport",
+            "not-production-adapter"
+          ],
+          "detail": "Frozen scheduler source models finite millicore/byte/slot budgets, task ownership, bounded retry, unstarted stealing, uncertainty and checkpoints; 37 declared tests have not been executed in its handoff. No real head adapter, persistent SSH worker transport, source staging or remote command execution is implemented there. 0/1/100-node fixtures do not prove 100 real workers, cgroup enforcement or exactly-once external effects.",
+          "refs": [
+            "elastic#/status",
+            "elastic#/verification",
+            "elastic#/remaining_limitations"
+          ]
+        },
+        {
+          "name": "Cluster capacity observations",
+          "status": "observed",
+          "tags": [
+            "measured-ceilings",
+            "not-dedicated",
+            "short-burst"
+          ],
+          "detail": "resources.json records 20 observed/unique hosts, 50 affinity CPUs and 38 aggregate visible quota CPUs over 19 compute peers. Nineteen calibration bursts succeeded and one failed. These are sampled namespaces and short CPU-work observations, not dedicated cores, sustained entitlement, shared address space or network throughput.",
+          "refs": [
+            "resources#/observed_hosts",
+            "resources#/affinity_cpu_sum",
+            "resources#/compute_peer_quota_cpu_sum",
+            "resources#/benchmark_scope",
+            "resources#/limitations",
+            "resource01#/results/0/scope"
+          ]
+        },
+        {
+          "name": "Architecture selection experiment",
+          "status": "observed",
+          "tags": [
+            "synthetic-work",
+            "partial-run"
+          ],
+          "detail": "Independent evidence review prefers H3 within the synthetic experiment but records overall exit2/failure, H2 only 8/9 valid conditions, and unresolved cleanup. Four SSH execution namespaces do not attest physical host ownership. Runtime integration and whole-product improvement are explicitly unverified.",
+          "refs": [
+            "architecture02#/verdict",
+            "architecture02#/findings",
+            "architecture02#/production"
+          ]
+        },
+        {
+          "name": "Release and harness gates",
+          "status": "tested-inprocess",
+          "tags": [
+            "fixtures",
+            "not-publish-proof"
+          ],
+          "detail": "RELEASE-offline-behavior-01 passed 13 offline release fixtures; its browser lane skipped, with later browser03 fixture results recorded separately. INTEGRATION-01-CHAOS-HARNESS passed in-process tests. SCALE_TEST returned no test files and must not be counted as a behavior/scale proof. No cited gate signs/publishes a native release or injects real fleet chaos.",
+          "refs": [
+            "release01#/0/commands/0",
+            "release01#/0/commands/1",
+            "browser03#/0/commands",
+            "integration01#/18/commands/1",
+            "integration01#/19/commands/1",
+            "releaseRepair#/remaining_limitations"
+          ]
+        },
+        {
+          "name": "Actual-binary infrastructure acceptance",
+          "status": "blocked-realinfra",
+          "tags": [
+            "blocked-before-launch"
+          ],
+          "detail": "infrastructure-02 recorded no application processes because isolation preflight failed. Physical multi-host control, mTLS, privileged LXC/storage, explicit browser-origin/admin-WebSocket probes and arbitrary detached-process cancellation remain outside that packet. Required checks cannot be inferred from successful builds.",
+          "refs": [
+            "infrastructure02#/status",
+            "infrastructure02#/blocker",
+            "infrastructure02#/checks",
+            "infrastructureDesign#/remaining_limitations"
+          ]
+        }
+      ]
+    }
+  ],
+  "pending03": [
+    {
+      "id": "heartbeat-disconnect-and-hard-admission",
+      "status": "implemented-unverified",
+      "required_result": "New source-bound server integration snapshot/gates; source03 explicitly excludes server admission.",
+      "contract": "Master reports original SampleAtUnixMS forwarding/assertion applied. Twin.RemoveNode must be invoked only after current-connection generation ownership confirms actual departure. TTL is not immediate disconnect withdrawal. Visible ceilings permit policy-bounded best-effort evaluation, not physical dedicated capacity or guaranteed fit; actual demand mapping, current evidence and local commitment accounting remain admission requirements.",
+      "refs": [
+        "consumerRepair#/api",
+        "consumerRepair#/integration_handoff",
+        "consumerRepair#/snapshot_lock_followup/master_heartbeat_status",
+        "capabilityRepair#/integration_blockers",
+        "source03#/scope"
+      ]
+    }
+  ],
+  "evidence_manifest": {
+    "integration01": {
+      "path": "audit/reality/integration-verification-01.json",
+      "bytes": 6580895,
+      "sha256": "72834b49545da1cb4d672e5bc3d320a650593f5a7c7bbe0f5cd16922ea5a5d73",
+      "kind": "json-evidence"
+    },
+    "source03": {
+      "path": "audit/reality/integration-source-03.json",
+      "bytes": 88961,
+      "sha256": "3a9090e700f61120f6360d51ac3688e544c7cd9a841d9843531d90fdbc1686cb",
+      "kind": "json-evidence"
+    },
+    "resource01": {
+      "path": "audit/reality/resource-verification-01.json",
+      "bytes": 124476,
+      "sha256": "690f18ef89c6168afcee434d0d19b5abff4c76841cedbc54f1722c16330a19b2",
+      "kind": "json-evidence"
+    },
+    "resources": {
+      "path": "audit/reality/resources.json",
+      "bytes": 12147,
+      "sha256": "5b7912f9c0ea47e8c2c9cbc9c338afd85c7528f41cdebd01c08a9f77606c959d",
+      "kind": "json-evidence"
+    },
+    "resourceRepair": {
+      "path": "audit/reality/workers/resource-repair.json",
+      "bytes": 35642,
+      "sha256": "bf28c13932fe3a810932b43e590d1d97b84fa37360ec8bd38501690c192c9237",
+      "kind": "json-evidence"
+    },
+    "consumerRepair": {
+      "path": "audit/reality/workers/resource-consumer-repair-02.json",
+      "bytes": 19387,
+      "sha256": "dde9b57951c07ebbd79d3d96a0bc3d71eabaac0c13fee01e6a2b39d81c6fae31",
+      "kind": "json-evidence"
+    },
+    "runtimeRepair": {
+      "path": "audit/reality/workers/runtime-repair.json",
+      "bytes": 37794,
+      "sha256": "a6cd017c031dac03f1202e2f4b40ce2a77b6b8631633e4d9957b54f4b27bd8ae",
+      "kind": "json-evidence"
+    },
+    "execRepair": {
+      "path": "audit/reality/workers/exec-process-repair.json",
+      "bytes": 9204,
+      "sha256": "f79e0df4faf08349dafd9ded8749cb05af622c095212959f52bd27648ee73f91",
+      "kind": "json-evidence"
+    },
+    "fabricReview": {
+      "path": "audit/reality/workers/fabric.json",
+      "bytes": 107214,
+      "sha256": "8fb7fe59b0f93ca1cf343763bf7004ad0ebc0ce34d9ed74e974400f327c115c7",
+      "kind": "json-evidence"
+    },
+    "fabricRepair": {
+      "path": "audit/reality/workers/fabric-repair.json",
+      "bytes": 58003,
+      "sha256": "07cf523b150f30be410b7224219532a997c54995bf88964127d441e5af4d3bd2",
+      "kind": "json-evidence"
+    },
+    "hypervisorRepair": {
+      "path": "audit/reality/workers/hypervisor-repair.json",
+      "bytes": 12279,
+      "sha256": "24d5a1ba6b15dfca07a6a35af99114e1b5d7d1ab021c948728eff52340562cb5",
+      "kind": "json-evidence"
+    },
+    "manager01": {
+      "path": "audit/reality/manager-verification-01.json",
+      "bytes": 5712,
+      "sha256": "2e28317af8b377251edb4e7473dcf2d1f63590e99ba98b2796196069dd0c148e",
+      "kind": "json-evidence"
+    },
+    "repairs03": {
+      "path": "audit/reality/repairs-verification-03.json",
+      "bytes": 20236,
+      "sha256": "ba9910715b8f671b411d4a5b51ddfe3080e2be34cda64b7c5603ab0f3b506f99",
+      "kind": "json-evidence"
+    },
+    "claimsUI": {
+      "path": "audit/reality/workers/claims-ui.json",
+      "bytes": 131404,
+      "sha256": "ba48c5230ab9ab10bc7e25fe5c93febb1ad4505b38d210141c7fa13a6073603d",
+      "kind": "json-evidence"
+    },
+    "uiRepair": {
+      "path": "audit/reality/workers/ui-repair.json",
+      "bytes": 109355,
+      "sha256": "7f91cedff395b656a4204fdb23d2a4943085186d2d98d67cfd293f8a68e3d273",
+      "kind": "json-evidence"
+    },
+    "browser03": {
+      "path": "audit/reality/browser-verification-03.json",
+      "bytes": 8552,
+      "sha256": "c9a89fbae8d4c75b545cc2f1a9e34e3ecdf53b295f82325035a27c4d850b54c2",
+      "kind": "json-evidence"
+    },
+    "release01": {
+      "path": "audit/reality/release-verification-01.json",
+      "bytes": 8202,
+      "sha256": "59a25e837b11d490245cafe44f599f41817f8b7bb0c7d72470c2207fa43652ef",
+      "kind": "json-evidence"
+    },
+    "releaseRepair": {
+      "path": "audit/reality/workers/release-repair.json",
+      "bytes": 19040,
+      "sha256": "bfaf771500f24be5104d16f390efb95ab6c53df13eedc878d1c528ef044acc3b",
+      "kind": "json-evidence"
+    },
+    "capabilityRepair": {
+      "path": "audit/reality/workers/capability-repair-02.json",
+      "bytes": 28334,
+      "sha256": "cff26c0b9d6e27a17c40cfa783a13b01873ce1967582e817405c1528e1fc6556",
+      "kind": "json-evidence"
+    },
+    "elastic": {
+      "path": "audit/reality/workers/elastic-scheduler.json",
+      "bytes": 15524,
+      "sha256": "a959cad81a8e702a541cb7eddec043fb98ad5bfb5b1408c56a92afff3608e09d",
+      "kind": "json-evidence"
+    },
+    "infrastructure02": {
+      "path": "audit/reality/raw/infrastructure-02-evidence.json",
+      "bytes": 80959,
+      "sha256": "6e5a83abd5b1aeb61bc3fcd9d57b4c98c77470879b2eefa5aecfdf0220b91e3b",
+      "kind": "json-evidence"
+    },
+    "infrastructureDesign": {
+      "path": "audit/reality/workers/infrastructure-design.json",
+      "bytes": 6762,
+      "sha256": "58b55dbadbdb7d8bd2a7b3dd879fa28c84e0624d31d19c975cf858a382c230f8",
+      "kind": "json-evidence"
+    },
+    "architecture02": {
+      "path": "audit/reality/workers/architecture-evidence-independent-review-02.json",
+      "bytes": 20517,
+      "sha256": "24f1bb27637edc79f68f3c5de1243031557b0eb36c901e54589d4b10afcebcf0",
+      "kind": "json-evidence"
+    },
+    "mainAdapters": {
+      "path": "audit/reality/main-adapters.json",
+      "bytes": 3098,
+      "sha256": "4b7cffcf8ce1d5a0cf157934207cbb3bae698429941f2e3a00c6aa4af2e7623d",
+      "kind": "json-evidence"
+    },
+    "securityRepair": {
+      "path": "audit/reality/workers/security-repair.json",
+      "bytes": 38815,
+      "sha256": "62e4ac778427f1ddf1ff59a2230d546381a71c07fa79785ffb9677cc4a5cd417",
+      "kind": "json-evidence"
+    },
+    "runtimeReview": {
+      "path": "audit/reality/workers/runtime.json",
+      "bytes": 94831,
+      "sha256": "1eb35373798bd69a418cba63c8d76dc3ef57ea846ad5651be613c98214c5fa62",
+      "kind": "json-evidence"
+    },
+    "reverseRepair": {
+      "path": "audit/reality/workers/reverse-origin-repair.json",
+      "bytes": 18132,
+      "sha256": "3892296000304fba74834d7001b638670a734762ebd65eafd89d7d4162571bd5",
+      "kind": "json-evidence"
+    },
+    "clientMain": {
+      "path": "client/cmd/omegavps/main.go",
+      "bytes": 21096,
+      "sha256": "33b9bc28783fb7ad16611ac689f9d0171f2d76a3e67ef063ddbe1338bce483f9",
+      "kind": "selected-current-source"
+    },
+    "mlService": {
+      "path": "ml-engine/serve/service.py",
+      "bytes": 20473,
+      "sha256": "756273fab567a9f2ebf9090ca301f78245fff28a4445415553cc1ec583d2b55e",
+      "kind": "selected-current-source"
+    },
+    "mlBench": {
+      "path": "ml-engine/test/bench_ceiling.py",
+      "bytes": 16472,
+      "sha256": "b8c17cb624dbdf01ee3a8299d64ede97b75eddae565552b44e419a1c06a6d309",
+      "kind": "selected-current-source"
+    },
+    "twin": {
+      "path": "nexus/internal/digitaltwin/twin.go",
+      "bytes": 19954,
+      "sha256": "01b18b8209bcfa4bae930a756a3f8e26e76e9c80897f2e9e220894d212d2453a",
+      "kind": "selected-current-source"
+    },
+    "twinTests": {
+      "path": "nexus/internal/digitaltwin/twin_test.go",
+      "bytes": 31509,
+      "sha256": "b30848fb548a83499039e8bd9d63f31a203dfd40181eac6174ddf6f077848d83",
+      "kind": "selected-current-source"
+    },
+    "virtual": {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "bytes": 34299,
+      "sha256": "33d7ee1e95b50ccc58d5a6081c62f279ee9d4d4022288f3be466147720170397",
+      "kind": "selected-current-source"
+    },
+    "virtualTests": {
+      "path": "nexus/internal/virtual/bandwidth_test.go",
+      "bytes": 20515,
+      "sha256": "1eeeed2271cfd066139a5a711cdf0c648a21a10f36b05e3c97f2d0e974bf33be",
+      "kind": "selected-current-source"
+    },
+    "ownership03": {
+      "path": "audit/reality/raw/integration-03/node-07--INTEGRATION-03-OWNERSHIP-430297-1796645277171302003.json.z",
+      "bytes": 101723,
+      "sha256": "5aa50200494c05c7ec6daa396bd058c7f97494b2ce7086f8b9a08e3311b0fc9b",
+      "kind": "zlib-json-receipt",
+      "decoded_bytes": 567475,
+      "decoded_sha256": "11679de1327fd48eac0a19f5d1e7c87ac0a608d67198e678a400a3952f85a362"
+    },
+    "producers03": {
+      "path": "audit/reality/raw/integration-03/node-09--INTEGRATION-03-SENTRY-PRODUCERS-432855-1796645281722707486.json.z",
+      "bytes": 90250,
+      "sha256": "66db56deacff306cdb23c77c983d657a09c3c32f436280bf153cdf9c1e730542",
+      "kind": "zlib-json-receipt",
+      "decoded_bytes": 349911,
+      "decoded_sha256": "abc08a8f53a47de60c283d94412c55fcf35277cffa40a4c6dff0a19df615c27f"
+    },
+    "protocol03": {
+      "path": "audit/reality/raw/integration-03/node-04--INTEGRATION-03-PROTOCOL-515197-1796645270563107545.json.z",
+      "bytes": 86833,
+      "sha256": "0768e47a9d340e13ad700f5f5b6af0cc2bc7d1dfdb30a646b88feba9babbb305",
+      "kind": "zlib-json-receipt",
+      "decoded_bytes": 312441,
+      "decoded_sha256": "6d83e1de519597bfbf994a8933c60c3243ff5d8a91854d1265270b8a9860e02b"
+    },
+    "jobs03": {
+      "path": "audit/reality/integration-jobs-03.json",
+      "bytes": 127805,
+      "sha256": "960d486905ab143559ff4646649dcee274b6f711f1aadc3cddd270df65411fc7",
+      "kind": "json-evidence"
+    },
+    "format03": {
+      "path": "audit/reality/format-apply-03.json",
+      "bytes": 4891,
+      "sha256": "78c3ad6ad2b6e8df5f8726af97b7d405d77d694b5d2e8f879112ec42d443ceba",
+      "kind": "json-evidence"
+    }
+  },
+  "selected_source_bindings": {
+    "client_vs_integration01": {
+      "scope": "All eleven captured client/ files match packet final_source. This does not bind changed shared dependencies or exercise other OS variants.",
+      "refs": [
+        "integration01#/17/final_source",
+        "integration01#/17/commands/1"
+      ],
+      "checked_file_count": 11,
+      "all_matched": true,
+      "matched_paths": [
+        "client/cmd/omegavps/integration_test.go",
+        "client/cmd/omegavps/main.go",
+        "client/cmd/omegavps/runtime.go",
+        "client/cmd/omegavps/term.go",
+        "client/cmd/omegavps/term_signals_unix.go",
+        "client/cmd/omegavps/term_signals_windows.go",
+        "client/cmd/omegavps/tui.go",
+        "client/cmd/omegavps/tunnel.go",
+        "client/cmd/omegavps/tunnel_test.go",
+        "client/go.mod",
+        "client/go.sum"
+      ]
+    },
+    "protocol_vs_integration01": {
+      "scope": "Historical comparison: four protocol files had changed since01. Current protocol files match03 formatted receipt;03 package gate passed. Historical hashes below remain a comparison checkpoint, not current source hashes.",
+      "refs": [
+        "integration01#/16/final_source",
+        "integration01#/16/commands/1"
+      ],
+      "checked_file_count": 10,
+      "unchanged_count": 6,
+      "changed": [
+        {
+          "path": "protocol/capacity.go",
+          "packet_sha256": "ac79f9b6fee121000e699f52bce5a8edfd879b3fd8c860647f7215d1bbf9b716",
+          "checkpoint_sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+        },
+        {
+          "path": "protocol/capacity_test.go",
+          "packet_sha256": "85688fc7e908bb7cd875e1908210fd763793d08cb7d8c56da1f500edb7d1a5e9",
+          "checkpoint_sha256": "08f09a5a611398aaac45a1ab9c4dbf88cb54620db8aa2eedd6469e502dcad733"
+        },
+        {
+          "path": "protocol/heartbeat_sample_test.go",
+          "packet_sha256": "6cddde7da7ca52aac1f6d3f5f99af4ff98ca6179dd898c97eeac5c03d4f1d6da",
+          "checkpoint_sha256": "b3f0f6d8020e7252e88e6744e128eb8dd7b7df7a47dde34aef5c4b180ff69aa4"
+        },
+        {
+          "path": "protocol/message.go",
+          "packet_sha256": "7b5de8a72873d0a9f326600fbbd24db9257d0905ca8c95c1b8e247874962e28c",
+          "checkpoint_sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e"
+        }
+      ]
+    },
+    "freshness_vs_worker_handoff": {
+      "scope": "Worker handoff records the pre-format repair. Current twin/virtual files are now bound to03 final_source rather than treating changed gofmt bytes as the old worker hash.",
+      "matched_source_ids": [
+        "twin",
+        "twinTests",
+        "virtual",
+        "virtualTests"
+      ],
+      "current_matches_formatted_receipt": true,
+      "refs": [
+        "consumerRepair#/source_manifest",
+        "ownership03#/final_source",
+        "format03#/applied"
+      ]
+    },
+    "ml_benchmark_vs_historical_findings": {
+      "scope": "Current benchmark text was inspected; its ru_maxrss and explicit projection warnings supersede historical constant-value/projection presentation, with execution unverified.",
+      "source_id": "mlBench",
+      "refs": [
+        "claimsUI#/findings/14",
+        "claimsUI#/findings/15"
+      ]
+    }
+  },
+  "report_validation": {
+    "scope": "Report integrity only; no repository code, tests, processes or shell commands executed.",
+    "json_roundtrip": true,
+    "resolved_evidence_refs": 152,
+    "evidence_hashes_checked": true,
+    "component_paths_exist": true,
+    "selected_source_hashes_checked": true,
+    "promotion_rule": "Only selected source-bound03 package results promoted. Server hooks/admission, live03 acceptance and uncovered capacity remain unverified/UNKNOWN.",
+    "selected_receipt_job_bindings_checked": true
+  },
+  "selected_receipt03": {
+    "scope": "Three receipts only, excluding server. Counts parse go test -json stdout; no commands rerun.",
+    "counting_rule": "test_terminal counts include parent tests and nested subtests as separate terminal events; top_level_terminal excludes names containing /. Not assertions, coverage percentages or physical-infrastructure guarantees.",
+    "receipts": {
+      "INTEGRATION-03-PROTOCOL": {
+        "exit_code": 0,
+        "all_expected": true,
+        "binding_status": "bound",
+        "cohort_id": "reality-final03",
+        "attempt_id": "integration-03-protocol-attempt-01",
+        "job_sha256": "876b0fb0195783a6f7cdf55e21d0c57e215c51ab7927414166a7d023261ee0b2",
+        "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+        "package_results": {
+          "github.com/omega-vps/protocol": {
+            "test_terminal": {
+              "pass": 118,
+              "fail": 0,
+              "skip": 0
+            },
+            "top_level_terminal": {
+              "pass": 39,
+              "fail": 0,
+              "skip": 0
+            },
+            "package_terminal": "pass"
+          }
+        },
+        "total_test_terminal": {
+          "pass": 118,
+          "fail": 0,
+          "skip": 0
+        },
+        "source_binding_scope": "Selected package files and protocol files only; no full741-file reconciliation."
+      },
+      "INTEGRATION-03-OWNERSHIP": {
+        "exit_code": 0,
+        "all_expected": true,
+        "binding_status": "bound",
+        "cohort_id": "reality-final03",
+        "attempt_id": "integration-03-ownership-attempt-01",
+        "job_sha256": "73ea1e21711636b8d4d989b21dba2d1b2c68ffd71b961404ce4eca74885e3fc6",
+        "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+        "package_results": {
+          "github.com/omega-vps/nexus/internal/hypervisor": {
+            "test_terminal": {
+              "pass": 83,
+              "fail": 0,
+              "skip": 0
+            },
+            "top_level_terminal": {
+              "pass": 42,
+              "fail": 0,
+              "skip": 0
+            },
+            "package_terminal": "pass"
+          },
+          "github.com/omega-vps/nexus/internal/virtual": {
+            "test_terminal": {
+              "pass": 90,
+              "fail": 0,
+              "skip": 0
+            },
+            "top_level_terminal": {
+              "pass": 66,
+              "fail": 0,
+              "skip": 0
+            },
+            "package_terminal": "pass"
+          },
+          "github.com/omega-vps/nexus/internal/digitaltwin": {
+            "test_terminal": {
+              "pass": 65,
+              "fail": 0,
+              "skip": 0
+            },
+            "top_level_terminal": {
+              "pass": 41,
+              "fail": 0,
+              "skip": 0
+            },
+            "package_terminal": "pass"
+          }
+        },
+        "total_test_terminal": {
+          "pass": 238,
+          "fail": 0,
+          "skip": 0
+        },
+        "source_binding_scope": "Selected package files and protocol files only; no full741-file reconciliation."
+      },
+      "INTEGRATION-03-SENTRY-PRODUCERS": {
+        "exit_code": 0,
+        "all_expected": true,
+        "binding_status": "bound",
+        "cohort_id": "reality-final03",
+        "attempt_id": "integration-03-sentry-producers-attempt-01",
+        "job_sha256": "350f357d78753e7e1facc7ba601d772e140218bcf2967b246ea0e739e627db22",
+        "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+        "package_results": {
+          "github.com/omega-vps/sentry/internal/platform": {
+            "test_terminal": {
+              "pass": 74,
+              "fail": 0,
+              "skip": 1
+            },
+            "top_level_terminal": {
+              "pass": 57,
+              "fail": 0,
+              "skip": 1
+            },
+            "package_terminal": "pass"
+          },
+          "github.com/omega-vps/sentry/internal/resource": {
+            "test_terminal": {
+              "pass": 65,
+              "fail": 0,
+              "skip": 1
+            },
+            "top_level_terminal": {
+              "pass": 38,
+              "fail": 0,
+              "skip": 1
+            },
+            "package_terminal": "pass"
+          },
+          "github.com/omega-vps/sentry/internal/bootstrap": {
+            "test_terminal": {
+              "pass": 8,
+              "fail": 0,
+              "skip": 0
+            },
+            "top_level_terminal": {
+              "pass": 5,
+              "fail": 0,
+              "skip": 0
+            },
+            "package_terminal": "pass"
+          }
+        },
+        "total_test_terminal": {
+          "pass": 147,
+          "fail": 0,
+          "skip": 2
+        },
+        "source_binding_scope": "Selected package files and protocol files only; no full741-file reconciliation."
+      }
+    },
+    "skips": [
+      {
+        "receipt_id": "INTEGRATION-03-SENTRY-PRODUCERS",
+        "package": "github.com/omega-vps/sentry/internal/platform",
+        "test": "TestAddCronReboot_Idempotent",
+        "reason": "=== RUN   TestAddCronReboot_Idempotent\n    install_user_test.go:64: crontab not available\n--- SKIP: TestAddCronReboot_Idempotent (0.00s)\n"
+      },
+      {
+        "receipt_id": "INTEGRATION-03-SENTRY-PRODUCERS",
+        "package": "github.com/omega-vps/sentry/internal/resource",
+        "test": "TestRealityLiveResourceDiscovery",
+        "reason": "=== RUN   TestRealityLiveResourceDiscovery\n    reality_test.go:562: set SENTRY_RESOURCE_LIVE_ACCEPTANCE=1 for read-only Linux acceptance\n--- SKIP: TestRealityLiveResourceDiscovery (0.00s)\n"
+      }
+    ],
+    "live_resource_acceptance": "03 TestRealityLiveResourceDiscovery was SKIPPED because its explicit opt-in was absent. The earlier resource01 production acceptance remains separate historical live evidence and is not renewed by03.",
+    "source_binding": {
+      "checked_files": 36,
+      "all_matched": true,
+      "scope": "Selected seven package prefixes only, not the741-file capture or shared-dependency closure.",
+      "files": [
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "bytes": 19954,
+          "sha256": "01b18b8209bcfa4bae930a756a3f8e26e76e9c80897f2e9e220894d212d2453a",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin_test.go",
+          "bytes": 31509,
+          "sha256": "b30848fb548a83499039e8bd9d63f31a203dfd40181eac6174ddf6f077848d83",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "bytes": 19860,
+          "sha256": "b717b772aa482273dd2b221c6c85c374f68a5219905ac227766d4f3f25829d1f",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor_test.go",
+          "bytes": 4408,
+          "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/hypervisor/manager_reality_test.go",
+          "bytes": 6019,
+          "sha256": "df6c4991c50cbff648cd1aa01cea047f8c838344ca4f260ae27fda7ec4155703",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "bytes": 26293,
+          "sha256": "b7db7ab5baf7e2ee0d02057056b410cc202b6fd0ad276feee6a160c0460b1b6f",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth.go",
+          "bytes": 34299,
+          "sha256": "33d7ee1e95b50ccc58d5a6081c62f279ee9d4d4022288f3be466147720170397",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/virtual/bandwidth_test.go",
+          "bytes": 20515,
+          "sha256": "1eeeed2271cfd066139a5a711cdf0c648a21a10f36b05e3c97f2d0e974bf33be",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/virtual/scheduler.go",
+          "bytes": 38845,
+          "sha256": "5d0af72dbd8c2825da346a8602d5bb32f3c7af750858dd6164bf249e6aeac74b",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/virtual/scheduler_test.go",
+          "bytes": 30269,
+          "sha256": "434d93bd2e1db019a4310b9333fc22b6d44e3298e3f57c55de5fb820817792ac",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "nexus/internal/virtual/virtual_test.go",
+          "bytes": 472,
+          "sha256": "4a5b5fced03d853dbda541fe84f498e230a1328b69373b3ece2af3a475740823",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/binary_codec_test.go",
+          "bytes": 9143,
+          "sha256": "6b8f948e8fd5e8a78601ff83a999c235eb08d7bac01cd8c726616ccb8b63a944",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/capacity.go",
+          "bytes": 4514,
+          "sha256": "244173e9c518736824753c23fb821d0846a60747291ae6176698786971002287",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/capacity_test.go",
+          "bytes": 5317,
+          "sha256": "85688fc7e908bb7cd875e1908210fd763793d08cb7d8c56da1f500edb7d1a5e9",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/go.mod",
+          "bytes": 46,
+          "sha256": "0282e36a94642e09c58e5ad105a7f27fcb947fee83d321770e4ae7259f4f9694",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/heartbeat_sample_test.go",
+          "bytes": 7074,
+          "sha256": "6cddde7da7ca52aac1f6d3f5f99af4ff98ca6179dd898c97eeac5c03d4f1d6da",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/message.go",
+          "bytes": 32554,
+          "sha256": "7b5de8a72873d0a9f326600fbbd24db9257d0905ca8c95c1b8e247874962e28c",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/protocol_test.go",
+          "bytes": 6882,
+          "sha256": "bb3539fa758d6ff6a75b0f1c09311e56be771dc18eb9ad07dd17b228e4922c21",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/tlsconfig.go",
+          "bytes": 927,
+          "sha256": "a4126f2c59a2404202d7376fd043bfb3ef0838dda1f5c1a31c733559a1f152c0",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/validation.go",
+          "bytes": 4914,
+          "sha256": "fe76f156c4ece00622f76b915915b8dd3aff0507fba809cbce46ddc0fc5bdf9c",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "protocol/validation_test.go",
+          "bytes": 1233,
+          "sha256": "252863ef10b2247534f4c95104705bb5ddbd746ee9aa9635962c19b937f34026",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/bootstrap/bootstrap.go",
+          "bytes": 32158,
+          "sha256": "e4d5bc47da68e2b46605bebee1515b9a115a00749e56f9c14147197b92429e0a",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/bootstrap/compile_test.go",
+          "bytes": 582,
+          "sha256": "290ba4702bf627f8d4a87c6956b98058e26ed6c786cdc8c8e108f7657b49a02d",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/bootstrap/heartbeat.go",
+          "bytes": 3257,
+          "sha256": "642eeb81f6f8004ff71d0c3bdd3978a380d1f00a50eeca2c9472513500f11e87",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/bootstrap/heartbeat_property_test.go",
+          "bytes": 4459,
+          "sha256": "6bebe23a033ccf6bd1807b8c0ee4863ababaaacc1c9b8a4ef87f80d55d6c3c9e",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/bootstrap/run_smoke_test.go",
+          "bytes": 3260,
+          "sha256": "f1fa5186294dba081f30b0f8c5587b791cbc356b8bc41dcfc9ca60bdd4b51876",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/compile_test.go",
+          "bytes": 222,
+          "sha256": "06fe6733ae042aca287ef7a79a58195d7662c16409a393f5132c95f23241493f",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/distro.go",
+          "bytes": 20513,
+          "sha256": "eea72cc371efdf53d74c53f43d18b254afd14af65c9245bf32f538f6d6066c92",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/install_user_test.go",
+          "bytes": 3205,
+          "sha256": "f627b893fd5e99a23bc4a6ab57aba1a6c63754998e21644fb2d8b5039eece543",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/platform_test.go",
+          "bytes": 17456,
+          "sha256": "960a8109848bddfa43ad51966a2230dd6f39353a64334fe0b38510a9ddd2dd25",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/stats.go",
+          "bytes": 22270,
+          "sha256": "e5dabef92cb86c262c0e373052619edc90b8f754a29a7d534dca728f4c8669a4",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/platform/stats_property_test.go",
+          "bytes": 14436,
+          "sha256": "800f1f27cf17381b2e905c8a6fac483d2c004bc1f74d748f8df851877e8901d1",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/resource/engine.go",
+          "bytes": 23870,
+          "sha256": "a7e79bb83e12bc18bff0ba93bd42ef8b8b0ea4f569a8ff34c4a75f4a4057bb49",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/resource/engine_test.go",
+          "bytes": 13464,
+          "sha256": "2887772b20a6c913a69ed19edffae191212829441f3329cfe9e470eec4b017af",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/resource/limits.go",
+          "bytes": 20874,
+          "sha256": "41450c746a20cc7a41cbc7cea8e8373df2eb67ef9f58ace1657a5fc0111492fa",
+          "matches_receipt_final_source": true
+        },
+        {
+          "path": "sentry/internal/resource/reality_test.go",
+          "bytes": 34982,
+          "sha256": "fc1e8ff6fbeb255bf4fec88dd482344cd59876fd8898128f613d9a9efc476cc7",
+          "matches_receipt_final_source": true
+        }
+      ]
+    },
+    "refs": [
+      "ownership03#/commands/1",
+      "producers03#/commands/1",
+      "protocol03#/commands/1",
+      "format03#/skipped_drift"
+    ]
+  },
+  "verified03_followups": [
+    {
+      "id": "twin-virtual-freshness",
+      "status": "tested-inprocess",
+      "contract": "Twin capacity and load timestamps are independent original observations. Clock is injected or current time; inclusive 120000ms age and 5000ms future skew. Invalid/stale evidence is unknown/infeasible, not measured zero. Virtual cached reads validate every online member, return detached invalidated snapshots, and do not present a partial sum as the full fleet bound. Explicit untimed simulation declarations remain simulation-only.",
+      "refs": [
+        "consumerRepair#/semantics",
+        "consumerRepair#/tests/proposed_old_source_counterexamples",
+        "consumerRepair#/verification",
+        "source03#/status",
+        "ownership03#/commands/1",
+        "ownership03#/final_source"
+      ],
+      "source_ids": [
+        "twin",
+        "twinTests",
+        "virtual",
+        "virtualTests"
+      ],
+      "result": "03 ownership race command exited0; selected current package source hashes match formatted receipt. No server/real-infrastructure proof implied."
+    },
+    {
+      "id": "twin-snapshot-lock",
+      "status": "tested-inprocess",
+      "contract": "Snapshot Lock/Unlock serializes history append/trimming and excludes Stats RLock readers. Eight start-gated workers perform 128 Snapshot/Stats iterations each; exact summary/count and ten-entry retention invariants retained. No API or freshness-policy expansion.",
+      "refs": [
+        "consumerRepair#/snapshot_lock_followup",
+        "ownership03#/commands/1",
+        "ownership03#/final_source"
+      ],
+      "source_ids": [
+        "twin",
+        "twinTests"
+      ],
+      "result": "03 ownership race command exited0; selected current package source hashes match formatted receipt. No server/real-infrastructure proof implied."
+    }
+  ]
+}

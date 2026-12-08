@@ -1,0 +1,89 @@
+{
+  "schema": "cell45.repair-validation.v1",
+  "recorded_at_utc": "2026-12-07T21:25:50.841Z",
+  "scope": {
+    "owned_production_file": "packages/fabric-cell/bin/fabric-cell.js",
+    "other_product_files_changed": false,
+    "install_js_sha256": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906"
+  },
+  "changed_file": {
+    "path": "packages/fabric-cell/bin/fabric-cell.js",
+    "bytes": 22298,
+    "sha256": "3d45d2774efe77426a0d218a62aac62dd7175a81c2bc0e58e8367d9a336d17b0",
+    "before_sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+    "before_bytes": 21589
+  },
+  "source_inspection": {
+    "hard_startup_deadline": {
+      "status": "PRESENT_IN_REPAIRED_SOURCE",
+      "evidence": [
+        {
+          "needle": "deadlineTimer=setTimeout",
+          "line": 107
+        },
+        {
+          "needle": "if(alive&&Date.now()<deadline",
+          "line": 163
+        },
+        {
+          "needle": "Core did not confirm TLS readiness before startup deadline",
+          "line": 175
+        }
+      ],
+      "meaning": "health request is bounded by the remaining absolute startup deadline and readiness publication is guarded by a final deadline check"
+    },
+    "websocket_peer_close": {
+      "status": "PRESENT_IN_REPAIRED_SOURCE",
+      "evidence": [
+        {
+          "needle": "const fail=e=>",
+          "line": 213
+        },
+        {
+          "needle": "Core WebSocket closed before upgrade",
+          "line": 223
+        }
+      ],
+      "meaning": "pre-upgrade close enters the rejection and socket cleanup path"
+    }
+  },
+  "red": {
+    "status": "RETAINED_PRE_REPAIR_FAILURE_EVIDENCE",
+    "tests": "The earlier bounded probe reproduced both defects against the pre-repair source.",
+    "source_sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+    "receipt": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+    "receipt_sha256": "872dcf7d1a954c81df04afb5b7b3cef63b6fd66336145f6ec4c56fd36203cd54",
+    "results": {
+      "late_health": {
+        "configured_deadline_ms": 800,
+        "elapsed_ms": 1468,
+        "owned": true,
+        "state_exists": true
+      },
+      "ws_early_close": {
+        "observation_window_ms": 350,
+        "peer_closed": true,
+        "outcome": "pending",
+        "promise_settled": false
+      }
+    }
+  },
+  "green": {
+    "status": "NOT_RUN",
+    "tests": "No repaired-source red/green runtime validation was completed for this closeout.",
+    "receipt": null,
+    "results": null,
+    "reason": "No green runtime receipt exists; source inspection is the only post-repair evidence recorded here."
+  },
+  "conclusion": {
+    "both_defects_source_patch_present": true,
+    "both_defects_runtime_verified": false,
+    "production_ready": false,
+    "release_claim": "No production-ready claim."
+  },
+  "preimages": {
+    "manifest": "audit/reality/raw/cell45/repair-preimages/preimage-manifest.json",
+    "source_before": "audit/reality/raw/cell45/repair-preimages/fabric-cell.js.before",
+    "report_before": "audit/reality/raw/cell45/repair-preimages/cell45-independent.json.before"
+  }
+}

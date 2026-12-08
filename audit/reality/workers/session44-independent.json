@@ -1,0 +1,1212 @@
+{
+  "schema": "project-reality.session44-independent.v1",
+  "task": "R44-SESSION-INDEPENDENT",
+  "recorded_at_utc": "2026-12-07T21:07:04.588Z",
+  "workspace": "D:/all project/vps manager-latest",
+  "verdict": {
+    "decision": "ACCEPT_BOUNDED_R25_SESSION_REPAIR_WITH_TTL_SOURCE_REPAIR_UNVERIFIED",
+    "candidate_security": "No confirmed blocking authorization, SQL injection, role escalation, revocation, or durable-state defect found in the reviewed R25 endpoint and required contracts.",
+    "evidence": "Existing R44 receipts remain accepted; the bounded TTL source patch and focused test are recorded by exact hashes, but no new runtime test receipt was created because the turn was interrupted before execution.",
+    "blocking_material_issues": 0,
+    "nonblocking_findings": 1,
+    "full_project_acceptance": false,
+    "production_deployment_approval": false,
+    "scope_of_acceptance": "Only the exact session candidate and reviewed auth contracts. The full local project tree was neither audited nor revalidated."
+  },
+  "ownership": {
+    "repository_writes": [
+      "audit/reality/workers/session44-independent.json",
+      "audit/reality/raw/session44/**"
+    ],
+    "production_files_written": [],
+    "existing_reports_plans_tasks_written": [],
+    "live_user_state_accessed": false,
+    "production_processes_started": false,
+    "subagents_used": false
+  },
+  "method": {
+    "review": "Independent source/contract tracing and direct parsing of retained raw Go JSON events; R25 report conclusions were not used as test outcomes without corresponding raw evidence.",
+    "read_scope": "auth_session*.go; main.go route/auth-token/user-management/middleware assembly excerpts; required auth.go, permissions.go, principal.go and middleware contracts; unchanged historical test; R25 report/harness/manifests/receipts.",
+    "source_hashing": "SHA256 of exact local bytes. main.go was read for hashing but only relevant route/auth/state composition was reviewed.",
+    "new_test_runs": 0,
+    "new_adversarial_probes": 0,
+    "probe_limit": 2,
+    "probe_decision": "Existing exact-source receipts and source contracts suffice for material questions. No repeated testing or extra remote adversarial probe was justified.",
+    "skill": {
+      "name": "security-review",
+      "path": "C:/Users/Unkno/.agents/skills/security-review/SKILL.md",
+      "applied": "Trace input, authorization and database state before reporting; distinguish confirmed issues from unsupported conjecture.",
+      "missing_optional_reference": {
+        "requested": "C:/Users/Unkno/.agents/skills/security-review/languages/go.md",
+        "available": false,
+        "method": "Language reference absent in installed skill; review uses direct Go/SQL contracts and retained go test/race/vet evidence."
+      }
+    },
+    "execution": {
+      "local_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/r44-session-independent-20261208",
+      "remote_stage": "/root/projects/r44-session-independent-20261208",
+      "remote_command": "ms-offload \"msc rs status >/dev/null && python3 retrieve.py\"",
+      "purpose": "Read and copy retained R25 evidence only; no Go builds, tests or product executable run.",
+      "parallel_jobs": 1,
+      "cpu_affinity_limit": 2,
+      "artifact_return": "ms-pull",
+      "failed_setup_command": {
+        "command": "ms-offload \"msc --help >/dev/null && python3 retrieve.py\"",
+        "exit_code": 1,
+        "reason": "msc --help returned usage/nonzero, so the &&-guarded retrieval script did not execute. Retried with successful status prefix; no test retry."
+      }
+    }
+  },
+  "inputs": {
+    "session25_report": {
+      "path": "audit/reality/workers/session25-repair.json",
+      "sha256": "46d29f1bc6145ce61471c25f477e588e603595197643a7c58f9a9dd356f86bae",
+      "retained_copy": "audit/reality/raw/session44/inputs/session25-repair.json"
+    },
+    "source_hash_checks": [
+      {
+        "path": "nexus/cmd/server/auth_session.go",
+        "bytes": 6589,
+        "sha256": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+        "receipt_hashes": {
+          "red-system": null,
+          "green-system": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+          "green-unit": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92",
+          "green-vet": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/auth_session_test.go",
+        "bytes": 12226,
+        "sha256": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+        "receipt_hashes": {
+          "red-system": null,
+          "green-system": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+          "green-unit": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d",
+          "green-vet": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/auth_session_system_test.go",
+        "bytes": 7096,
+        "sha256": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+        "receipt_hashes": {
+          "red-system": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+          "green-system": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+          "green-unit": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+          "green-vet": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "bytes": 264783,
+        "sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+        "receipt_hashes": {
+          "red-system": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+          "green-system": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+          "green-unit": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+          "green-vet": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/internal/auth/auth.go",
+        "bytes": 28179,
+        "sha256": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+        "receipt_hashes": {
+          "red-system": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+          "green-system": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+          "green-unit": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+          "green-vet": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/internal/auth/permissions.go",
+        "bytes": 21136,
+        "sha256": "250170f019e4cd931eea47893b3b58ddce611941ae75df0ace9166be18e8189e",
+        "receipt_hashes": {
+          "red-system": "250170f019e4cd931eea47893b3b58ddce611941ae75df0ace9166be18e8189e",
+          "green-system": "250170f019e4cd931eea47893b3b58ddce611941ae75df0ace9166be18e8189e",
+          "green-unit": "250170f019e4cd931eea47893b3b58ddce611941ae75df0ace9166be18e8189e",
+          "green-vet": "250170f019e4cd931eea47893b3b58ddce611941ae75df0ace9166be18e8189e"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/internal/auth/principal.go",
+        "bytes": 1115,
+        "sha256": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+        "receipt_hashes": {
+          "red-system": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+          "green-system": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+          "green-unit": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+          "green-vet": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/system_step01_test.go",
+        "bytes": 35259,
+        "sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+        "receipt_hashes": {
+          "red-system": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+          "green-system": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+          "green-unit": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+          "green-vet": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/authorization.go",
+        "bytes": 708,
+        "sha256": "3dfc55f21c91635920c007f94afb99444c7d58b93059d952bee92e66cd9bf3c8",
+        "receipt_hashes": {
+          "red-system": "3dfc55f21c91635920c007f94afb99444c7d58b93059d952bee92e66cd9bf3c8",
+          "green-system": "3dfc55f21c91635920c007f94afb99444c7d58b93059d952bee92e66cd9bf3c8",
+          "green-unit": "3dfc55f21c91635920c007f94afb99444c7d58b93059d952bee92e66cd9bf3c8",
+          "green-vet": "3dfc55f21c91635920c007f94afb99444c7d58b93059d952bee92e66cd9bf3c8"
+        },
+        "matches_candidate_receipts": true
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "bytes": 12952,
+        "sha256": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+        "receipt_hashes": {
+          "red-system": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+          "green-system": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+          "green-unit": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be",
+          "green-vet": "ac46a1e6f9395d55770c63c724e4ce6307f47ee72b574682990db61a5b0cf5be"
+        },
+        "matches_candidate_receipts": true
+      }
+    ],
+    "source_stable_through_final_review": true,
+    "historical_inputs_unchanged": [
+      {
+        "path": "nexus/cmd/server/system_step01_test.go",
+        "bytes": 35259,
+        "sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+        "expected_sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+        "match": true
+      },
+      {
+        "path": "audit/reality/workers/system08-statepath-investigation.json",
+        "bytes": 24228,
+        "sha256": "4b209f448a6cffd177e0e9c92b5902eca995e9f4c512aa395209b588c77da864",
+        "expected_sha256": "4b209f448a6cffd177e0e9c92b5902eca995e9f4c512aa395209b588c77da864",
+        "match": true
+      },
+      {
+        "path": "audit/reality/workers/application08-system-independent-review.json",
+        "bytes": 1754518,
+        "sha256": "16c427a086fbd49d099d012b9a43c56a6ed0763cd359a7b482daff1e50807eda",
+        "expected_sha256": "16c427a086fbd49d099d012b9a43c56a6ed0763cd359a7b482daff1e50807eda",
+        "match": true
+      }
+    ]
+  },
+  "causality": {
+    "decision": "ACCEPT",
+    "main_go_route": {
+      "line": 3778,
+      "registration": "registerSessionRoutes(mux, authenticator, permMgr, authTokens)",
+      "count": 1,
+      "before_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+      "after_sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+      "exact_single_line_addition": true,
+      "proof": "Removed only the exact added line from current main.go and compared byte-for-byte with retained main.before.go."
+    },
+    "complete_red_green_source_manifest_diff": [
+      {
+        "path": "nexus/cmd/server/auth_session.go",
+        "baseline": null,
+        "candidate": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92"
+      },
+      {
+        "path": "nexus/cmd/server/auth_session_test.go",
+        "baseline": null,
+        "candidate": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d"
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "baseline": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+        "candidate": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+      }
+    ],
+    "shared_tls_test_identical_in_red_and_green": true,
+    "historical_file": {
+      "path": "nexus/cmd/server/system_step01_test.go",
+      "bytes": 35259,
+      "sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+      "current_equals_retained_baseline_bytes": true,
+      "matches_baseline_manifest": true,
+      "matches_all_four_final_receipt_manifests": true
+    },
+    "same_system_selection": true,
+    "baseline_raw_outcome": "Exit1, four root failures; each actual output records HTTP404 at the missing /api/auth/session mint.",
+    "candidate_raw_outcome": "Exit0, all four root passes, zero failures, zero skips.",
+    "historical_roots": [
+      {
+        "name": "TestRealProcess_GuestSessionExecDenied",
+        "baseline": {
+          "Time": "2026-12-07T20:21:02.603793079Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecDenied",
+          "Elapsed": 6.63
+        },
+        "candidate": {
+          "Time": "2026-12-07T20:21:33.373805378Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecDenied",
+          "Elapsed": 3.54
+        }
+      },
+      {
+        "name": "TestRealProcess_GuestSessionExecAllowWhoami",
+        "baseline": {
+          "Time": "2026-12-07T20:21:13.255370044Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "Elapsed": 10.65
+        },
+        "candidate": {
+          "Time": "2026-12-07T20:21:39.612575894Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "Elapsed": 6.24
+        }
+      },
+      {
+        "name": "TestRealProcess_MemberSessionMatrix",
+        "baseline": {
+          "Time": "2026-12-07T20:21:18.46679421Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_MemberSessionMatrix",
+          "Elapsed": 5.21
+        },
+        "candidate": {
+          "Time": "2026-12-07T20:21:43.253155568Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_MemberSessionMatrix",
+          "Elapsed": 3.64
+        }
+      }
+    ],
+    "historical_assertion_scope": [
+      {
+        "root": "TestRealProcess_GuestSessionExecDenied",
+        "lines": "633-700",
+        "assertions": "Mint guest using bootstrap; dangerous node command forbidden with policy/denied body; guest cannot mint admin."
+      },
+      {
+        "root": "TestRealProcess_GuestSessionExecAllowWhoami",
+        "lines": "702-808",
+        "assertions": "Build and start real Core and Sentry in private test namespace; mint guest; dangerous command forbidden; live-cell whoami returns200, success=true and nonempty output."
+      },
+      {
+        "root": "TestRealProcess_MemberSessionMatrix",
+        "lines": "810-888",
+        "assertions": "Mint member; response role member; stats read200; mint-admin forbidden; dangerous command forbidden. Name does not establish every possible member API/command policy."
+      }
+    ],
+    "historical_transport": "These three unchanged historical scenarios explicitly enable insecure HTTP only inside isolated tests; they do not prove trusted TLS."
+  },
+  "security_sql_role_state_review": [
+    {
+      "topic": "Explicit administrator authentication",
+      "decision": "ACCEPT",
+      "references": [
+        "nexus/cmd/server/auth_session.go:35-50",
+        "nexus/internal/auth/principal.go:28-33",
+        "nexus/cmd/server/main.go:664-680",
+        "nexus/cmd/server/main.go:1934-1947",
+        "nexus/cmd/server/middleware/middleware.go:133-180",
+        "nexus/cmd/server/middleware/authorization.go:10-22"
+      ],
+      "analysis": "Endpoint re-parses explicit Bearer and resolves PrincipalFor independently of context. Bootstrap is constant-time compared; durable sessions pass ValidateSession then active stored-role lookup. Handler requires RoleAdmin even for GET and direct handler invocation. Cookie/query/context injection cannot authorize mint; device credentials are not looked up as sessions.",
+      "raw_tests": [
+        "TestSession25AuthenticationAndCredentialBoundaries",
+        "TestSession25ProvisionAndStoredRole",
+        "TestRealProcess_Session25TLSLifecycle"
+      ]
+    },
+    {
+      "topic": "SQL parameterization and transaction composition",
+      "decision": "ACCEPT",
+      "references": [
+        "nexus/cmd/server/auth_session.go:143-178",
+        "nexus/internal/auth/permissions.go:351-396",
+        "nexus/internal/auth/auth.go:471-503"
+      ],
+      "analysis": "Requester-controlled label, token and role values are bound parameters, never SQL syntax. The non-bootstrap issuer session is joined to active admin user and expiry in the insertion transaction. INSERT SELECT requires active target and exact expected stored role; RowsAffected must equal1 and Commit must succeed before token response. SQLite transaction conflicts/errors fail closed. This provides a commit-order authorization point, not cascade revocation of already-issued sessions after later issuer logout.",
+      "raw_tests": [
+        "TestSession25PersistChecksLiveTargetAndIssuer",
+        "TestSession25PersistenceFailureReturnsNoCredential"
+      ]
+    },
+    {
+      "topic": "Role and permission composition",
+      "decision": "ACCEPT",
+      "references": [
+        "nexus/cmd/server/auth_session.go:80-116",
+        "nexus/cmd/server/main.go:3895-3979",
+        "nexus/internal/auth/permissions.go:351-421"
+      ],
+      "analysis": "Existing user role is authoritative; requested mismatch/inactive user returns409. Omitted role preserves existing role. New labels default guest and may explicitly request member; direct new admin is rejected. Existing explicit /api/users provisioning is required before minting an administrator. Session mint assigns no device-permission rows. Command-policy allowance and device-grant absence are separate properties; the unchanged live guest test intentionally permits whoami.",
+      "raw_tests": [
+        "TestSession25ProvisionAndStoredRole",
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_MemberSessionMatrix"
+      ]
+    },
+    {
+      "topic": "Expiry and persistence",
+      "decision": "ACCEPT_WITH_NONBLOCKING_PRECISION_CORRECTION",
+      "references": [
+        "nexus/cmd/server/auth_session.go:84-90",
+        "nexus/cmd/server/auth_session.go:118-120",
+        "nexus/internal/auth/auth.go:471-494"
+      ],
+      "analysis": "Duration parse is bounded1s..24h with1h default. Durable query and parsed expiry are consulted each validation, so newly minted sessions work without populating the old cache. Other-connection logout, elapsed expiry and process restart persistence have actual passing evidence. The fractional TTL loss guarantee in R25 is inaccurate; see SESSION44-01.",
+      "raw_tests": [
+        "TestSession25PersistenceExpiryAndRevocation",
+        "TestRealProcess_Session25TLSLifecycle"
+      ]
+    },
+    {
+      "topic": "Revocation and inactive-target handling",
+      "decision": "ACCEPT_BOUNDED",
+      "references": [
+        "nexus/cmd/server/auth_session.go:92-95",
+        "nexus/cmd/server/auth_session.go:143-178",
+        "nexus/internal/auth/permissions.go:438-469",
+        "nexus/internal/auth/auth.go:498-503"
+      ],
+      "analysis": "DeleteUser soft-deletes target and deletes its sessions in one transaction, then changes cache while holding its lock. Persist checks live target/issuer rather than trusting prior cached authorization. Concurrent commits can serialize before mint or cause SQLite transaction failure; no mint success is returned from a failed insert/commit. Existing deterministic guard tests are state-order tests, not an exhaustive concurrency-interleaving proof.",
+      "raw_tests": [
+        "TestSession25PersistChecksLiveTargetAndIssuer",
+        "TestSession25PersistenceExpiryAndRevocation",
+        "TestRealProcess_Session25TLSLifecycle"
+      ]
+    },
+    {
+      "topic": "Failure semantics and side effects",
+      "decision": "ACCEPT_WITH_DISCLOSED_LIMIT",
+      "references": [
+        "nexus/cmd/server/auth_session.go:56-125",
+        "nexus/cmd/server/auth_session.go:137-142",
+        "nexus/cmd/server/auth_session_test.go:267-286"
+      ],
+      "analysis": "Body4096 limit, strict fields/single JSON value, label/role/TTL validation precede provisioning.256-bit crypto/rand token is returned only after successful durable insertion. Generic errors do not expose SQL or generated token. Provisioning is deliberately separate: a failed later insert or late issuer revocation can leave a guest/member user without a credential or grants. R25 discloses this; it is not transactionally all-or-nothing user+session provisioning.",
+      "raw_tests": [
+        "TestSession25ValidationHasNoSideEffects",
+        "TestSession25PersistenceFailureReturnsNoCredential"
+      ]
+    },
+    {
+      "topic": "TLS and credential exposure",
+      "decision": "ACCEPT_TRANSPORT_LIFECYCLE_ONLY",
+      "references": [
+        "nexus/cmd/server/auth_session.go:31-32",
+        "nexus/cmd/server/auth_session.go:126-135",
+        "nexus/cmd/server/auth_session_system_test.go:36-43",
+        "nexus/cmd/server/auth_session_system_test.go:139-206"
+      ],
+      "analysis": "Only main route registration changed existing product wiring; no product TLS settings were relaxed by R25. Mint responses are no-store and issuance log omits token. New TLS real-process test negotiates TLS>=1.2, but its isolated client uses InsecureSkipVerify for the generated certificate. It proves encrypted transport/session lifecycle, not CA-root or hostname validation.",
+      "raw_tests": [
+        "TestSession25ProvisionAndStoredRole",
+        "TestRealProcess_Session25TLSLifecycle"
+      ]
+    }
+  ],
+  "new_tls_root": {
+    "name": "TestRealProcess_Session25TLSLifecycle",
+    "decision": "ACCEPT",
+    "source_sha256": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac",
+    "baseline": {
+      "Time": "2026-12-07T20:20:55.971882779Z",
+      "Action": "fail",
+      "Package": "github.com/omega-vps/nexus/cmd/server",
+      "Test": "TestRealProcess_Session25TLSLifecycle",
+      "Elapsed": 4.76
+    },
+    "candidate": {
+      "Time": "2026-12-07T20:21:29.833018605Z",
+      "Action": "pass",
+      "Package": "github.com/omega-vps/nexus/cmd/server",
+      "Test": "TestRealProcess_Session25TLSLifecycle",
+      "Elapsed": 11.45
+    },
+    "actual_assertions": [
+      "Fresh real Core process serves HTTPS; health checks TLS version>=1.2.",
+      "Anonymous mint401; bootstrap member/guest mint200 and no-store.",
+      "Guest/member mint403 and /ws device connection401.",
+      "Existing member role conflict409; member stats200.",
+      "Guest expiry after3.1s returns401 for3s TTL.",
+      "Stop and restart same Core state directory; member stats still200.",
+      "Delete member via public admin users API returns200; member token then401; reminting inactive label409.",
+      "Minted guest/member tokens absent from Core log files read by the test."
+    ],
+    "qualification": "Fresh127.0.1.x source per negative auth assertion isolates enabled DDoS response state. This is not proof of a repeated-denials lifecycle from one shared client/NAT source, nor a trusted-root TLS test."
+  },
+  "race_vet": {
+    "decision": "ACCEPT_EXACT_RETAINED_RUNS",
+    "race": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-short",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=420s",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0,
+      "root_counts": {
+        "pass": 209
+      },
+      "test_and_subtest_counts": {
+        "pass": 416
+      },
+      "new_session_roots": [
+        {
+          "Time": "2026-12-07T20:23:48.636318835Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25ProvisionAndStoredRole",
+          "Elapsed": 0.28
+        },
+        {
+          "Time": "2026-12-07T20:23:48.768520202Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25ValidationHasNoSideEffects",
+          "Elapsed": 0.13
+        },
+        {
+          "Time": "2026-12-07T20:23:48.887963113Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25AuthenticationAndCredentialBoundaries",
+          "Elapsed": 0.12
+        },
+        {
+          "Time": "2026-12-07T20:23:49.048913757Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistenceExpiryAndRevocation",
+          "Elapsed": 0.16
+        },
+        {
+          "Time": "2026-12-07T20:23:49.136323284Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistenceFailureReturnsNoCredential",
+          "Elapsed": 0.09
+        },
+        {
+          "Time": "2026-12-07T20:23:49.256689133Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistChecksLiveTargetAndIssuer",
+          "Elapsed": 0.12
+        }
+      ],
+      "package_events": [
+        {
+          "Time": "2026-12-07T20:23:49.635603282Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server/middleware",
+          "Elapsed": 1.359
+        },
+        {
+          "Time": "2026-12-07T20:23:58.123729846Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/internal/auth",
+          "Elapsed": 8.468
+        },
+        {
+          "Time": "2026-12-07T20:24:08.499786866Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Elapsed": 20.224
+        }
+      ],
+      "stderr_empty": true,
+      "race_warning_found": false,
+      "cached_output_found": false,
+      "scope": "Short tests in cmd/server, middleware, internal/auth only. No system build tag: four system roots were a separate non-race run. The six new session tests do not launch concurrent mint/delete goroutines."
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "-p=2",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "qualification": "go vet exit0 is a package static-analysis result, not test execution or full project acceptance."
+    }
+  },
+  "material_issues": [],
+  "nonblocking_findings": [
+    {
+      "id": "SESSION44-01",
+      "severity": "low",
+      "category": "Expiry contract/report precision",
+      "status": "SOURCE_REPAIR_APPLIED_RUNTIME_UNVERIFIED_RESIDUAL_DURABLE_PRECISION",
+      "location": "nexus/cmd/server/auth_session.go:118-119",
+      "affected_claim": "R25 contract_decision.implemented.ttl and remaining_limits: less than one second early for fractional requested durations.",
+      "cause": "now is truncated first; now.Add(ttl) is truncated again. The fractional request duration is lost in addition to the elapsed fractional current second.",
+      "counterexample": {
+        "actual_mint_time": "2026-12-08T00:00:00.900Z",
+        "requested_ttl": "1.9s",
+        "truncated_created_at": "2026-12-08T00:00:00.000Z",
+        "stored_expires_at": "2026-12-08T00:00:01.000Z",
+        "remaining_lifetime_at_calculation_seconds": 0.1,
+        "shortfall_seconds": 1.8
+      },
+      "impact": "Early expiry/short-lived usability and inaccurate report bound; no privilege escalation or extended credential validity. Database latency can shorten remaining validity further.",
+      "correction": "Removed both in-memory timestamp truncations in auth_session.go and added TestSession44FractionalTTLResponsePrecision. The focused red/green fixture was not run after the edit.",
+      "blocking": false,
+      "remote_probe_needed": false,
+      "residual": {
+        "status": "UNCHANGED_SECOND_RESOLUTION",
+        "reason": "persistAPISession in auth_session.go still formats SQLite created_at/expires_at values to whole seconds. Widening durable precision safely requires coordinated auth.go parsing, cache loading, SQL comparison, and migration-contract review, which is outside the explicitly bounded auth_session.go-only scope.",
+        "residual": "The endpoint response/session object is precision-preserving after this patch; durable enforcement remains subject to the existing second-resolution storage contract."
+      }
+    }
+  ],
+  "claim_decisions": [
+    {
+      "claim": "Missing session-route repair and the three unchanged historical setup roots",
+      "decision": "ACCEPT",
+      "basis": "Raw404 baseline to pass candidate, exact historical bytes and exact route-only main change."
+    },
+    {
+      "claim": "New TLS lifecycle root passes",
+      "decision": "ACCEPT_WITH_SCOPE",
+      "basis": "Actual pass event and exact shared test hash; no certificate-chain/hostname trust claim."
+    },
+    {
+      "claim": "209 roots/416 test-and-subtest race passes and vet exit0",
+      "decision": "ACCEPT",
+      "basis": "Parsed retained raw stdout and exit receipts, SHA256 verified; exact inspected source matches."
+    },
+    {
+      "claim": "Fractional requested lifetime loses less than1s",
+      "decision": "REMAINS_REJECTED_FOR_DURABLE_STORAGE",
+      "basis": "The in-memory/response truncation was removed, but auth_session.go still persists SQLite timestamps at whole-second precision; no runtime evidence was collected after the source patch."
+    },
+    {
+      "claim": "All possible revoke/mint interleavings, bearer HTTP logout and trusted-CA TLS proven",
+      "decision": "NOT_ESTABLISHED_NOT_CLAIMED_AS_PASS",
+      "basis": "Deterministic guard tests plus race suite do not exhaust SQL interleavings. Existing public /logout reads session_token cookie, not Authorization Bearer. TLS test client bypasses certificate validation."
+    },
+    {
+      "claim": "Full repository/build/integration/production acceptance",
+      "decision": "NOT_ACCEPTED_OUT_OF_SCOPE",
+      "basis": "R25 explicitly deferred integrated source10; this review verifies no full current-tree closure."
+    }
+  ],
+  "remaining_limits": [
+    "No full source audit, deployment, Windows product runtime validation, live state review or integrated source10 rerun.",
+    "Historical insecure HTTP roots remain intentionally unchanged; new TLS root does not validate CA trust or hostname verification.",
+    "Existing API sessions are label-bound, not issuance-lineage credentials. Logout of an issuer after a successful mint does not imply recursive revocation of separately minted target sessions.",
+    "Public /logout is cookie-based. Internal Authenticator.Logout revocation was tested; bearer-only HTTP logout was not.",
+    "Fractional TTL precision requires the low-severity correction described above.",
+    "The six new race-covered tests validate deterministic reordered durable state, not a new concurrent mint/delete stress test. No material source/evidence gap justified extra probes."
+  ],
+  "evidence": {
+    "raw_root": "audit/reality/raw/session44",
+    "manifest": "audit/reality/raw/session44/manifest.json",
+    "retained_file_count": 36,
+    "retained_total_bytes": 1600621,
+    "artifact_hashes_verified": 12,
+    "artifact_hash_mismatches": 0,
+    "source_files_hashed": 10,
+    "all_reviewed_candidate_hashes_match_receipts": true,
+    "harness_hashes_verified": [
+      {
+        "path": "run.py",
+        "bytes": 8814,
+        "sha256": "95ffe2a777bd549f3271f59c986c1158125161f33c166bc7e48a8fd9fe3dc7d6",
+        "matches_report": true
+      },
+      {
+        "path": "inner.py",
+        "bytes": 1133,
+        "sha256": "c9ad7cadd586258ed933f410e3047857d3e42d8a8da0f7f6b0e4e3cc32b50968",
+        "matches_report": true
+      },
+      {
+        "path": "baseline-manifest.json",
+        "bytes": 116303,
+        "sha256": "4b6a66a8b624d446bf5f63ebea592d36ea8f14f2c7aae20df8ffff75cdfe343a",
+        "matches_report": true
+      },
+      {
+        "path": "before-manifest.json",
+        "bytes": 649,
+        "sha256": "dc015f710e41aba8cc6c2771b6ee4a10f89f17ae544a337c47e983491a71bdb5",
+        "matches_report": true
+      }
+    ],
+    "verified_runs": {
+      "red-system": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-tags=system",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "-run",
+          "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+          "./cmd/server"
+        ],
+        "exit_code": 1,
+        "stdout_digest_matches": true,
+        "stderr_digest_matches": true,
+        "source_files": 714,
+        "source_initial_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+        "source_final_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+        "source_unchanged": true,
+        "source_matches_compact": true,
+        "root_counts": {
+          "fail": 4
+        },
+        "test_and_subtest_counts": {
+          "fail": 4
+        },
+        "packages": [
+          {
+            "Time": "2026-12-07T20:21:18.471292563Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 27.276
+          }
+        ],
+        "selected_roots": [
+          {
+            "Time": "2026-12-07T20:20:55.971882779Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_Session25TLSLifecycle",
+            "Elapsed": 4.76
+          },
+          {
+            "Time": "2026-12-07T20:21:02.603793079Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecDenied",
+            "Elapsed": 6.63
+          },
+          {
+            "Time": "2026-12-07T20:21:13.255370044Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+            "Elapsed": 10.65
+          },
+          {
+            "Time": "2026-12-07T20:21:18.46679421Z",
+            "Action": "fail",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_MemberSessionMatrix",
+            "Elapsed": 5.21
+          }
+        ],
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532435]",
+            "mnt": "mnt:[4026532433]",
+            "net": "net:[4026532437]",
+            "pid": "pid:[4026532436]",
+            "user": "user:[4026532490]",
+            "uts": "uts:[4026532434]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "timeout": false,
+        "direct_child_reaped": true,
+        "outer_group_gone": true,
+        "temporary_state_removed": true,
+        "utc": "2026-12-07T20:21:18.666326+00:00"
+      },
+      "green-system": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-tags=system",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "-run",
+          "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+          "./cmd/server"
+        ],
+        "exit_code": 0,
+        "stdout_digest_matches": true,
+        "stderr_digest_matches": true,
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_unchanged": true,
+        "source_matches_compact": true,
+        "root_counts": {
+          "pass": 4
+        },
+        "test_and_subtest_counts": {
+          "pass": 4
+        },
+        "packages": [
+          {
+            "Time": "2026-12-07T20:21:43.256807306Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 24.886
+          }
+        ],
+        "selected_roots": [
+          {
+            "Time": "2026-12-07T20:21:29.833018605Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_Session25TLSLifecycle",
+            "Elapsed": 11.45
+          },
+          {
+            "Time": "2026-12-07T20:21:33.373805378Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecDenied",
+            "Elapsed": 3.54
+          },
+          {
+            "Time": "2026-12-07T20:21:39.612575894Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+            "Elapsed": 6.24
+          },
+          {
+            "Time": "2026-12-07T20:21:43.253155568Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestRealProcess_MemberSessionMatrix",
+            "Elapsed": 3.64
+          }
+        ],
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532496]",
+            "mnt": "mnt:[4026532494]",
+            "net": "net:[4026532498]",
+            "pid": "pid:[4026532497]",
+            "user": "user:[4026532551]",
+            "uts": "uts:[4026532495]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "timeout": false,
+        "direct_child_reaped": true,
+        "outer_group_gone": true,
+        "temporary_state_removed": true,
+        "utc": "2026-12-07T20:21:43.418331+00:00"
+      },
+      "green-unit": {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-short",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=420s",
+          "./cmd/server",
+          "./cmd/server/middleware",
+          "./internal/auth"
+        ],
+        "exit_code": 0,
+        "stdout_digest_matches": true,
+        "stderr_digest_matches": true,
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_unchanged": true,
+        "source_matches_compact": true,
+        "root_counts": {
+          "pass": 209
+        },
+        "test_and_subtest_counts": {
+          "pass": 416
+        },
+        "packages": [
+          {
+            "Time": "2026-12-07T20:23:49.635603282Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server/middleware",
+            "Elapsed": 1.359
+          },
+          {
+            "Time": "2026-12-07T20:23:58.123729846Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/internal/auth",
+            "Elapsed": 8.468
+          },
+          {
+            "Time": "2026-12-07T20:24:08.499786866Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Elapsed": 20.224
+          }
+        ],
+        "selected_roots": [
+          {
+            "Time": "2026-12-07T20:23:48.636318835Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25ProvisionAndStoredRole",
+            "Elapsed": 0.28
+          },
+          {
+            "Time": "2026-12-07T20:23:48.768520202Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25ValidationHasNoSideEffects",
+            "Elapsed": 0.13
+          },
+          {
+            "Time": "2026-12-07T20:23:48.887963113Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25AuthenticationAndCredentialBoundaries",
+            "Elapsed": 0.12
+          },
+          {
+            "Time": "2026-12-07T20:23:49.048913757Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25PersistenceExpiryAndRevocation",
+            "Elapsed": 0.16
+          },
+          {
+            "Time": "2026-12-07T20:23:49.136323284Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25PersistenceFailureReturnsNoCredential",
+            "Elapsed": 0.09
+          },
+          {
+            "Time": "2026-12-07T20:23:49.256689133Z",
+            "Action": "pass",
+            "Package": "github.com/omega-vps/nexus/cmd/server",
+            "Test": "TestSession25PersistChecksLiveTargetAndIssuer",
+            "Elapsed": 0.12
+          }
+        ],
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532435]",
+            "mnt": "mnt:[4026532433]",
+            "net": "net:[4026532437]",
+            "pid": "pid:[4026532436]",
+            "user": "user:[4026532490]",
+            "uts": "uts:[4026532434]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "timeout": false,
+        "direct_child_reaped": true,
+        "outer_group_gone": true,
+        "temporary_state_removed": true,
+        "utc": "2026-12-07T20:24:08.706663+00:00"
+      },
+      "green-vet": {
+        "argv": [
+          "go",
+          "vet",
+          "-p=2",
+          "./cmd/server",
+          "./cmd/server/middleware",
+          "./internal/auth"
+        ],
+        "exit_code": 0,
+        "stdout_digest_matches": true,
+        "stderr_digest_matches": true,
+        "source_files": 716,
+        "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+        "source_unchanged": true,
+        "source_matches_compact": true,
+        "root_counts": {},
+        "test_and_subtest_counts": {},
+        "packages": [],
+        "selected_roots": [],
+        "isolation": {
+          "CapEff": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "euid": 65534,
+          "gid": 65534,
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "namespace_changed": {
+            "ipc": true,
+            "mnt": true,
+            "net": true,
+            "pid": true,
+            "user": true,
+            "uts": true
+          },
+          "namespaces": {
+            "ipc": "ipc:[4026532496]",
+            "mnt": "mnt:[4026532494]",
+            "net": "net:[4026532498]",
+            "pid": "pid:[4026532497]",
+            "user": "user:[4026532551]",
+            "uts": "uts:[4026532495]"
+          },
+          "readonly_source": true,
+          "uid": 65534
+        },
+        "timeout": false,
+        "direct_child_reaped": true,
+        "outer_group_gone": true,
+        "temporary_state_removed": true,
+        "utc": "2026-12-07T20:24:21.894385+00:00"
+      }
+    },
+    "repository_files_created": [
+      "audit/reality/raw/session44/r25/red-system.json",
+      "audit/reality/raw/session44/r25/red-system.stdout",
+      "audit/reality/raw/session44/r25/red-system.stderr",
+      "audit/reality/raw/session44/r25/green-system.json",
+      "audit/reality/raw/session44/r25/green-system.stdout",
+      "audit/reality/raw/session44/r25/green-system.stderr",
+      "audit/reality/raw/session44/r25/green-unit.json",
+      "audit/reality/raw/session44/r25/green-unit.stdout",
+      "audit/reality/raw/session44/r25/green-unit.stderr",
+      "audit/reality/raw/session44/r25/green-vet.json",
+      "audit/reality/raw/session44/r25/green-vet.stdout",
+      "audit/reality/raw/session44/r25/green-vet.stderr",
+      "audit/reality/raw/session44/r25/harness/run.py",
+      "audit/reality/raw/session44/r25/harness/inner.py",
+      "audit/reality/raw/session44/r25/harness/baseline-manifest.json",
+      "audit/reality/raw/session44/r25/harness/before-manifest.json",
+      "audit/reality/raw/session44/r25/prior/session25-compact.json",
+      "audit/reality/raw/session44/r25/prior/session25-detail.json",
+      "audit/reality/raw/session44/r25/prior/green-system-packet01.stdout",
+      "audit/reality/raw/session44/r25/prior/green-system-packet01.stderr",
+      "audit/reality/raw/session44/inputs/session25-repair.json",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session.go",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session_test.go",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session_system_test.go",
+      "audit/reality/raw/session44/sources/nexus/internal/auth/auth.go",
+      "audit/reality/raw/session44/sources/nexus/internal/auth/permissions.go",
+      "audit/reality/raw/session44/sources/nexus/internal/auth/principal.go",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/system_step01_test.go",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/middleware/authorization.go",
+      "audit/reality/raw/session44/sources/nexus/cmd/server/middleware/middleware.go",
+      "audit/reality/raw/session44/sources/main-route-and-auth-excerpts.json",
+      "audit/reality/raw/session44/retrieval/retrieve.py",
+      "audit/reality/raw/session44/retrieval/retrieval-receipt.json",
+      "audit/reality/raw/session44/source-hashes.json",
+      "audit/reality/raw/session44/independent-receipt-analysis.json",
+      "audit/reality/raw/session44/manifest.json",
+      "audit/reality/workers/session44-independent.json"
+    ],
+    "ttl_precision_repair": {
+      "report_section": "ttl_precision_repair",
+      "runtime_receipts": "none-created-turn-interrupted",
+      "source_before": {
+        "path": "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session.go",
+        "bytes": 6589,
+        "sha256": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92"
+      },
+      "source_after": {
+        "path": "nexus/cmd/server/auth_session.go",
+        "bytes": 6545,
+        "sha256": "d933441e09a6215cf29fe9c5d7c912add625a11ca3ac74b4d4da74dd4526c684"
+      },
+      "test_before": {
+        "path": "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session_test.go",
+        "bytes": 12226,
+        "sha256": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d"
+      },
+      "test_after": {
+        "path": "nexus/cmd/server/auth_session_test.go",
+        "bytes": 12909,
+        "sha256": "13825e9d8d1955a3a9428bcdebfde2474ceaeb70709618fce2016ef3ea2e0f47"
+      }
+    }
+  },
+  "handoff": {
+    "bounded_session_repair_ready_for_integrated_review": true,
+    "requested_production_changes_made": false,
+    "follow_up": "Main may accept the exact R25 bounded endpoint candidate; carry SESSION44-01 as a low-severity precision correction and retain integrated source10/full-project gates separately."
+  },
+  "ttl_precision_repair": {
+    "id": "SESSION44-01",
+    "verdict": "SOURCE_REPAIR_APPLIED_RUNTIME_UNVERIFIED",
+    "scope": "Minimal auth_session.go timestamp construction only; no durable auth contract changes.",
+    "source": {
+      "path": "nexus/cmd/server/auth_session.go",
+      "before": {
+        "path": "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session.go",
+        "bytes": 6589,
+        "sha256": "2ff1d013ec41832286efff96b3159b1371dbc5f82903539ae5041e5498a04a92"
+      },
+      "after": {
+        "path": "nexus/cmd/server/auth_session.go",
+        "bytes": 6545,
+        "sha256": "d933441e09a6215cf29fe9c5d7c912add625a11ca3ac74b4d4da74dd4526c684"
+      },
+      "exact_diff": [
+        {
+          "line_area": "session mint timestamp construction",
+          "removed": "now := time.Now().Truncate(time.Second)",
+          "added": "now := time.Now()"
+        },
+        {
+          "line_area": "session mint timestamp construction",
+          "removed": "ExpiresAt: now.Add(ttl).Truncate(time.Second)",
+          "added": "ExpiresAt: now.Add(ttl)"
+        }
+      ],
+      "causal_effect": "CreatedAt and ExpiresAt retain the nanosecond precision of one captured now instant in the response/session value."
+    },
+    "focused_test": {
+      "path": "nexus/cmd/server/auth_session_test.go",
+      "test_name": "TestSession44FractionalTTLResponsePrecision",
+      "before": {
+        "path": "audit/reality/raw/session44/sources/nexus/cmd/server/auth_session_test.go",
+        "bytes": 12226,
+        "sha256": "518719bb8010a7099043fa5f694980fdfeb09ddaaff2bc9decfe5f6fcc157c8d"
+      },
+      "after": {
+        "path": "nexus/cmd/server/auth_session_test.go",
+        "bytes": 12909,
+        "sha256": "13825e9d8d1955a3a9428bcdebfde2474ceaeb70709618fce2016ef3ea2e0f47"
+      },
+      "assertion": "A requested 1.9s TTL must produce expires_at.Sub(created_at) == 1.9s and retain sub-second precision.",
+      "bounded_evidence": {
+        "red": "Not executed: the turn was interrupted before the isolated fixture run.",
+        "green": "Not executed: the turn was interrupted before the isolated fixture run.",
+        "execution_status": "NOT_RUN_TURN_INTERRUPTED",
+        "live_nodes_touched": false,
+        "broad_tests_started": false
+      }
+    },
+    "durable_contract": {
+      "status": "UNCHANGED_SECOND_RESOLUTION",
+      "reason": "persistAPISession in auth_session.go still formats SQLite created_at/expires_at values to whole seconds. Widening durable precision safely requires coordinated auth.go parsing, cache loading, SQL comparison, and migration-contract review, which is outside the explicitly bounded auth_session.go-only scope.",
+      "residual": "The endpoint response/session object is precision-preserving after this patch; durable enforcement remains subject to the existing second-resolution storage contract."
+    },
+    "exact_paths_changed": [
+      "nexus/cmd/server/auth_session.go",
+      "nexus/cmd/server/auth_session_test.go",
+      "audit/reality/workers/session44-independent.json"
+    ]
+  }
+}

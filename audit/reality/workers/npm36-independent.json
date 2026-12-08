@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "task": "NPM36-INDEPENDENT",
+  "review_date": "2026-12-08",
+  "completed_after": "R30-CLI-RETRY-SAFETY",
+  "status": "Fixture claims independently verified; pre-existing agent destination contract defect and known packaging gap remain open.",
+  "scope": {
+    "read_only_sources": [
+      "npm-package/bin/fabric.js",
+      "npm-package/bin/download.js",
+      "npm-package/bin/artifacts.js",
+      "npm-package/bin/child.js",
+      "npm-package/bin/connect.js",
+      "npm-package/bin/server.js",
+      "npm-package/bin/agent.js",
+      "npm-package/package.json",
+      "scripts/reality/npm33.test.cjs",
+      "audit/reality/raw/npm33/preimage",
+      "sentry/cmd/agent/main.go"
+    ],
+    "repository_writes": [
+      "audit/reality/workers/npm36-independent.json",
+      "audit/reality/raw/npm36-independent/**"
+    ],
+    "other_agents": 0,
+    "production_deployments": 0,
+    "central_audit_tasks_plans_edits": 0,
+    "compute": "All test/process execution via ms-offload; local filesystem inspection/copy/hash/edit only. Independent reruns used two concurrent tasks, each restricted to two CPUs. ms-pull retrieved resulting evidence."
+  },
+  "input": {
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-npm33-20261208",
+    "independent_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-npm36-independent-20261208",
+    "archive_sha256": "8f5b3cadadc96cdf8c18bfbc5f710b4e9e9f48c619a48fa05c095828761a07d8",
+    "archive_sha256_matches_supplied": true,
+    "file_count": 21,
+    "all_packet_manifest_and_live_hashes_match": true,
+    "source_hashes": {
+      "npm-package/bin/fabric.js": "cd2bee934a5e3872af891719b9ccaed98f702a03faca10eb3fee04658b6fabca",
+      "npm-package/bin/download.js": "4e0329019819b97127637ce8bb96d224e610d9096431e88408d6390496b9285e",
+      "npm-package/bin/artifacts.js": "75e05463f7413c41907945c807422120fd03eb27e32d76f11da736cdd8f1f7e8",
+      "npm-package/bin/child.js": "3c2c9691a67931855bbb4090bf76ec759da4d6fed66a1dac8bc4ab16222e9f87",
+      "npm-package/bin/connect.js": "368a92fb40b6f603ca3f37095950bfb66aeb6ced0660ad65b2d03f4e88306c9c",
+      "npm-package/bin/server.js": "4e80683718307cd59835185a6d54bfae8a21d489f0cf638f7fb79ff976c44a8d",
+      "npm-package/bin/agent.js": "6d1bc4a74ede1e98269f1290544064099030315d2b69f836c14a8b710d033847",
+      "npm-package/package.json": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "scripts/reality/npm33.test.cjs": "c219558b10539c798c8488d662bd67c34e62321ccfff69fc5e6d9d64f593d033",
+      "audit/reality/raw/npm33/preimage/npm-package/bin/fabric.js": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "audit/reality/raw/npm33/preimage/npm-package/bin/download.js": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "audit/reality/raw/npm33/preimage/npm-package/package.json": "e6297543a7a68c305e4ed4678ee977d17ef3d3bdc3a6e31e7cae4aae9404a192",
+      "audit/reality/raw/npm33/preimage/npm-package/bin/connect.js": "2f8bd7cb47aae6882f8ec6adf0476c200fd58aa91695202295c1b585d8e0c967",
+      "audit/reality/raw/npm33/preimage/npm-package/bin/server.js": "bba254acdb155c0066bedcacca17fd1b16d2e4ec9bf3b8267be85cd43771b0b4",
+      "audit/reality/raw/npm33/preimage/npm-package/bin/agent.js": "3c9c1368ae2c12390dd5680faceaed344e717bad5f26946f4eadd5bcbc4074ed",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/seal_source_jobs.py": "cce51b5cccb164497a3f6bc26706fee47e542e4f17ce50b956ef862a99c8622a",
+      "scripts/reality/collect_source_results.py": "bdad549fe87919bdf7b864b3db263f87398ec424a6451fba6c284361077fbf75",
+      "scripts/reality/node_bootstrap.py": "c2ecfd3c712e3cef2a7e6d38bdf783c9b3702bd6789876f1fe060ee2f4774061"
+    }
+  },
+  "receipt_review": {
+    "count": 20,
+    "all_independently_bound": true,
+    "checks": [
+      "Recompute archive SHA256 from compressed bytes.",
+      "Decode packet; recompute all21 file digests and compare packet SHA map, manifest and live sources/preimages.",
+      "Recompute each canonical job SHA256 using recursive key sort and compact JSON, excluding files/cohort_id/attempt_id/job_sha256, matching packet_worker.py.",
+      "Match each unique ID, cohort, attempt, job digest, source archive and exact command argv.",
+      "Compare all source and final_source hashes to packet; require complete output, no timeout/overflow and reaped owned process group.",
+      "Match repository and staged compressed receipt bytes.",
+      "Parse top-level TAP case names/status and exact totals; match each shard anchored regex against original full case list; reconcile union/uniqueness."
+    ],
+    "coverage": {
+      "current_shards": 19,
+      "current_selected": 38,
+      "current_unique": 38,
+      "expected_cases": 38,
+      "missing": [],
+      "duplicates": [],
+      "registered_but_not_selected": 684,
+      "reported_skips": 0,
+      "denominator": "38 distinct executed current fixture cases; 19 shards x 2 selected. Node22 omits the other36 per shard rather than reporting them as skips. Do not count unselected registrations or original failures as current passes."
+    },
+    "current": {
+      "tests": 38,
+      "pass": 38,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "original": {
+      "tests": 38,
+      "pass": 7,
+      "fail": 31,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "original_expected_failure_is_not_a_product_pass": true,
+    "selection_warning": "Node22 filtered output contains2 executed tests per current shard and zero reported skips. The36 nonselected registrations per shard do not enter the pass denominator. 19x38 registrations are not722 executed passes.",
+    "receipt_claim_limit": "Source/job identity and captured process evidence, not cryptographic remote attestation, physical-node independence or live capacity."
+  },
+  "independent_execution": {
+    "driver": "audit/reality/raw/npm36-independent/driver36.py",
+    "worker": "audit/reality/raw/npm36-independent/worker36.py",
+    "commands": [
+      {
+        "entry": "ms-offload \"msc rs status >/dev/null; python3 driver36.py\"",
+        "cwd": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-npm36-independent-20261208"
+      },
+      {
+        "entry": "ms-pull",
+        "cwd": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-npm36-independent-20261208"
+      }
+    ],
+    "current": {
+      "host": "studio-yooounknown-node-04-281381-ecc8-64c8fbf49f-9f2m2",
+      "node_version": "v22.16.0",
+      "node_sha256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "argv": [
+        "/home/ms-terminal/.cache/codex-reality-node-v22.16.0-linux-x64/node-v22.16.0-linux-x64/bin/node",
+        "--test",
+        "--test-concurrency=2",
+        "scripts/reality/npm33.test.cjs"
+      ],
+      "exit_code": 0,
+      "totals": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_unchanged": true,
+      "receipt": "audit/reality/raw/npm36-independent/evidence/current.json"
+    },
+    "original": {
+      "host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+      "node_version": "v22.16.0",
+      "node_sha256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "argv": [
+        "/home/ms-terminal/.cache/codex-reality-node-v22.16.0-linux-x64/node-v22.16.0-linux-x64/bin/node",
+        "--test",
+        "--test-concurrency=2",
+        "scripts/reality/npm33.test.cjs"
+      ],
+      "env": {
+        "NPM33_PREIMAGE": "1"
+      },
+      "exit_code": 1,
+      "totals": {
+        "tests": 38,
+        "pass": 7,
+        "fail": 31,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_unchanged": true,
+      "receipt": "audit/reality/raw/npm36-independent/evidence/original.json"
+    },
+    "additional_probes": {
+      "test_functions": 11,
+      "totals": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit_code": 0,
+      "sha256": "ed30ec0313820f3b80f6eabce06f69143c272b1e143dc22e5338b1f378e4a7ff",
+      "path": "audit/reality/raw/npm36-independent/probe36.cjs",
+      "case_names": [
+        "actual pass-through preserves argument boundaries and auth environment",
+        "actual connect delegates tunnel arguments without shell interpretation",
+        "actual agent explicit token overrides inherited token and stays out of native argv",
+        "actual agent accepts supplied environment credential and fails when absent",
+        "records native destination contract mismatch without contacting network",
+        "actual computer enrollment disables storage and does not advertise invented bandwidth",
+        "actual native nonzero exit survives direct and all three shortcut paths",
+        "actual native SIGTERM remains nonzero through direct and nested shortcut",
+        "actual EACCES launch failure produces visible nonzero exit",
+        "actual forwarded SIGTERM terminates owned native child and reports 143",
+        "actual postinstall fails on absent required sentry without a success claim"
+      ],
+      "interpretation": "The destination mismatch probe passes by confirming and documenting the defect; it is not a successful enrollment test."
+    }
+  },
+  "test_scope": {
+    "npm33_cases": {
+      "vm_fixture": 35,
+      "real_child_exit": 3,
+      "total": 38
+    },
+    "three_real_children": [
+      {
+        "command": "status",
+        "fixture": "#!/bin/sh\nexit 23\n",
+        "expected_exit": 23
+      },
+      {
+        "command": "server",
+        "fixture": "#!/bin/sh\nexit 19\n",
+        "expected_exit": 19
+      },
+      {
+        "command": "agent",
+        "fixture": "#!/bin/sh\nexit 17\n",
+        "expected_exit": 17
+      }
+    ],
+    "three_child_limit": "Real OS child execution through fabric.js with synthetic shell files named as expected binaries. They do not execute shipped Go programs or actual shortcut entrypoints. Separate independent probes execute all shortcut entrypoints and synthetic executable children.",
+    "launch_exit_signal": "npm33 EventEmitter fixtures cover launch error, exit23, SIGTERM143, SIGINT130, listener removal and forwarding. Independent probes additionally cover actual EACCES, exit23 through direct/shortcut paths, native SIGTERM143, and forwarding SIGTERM to an owned real fixture.",
+    "credential_semantics": "Explicit agent --token overrides NEXUS_AUTH_TOKEN; environment fallback works; absent credentials fail, no invented development token. Parent auth vars remain available to client; agent native argv has no token. These checks use synthetic credentials only. Destination contract defect is separately open."
+  },
+  "findings": [
+    {
+      "id": "NPM36-F1",
+      "severity": "P1",
+      "status": "open; source review only",
+      "title": "Agent --server and computer enrollment URL do not set the native destination",
+      "locations": [
+        {
+          "path": "npm-package/bin/fabric.js",
+          "lines": [
+            136,
+            197
+          ]
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            2932,
+            2933,
+            2934,
+            2935,
+            2944
+          ]
+        }
+      ],
+      "preexisting_in_preserved_preimage": true,
+      "description": "Both wrappers set SENTRY_CORE_URL. The inspected native agent never reads that variable and consumes NEXUS_ADDR instead, defaulting localhost:9090. Inherited NEXUS_ADDR can therefore remain the active destination regardless of the requested URL.",
+      "evidence": [
+        "audit/reality/raw/npm36-independent/source-review.json",
+        "audit/reality/raw/npm36-independent/native-context.json",
+        "audit/reality/raw/npm36-independent/evidence/current.json"
+      ],
+      "fixture_blind_spot": "npm33 asserts SENTRY_CORE_URL equals requested URL, but does not check environment variable actually consumed by native agent. Its three real children only return fixture exit codes.",
+      "recommended_follow_up": "Align npm launcher destination conversion with native NEXUS_ADDR and scheme contract and add a contract regression. Do not equate --server assignment with working enrollment."
+    },
+    {
+      "id": "NPM36-F2",
+      "severity": "P1 release packaging gap",
+      "status": "known current gap; main owns actual current build fix",
+      "title": "Linux amd64 sentry artifact is absent from current package tree",
+      "path": "npm-package/bin/fabric-sentry-linux-amd64",
+      "description": "The linux-x64 map requires client/server/sentry. Local package bin inventory confirms sentry absent. With this tree, presence/postinstall checks must fail and agent/computer enrollment cannot launch its required artifact.",
+      "evidence": "audit/reality/raw/npm36-independent/artifact-observation.json",
+      "source_fix_applied": false
+    }
+  ],
+  "practical_limits": [
+    "No executable integrity, authenticity, reproducible-build or release attestation. Package file presence and synthetic fixture execution prove no shipped native program functionality.",
+    "No live server, native agent connection, authenticated enrollment, tunnel traffic, bandwidth, capacity, production deployment or cross-platform execution claim.",
+    "Platform matrix is simulated in VM; actual process tests ran Linux amd64 with cached Node22.16.0. Windows/macOS/arm64 runtimes were not executed.",
+    "Original control uses preserved entrypoint source and fallback helper files that old source does not import; it is not an original build reproduction.",
+    "Known linux-amd64 sentry packaging gap remains for main to repair. Native destination contract gap remains open; npm sources were not changed by this review."
+  ],
+  "evidence_manifest": "audit/reality/raw/npm36-independent/evidence-manifest.json",
+  "evidence_files": 37
+}

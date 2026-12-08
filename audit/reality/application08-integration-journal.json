@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:16:35.317Z",
+  "evidence_report": "audit/reality/workers/volume-heartbeat-08-repair.json",
+  "evidence_report_sha256": "3639d501acdeac354175c0b0c225895f0661b86bfdc500789286986d69731e86",
+  "changes": [
+    {
+      "path": "nexus/internal/ddos/detector.go",
+      "before": "f5edbc6d546c0436ec6a3d08b3c82cece936093bb802cd8fd7a1e7e2e01e2114",
+      "after": "5510798143573b94ea537b13f347be49fe6560950bb6bbead44c89873445aac2",
+      "meaning": "Only positive byte-volume deviation can support flood anomaly or blacklist. Upward extreme-spike guard still passes."
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "before": "fd6a162c982480056d820ea1c59e7ef2f761eaeecbbc9763f9191b38e852928b",
+      "after": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+      "meaning": "Missing stats collector returns an explicit error before sampling. No successful synthetic telemetry or connection publication."
+    }
+  ],
+  "scope": "Local source integration of the exact causally tested candidates. Preserve source07 source packets and all user files."
+}

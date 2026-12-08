@@ -1,0 +1,620 @@
+{
+  "schema": 1,
+  "status": "FROZEN",
+  "review_date": "2026-12-07",
+  "review_type": "independent_executor_preimage05_negative_control",
+  "verdict": "REJECT",
+  "all_expected": false,
+  "conclusion": "The frozen reconciler rejects the sealed one-job input before receipt classification because seven returned evidence paths are outside the source map. Independent inspection supports the retained executor negative-control assertion failures and restoration within the stated scope; it does not override the frozen rejection or original05 REJECT.",
+  "scope": {
+    "writes": [
+      "audit/reality/workers/integration-05-independent-negative-control-review.json",
+      "audit/reality/raw/integration-05-independent-negative-control/"
+    ],
+    "production_edits": false,
+    "component_jobs_rerun": false,
+    "frozen_reconciler_executions": 1,
+    "local_shell_or_test_execution": false,
+    "shell_transport": "ms-offload; artifact retrieval with ms-pull",
+    "physical_ownership": "UNKNOWN"
+  },
+  "frozen_reconciliation": {
+    "report": "audit/reality/raw/integration-05-independent-negative-control/output/reconciliation.json",
+    "execution": "audit/reality/raw/integration-05-independent-negative-control/output/execution.json",
+    "reconciler_path": "scripts/reality/reconcile_source_results.py",
+    "reconciler_sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+    "argv": [
+      "/usr/local/bin/python3",
+      "scripts/reality/reconcile_source_results.py",
+      "--source",
+      "inputs/source-partition1.json",
+      "--jobs",
+      "inputs/jobs.json",
+      "--receipts",
+      "inputs/receipts",
+      "--archive-sha256",
+      "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+      "--final-source",
+      "inputs/format-oracle-05.json",
+      "--output",
+      "/tmp/mscompute/omegavps-independent-negative-control-20261207-05/output/reconciliation.json"
+    ],
+    "python_version": "3.12.13",
+    "started_unix": 1796661962.637488,
+    "finished_unix": 1796661963.329237,
+    "exit_code": 2,
+    "verdict": "REJECT",
+    "errors": [
+      "INPUT_INVALID"
+    ],
+    "exception": {
+      "type": "ValueError",
+      "message": "invalid returned file contract",
+      "message_evidence": "Independent prepare() diagnostic; CLI itself reports error_type ValueError without the message."
+    },
+    "source_evidence": {
+      "path": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "lines": [
+        181,
+        182,
+        183
+      ],
+      "rule": "return_files must be unique safe paths wholly contained in initial source keys"
+    },
+    "out_of_source_return_paths": [
+      "negative-control-evidence/formatted-distributed.go.fixture",
+      "negative-control-evidence/old04-distributed.go.fixture",
+      "negative-control-evidence/original-tracked-sha256.json",
+      "negative-control-evidence/restored-tracked-sha256.json",
+      "negative-control-evidence/executor-preimage.stdout.jsonl",
+      "negative-control-evidence/executor-preimage.stderr.txt",
+      "negative-control-evidence/receipt.json"
+    ],
+    "frozen_cli_receipt_classifications": 0,
+    "contract_modified": false
+  },
+  "provenance": {
+    "cohort_id": "reality-final05-controls",
+    "job_id": "INTEGRATION-05-EXECUTOR-PREIMAGE",
+    "attempt_id": "integration-05-executor-preimage-attempt-01",
+    "job_sha256": "5bbdaf39cc3fd50f2f3870ec9af1121c3b12d0cd90f0e599300ed824267ddac7",
+    "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_files": 752,
+    "format_paths": 108,
+    "original_source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "original_task_count": 22,
+    "partition_manifest_sha256": "bcfa15c162d8f155d271759f31b3e24b707abbed08adfb44df6fa89ec8cbd0cd",
+    "partition_task_count": 1,
+    "partition_changes_only_task_count_and_explicit_provenance": true,
+    "partition_provenance": {
+      "original_source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+      "original_task_count": 22,
+      "planned_cohort_id": "reality-final05-controls",
+      "reason": "Explicit one-job negative-control partition; archive/source hashes/format contract unchanged; original05 and corrective-build receipts remain foreign and cannot qualify this control."
+    },
+    "sealed_jobs_sha256": "2d814612f9f8d9802658162adf0f1be8f19eb71261fd29af256ce368e4ec80f0",
+    "sealed_tasks_sha256": "53c8e07a5d3a847ed80deda10b9d945d9b1ea7c73a2e211b3f5c1327190b44b4",
+    "independent_format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "source04_manifest_sha256": "ed517b79514acb9ba08e70032441d248728d3b797659578f9eb6d3e209500aac",
+    "control_receipt": {
+      "file": "node-17--INTEGRATION-05-EXECUTOR-PREIMAGE-125676-1796660036007389644.json.z",
+      "compressed_sha256": "dc7ecedbca4f5ce6e75b2bb1382fdfbe3020c13ea0ff81611050288c6cbaa6e3",
+      "decoded_sha256": "dee0cbb2c8875b0ff3619155651bef2a6cd478c209343a96b3d71b0e8d0db075",
+      "node": "node-17",
+      "toolchain": "go version go1.26.3 linux/amd64",
+      "all_expected_field": true
+    }
+  },
+  "foreign_receipts": {
+    "inventory": "audit/reality/raw/integration-05-independent-negative-control/output/receipt-exclusion-inventory.json",
+    "scope": "Separate independent exclusion inventory, not classifications emitted by the rejected frozen CLI",
+    "collection_count": 24,
+    "foreign_not_used": 23,
+    "foreign_composition": {
+      "original05": 22,
+      "build_correction": 1
+    },
+    "planned_matches": 1,
+    "control_inventory_verdict": "NOT_ACCEPTED",
+    "collection_issues": [],
+    "acceptance_from_foreign_receipts": false
+  },
+  "negative_control_content": {
+    "verdict": "SUPPORTED_WITHIN_RETAINED_SCOPE",
+    "evidence": "audit/reality/raw/integration-05-independent-negative-control/output/control-evidence-checks.json",
+    "checks": {
+      "partition_changes_only_task_count_and_provenance": true,
+      "original_task_count_22_partition_1": true,
+      "canonical_job_digest_matches": true,
+      "task_payload_equals_sealed_job": true,
+      "all_24_receipts_indexed_without_collection_issues": true,
+      "foreign_23_excluded": true,
+      "archive_packet_matches_all_752_source_hashes": true,
+      "initial_receipt_map_matches_manifest": true,
+      "final_receipt_map_matches_independent_oracle": true,
+      "tracked_752_source_hashes_match_independent_oracle": true,
+      "tracked_before_after_maps_and_bytes_equal": true,
+      "restored_bytes_equal_formatted_and_archive_executor": true,
+      "restored_digest_matches_independent_oracle": true,
+      "preimage_matches_source04_manifest_and_embedded_fixture": true,
+      "source04_archive_binding_matches": true,
+      "source05_archive_binding_matches": true,
+      "named_runs_and_failures_match_six_expected_names": true,
+      "four_leaf_assertion_outputs_observed": true,
+      "package_fail_observed": true,
+      "go_exit_1_and_no_inner_timeout": true,
+      "both_frozen_command_checks_pass": true,
+      "captured_go_stdout_matches_command_stdout": true,
+      "captured_DATA_RACE_marker_absent": true,
+      "captured_build_failed_marker_absent": true,
+      "original05_report_remains_REJECT": true
+    },
+    "checks_false": [],
+    "causal_receipt": {
+      "accepted": true,
+      "causal_control": "executor_04_preimage_05_dependencies",
+      "failed_tests": [
+        "TestDistributedDispatchContextCancellationProperty",
+        "TestDistributedDispatchContextCancellationProperty/command",
+        "TestDistributedDispatchContextCancellationProperty/input",
+        "TestDistributedDispatchContextReleasedOnResult",
+        "TestDistributedDispatchContextReleasedOnResult/false",
+        "TestDistributedDispatchContextReleasedOnResult/true"
+      ],
+      "go_exit_code": 1,
+      "named_assertion_red": true,
+      "original_formatted_sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+      "preimage_bytes": 11936,
+      "preimage_sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+      "problem": null,
+      "restored": true,
+      "restored_formatted_sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+      "run_tests": [
+        "TestDistributedDispatchContextCancellationProperty",
+        "TestDistributedDispatchContextCancellationProperty/command",
+        "TestDistributedDispatchContextCancellationProperty/input",
+        "TestDistributedDispatchContextReleasedOnResult",
+        "TestDistributedDispatchContextReleasedOnResult/false",
+        "TestDistributedDispatchContextReleasedOnResult/true"
+      ],
+      "source04_archive_sha256": "f14640d7a44a48e51fadbb30a1e72c8b3d4f0c1a1967cac3ba36b4c48e37f2df",
+      "source05_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+      "tracked_files": 753,
+      "tracked_hash_equality": true
+    },
+    "causal_receipt_accepted_field_is_not_frozen_reconciler_acceptance": true,
+    "source04_fixture_sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+    "formatted05_executor_sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+    "restored_executor_equals_archive_and_formatted_fixture": true,
+    "original_and_restored_tracked_map_sha256": "6691cf692b8dd7b4869911b6fc89c8f6fce468a6cb12560130ed919f92eb5613",
+    "original_and_restored_maps_byte_equal": true,
+    "tracked_entries": 753,
+    "sealed_source_entries": 752,
+    "extra_tracked_paths": [
+      "scripts/audit/__pycache__/cluster_bootstrap.cpython-312.pyc"
+    ],
+    "all_752_tracked_source_entries_match_independent_oracle": true,
+    "original_receipt_initial_source_map_matches_archive": true,
+    "original_receipt_final_source_map_matches_oracle": true,
+    "named_red": {
+      "command": "go test -race -json -count=1 ./internal/executor -run ^TestDistributedDispatchContext",
+      "exit_code": 1,
+      "go_json_rows": 35,
+      "named_run_count": 6,
+      "named_failed_count": 6,
+      "failed_parent_tests": 2,
+      "assertion_failing_leaf_subtests": 4,
+      "failed_tests": [
+        "TestDistributedDispatchContextCancellationProperty",
+        "TestDistributedDispatchContextCancellationProperty/command",
+        "TestDistributedDispatchContextCancellationProperty/input",
+        "TestDistributedDispatchContextReleasedOnResult",
+        "TestDistributedDispatchContextReleasedOnResult/false",
+        "TestDistributedDispatchContextReleasedOnResult/true"
+      ],
+      "assertion_outputs": [
+        {
+          "jsonl_line": 7,
+          "test": "TestDistributedDispatchContextCancellationProperty/command",
+          "output": "    context_dispatch_property_test.go:114: context-capable registry was dispatched through the legacy method\n"
+        },
+        {
+          "jsonl_line": 14,
+          "test": "TestDistributedDispatchContextCancellationProperty/input",
+          "output": "    context_dispatch_property_test.go:114: context-capable registry was dispatched through the legacy method\n"
+        },
+        {
+          "jsonl_line": 23,
+          "test": "TestDistributedDispatchContextReleasedOnResult/false",
+          "output": "    context_dispatch_property_test.go:177: result used legacy dispatch despite context capability\n"
+        },
+        {
+          "jsonl_line": 28,
+          "test": "TestDistributedDispatchContextReleasedOnResult/true",
+          "output": "    context_dispatch_property_test.go:177: result used legacy dispatch despite context capability\n"
+        }
+      ],
+      "test_source": {
+        "path": "nexus/internal/executor/context_dispatch_property_test.go",
+        "sha256": "519e7df712d5ea458f0e116735542545c08d9cdf11f547604fcdb2adbadfca44",
+        "line_evidence": [
+          {
+            "path": "nexus/internal/executor/context_dispatch_property_test.go",
+            "line": 114,
+            "text": "\t\t\t\tt.Fatal(\"context-capable registry was dispatched through the legacy method\")"
+          },
+          {
+            "path": "nexus/internal/executor/context_dispatch_property_test.go",
+            "line": 177,
+            "text": "\t\t\t\tt.Fatal(\"result used legacy dispatch despite context capability\")"
+          }
+        ]
+      },
+      "package_failure_jsonl_line": 35,
+      "actual_assertion_failure_observed": true,
+      "compile_only_failure": false,
+      "build_failed_marker_observed": false,
+      "DATA_RACE_marker_observed": false,
+      "captured_go_stderr_bytes": 0,
+      "scope_limit": "Four leaf tests fail at the legacy-dispatch assertion. Their later cancellation/deadline assertions are not shown to execute after Fatal."
+    },
+    "frozen_command_contract_checks": [
+      {
+        "index": 0,
+        "expected_exit": 0,
+        "observed_exit": 0,
+        "verdict": "PASS",
+        "errors": []
+      },
+      {
+        "index": 1,
+        "expected_exit": 1,
+        "observed_exit": 1,
+        "test_counts": {
+          "format": "go-json",
+          "valid": true,
+          "tests_run": 6,
+          "skipped": 0,
+          "tests_executed": 6,
+          "packages_completed": [
+            "github.com/omega-vps/nexus/internal/executor"
+          ]
+        },
+        "verdict": "PASS",
+        "errors": []
+      }
+    ]
+  },
+  "preserved_original05": {
+    "path": "audit/reality/workers/integration-05-independent-reconciliation.json",
+    "sha256": "2089543cfde86260aa9adda9d454b4e797bbe7bd253869e67a2e718b097d7c97",
+    "verdict": "REJECT",
+    "expected_attempts": 22,
+    "receipt_verdict_counts": {
+      "REJECT": 1,
+      "PASS": 21
+    },
+    "unchanged": true,
+    "rewrite_or_merge_performed": false
+  },
+  "readback": {
+    "retrieved_files_hash_verified": 14,
+    "bundle_sha256": "cc874a55d10059f995d4e800cf694caab6b19c3d17521ade2bf22f2fbe36895c",
+    "pinned_inputs_hash_verified": 34,
+    "original_artifacts_hash_verified_unchanged": 32,
+    "original_artifacts": [
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/source-manifest.json",
+        "sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+        "bytes": 91874
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/negative-control-jobs.json",
+        "sha256": "2d814612f9f8d9802658162adf0f1be8f19eb71261fd29af256ce368e4ec80f0",
+        "bytes": 31352
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/negative-control-tasks.txt",
+        "sha256": "53c8e07a5d3a847ed80deda10b9d945d9b1ea7c73a2e211b3f5c1327190b44b4",
+        "bytes": 39294
+      },
+      {
+        "path": "audit/reality/workers/integration-05-independent-format-oracle.json",
+        "sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "bytes": 92424
+      },
+      {
+        "path": "audit/reality/integration-source-04.json",
+        "sha256": "ed517b79514acb9ba08e70032441d248728d3b797659578f9eb6d3e209500aac",
+        "bytes": 89790
+      },
+      {
+        "path": "audit/reality/workers/integration-05-independent-reconciliation.json",
+        "sha256": "2089543cfde86260aa9adda9d454b4e797bbe7bd253869e67a2e718b097d7c97",
+        "bytes": 39456
+      },
+      {
+        "path": "scripts/reality/reconcile_source_results.py",
+        "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+        "bytes": 28997
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/collection.json",
+        "sha256": "7cb61b6aa0be85a0366b8d7ce6dd0ff35ab70fe8382f347639e93c1003b6e0c4",
+        "bytes": 16965
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-01--INTEGRATION-05-CHAOS-HARNESS-111351-1796652973413669261.json.z",
+        "sha256": "9720763750f93d595bab2062a2efc9ce2d0bc22f349224be8d57386fcd3e13fc",
+        "bytes": 82423
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-01--INTEGRATION-05-SERVER-BUILD-111464-1796653074925933218.json.z",
+        "sha256": "78db942b5740183825dc032f6e0ff5f3ab4190edb44742cd0130a3554983dcc7",
+        "bytes": 80063
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-02--INTEGRATION-05-SENTRY-OTHER-2-1000950-1796652983791830418.json.z",
+        "sha256": "94dec0655a4dd1076ceff767310dc999efab6453ac14d8b951cf241488bba253",
+        "bytes": 88453
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-03--INTEGRATION-05-BANDWIDTH-BUILD-122000-1796653611625244181.json.z",
+        "sha256": "65578594fe4b3605c60057f8c7c63dae45e776e451411c7a35f486af959c6391",
+        "bytes": 79627
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-03--INTEGRATION-05-NEXUS-OTHER-3-120431-1796653075554485773.json.z",
+        "sha256": "a6f1b4e8ba4bc92ae321ae440ed51873a27a4d8d112478281b8fb9e6948c38b9",
+        "bytes": 130109
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-04--INTEGRATION-05-NEXUS-OTHER-2-527458-1796653009308531730.json.z",
+        "sha256": "a65cd1f83af8f92071facc9b6567efa73819c81ffd5b5599cfcb6a6d37322cfc",
+        "bytes": 133554
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-05--INTEGRATION-05-SERVER-444085-1796653010965558734.json.z",
+        "sha256": "1a8735bcd9509583c55eb4a39102e4f8c57e6dfb37e5279affdbac21ffc57a5d",
+        "bytes": 703755
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-06--INTEGRATION-05-NEXUS-OTHER-1-466841-1796653002073050047.json.z",
+        "sha256": "900cca83519a9e207f477f0a97f2f4a0ab159a9978b6938730aa0a9342ec6105",
+        "bytes": 174461
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-07--INTEGRATION-05-FABRIC-439327-1796652983863173982.json.z",
+        "sha256": "ae36327937ae5b00c36c7121d987c0a5dbc8dff99c9f1bcf334840c286e7c7a7",
+        "bytes": 101237
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-08--INTEGRATION-05-SCALE_TEST-436545-1796653067824061966.json.z",
+        "sha256": "b2b28251b021a5269728c4f6d09ff14b2563489eeb9eb12c8e7a0af607bbff90",
+        "bytes": 88148
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-09--INTEGRATION-05-SENTRY-OTHER-0-442060-1796652984504001364.json.z",
+        "sha256": "a6ff946874006465c904e829a670e8179bd0c4eee8e76bc359a41f3f1b50d378",
+        "bytes": 90787
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-10--INTEGRATION-05-CLIENT-426000-1796652973985214054.json.z",
+        "sha256": "cc6de2a3f99ae08e94603f4776a4d56e11ed2e55742a6b031f4e52b2d648e9ce",
+        "bytes": 81745
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-11--INTEGRATION-05-OWNERSHIP-420392-1796652979049166724.json.z",
+        "sha256": "44e82f6b8e707b5b6ecf4d38f23c8dc2d4110d88a5e952cab386c553aded9329",
+        "bytes": 103006
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-12--INTEGRATION-05-SENTRY-AGENT-433081-1796653066768387485.json.z",
+        "sha256": "68d4450a210d36b89df7bb9bf951943a0bb5a7479db09c7b647c648857e9d305",
+        "bytes": 116151
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-13--INTEGRATION-05-SENTRY-OTHER-3-417470-1796652983071498036.json.z",
+        "sha256": "0b49352f7b40486f15f0666ab8b9fec4dd69699ea8a80f0008beae78d1f22981",
+        "bytes": 95732
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-14--INTEGRATION-05-FLEET-EXEC-440144-1796652976198591430.json.z",
+        "sha256": "c94433400e2dded8e48cfa18a391ea7ab28b42e83266f015988d3131a078c582",
+        "bytes": 99115
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-15--INTEGRATION-05-UI-107142-1796652979059434628.json.z",
+        "sha256": "85423757e72950d4e2371ba6ee8b8a2a11e235810764d910f171111625ab3fb7",
+        "bytes": 87236
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-16--INTEGRATION-05-NEXUS-OTHER-0-125534-1796653022849688407.json.z",
+        "sha256": "6d9d8aa720d80b16cd14599d4eae767c619eff178749343e672089a8dfae8bc3",
+        "bytes": 174293
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-17--INTEGRATION-05-AUTH-115011-1796652991071155232.json.z",
+        "sha256": "8d99868a168c206745d8131344070dbd529d7e455d3a563d3c56e092a4f405ee",
+        "bytes": 93561
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-17--INTEGRATION-05-EXECUTOR-PREIMAGE-125676-1796660036007389644.json.z",
+        "sha256": "dc7ecedbca4f5ce6e75b2bb1382fdfbe3020c13ea0ff81611050288c6cbaa6e3",
+        "bytes": 193057
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-17--INTEGRATION-05-PROTOCOL-114953-1796652972162766651.json.z",
+        "sha256": "aa5d897b4433842f4ef91d092bc2447ae76fdd07bbbd4fb1638bed84271c254a",
+        "bytes": 87927
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-17--INTEGRATION-05-SENTRY-BUILDS-115079-1796653024533503114.json.z",
+        "sha256": "dfbe73b8f20695047706348cb35e090c93f7b6e03d9b7618b43a67b2b43a16e8",
+        "bytes": 79996
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-18--INTEGRATION-05-SENTRY-OTHER-1-111705-1796652987290054527.json.z",
+        "sha256": "e5d79e718514363c0f635ed857b5ec64f9ea48c6f1fa6850a3c9bb0f05b0b465",
+        "bytes": 88617
+      },
+      {
+        "path": "audit/reality/raw/integration-05-executor-preimage/node-19--INTEGRATION-05-SENTRY-PRODUCERS-106484-1796652983317427743.json.z",
+        "sha256": "3c8e1cf4ca12138bae3e7e913e0282272e9a5c5f2c32ded88d3d314e4e539561",
+        "bytes": 91571
+      }
+    ],
+    "raw_artifacts": [
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/input-digests.json",
+        "sha256": "c7facc4b63f2b3119bcf17ad3247a7282ccf4aa1e35c568d09ff3e9baa094175",
+        "bytes": 4848
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/run_reconciliation.py",
+        "sha256": "eb8c48d6361c35ad07ae1bc76235e04fccac96d109e292e83e060b454493ae2e",
+        "bytes": 12725
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/retrieve_output.py",
+        "sha256": "68f5a02755cb1c5be7b692c8edabb3bccd203de808854c7d3ca60e90225d68af",
+        "bytes": 2942
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/retrieval-receipt.json",
+        "sha256": "16191bdc5de6a9ba386454c0282c58c54dc6113d57278a49c8d440728b05aa31",
+        "bytes": 3102
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/retrieval-bundle.json.z",
+        "sha256": "cc874a55d10059f995d4e800cf694caab6b19c3d17521ade2bf22f2fbe36895c",
+        "bytes": 117213
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/transport-observations.json",
+        "sha256": "846576cc86e916e6ead143ead5011269d7427ad00e15db2955710e89c902bba5",
+        "bytes": 1795
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/control-evidence-checks.json",
+        "sha256": "1ef9228694f7644d134b15d60dd1aa82a20573e7e32806dfc3df2a6746d9ecd5",
+        "bytes": 8076
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/execution.json",
+        "sha256": "6ea4a16dea5d93a48a583b947ba01c93fd32ad6bcc31eda6e394a3ba2d23c706",
+        "bytes": 1712
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/receipt-exclusion-inventory.json",
+        "sha256": "28f0ceb156ab1890aee79fb87bef6f1042cbd2b4c0fcd9cef9d255bd5058bb4f",
+        "bytes": 12021
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/reconcile.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/reconcile.stdout.txt",
+        "sha256": "a9586c89b9516930e48a89d919eac121f2880622bee66fbcd7a8a393a52020b7",
+        "bytes": 135
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/reconciliation.json",
+        "sha256": "a9586c89b9516930e48a89d919eac121f2880622bee66fbcd7a8a393a52020b7",
+        "bytes": 135
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/executor-preimage.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/executor-preimage.stdout.jsonl",
+        "sha256": "c796c101a98365cd1ccca9046f23406d755d610a569cf809313e1312916d3433",
+        "bytes": 8084
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/formatted-distributed.go.fixture",
+        "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+        "bytes": 12303
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/old04-distributed.go.fixture",
+        "sha256": "8d0ae2e8d6df518920f1d5af9c47f954f849a274ba55d066b981ebff3971cdc9",
+        "bytes": 11936
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/original-tracked-sha256.json",
+        "sha256": "6691cf692b8dd7b4869911b6fc89c8f6fce468a6cb12560130ed919f92eb5613",
+        "bytes": 82288
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/receipt.json",
+        "sha256": "12444acbb1bab295c8c6550f6fff126d8c3ac21835a2ac1a738a6343eab1d075",
+        "bytes": 1375
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/negative-control-evidence/restored-tracked-sha256.json",
+        "sha256": "6691cf692b8dd7b4869911b6fc89c8f6fce468a6cb12560130ed919f92eb5613",
+        "bytes": 82288
+      },
+      {
+        "path": "audit/reality/raw/integration-05-independent-negative-control/output/returned/nexus/internal/executor/distributed.go",
+        "sha256": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+        "bytes": 12303
+      }
+    ],
+    "input_sha256": {
+      "inputs/source-original22.json": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+      "inputs/source-partition1.json": "bcfa15c162d8f155d271759f31b3e24b707abbed08adfb44df6fa89ec8cbd0cd",
+      "inputs/jobs.json": "2d814612f9f8d9802658162adf0f1be8f19eb71261fd29af256ce368e4ec80f0",
+      "inputs/tasks.txt": "53c8e07a5d3a847ed80deda10b9d945d9b1ea7c73a2e211b3f5c1327190b44b4",
+      "inputs/format-oracle-05.json": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+      "inputs/source04-manifest.json": "ed517b79514acb9ba08e70032441d248728d3b797659578f9eb6d3e209500aac",
+      "inputs/source-packet.json.z": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+      "inputs/original05-reconciliation.json": "2089543cfde86260aa9adda9d454b4e797bbe7bd253869e67a2e718b097d7c97",
+      "scripts/reality/reconcile_source_results.py": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "inputs/receipts/collection.json": "7cb61b6aa0be85a0366b8d7ce6dd0ff35ab70fe8382f347639e93c1003b6e0c4",
+      "inputs/receipts/node-01--INTEGRATION-05-CHAOS-HARNESS-111351-1796652973413669261.json.z": "9720763750f93d595bab2062a2efc9ce2d0bc22f349224be8d57386fcd3e13fc",
+      "inputs/receipts/node-01--INTEGRATION-05-SERVER-BUILD-111464-1796653074925933218.json.z": "78db942b5740183825dc032f6e0ff5f3ab4190edb44742cd0130a3554983dcc7",
+      "inputs/receipts/node-02--INTEGRATION-05-SENTRY-OTHER-2-1000950-1796652983791830418.json.z": "94dec0655a4dd1076ceff767310dc999efab6453ac14d8b951cf241488bba253",
+      "inputs/receipts/node-03--INTEGRATION-05-BANDWIDTH-BUILD-122000-1796653611625244181.json.z": "65578594fe4b3605c60057f8c7c63dae45e776e451411c7a35f486af959c6391",
+      "inputs/receipts/node-03--INTEGRATION-05-NEXUS-OTHER-3-120431-1796653075554485773.json.z": "a6f1b4e8ba4bc92ae321ae440ed51873a27a4d8d112478281b8fb9e6948c38b9",
+      "inputs/receipts/node-04--INTEGRATION-05-NEXUS-OTHER-2-527458-1796653009308531730.json.z": "a65cd1f83af8f92071facc9b6567efa73819c81ffd5b5599cfcb6a6d37322cfc",
+      "inputs/receipts/node-05--INTEGRATION-05-SERVER-444085-1796653010965558734.json.z": "1a8735bcd9509583c55eb4a39102e4f8c57e6dfb37e5279affdbac21ffc57a5d",
+      "inputs/receipts/node-06--INTEGRATION-05-NEXUS-OTHER-1-466841-1796653002073050047.json.z": "900cca83519a9e207f477f0a97f2f4a0ab159a9978b6938730aa0a9342ec6105",
+      "inputs/receipts/node-07--INTEGRATION-05-FABRIC-439327-1796652983863173982.json.z": "ae36327937ae5b00c36c7121d987c0a5dbc8dff99c9f1bcf334840c286e7c7a7",
+      "inputs/receipts/node-08--INTEGRATION-05-SCALE_TEST-436545-1796653067824061966.json.z": "b2b28251b021a5269728c4f6d09ff14b2563489eeb9eb12c8e7a0af607bbff90",
+      "inputs/receipts/node-09--INTEGRATION-05-SENTRY-OTHER-0-442060-1796652984504001364.json.z": "a6ff946874006465c904e829a670e8179bd0c4eee8e76bc359a41f3f1b50d378",
+      "inputs/receipts/node-10--INTEGRATION-05-CLIENT-426000-1796652973985214054.json.z": "cc6de2a3f99ae08e94603f4776a4d56e11ed2e55742a6b031f4e52b2d648e9ce",
+      "inputs/receipts/node-11--INTEGRATION-05-OWNERSHIP-420392-1796652979049166724.json.z": "44e82f6b8e707b5b6ecf4d38f23c8dc2d4110d88a5e952cab386c553aded9329",
+      "inputs/receipts/node-12--INTEGRATION-05-SENTRY-AGENT-433081-1796653066768387485.json.z": "68d4450a210d36b89df7bb9bf951943a0bb5a7479db09c7b647c648857e9d305",
+      "inputs/receipts/node-13--INTEGRATION-05-SENTRY-OTHER-3-417470-1796652983071498036.json.z": "0b49352f7b40486f15f0666ab8b9fec4dd69699ea8a80f0008beae78d1f22981",
+      "inputs/receipts/node-14--INTEGRATION-05-FLEET-EXEC-440144-1796652976198591430.json.z": "c94433400e2dded8e48cfa18a391ea7ab28b42e83266f015988d3131a078c582",
+      "inputs/receipts/node-15--INTEGRATION-05-UI-107142-1796652979059434628.json.z": "85423757e72950d4e2371ba6ee8b8a2a11e235810764d910f171111625ab3fb7",
+      "inputs/receipts/node-16--INTEGRATION-05-NEXUS-OTHER-0-125534-1796653022849688407.json.z": "6d9d8aa720d80b16cd14599d4eae767c619eff178749343e672089a8dfae8bc3",
+      "inputs/receipts/node-17--INTEGRATION-05-AUTH-115011-1796652991071155232.json.z": "8d99868a168c206745d8131344070dbd529d7e455d3a563d3c56e092a4f405ee",
+      "inputs/receipts/node-17--INTEGRATION-05-EXECUTOR-PREIMAGE-125676-1796660036007389644.json.z": "dc7ecedbca4f5ce6e75b2bb1382fdfbe3020c13ea0ff81611050288c6cbaa6e3",
+      "inputs/receipts/node-17--INTEGRATION-05-PROTOCOL-114953-1796652972162766651.json.z": "aa5d897b4433842f4ef91d092bc2447ae76fdd07bbbd4fb1638bed84271c254a",
+      "inputs/receipts/node-17--INTEGRATION-05-SENTRY-BUILDS-115079-1796653024533503114.json.z": "dfbe73b8f20695047706348cb35e090c93f7b6e03d9b7618b43a67b2b43a16e8",
+      "inputs/receipts/node-18--INTEGRATION-05-SENTRY-OTHER-1-111705-1796652987290054527.json.z": "e5d79e718514363c0f635ed857b5ec64f9ea48c6f1fa6850a3c9bb0f05b0b465",
+      "inputs/receipts/node-19--INTEGRATION-05-SENTRY-PRODUCERS-106484-1796652983317427743.json.z": "3c8e1cf4ca12138bae3e7e913e0282272e9a5c5f2c32ded88d3d314e4e539561"
+    },
+    "transport_observations": "audit/reality/raw/integration-05-independent-negative-control/transport-observations.json",
+    "failed_initial_pull_retained": true,
+    "retrieval_only_no_rerun": true
+  },
+  "limitations": [
+    "Frozen reconciliation did not classify or accept the planned receipt; the 23 NOT_USED rows are in a separately labeled exclusion inventory.",
+    "No Go tests, builds, formatting, or original component jobs were rerun in this review. Existing captured Go JSON was inspected; only the frozen reconciliation and read-only diagnostic/retrieval helper ran.",
+    "No DATA RACE text in retained streams does not establish race freedom.",
+    "Source equality checks establish retained-byte consistency. They do not authenticate the remote machine, prove physical ownership, or inspect its current filesystem.",
+    "The old04 fixture matches the pinned source04 manifest and embedded sealed fixture. The full04 archive was not independently rehashed in this lane.",
+    "The independent05 format oracle is reused unchanged; formatting was not independently rerun in this lane.",
+    "The 753-entry tracked map includes one unchanged generated pycache file beyond the 752 sealed source paths.",
+    "A future formal acceptance requires a separately authorized resolution of generated evidence return-path support, preserving this rejected attempt. No job contract, source map, oracle, receipt, original05 result, or frozen reconciler was changed here."
+  ]
+}

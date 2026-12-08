@@ -1,7 +1,7 @@
 # FABRIC — MASTER VISION & COMPLETE ENGINEERING GOAL
 
 > **File:** Project source-of-truth for *what we are building*  
-> **Related:** `FABRIC-MASTER-DIRECTIVE.md` (engineering pillars), `rule.md` (how we verify work), `DESIGN.md` / `STATUS.md` (design + verified progress)  
+> **Related:** `DESIGN.md` / `STATUS.md` describe design and recorded progress; `audit/context/report.md` records current audit evidence.
 > **Last updated:** 2026-07-13
 
 ---
@@ -119,7 +119,7 @@ They are absorbed into:
 5. Cell death → **migrate / heal** without user rebuilding infra.  
 6. After bootstrap, routine infra management is **not** required.
 
-> **Honest engineering note (rule.md):** HA multi-Core quorum, full memory fabric, and ceiling ML across all fields are **roadmap**. This file defines the **goal**; `STATUS.md` / vault define **what is verified today**. Never claim the goal is shipped without evidence.
+> **Roadmap note:** HA multi-Core quorum, full memory fabric, and ceiling ML across all fields are **roadmap**. This file defines the **goal**; `STATUS.md` / vault define **what is verified today**. Never claim the goal is shipped without evidence.
 
 ---
 
@@ -239,7 +239,7 @@ Responsibilities:
 
 - Fabric must **never require** cloud AI to run.  
 - Everything must function **offline**.  
-- Embedded intelligence: local inference + continual learning on **real data** (`rule.md` §2, §4).  
+- Embedded intelligence: local inference + continual learning on **real data**.  
 - Local backends pluggable; external AI optional with **explicit user approval** (no mandatory billing, no vendor lock-in).
 
 ---
@@ -325,8 +325,8 @@ Its purpose is to **eliminate infrastructure complexity**, so users interact onl
 | Layer | Document |
 |-------|----------|
 | **What we aim for** | **This file (`GOAL.md`)** |
-| **How engines are structured** | `FABRIC-MASTER-DIRECTIVE.md` |
-| **How work is verified (no mock / ceiling / trust)** | `rule.md` |
+| **Current engine contracts** | `nexus/internal/fabrickernel/kernel.go` |
+| **Executed audit checks and limits** | `audit/context/report.md` |
 | **What is verified as working today** | `STATUS.md` + `vault/verification/` |
 
-Never treat this goal document as a claim that the system is already complete. Under `rule.md`, **goal ≠ shipped**.
+Never treat this goal document as a claim that the system is already complete. **Goal ≠ shipped**.

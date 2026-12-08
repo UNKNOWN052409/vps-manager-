@@ -1,0 +1,102 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "controls"
+  ],
+  "cpusAllowed": [
+    0,
+    1
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796674718.165406,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "0,1",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "f36e1f1cbccdc26b0a408508ab23f45d0427651e2b6b5ff4d53d969cbe12c837",
+    "mode": "controls",
+    "output": "audit/reality/raw/download35/results/controls-both-shard0.json",
+    "passedExpectations": 6,
+    "results": [
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-cache-verification-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-pin-verification-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-https-policy-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-cache-verification-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-pin-verification-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:130:50)\n    at async controls (/tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:213:20)\n    at async /tmp/download35-job-3tycf_y4/scripts/reality/test_download35.cjs:226:48",
+        "expectedPass": false,
+        "name": "control-https-policy-bypassed",
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 0,
+    "shardCount": 1,
+    "sourceBinding": [
+      {
+        "sha256": "2239968eee9d2c79b30f879e4574dd43366ce3a8e487586c1f9626f983c77e54",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "sha256": "2239968eee9d2c79b30f879e4574dd43366ce3a8e487586c1f9626f983c77e54",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": null,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 18,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796674717.3112476,
+  "stderr": ""
+}

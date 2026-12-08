@@ -1,0 +1,23 @@
+{
+  "case": "workload_pragma",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "1763e33c67648f1c891a007587ecda939da4ea86a3a50ac9aa7685fb1793a5b3",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestWorkloadSQLiteConnectionPragmasProperty)$",
+    "./internal/workload"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/nexus/internal/workload\t0.020s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "2026/12/07 09:54:01 INFO Loaded workloads from DB count=0\n2026/12/07 09:54:01 INFO Loaded cache entries from DB count=0\n2026/12/07 09:54:01 INFO Loaded workloads from DB count=0\n2026/12/07 09:54:01 INFO Loaded cache entries from DB count=0\n--- FAIL: TestWorkloadSQLiteConnectionPragmasProperty (0.00s)\n    --- FAIL: TestWorkloadSQLiteConnectionPragmasProperty/preexisting_query (0.01s)\n        sqlite_pragma_property_test.go:64: connection 0 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 0 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 1 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 1 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 2 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 2 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 3 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 3 journal_mode = \"delete\", want wal\n    --- FAIL: TestWorkloadSQLiteConnectionPragmasProperty/plain_file (0.02s)\n        sqlite_pragma_property_test.go:64: connection 0 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 0 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 1 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 1 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 2 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 2 journal_mode = \"delete\", want wal\n        sqlite_pragma_property_test.go:64: connection 3 busy_timeout = 0, want 5000\n        sqlite_pragma_property_test.go:72: connection 3 journal_mode = \"delete\", want wal\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/workload\t0.020s\nFAIL\n"
+    }
+  }
+}

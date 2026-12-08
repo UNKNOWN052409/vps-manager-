@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "cohort_id": "heartbeat-cancel08-independent-causal",
+  "attempt_id": "compatibility-attempt01",
+  "source_packet_sha256": "e2d0579d58f9871d86043c78c1f154f0552a17e182bd5fbdd52c53b8858d3aa3",
+  "candidate_main_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+  "formatted_test_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+  "nil_test_sha256": "4b33717c410fa489b09db8d465310806bb069b3841575c98e0ff8f64992c533a",
+  "required_roots": [
+    "TestConnectLoopInitialHeartbeatOrderProperty",
+    "TestConnectLoopRejectsFailedInitialHeartbeatProperty",
+    "TestInitialHeartbeatUnavailableTelemetryFailsClosed"
+  ],
+  "reason": "Validate ordering, reconnect and failed-write barrier on the new cancellation candidate bytes, plus preservation of the master nil-telemetry guard. Master prior runs used different main.go bytes.",
+  "race": true,
+  "count": 1
+}

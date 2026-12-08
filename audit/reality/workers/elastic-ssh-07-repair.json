@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "status": "REPAIR_FROZEN_FIXTURES_PASS_LIVE_PILOT_NOT_STARTED",
+  "cohort": "ELASTIC-SSH-07-REPAIR",
+  "created_at_utc": "2026-12-07T18:10:41.073Z",
+  "scope": {
+    "workspace": "D:/all project/vps manager-latest",
+    "owned_existing_paths": [
+      "scripts/reality/elastic_ssh.py",
+      "scripts/reality/test_elastic_ssh.py"
+    ],
+    "new_evidence_root": "audit/reality/raw/elastic-ssh-07-repair",
+    "commits": 0,
+    "pushes": 0,
+    "deploys": 0,
+    "live_pilots_started": 0,
+    "frozen06_artifacts_modified": 0,
+    "other_lanes_modified": 0
+  },
+  "baseline": {
+    "diagnostic_path": "audit/reality/workers/elastic06-inspection-diagnostic.json",
+    "diagnostic_sha256": "2e5a38550e66691fe2c612e523005cd5127b16595e2d27c6469f2366359c810d",
+    "source06_archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+    "prior_71_fixture_result": "Referenced existing evidence only; no separate rerun of the completed source06/71 baseline.",
+    "prior_live_result": "Referenced existing evidence only: ten tasks PENDING, zero attempts, nineteen workers with unavailable capacity. Three diagnostic SSH children actually raised PermissionError before capacity measurement.",
+    "partial_edits_at_resume": "The two owned files matched the exact frozen06 source/test hashes before this repair; preimages retained."
+  },
+  "changes": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "before_sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+      "after_sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "behavior": [
+        "Capture and validate a trusted controller kernel boot ID and all seven namespace IDs using the same embedded read-only procfs probe; double-sample each fingerprint and bind its digest.",
+        "INSPECT, STAGE and EXECUTE independently reject the controller kernel boot, missing or invalid identity, changed pinned peer boot/namespaces, and changed node identity. STAGE and EXECUTE recheck immediately before their first write boundary. The controller identity is also rechecked before each SSH call.",
+        "Treat the fixed head marker as present, absent or indeterminate. EACCES remains indeterminate with errno/type/reason and on_head=null; a peer decision requires a valid different-kernel fingerprint. A present marker always rejects.",
+        "Pin peer runtime identity and authoritative target host between inspections, staging and execution. Keep existing registry reauthorization and strict SSH host-key policy.",
+        "Drain bounded stderr concurrently with stdout/stdin; preserve remote exit code and original stderr in SSHOperationError and structured inspection failure/cause evidence. Cached discovery rethrows the original inspection exception instead of masking it with a generic cache ValueError."
+      ]
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "before_sha256": "052e26a199a2d934d0b8f33c6af2aa76fbcf67a0e0835ec627d19e0b55db27de",
+      "after_sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+      "new_test_methods": [
+        "test_repair_adapter_requires_fingerprint_and_binds_refresh_runtime",
+        "test_repair_controller_runtime_change_never_connects",
+        "test_repair_discovery_retains_actual_python_stderr_instead_of_cache_valueerror",
+        "test_repair_permission_denied_inspect_retains_indeterminate_and_measures",
+        "test_repair_permission_denied_stage_installs_with_indeterminate_marker",
+        "test_repair_permission_denied_execute_passes_identity_before_first_write",
+        "test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+        "test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write",
+        "test_repair_present_marker_rejects_all_programs_even_with_distinct_boot",
+        "test_repair_actual_kernel_eacces_inspect_stage_and_execute",
+        "test_repair_actual_stderr_is_bounded_drained_and_retained"
+      ],
+      "behavior": "Execute the actual embedded INSPECT/STAGE/EXECUTE strings in bounded Linux fixtures. Include a real kernel EACCES fixture with an unreadable directory and a non-root child (drop privileges when the fixture starts as root), controlled procfs negatives, actual installer/source verification, actual subprocess stderr, and existing normal/timeout process-group lifecycle coverage."
+    }
+  ],
+  "invariants": {
+    "registry_authorize_method_unchanged": true,
+    "registry_authorize_method_sha256": "4b96a7ec4ffa1f1e648a57d497a47abc42ac898b5705fd215488b42df6d21ec9",
+    "capacity_probe_unchanged": true,
+    "capacity_probe_sha256": "52383cd3bfcddaac7406fca1a962d56d5a9d7a21005b78a9cb6bfce081bb8c62",
+    "dependent_source_hashes": {
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18"
+    },
+    "frozen06_references_verified_unchanged": [
+      {
+        "path": "audit/reality/workers/elastic06-inspection-diagnostic.json",
+        "sha256": "2e5a38550e66691fe2c612e523005cd5127b16595e2d27c6469f2366359c810d",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+        "sha256": "8fe5da175df73a04d29ccd11bd36bcda71677415dd4430dc944da1bdb63be51f",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+        "sha256": "c07fa87ca20656cc7df719e73814b61e008943397ce832ee89a5c47516ef7831",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+        "sha256": "8ebc4772d6d442b401dd6f1e1090b52fb676a6aefda39c750b26251b605f20eb",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/source-manifest.json",
+        "sha256": "21eb08d4761d4f603fe28a986e6de0696dbc4b4513d0fbfe1783701025f888b3",
+        "unchanged": true
+      },
+      {
+        "path": "audit/reality/raw/integration-06/focused-summary.json",
+        "sha256": "d68e78a2761bb944207db7f2e68620fbdb56ed68501b7207cf86d4907280a2a5",
+        "unchanged": true
+      }
+    ]
+  },
+  "verification": {
+    "method": "All shell commands executed through ms-offload; local reads/edits and ms-pull retrieval. Test modules ran on offloaded Linux workers. The SSH operations used to collect receipts were read-only infrastructure retrieval, not a repaired-driver live pilot.",
+    "causal_preimage_red": {
+      "command": "ms-offload 'python3 -B run-fixtures07.py red'",
+      "registry_node": "node-04",
+      "source_sha256": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+      "test_sha256": "3d2f61003598d44b0417d0a4e5c7d5115b38b281a302a169544304b04cb9280b",
+      "started_utc": "2026-12-07T17:53:40.428240+00:00",
+      "finished_utc": "2026-12-07T17:53:40.465923+00:00",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 3,
+      "exit_code": 1,
+      "result": "EXPECTED_RED: all three new embedded-program regressions reached original Path.exists() and raised PermissionError errno 13.",
+      "permission_error_tracebacks": 3,
+      "receipt": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-receipt.json",
+      "log": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/red-unittest.log",
+      "log_sha256": "642203a08fd53508d2bd5f0894c7bbe3bac8b12ddc06a35807d999f74f9d7ec7",
+      "exact_red_test_source_retained": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red/test_elastic_ssh.py"
+    },
+    "first_repair_attempt": {
+      "registry_node": "node-06",
+      "tests_run": 82,
+      "failures": 2,
+      "errors": 15,
+      "exit_code": 1,
+      "result": "An extra leading space in the embedded STAGE second guard caused IndentationError. Corrected that single line; retained the failed input source/test, receipt and complete log.",
+      "receipt": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-receipt.json",
+      "log": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01/green-unittest.log",
+      "log_sha256": "86a58cba9d9bd95c74e328584ff67c0bbd1785f891909462153e12ac08dd1afb"
+    },
+    "fixed_green": {
+      "command": "ms-offload 'python3 -B run-fixtures07.py green green-attempt02'",
+      "registry_node": "node-15",
+      "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "pid": 122260,
+      "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+      "started_utc": "2026-12-07T18:07:29.582955+00:00",
+      "finished_utc": "2026-12-07T18:07:34.674374+00:00",
+      "tests_run": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "all_passed": true,
+      "receipt": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-receipt.json",
+      "receipt_sha256": "d37dfc6853ccff05e651ba24b602d8ad4a1a8a6aca13ac70b2445e2f33bf1a7f",
+      "log": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-unittest.log",
+      "log_sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+      "inputs": {
+        "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+        "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+        "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+        "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+        "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+      },
+      "all_inputs_match_current_local_bytes": true
+    },
+    "coverage": {
+      "embedded_permission_regressions": [
+        "INSPECT measures fixture capacity while retaining marker indeterminate/on_head=null",
+        "STAGE runs the actual installer and verifies source while retaining the indeterminate marker",
+        "EXECUTE runs the actual embedded program through source/identity checks to an intercepted first-write boundary"
+      ],
+      "real_kernel_eacces": "A separate child verifies actual stat errno 13 as a non-root UID, then executes all three embedded programs against that same denied marker. STAGE installs a tiny immutable unit source; EXECUTE is stopped at its first os.open write boundary. This test does not mock SSH network results.",
+      "prewrite_runtime_denials": {
+        "programs": [
+          "INSPECT",
+          "STAGE",
+          "EXECUTE"
+        ],
+        "cases": [
+          "same controller runtime",
+          "same controller boot with different namespaces",
+          "unknown controller fingerprint",
+          "changed expected peer boot",
+          "changed expected peer namespace"
+        ],
+        "subtests": 15
+      },
+      "missing_peer_procfs_denials": {
+        "programs": 3,
+        "cases": [
+          "missing kernel boot ID",
+          "missing PID namespace"
+        ],
+        "subtests": 6
+      },
+      "present_marker_denials": {
+        "programs": 3
+      },
+      "transport": "Actual child processes exercise stderr draining, bounded capture, nonzero exit retention, and cached discovery preservation of the original PermissionError text.",
+      "lifecycle": "Existing actual remote wrapper fixtures pass for normal original-process-group completion/slot contention and timeout uncertainty. They do not prove containment of detached descendants."
+    },
+    "bounds": {
+      "runner_cpu_seconds": 90,
+      "runner_file_size_bytes": 8388608,
+      "ssh_stderr_bytes": 65536,
+      "fixture_program_subprocesses_have_explicit_deadlines": true,
+      "fixture_job_ssh_connections": 0
+    }
+  },
+  "freeze": {
+    "archive": "audit/reality/raw/elastic-ssh-07-repair/freeze07/elastic-ssh-07-repair-source.json.z",
+    "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+    "archive_bytes": 82198,
+    "manifest": "audit/reality/raw/elastic-ssh-07-repair/freeze07/source-manifest.json",
+    "file_count": 8,
+    "scope": "Bounded repair and fixture replay packet; master must integrate the two owned Python files into a new complete live source cohort.",
+    "distinct_from_source06": true,
+    "tested_module_hashes_match_archive": true,
+    "evidence_manifest": "audit/reality/raw/elastic-ssh-07-repair/evidence-manifest.json",
+    "evidence_manifest_sha256": "2d462d55ce94fb68529a3fb9396e2502da98d9953a013420f948ce2bb32e64dc"
+  },
+  "limitations_and_handoff": {
+    "repair_blockers": [],
+    "live_validation": "NOT_STARTED. Master owns the next bounded live pilot after integrating these two file hashes into a fresh complete source cohort. Do not reuse source06 cohort/contracts/results. This eight-file repair freeze is not the complete application source packet and does not incorporate the separate app07 Go repair lane.",
+    "runtime_policy": "Same-kernel-boot peers are conservatively rejected even if namespace IDs differ. Missing procfs identity fails closed. A valid distinct fingerprint is runtime evidence, not proof of physical independence or a defense against a malicious peer forging its kernel observations.",
+    "capacity": "Visible cgroup provenance and all existing fail-closed admission checks are unchanged. Effective/hidden ancestor capacity, dedicated CPU/RAM entitlement and real peer admission remain unproven until a new live run.",
+    "execution_guarantees": "No exactly-once guarantee or containment of detached descendants is established. Existing uncertainty/no-automatic-started-work-retry policy remains.",
+    "remaining_required_action": "Master creates a distinct complete live source freeze/cohort incorporating the approved repair hashes and runs the live pilot. No additional fixture work is pending for this bounded lane."
+  }
+}

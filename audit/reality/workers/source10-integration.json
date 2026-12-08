@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "recorded_at": "2026-12-07T22:45:37.620Z",
+  "status": "BLOCKED_MS_OFFLOAD_UNREACHABLE",
+  "verdict": "SEALED_CLOSURE_CREATED_REMOTE_EXECUTION_UNVERIFIED",
+  "production_readiness": false,
+  "scope": {
+    "workspace": "D:/all project/vps manager-latest",
+    "plan": "audit/reality/raw/source10/source10-authorized-final-20261208/source10-plan.json",
+    "sealed_closure": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z",
+    "expected_head": "vps-5a8c6940",
+    "max_concurrent_jobs": 2,
+    "total_cpu_affinity": 2,
+    "source_files": 950,
+    "source_bytes": 39757540
+  },
+  "authorization_binding": {
+    "authorization_sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236",
+    "plan_sha256": "a6c1f4d8c57924e4416196bc13160e26262325ca797a0cdd079d2842670d9ac7",
+    "inventory_sha256": "e8b3a0d62e62ba3559763ca9d45380668ad9454b1ab18aaed7e8a39c28b7d80e",
+    "R38": {
+      "path": "audit/reality/workers/storage38-repair.json",
+      "sha256": "7fcd909da504762033cc26413b4b2bd4845d8c5e3d12b776fbdd239c1068ed72",
+      "complete": true
+    },
+    "R42": {
+      "path": "audit/reality/workers/npm42-repair.json",
+      "sha256": "6f7de689e0b38e63e10563e2c97081a5151af6147755dfd3289f46b2eaf01e92",
+      "complete": true
+    }
+  },
+  "sealed_packet": {
+    "manifest_path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-manifest.json",
+    "manifest_sha256": "29979b929b1fa1bb017c7928a9009e18f6432cb62b5b354275a1894d7612e357",
+    "packet_path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-packet.json.gz",
+    "packet_sha256": "868b972d6d4765159ae96bcbcbbc75aa0b9ad1bb2c5df25a1627e43151d29664",
+    "source_closure_sha256": "39b865ae8ceeec8a9962c491d36f5672245b5aff7eb0fcd59606d2d9dcf185c4",
+    "worker_path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10_worker.py",
+    "worker_sha256": "13f2e9eef5d1bb56ff1b973b746ab7171c0dde91080441d138f87c77ea49d935"
+  },
+  "transport_attempts": [
+    {
+      "path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/transport-attempt-01.json",
+      "status": "FAILED_BEFORE_REMOTE_COMMAND"
+    },
+    {
+      "path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/transport-attempt-02.json",
+      "status": "BLOCKED_NO_COMPLETION_RECEIPT"
+    }
+  ],
+  "execution": {
+    "remote_driver_receipt": false,
+    "builds_started": false,
+    "go_tests_started": false,
+    "python_tests_started": false,
+    "node_tests_started": false,
+    "application_checks_started": false,
+    "remote_receipt_paths": [],
+    "blocker": "ms-offload could not complete transport to either VPS or backup Tailscale container; corrected retry reached synchronization but returned no sealed-driver receipt."
+  },
+  "unverified_patch_tests": {
+    "builds": [
+      "build-nexus",
+      "build-sentry",
+      "build-client"
+    ],
+    "go_tests": [
+      "focused-nexus",
+      "focused-sentry",
+      "focused-protocol",
+      "session25-system"
+    ],
+    "python_tests": [
+      "test_infrastructure_probe",
+      "test_infrastructure_certificate34",
+      "test_source10_driver",
+      "test_verify_handoff",
+      "test_release_contracts"
+    ],
+    "node_tests": [
+      "scripts/reality/npm33.test.cjs",
+      "scripts/reality/npm42.test.cjs",
+      "scripts/reality/test_download35.cjs"
+    ],
+    "application_checks": {
+      "denominator": 21,
+      "status": "UNVERIFIED"
+    },
+    "system_roots": [
+      "TestRealProcess_GuestSessionExecDenied",
+      "TestRealProcess_GuestSessionExecAllowWhoami",
+      "TestRealProcess_MemberSessionMatrix",
+      "TestRealProcess_Session25TLSLifecycle"
+    ]
+  },
+  "limits": [
+    "No production deployment or production readiness claim.",
+    "No remote build/test/application result was returned.",
+    "The sealed packet and authorization bindings are persisted and source-bound; the remote closure remains unverified until ms-offload transport is available."
+  ],
+  "receipts": {
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/authorization-bindings.json": {
+      "bytes": 1236,
+      "sha256": "f77cefa0e5baeca602ae8f173db613589a578d061f9f4b474068bbff0e7903c7"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/authorization.json": {
+      "bytes": 1709,
+      "sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/inventory.json": {
+      "bytes": 42566,
+      "sha256": "7f6ebe7c5919b6014f6f3793501d4029159b77fa7c79065bbe733531bfa6ce18"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-manifest.json": {
+      "bytes": 122987,
+      "sha256": "29979b929b1fa1bb017c7928a9009e18f6432cb62b5b354275a1894d7612e357"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-packet.json.gz": {
+      "bytes": 21294332,
+      "sha256": "868b972d6d4765159ae96bcbcbbc75aa0b9ad1bb2c5df25a1627e43151d29664"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-plan.json": {
+      "bytes": 7034,
+      "sha256": "a6c1f4d8c57924e4416196bc13160e26262325ca797a0cdd079d2842670d9ac7"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10_worker.py": {
+      "bytes": 8180,
+      "sha256": "13f2e9eef5d1bb56ff1b973b746ab7171c0dde91080441d138f87c77ea49d935"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/transport-attempt-01.json": {
+      "bytes": 746,
+      "sha256": "ced22bedb1e84a584050b61bd58e2ffdd4bfb3026c5045ebfa92990e70f429d4"
+    },
+    "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/transport-attempt-02.json": {
+      "bytes": 789,
+      "sha256": "2858c71323ac530261683b3196f2437c6a0f2821323ba64ea04ee7b81029b831"
+    }
+  }
+}

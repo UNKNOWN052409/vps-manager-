@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "cohort_id": "heartbeat-cancel08-independent-causal",
+  "baseline_archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+  "baseline_main": {
+    "sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+    "derivation": "Exact source07 main plus master unavailable-telemetry guard; master candidate read-only."
+  },
+  "candidate_main": {
+    "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+    "change": "context.AfterFunc closes private transport during initial heartbeat; check ctx.Err under connMu immediately before publication",
+    "applied_to_product": false
+  },
+  "new_test": {
+    "path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+    "sha256": "9c9cb8b5c978333f6e028d9784de678da9286e751ea84f7ca36f2120d872a1cb"
+  },
+  "required_roots": [
+    "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+    "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty"
+  ],
+  "conditions": {
+    "red": {
+      "race": true,
+      "count": 1,
+      "expected_compiled_failing_roots": 2
+    },
+    "green": {
+      "race": true,
+      "count": 5,
+      "expected_root_pass_events": 10
+    }
+  },
+  "scope_limits": [
+    "No interruption/bound for telemetry sampling or resource inventory discovery.",
+    "Closing the private transport does not wake a goroutine waiting for wsMu; it prevents a later successful write once the mutex is acquired.",
+    "Publication check rejects cancellation observable before the checkpoint; it is not an atomic synchronization contract with an arbitrary concurrent context cancel occurring immediately after that checkpoint.",
+    "No server acknowledgement claim, no new full infrastructure run, no product main.go edit."
+  ],
+  "created_at": "2026-12-07T18:16:38.715Z",
+  "format_normalization": {
+    "new_test_only": true,
+    "pinned_gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "record_raw_and_formatted_digests": true,
+    "normalize_before_sealing_both_causal_conditions": true
+  },
+  "source_packet": {
+    "path": "source-packet.json.z",
+    "bytes": 615539,
+    "sha256": "e2d0579d58f9871d86043c78c1f154f0552a17e182bd5fbdd52c53b8858d3aa3",
+    "members": 231
+  },
+  "packet_worker": {
+    "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+  },
+  "driver": {
+    "path": "run_cancel08.py",
+    "sha256": "2cdf3a393a4601a95db1517d9e08bcf7098af8df00339874721cd6c5d7b37793"
+  }
+}

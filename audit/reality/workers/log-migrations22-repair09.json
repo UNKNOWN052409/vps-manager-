@@ -1,0 +1,478 @@
+{
+  "schema": 1,
+  "worker_id": "R22",
+  "id": "log-migrations22-repair09",
+  "status": "COMPLETE_DISCOVERY_REPAIR_PENDING_INDEPENDENT_REVIEW",
+  "completed_utc": "2026-12-07T19:14:47.014Z",
+  "local_date": "2026-12-08",
+  "repo": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/log-migrations22-repair09.json",
+  "verdict": "The existing CI unittest discovery command reproduced ten R22 initialization errors with the prior property file and passed all 375 discovered tests with the applied module-fixture repair.",
+  "scope": {
+    "edited_product_or_test_files": [
+      "scripts/reality/test_log_migrations.py"
+    ],
+    "helpers_unchanged": true,
+    "ci_unchanged": true,
+    "application_main_edits": 0,
+    "master_report_edits": 0,
+    "R24_session_investigation": "PAUSED; existing three actual failures remain FAIL",
+    "source08_infrastructure_rerun": false,
+    "combined_source09_certification": false,
+    "independent_acceptance": "PENDING; not asserted"
+  },
+  "root_cause": {
+    "finding": "R22-DISCOVERY-09",
+    "description": "Unittest imports the module without entering main(), leaving HELPERS, EVIDENCE and GO unset. The ten property roots then error before exercising the repaired helper behavior.",
+    "coverage_miss": "The original explicit-CLI ten-pass certificate did not exercise unittest discovery.",
+    "before_configuration": "HELPERS = EVIDENCE = GO = None; configured only by main()",
+    "after_configuration": "setUpModule resolves the repository helper paths, requires a real Go executable on PATH and allocates disposable evidence. Missing prerequisites raise an error; no skips added."
+  },
+  "changes": [
+    {
+      "path": "scripts/reality/test_log_migrations.py",
+      "lines": {
+        "test_class_start": 77,
+        "collect_evidence_start": 237,
+        "setUpModule_start": 254,
+        "tearDownModule_start": 272,
+        "main_start": 287
+      },
+      "details": [
+        "Added standard unittest module setup for actual repository helpers and the existing Go compiler.",
+        "Retained all ten property roots and their assertions byte-identical.",
+        "Shared evidence collection with the CLI path.",
+        "Discovery teardown emits structured fixture evidence and removes its temporary directory, with cleanup verified by the retained receipt."
+      ]
+    }
+  ],
+  "source_bindings": {
+    "property_preimage": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/before/test_log_migrations.py",
+      "bytes": 11372,
+      "sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648"
+    },
+    "property_candidate": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/after/test_log_migrations.py",
+      "bytes": 12990,
+      "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+    },
+    "current_workspace": [
+      {
+        "path": "scripts/reality/test_log_migrations.py",
+        "bytes": 12990,
+        "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+      },
+      {
+        "path": "_migrate_internal_log.py",
+        "bytes": 11221,
+        "sha256": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204"
+      },
+      {
+        "path": "_migrate_log_srv.py",
+        "bytes": 5045,
+        "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "bytes": 5351,
+        "sha256": "13780eec4dff90cd3b1fc739945464fc5e30eedf4988f8f1ab208c2f9e0cd9cf"
+      }
+    ],
+    "test_class_and_assertions_unchanged": true,
+    "ci_command_origin": {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "13780eec4dff90cd3b1fc739945464fc5e30eedf4988f8f1ab208c2f9e0cd9cf",
+      "line": 41,
+      "edited": false,
+      "command": "python3 -m unittest discover -s scripts/reality -p 'test_*.py' -v"
+    },
+    "receipt_verification": {
+      "red": {
+        "members": 44,
+        "initial_and_final_bytes_and_digests_verified": true,
+        "source_map_unchanged": true
+      },
+      "green": {
+        "members": 44,
+        "initial_and_final_bytes_and_digests_verified": true,
+        "source_map_unchanged": true
+      }
+    },
+    "only_red_green_source_difference": "scripts/reality/test_log_migrations.py",
+    "common_source_map": {
+      "scripts/reality/architecture_experiment.py": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034",
+      "scripts/reality/collect_source_results.py": "bdad549fe87919bdf7b864b3db263f87398ec424a6451fba6c284361077fbf75",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/fetch_research.py": "a4170d0497ce99ce70e51d5fa30fa085ad074c2b93933379ff9dbb9ed9ee5b2f",
+      "scripts/reality/infrastructure_probe.py": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+      "scripts/reality/node_bootstrap.py": "c2ecfd3c712e3cef2a7e6d38bdf783c9b3702bd6789876f1fe060ee2f4774061",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/prepare_infra_manifest.py": "fdde60db709dd5ca4b73f6acdbef8b2c146df76065c38df63c5ca379fece2db7",
+      "scripts/reality/probe_isolation_capabilities.py": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+      "scripts/reality/reconcile_source_results.py": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "scripts/reality/replay_old_exec.py": "6c25772af60e96d1e1e19e9d7696048cddfa933b58f2048de74c9f5666c8e181",
+      "scripts/reality/resource_probe.py": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+      "scripts/reality/revision_probe.py": "68cbb07a37687f7e1af716af1233bdefa2daf46389f608c1d38e160e928854bd",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/seal_source_jobs.py": "cce51b5cccb164497a3f6bc26706fee47e542e4f17ce50b956ef862a99c8622a",
+      "scripts/reality/test_architecture_experiment.py": "96f9462f2a7ced17d569c5f6aa9d7380767ef62a97e5ec30712f7b000889e95e",
+      "scripts/reality/test_benchmark_evidence_contracts.py": "50dee6baf18e8c13836931bf9a0d9a2fed0e7556584668180e3456cc31c9cb0d",
+      "scripts/reality/test_browser_smoke_contracts.py": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b",
+      "scripts/reality/test_collect_source_results.py": "1fbda385c2127909bcc68df44103d7a2ad30425c964ba3140a7ba7f5d5b3a9ed",
+      "scripts/reality/test_elastic_scheduler.py": "559b8056fcfc94294fcae1c56778252e55a970da3ea943ae95a37571652c6b74",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3",
+      "scripts/reality/test_infrastructure_localhost.py": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d",
+      "scripts/reality/test_infrastructure_probe.py": "33f3a9d50d3b29ad96a9b70021aca910401f5a4fcbe7ceff577989979dd31116",
+      "scripts/reality/test_packet_worker.py": "c7724ffa4f2e267a77a7653ad8f1796d005d4f97fbf78a43e4a1294b3eace428",
+      "scripts/reality/test_probe_isolation_capabilities.py": "c0168a33ca74f1402a809dd9649f1c8775d30c2203910f9102dd4bb7fe2313eb",
+      "scripts/reality/test_reconcile_source_results.py": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d",
+      "scripts/reality/test_release_contracts.py": "0caf7790d3a59691553a7fec360103698217580c0b1924958a1cc8e618e57039",
+      "scripts/reality/test_run_source_job.py": "747452fd6510a8da5627491e1feb42807ec57ac7918c4b55de9ac014aae35b1b",
+      "scripts/reality/test_seal_source_jobs.py": "64886b84603e09c0b593eaa8633c788322482917d3fca540ecabbe60f0f1c11f",
+      "scripts/reality/test_verify_handoff.py": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34",
+      "scripts/reality/verify_handoff.py": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97",
+      "_migrate_internal_log.py": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204",
+      "_migrate_log_srv.py": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1",
+      "scripts/audit/cluster_bootstrap.py": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6",
+      "go.work": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+      "audit/reality/experiments.json": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "ml-engine/test/bench_ceiling.py": "b8c17cb624dbdf01ee3a8299d64ede97b75eddae565552b44e419a1c06a6d309",
+      "browser-test-real.js": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+      "packages/fabric-cell/bin/fabric-cell.js": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "scripts/release.sh": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+      ".github/workflows/ci.yml": "13780eec4dff90cd3b1fc739945464fc5e30eedf4988f8f1ab208c2f9e0cd9cf"
+    }
+  },
+  "causal_execution": {
+    "offloaded": true,
+    "offload_command": "ms-offload \"python3 run22_discovery09.py\"",
+    "node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "actual_host": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "cohort_id": "log-migrations22-discovery09-20261208",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/reality",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "conditions": {
+      "red": {
+        "receipt": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-receipt.json.z",
+          "bytes": 17746,
+          "sha256": "d27d09536930c4d0293702cdf1c09bf48b6b59f3bef1bf9ba04eed95140815aa"
+        },
+        "stdout": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-stderr.txt",
+          "bytes": 74577,
+          "sha256": "1009cfc72a324db71f41e06a96db73e8d60e0b13b41625082788d07df2530406"
+        },
+        "attempt_id": "red-attempt01",
+        "job_sha256": "444365c14f872d327329dd20ff25ac6a8403ecca29244e883b61c6a1194adb1c",
+        "started_utc": "2026-12-07T19:05:55.973Z",
+        "finished_utc": "2026-12-07T19:07:18.326Z",
+        "exit_code": 1,
+        "seconds": 71.17077786600566,
+        "tests_run": 375,
+        "passed": 365,
+        "failed": 0,
+        "errors": 10,
+        "skipped": 0,
+        "output_complete": true,
+        "timed_out": false,
+        "output_limit_exceeded": false,
+        "owned_process_cleanup": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        },
+        "source_receipt_checks": {
+          "members": 44,
+          "initial_and_final_bytes_and_digests_verified": true,
+          "source_map_unchanged": true
+        }
+      },
+      "green": {
+        "receipt": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-receipt.json.z",
+          "bytes": 19578,
+          "sha256": "d8f660aa801805d462ae0555f37a7c69064e77ae8ef2c1abab68256b05191e63"
+        },
+        "stdout": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-stdout.txt",
+          "bytes": 16971,
+          "sha256": "a32f763ef5cbba9252a80bbc849d5747af70889ad53cfb0aced82a632338f243"
+        },
+        "stderr": {
+          "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-stderr.txt",
+          "bytes": 60595,
+          "sha256": "d71f266acedf13c6d64758d581df3e02a998bc19c845d6e93c19dde72a7e2c6d"
+        },
+        "attempt_id": "green-attempt01",
+        "job_sha256": "effdb4ef1c8ecae6ac32321cdc7969008756055db65a3c8fbf245df1837d522f",
+        "started_utc": "2026-12-07T19:07:18.345Z",
+        "finished_utc": "2026-12-07T19:08:34.637Z",
+        "exit_code": 0,
+        "seconds": 75.77078830299433,
+        "tests_run": 375,
+        "passed": 375,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "output_complete": true,
+        "timed_out": false,
+        "output_limit_exceeded": false,
+        "owned_process_cleanup": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        },
+        "source_receipt_checks": {
+          "members": 44,
+          "initial_and_final_bytes_and_digests_verified": true,
+          "source_map_unchanged": true
+        }
+      }
+    },
+    "r22_roots": [
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_internal_ignores_slog_and_literal_comment_lookalikes",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_internal_import_is_inert",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_internal_keeps_real_log_type",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_internal_removes_unused_log_import",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_internal_supports_single_import",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_server_fatalf_balance_only_control_still_requires_exit",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_server_fatalf_compiles_and_exits_without_running_defers",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_server_import_is_inert",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_server_multiline_fatalf_preserves_nested_arguments",
+        "red": "ERROR",
+        "green": "ok"
+      },
+      {
+        "id": "test_log_migrations.LogMigrationProperties.test_server_nonfatal_and_fatal_literal_paths",
+        "red": "ERROR",
+        "green": "ok"
+      }
+    ],
+    "other_roots_passed_both": 365,
+    "root_ledger": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/root-ledger.json",
+      "bytes": 187928,
+      "sha256": "b6be91fd26c7cd52c9cde80396f806529d87b258babd92882c3f7134292d7b9e"
+    }
+  },
+  "go_evidence": {
+    "artifact": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-property-evidence.json",
+      "bytes": 21123,
+      "sha256": "654b0149b75c015ee7981f6c5adfa3ae9993022b060d59be5e7864e01c934883"
+    },
+    "compiler_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "compiler_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "version": "go version go1.26.3 linux/amd64",
+    "go_version_command_exit": 0,
+    "fixtures": 9,
+    "input_compile_successes": 9,
+    "transformed_compile_successes": 9,
+    "total_compile_successes": 18,
+    "executed_transformed_binaries": 9,
+    "fatal_runtime_checks": 4,
+    "fatal_all_exit_1": true,
+    "fatal_all_argument_evaluated_once": true,
+    "fatal_all_no_later_statement_or_defer": true,
+    "nonfatal_runtime_checks": 5,
+    "nonfatal_all_exit_0": true,
+    "inert_import_roots": 2,
+    "temporary_evidence_removed": true,
+    "property_sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734",
+    "helper_sha256": {
+      "_migrate_internal_log.py": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204",
+      "_migrate_log_srv.py": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1"
+    }
+  },
+  "historical_certificate": {
+    "preserved_byte_for_byte": true,
+    "artifacts": [
+      {
+        "path": "audit/reality/workers/log-migrations22-repair.json",
+        "bytes": 23675,
+        "sha256": "02575f37a8c75683ebd3fe83084d6e00afa4745e31aa0e3141f3d11545e6f96e"
+      },
+      {
+        "path": "audit/reality/raw/log-migrations22-causal-20261208/report.json",
+        "bytes": 23675,
+        "sha256": "02575f37a8c75683ebd3fe83084d6e00afa4745e31aa0e3141f3d11545e6f96e"
+      },
+      {
+        "path": "audit/reality/raw/log-migrations22-causal-20261208/sha256-manifest.json",
+        "bytes": 4897,
+        "sha256": "0d8b1f4ff220fba5827b3855c0ce08d16325c2d8f23a7e008d394571b8edec81"
+      }
+    ],
+    "old_property_sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648",
+    "prior_direct_entrypoint_results": {
+      "red": {
+        "passed": 1,
+        "failed": 9,
+        "errors": 0,
+        "skipped": 0
+      },
+      "green": {
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "binding_limit": "Historical certificate binds only the old property hash and explicit CLI invocation. The new property hash is supported by the new full-discovery receipts."
+  },
+  "retained_artifacts": [
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/before/test_log_migrations.py",
+      "bytes": 11372,
+      "sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/after/test_log_migrations.py",
+      "bytes": 12990,
+      "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/repair.patch",
+      "bytes": 4466,
+      "sha256": "3237835e0c1a26dba5f74d8e2f35f60db05e3f18bf2ae690d0eb9cabfe3e8948"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/source-packet.json.z",
+      "bytes": 283368,
+      "sha256": "063f0419b82586dae26ab2bab7e52113c5e8975960cb488ddea03c1667ab6f30"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/packet_worker.py",
+      "bytes": 17289,
+      "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/plan.json",
+      "bytes": 6690,
+      "sha256": "90e91533f1d0a085d4516289c1d630477630d61498b848e04488420782b0772b"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/run22_discovery09.py",
+      "bytes": 3713,
+      "sha256": "b9ec397492514557613a7365db42e08ce4167324ca3c7a00127a5efccd2bdfbf"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/offload-stdout.log",
+      "bytes": 51463,
+      "sha256": "9d7f764888aff3f6746f8cf3807e6a31e124c7672e7127be988307542529f64c"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/result.json.z",
+      "bytes": 37973,
+      "sha256": "dae8d3842287b753b1b282f4c8cd75a91c2cdfedabd9d1c84ea92e151f991473"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-receipt.json.z",
+      "bytes": 17746,
+      "sha256": "d27d09536930c4d0293702cdf1c09bf48b6b59f3bef1bf9ba04eed95140815aa"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-receipt.json.z",
+      "bytes": 19578,
+      "sha256": "d8f660aa801805d462ae0555f37a7c69064e77ae8ef2c1abab68256b05191e63"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/red-stderr.txt",
+      "bytes": 74577,
+      "sha256": "1009cfc72a324db71f41e06a96db73e8d60e0b13b41625082788d07df2530406"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-stdout.txt",
+      "bytes": 16971,
+      "sha256": "a32f763ef5cbba9252a80bbc849d5747af70889ad53cfb0aced82a632338f243"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-stderr.txt",
+      "bytes": 60595,
+      "sha256": "d71f266acedf13c6d64758d581df3e02a998bc19c845d6e93c19dde72a7e2c6d"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/green-property-evidence.json",
+      "bytes": 21123,
+      "sha256": "654b0149b75c015ee7981f6c5adfa3ae9993022b060d59be5e7864e01c934883"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/root-ledger.json",
+      "bytes": 187928,
+      "sha256": "b6be91fd26c7cd52c9cde80396f806529d87b258babd92882c3f7134292d7b9e"
+    }
+  ],
+  "limits": [
+    "This is the exact CI discovery command run through ms-offload on a frozen 44-file packet with exact initial/final source receipts; it is not a hosted GitHub Actions run or a combined current-tree/source09 certification.",
+    "The new module-fixture integration is certified by standard discovery. The new explicit CLI path was not rerun; the preserved prior CLI certificate binds only its original test bytes.",
+    "Compiler and fatal-exit evidence covers the nine disposable fixtures and existing ten property roots, not arbitrary Go source syntax or a mass repository migration.",
+    "Pre-existing ResourceWarnings and asyncio diagnostic output from other test fixtures are retained; all 365 other roots passed in both conditions.",
+    "Independent review and master acceptance remain pending. R24 investigation remains paused and its three observed application failures remain FAIL."
+  ],
+  "verification": {
+    "actual_command_exit_and_per_root_outputs_reconciled": true,
+    "all_44_members_verified_before_and_after_both_conditions": true,
+    "only_property_changed_between_conditions": true,
+    "applied_property_matches_green_receipt": true,
+    "frozen_helpers_match_both_receipts": true,
+    "original_certificate_and_manifest_unchanged": true
+  }
+}

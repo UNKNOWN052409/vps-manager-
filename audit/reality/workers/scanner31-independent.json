@@ -1,0 +1,562 @@
+{
+  "schema": 1,
+  "worker_id": "R31",
+  "id": "scanner31-independent",
+  "task": "Independent semantic and source-bound receipt validation of R29 scanner repairs against R18-D01 through R18-D04",
+  "status": "COMPLETE",
+  "verdict": "REJECT_R29_ATTEMPT03",
+  "completed_utc": "2026-12-07T20:14:05.829Z",
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Calcutta",
+  "repo": "D:/all project/vps manager-latest",
+  "independence": {
+    "implementation_changes": 0,
+    "production_writes": 0,
+    "delegated_agents": 0,
+    "main_narrative_used_as_acceptance": false,
+    "main_session_54512_polled": false,
+    "execution": "All compiler, scanner, gofmt and unittest execution was performed via ms-offload using a small frozen independent staging directory, at most one independent job with two CPU affinity slots."
+  },
+  "scope": {
+    "source_cohort": "scanner29-20261208",
+    "attempt": "attempt03",
+    "source_archive_sha256": "e4e37d21da89966e291f4ab549ac34d216533323ae69c243f457e818972dd20b",
+    "archive_bytes": 49241,
+    "source_files": 15,
+    "semantic_criteria": [
+      "R18-D01",
+      "R18-D02",
+      "R18-D03",
+      "R18-D04"
+    ],
+    "all_repository_tests": false,
+    "exhaustive_scanner_or_production_audit": false,
+    "current_local_matches_archive": true,
+    "current_byte_check_utc": "2026-12-07T20:13:09.256Z"
+  },
+  "acceptance": {
+    "overall": false,
+    "receipt_integrity": "ACCEPTED_SOURCE_JOB_COMMAND_AND_COLLECTION_BINDING",
+    "submitted_current_cases": "24/24 pass, scoped to eight fixture methods across three scanner variants; not exhaustive acceptance",
+    "R18_D01": "PARTIAL: exercised root/parse/read/traversal errors are repaired; directory symlink scope remains materially unsound",
+    "R18_D02": "ACCEPTED_SCOPED_REPAIR_WITH_INDEPENDENT_VALID_DECOY_PROOF",
+    "R18_D03": "ACCEPTED_SCOPED_NO_PANIC_REPAIR",
+    "R18_D04": "ACCEPTED_SCOPED_CANDIDATE_LABEL_REPAIR",
+    "blocking_findings": [
+      "R31-F01",
+      "R31-F02"
+    ],
+    "no_skips_in_reconciled_executed_suites": true,
+    "main_owned_process_cleanup": "27/27 leader reaped and process group gone; no timeout or truncated output",
+    "main_temp_cleanup": "PARTIAL_RECEIPTS: normal cleanup is supported by code paths, but no explicit post-removal main temporary-directory receipts were supplied",
+    "independent_normal_temp_cleanup": "18/18 suite directories and outer observer root observed absent",
+    "setup_failure_cleanup": "GAP: class setup error leaves its build directory present until independent explicit cleanup",
+    "formatting": "gofmt required for scanner_v2.go and scanner_v3.go; scanner.go already clean"
+  },
+  "findings": [
+    {
+      "id": "R31-F01",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "v1 loses finding filenames for the default scan root",
+      "locations": [
+        {
+          "path": "vault/audit/scanner.go",
+          "lines": [
+            34,
+            102,
+            280
+          ]
+        }
+      ],
+      "cause": "scanRoot normalizes every input to absolute, but scanFile still calls filepath.Rel(\".\", path), combining a relative base with an absolute target and discarding the error. The returned empty string becomes the finding file identity.",
+      "counterexample": "Compile original and current v1 separately. In the same directory containing finding.go with var callback = func() {}, invoke each with no root argument. Both report two findings and exit 0. Original reports finding.go:2; current reports :2.",
+      "evidence": "default-root-runtime.json#calls:case=no_argument_default_root",
+      "required": "Preserve a valid reporting path, handle Rel errors, and add assertions for nonempty correct filenames under default, relative and absolute roots. Bind fresh receipts to the resulting new bytes."
+    },
+    {
+      "id": "R31-F02",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "Undeclared directory-symlink omission produces an unqualified COMPLETE scan",
+      "locations": [
+        {
+          "path": "vault/audit/scanner.go",
+          "lines": [
+            47,
+            54,
+            58
+          ]
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "lines": [
+            49,
+            56,
+            60
+          ]
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "lines": [
+            43,
+            50,
+            54
+          ]
+        }
+      ],
+      "cause": "filepath.Walk reports the link itself; info.IsDir() is false and the extension check returns before the nonregular-entry guard. A link named linked therefore never increments failure or exclusion counters.",
+      "counterexample": "An otherwise empty scan root contains linked -> requested, where requested/target.go contains the positive Requested/bridgeRequested source used by the direct-path probe. All three variants exit 0 and print COMPLETE with all four counters zero.",
+      "expected_policy": "Do not follow the link. Treat it as incomplete by default; only a declared, counted, path-identifiable exclusion policy can justify a scoped COMPLETE.",
+      "evidence": "independent-runtime.json#probes:directory_symlink_scope",
+      "required": "Choose and encode the policy, add a causal positive-source directory-link fixture for all variants, and issue a fresh source-bound cohort."
+    },
+    {
+      "id": "R31-F03",
+      "severity": "MEDIUM",
+      "blocking": false,
+      "title": "Class setup failure lacks deterministic temporary-directory cleanup",
+      "locations": [
+        {
+          "path": "scripts/reality/test_audit_scanners.py",
+          "lines": [
+            20,
+            24,
+            50
+          ]
+        }
+      ],
+      "counterexample": "A nonexistent SCANNER_BINARY raises in setUpClass: Ran 0 tests, errors=1, skips=0. The created scanner-contracts directory still exists immediately after the suite; the independent observer explicitly cleans it and verifies absence.",
+      "evidence": "default-root-runtime.json#invalid_binary_setup",
+      "required": "Register addClassCleanup immediately after allocating the build directory so it also runs when setUpClass fails. Normal tearDownClass alone does not cover this path.",
+      "limit": "This is an observed lifetime gap before explicit cleanup, not evidence of a permanent leak after interpreter finalization."
+    },
+    {
+      "id": "R31-F04",
+      "severity": "LOW",
+      "blocking": false,
+      "title": "v2 and v3 require gofmt",
+      "evidence": "independent-runtime.json#format",
+      "required": "Run gofmt locally through the authorized workflow before sealing new source hashes; v1 is already gofmt-clean."
+    },
+    {
+      "id": "R31-O01",
+      "severity": "NOTE",
+      "blocking": false,
+      "title": "failed is an error count, not a failed-file denominator",
+      "observation": "The non-root permission fixture reports candidates=2 scanned=1 failed=2 because one error is directory traversal and one is file read. Do not compute total files as scanned+failed or assume candidates=scanned+failed.",
+      "required": "Document or separate traversal/root error and failed-file counts when reporting coverage denominators."
+    }
+  ],
+  "repair_adjudications": [
+    {
+      "id": "R18-D01",
+      "verdict": "PARTIAL_REPAIR_MATERIAL_DIRECTORY_SYMLINK_GAP",
+      "confirmed": [
+        "All variants report missing roots, invalid root files, .go symlinks and parser failures as INCOMPLETE with exit 2.",
+        "Independent non-root UID 1000 permission fixture produced two permission-denied diagnostics and exit 2 for all variants."
+      ],
+      "gap": "An unexcluded directory symlink containing known positive Go source is silently ignored, producing COMPLETE candidates=0 scanned=0 failed=0 excluded_dirs=0 for all variants.",
+      "policy": "Default policy must reject an unexcluded directory symlink with INCOMPLETE/exit 2 and a path diagnostic without following it. A deliberately adopted no-follow exclusion policy could instead count and identify the excluded directory and qualify COMPLETE as scoped; the current output does neither.",
+      "evidence": [
+        "independent-runtime.json#probes:permission_read_and_traversal_error",
+        "independent-runtime.json#probes:directory_symlink_scope"
+      ]
+    },
+    {
+      "id": "R18-D02",
+      "verdict": "ACCEPTED_SCOPED_REPAIR",
+      "mechanism": "v3 saves the discovered absolute path at line 58 and reads that path at line 135.",
+      "causal_evidence": "The independent valid-decoy fixture reports CwdDecoy/bridgeCwdDecoy from original v3, versus Requested/bridgeRequested from current v3. The main old-root fixture first fails on the missing new counters and alone is not adequate positive source-lineage proof."
+    },
+    {
+      "id": "R18-D03",
+      "verdict": "ACCEPTED_SCOPED_NO_PANIC_REPAIR",
+      "mechanism": "v2 line 261 uses a checked *ast.FuncType assertion.",
+      "causal_evidence": "Original valid interface-typed function literal panics at preimage line 245 and exits 2. Current v2 exits 0. Inferred, interface or named types are not thereby proven exhaustively detected as findings."
+    },
+    {
+      "id": "R18-D04",
+      "verdict": "ACCEPTED_CANDIDATE_LABEL_REPAIR",
+      "mechanism": "v3 line 476 describes literal Success:true and explicitly requires result-type/reachable-failure-path review.",
+      "causal_evidence": "The valid Result branch fixture retains a false-returning branch. Original reports production CommandResult always returns Success:true; current reports the literal review candidate. Category name SUCCESS_TRUE_PROD remains and is not type or control-flow proof."
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "vault/audit/scanner.go",
+      "bytes": 8684,
+      "sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "matches_archive": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "bytes": 12826,
+      "sha256": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+      "matches_archive": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "bytes": 17650,
+      "sha256": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/test_audit_scanners.py",
+      "bytes": 7468,
+      "sha256": "674659027d0068c0187e899767f8025da1f6b0306963653882f81952f148b899",
+      "matches_archive": true
+    },
+    {
+      "path": "audit/reality/raw/scanner29/runner.py",
+      "bytes": 1390,
+      "sha256": "41f27abae6ba1fd6b9cfa32d5130f21445a35ac87fd1f7e7a8246ddeb55cce8e",
+      "matches_archive": true
+    },
+    {
+      "path": "audit/reality/raw/scanner29/preimage/scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "matches_archive": true
+    },
+    {
+      "path": "audit/reality/raw/scanner29/preimage/scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "matches_archive": true
+    },
+    {
+      "path": "audit/reality/raw/scanner29/preimage/scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/packet_worker.py",
+      "bytes": 17289,
+      "sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/run_source_job.py",
+      "bytes": 3497,
+      "sha256": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/distribute_snapshot.py",
+      "bytes": 4901,
+      "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/seal_source_jobs.py",
+      "bytes": 2841,
+      "sha256": "cce51b5cccb164497a3f6bc26706fee47e542e4f17ce50b956ef862a99c8622a",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/reality/collect_source_results.py",
+      "bytes": 5586,
+      "sha256": "bdad549fe87919bdf7b864b3db263f87398ec424a6451fba6c284361077fbf75",
+      "matches_archive": true
+    },
+    {
+      "path": "scripts/audit/cluster_bootstrap.py",
+      "bytes": 3648,
+      "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6",
+      "matches_archive": true
+    },
+    {
+      "path": "go.work",
+      "bytes": 91,
+      "sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+      "matches_archive": true
+    }
+  ],
+  "actual_R18_backup_and_preimage_hashes": [
+    {
+      "path": "vault/audit/scanner.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner.go",
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "matches_r18": true,
+      "matches_preimage": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v2.go",
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "matches_r18": true,
+      "matches_preimage": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v3.go",
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "matches_r18": true,
+      "matches_preimage": true
+    }
+  ],
+  "denominators": {
+    "receipt_count": 20,
+    "distribution_targets": 20,
+    "unique_execution_node_names": 19,
+    "job_count": 20,
+    "command_count": 27,
+    "unique_unittest_method_names": 8,
+    "current": {
+      "jobs": 17,
+      "commands": 24,
+      "unittest_root_executions": 24,
+      "passes": 24,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_nonzero_commands": 0
+    },
+    "original": {
+      "jobs": 3,
+      "commands": 3,
+      "unittest_root_executions": 24,
+      "passes": 2,
+      "failures": 22,
+      "errors": 0,
+      "skips": 0,
+      "expected_nonzero_commands": 3
+    },
+    "causal_original_failures": {
+      "DIRECT_R18_D01": 6,
+      "NEW_SUMMARY_OR_DISCLAIMER_ASSERTION_FIRST": 8,
+      "DIRECT_R18_D03_PANIC": 1,
+      "ADDITIONAL_ROOT_OR_FILE_CONTRACT": 6,
+      "PASS": 2,
+      "DIRECT_R18_D04_FALSE_ALWAYS_SUCCESS": 1
+    },
+    "independent_standard_discovery": [
+      {
+        "kind": "current",
+        "pattern": "test_audit_scanners.py",
+        "roots": 8,
+        "variants_per_root": 3,
+        "variant_cases": 24,
+        "passed_variant_cases": 24,
+        "failed_subtests": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "kind": "original",
+        "pattern": "test_audit_scanners.py",
+        "roots": 8,
+        "variants_per_root": 3,
+        "variant_cases": 24,
+        "passed_variant_cases": 2,
+        "failed_subtests": 22,
+        "errors": 0,
+        "skips": 0
+      }
+    ],
+    "interpretation": "The main current cohort ran 24 one-method commands. The main originals ran three commands with eight roots each. All three original commands exit 1, but only 22 of their 24 variant cases fail; the other two pass. These expected old failures are controls, never repaired-product passes. Independent standard discovery reports eight unittest roots per suite with three variant subtests per root, so its original summary has 22 subtest failures against eight roots."
+  },
+  "causal_validation": {
+    "D01": "Six main original missing-root/parse failures show exit 0 versus required incomplete exit 2. Independent UID 1000 denied-read and denied-traversal fixtures make all current variants exit 2. Directory links remain silent COMPLETE omissions in all three variants.",
+    "D02": "Independent original v3 reports CwdDecoy/bridgeCwdDecoy; current v3 reports Requested/bridgeRequested from the requested directory. Main original root-selection failures stop first at absent new counters, so those failures alone were not used as causal proof.",
+    "D03": "Original v2 interface-typed function literal causes a real panic at preimage line 245; current v2 completes without panic.",
+    "D04": "Original v3 asserts production CommandResult always-success on a Result fixture with a false branch; current describes a literal review candidate.",
+    "new_v1_regression": "Independent same-fixture, no-root-argument v1 comparison: original finding.go:2 versus current :2, both exit 0.",
+    "no_exhaustive_inference_from_current_24_passes": true
+  },
+  "cleanup": {
+    "main_process_groups": {
+      "receipt_owned_process_groups_gone": 27,
+      "receipt_commands": 27,
+      "main_temporary_directory_removal": "Normal cleanup is supported by TemporaryDirectory/tearDownClass source paths but main receipts contain no explicit post-removal directory observation. Independent standard discovery directly observes removal of its 18 suite directories.",
+      "independent_process_groups": 72,
+      "independent_process_groups_gone": 72,
+      "independent_suite_directories": 18,
+      "independent_suite_directories_absent": 18,
+      "independent_outer_root_absent": true,
+      "supplement_process_groups": 4,
+      "supplement_all_process_groups_gone": true,
+      "supplement_outer_root_absent": true,
+      "setup_failure_directory_persisted_until_manual_cleanup": true
+    },
+    "setup_error_observation": {
+      "errors": 1,
+      "failures": 0,
+      "output": "setUpClass (scanner31_setup_contract.ScannerContracts) ... ERROR\n\n======================================================================\nERROR: setUpClass (scanner31_setup_contract.ScannerContracts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-default-s6thmrvg/scripts/reality/test_audit_scanners.py\", line 24, in setUpClass\n    cls.binaries = [Path(selected).resolve(strict=True)]\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1240, in resolve\n    s = self._flavour.realpath(self, strict=strict)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 424, in realpath\n  File \"<frozen posixpath>\", line 468, in _joinrealpath\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/scanner31-default-s6thmrvg/missing-binary'\n\n----------------------------------------------------------------------\nRan 0 tests in 0.002s\n\nFAILED (errors=1)\n",
+      "skips": 0,
+      "temp_after_explicit_cleanup": [
+        {
+          "exists": false,
+          "path": "/tmp/scanner-contracts-w04dp8d3"
+        }
+      ],
+      "temp_before_explicit_cleanup": [
+        {
+          "exists": true,
+          "path": "/tmp/scanner-contracts-w04dp8d3"
+        }
+      ],
+      "tests_run": 0
+    },
+    "independent_supplement_process_groups_gone": true
+  },
+  "format": [
+    {
+      "path": "vault/audit/scanner.go",
+      "exit_code": 0,
+      "input_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "formatted_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "changed": false,
+      "diff": ""
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "exit_code": 0,
+      "input_sha256": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+      "formatted_sha256": "3dfb56a31716d70ae5860338293a4fd2b0d31a8e0fef11af10ccdde56c71365f",
+      "changed": true,
+      "diff": "diff /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go.orig /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go\n--- /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go.orig\n+++ /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go\n@@ -38,7 +38,6 @@\n \t\treturn\n \t}\n \n-\n \tfmt.Printf(\"🔍 AST Mock Scanner v2 — scanning %s\\n\\n\", root)\n \n \twalkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n"
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "exit_code": 0,
+      "input_sha256": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9",
+      "formatted_sha256": "e08883b13cc0a0e8bf337c602299a674112ed7975aa79a558c7dc4db97c7ffd9",
+      "changed": true,
+      "diff": "diff /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go.orig /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go\n--- /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go.orig\n+++ /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go\n@@ -491,8 +491,6 @@\n \t\t}\n \t}\n \n-\n-\n \t// ===== PASS 12: Named types with \"configurable\" or similar (renamed mocks) =====\n \tfor name, ts := range typeDecls {\n \t\tlower := strings.ToLower(name)\n@@ -530,7 +528,7 @@\n \t\t\t\tcontinue\n \t\t\t}\n \t\t\tif vs.Names[0].Name == \"_\" && len(vs.Values) == 1 {\n-\t\t\tif _, ok := vs.Values[0].(*ast.CallExpr); ok {\n+\t\t\t\tif _, ok := vs.Values[0].(*ast.CallExpr); ok {\n \t\t\t\t\t// This is var _ Interface = (*Type)(nil) — NOT a mock, skip\n \t\t\t\t}\n \t\t\t}\n@@ -548,8 +546,6 @@\n \t\t}\n \t}\n \n-\n-\n \t// ===== PASS 17: Empty test structs that match production interfaces =====\n \t// Already caught by TEST_NAMED_STRUCT above.\n \n"
+    }
+  ],
+  "setup_failures": {
+    "R29": [
+      {
+        "file": "attempt01-setup-failure.json",
+        "schema": 1,
+        "attempt_id": "scanner29-attempt01",
+        "status": "HARNESS_SETUP_FAILED_BEFORE_EXECUTION",
+        "archive_sha256": "01dd6b9c306cb5f21c3bdd27ff4e1ab5d16071dd0aa60e41bf3f89da496d80da",
+        "error": "ValueError: min_tests requires python -m unittest or go test -json",
+        "shell_session": 21483,
+        "tests_executed": 0,
+        "action": "Use direct unittest argv and include pinned Go bootstrap/workspace version inputs."
+      },
+      {
+        "file": "attempt02-setup-failure.json",
+        "schema": 1,
+        "attempt_id": "scanner29-attempt02",
+        "status": "HARNESS_SETUP_FAILED_BEFORE_EXECUTION",
+        "archive_sha256": "e4e37d21da89966e291f4ab549ac34d216533323ae69c243f457e818972dd20b",
+        "error": "PermissionError reading head registry on generic offload-selected peer",
+        "shell_session": 70311,
+        "tests_executed": 0,
+        "action": "Route registered-cluster orchestration to head using wrapper msc prefix."
+      }
+    ],
+    "receipt_limit": "Only the two recorded setup-failure JSONs were supplied, not their full failed-session raw transport logs. They are excluded from executed-test denominators and acceptance.",
+    "R31_observer_first_supplement": {
+      "exit_code": 1,
+      "error": "KeyError: 'files'",
+      "phase": "input unpacking before compilation/test execution",
+      "product_tests": 0,
+      "retained_script": "audit/reality/raw/scanner31-independent/default_root_probe.py",
+      "retained_log": "audit/reality/raw/scanner31-independent/default-probe-attempt01-offload.log",
+      "corrected_attempt": "audit/reality/raw/scanner31-independent/default_root_probe_attempt02.py",
+      "corrected_exit_code": 0
+    }
+  },
+  "required_for_reconsideration": [
+    "Repair v1 finding identity and add correct nonempty filename assertions for no-argument, relative and absolute roots.",
+    "Adopt explicit symlink policy. Default is unexcluded directory symlink => INCOMPLETE, exit 2 and path diagnostic without following it. A deliberate exclusion alternative must identify/count excluded paths and explicitly qualify COMPLETE scope. Add a causal positive-source directory-link fixture for all variants.",
+    "Register class cleanup immediately after temporary-directory allocation and exercise setup failure; preserve compiler/setup errors as errors, never skips.",
+    "Keep a real non-root permission fixture; a privileged root-only permission test is insufficient.",
+    "Run gofmt on v2/v3, then freeze a new archive and fresh current/original receipts against the final bytes. Preserve setup failures and observed cleanup separately."
+  ],
+  "prior_R27": {
+    "path": "audit/reality/workers/log-migrations27-independent.json",
+    "sha256": "c9bd2fff09f2370e13d07ff9caf0086c9d53ba1c042177faf934669ddecae1bd",
+    "expected_sha256": "c9bd2fff09f2370e13d07ff9caf0086c9d53ba1c042177faf934669ddecae1bd",
+    "matches": true
+  },
+  "write_scope": {
+    "worker_report": "audit/reality/workers/scanner31-independent.json",
+    "raw_root": "audit/reality/raw/scanner31-independent",
+    "changed_file_count": 46,
+    "changed_file_paths": [
+      "audit/reality/raw/scanner31-independent/artifact-manifest.json",
+      "audit/reality/raw/scanner31-independent/default-probe-attempt01-offload.log",
+      "audit/reality/raw/scanner31-independent/default-probe-attempt02-offload.log",
+      "audit/reality/raw/scanner31-independent/default-root-runtime.json",
+      "audit/reality/raw/scanner31-independent/default_root_probe.py",
+      "audit/reality/raw/scanner31-independent/default_root_probe_attempt02.py",
+      "audit/reality/raw/scanner31-independent/final-assurance.json",
+      "audit/reality/raw/scanner31-independent/independent-offload.log",
+      "audit/reality/raw/scanner31-independent/independent-runtime.json",
+      "audit/reality/raw/scanner31-independent/independent_probe.py",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/attempt01-setup-failure.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/attempt02-setup-failure.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/execution.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/jobs.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/msc.stderr",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/msc.stdout",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/collection.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-01--SCANNER29-04-136980-1796672902132553910.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-02--SCANNER29-19-1464124-1796672905683092757.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-03--SCANNER29-13-150923-1796672901544895013.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-04--SCANNER29-20-558958-1796672917288248402.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-05--SCANNER29-18-473696-1796672901601502693.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-06--SCANNER29-06-495192-1796672902319194870.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-07--SCANNER29-08-468325-1796672901760445994.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-08--SCANNER29-14-467816-1796672903194425805.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-09--SCANNER29-03-469464-1796672902186972717.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-10--SCANNER29-16-456608-1796672901528152919.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-11--SCANNER29-07-446315-1796672902292047511.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-12--SCANNER29-09-461566-1796672901551716859.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-13--SCANNER29-12-446251-1796672901641145929.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-14--SCANNER29-15-466751-1796672901565181538.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-15--SCANNER29-10-134116-1796672901569788910.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-16--SCANNER29-05-156918-1796672901920513352.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-17--SCANNER29-01-146109-1796672904306511344.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-17--SCANNER29-11-146069-1796672901567102982.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-18--SCANNER29-17-132822-1796672901706229945.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/receipts/node-19--SCANNER29-02-132208-1796672902224129181.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/snapshot-distribution.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/source-manifest.json",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/source-packet.json.z",
+      "audit/reality/raw/scanner31-independent/r29-attempt03/tasks.txt",
+      "audit/reality/raw/scanner31-independent/receipt-reconciliation.json",
+      "audit/reality/raw/scanner31-independent/reference-source-audit-r18.json",
+      "audit/reality/raw/scanner31-independent/semantic-review.json",
+      "audit/reality/raw/scanner31-independent/source-inputs.json.z",
+      "audit/reality/workers/scanner31-independent.json"
+    ],
+    "shared_task_or_evidence_indexes_modified": false,
+    "old_reports_modified": false
+  },
+  "evidence": {
+    "raw_artifact_manifest": {
+      "path": "audit/reality/raw/scanner31-independent/artifact-manifest.json",
+      "bytes": 10253,
+      "sha256": "3abd5ac61c16f1684f5cd80d042aeffb01036d0ac6e855477636ce34bd2e1a5e"
+    },
+    "semantic_review": "audit/reality/raw/scanner31-independent/semantic-review.json",
+    "receipt_reconciliation": "audit/reality/raw/scanner31-independent/receipt-reconciliation.json",
+    "fresh_assurance": "audit/reality/raw/scanner31-independent/final-assurance.json",
+    "independent_runtime": "audit/reality/raw/scanner31-independent/independent-runtime.json",
+    "default_root_runtime": "audit/reality/raw/scanner31-independent/default-root-runtime.json",
+    "retained_R29_packet": "audit/reality/raw/scanner31-independent/r29-attempt03/source-packet.json.z",
+    "retained_R29_receipts": "audit/reality/raw/scanner31-independent/r29-attempt03/receipts",
+    "retained_R18": "audit/reality/raw/scanner31-independent/reference-source-audit-r18.json"
+  },
+  "limits": [
+    "Hashes and matching source/final_source prove byte binding inside the recorded protocol, not hardware ownership or an exhaustive scanner audit.",
+    "Unittest skips are zero in all reconciled commands and both independent discovery suites.",
+    "Three original command exits of 1 are expected controls; the 22 failed original cases are not repaired-product passes.",
+    "The independent original discovery summary says Ran 8 tests with 22 subtest failures because each root method loops over three scanner variants.",
+    "The two R29 earlier setup-failure JSONs are preserved as setup records and excluded from executed-test denominators; their full failed-session transport logs were not supplied.",
+    "The supplementary R31 first attempt failed on an observer input-schema KeyError before compilation/test execution; it is retained and excluded from product-test counts."
+  ]
+}

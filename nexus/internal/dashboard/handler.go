@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/omega-vps/nexus/internal/fleet"
+	"github.com/omega-vps/nexus/internal/traceui"
+	"github.com/omega-vps/protocol"
 )
 
 // Handler serves the dashboard HTML and JSON APIs.
@@ -20,22 +22,34 @@ type Handler struct {
 
 // PeerNodeData holds a node snapshot from a peer Nexus instance.
 type PeerNodeData struct {
-	ID        string  `json:"id"`
-	Group     string  `json:"group"`
-	Status    string  `json:"status"`
-	Platform  string  `json:"platform"`
-	Distro    string  `json:"distro"`
-	Arch      string  `json:"arch"`
-	CPUUsage  float64 `json:"cpu_usage"`
-	RAMUsage  float64 `json:"ram_usage"`
-	RAMTotal  float64 `json:"ram_total"`
-	DiskFree  uint64  `json:"disk_free"`
-	DiskTotal uint64  `json:"disk_total"`
-	NetSent   uint64  `json:"net_sent"`
-	NetRecv   uint64  `json:"net_recv"`
-	Uptime    uint64  `json:"uptime"`
-	LastSeen  string  `json:"last_seen"`
-	PeerID    string  `json:"peer_id"`
+	ID               string                    `json:"id"`
+	Group            string                    `json:"group"`
+	Status           string                    `json:"status"`
+	Platform         string                    `json:"platform"`
+	Distro           string                    `json:"distro"`
+	Arch             string                    `json:"arch"`
+	CPUUsage         float64                   `json:"cpu_usage"`
+	RAMUsage         float64                   `json:"ram_usage"`
+	RAMTotal         float64                   `json:"ram_total"`
+	DiskFree         uint64                    `json:"disk_free"`
+	DiskTotal        uint64                    `json:"disk_total"`
+	NetSent          uint64                    `json:"net_sent"`
+	NetRecv          uint64                    `json:"net_recv"`
+	Uptime           uint64                    `json:"uptime"`
+	Load1            float64                   `json:"load_1"`
+	Load5            float64                   `json:"load_5"`
+	LastSeen         string                    `json:"last_seen"`
+	PeerID           string                    `json:"peer_id"`
+	Sample           *protocol.HeartbeatSample `json:"sample,omitempty"`
+	CPUAvailable     *bool                     `json:"cpu_available,omitempty"`
+	RAMAvailable     *bool                     `json:"ram_available,omitempty"`
+	DiskAvailable    *bool                     `json:"disk_available,omitempty"`
+	TrafficAvailable *bool                     `json:"traffic_available,omitempty"`
+	LoadAvailable    *bool                     `json:"load_available,omitempty"`
+	UptimeAvailable  *bool                     `json:"uptime_available,omitempty"`
+	RAMUnit          string                    `json:"ram_unit,omitempty"`
+	DiskUnit         string                    `json:"disk_unit,omitempty"`
+	TrafficKind      string                    `json:"traffic_kind,omitempty"`
 }
 
 func NewHandler(manager *fleet.Manager, nexusID string, isPrimary bool, peerMu *sync.RWMutex, peerList *[]PeerNodeData) *Handler {
@@ -51,14 +65,15 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/", h.ServeIndex)
 }
 
-// RegisterAPI adds all JSON API routes to a mux.
+// RegisterAPI adds dashboard-owned routes. The server owns /api/reservoir
+// because its handler enforces the reservoir authorization contract.
 func (h *Handler) RegisterAPI(mux *http.ServeMux) {
 	mux.HandleFunc("/api/nodes", h.serveNodes)
 	mux.HandleFunc("/api/node/", h.serveNodeDetail)
 	mux.HandleFunc("/api/stats", h.serveStats)
-	mux.HandleFunc("/api/reservoir", h.serveReservoir)
 	mux.HandleFunc("/api/groups", h.serveGroupDetails)
 	mux.HandleFunc("/api/mesh", h.serveMesh)
+	mux.Handle("/dashboard/api-client.js", traceui.BrowserClientHandler())
 }
 
 func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
@@ -73,25 +88,35 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 // ── Node Types ──
 
 type nodeJSON struct {
-	ID        string        `json:"id"`
-	Group     string        `json:"group"`
-	Status    string        `json:"status"`
-	Platform  string        `json:"platform"`
-	Distro    string        `json:"distro"`
-	Arch      string        `json:"arch"`
-	CPUUsage  float64       `json:"cpu_usage"`
-	RAMUsage  float64       `json:"ram_usage"`
-	RAMTotal  float64       `json:"ram_total"`
-	DiskFree  uint64        `json:"disk_free"`
-	DiskTotal uint64        `json:"disk_total"`
-	NetSent   uint64        `json:"net_sent"`
-	NetRecv   uint64        `json:"net_recv"`
-	Uptime    uint64        `json:"uptime"`
-	Load1     float64       `json:"load_1"`
-	Load5     float64       `json:"load_5"`
-	LastSeen  string        `json:"last_seen"`
-	PeerID    string        `json:"peer_id"`
-	Offering  *offeringJSON `json:"offering,omitempty"`
+	ID               string                    `json:"id"`
+	Group            string                    `json:"group"`
+	Status           string                    `json:"status"`
+	Platform         string                    `json:"platform"`
+	Distro           string                    `json:"distro"`
+	Arch             string                    `json:"arch"`
+	CPUUsage         float64                   `json:"cpu_usage"`
+	RAMUsage         float64                   `json:"ram_usage"`
+	RAMTotal         float64                   `json:"ram_total"`
+	DiskFree         uint64                    `json:"disk_free"`
+	DiskTotal        uint64                    `json:"disk_total"`
+	NetSent          uint64                    `json:"net_sent"`
+	NetRecv          uint64                    `json:"net_recv"`
+	Uptime           uint64                    `json:"uptime"`
+	Load1            float64                   `json:"load_1"`
+	Load5            float64                   `json:"load_5"`
+	LastSeen         string                    `json:"last_seen"`
+	PeerID           string                    `json:"peer_id"`
+	Offering         *offeringJSON             `json:"offering,omitempty"`
+	Sample           *protocol.HeartbeatSample `json:"sample,omitempty"`
+	LoadAvailable    bool                      `json:"load_available"`
+	UptimeAvailable  bool                      `json:"uptime_available"`
+	CPUAvailable     bool                      `json:"cpu_available"`
+	RAMAvailable     bool                      `json:"ram_available"`
+	DiskAvailable    bool                      `json:"disk_available"`
+	TrafficAvailable bool                      `json:"traffic_available"`
+	RAMUnit          string                    `json:"ram_unit"`
+	DiskUnit         string                    `json:"disk_unit"`
+	TrafficKind      string                    `json:"traffic_kind"`
 }
 
 type offeringJSON struct {
@@ -112,78 +137,19 @@ func (h *Handler) serveNodes(w http.ResponseWriter, r *http.Request) {
 	groupFilter := r.URL.Query().Get("group")
 	statusFilter := r.URL.Query().Get("status")
 
-	local := h.Manager.ListNodes()
-
-	// Estimate total
-	total := len(local)
-	if h.IsPrimary && h.PeerNodesPtr != nil {
-		h.PeerNodesMu.RLock()
-		total += len(*h.PeerNodesPtr)
-		h.PeerNodesMu.RUnlock()
-	}
-
-	items := make([]nodeJSON, 0, total)
-
-	// Local nodes
-	for _, n := range local {
+	items := make([]nodeJSON, 0)
+	for _, n := range h.nodeSnapshot(time.Now()) {
 		if groupFilter != "" && n.Group != groupFilter {
 			continue
 		}
-		if statusFilter != "" && string(n.Status) != statusFilter {
+		if statusFilter != "" && n.Status != statusFilter {
 			continue
 		}
-
-		nj := nodeJSON{
-			ID: n.ID, Group: n.Group, Status: string(n.Status),
-			Platform: n.Platform, Distro: n.Distro, Arch: n.Arch,
-			CPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal,
-			DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
-			NetSent: n.NetSent, NetRecv: n.NetRecv,
-			Load1: n.Load1, Load5: n.Load5,
-			Uptime:   n.Uptime,
-			LastSeen: n.LastSeen.Format(time.RFC3339),
-			PeerID:   h.NexusID,
-		}
-		if n.Offering.Type != "" {
-			nj.Offering = &offeringJSON{
-				Type:     string(n.Offering.Type),
-				CPUCores: n.Offering.CPUCores,
-				CPUGHz:   n.Offering.CPUGHz,
-				RAMGB:    n.Offering.RAMGB,
-				GPUs:     n.Offering.GPUs,
-				GPUModel: n.Offering.GPUModel,
-				VRAMGB:   n.Offering.VRAMGB,
-				DiskGB:   n.Offering.DiskGB,
-				BWGB:     n.Offering.BWGB,
-			}
-		}
-		items = append(items, nj)
-	}
-
-	// Peer nodes
-	if h.IsPrimary && h.PeerNodesPtr != nil {
-		h.PeerNodesMu.RLock()
-		for _, p := range *h.PeerNodesPtr {
-			if groupFilter != "" && p.Group != groupFilter {
-				continue
-			}
-			if statusFilter != "" && p.Status != statusFilter {
-				continue
-			}
-			items = append(items, nodeJSON{
-				ID: p.ID, Group: p.Group, Status: p.Status,
-				Platform: p.Platform, Distro: p.Distro, Arch: p.Arch,
-				CPUUsage: p.CPUUsage, RAMUsage: p.RAMUsage, RAMTotal: p.RAMTotal,
-				DiskFree: p.DiskFree, DiskTotal: p.DiskTotal,
-				NetSent: p.NetSent, NetRecv: p.NetRecv,
-				Uptime: p.Uptime, LastSeen: p.LastSeen,
-				PeerID: p.PeerID,
-			})
-		}
-		h.PeerNodesMu.RUnlock()
+		items = append(items, n)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(items)
 }
 
@@ -204,12 +170,14 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 
 	type detailJSON struct {
 		nodeJSON
-		IP           string  `json:"ip,omitempty"`
-		Quarantined  bool    `json:"quarantined"`
-		Integrity    float64 `json:"integrity_score"`
-		TrafficSent  uint64  `json:"traffic_sent_rate"`
-		TrafficRecv  uint64  `json:"traffic_recv_rate"`
-		DesiredGroup int     `json:"desired_replicas"`
+		IP                   string   `json:"ip,omitempty"`
+		Quarantined          bool     `json:"quarantined"`
+		Integrity            float64  `json:"integrity_score"`
+		TrafficSent          *float64 `json:"traffic_sent_rate"`
+		TrafficRecv          *float64 `json:"traffic_recv_rate"`
+		TrafficRateAvailable bool     `json:"traffic_rate_available"`
+		TrafficRateUnit      string   `json:"traffic_rate_unit"`
+		DesiredGroup         int      `json:"desired_replicas"`
 	}
 
 	d := detailJSON{
@@ -222,11 +190,13 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 			Load1: n.Load1, Load5: n.Load5,
 			Uptime:   n.Uptime,
 			LastSeen: n.LastSeen.Format(time.RFC3339),
+			Sample:   protocol.CloneHeartbeatSample(n.Sample),
 			PeerID:   h.NexusID,
 		},
-		IP:          n.IP,
-		Quarantined: n.Status == fleet.StatusQuarantined,
-		Integrity:   n.IntegrityScore,
+		IP:              n.IP,
+		Quarantined:     n.Status == fleet.StatusQuarantined,
+		Integrity:       n.IntegrityScore,
+		TrafficRateUnit: "bytes_per_second",
 	}
 	if n.Offering.Type != "" {
 		d.nodeJSON.Offering = &offeringJSON{
@@ -239,103 +209,26 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Add traffic info
-	if traffic := h.Manager.GetTrafficByNode(nodeID); traffic != nil {
-		d.TrafficSent = uint64(traffic.SentRate)
-		d.TrafficRecv = uint64(traffic.RecvRate)
+	annotateNode(&d.nodeJSON, time.Now())
+
+	if sent, recv, ok := n.NetworkRates(time.Now()); ok {
+		d.TrafficSent, d.TrafficRecv, d.TrafficRateAvailable = &sent, &recv, true
 	}
 
 	// Add desired replicas for the group
 	d.DesiredGroup = h.Manager.GetDesiredReplicas(n.Group)
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(d)
 }
 
 // ── Stats ──
 
-type statsJSON struct {
-	Total        int     `json:"total"`
-	Alive        int     `json:"alive"`
-	Recovering   int     `json:"recovering"`
-	Crashed      int     `json:"crashed"`
-	UserShutdown int     `json:"user_shutdown"`
-	Overloaded   int     `json:"overloaded"`
-	Unknown      int     `json:"unknown"`
-	Quarantined  int     `json:"quarantined"`
-	CPUAvg       float64 `json:"cpu_avg"`
-	RAMAvg       float64 `json:"ram_avg"`
-	TrafficTotal uint64  `json:"traffic_total"`
-	Peers        int     `json:"peers"`
-	IsPrimary    bool    `json:"is_primary"`
-	NexusID      string  `json:"nexus_id"`
-}
-
 func (h *Handler) serveStats(w http.ResponseWriter, r *http.Request) {
-	nodes := h.Manager.ListNodes()
-	var s statsJSON
-	s.IsPrimary = h.IsPrimary
-	s.NexusID = h.NexusID
-
-	var cpuSum, ramSum float64
-	for _, n := range nodes {
-		s.Total++
-		switch n.Status {
-		case fleet.StatusAlive:
-			s.Alive++
-			cpuSum += n.CPUUsage
-			ramSum += n.RAMUsage
-		case fleet.StatusRecovering:
-			s.Recovering++
-		case fleet.StatusCrashed:
-			s.Crashed++
-		case fleet.StatusUserShutdown:
-			s.UserShutdown++
-		case fleet.StatusOverloaded:
-			s.Overloaded++
-		case fleet.StatusQuarantined:
-			s.Quarantined++
-		default:
-			s.Unknown++
-		}
-		s.TrafficTotal += n.NetSent + n.NetRecv
-	}
-	if s.Alive > 0 {
-		s.CPUAvg = cpuSum / float64(s.Alive)
-		s.RAMAvg = ramSum / float64(s.Alive)
-	}
-
-	// Merge peer stats if primary
-	if h.IsPrimary && h.PeerNodesPtr != nil {
-		h.PeerNodesMu.RLock()
-		for _, p := range *h.PeerNodesPtr {
-			s.Total++
-			switch p.Status {
-			case "ALIVE":
-				s.Alive++
-			case "RECOVERING":
-				s.Recovering++
-			case "CRASHED":
-				s.Crashed++
-			case "OVERLOADED":
-				s.Overloaded++
-			case "USER_SHUTDOWN":
-				s.UserShutdown++
-			default:
-				s.Unknown++
-			}
-			cpuSum += p.CPUUsage
-			s.TrafficTotal += p.NetSent + p.NetRecv
-		}
-		if s.Alive > 0 {
-			s.CPUAvg = cpuSum / float64(s.Alive)
-		}
-		s.Peers = len(*h.PeerNodesPtr)
-		h.PeerNodesMu.RUnlock()
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(s)
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(h.currentStats(time.Now()))
 }
 
 // ── Reservoir ──
@@ -343,6 +236,7 @@ func (h *Handler) serveStats(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) serveReservoir(w http.ResponseWriter, r *http.Request) {
 	rv := h.Manager.GetReservoir()
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(rv)
 }
 
@@ -350,18 +244,21 @@ func (h *Handler) serveReservoir(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) serveGroupDetails(w http.ResponseWriter, r *http.Request) {
 	type groupOut struct {
-		Name            string  `json:"name"`
-		DesiredReplicas int     `json:"desired_replicas"`
-		AliveCount      int     `json:"alive_count"`
-		CrashedCount    int     `json:"crashed_count"`
-		TotalNodes      int     `json:"total_nodes"`
-		Autoscale       bool    `json:"autoscale"`
-		MinReplicas     int     `json:"min_replicas"`
-		MaxReplicas     int     `json:"max_replicas"`
-		AvgCPU          float64 `json:"avg_cpu"`
-		AvgRAM          float64 `json:"avg_ram"`
-		RolloutStatus   string  `json:"rollout_status"`
-		RolloutVersion  string  `json:"rollout_version"`
+		Name            string   `json:"name"`
+		DesiredReplicas int      `json:"desired_replicas"`
+		AliveCount      int      `json:"alive_count"`
+		CrashedCount    int      `json:"crashed_count"`
+		TotalNodes      int      `json:"total_nodes"`
+		Autoscale       bool     `json:"autoscale"`
+		MinReplicas     int      `json:"min_replicas"`
+		MaxReplicas     int      `json:"max_replicas"`
+		AvgCPU          *float64 `json:"avg_cpu"`
+		AvgRAM          *float64 `json:"avg_ram"`
+		CPUSamples      int      `json:"cpu_samples"`
+		RAMSamples      int      `json:"ram_samples"`
+		RAMUnit         string   `json:"ram_unit"`
+		RolloutStatus   string   `json:"rollout_status"`
+		RolloutVersion  string   `json:"rollout_version"`
 	}
 
 	groups := h.Manager.GetGroups()
@@ -376,12 +273,13 @@ func (h *Handler) serveGroupDetails(w http.ResponseWriter, r *http.Request) {
 		alive := h.Manager.CountAliveInGroup(name)
 		crashed := h.Manager.CountCrashedInGroup(name)
 		total := len(h.Manager.GetGroupNodes(name))
-		avgCPU, avgRAM, _ := h.Manager.GetGroupMetrics(name)
+		metrics := h.Manager.GroupMetricsSnapshot(name, time.Now())
 
 		g := groupOut{
 			Name: name, DesiredReplicas: desired,
 			AliveCount: alive, CrashedCount: crashed, TotalNodes: total,
-			AvgCPU: avgCPU, AvgRAM: avgRAM,
+			AvgCPU: metrics.CPUAvg, AvgRAM: metrics.RAMAvg,
+			CPUSamples: metrics.CPUSamples, RAMSamples: metrics.RAMSamples, RAMUnit: "MiB",
 		}
 		if gs != nil {
 			g.Autoscale = gs.Autoscale
@@ -394,55 +292,26 @@ func (h *Handler) serveGroupDetails(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(out)
 }
 
 // ── Mesh Overview ──
 
 type meshJSON struct {
-	NexusID     string          `json:"nexus_id"`
-	IsPrimary   bool            `json:"is_primary"`
-	Reservoir   fleet.Reservoir `json:"reservoir"`
-	Stats       statsJSON       `json:"stats"`
-	Groups      interface{}     `json:"groups"`
-	ConnectedWS int             `json:"connected_ws"`
-	PendingCmds int             `json:"pending_commands"`
+	NexusID        string          `json:"nexus_id"`
+	IsPrimary      bool            `json:"is_primary"`
+	Reservoir      fleet.Reservoir `json:"reservoir"`
+	Stats          statsJSON       `json:"stats"`
+	Groups         interface{}     `json:"groups"`
+	ConnectedWS    *int            `json:"connected_ws"`
+	PendingCmds    *int            `json:"pending_commands"`
+	GroupsScope    string          `json:"groups_scope"`
+	ReservoirScope string          `json:"reservoir_scope"`
 }
 
 func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
-	// Build combined mesh overview in one request
-	nodes := h.Manager.ListNodes()
-	var s statsJSON
-	s.IsPrimary = h.IsPrimary
-	s.NexusID = h.NexusID
-
-	var cpuSum, ramSum float64
-	for _, n := range nodes {
-		s.Total++
-		switch n.Status {
-		case fleet.StatusAlive:
-			s.Alive++
-			cpuSum += n.CPUUsage
-			ramSum += n.RAMUsage
-		case fleet.StatusRecovering:
-			s.Recovering++
-		case fleet.StatusCrashed:
-			s.Crashed++
-		case fleet.StatusUserShutdown:
-			s.UserShutdown++
-		case fleet.StatusOverloaded:
-			s.Overloaded++
-		case fleet.StatusQuarantined:
-			s.Quarantined++
-		default:
-			s.Unknown++
-		}
-		s.TrafficTotal += n.NetSent + n.NetRecv
-	}
-	if s.Alive > 0 {
-		s.CPUAvg = cpuSum / float64(s.Alive)
-		s.RAMAvg = ramSum / float64(s.Alive)
-	}
+	s := h.currentStats(time.Now())
 
 	rv := h.Manager.GetReservoir()
 
@@ -459,13 +328,16 @@ func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
 	}
 
 	m := meshJSON{
-		NexusID:   h.NexusID,
-		IsPrimary: h.IsPrimary,
-		Reservoir: rv,
-		Stats:     s,
-		Groups:    groups,
+		NexusID:        h.NexusID,
+		IsPrimary:      h.IsPrimary,
+		Reservoir:      rv,
+		Stats:          s,
+		Groups:         groups,
+		GroupsScope:    "local",
+		ReservoirScope: "local",
 	}
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(m)
 }

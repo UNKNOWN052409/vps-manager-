@@ -1,0 +1,483 @@
+{
+  "artifact_checks": [
+    {
+      "file": "red-system.json",
+      "bytes": 164409,
+      "sha256": "d6f6e923e88d17257c32e4924b1ad9630f43e5f61025ade08a7704dcbd1b7361",
+      "matches_report": true
+    },
+    {
+      "file": "red-system.stdout",
+      "bytes": 4745,
+      "sha256": "3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1",
+      "matches_report": true
+    },
+    {
+      "file": "red-system.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_report": true
+    },
+    {
+      "file": "green-system.json",
+      "bytes": 164852,
+      "sha256": "1c522d5ee35cef9aeec9895bef3b294d6ea790c2272a889417c944982964d714",
+      "matches_report": true
+    },
+    {
+      "file": "green-system.stdout",
+      "bytes": 3957,
+      "sha256": "c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243",
+      "matches_report": true
+    },
+    {
+      "file": "green-system.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_report": true
+    },
+    {
+      "file": "green-unit.json",
+      "bytes": 215455,
+      "sha256": "0a05ee0790b1beef5006d1b3c7ced71754af8b355612a619d95dcd839d1dc10d",
+      "matches_report": true
+    },
+    {
+      "file": "green-unit.stdout",
+      "bytes": 444491,
+      "sha256": "79f2aae9b33c293744b0f43c4266b8ff631e35888ef7ee811ee99b8fb187c6d0",
+      "matches_report": true
+    },
+    {
+      "file": "green-unit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_report": true
+    },
+    {
+      "file": "green-vet.json",
+      "bytes": 164169,
+      "sha256": "0edb1ba0651a2e1eeed96bedd232aa3d5dc5fe657f6e86f03f51e01f464a6e20",
+      "matches_report": true
+    },
+    {
+      "file": "green-vet.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_report": true
+    },
+    {
+      "file": "green-vet.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches_report": true
+    }
+  ],
+  "runs": {
+    "red-system": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-tags=system",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=420s",
+        "-run",
+        "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+        "./cmd/server"
+      ],
+      "exit_code": 1,
+      "stdout_digest_matches": true,
+      "stderr_digest_matches": true,
+      "source_files": 714,
+      "source_initial_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+      "source_final_tree_sha256": "79ece9096a8d1c520453ba323026dc333fbe05168a92d842feddc3073637c567",
+      "source_unchanged": true,
+      "source_matches_compact": true,
+      "root_counts": {
+        "fail": 4
+      },
+      "test_and_subtest_counts": {
+        "fail": 4
+      },
+      "packages": [
+        {
+          "Time": "2026-12-07T20:21:18.471292563Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Elapsed": 27.276
+        }
+      ],
+      "selected_roots": [
+        {
+          "Time": "2026-12-07T20:20:55.971882779Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_Session25TLSLifecycle",
+          "Elapsed": 4.76
+        },
+        {
+          "Time": "2026-12-07T20:21:02.603793079Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecDenied",
+          "Elapsed": 6.63
+        },
+        {
+          "Time": "2026-12-07T20:21:13.255370044Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "Elapsed": 10.65
+        },
+        {
+          "Time": "2026-12-07T20:21:18.46679421Z",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_MemberSessionMatrix",
+          "Elapsed": 5.21
+        }
+      ],
+      "isolation": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "affinity": [
+          0,
+          1
+        ],
+        "euid": 65534,
+        "gid": 65534,
+        "groups": [],
+        "interfaces": [
+          "lo"
+        ],
+        "namespace_changed": {
+          "ipc": true,
+          "mnt": true,
+          "net": true,
+          "pid": true,
+          "user": true,
+          "uts": true
+        },
+        "namespaces": {
+          "ipc": "ipc:[4026532435]",
+          "mnt": "mnt:[4026532433]",
+          "net": "net:[4026532437]",
+          "pid": "pid:[4026532436]",
+          "user": "user:[4026532490]",
+          "uts": "uts:[4026532434]"
+        },
+        "readonly_source": true,
+        "uid": 65534
+      },
+      "timeout": false,
+      "direct_child_reaped": true,
+      "outer_group_gone": true,
+      "temporary_state_removed": true,
+      "utc": "2026-12-07T20:21:18.666326+00:00"
+    },
+    "green-system": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-tags=system",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=420s",
+        "-run",
+        "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+        "./cmd/server"
+      ],
+      "exit_code": 0,
+      "stdout_digest_matches": true,
+      "stderr_digest_matches": true,
+      "source_files": 716,
+      "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_unchanged": true,
+      "source_matches_compact": true,
+      "root_counts": {
+        "pass": 4
+      },
+      "test_and_subtest_counts": {
+        "pass": 4
+      },
+      "packages": [
+        {
+          "Time": "2026-12-07T20:21:43.256807306Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Elapsed": 24.886
+        }
+      ],
+      "selected_roots": [
+        {
+          "Time": "2026-12-07T20:21:29.833018605Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_Session25TLSLifecycle",
+          "Elapsed": 11.45
+        },
+        {
+          "Time": "2026-12-07T20:21:33.373805378Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecDenied",
+          "Elapsed": 3.54
+        },
+        {
+          "Time": "2026-12-07T20:21:39.612575894Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "Elapsed": 6.24
+        },
+        {
+          "Time": "2026-12-07T20:21:43.253155568Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestRealProcess_MemberSessionMatrix",
+          "Elapsed": 3.64
+        }
+      ],
+      "isolation": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "affinity": [
+          0,
+          1
+        ],
+        "euid": 65534,
+        "gid": 65534,
+        "groups": [],
+        "interfaces": [
+          "lo"
+        ],
+        "namespace_changed": {
+          "ipc": true,
+          "mnt": true,
+          "net": true,
+          "pid": true,
+          "user": true,
+          "uts": true
+        },
+        "namespaces": {
+          "ipc": "ipc:[4026532496]",
+          "mnt": "mnt:[4026532494]",
+          "net": "net:[4026532498]",
+          "pid": "pid:[4026532497]",
+          "user": "user:[4026532551]",
+          "uts": "uts:[4026532495]"
+        },
+        "readonly_source": true,
+        "uid": 65534
+      },
+      "timeout": false,
+      "direct_child_reaped": true,
+      "outer_group_gone": true,
+      "temporary_state_removed": true,
+      "utc": "2026-12-07T20:21:43.418331+00:00"
+    },
+    "green-unit": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-short",
+        "-count=1",
+        "-p=2",
+        "-parallel=2",
+        "-timeout=420s",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0,
+      "stdout_digest_matches": true,
+      "stderr_digest_matches": true,
+      "source_files": 716,
+      "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_unchanged": true,
+      "source_matches_compact": true,
+      "root_counts": {
+        "pass": 209
+      },
+      "test_and_subtest_counts": {
+        "pass": 416
+      },
+      "packages": [
+        {
+          "Time": "2026-12-07T20:23:49.635603282Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server/middleware",
+          "Elapsed": 1.359
+        },
+        {
+          "Time": "2026-12-07T20:23:58.123729846Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/internal/auth",
+          "Elapsed": 8.468
+        },
+        {
+          "Time": "2026-12-07T20:24:08.499786866Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Elapsed": 20.224
+        }
+      ],
+      "selected_roots": [
+        {
+          "Time": "2026-12-07T20:23:48.636318835Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25ProvisionAndStoredRole",
+          "Elapsed": 0.28
+        },
+        {
+          "Time": "2026-12-07T20:23:48.768520202Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25ValidationHasNoSideEffects",
+          "Elapsed": 0.13
+        },
+        {
+          "Time": "2026-12-07T20:23:48.887963113Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25AuthenticationAndCredentialBoundaries",
+          "Elapsed": 0.12
+        },
+        {
+          "Time": "2026-12-07T20:23:49.048913757Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistenceExpiryAndRevocation",
+          "Elapsed": 0.16
+        },
+        {
+          "Time": "2026-12-07T20:23:49.136323284Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistenceFailureReturnsNoCredential",
+          "Elapsed": 0.09
+        },
+        {
+          "Time": "2026-12-07T20:23:49.256689133Z",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/nexus/cmd/server",
+          "Test": "TestSession25PersistChecksLiveTargetAndIssuer",
+          "Elapsed": 0.12
+        }
+      ],
+      "isolation": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "affinity": [
+          0,
+          1
+        ],
+        "euid": 65534,
+        "gid": 65534,
+        "groups": [],
+        "interfaces": [
+          "lo"
+        ],
+        "namespace_changed": {
+          "ipc": true,
+          "mnt": true,
+          "net": true,
+          "pid": true,
+          "user": true,
+          "uts": true
+        },
+        "namespaces": {
+          "ipc": "ipc:[4026532435]",
+          "mnt": "mnt:[4026532433]",
+          "net": "net:[4026532437]",
+          "pid": "pid:[4026532436]",
+          "user": "user:[4026532490]",
+          "uts": "uts:[4026532434]"
+        },
+        "readonly_source": true,
+        "uid": 65534
+      },
+      "timeout": false,
+      "direct_child_reaped": true,
+      "outer_group_gone": true,
+      "temporary_state_removed": true,
+      "utc": "2026-12-07T20:24:08.706663+00:00"
+    },
+    "green-vet": {
+      "argv": [
+        "go",
+        "vet",
+        "-p=2",
+        "./cmd/server",
+        "./cmd/server/middleware",
+        "./internal/auth"
+      ],
+      "exit_code": 0,
+      "stdout_digest_matches": true,
+      "stderr_digest_matches": true,
+      "source_files": 716,
+      "source_initial_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_final_tree_sha256": "7d4ae1066f6da9dd92102087b929c13530ccfe3b65af1d7419c6144e657067db",
+      "source_unchanged": true,
+      "source_matches_compact": true,
+      "root_counts": {},
+      "test_and_subtest_counts": {},
+      "packages": [],
+      "selected_roots": [],
+      "isolation": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "affinity": [
+          0,
+          1
+        ],
+        "euid": 65534,
+        "gid": 65534,
+        "groups": [],
+        "interfaces": [
+          "lo"
+        ],
+        "namespace_changed": {
+          "ipc": true,
+          "mnt": true,
+          "net": true,
+          "pid": true,
+          "user": true,
+          "uts": true
+        },
+        "namespaces": {
+          "ipc": "ipc:[4026532496]",
+          "mnt": "mnt:[4026532494]",
+          "net": "net:[4026532498]",
+          "pid": "pid:[4026532497]",
+          "user": "user:[4026532551]",
+          "uts": "uts:[4026532495]"
+        },
+        "readonly_source": true,
+        "uid": 65534
+      },
+      "timeout": false,
+      "direct_child_reaped": true,
+      "outer_group_gone": true,
+      "temporary_state_removed": true,
+      "utc": "2026-12-07T20:24:21.894385+00:00"
+    }
+  },
+  "new_product_execution": false,
+  "new_test_runs": 0,
+  "new_adversarial_probes": 0
+}

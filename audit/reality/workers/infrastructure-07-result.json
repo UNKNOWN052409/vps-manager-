@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_APPLICATION07_PROBE_FAILED",
+  "source": {
+    "archive_sha256": "ba5890a5f2cc8b212b6006314a19f76fae8bc1b214a96cd9e897b6a9ac4697fd",
+    "file_count": 758,
+    "closure": "audit/reality/application-source-07.json",
+    "runtime_source_map_matches_build": true
+  },
+  "build": {
+    "receipt": "audit/reality/raw/infrastructure07-infrastructure07-20261207-0c87f17d/infrastructure07-20261207-0c87f17d-build-receipt.json",
+    "receipt_sha256": "dfb6eda7d71708205d06a771e6c94dfa6ba0196377e9beac097d6ced5cb0da40",
+    "registered_target": "node-12",
+    "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "source_count": 758,
+    "format_path_count": 8,
+    "binaries": {
+      "nexus": {
+        "bytes": 31519138,
+        "sha256": "f7ed62f5bfb35dd039697cbed07611055b96736dc47960513d7b492cfc0361d8"
+      },
+      "sentry": {
+        "bytes": 12454177,
+        "sha256": "8197c09580128f3600eaa26e6ae2febf864f9a2b55a704586c30bd06f323fc23"
+      }
+    },
+    "source_map_matches_packet": true
+  },
+  "probe": {
+    "result_sha256": "902b3943acd2cb78927de8f213e205f656e1d57646fb531a4b57ccbcf5d7880b",
+    "evidence_sha256": "e6930bf906242674be29e7a5d42f733023fe2f207d0a9534e99cfce5e0318cae",
+    "helper_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+    "exit_code": 1,
+    "counts": {
+      "PASS": 14,
+      "FAIL": 7,
+      "BLOCKED": 0
+    },
+    "checks": {
+      "cleanup": "PASS",
+      "device_admin_denied": "PASS",
+      "disconnect": "FAIL",
+      "disconnect_process_stopped": "FAIL",
+      "enrollment": "PASS",
+      "enrollment_replay": "PASS",
+      "exec_false": "FAIL",
+      "exec_timeout": "FAIL",
+      "exec_true": "FAIL",
+      "health": "PASS",
+      "heartbeats": "PASS",
+      "http_admin_auth": "PASS",
+      "http_no_auth": "PASS",
+      "http_wrong_auth": "PASS",
+      "isolation": "PASS",
+      "manifest": "PASS",
+      "multi_peer_exec": "FAIL",
+      "nexus_process": "PASS",
+      "sentry_processes": "PASS",
+      "timeout_process_stopped": "FAIL",
+      "tls_verification": "PASS"
+    },
+    "focused": {
+      "checks": {
+        "files_only_read_only_names": "PASS",
+        "http_error_reporting": "PASS",
+        "isolation": "PASS",
+        "localhost_resolution": "PASS",
+        "no_outward_route": "PASS"
+      },
+      "evidence_sha256": "7fc0a528ad812c2696c34a817bd1c9a665d6dbbfa0fbb02e78531f39cc48ab3e",
+      "exit_code": 0,
+      "status": "PASS",
+      "temporary_state_removed": true
+    },
+    "capabilities": {
+      "mtls": {
+        "reason": "client certificate path not exercised",
+        "status": "BLOCKED"
+      },
+      "physical_multi_host": {
+        "reason": "master must orchestrate separate hosts; this runner uses one host",
+        "status": "BLOCKED"
+      },
+      "privileged_lxc_storage": {
+        "reason": "intentionally outside authorized probe scope",
+        "status": "BLOCKED"
+      }
+    },
+    "first_execution_returned_200": true,
+    "following_execution_blocked_by_ddos": true,
+    "http_execution_events": [
+      {
+        "body_sha256": "3088ea23f05c96bea4099943040c968898177eef1cae1648378f7548990725d5",
+        "bytes": 151,
+        "ddos_status": "",
+        "elapsed_seconds": 0.0232,
+        "event": "http",
+        "monotonic": 696783.708931307,
+        "route": "/api/nodes/exec",
+        "status": 200
+      },
+      {
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "bytes": 35,
+        "ddos_status": "blocked",
+        "elapsed_seconds": 0.006,
+        "event": "http",
+        "monotonic": 696783.715380668,
+        "route": "/api/nodes/exec",
+        "status": 403
+      },
+      {
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "bytes": 35,
+        "ddos_status": "blocked",
+        "elapsed_seconds": 0.006,
+        "event": "http",
+        "monotonic": 696783.721765747,
+        "route": "/api/nodes/exec",
+        "status": 403
+      },
+      {
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "bytes": 35,
+        "ddos_status": "blocked",
+        "elapsed_seconds": 0.0048,
+        "event": "http",
+        "monotonic": 696783.726969381,
+        "route": "/api/cluster/exec",
+        "status": 403
+      },
+      {
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "bytes": 35,
+        "ddos_status": "blocked",
+        "elapsed_seconds": 0.0043,
+        "event": "http",
+        "monotonic": 696783.731615109,
+        "route": "/api/cluster/exec",
+        "status": 403
+      },
+      {
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "bytes": 35,
+        "ddos_status": "blocked",
+        "elapsed_seconds": 0.0053,
+        "event": "http",
+        "monotonic": 696783.742474501,
+        "route": "/api/cluster/exec",
+        "status": 403
+      }
+    ],
+    "causal_status": "Directionality hypothesis preregistered in separate08causal cohort; do not infer seven independent product defects from dependent failures."
+  },
+  "cleanup": {
+    "all_process_groups_gone": true,
+    "head_removed": true,
+    "build_peer_removed": true,
+    "nexus_returncode": -9,
+    "nexus_graceful_shutdown": false
+  },
+  "scope": {
+    "actual_application_hosts": 1,
+    "actual_sentry_processes": 2,
+    "physical_multi_host": false,
+    "client_mtls_exercised": false,
+    "privileged_storage_exercised": false,
+    "policy_changes": false,
+    "installs": false,
+    "legacy_build_id_label": "metadata.build_id retains source05 prefix; validated 758-file archive/map and new binary digests bind this source07 run.",
+    "elastic07_changes_included": false
+  },
+  "raw": "audit/reality/raw/infrastructure07-infrastructure07-20261207-0c87f17d",
+  "mission_complete": false
+}

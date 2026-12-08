@@ -1,0 +1,76 @@
+{
+  "application_launches": 0,
+  "checks": {
+    "files_only_read_only_names": {
+      "observed": {
+        "hosts_read_only": true,
+        "nss_files_only": true,
+        "resolver_supplied": false,
+        "unknown_name_rejected": true
+      },
+      "status": "PASS"
+    },
+    "http_error_reporting": {
+      "observed": {
+        "cases": 4,
+        "error_status_preserved": true,
+        "real_http_requests": 0,
+        "success_json_still_required": true
+      },
+      "status": "PASS"
+    },
+    "isolation": {
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532437]",
+        "pidns": "pid:[4026532436]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "localhost_resolution": {
+      "observed": {
+        "addresses": [
+          "127.0.0.1",
+          "::1"
+        ],
+        "cases": 18
+      },
+      "status": "PASS"
+    },
+    "no_outward_route": {
+      "observed": {
+        "attempts": [
+          {
+            "errno": 101,
+            "family": 2
+          },
+          {
+            "errno": 101,
+            "family": 10
+          }
+        ],
+        "listeners": 0,
+        "packets_sent": 0
+      },
+      "status": "PASS"
+    }
+  },
+  "exit_code": 0,
+  "helper_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+  "schema": 1,
+  "status": "PASS",
+  "supervisor": {
+    "deadline_or_output_bound_hit": false,
+    "output_overflow": false,
+    "pid": 2392394,
+    "pid_scope": "host namespace supervisor",
+    "reaped": true,
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "temporary_state_removed": true
+}

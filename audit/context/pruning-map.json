@@ -1,0 +1,3952 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-07",
+  "repository": "D:/all project/vps manager-latest",
+  "status": "reviewed pruning proposals only; no pruning applied",
+  "scope": {
+    "write_only": "audit/context/pruning-map.json",
+    "focus_documents": [
+      "rule.md",
+      "vault/rules/rule.md",
+      "vault/todo/MASTER_LOOP_PROMPT_AIR.md",
+      "FABRIC-MASTER-DIRECTIVE.md",
+      "INTERFACES.md",
+      "PACKAGE_MAP.md",
+      "ARCHITECTURE.md",
+      "DEVELOPER.md"
+    ],
+    "additional_scope": "Five repeated pre/post/compliance memos and only the repeated verification tail of ceiling_fix_plan.md; backlink locations only.",
+    "method": "Local Node fs reads and in-memory text/source inspection. No shell, agents, builds, tests or runtime checks.",
+    "application_owner": "Main after preregistered evaluation; this audit neither edits docs nor implements proposed gates."
+  },
+  "interpretation": {
+    "actions": {
+      "drop_source_restatement": "Safely redundant as an agent contract: source/imports/types are authoritative. Deleting a copy does not establish its behavioral claims.",
+      "drop_duplicate": "Delete repeated instructions/checklist text; no independent enforcement is inferred. Follow the specific claim disposition and uncovered limits.",
+      "withdraw_unsupported_goal": "Explicitly retire this universal or unsupported requirement/claimed invariant. It is NOT asserted to be enforced by a replacement.",
+      "retain_judgment_only": "Keep only the referenced candidate text, at most once and only if useful; each candidate is at most two sentences and is not runtime verified.",
+      "convert_narrow_contract": "Delete broad prose in favor of the exact bounded existing/new contract. Catalog status and limitations determine what remains uncovered; proposed checks are not current gates.",
+      "archive_historical_claim": "Exclude from active agent instructions. Preserve useful human history as dated/unverified, or main may retire repetition; checkmarks do not prove current claims.",
+      "correct_human_recipe": "Preserve useful human operations content, correct from source and smoke-test before describing it as working.",
+      "preserve_human_recipe_unverified": "Keep useful human procedure pending review; not a verified gate or instruction to execute it automatically.",
+      "drop_stale_assertion": "Remove a demonstrated stale factual assertion; point to current source without claiming successful execution."
+    },
+    "reference_format": "path:start_line-end_line, 1-based inclusive; file_evidence SHA-256 binds each range to the inspected snapshot. documents[].lines are local ranges in that document.",
+    "inventory_claim_ids": "Exact document line ranges and file SHA-256 are the primary claim locators; inventory claim counts below report overlap only, not verified coverage or adoption of labels.",
+    "coverage_language": "Existing means implementation/test/CI source inspected, not executed or proven passing. No new gate listed here was created. Configured CI is not known branch protection.",
+    "deletion_condition": "Unbounded goals can be explicitly withdrawn without pretending a gate replaces them. If main retains a mechanical requirement, it needs its exact tested/CI-wired check before claiming enforcement.",
+    "judgment_deduplication": "Candidate references do not request multiple copies; keep a candidate at most once. Generic evidence/cost instructions are preferably dropped in favor of existing host/user policy."
+  },
+  "context_inputs": [
+    {
+      "path": "audit/context/inventory.json",
+      "sha256": "04dcda3f1e8790ede7df00c48e7d38d1ba748e0340c4002a636fdc87b3365b22",
+      "role": "Path/activation context; not actual exposure evidence."
+    },
+    {
+      "path": "audit/context/claims.json",
+      "sha256": "e234202bbba9ee2eb1634a1dd4dbf0525e3ac08b2cdce5045566fb5d7e9c302d",
+      "role": "Locator/context only; original heuristic/review labels are not adopted as verification."
+    },
+    {
+      "path": "audit/context/plan.json",
+      "sha256": "42d7abe82c62ebb402a7e4ec3e8024cd186dc991452d0a5cc39f638733b894a2",
+      "role": "Planning/policy context; no current runtime success inferred."
+    },
+    {
+      "path": "audit/context/policy.json",
+      "sha256": "a73fa1323edfb280151bab06af5f808ba4c46f0fba062464194a1d7842d9b5b1",
+      "role": "Planning/policy context; no current runtime success inferred.",
+      "note": "Refreshed after a concurrent retired-code-path policy update."
+    },
+    {
+      "path": "audit/context/preregistered-ablation.json",
+      "sha256": "5aae3b5122af9652f87e5821eacad485c2a121c4d27602ca90ec239af0a08cc6",
+      "role": "Application constraint; no grading/results consulted."
+    }
+  ],
+  "evaluation_handoff": {
+    "baseline": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+    "rule": "Main applies the preregistered A-vs-B then winner-vs-C rule: retain larger context only for median improvement >=2 points, every replicate builds/passes compatibility probes and no exposure leak. Invalid/incomplete conditions do not establish a winner.",
+    "limits": "No results or blinded allocations were read for this map. One protocol task cannot prove human operations docs or future-task domain context irrelevant.",
+    "next": "Keep this proposal separate from treatment fixtures until main completes grading; main owns edits, backlink repair and any policy.retired_restatements update."
+  },
+  "judgment_candidates": [
+    {
+      "id": "J-product",
+      "text": "Fabric aims to make heterogeneous resources usable through intent-driven execution.",
+      "reason": "Product direction is not derivable from types; retain at most once if residual context earns its cost.",
+      "placement": "One concise domain-context paragraph only; not a shipped-behavior claim."
+    },
+    {
+      "id": "J-boundary",
+      "text": "Keep workload-specific behavior in its owning engine and shared coordination in the kernel.",
+      "reason": "Architecture preference, not an existing universal dependency invariant.",
+      "placement": "One domain-context sentence only if main retains this policy; otherwise human design notes."
+    },
+    {
+      "id": "J-offline",
+      "text": "Core execution should remain usable without paid AI services; external inference providers are optional plugins.",
+      "reason": "Offline/optional-provider intent is a product constraint; whole-Core execution remains unproved.",
+      "placement": "One domain-context sentence; narrow tests and uncovered scope stay separate."
+    },
+    {
+      "id": "J-compatibility",
+      "text": "Preserve published import paths and valid wire behavior unless the task explicitly includes a migration.",
+      "reason": "Future compatibility intent is not fully recoverable from current declarations or compilation.",
+      "placement": "One concise domain-context sentence, with task-specific compatibility tests when applicable."
+    },
+    {
+      "id": "J-evidence",
+      "text": "Report measured results with their command, revision and limits. Label unavailable validation as unverified.",
+      "reason": "Useful evidence judgment, but generic host instructions already substantially cover it.",
+      "placement": "Prefer deletion from repository instructions; retain once only if evaluation demonstrates value."
+    },
+    {
+      "id": "J-production-result",
+      "text": "Production operations must report success only after their required effect occurs; functional test doubles and generated boundary inputs remain valid testing tools.",
+      "reason": "Resolves contradictory absolute mock rules without pretending a semantic ban is enforced.",
+      "placement": "Optional one-sentence replacement only if main adopts this narrower policy."
+    },
+    {
+      "id": "J-cost",
+      "text": "Obtain explicit authorization before adding paid service usage or publishing externally.",
+      "reason": "User-control preference; not automatically enforced by source or a checklist.",
+      "placement": "Prefer the existing host/user authorization policy; do not duplicate across repo docs."
+    }
+  ],
+  "gates": [
+    {
+      "id": "E-workspace",
+      "title": "Workspace discovery, compile, vet, fresh tests and race checks",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "go.work:1-10",
+        "Makefile:1-20",
+        "scripts/check.py:16-36",
+        "scripts/check.py:86-104",
+        "scripts/check.py:140-154",
+        ".github/workflows/ci.yml:12-59",
+        "scripts/tests/test_checks.py:43-93"
+      ],
+      "asserts": [
+        "go.work is the authoritative Go version and six-module list; checker rejects duplicate, empty and escaping module paths.",
+        "Checker forwards --fresh to -count=1 and --race to each go test process and returns nonzero for a failed sibling or missing executable.",
+        "Inspected CI defines build, vet, -count=1 tests and race tests for each discovered module."
+      ],
+      "main_run_plan": {
+        "root": ".",
+        "commands": [
+          "ms-offload \"python3 scripts/check.py build\"",
+          "ms-offload \"python3 scripts/check.py vet\"",
+          "ms-offload \"python3 scripts/check.py test --fresh --race --report audit/context/check-results.json\""
+        ]
+      },
+      "limits": [
+        "No execution result or required branch-protection status inspected.",
+        "Compilation checks imports, signatures and explicit assignments; it does not prove semantic API compatibility, good assertions, no placeholders, system-tag coverage, 90% coverage, performance or production readiness."
+      ]
+    },
+    {
+      "id": "E-context-policy",
+      "title": "Entrypoint byte budget and configured retired-file check",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "scripts/check.py:39-83",
+        "audit/context/policy.json:1-24",
+        "scripts/tests/test_checks.py:95-135",
+        ".github/workflows/ci.yml:21-27"
+      ],
+      "asserts": [
+        "Policy scans recognized instruction filenames, enforces per-file/total byte limits, rejects configured retired paths if they exist, and rejects selected textual CI failure suppressions.",
+        "A concurrent change also checks configured retired_code_paths; it does not establish any document obligation or behavioral guarantee."
+      ],
+      "main_run_plan": {
+        "commands": [
+          "ms-offload \"python3 scripts/check.py policy\"",
+          "ms-offload \"python3 -m unittest discover -s scripts/tests -v\""
+        ]
+      },
+      "limits": [
+        "retired_restatements is currently empty.",
+        "Supplemental rule.md and MASTER_LOOP_PROMPT_AIR.md are not recognized merely by their current names; no actual read/exposure or shell-offload enforcement exists here.",
+        "Textual suppression detection is not a proof that all workflows fail closed."
+      ],
+      "follow_up": "After evaluation and main-owned deletion, populate retired_restatements only with actually retired files; do not put retained human operational docs in a must-not-exist list."
+    },
+    {
+      "id": "E-format-vuln",
+      "title": "Configured formatting and dependency-vulnerability checks",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        ".github/workflows/ci.yml:103-144"
+      ],
+      "asserts": [
+        "Formatting step exits nonzero on gofmt output; govulncheck is configured for nexus and client."
+      ],
+      "limits": [
+        "Not run; tool installation or job success not established.",
+        "Not an OWASP audit, secret scan, mTLS proof or whole-workspace vulnerability guarantee; lint/deadcode output is not blanket quality evidence."
+      ]
+    },
+    {
+      "id": "E-recovery",
+      "title": "Disconnect enters RECOVERING; a heartbeat restores ALIVE",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/fleet/manager.go:402-417",
+        "nexus/internal/fleet/manager.go:456-457",
+        "nexus/internal/fleet/manager.go:765-871",
+        "nexus/internal/fleet/disconnect_confirm_test.go:8-39",
+        "nexus/internal/fleet/disconnect_confirm_test.go:40-62"
+      ],
+      "asserts": [
+        "Inspected disconnect test checks confirmed disconnect, RECOVERING and an escalation callback; heartbeat test checks ALIVE and cleared confirmation.",
+        "WatchCrashes source contains soft/hard timing and grace/server-recovery conditions."
+      ],
+      "limits": [
+        "Tests cited do not drive the WatchCrashes hard-window boundary or prove a real network heals or a workload survives.",
+        "Direct MarkCrashed and other failure reasons are separate paths; do not restate a universal never-crash-before-repair invariant."
+      ]
+    },
+    {
+      "id": "E-kernel-snapshot",
+      "title": "Kernel aggregates supplied component health",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/fabrickernel/kernel.go:21-44",
+        "nexus/internal/fabrickernel/kernel_test.go:11-43",
+        "nexus/cmd/server/main.go:2393-2452"
+      ],
+      "asserts": [
+        "Snapshot test checks registered readiness callbacks and blocker aggregation."
+      ],
+      "limits": [
+        "It does not execute a workload or enforce roundtrip-based readiness.",
+        "Production callbacks include pointer/non-nil and live-cell checks; the absolute execution-roundtrip directive is not the current invariant.",
+        "Kernel names and Go declarations establish vocabulary, not all cross-engine mediation."
+      ]
+    },
+    {
+      "id": "E-planner",
+      "title": "Selected planner score, knowledge and trace integration assertions",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/planner/planner.go:53-74",
+        "nexus/internal/planner/planner.go:176-186",
+        "nexus/internal/planner/planner_integration_test.go:65-114",
+        "nexus/internal/planner/planner_integration_test.go:214-274",
+        "nexus/internal/planner/planner_integration_test.go:275-303",
+        "nexus/internal/planner/planner_integration_test.go:304-320"
+      ],
+      "asserts": [
+        "Selected tests attach reliability/locality/trace adapters, check scores and blend arithmetic and query knowledge reliability."
+      ],
+      "limits": [
+        "An optional TraceRecorder and adapter tests do not establish that every production plan uses all twelve desired factors or emits traces.",
+        "No globally optimal plan, faster second identical execution, completed CLI intent or system availability is proven."
+      ]
+    },
+    {
+      "id": "E-evolution",
+      "title": "Bounded policy apply, twin rejection, rollback and next-plan tests",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/evolution/closed_loop_test.go:52-73",
+        "nexus/internal/evolution/closed_loop_test.go:130-186",
+        "nexus/internal/evolution/closed_loop_test.go:188-227",
+        "nexus/internal/evolution/closed_loop_test.go:229-266",
+        "nexus/internal/evolution/system_evolution_test.go:1",
+        "nexus/internal/evolution/system_evolution_test.go:24-155"
+      ],
+      "asserts": [
+        "Unit/integration assertions mutate a scheduler parameter, reject an overloaded twin, restore it after worse injected observations and change a subsequent synthetic plan.",
+        "Separate system-tag test builds a local Core and two local agents and asserts a live policy-weight change."
+      ],
+      "limits": [
+        "Not run here; changed test fixtures require central validation.",
+        "Default inspected CI does not supply -tags=system.",
+        "One allowed parameter and injected/local observations do not prove every subsystem evolves or every real run improves cost/latency."
+      ]
+    },
+    {
+      "id": "E-objects",
+      "title": "Local cell-backed object put/get/delete system test",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/objectfabric/fabric.go:52-57",
+        "nexus/internal/objectfabric/system_object_test.go:1",
+        "nexus/internal/objectfabric/system_object_test.go:26-189"
+      ],
+      "asserts": [
+        "System-tag test starts a Core and two co-located agents, disables in-memory storage, checks replica files/payloads, reads through the API, deletes and expects subsequent GET failure."
+      ],
+      "limits": [
+        "Not run; not included by default CI.",
+        "Not multi-host fault injection, RS/ring proof, zero-copy/tiered-memory support, CLI machine-free UX or complete AIR behavior."
+      ]
+    },
+    {
+      "id": "E-offline-inference",
+      "title": "Default inference manager selects a local heuristic backend",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/inference/inference.go:47-53",
+        "nexus/internal/inference/inference_test.go:8-29",
+        "nexus/internal/inference/inference_test.go:30-46",
+        "nexus/internal/inference/inference_test.go:47-62"
+      ],
+      "asserts": [
+        "Unit tests check default heuristic-local prediction, status and bounded placement scores."
+      ],
+      "limits": [
+        "No entire-Core offline/deny-egress run, paid-provider opt-in proof or implementation evidence for every listed ML backend."
+      ]
+    },
+    {
+      "id": "E-state-paths",
+      "title": "Selected state paths honor NEXUS_DATA_DIR and an override",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/cmd/server/statepath_test.go:10-55",
+        "nexus/cmd/server/config/config.go:84-141"
+      ],
+      "asserts": [
+        "Server tests check passive/kernel/optimizer path prefixes, explicit FABRIC_STATE_DIR override and the in-memory selection."
+      ],
+      "limits": [
+        "Not a census of fleet/auth/audit/workload/cert stores; config code contains a separate relative database fallback.",
+        "Does not prove no CWD files, two isolated Core processes, lock-free SQLite or cleanup across all tests."
+      ]
+    },
+    {
+      "id": "E-jwt",
+      "title": "Selected JWT generation, validation and expiry assertions",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/auth/jwt_test.go:54-82",
+        "nexus/internal/auth/jwt_test.go:83-113",
+        "nexus/internal/auth/jwt_test.go:114-148",
+        "nexus/internal/auth/jwt.go:97"
+      ],
+      "asserts": [
+        "Tests check HS256 token fields, validation claims and rejection of an expired token."
+      ],
+      "limits": [
+        "Not all HTTP/WebSocket enrollment/auth surfaces, role/capability matrices, key rotation, query-token absence, TLS validation, anti-amplification or production secret handling.",
+        "Do not count test names or broad package presence as OWASP coverage."
+      ]
+    },
+    {
+      "id": "E-transport-scoring",
+      "title": "Adaptive path recommendation unit tests and benchmarks exist",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/adaptivetransport/observe_test.go:1-92",
+        "nexus/internal/adaptivetransport/bench_test.go:1-37",
+        "nexus/internal/cognitive/scheduler_bench_test.go:8-47"
+      ],
+      "asserts": [
+        "Tests exercise path observations/recommendations; benchmarks measure particular in-process operations."
+      ],
+      "limits": [
+        "No pinned workload/hardware, numeric failure threshold or baseline comparison is configured by their existence.",
+        "No live interrupted transfer, automatic reverse/direct fallback, congestion-control guarantee or theoretical-minimum proof."
+      ]
+    },
+    {
+      "id": "E-types",
+      "title": "Authoritative Go declarations and imports replace copied contracts",
+      "status": "existing_source_inspected",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "go.work:1-10",
+        ".github/workflows/ci.yml:45-59"
+      ],
+      "asserts": [
+        "Go source imports/types/signatures define the actual API. Compilation catches illegal imports, unresolved symbols and concrete type uses at compiled sites."
+      ],
+      "limits": [
+        "No generated prose or markdown interface-copy gate inspected; none is necessary to keep a duplicate contract.",
+        "Compile success alone does not preserve old wire bytes or old client behavior, validate unbuilt optional code, or prove architecture policy."
+      ]
+    },
+    {
+      "id": "U-coverage",
+      "title": "90% coverage is not an inspected gate",
+      "status": "explicitly_uncovered",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "scripts/check.py:86-116",
+        ".github/workflows/ci.yml:45-59",
+        "DEVELOPER.md:78-86"
+      ],
+      "missing": [
+        "No -coverprofile aggregation or numeric 90% threshold assertion in the inspected checker/CI.",
+        "Critical session/intent/fleet/kernel/auth labels are not an exact reviewed Go-package manifest; percentages in vault prose are not current measurements."
+      ],
+      "conversion": {
+        "proposed_paths": [
+          "audit/context/critical-packages.json",
+          "scripts/check_coverage.py",
+          "scripts/tests/test_coverage_contract.py"
+        ],
+        "assertions": [
+          "Main resolves every critical label to an existing package and explicitly defines per-package versus aggregate statement coverage and build tags.",
+          "For the resolved policy, run fresh tests for every listed package with -covermode=atomic and -coverprofile, verify execution was not skipped, parse covered/total statement counts and fail each required threshold below 90%.",
+          "Missing/empty/stale profiles, omitted packages, test failures and unjustified skips fail; generated/excluded files must be explicit, reviewed and reported.",
+          "Add negative fixtures for 89.99%, missing package/profile, test nonzero and hidden skips; wire the checker into CI before calling the threshold enforced."
+        ]
+      },
+      "limits": [
+        "These proposed files are not created by this audit.",
+        "90% statement coverage is a policy target, not proof of good assertions, absence of bugs or all edge cases."
+      ]
+    },
+    {
+      "id": "U-no-mock",
+      "title": "An absolute semantic no-mock/no-placeholder guarantee is absent",
+      "status": "explicitly_uncovered",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "rule.md:16-17",
+        "vault/todo/MASTER_LOOP_PROMPT_AIR.md:93-95",
+        "vault/audit/scanner_v3.go:30-44",
+        "vault/audit/scanner_v3.go:115-135",
+        "sentry/internal/fflag/engine_test.go:15-60",
+        "sentry/internal/transport/network_runtime_test.go:411-440"
+      ],
+      "missing": [
+        "Keyword scans cannot distinguish working test doubles from fake production success and can skip read/parse errors.",
+        "The root absolute ban conflicts with the loop prompt exception for functional test fakes and working doubles in the repo.",
+        "No inspected CI gate enforces absence of fake-success production paths, secrets or all TODOs."
+      ],
+      "conversion": {
+        "proposed_paths": [
+          "nexus/cmd/server/system_production_contract_test.go",
+          "sentry/cmd/agent/production_contract_test.go"
+        ],
+        "assertions": [
+          "Main defines the affected externally visible operation and its required side effect before choosing tests.",
+          "Use real processes/temp data for that operation; assert artifacts or remote action, error propagation, cancellation and failure cases rather than a success string.",
+          "Demonstrate a stubbed success-without-side-effect mutation fails the check; include tests in an appropriate non-skippable CI/system job.",
+          "Retire the universal lexical ban rather than treating a grep or one operation test as global enforcement."
+        ]
+      },
+      "limits": [
+        "Bounded operation contracts can be tested; semantic no-mocks-everywhere remains unproved.",
+        "Do not destroy useful functional test doubles or randomized boundary/property inputs to satisfy prose."
+      ]
+    },
+    {
+      "id": "U-performance",
+      "title": "No ceiling/1ms/5%/10x performance contract is enforced",
+      "status": "explicitly_uncovered",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "rule.md:26-39",
+        "rule.md:201-204",
+        "nexus/internal/adaptivetransport/bench_test.go:1-37"
+      ],
+      "missing": [
+        "No defined theoretical optimum, hardware/workload baseline, measurement budget or failure threshold for the prose numbers."
+      ],
+      "conversion": {
+        "proposed_paths": [
+          "audit/performance/contracts.json",
+          "scripts/check_performance.py"
+        ],
+        "assertions": [
+          "Specify operation, dataset/load, hardware/runtime/toolchain, warmup, repetitions, sample counts and p50/p99/allocation metrics.",
+          "Main chooses a defensible baseline and explicit regression/capacity limits; persist raw samples plus revision and environment, and fail threshold violations.",
+          "Test the comparator with deliberately slower/over-budget results and wire it to a stable benchmark runner; do not invent numeric limits here."
+        ]
+      },
+      "limits": [
+        "A benchmark definition or perf-report checkbox is not an enforced SLA.",
+        "Delete world-best/theoretical-minimum acceptance language; it has no well-defined existing invariant."
+      ]
+    },
+    {
+      "id": "P-readiness",
+      "title": "Replace pointer-ready with a defined execution readiness contract",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/cmd/server/main.go:2393-2452",
+        "nexus/cmd/server/main.go:2490-2494"
+      ],
+      "proposed_paths": [
+        "nexus/cmd/server/readiness_contract_test.go"
+      ],
+      "test_names": [
+        "TestPillarReadyRequiresExecutionRoundtrip"
+      ],
+      "assertions": [
+        "Define metadata/initialized/serving states separately for each pillar.",
+        "Drive real production readiness registration through success, unreachable dependency, failed operation and cancellation; serving-ready requires the defined bounded roundtrip, and failure produces an explicit degraded blocker.",
+        "Cover startup and post-startup loss; test actual callbacks rather than injecting arbitrary true booleans into kernel snapshot."
+      ],
+      "limits": [
+        "Current source contradicts the absolute roundtrip-ready rule; tests and implementation changes are new work owned by main."
+      ]
+    },
+    {
+      "id": "P-recovery-window",
+      "title": "Test heartbeat soft/hard recovery timing and exceptions",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/fleet/manager.go:765-871"
+      ],
+      "proposed_paths": [
+        "nexus/internal/fleet/recovery_window_test.go"
+      ],
+      "test_names": [
+        "TestHeartbeatStallRecoveryBoundaries"
+      ],
+      "assertions": [
+        "With a controllable clock, exercise actual WatchCrashes transitions before soft timeout, during RECOVERING, before/at/after hard timeout, and after a returning heartbeat.",
+        "Assert grace/server-recovery conditions and distinguish a missing heartbeat from explicit OOM/MarkCrashed paths.",
+        "Ensure no premature CRASHED transition and no duplicate terminal callback; add a real network-stall scenario separately for healing claims."
+      ],
+      "limits": [
+        "Does not imply every crashed workload migrates or completes."
+      ]
+    },
+    {
+      "id": "P-state-isolation",
+      "title": "Exercise all state stores using two real isolated Cores",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/cmd/server/statepath_test.go:10-55"
+      ],
+      "proposed_paths": [
+        "nexus/cmd/server/system_state_contract_test.go"
+      ],
+      "test_names": [
+        "TestTwoCoresIsolatedStateNoCWDArtifacts"
+      ],
+      "assertions": [
+        "Launch two Core processes with different ports and NEXUS_DATA_DIR values from an empty temporary CWD; exercise fleet/auth/audit/workloads/passive/certs paths.",
+        "Compare the CWD before/after, inspect each data root, assert no cross-instance state or SQLITE_BUSY errors, then stop both and check cleanup.",
+        "Add a test-suite artifact guard for unexpected CWD .db/.db-wal/.db-shm files; absence of a few prefix mismatches is insufficient."
+      ],
+      "limits": [
+        "No such full process contract inspected; TempDir use in individual tests alone is not global isolation."
+      ]
+    },
+    {
+      "id": "P-security-negative",
+      "title": "Define security requirements as negative integration assertions",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/auth/jwt_test.go:83-111",
+        "nexus/cmd/server/ws_middleware_test.go:26-55",
+        "sentry/cmd/agent/main.go:1846-1855"
+      ],
+      "proposed_paths": [
+        "nexus/cmd/server/security_contract_test.go",
+        "sentry/cmd/agent/tls_contract_test.go",
+        "audit/security/surface-contracts.json"
+      ],
+      "test_names": [
+        "TestWebSocketAuthNeverUsesURLQuery",
+        "TestDefaultTLSRejectsUntrustedPeer",
+        "TestExplicitInsecureOptInIsRequired"
+      ],
+      "assertions": [
+        "Enumerate protected routes/actions and test missing/expired/wrong-scope credentials are rejected; make the intended WebSocket header/first-frame contract explicit before removing a supported query path.",
+        "Check default transport rejects an untrusted peer; assert insecure opt-in is explicit, scoped and absent from production templates.",
+        "For selected OWASP risks, map threat -> exact source -> positive/negative test and residual review; add template-secret and URL/log credential assertions for the affected paths."
+      ],
+      "limits": [
+        "Existing WebSocket middleware test verifies an upgrade using a test TLS configuration; it is not a production auth/TLS gate.",
+        "JWT/govulncheck evidence does not cover all OWASP categories.",
+        "Blanket input sanitation, zero secrets, key rotation, mTLS everywhere, capability allowlists and 3x anti-amplification are not established by this audit."
+      ]
+    },
+    {
+      "id": "P-kernel-boundary",
+      "title": "Make a reviewed architecture boundary executable",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/fabrickernel/kernel.go:8-31",
+        "nexus/cmd/server/main.go:2786-2789",
+        "nexus/cmd/server/main.go:2959-2961"
+      ],
+      "proposed_paths": [
+        "audit/architecture/engine-boundaries.json",
+        "scripts/check_architecture.py"
+      ],
+      "assertions": [
+        "Main defines owned engine packages, permitted bootstrap/adapter edges and the specific disallowed new dependencies; do not adopt an all-edges-through-kernel rule without a design decision.",
+        "Resolve the actual Go import graph and separately inspect function callback wiring; compare against the reviewed allowlist and fail a forbidden-edge fixture.",
+        "Keep workload logic in its owning engine; classify existing direct callbacks as current design/technical debt, not proof of a mediated architecture."
+      ],
+      "limits": [
+        "No inspected boundary check; Go internal/import-cycle rules are weaker than this proposed policy."
+      ]
+    },
+    {
+      "id": "P-intent-e2e",
+      "title": "Prove supported intent UX and actual execution",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/cmd/server/main.go:4194-4197",
+        "nexus/cmd/server/main.go:6530-6533",
+        "nexus/internal/executioncognition/engine.go:182-184"
+      ],
+      "proposed_paths": [
+        "client/cmd/omegavps/system_intent_contract_test.go"
+      ],
+      "test_names": [
+        "TestIntentRunHostGetWithoutInfrastructureFlags"
+      ],
+      "assertions": [
+        "For explicitly supported run/host/get (train only if implemented), drive the real CLI through a Core and real local agents without node IDs/provider/Docker flags.",
+        "Check actual output or a reachable served endpoint/object payload, failure exits, plan/trace linkage and persisted knowledge observation, rather than HTTP 200 alone.",
+        "Assert cancellation and an execution failure cannot produce a successful user result; unsupported intent types fail explicitly."
+      ],
+      "limits": [
+        "Aspirational intent categories and a compile-plan method are not existing successful end-to-end invariants."
+      ]
+    },
+    {
+      "id": "P-kill-cell",
+      "title": "Bounded multi-cell in-flight failure scenario",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "vault/todo/MASTER_LOOP_PROMPT_AIR.md:182",
+        "vault/todo/MASTER_LOOP_PROMPT_AIR.md:249-253"
+      ],
+      "proposed_paths": [
+        "chaos/harness/system_intent_failover_test.go"
+      ],
+      "test_names": [
+        "TestIntentDuringCellLoss"
+      ],
+      "assertions": [
+        "Choose workload/checkpoint semantics and one acceptance contract: successful migration/completion, or a bounded explicit failure after observable recovery attempts.",
+        "Kill a participating agent mid-intent using multiple processes; assert completion artifacts or the agreed failure deadline and no false success.",
+        "Record drain/migration/retry events and test a returning agent; keep co-located process and real multi-host results distinct."
+      ],
+      "limits": [
+        "The loop prompt contradicts itself between unconditional completion and bounded failure; main must settle that contract.",
+        "No inspected existing test establishes these global guarantees."
+      ]
+    },
+    {
+      "id": "P-transfer-failover",
+      "title": "Real byte transfer with interrupted primary and automatic fallback",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/adaptivetransport/observe_test.go:1-92"
+      ],
+      "proposed_paths": [
+        "sentry/internal/transport/system_failover_test.go"
+      ],
+      "test_names": [
+        "TestTransferFallsBackAfterPrimaryLoss"
+      ],
+      "assertions": [
+        "Start real peers and a nontrivial payload, interrupt the primary direct/reverse path, and verify checksum, bounded retry/backoff and automatic alternate-path completion.",
+        "Assert caller uses the agreed common API for stage/execute/object operations; show explicit error on exhausted routes.",
+        "Measure reconnect/fallback latency with environment and repetitions before making a performance claim."
+      ],
+      "limits": [
+        "Recommendation unit tests and transport package presence are not this gate."
+      ]
+    },
+    {
+      "id": "P-knowledge-effect",
+      "title": "Measure a bounded learning effect instead of always improving",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/planner/planner_integration_test.go:304-320",
+        "nexus/internal/evolution/closed_loop_test.go:229-266"
+      ],
+      "proposed_paths": [
+        "nexus/internal/knowledgefabric/decision_effect_test.go"
+      ],
+      "test_names": [
+        "TestRecordedOutcomeChangesEligibleNextDecision",
+        "TestInsufficientSamplesDoesNotClaimImprovement"
+      ],
+      "assertions": [
+        "Keep a fixed candidate set, record an actual execution outcome, reload persisted knowledge and assert the intended score/decision change with provenance.",
+        "Test no-data/insufficient-sample cases and confounding changes; report unchanged or worse outcomes honestly.",
+        "For real cost/latency improvement, specify and run a repeated paired experiment with a baseline and uncertainty."
+      ],
+      "limits": [
+        "Not a guarantee that every identical second intent is faster/cheaper/better; that language should be deleted."
+      ]
+    },
+    {
+      "id": "P-offline-core",
+      "title": "Core and an agreed intent operate without paid AI or external egress",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "nexus/internal/inference/inference_test.go:8-29"
+      ],
+      "proposed_paths": [
+        "nexus/cmd/server/system_offline_contract_test.go"
+      ],
+      "test_names": [
+        "TestCoreIntentWorksWithoutExternalAI"
+      ],
+      "assertions": [
+        "Clear external-provider keys/configs and deny outbound Internet access for the real Core/agent scenario; preserve only required local connections.",
+        "Run an agreed supported intent and local inference operation, verify outputs and selected local backend, and assert optional providers stay disabled until explicit configuration."
+      ],
+      "limits": [
+        "Local predictor tests alone do not establish full platform offline operation or availability of ONNX/TFLite/TVM/other integrations."
+      ]
+    },
+    {
+      "id": "P-doc-smoke",
+      "title": "Executable verification for retained human launch/build recipes",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "go.work:1-10",
+        "sentry/cmd/agent/main.go:2786-2791",
+        "sentry/cmd/agent/main.go:1846-1855",
+        "DEVELOPER.md:92-137"
+      ],
+      "proposed_paths": [
+        "scripts/tests/test_documented_recipes.py"
+      ],
+      "test_names": [
+        "test_documented_core_and_sentry_recipe",
+        "test_documented_build_commands_match_workspace"
+      ],
+      "assertions": [
+        "Main corrects recipes from real configuration parsing and checks command examples against the workspace checker, toolchain and current CLI flags.",
+        "On the cluster, launch documented local-development Core/Sentry settings in isolated temporary directories, verify authenticated connectivity/health, and cleanly stop.",
+        "Keep unsafe-local example scope explicit; validate production defaults with security tests separately."
+      ],
+      "limits": [
+        "This audit only reads the recipes and parsing sources; no recipe was executed.",
+        "Keep useful human operating procedures, correcting stale details rather than deleting the guide wholesale."
+      ]
+    },
+    {
+      "id": "P-evidence-record",
+      "title": "Record executed checks with status and provenance",
+      "status": "proposed_not_implemented",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "scripts/check.py:140-154",
+        "rule.md:228-231"
+      ],
+      "proposed_paths": [
+        "audit/context/check-results.schema.json",
+        "scripts/tests/test_check_result_schema.py"
+      ],
+      "assertions": [
+        "Record source revision, environment, exact command, exit status, elapsed time, executed/skipped/invalid status and raw output/artifact hashes for claimed checks.",
+        "Reject missing identifiers, impossible success with nonzero exit and absent/stale referenced artifacts.",
+        "Keep conclusions bounded to the named assertions; schema validation cannot certify truth, test quality, broad security or a numeric self-trust score."
+      ],
+      "limits": [
+        "Existing checker --report covers runner results but no universal evidence/truth validator was inspected.",
+        "No need to mirror every report into a vault or maintain punishment rituals."
+      ]
+    },
+    {
+      "id": "U-production-universal",
+      "title": "Universal production features and availability remain uncovered",
+      "status": "explicitly_uncovered",
+      "execution_in_this_audit": "not_run",
+      "source_refs": [
+        "FABRIC-MASTER-DIRECTIVE.md:187-201",
+        "rule.md:220-225"
+      ],
+      "missing": [
+        "No inspected all-subsystem proof of retry, rollback, checkpoints, metrics, tracing, versioning, compatibility, fault isolation, auto-recovery, zero downtime and no single point of failure."
+      ],
+      "conversion": {
+        "action": "Remove as generic session acceptance checklist; retain only feature-specific backlog items with explicit failure models, service topology, recovery objectives and negative tests when in scope."
+      },
+      "limits": [
+        "Observability/rollback types and individual tests do not prove an HA architecture.",
+        "Do not force retries/checkpoints onto every subsystem; idempotence and state semantics require review."
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "path": "rule.md",
+      "sha256": "5652271f32ed6a7a7d53acdff9891d5cc2cdcb87a4efd19d31a6639c9ca3c34e",
+      "line_count": 409,
+      "role": "supplemental agent instruction; not included by root entrypoints",
+      "activation": "explicit reference; not included by root AGENTS.md",
+      "document_disposition": "retire entire framework from agent context after evaluation",
+      "human_handling": "Main may retire the file after backlink repairs. No human procedure requires preserving this repeated generic framework.",
+      "decisions": [
+        {
+          "id": "R-authority",
+          "lines": [
+            [
+              3,
+              18
+            ]
+          ],
+          "claim": "Mandatory full verification, lexical mock ban, rollback-from-scratch and 100%-only completion",
+          "action": "withdraw_unsupported_goal",
+          "reason": "No activation/enforcement follows from a mandatory label. Withdraw the absolute completion/rollback rituals and global lexical ban; keep bounded results and failures visible.",
+          "gate_ids": [
+            "U-no-mock"
+          ],
+          "judgment_id": "J-production-result",
+          "coverage": "uncovered; not converted to a global guarantee",
+          "inventory_claim_overlap_count": 7
+        },
+        {
+          "id": "R-world-ceiling",
+          "lines": [
+            [
+              24,
+              39
+            ]
+          ],
+          "claim": "World-best/FAANG-scale, Lighthouse100, Jepsen/ACID, zero downtime/mTLS, 1ms/5% optimum",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw these universal completion obligations explicitly; they have no task scope, baseline or inspected comprehensive gate. Benchmarks and vulnerability scans do not satisfy them.",
+          "gate_ids": [
+            "U-performance",
+            "U-production-universal",
+            "P-security-negative"
+          ],
+          "coverage": "unsupported obligations withdrawn, not enforced elsewhere",
+          "inventory_claim_overlap_count": 10
+        },
+        {
+          "id": "R-prepost",
+          "lines": [
+            [
+              41,
+              62
+            ],
+            [
+              278,
+              306
+            ],
+            [
+              356,
+              391
+            ]
+          ],
+          "claim": "Research the world ceiling, scan the entire repo every session, repeat until perfect; duplicated hard-stop checklists",
+          "action": "drop_duplicate",
+          "reason": "Remove repeated unbounded workflow and made-up maturity percentages. Task-specific acceptance and relevant checks belong to the task; a full-repo/world audit is not an invariant.",
+          "gate_ids": [
+            "E-workspace",
+            "U-coverage",
+            "U-performance"
+          ],
+          "judgment_id": "J-evidence",
+          "coverage": "existing checks cover only compile/vet/test execution; the remaining universal requirements are withdrawn",
+          "inventory_claim_overlap_count": 21
+        },
+        {
+          "id": "R-no-mock-examples",
+          "lines": [
+            [
+              66,
+              107
+            ],
+            [
+              113,
+              120
+            ]
+          ],
+          "claim": "Toy Python forbidden/required examples; stop all work without real data; no synthetic test inputs",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Delete examples and all-work stop. The Go repo has functional test doubles and generated cases; lexical scans cannot prove production semantics.",
+          "gate_ids": [
+            "U-no-mock"
+          ],
+          "judgment_id": "J-production-result",
+          "coverage": "no global no-mock enforcement",
+          "inventory_claim_overlap_count": 14
+        },
+        {
+          "id": "R-evidence",
+          "lines": [
+            [
+              121,
+              132
+            ],
+            [
+              235,
+              245
+            ],
+            [
+              267,
+              274
+            ]
+          ],
+          "claim": "No invented benchmarks/citations; unverifiable means false",
+          "action": "retain_judgment_only",
+          "reason": "Delete examples, source whitelist and unverified-equals-false rule. Preserve only the concise evidence judgment if it adds value beyond host policy.",
+          "gate_ids": [
+            "P-evidence-record"
+          ],
+          "judgment_id": "J-evidence",
+          "coverage": "judgment; schema would validate provenance, not truth",
+          "inventory_claim_overlap_count": 19
+        },
+        {
+          "id": "R-billing",
+          "lines": [
+            [
+              136,
+              159
+            ]
+          ],
+          "claim": "Paid-service approval plus a changing vendor alternatives table and universal caching/rate-limit rules",
+          "action": "retain_judgment_only",
+          "reason": "Drop vendor recommendations and implementation prescriptions. Cost authorization is a human preference, not a source-verified invariant.",
+          "judgment_id": "J-cost",
+          "coverage": "judgment; no cost-enforcement gate inspected",
+          "inventory_claim_overlap_count": 15
+        },
+        {
+          "id": "R-completion",
+          "lines": [
+            [
+              163,
+              185
+            ]
+          ],
+          "claim": "All edges done; ≥90% passing coverage; docs, review, perf/security and real deploy before any task complete",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Replace only the mechanical build/vet/fresh/race instruction with the existing runner reference. Explicitly withdraw universal coverage/perfection/deployment and world-ceiling requirements rather than calling them covered.",
+          "gate_ids": [
+            "E-workspace",
+            "U-coverage",
+            "U-performance",
+            "U-production-universal",
+            "P-security-negative"
+          ],
+          "coverage": "partial configured checks only; ≥90% is not enforced",
+          "inventory_claim_overlap_count": 8
+        },
+        {
+          "id": "R-selftest",
+          "lines": [
+            [
+              189,
+              225
+            ]
+          ],
+          "claim": "Every output must pass five exhaustive functional/perf/security/reliability/production test categories",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Remove the generic exhaustive checklist. Select exact failure/behavior contracts for the changed feature; existing unit tests do not cover all failures, all edges or zero downtime.",
+          "gate_ids": [
+            "E-workspace",
+            "U-performance",
+            "P-security-negative",
+            "P-recovery-window",
+            "U-production-universal"
+          ],
+          "coverage": "uncovered universal claims withdrawn",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "R-vault",
+          "lines": [
+            [
+              228,
+              231
+            ],
+            [
+              310,
+              352
+            ]
+          ],
+          "claim": "Mirror every check to a prescribed vault layout; Boolean verified/ceiling/mock-free/prod tags; mandatory vault reads",
+          "action": "drop_duplicate",
+          "reason": "Delete mandatory storage/reading rituals and truth-like tags. A report path or checkbox is not evidence; use a single check result with provenance if needed.",
+          "gate_ids": [
+            "P-evidence-record"
+          ],
+          "coverage": "no artifact truth or vault-completeness gate inspected",
+          "inventory_claim_overlap_count": 7
+        },
+        {
+          "id": "R-punishment",
+          "lines": [
+            [
+              247,
+              265
+            ]
+          ],
+          "claim": "Forced apology, punishment log, rerun everything, decrement self-trust and full audit below70",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Delete entirely. Numeric self-trust and ritual penalties have no calibrated relationship to correctness.",
+          "coverage": "unsupported procedure withdrawn, no replacement gate required",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "R-summary",
+          "lines": [
+            [
+              395,
+              409
+            ]
+          ],
+          "claim": "Repeated absolute rules table",
+          "action": "drop_duplicate",
+          "reason": "Delete entire summary after the source decisions above; do not retain a compressed repetition of withdrawn obligations.",
+          "coverage": "inherits specific keep/drop/withdraw dispositions above, not blanket enforcement",
+          "inventory_claim_overlap_count": 1
+        }
+      ]
+    },
+    {
+      "path": "vault/rules/rule.md",
+      "sha256": "f683ffaec54df32122c0393c3306141ee0b1f98b1b890b16e20e8fc4f5ff52c6",
+      "line_count": 16,
+      "role": "ordinary supplemental file, not a filesystem symbolic link",
+      "activation": "explicit reference; not included by root AGENTS.md",
+      "document_disposition": "retire duplicate alias and summary",
+      "human_handling": "Main repairs links to the retained entrypoint or human source; no independent rule content warrants preservation.",
+      "decisions": [
+        {
+          "id": "V-all",
+          "lines": [
+            [
+              1,
+              16
+            ]
+          ],
+          "claim": "Symbolic-reference claim and repeated absolute framework laws",
+          "action": "drop_duplicate",
+          "reason": "An ordinary Markdown link does not inherit or enforce rules. Delete the alias and repeated obligations with rule.md after evaluation.",
+          "source_refs": [
+            "AGENTS.md:1"
+          ],
+          "coverage": "no new or verified invariant",
+          "inventory_claim_overlap_count": 10
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/MASTER_LOOP_PROMPT_AIR.md",
+      "sha256": "b157c4b69dce5a227a462f5772bf6f82f0fa01eef699f7c1c15be59a51b509f4",
+      "line_count": 335,
+      "role": "manually reusable agent prompt, not an automatic root include",
+      "activation": "manual copy or explicit invocation; not an entrypoint",
+      "document_disposition": "retire from agent context; extract only selected human roadmap items",
+      "human_handling": "Do not run its forever loop or obey its mandatory reread cascade. Preserve genuinely desired unfinished work as explicit backlog, with goals distinguished from current behavior.",
+      "decisions": [
+        {
+          "id": "L-activation",
+          "lines": [
+            [
+              3,
+              28
+            ],
+            [
+              321,
+              335
+            ]
+          ],
+          "claim": "Copy all text, read every linked report/punishment log, start at loop0 and continue forever",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Delete prompt activation and unbounded execution instructions. Current entrypoints require local file work/cluster commands and do not include this prompt.",
+          "source_refs": [
+            "AGENTS.md:1"
+          ],
+          "coverage": "workflow withdrawn, not replaced by an automated forever loop",
+          "inventory_claim_overlap_count": 21
+        },
+        {
+          "id": "L-vision",
+          "lines": [
+            [
+              31,
+              77
+            ]
+          ],
+          "claim": "World-first AIR, intent-only universal computer, five engines real; reject component/branding work",
+          "action": "retain_judgment_only",
+          "reason": "Delete unsupported uniqueness, capability and every-change tests. Keep at most one product-direction sentence; the pillar diagram/types are source vocabulary.",
+          "gate_ids": [
+            "E-types",
+            "P-intent-e2e"
+          ],
+          "judgment_id": "J-product",
+          "coverage": "direction only; current intent guarantees not established",
+          "inventory_claim_overlap_count": 17
+        },
+        {
+          "id": "L-rule-copy",
+          "lines": [
+            [
+              80,
+              95
+            ],
+            [
+              105,
+              153
+            ]
+          ],
+          "claim": "Copied no-mock/ceiling/completion/90%-coverage/self-test/punishment/vault rules;22–28%maturity",
+          "action": "drop_duplicate",
+          "reason": "Delete copied framework and unsupported maturity number. Functional test fakes at line95 contradict the root absolute ban; retain neither as silently verified.",
+          "gate_ids": [
+            "U-no-mock",
+            "U-coverage",
+            "U-performance"
+          ],
+          "judgment_id": "J-production-result",
+          "coverage": "withdraw absolute requirements and fake progress metrics; not enforced",
+          "inventory_claim_overlap_count": 31
+        },
+        {
+          "id": "L-data-cost",
+          "lines": [
+            [
+              97,
+              103
+            ]
+          ],
+          "claim": "No fake metrics; no paid AI; offline core; Hermes optional",
+          "action": "retain_judgment_only",
+          "reason": "Deduplicate evidence/cost to host policy. Retain one offline-provider preference if evaluation warrants it; a local default-predictor test is narrower than whole-Core offline operation.",
+          "gate_ids": [
+            "E-offline-inference",
+            "P-offline-core"
+          ],
+          "judgment_id": "J-offline",
+          "coverage": "partial source-inspected check, broader behavior uncovered",
+          "inventory_claim_overlap_count": 4
+        },
+        {
+          "id": "L-current-reality",
+          "lines": [
+            [
+              156,
+              172
+            ]
+          ],
+          "claim": "Ten current-weakness claims including CWD locks, monoliths, query tokens, sparse proof and fake Docker image",
+          "action": "archive_historical_claim",
+          "reason": "Remove from active instructions. These are investigation leads; this audit does not reverify every listed defect or the dated coverage claim.",
+          "gate_ids": [
+            "P-state-isolation",
+            "P-security-negative",
+            "U-coverage",
+            "P-readiness"
+          ],
+          "coverage": "mixed/stale allegations, not current verified findings",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "L-exit-intent",
+          "lines": [
+            [
+              180,
+              181
+            ],
+            [
+              233,
+              247
+            ]
+          ],
+          "claim": "Intent-only UX, main bootstrap-only, kernel mediation, roundtrip-ready pillars",
+          "action": "convert_narrow_contract",
+          "reason": "Remove global exit checklist. Main can retain separately scoped intent/readiness/architecture tickets with exact tests; current callbacks often mark pointer availability ready.",
+          "gate_ids": [
+            "E-kernel-snapshot",
+            "P-kernel-boundary",
+            "P-readiness",
+            "P-intent-e2e"
+          ],
+          "judgment_id": "J-boundary",
+          "coverage": "new goals; universal kernel mediation/readiness not existing invariants",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "L-exit-survival",
+          "lines": [
+            [
+              182,
+              182
+            ],
+            [
+              187,
+              187
+            ],
+            [
+              217,
+              224
+            ],
+            [
+              249,
+              253
+            ]
+          ],
+          "claim": "Killed Cell always completes; all DBs under data root; two Cores lock-free; panic isolation",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw always-completes and all-stores-safe as current requirements. Line253 permits bounded failure, conflicting with line182; choose one scoped failure contract and preserve only wanted backlog.",
+          "gate_ids": [
+            "E-state-paths",
+            "P-state-isolation",
+            "E-recovery",
+            "P-kill-cell"
+          ],
+          "coverage": "partial path/disconnect tests; multi-process guarantees uncovered",
+          "inventory_claim_overlap_count": 12
+        },
+        {
+          "id": "L-exit-learning",
+          "lines": [
+            [
+              183,
+              184
+            ],
+            [
+              266,
+              274
+            ]
+          ],
+          "claim": "Every second intent improves; one twin-validated auto-policy change and rollback",
+          "action": "convert_narrow_contract",
+          "reason": "Delete the every-execution improvement guarantee. Bounded apply/twin/rollback/next-plan tests exist but are unrun here; keep broader learning or load/chaos proof as new work.",
+          "gate_ids": [
+            "E-evolution",
+            "E-planner",
+            "P-knowledge-effect"
+          ],
+          "coverage": "narrow tests source-inspected, not universal improvement",
+          "inventory_claim_overlap_count": 7
+        },
+        {
+          "id": "L-exit-transfer-object",
+          "lines": [
+            [
+              185,
+              186
+            ],
+            [
+              255,
+              264
+            ]
+          ],
+          "claim": "Single move-bytes API heals automatically; multi-cell objects/locality without machine UX",
+          "action": "convert_narrow_contract",
+          "reason": "Drop universal session exit conditions. Local cell-backed object system test is real test code, while live transfer failover and machine-free CLI UX still need exact contracts.",
+          "gate_ids": [
+            "E-objects",
+            "E-transport-scoring",
+            "P-transfer-failover",
+            "P-intent-e2e"
+          ],
+          "coverage": "object system test not run/default CI; other claims uncovered",
+          "inventory_claim_overlap_count": 8
+        },
+        {
+          "id": "L-exit-proof",
+          "lines": [
+            [
+              188,
+              191
+            ],
+            [
+              276,
+              282
+            ]
+          ],
+          "claim": "90% critical coverage, all OWASP, honest trust/vault scores, no mocks, chaos/performance/maturity green",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw checklist-as-acceptance and self-trust/maturity scoring. Coverage/no-mock/performance/security are not enforced by writing reports or setting green boxes.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-security-negative",
+            "P-evidence-record"
+          ],
+          "coverage": "uncovered universal claims explicitly withdrawn",
+          "inventory_claim_overlap_count": 7
+        },
+        {
+          "id": "L-workflow",
+          "lines": [
+            [
+              194,
+              215
+            ],
+            [
+              284,
+              287
+            ],
+            [
+              302,
+              318
+            ]
+          ],
+          "claim": "Repeated pre/baseline/implement/self-test/audit/vault reports, ordered loops and status template",
+          "action": "drop_duplicate",
+          "reason": "Replace copied module list (which omits scale_test) with go.work/checker when relevant. Remove session report template and loop dependency theater.",
+          "gate_ids": [
+            "E-workspace"
+          ],
+          "judgment_id": "J-evidence",
+          "coverage": "runner covers exact build/vet/test processes only",
+          "inventory_claim_overlap_count": 12
+        },
+        {
+          "id": "L-security-loop",
+          "lines": [
+            [
+              226,
+              231
+            ]
+          ],
+          "claim": "No WS query token/template demo keys/dummy addr; default verified TLS; integration proof",
+          "action": "convert_narrow_contract",
+          "reason": "Treat as wanted security changes with explicitly negative tests, not a statement that the repo already satisfies them. Removing a supported auth path needs a deliberate protocol change.",
+          "gate_ids": [
+            "E-jwt",
+            "P-security-negative",
+            "U-no-mock"
+          ],
+          "coverage": "JWT tests do not cover the named transport/template obligations",
+          "inventory_claim_overlap_count": 5
+        },
+        {
+          "id": "L-constraints",
+          "lines": [
+            [
+              290,
+              299
+            ]
+          ],
+          "claim": "Error/context/race care, Windows+Linux, no destructive/publishing/spending without approval; scope preference",
+          "action": "retain_judgment_only",
+          "reason": "Delete generic host-policy copies and vanity-package rhetoric. Race checks exist; cancellation/error semantics, cross-platform behavior and task scope require selected tests/review, not this checklist.",
+          "gate_ids": [
+            "E-workspace"
+          ],
+          "judgment_id": "J-cost",
+          "coverage": "race configured; cross-OS execution and semantic error handling not proven",
+          "inventory_claim_overlap_count": 7
+        }
+      ]
+    },
+    {
+      "path": "FABRIC-MASTER-DIRECTIVE.md",
+      "sha256": "a2efc4ef0feb5559385cc2ca58e0a8808daac915f1edbfd1480bfe6c2f96c578",
+      "line_count": 201,
+      "role": "mixed product direction / agent directives / human roadmap",
+      "activation": "linked architecture guidance; not included by root AGENTS.md",
+      "document_disposition": "reduce residual agent context to selected concise judgment; remove absolute laws",
+      "human_handling": "Human design direction may remain concise. Feature lists are proposed roadmap, not shipped contracts; do not automatically delete a useful human vision document.",
+      "decisions": [
+        {
+          "id": "F-product",
+          "lines": [
+            [
+              3,
+              16
+            ]
+          ],
+          "claim": "Intent-first universal computer, no manual operation, no paid AI, every execution learns, execution-ready only, recovery-first",
+          "action": "retain_judgment_only",
+          "reason": "Keep product/offline preferences at most once; withdraw all-automation/every-run-learning/current-roundtrip-ready guarantees. Explicit runtime goals need scoped tests.",
+          "gate_ids": [
+            "P-intent-e2e",
+            "E-offline-inference",
+            "P-offline-core",
+            "P-readiness",
+            "P-knowledge-effect"
+          ],
+          "judgment_id": "J-product",
+          "coverage": "mixed judgment/aspiration; no current universal invariant",
+          "inventory_claim_overlap_count": 10
+        },
+        {
+          "id": "F-pillars",
+          "lines": [
+            [
+              18,
+              36
+            ],
+            [
+              38,
+              51
+            ]
+          ],
+          "claim": "Kernel/pillar diagram and list of coordination roles",
+          "action": "drop_source_restatement",
+          "reason": "Use actual fabrickernel constants/types and wiring as source. Preserve only the boundary preference if main chooses it; definitions do not prove all engines communicate through kernel.",
+          "gate_ids": [
+            "E-types",
+            "P-kernel-boundary"
+          ],
+          "judgment_id": "J-boundary",
+          "source_refs": [
+            "nexus/internal/fabrickernel/kernel.go:21-44"
+          ],
+          "coverage": "vocabulary is source-derived; universal mediation uncovered",
+          "inventory_claim_overlap_count": 10
+        },
+        {
+          "id": "F-execution",
+          "lines": [
+            [
+              53,
+              68
+            ]
+          ],
+          "claim": "Globally optimal compiler/graph/genome/speculation/checkpoint/migration/verification engine",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Remove globally optimal and mandatory-all-feature requirements. Retain wanted individual capabilities as backlog with exact operation tests; an engine method is not proof that the list works.",
+          "gate_ids": [
+            "E-types",
+            "P-intent-e2e",
+            "U-performance"
+          ],
+          "coverage": "aspirational capabilities not promoted to existing invariants",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "F-transport",
+          "lines": [
+            [
+              70,
+              85
+            ]
+          ],
+          "claim": "One adaptive network, multipath/protocol/chunk/congestion/routing/healing/FEC/pooling/twin/cache",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Remove as an agent compliance inventory. Source describes actual features; live recovery/performance need scoped evidence and unreviewed listed features remain unverified.",
+          "gate_ids": [
+            "E-transport-scoring",
+            "P-transfer-failover",
+            "U-performance"
+          ],
+          "coverage": "whole feature list not verified",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "F-memory",
+          "lines": [
+            [
+              87,
+              102
+            ]
+          ],
+          "claim": "One intelligent object fabric with locality/predictive cache/replication/zero-copy/snapshots/compression/tiering/twin",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Remove list from mandatory agent context. Bounded local object put/get/delete assertions do not prove all memory features or no-machine UX.",
+          "gate_ids": [
+            "E-objects",
+            "P-intent-e2e"
+          ],
+          "coverage": "one system test source inspected; other features not verified",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "F-knowledge-evolution",
+          "lines": [
+            [
+              104,
+              136
+            ]
+          ],
+          "claim": "Distributed brain; all graphs; every subsystem auto-evolves without human tuning; continuous bench/twin",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw universal distributed intelligence and automatic-all-subsystems claims. Keep selected desired backlog only; actual policy/score tests have narrow input and parameter scope.",
+          "gate_ids": [
+            "E-evolution",
+            "E-planner",
+            "P-knowledge-effect",
+            "U-performance"
+          ],
+          "coverage": "not an existing global closed-loop invariant",
+          "inventory_claim_overlap_count": 22
+        },
+        {
+          "id": "F-backends",
+          "lines": [
+            [
+              138,
+              149
+            ]
+          ],
+          "claim": "Cloud-free operation with ONNX/TFLite/llama.cpp/TVM/XGBoost/LightGBM/TinyML and optional plugins",
+          "action": "retain_judgment_only",
+          "reason": "Keep optional/offline direction once, remove backend wish list from instructions. Do not infer each integration exists or is tested from the pluggable interface.",
+          "gate_ids": [
+            "E-offline-inference",
+            "P-offline-core",
+            "E-types"
+          ],
+          "judgment_id": "J-offline",
+          "coverage": "local heuristic path checked by unit test source only; named integrations unverified",
+          "inventory_claim_overlap_count": 9
+        },
+        {
+          "id": "F-recovery",
+          "lines": [
+            [
+              151,
+              164
+            ]
+          ],
+          "claim": "Mandatory observe→learn before restart; heartbeat RECOVERING then CRASHED after hard window",
+          "action": "convert_narrow_contract",
+          "reason": "Remove universal recovery ritual. Point the state-transition description to fleet source and narrow disconnect tests; add exact window-boundary tests if retaining a timed guarantee.",
+          "gate_ids": [
+            "E-recovery",
+            "P-recovery-window"
+          ],
+          "coverage": "hard-window timing not covered by the cited disconnect tests",
+          "inventory_claim_overlap_count": 9
+        },
+        {
+          "id": "F-scheduler",
+          "lines": [
+            [
+              166,
+              183
+            ]
+          ],
+          "claim": "Every plan uses twelve signals, not only CPU/RAM; every decision explainable",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw all-signals-on-every-plan and universal tracing. Link to real planner interfaces/tests and specify required signals for a selected scenario rather than restating a wishlist.",
+          "gate_ids": [
+            "E-planner",
+            "P-knowledge-effect"
+          ],
+          "coverage": "optional hooks and selected score tests do not establish blanket use",
+          "inventory_claim_overlap_count": 14
+        },
+        {
+          "id": "F-production",
+          "lines": [
+            [
+              185,
+              201
+            ]
+          ],
+          "claim": "Every subsystem retries/rolls back/checkpoints/traces/versions/recovers; no SPOF",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Delete blanket production law. Any retained availability/recovery requirement needs a topology, failure model and exact feature contract, not more agent prose.",
+          "gate_ids": [
+            "U-production-universal"
+          ],
+          "coverage": "explicitly withdrawn, not enforced elsewhere",
+          "inventory_claim_overlap_count": 12
+        }
+      ]
+    },
+    {
+      "path": "INTERFACES.md",
+      "sha256": "5552fc8cc494fbad7f307e76251c304d0913417323da2b44d8648e36eea33bd4",
+      "line_count": 604,
+      "role": "human API index with copied Go contracts",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "retire copied declarations from agent context; deletion or generated source-only index is main-owned",
+      "human_handling": "Do not maintain a second handwritten API specification. A human navigational index may link to declarations without duplicating signatures.",
+      "decisions": [
+        {
+          "id": "I-scope",
+          "lines": [
+            [
+              1,
+              5
+            ]
+          ],
+          "claim": "All49 interfaces across6modules; claimed complete interface census",
+          "action": "withdraw_unsupported_goal",
+          "reason": "This audit compared the 49 named copied declarations, not every Go declaration in the workspace. Remove the hand-maintained census/coverage claim.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "coverage": "49 snippets inspected; no completeness claim",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-01",
+          "lines": [
+            [
+              9,
+              29
+            ]
+          ],
+          "claim": "Engine copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/deca/engine.go:140-168"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Engine",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "I-02",
+          "lines": [
+            [
+              31,
+              49
+            ]
+          ],
+          "claim": "RuntimeAdapter copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/adapter/adapter.go:22-44"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "RuntimeAdapter",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "I-03",
+          "lines": [
+            [
+              51,
+              63
+            ]
+          ],
+          "claim": "Agent copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/multiagent/agents.go:60-65"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Agent",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-04",
+          "lines": [
+            [
+              67,
+              80
+            ]
+          ],
+          "claim": "Reviver copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/provider/provider.go:18-23"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Reviver",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "I-05",
+          "lines": [
+            [
+              82,
+              95
+            ]
+          ],
+          "claim": "Creator copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/provider/provider.go:27-33"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Creator",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "I-06",
+          "lines": [
+            [
+              97,
+              108
+            ]
+          ],
+          "claim": "Reviver copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/healing/engine.go:22-25"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Reviver",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 2
+        },
+        {
+          "id": "I-07",
+          "lines": [
+            [
+              110,
+              125
+            ]
+          ],
+          "claim": "Provider copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/hypervisor/hypervisor.go:48-66"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Provider",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 2
+        },
+        {
+          "id": "I-08",
+          "lines": [
+            [
+              127,
+              135
+            ]
+          ],
+          "claim": "PriceProvider copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/optimizer/provider_pricing.go:250-252"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "PriceProvider",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-09",
+          "lines": [
+            [
+              139,
+              152
+            ]
+          ],
+          "claim": "Transport copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/gossip/gossip.go:142-151"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Transport",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 2
+        },
+        {
+          "id": "I-10",
+          "lines": [
+            [
+              154,
+              168
+            ]
+          ],
+          "claim": "Transport copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "sentry/cmd/agent/transport.go:24-39"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Transport",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 2
+        },
+        {
+          "id": "I-11",
+          "lines": [
+            [
+              170,
+              178
+            ]
+          ],
+          "claim": "TransportObserver copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/fleet/registry.go:61-63"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "TransportObserver",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-12",
+          "lines": [
+            [
+              180,
+              188
+            ]
+          ],
+          "claim": "BandwidthScorer copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/reverse/reverse.go:35-38"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "BandwidthScorer",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-13",
+          "lines": [
+            [
+              190,
+              198
+            ]
+          ],
+          "claim": "Scorer copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/turbo/downloader.go:30-33"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Scorer",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-14",
+          "lines": [
+            [
+              202,
+              221
+            ]
+          ],
+          "claim": "Backend copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/mount/backend.go:38-62"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Backend",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "I-15",
+          "lines": [
+            [
+              223,
+              234
+            ]
+          ],
+          "claim": "StorageBackend copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/objectfabric/fabric.go:52-57"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "StorageBackend",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-16",
+          "lines": [
+            [
+              236,
+              244
+            ]
+          ],
+          "claim": "CommandSender copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/objectfabric/cell_backend.go:16-18"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CommandSender",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-17",
+          "lines": [
+            [
+              248,
+              258
+            ]
+          ],
+          "claim": "CellProvider copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:17-21"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CellProvider",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-18",
+          "lines": [
+            [
+              260,
+              268
+            ]
+          ],
+          "claim": "ReliabilitySource copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:53-55"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "ReliabilitySource",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-19",
+          "lines": [
+            [
+              270,
+              278
+            ]
+          ],
+          "claim": "TraceRecorder copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:58-60"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "TraceRecorder",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-20",
+          "lines": [
+            [
+              280,
+              288
+            ]
+          ],
+          "claim": "DataLocalityQuerier copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:63-65"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "DataLocalityQuerier",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-21",
+          "lines": [
+            [
+              290,
+              298
+            ]
+          ],
+          "claim": "CapabilityScorer copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:70-74"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CapabilityScorer",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-22",
+          "lines": [
+            [
+              300,
+              309
+            ]
+          ],
+          "claim": "CapabilityLister copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Redundant matching signature; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/gpumanager/allocator.go:24-27"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CapabilityLister",
+              "normalized_signature_matches": true
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-23",
+          "lines": [
+            [
+              311,
+              320
+            ]
+          ],
+          "claim": "CapabilitySource copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/executioncognition/engine.go:160-164"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CapabilitySource",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-24",
+          "lines": [
+            [
+              322,
+              330
+            ]
+          ],
+          "claim": "KnowledgeViewer copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/cognitive/scheduler.go:674-677"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "KnowledgeViewer",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-25",
+          "lines": [
+            [
+              332,
+              341
+            ]
+          ],
+          "claim": "MetricSource copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/virtual/scheduler.go:924-930"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "MetricSource",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-26",
+          "lines": [
+            [
+              343,
+              353
+            ]
+          ],
+          "claim": "Predictor copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/autonomy/autonomy.go:71-73"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Predictor",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-27",
+          "lines": [
+            [
+              357,
+              365
+            ]
+          ],
+          "claim": "AuthVerifier copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bandwidth_merger/bond/bond.go:1002-1005"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "AuthVerifier",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-28",
+          "lines": [
+            [
+              367,
+              377
+            ]
+          ],
+          "claim": "BondBandwidthProxy copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bandwidth_merger/bond/bond.go:1009-1012"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "BondBandwidthProxy",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-29",
+          "lines": [
+            [
+              379,
+              407
+            ]
+          ],
+          "claim": "Socket, Timer, Storage, Metrics copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Referenced source removed during audit; obsolete copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bandwidth_merger/platform/platform.go:135-144",
+            "nexus/internal/bandwidth_merger/platform/platform.go:147-154",
+            "nexus/internal/bandwidth_merger/platform/platform.go:166-173",
+            "nexus/internal/bandwidth_merger/platform/platform.go:176-183"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Socket",
+              "normalized_signature_matches": false,
+              "current_source_status": "removed_during_audit"
+            },
+            {
+              "symbol": "Timer",
+              "normalized_signature_matches": false,
+              "current_source_status": "removed_during_audit"
+            },
+            {
+              "symbol": "Storage",
+              "normalized_signature_matches": false,
+              "current_source_status": "removed_during_audit"
+            },
+            {
+              "symbol": "Metrics",
+              "normalized_signature_matches": false,
+              "current_source_status": "removed_during_audit"
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "source_status": "removed_during_audit; refs identify the prior-read snapshot",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-30",
+          "lines": [
+            [
+              409,
+              420
+            ]
+          ],
+          "claim": "SecureStore copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Referenced source removed during audit; obsolete copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bandwidth_merger/security/security.go:689-698"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "SecureStore",
+              "normalized_signature_matches": false,
+              "current_source_status": "removed_during_audit"
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "source_status": "removed_during_audit; refs identify the prior-read snapshot",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-31",
+          "lines": [
+            [
+              422,
+              451
+            ]
+          ],
+          "claim": "CPUMonitor, GPUMonitor, BatteryMonitor, MemoryMonitor, StorageMonitor copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bandwidth_merger/thermal/engine.go:307-313",
+            "nexus/internal/bandwidth_merger/thermal/engine.go:316-319",
+            "nexus/internal/bandwidth_merger/thermal/engine.go:322-326",
+            "nexus/internal/bandwidth_merger/thermal/engine.go:329-332",
+            "nexus/internal/bandwidth_merger/thermal/engine.go:335-338"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "CPUMonitor",
+              "normalized_signature_matches": false
+            },
+            {
+              "symbol": "GPUMonitor",
+              "normalized_signature_matches": false
+            },
+            {
+              "symbol": "BatteryMonitor",
+              "normalized_signature_matches": false
+            },
+            {
+              "symbol": "MemoryMonitor",
+              "normalized_signature_matches": false
+            },
+            {
+              "symbol": "StorageMonitor",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-32",
+          "lines": [
+            [
+              455,
+              465
+            ]
+          ],
+          "claim": "AuthTokenStore copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/middleware/middleware.go:31-34"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "AuthTokenStore",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-33",
+          "lines": [
+            [
+              467,
+              477
+            ]
+          ],
+          "claim": "RateLimiter copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/middleware/middleware.go:37-39"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "RateLimiter",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-34",
+          "lines": [
+            [
+              479,
+              489
+            ]
+          ],
+          "claim": "BandwidthShareStore copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/middleware/middleware.go:42-44"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "BandwidthShareStore",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-35",
+          "lines": [
+            [
+              493,
+              506
+            ]
+          ],
+          "claim": "Genome copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/evolution/genome.go:43-57"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Genome",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-36",
+          "lines": [
+            [
+              508,
+              516
+            ]
+          ],
+          "claim": "TwinSimulator copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/evolution/engine.go:74-81"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "TwinSimulator",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-37",
+          "lines": [
+            [
+              518,
+              526
+            ]
+          ],
+          "claim": "EventPublisher copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/evolution/engine.go:84-87"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "EventPublisher",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-38",
+          "lines": [
+            [
+              528,
+              536
+            ]
+          ],
+          "claim": "PolicyApplier copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/evolution/engine.go:90-93"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "PolicyApplier",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-39",
+          "lines": [
+            [
+              540,
+              551
+            ]
+          ],
+          "claim": "WorkloadManager copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/bot/bot.go:83-88"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "WorkloadManager",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-40",
+          "lines": [
+            [
+              553,
+              564
+            ]
+          ],
+          "claim": "WorkloadManager copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/lifecycle/manager.go:108-115"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "WorkloadManager",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-41",
+          "lines": [
+            [
+              568,
+              578
+            ]
+          ],
+          "claim": "Backend copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/inference/inference.go:47-53"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "Backend",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-42",
+          "lines": [
+            [
+              580,
+              588
+            ]
+          ],
+          "claim": "ControllerStatsProvider copied declaration(s)",
+          "action": "drop_source_restatement",
+          "reason": "Signature differs; source supersedes this copy.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/metrics/exporter.go:330-334"
+          ],
+          "declaration_comparison": [
+            {
+              "symbol": "ControllerStatsProvider",
+              "normalized_signature_matches": false
+            }
+          ],
+          "coverage": "declaration comparison only; prose implementation counts and runtime behavior unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "I-summary",
+          "lines": [
+            [
+              590,
+              604
+            ]
+          ],
+          "claim": "Repeated interface summary and implementing-type counts",
+          "action": "drop_source_restatement",
+          "reason": "Delete the static census and counts. Go declarations/import uses are authoritative; no full implementing-type census or behavior proof is claimed.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "coverage": "counts not independently verified",
+          "inventory_claim_overlap_count": 12
+        }
+      ]
+    },
+    {
+      "path": "PACKAGE_MAP.md",
+      "sha256": "fadd239f94c0f916b45e667088f4ba9adc5545f5519f52fe57ad7d717c87db49",
+      "line_count": 33,
+      "role": "human naming/compatibility rationale, sometimes read as agent guidance",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "remove copied role table from agent context; retain one compatibility judgment if useful",
+      "human_handling": "Human naming rationale can be one concise note. Do not automatically delete release/migration policy just because it is not executable.",
+      "decisions": [
+        {
+          "id": "P-naming",
+          "lines": [
+            [
+              3,
+              5
+            ],
+            [
+              21,
+              25
+            ]
+          ],
+          "claim": "Legacy paths preserved; no renames before next major; use behavior names and future aliases",
+          "action": "retain_judgment_only",
+          "reason": "Keep only compatibility intent. Current imports/types are the source of truth; next-major freeze/alias promises are future policy, not compile-verified invariants.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "judgment_id": "J-compatibility",
+          "coverage": "naming policy, not enforced version/migration promise",
+          "inventory_claim_overlap_count": 4
+        },
+        {
+          "id": "P-roles",
+          "lines": [
+            [
+              7,
+              19
+            ]
+          ],
+          "claim": "Nine package role descriptions and AI/not-AI characterizations",
+          "action": "drop_source_restatement",
+          "reason": "Remove the manually synchronized role table from agent context. Actual source decides implemented behavior; this decision does not certify every row (including TreeML/GBDT wording).",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/cognitive/scheduler.go:155-160",
+            "nexus/internal/inference/inference.go:47-53"
+          ],
+          "coverage": "restatements redundant; all table labels not independently verified",
+          "inventory_claim_overlap_count": 10
+        },
+        {
+          "id": "P-rationale",
+          "lines": [
+            [
+              27,
+              33
+            ]
+          ],
+          "claim": "Every rename breaks blame/docs/IDE/config; contributors already know names; Plan.md vocabulary",
+          "action": "drop_duplicate",
+          "reason": "Delete categorical blame/IDE and team-knowledge assertions. Keep the one compatibility preference; main can repair the actual PLAN.md link if retaining a human note.",
+          "judgment_id": "J-compatibility",
+          "coverage": "unsupported generalizations withdrawn",
+          "inventory_claim_overlap_count": 4
+        }
+      ]
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "a57721ab5a32d79570aabc02d9476f3884e2d8bc13fb98d3aa12af18f69f7d4f",
+      "line_count": 226,
+      "role": "human architecture guide containing source copies and aspirational assertions",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "keep a corrected concise human overview; exclude long source restatements from automatic agent context",
+      "human_handling": "Do not wholesale-delete the operational overview. Main removes stale trees/type tables and rewrites desired guarantees as goals or links to actual contracts.",
+      "decisions": [
+        {
+          "id": "A-overview",
+          "lines": [
+            [
+              3,
+              26
+            ]
+          ],
+          "claim": "Five engines communicate through kernel, never directly; product diagram",
+          "action": "retain_judgment_only",
+          "reason": "Keep product/boundary preference at most once. Withdraw never-direct as a current invariant: server directly wires planner callbacks and kernel snapshot is not a mediation check.",
+          "gate_ids": [
+            "E-types",
+            "P-kernel-boundary"
+          ],
+          "judgment_id": "J-boundary",
+          "source_refs": [
+            "nexus/cmd/server/main.go:2786-2789",
+            "nexus/internal/fabrickernel/kernel.go:8-31"
+          ],
+          "coverage": "desired boundary, not verified architecture",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "A-workspace",
+          "lines": [
+            [
+              28,
+              40
+            ],
+            [
+              42,
+              115
+            ]
+          ],
+          "claim": "Module/package counts, Go version and directory trees",
+          "action": "drop_source_restatement",
+          "reason": "Replace hand-maintained counts/trees with go.work and source navigation. The protocol tree and listed nexus package names contain drift; compiler/discovery owns exact paths.",
+          "gate_ids": [
+            "E-workspace",
+            "E-types"
+          ],
+          "source_refs": [
+            "go.work:1-10"
+          ],
+          "coverage": "six modules/version read from workspace; package-count/tree completeness not verified",
+          "inventory_claim_overlap_count": 6
+        },
+        {
+          "id": "A-interfaces",
+          "lines": [
+            [
+              117,
+              130
+            ]
+          ],
+          "claim": "Cross-module primary interface table",
+          "action": "drop_source_restatement",
+          "reason": "Delete copied type classifications and use imports/declarations. The list mixes interfaces/concrete types/internal packages; this audit does not certify every row as an interface or public cross-module extension point.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/planner/planner.go:70-74",
+            "nexus/internal/evolution/engine.go:90-93"
+          ],
+          "coverage": "selected declarations checked; blanket interface classification withdrawn",
+          "inventory_claim_overlap_count": 10
+        },
+        {
+          "id": "A-pipeline",
+          "lines": [
+            [
+              132,
+              165
+            ]
+          ],
+          "claim": "POST/api/intent → ParseIntent → Schedule → Compile → deploy/trace pipeline",
+          "action": "drop_source_restatement",
+          "reason": "Delete stale call-by-call diagram. Actual server route is /api/intents, scheduler has Plan and execution cognition has CompileIntent; method existence still does not prove a successful end-to-end flow.",
+          "gate_ids": [
+            "E-types",
+            "P-intent-e2e"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/main.go:4194-4197",
+            "nexus/internal/cognitive/scheduler.go:155-160",
+            "nexus/internal/executioncognition/engine.go:182-185"
+          ],
+          "coverage": "stale naming demonstrated; desired full pipeline unverified",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "A-engines",
+          "lines": [
+            [
+              167,
+              192
+            ]
+          ],
+          "claim": "Globally optimal planner, every execution improves, all subsystems evolve; repeated engine feature lists",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Remove optimal/every/all capability assertions as existing behavior and delete package/feature copies. Wanted unfinished capabilities remain explicitly aspirational human roadmap.",
+          "gate_ids": [
+            "E-types",
+            "E-evolution",
+            "E-planner",
+            "E-objects",
+            "U-performance",
+            "P-knowledge-effect"
+          ],
+          "coverage": "bounded checks only; broad goals withdrawn",
+          "inventory_claim_overlap_count": 15
+        },
+        {
+          "id": "A-reliability",
+          "lines": [
+            [
+              194,
+              202
+            ]
+          ],
+          "claim": "Preferred recovery order and heartbeat RECOVERING→CRASHED after recovery window",
+          "action": "convert_narrow_contract",
+          "reason": "Keep a short source link as human explanation, remove universal restart-last promise. Current disconnect tests verify RECOVERING/heartbeat reset, not hard-window timing or workload survival.",
+          "gate_ids": [
+            "E-recovery",
+            "P-recovery-window"
+          ],
+          "coverage": "partially source-inspected; timed/global guarantees uncovered",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "A-scheduling",
+          "lines": [
+            [
+              204,
+              215
+            ]
+          ],
+          "claim": "Every decision uses genome/capability/locality/reliability/migration/cache/transport and is traced",
+          "action": "withdraw_unsupported_goal",
+          "reason": "Withdraw every/all. Optional adapters and recorder are not mandatory on all paths; refer readers to exact planner tests for selected scoring/trace scenarios.",
+          "gate_ids": [
+            "E-planner"
+          ],
+          "coverage": "selected scenarios only, no global guarantee",
+          "inventory_claim_overlap_count": 9
+        },
+        {
+          "id": "A-security",
+          "lines": [
+            [
+              217,
+              226
+            ]
+          ],
+          "claim": "Zero trust, invites, HS256/RS256, roles, allowlists/capabilities,3x amplification, production secret hard-fail",
+          "action": "convert_narrow_contract",
+          "reason": "Human security overview may link to owners and tested contracts. JWT tests are narrow evidence; leave invites/roles/capability/3x/secret-hard-fail assertions explicitly unverified here rather than treating them as covered by JWT/govulncheck.",
+          "gate_ids": [
+            "E-jwt",
+            "E-format-vuln",
+            "P-security-negative"
+          ],
+          "coverage": "mixed claims; broad security guarantees not established",
+          "inventory_claim_overlap_count": 8
+        }
+      ],
+      "final_override": {
+        "date": "2026-12-07",
+        "owner": "main",
+        "action": "consolidate human entry points in DEVELOPER.md and retire ARCHITECTURE.md",
+        "rationale": "After the availability ablation selected minimal repository instructions, consolidate human navigation rather than retain a second architecture summary with copied declarations and unsupported universal guarantees. The earlier recommendation above is historical, not the applied disposition.",
+        "replacement_paths": [
+          "DEVELOPER.md",
+          "README.md",
+          "sentry/README.md",
+          "SECURITY.md",
+          "scripts/audit/package_graph.go"
+        ],
+        "limits": "No corrected equivalent of the full original architectural narrative or operational procedures is claimed. The operational guides are retained; this protocol-task experiment does not establish their usefulness."
+      }
+    },
+    {
+      "path": "DEVELOPER.md",
+      "sha256": "4314bb8c08be0109c290e447b1596b81c9d1e6ef23c8c2f1663d82d1aee1051c",
+      "line_count": 287,
+      "role": "human developer operations guide; not mandatory agent instructions",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "preserve useful human procedures; correct stale examples and remove duplicated code inventories",
+      "human_handling": "Do not confuse human launch/debug/troubleshooting recipes with an agent policy. Main should correct and smoke-test retained recipes after evaluation.",
+      "decisions": [
+        {
+          "id": "D-prereqs",
+          "lines": [
+            [
+              3,
+              13
+            ]
+          ],
+          "claim": "Go1.25+ and required/optional tooling list",
+          "action": "correct_human_recipe",
+          "reason": "Replace hardcoded Go minimum with go.work (currently1.26.3). Keep human prerequisites where true; CGO/tool availability still requires a real build, not this list.",
+          "gate_ids": [
+            "E-workspace",
+            "P-doc-smoke"
+          ],
+          "source_refs": [
+            "go.work:1-10"
+          ],
+          "coverage": "workspace version inspected; environment not executed",
+          "inventory_claim_overlap_count": 8
+        },
+        {
+          "id": "D-build-test",
+          "lines": [
+            [
+              15,
+              90
+            ]
+          ],
+          "claim": "Copied module builds/tests/shortcuts, coverage command, short mode skips integration",
+          "action": "correct_human_recipe",
+          "reason": "Keep a short human quickstart using the canonical checker/Makefile; remove copied module list. For agents wrap commands in ms-offload. -short skips only tests that check Short; system build tags are separate; coverage output is not a ≥90% gate.",
+          "gate_ids": [
+            "E-workspace",
+            "U-coverage",
+            "P-doc-smoke"
+          ],
+          "source_refs": [
+            "AGENTS.md:1",
+            "Makefile:1-20"
+          ],
+          "coverage": "command definitions inspected, recipes unrun; short/coverage blanket claims withdrawn",
+          "inventory_claim_overlap_count": 4
+        },
+        {
+          "id": "D-core",
+          "lines": [
+            [
+              92,
+              122
+            ]
+          ],
+          "claim": "Local Core launch, env vars, health and authenticated stats",
+          "action": "preserve_human_recipe_unverified",
+          "reason": "Preserve the operational purpose and label local-development settings. Main must verify exact current parsing/flags and run a temp-directory smoke test; these examples are not a production readiness/security check.",
+          "gate_ids": [
+            "P-doc-smoke",
+            "P-security-negative",
+            "P-state-isolation"
+          ],
+          "coverage": "recipe not executed; no production guarantee",
+          "inventory_claim_overlap_count": 3
+        },
+        {
+          "id": "D-sentry",
+          "lines": [
+            [
+              124,
+              137
+            ]
+          ],
+          "claim": "Agent config uses SENTRY_CORE_URL/SENTRY_AUTH_TOKEN/SENTRY_ALLOW_INSECURE=true",
+          "action": "correct_human_recipe",
+          "reason": "Correct from parser: NEXUS_ADDR and NEXUS_AUTH_TOKEN are read; insecure TLS is SENTRY_TLS_INSECURE=1 (fallback FABRIC_TLS_INSECURE=1). Do not certify the remaining launch example or node-ID mechanism without smoke execution.",
+          "gate_ids": [
+            "P-doc-smoke",
+            "P-security-negative"
+          ],
+          "source_refs": [
+            "sentry/cmd/agent/main.go:2786-2791",
+            "sentry/cmd/agent/main.go:1846-1855"
+          ],
+          "coverage": "document/parser drift inspected; corrected recipe still unrun",
+          "inventory_claim_overlap_count": 1
+        },
+        {
+          "id": "D-package",
+          "lines": [
+            [
+              139,
+              162
+            ]
+          ],
+          "claim": "Generic new-package boilerplate; every internal package can import every other; external imports internal",
+          "action": "drop_source_restatement",
+          "reason": "Delete boilerplate and overbroad import advice. Go internal visibility/import-cycle/type rules are enforced by compiler at actual use sites; the human guide needs only owner/source navigation.",
+          "gate_ids": [
+            "E-types",
+            "E-workspace"
+          ],
+          "coverage": "compiler owns import legality; current prose is not a contract",
+          "inventory_claim_overlap_count": 8
+        },
+        {
+          "id": "D-endpoint-cli",
+          "lines": [
+            [
+              164,
+              203
+            ]
+          ],
+          "claim": "Copy boilerplate setupRoutes/authMiddleware and CLI switch edits",
+          "action": "correct_human_recipe",
+          "reason": "Keep a concise human contribution workflow linking actual route/CLI registration and tests. setupRoutes is not the current server registration API; copied example signatures should not become instructions.",
+          "gate_ids": [
+            "E-types",
+            "P-doc-smoke",
+            "P-security-negative"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/main.go:4194-4197"
+          ],
+          "coverage": "illustrative snippets not runtime-verified",
+          "inventory_claim_overlap_count": 11
+        },
+        {
+          "id": "D-debug-log",
+          "lines": [
+            [
+              205,
+              229
+            ]
+          ],
+          "claim": "Delve --auth-token/--port example, line breakpoint, standard log and NEXUS_DEBUG",
+          "action": "preserve_human_recipe_unverified",
+          "reason": "Preserve useful debugging guidance only after main validates current flags and logging config. Remove stale line breakpoint and standard-log description; server uses slog, and these env/flag examples were not executed.",
+          "gate_ids": [
+            "P-doc-smoke"
+          ],
+          "source_refs": [
+            "nexus/cmd/server/main.go:554-556"
+          ],
+          "coverage": "unverified human recipe; no implied passing gate",
+          "inventory_claim_overlap_count": 5
+        },
+        {
+          "id": "D-troubleshoot",
+          "lines": [
+            [
+              232,
+              241
+            ]
+          ],
+          "claim": "Package-name conflicts, module tidy, kill port process, rerun SQLITE with-p1",
+          "action": "preserve_human_recipe_unverified",
+          "reason": "Keep as reviewed operational diagnosis, not automatic agent repair instructions. Serial tests or -short must not hide failures; lock/CWD correctness needs an isolation scenario.",
+          "gate_ids": [
+            "P-state-isolation"
+          ],
+          "coverage": "workarounds are not invariant checks",
+          "inventory_claim_overlap_count": 7
+        },
+        {
+          "id": "D-adapter",
+          "lines": [
+            [
+              243,
+              268
+            ]
+          ],
+          "claim": "RuntimeAdapter implementation/registry/deploy mapping tutorial",
+          "action": "drop_source_restatement",
+          "reason": "Replace copied signatures/mappings with actual adapter types and registrations; preserve at most a human workflow link and requirement for a behavior-specific adapter test.",
+          "gate_ids": [
+            "E-types"
+          ],
+          "source_refs": [
+            "nexus/internal/adapter/adapter.go:22-44"
+          ],
+          "coverage": "source interface inspected; tutorial behavior not certified",
+          "inventory_claim_overlap_count": 6
+        },
+        {
+          "id": "D-ci",
+          "lines": [
+            [
+              270,
+              278
+            ]
+          ],
+          "claim": "CI absent; create workflow and Go1.25 setup",
+          "action": "drop_stale_assertion",
+          "reason": "Delete false CI-absent/setup instructions and link to the current workflow using go.work. Configured jobs are source-inspected, not evidence they ran or protect merges.",
+          "gate_ids": [
+            "E-workspace",
+            "E-context-policy",
+            "E-format-vuln"
+          ],
+          "source_refs": [
+            ".github/workflows/ci.yml:12-59"
+          ],
+          "coverage": "existing CI configuration only",
+          "inventory_claim_overlap_count": 5
+        },
+        {
+          "id": "D-style",
+          "lines": [
+            [
+              280,
+              287
+            ]
+          ],
+          "claim": "gofmt/vet/fresh/race, no vacuous tests, all integration tests use system tag",
+          "action": "convert_narrow_contract",
+          "reason": "Drop mechanical style checklist in favor of CI/checker references. Vacuous-assertion quality needs review/negative tests; ordinary integration tests exist without system tags, and tagged tests are not in the default CI command.",
+          "gate_ids": [
+            "E-workspace",
+            "E-format-vuln",
+            "E-objects",
+            "E-evolution"
+          ],
+          "coverage": "format/vet/fresh/race configured; no blanket test-quality/tag gate",
+          "inventory_claim_overlap_count": 6
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/prework_checklist_complete.md",
+      "sha256": "bfa060c5665a49015d114016eea66fd8b3dd7e46ce634ec5aa3b5c40d0d65ca6",
+      "line_count": 89,
+      "role": "historical human session memo / checklist",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "exclude from active agent context; archive or retire duplicates by main",
+      "human_handling": "Do not delete human audit history merely because it repeats instructions. Retain only if useful as a dated, unverified record.",
+      "decisions": [
+        {
+          "id": "H-prework_checklist_complete",
+          "lines": [
+            [
+              3,
+              24
+            ],
+            [
+              28,
+              56
+            ],
+            [
+              62,
+              87
+            ]
+          ],
+          "claim": "Mandatory rereads/world ceiling; historical coverage estimates and compliance checkmarks",
+          "action": "archive_historical_claim",
+          "reason": "Prework memo is historical, not executable acceptance. Coverage estimates/real-data/mock-free/benchmark claims are not remeasured by this audit.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-evidence-record"
+          ],
+          "coverage": "historical/unverified; no checklist block promoted to passing evidence",
+          "inventory_claim_overlap_count": 45
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/postwork_checklist.md",
+      "sha256": "4d7d369204fbbeaeaac3a1a67779e3aa9bc7e1a04f04fe0acf4c6a0b10f7f4a7",
+      "line_count": 45,
+      "role": "historical human session memo / checklist",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "exclude from active agent context; archive or retire duplicates by main",
+      "human_handling": "Do not delete human audit history merely because it repeats instructions. Retain only if useful as a dated, unverified record.",
+      "decisions": [
+        {
+          "id": "H-postwork_checklist",
+          "lines": [
+            [
+              6,
+              23
+            ],
+            [
+              25,
+              45
+            ]
+          ],
+          "claim": "grep no-TODO, all tests pass, coverage40.8%, vault files, trust98 and2–5x performance",
+          "action": "archive_historical_claim",
+          "reason": "A grep, file existence or self-score is not current correctness evidence. Preserve dated history if useful; remove from agent reread/checklist obligations.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-evidence-record"
+          ],
+          "coverage": "historical/unverified; no checklist block promoted to passing evidence",
+          "inventory_claim_overlap_count": 22
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/compliance_tracker.md",
+      "sha256": "0e02142f68d0f24d05cab2333cc789a8bb8275c6dc815142bb0aa355fb3b018c",
+      "line_count": 75,
+      "role": "historical human session memo / checklist",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "exclude from active agent context; archive or retire duplicates by main",
+      "human_handling": "Do not delete human audit history merely because it repeats instructions. Retain only if useful as a dated, unverified record.",
+      "decisions": [
+        {
+          "id": "H-compliance_tracker",
+          "lines": [
+            [
+              1,
+              75
+            ]
+          ],
+          "claim": "Zero mocks/real implementation/coverage/test counts and trust compliance tracker",
+          "action": "archive_historical_claim",
+          "reason": "Historical green boxes and source-scan claims are not promoted to verified contracts; numeric claims need original run artifacts/revision to be usable.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-evidence-record"
+          ],
+          "coverage": "historical/unverified; no checklist block promoted to passing evidence",
+          "inventory_claim_overlap_count": 54
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/final_fix_plan.md",
+      "sha256": "ff08d60b89255c3cc3bfd29d29099d548bf0d7938d8d8c914bb92800e51f98d4",
+      "line_count": 29,
+      "role": "historical human session memo / checklist",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "exclude from active agent context; archive or retire duplicates by main",
+      "human_handling": "Do not delete human audit history merely because it repeats instructions. Retain only if useful as a dated, unverified record.",
+      "decisions": [
+        {
+          "id": "H-final_fix_plan",
+          "lines": [
+            [
+              1,
+              14
+            ],
+            [
+              18,
+              29
+            ]
+          ],
+          "claim": "37.8→90% coverage, no mocks, all-real data, trust98, impossible-to-test os.Exit and vault cleanup",
+          "action": "archive_historical_claim",
+          "reason": "Withdraw unsupported global claims and the universal untestable assertion (subprocess tests are possible); archive selected unfinished work only after triage.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-evidence-record"
+          ],
+          "coverage": "historical/unverified; no checklist block promoted to passing evidence",
+          "inventory_claim_overlap_count": 14
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/fix_execution_plan.md",
+      "sha256": "3e63da0d084813cdc4ce1991a3eb16445f35a442f56e9ed5a9f9e2d92a022578",
+      "line_count": 18,
+      "role": "historical human session memo / checklist",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "exclude from active agent context; archive or retire duplicates by main",
+      "human_handling": "Do not delete human audit history merely because it repeats instructions. Retain only if useful as a dated, unverified record.",
+      "decisions": [
+        {
+          "id": "H-fix_execution_plan",
+          "lines": [
+            [
+              3,
+              18
+            ]
+          ],
+          "claim": "Repeated90% target, vault structure and five test/checklist categories",
+          "action": "archive_historical_claim",
+          "reason": "Remove from active agent instructions. Desired coverage/work remains explicit backlog; none is enforced by the plan.",
+          "gate_ids": [
+            "U-coverage",
+            "U-no-mock",
+            "U-performance",
+            "P-evidence-record"
+          ],
+          "coverage": "historical/unverified; no checklist block promoted to passing evidence",
+          "inventory_claim_overlap_count": 11
+        }
+      ]
+    },
+    {
+      "path": "vault/todo/ceiling_fix_plan.md",
+      "sha256": "01d594b3f130156e81de444bd48c83982a5ed0ab4f2a2505484ba0024827ab3a",
+      "line_count": 173,
+      "role": "human implementation plan with repeated Rule.md verification tail",
+      "activation": "may contain guidance; no automatic activation assumed",
+      "document_disposition": "remove instruction-like verification tail; no whole-document pruning decision",
+      "human_handling": "Only the repeated tail is mapped. The Python feature plan and its measurements are outside this focused review.",
+      "decisions": [
+        {
+          "id": "H-ceiling-tail",
+          "lines": [
+            [
+              159,
+              173
+            ]
+          ],
+          "claim": "Prescribed8-step verification/vault/placeholder-scan tail written per Rule.md",
+          "action": "drop_duplicate",
+          "reason": "Remove Rule.md compliance obligation and use relevant executable checks when the plan is actually implemented. No claim that pi_verify.py or this checklist is a current enforced gate.",
+          "gate_ids": [
+            "E-workspace",
+            "U-no-mock"
+          ],
+          "coverage": "tail reviewed only; remainder explicitly unreviewed",
+          "inventory_claim_overlap_count": 10
+        }
+      ]
+    }
+  ],
+  "interface_comparison": {
+    "named_copied_declarations": 49,
+    "initial_read_comparison": {
+      "normalized_signature_differences": 33,
+      "normalized_signature_matches": 16
+    },
+    "concurrent_removals": {
+      "source_files": [
+        "nexus/internal/bandwidth_merger/platform/platform.go",
+        "nexus/internal/bandwidth_merger/security/security.go"
+      ],
+      "copied_declarations": 5
+    },
+    "method": "Named snippets compared after comment/whitespace normalization; five declarations now reference concurrently removed files. Each decision has exact doc/source snapshot lines.",
+    "limits": "Not a full Go interface/type-use census or behavioral verification. Removed-source references are explicitly historical."
+  },
+  "backlink_repairs": [
+    {
+      "path": "README.md",
+      "refs": [
+        "README.md:43"
+      ],
+      "action": "Main repairs only references to files it actually retires; retain the human document. Historical changelog references may remain clearly historical.",
+      "scope": "backlink lines only; not a whole-document verification"
+    },
+    {
+      "path": "GOAL.md",
+      "refs": [
+        "GOAL.md:4",
+        "GOAL.md:122",
+        "GOAL.md:242",
+        "GOAL.md:329",
+        "GOAL.md:332"
+      ],
+      "action": "Main repairs only references to files it actually retires; retain the human document. Historical changelog references may remain clearly historical.",
+      "scope": "backlink lines only; not a whole-document verification"
+    },
+    {
+      "path": "PLAN.md",
+      "refs": [
+        "PLAN.md:117"
+      ],
+      "action": "Main repairs only references to files it actually retires; retain the human document. Historical changelog references may remain clearly historical.",
+      "scope": "backlink lines only; not a whole-document verification"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "refs": [
+        "CHANGELOG.md:74",
+        "CHANGELOG.md:80",
+        "CHANGELOG.md:120",
+        "CHANGELOG.md:184"
+      ],
+      "action": "Main repairs only references to files it actually retires; retain the human document. Historical changelog references may remain clearly historical.",
+      "scope": "backlink lines only; not a whole-document verification"
+    }
+  ],
+  "not_reviewed_as_verified": [
+    "All inventory/claims blocks outside the explicit decision ranges.",
+    "Implementation-count paragraphs in INTERFACES.md, entire named backend/feature wishlists, remaining ceiling_fix_plan.md feature/measurement claims.",
+    "Full OWASP coverage, no production mocks, >=90% coverage, global performance/availability guarantees, all auth/TLS/anti-amplification/secret paths.",
+    "CI success, branch protection, live deployments, actual agent exposure and current historical report percentages."
+  ],
+  "file_evidence": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "9e691dadf08656d4336815899fc00a3c31e09a3dabd33ef5ada0ae1844895973",
+      "line_count": 181
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "f785562bbdf37d31d7b9ec1870e4c66b67e03ac4af00cb9d983c184f1aef90b3",
+      "line_count": 1
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "a57721ab5a32d79570aabc02d9476f3884e2d8bc13fb98d3aa12af18f69f7d4f",
+      "line_count": 226
+    },
+    {
+      "path": "audit/context/policy.json",
+      "sha256": "a73fa1323edfb280151bab06af5f808ba4c46f0fba062464194a1d7842d9b5b1",
+      "line_count": 24
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588",
+      "line_count": 363
+    },
+    {
+      "path": "DEVELOPER.md",
+      "sha256": "4314bb8c08be0109c290e447b1596b81c9d1e6ef23c8c2f1663d82d1aee1051c",
+      "line_count": 287
+    },
+    {
+      "path": "FABRIC-MASTER-DIRECTIVE.md",
+      "sha256": "a2efc4ef0feb5559385cc2ca58e0a8808daac915f1edbfd1480bfe6c2f96c578",
+      "line_count": 201
+    },
+    {
+      "path": "go.work",
+      "sha256": "0a83fa52817652fbd7a9da82e65085c0fc1ca1ad6ede1c13715e6f1d7a651982",
+      "line_count": 10
+    },
+    {
+      "path": "GOAL.md",
+      "sha256": "c9ee10a50b237e36e62fdb280c7a3a05e5f972fd031f8c449d81243b8292a335",
+      "line_count": 332
+    },
+    {
+      "path": "INTERFACES.md",
+      "sha256": "5552fc8cc494fbad7f307e76251c304d0913417323da2b44d8648e36eea33bd4",
+      "line_count": 604
+    },
+    {
+      "path": "Makefile",
+      "sha256": "fcce1ade11e81da5a888da3bb13ae792b4a5fe0ed2572c541d9fe4f135ae6c94",
+      "line_count": 38
+    },
+    {
+      "path": "nexus/cmd/server/config/config.go",
+      "sha256": "b39bedb6aa462e29ab9201421017a3151528d8977d179d8c86c3c90ce01652ac",
+      "line_count": 284
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+      "line_count": 7261
+    },
+    {
+      "path": "nexus/cmd/server/middleware/middleware.go",
+      "sha256": "9dbcbd5f0ac2140bbd4cf182d4009dd9d88a001a1e421bea1824fddfcab567b7",
+      "line_count": 340
+    },
+    {
+      "path": "nexus/cmd/server/statepath_test.go",
+      "sha256": "0d92e4afa74efdc7d17dfbfea872dc79d9339529db49a172f3bb821774c7810a",
+      "line_count": 56
+    },
+    {
+      "path": "nexus/cmd/server/ws_middleware_test.go",
+      "sha256": "802ebe16ecd56c4a391d71f959b55b473c11a5f768a4ed2a8232261804a85fbd",
+      "line_count": 55
+    },
+    {
+      "path": "nexus/internal/adapter/adapter.go",
+      "sha256": "56e429a210472c6ee3275272c820e659bbec183b3c79212f1859e3f5c7ab4476",
+      "line_count": 127
+    },
+    {
+      "path": "nexus/internal/adaptivetransport/bench_test.go",
+      "sha256": "fe0c423b91a0089f3f05fc68f4151b2495aaa2fa7d34506311f5e8806d2056c5",
+      "line_count": 37
+    },
+    {
+      "path": "nexus/internal/adaptivetransport/observe_test.go",
+      "sha256": "558316b3f4d93c44e1bcadb401613c8bf14fd2b9529f21869a4cfed5c067c54c",
+      "line_count": 92
+    },
+    {
+      "path": "nexus/internal/auth/jwt_test.go",
+      "sha256": "94e7eb35b5707a08002338f3ccc9cee4d0d2b0cba418c382a36c49d75b785e29",
+      "line_count": 345
+    },
+    {
+      "path": "nexus/internal/auth/jwt.go",
+      "sha256": "2b544ccd3f4d8902d9ff813f2cbef2ffbd14374767be723f3aa908a2f9e44210",
+      "line_count": 623
+    },
+    {
+      "path": "nexus/internal/autonomy/autonomy.go",
+      "sha256": "859a6f76d64ebc9cfec1fe67d4ee744d78aa71c9ba906ce1cb5dbe069e8f7d01",
+      "line_count": 221
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/bond/bond.go",
+      "sha256": "01eca38a230d0790d8824e30cbc1453a2bc6372923a220fc47c72b2c951dff54",
+      "line_count": 1293
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/platform/platform.go",
+      "sha256": "6f569d94e169949fda44cb5d276a2de81e0741936ad789adbb73d6a77d798a15",
+      "line_count": 378,
+      "current_status": "removed_by_other_work_during_audit",
+      "reference_scope": "Prior-read snapshot only; not a current executable source."
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/security/security.go",
+      "sha256": "77d8b962d8b33c63f15b6f0816fb8f6f79a151659c888fcb2441a6429f684367",
+      "line_count": 957,
+      "current_status": "removed_by_other_work_during_audit",
+      "reference_scope": "Prior-read snapshot only; not a current executable source."
+    },
+    {
+      "path": "nexus/internal/bandwidth_merger/thermal/engine.go",
+      "sha256": "b5037d4485e64f71676e7f662edab706e3aee39723aeb022c1a34c2457a0bae1",
+      "line_count": 945
+    },
+    {
+      "path": "nexus/internal/bot/bot.go",
+      "sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61",
+      "line_count": 1074
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler_bench_test.go",
+      "sha256": "2e9469352ef90397d9eed603cd3b69a6d76bf11a0662a984c2bf6a9ad7611dad",
+      "line_count": 92
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler.go",
+      "sha256": "43ade5b5d93c660e66bae8dbb9926d31393ca64616f7adb73439dc68726c8af4",
+      "line_count": 684
+    },
+    {
+      "path": "nexus/internal/deca/engine.go",
+      "sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e",
+      "line_count": 327
+    },
+    {
+      "path": "nexus/internal/evolution/closed_loop_test.go",
+      "sha256": "3d5bda95396392d0dc67c08fe2683913923b32a224da7b71797ff7222ed584a3",
+      "line_count": 266
+    },
+    {
+      "path": "nexus/internal/evolution/engine.go",
+      "sha256": "657d8b678ec06c14ab6557061a9296d2c58febbb2202b54ba072d26514b6f470",
+      "line_count": 887
+    },
+    {
+      "path": "nexus/internal/evolution/genome.go",
+      "sha256": "47bc9ef5a27851300f4bccea6551cd65332ece02e30f8c97531c0a2fc5e3cbc9",
+      "line_count": 435
+    },
+    {
+      "path": "nexus/internal/evolution/system_evolution_test.go",
+      "sha256": "c85191ae03ddc86029d6e46a3c9db794786e129a1de989f678c506e8da87deff",
+      "line_count": 282
+    },
+    {
+      "path": "nexus/internal/executioncognition/engine.go",
+      "sha256": "0d5c85ef9bcaf1f011b478f6e5f602bb1ecc0c08c30435282aedb22187289de8",
+      "line_count": 1006
+    },
+    {
+      "path": "nexus/internal/fabrickernel/kernel_test.go",
+      "sha256": "94401b988582943dc05feb288d60df2837b465b130f7dcb8720792d7d232c437",
+      "line_count": 144
+    },
+    {
+      "path": "nexus/internal/fabrickernel/kernel.go",
+      "sha256": "9c954e62f94304e0b40521c92f98c2785232222bd760fd5e48b2e177d70eac2b",
+      "line_count": 442
+    },
+    {
+      "path": "nexus/internal/fleet/disconnect_confirm_test.go",
+      "sha256": "8deec2df57968c2fe781255d9190435565c34f8c58f01c45c51b5bbd500fc686",
+      "line_count": 62
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a",
+      "line_count": 1690
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+      "line_count": 475
+    },
+    {
+      "path": "nexus/internal/gossip/gossip.go",
+      "sha256": "ee01f501ae44b36d007756254ddbd83a4033a7673ec6d3e431efd1b8d32e0a59",
+      "line_count": 804
+    },
+    {
+      "path": "nexus/internal/gpumanager/allocator.go",
+      "sha256": "870564c9a5fbbff43310ee958068faa787791ca37ca61259819f24f4e36cd331",
+      "line_count": 463
+    },
+    {
+      "path": "nexus/internal/healing/engine.go",
+      "sha256": "32489d6d72693d0c166a7131bcfbae1286595199e90e76e31d3175f0b09c1255",
+      "line_count": 351
+    },
+    {
+      "path": "nexus/internal/hypervisor/hypervisor.go",
+      "sha256": "7101293f826580f4391f51f78b9223cc9a5ebb2e11edb6ce5be1738a2b0fcca9",
+      "line_count": 467
+    },
+    {
+      "path": "nexus/internal/inference/inference_test.go",
+      "sha256": "8baa6d2e07a8f7790438daea3901a9d3273af1ec6732febb386d454f3cb59149",
+      "line_count": 62
+    },
+    {
+      "path": "nexus/internal/inference/inference.go",
+      "sha256": "a275a3f34449f733bae79212477f7ac4482803f17f20512c3a8d0313ce19762f",
+      "line_count": 355
+    },
+    {
+      "path": "nexus/internal/lifecycle/manager.go",
+      "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+      "line_count": 554
+    },
+    {
+      "path": "nexus/internal/metrics/exporter.go",
+      "sha256": "0b53673cd8a13e2d9c01ac82485c5c14b800bc6ef8330f692b3dd60b00f4e04b",
+      "line_count": 334
+    },
+    {
+      "path": "nexus/internal/mount/backend.go",
+      "sha256": "642ee0824c60becd08838e71594052f129d2144f8a2fc595e2dbd60948fb6bda",
+      "line_count": 465
+    },
+    {
+      "path": "nexus/internal/multiagent/agents.go",
+      "sha256": "7d6e54d2bb6f29e5f7cb29daed4a9bf1484c114e16097d11433e1f5e8561f265",
+      "line_count": 295
+    },
+    {
+      "path": "nexus/internal/objectfabric/cell_backend.go",
+      "sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+      "line_count": 161
+    },
+    {
+      "path": "nexus/internal/objectfabric/fabric.go",
+      "sha256": "7ab15cee432967a6ebdffbf3487c11d58b39e2caf11002287dc9c3e4b56cdbff",
+      "line_count": 378
+    },
+    {
+      "path": "nexus/internal/objectfabric/system_object_test.go",
+      "sha256": "cf1dee3bf596a0d7484ebbe1cb4704343d0da87ff04adae48e0f511da913b112",
+      "line_count": 286
+    },
+    {
+      "path": "nexus/internal/optimizer/provider_pricing.go",
+      "sha256": "989d2336f26256eaaea7860fbb3dc22de49308bdd5ae8c3bade145f0317b264c",
+      "line_count": 252
+    },
+    {
+      "path": "nexus/internal/planner/planner_integration_test.go",
+      "sha256": "c00c5298fd43bb57a0f6449033afedc863503d48cfc9b645ab61a93e9ed47f07",
+      "line_count": 351
+    },
+    {
+      "path": "nexus/internal/planner/planner.go",
+      "sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0",
+      "line_count": 858
+    },
+    {
+      "path": "nexus/internal/provider/provider.go",
+      "sha256": "9d57f81428affe42757ee5083c73855d2fe0b3b5cd41a3ff871bf15e4fe5013d",
+      "line_count": 226
+    },
+    {
+      "path": "nexus/internal/reverse/reverse.go",
+      "sha256": "f30e0a5ef6489fbee025146923d191214e74be3b499ea86f6afd82ace36634a7",
+      "line_count": 422
+    },
+    {
+      "path": "nexus/internal/turbo/downloader.go",
+      "sha256": "27bec9c1eb024eb1a0240515cc7deb3a3e433a71b2d89f9ce4fc52de7d7a3ba4",
+      "line_count": 648
+    },
+    {
+      "path": "nexus/internal/virtual/scheduler.go",
+      "sha256": "5d0af72dbd8c2825da346a8602d5bb32f3c7af750858dd6164bf249e6aeac74b",
+      "line_count": 1343
+    },
+    {
+      "path": "PACKAGE_MAP.md",
+      "sha256": "fadd239f94c0f916b45e667088f4ba9adc5545f5519f52fe57ad7d717c87db49",
+      "line_count": 33
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "4bd1cf16345b78dd6bec54241040778b8a25dde364f0e1d6d701dd198c196431",
+      "line_count": 190
+    },
+    {
+      "path": "README.md",
+      "sha256": "33892f56f35ba37fb9b88d3f5e6b0b5b8b37d1f409e80fdce1991de9578c5ced",
+      "line_count": 322
+    },
+    {
+      "path": "rule.md",
+      "sha256": "5652271f32ed6a7a7d53acdff9891d5cc2cdcb87a4efd19d31a6639c9ca3c34e",
+      "line_count": 409
+    },
+    {
+      "path": "scripts/check.py",
+      "sha256": "8c7081796b58401846f3e1237f55e19d7f2605a7e811e3be337fddba11b5a9f0",
+      "line_count": 158
+    },
+    {
+      "path": "scripts/tests/test_checks.py",
+      "sha256": "051730ecfd78da61c44a8c4bc4c2ea5c6ec747ee465b78948bef57deab8a6201",
+      "line_count": 139
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+      "line_count": 2890
+    },
+    {
+      "path": "sentry/cmd/agent/transport.go",
+      "sha256": "8a35b37de88adbc1bd21c8b2cb2b0e8ede7a244122346040a535aae5292029d2",
+      "line_count": 368
+    },
+    {
+      "path": "sentry/internal/fflag/engine_test.go",
+      "sha256": "00c45ab763436fceb75617a2cf54ff1536b91cc71fb7c1cae400344d5cc2307b",
+      "line_count": 89
+    },
+    {
+      "path": "sentry/internal/transport/network_runtime_test.go",
+      "sha256": "5ea2ea0ef9429dd77cf2f3c8c9974b123e723e8affaaab14ee87edbe37c630ed",
+      "line_count": 453
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "line_count": 580
+    },
+    {
+      "path": "vault/rules/rule.md",
+      "sha256": "f683ffaec54df32122c0393c3306141ee0b1f98b1b890b16e20e8fc4f5ff52c6",
+      "line_count": 16
+    },
+    {
+      "path": "vault/todo/ceiling_fix_plan.md",
+      "sha256": "01d594b3f130156e81de444bd48c83982a5ed0ab4f2a2505484ba0024827ab3a",
+      "line_count": 173
+    },
+    {
+      "path": "vault/todo/compliance_tracker.md",
+      "sha256": "0e02142f68d0f24d05cab2333cc789a8bb8275c6dc815142bb0aa355fb3b018c",
+      "line_count": 75
+    },
+    {
+      "path": "vault/todo/final_fix_plan.md",
+      "sha256": "ff08d60b89255c3cc3bfd29d29099d548bf0d7938d8d8c914bb92800e51f98d4",
+      "line_count": 29
+    },
+    {
+      "path": "vault/todo/fix_execution_plan.md",
+      "sha256": "3e63da0d084813cdc4ce1991a3eb16445f35a442f56e9ed5a9f9e2d92a022578",
+      "line_count": 18
+    },
+    {
+      "path": "vault/todo/MASTER_LOOP_PROMPT_AIR.md",
+      "sha256": "b157c4b69dce5a227a462f5772bf6f82f0fa01eef699f7c1c15be59a51b509f4",
+      "line_count": 335
+    },
+    {
+      "path": "vault/todo/postwork_checklist.md",
+      "sha256": "4d7d369204fbbeaeaac3a1a67779e3aa9bc7e1a04f04fe0acf4c6a0b10f7f4a7",
+      "line_count": 45
+    },
+    {
+      "path": "vault/todo/prework_checklist_complete.md",
+      "sha256": "bfa060c5665a49015d114016eea66fd8b3dd7e46ce634ec5aa3b5c40d0d65ca6",
+      "line_count": 89
+    }
+  ],
+  "validation": {
+    "method": "Local line-bound, ID/reference and JSON roundtrip validation; fresh filesystem hashes. Runtime checks not run.",
+    "decision_count": 107,
+    "document_count": 14,
+    "gate_count": 29,
+    "all_decision_ids_unique": true,
+    "all_gate_and_judgment_references_resolve": true,
+    "all_constructed_line_ranges_in_bounds": true,
+    "source_freshness": {
+      "files_checked": 79,
+      "concurrent_changes_refreshed": [
+        "scripts/check.py",
+        ".github/workflows/ci.yml",
+        "audit/context/policy.json",
+        "nexus/internal/evolution/closed_loop_test.go",
+        "sentry/cmd/agent/main.go"
+      ],
+      "known_removed_sources": [
+        "nexus/internal/bandwidth_merger/platform/platform.go",
+        "nexus/internal/bandwidth_merger/security/security.go"
+      ],
+      "remaining_changed_or_unreadable": [],
+      "limitation": "References bind the recorded snapshots; revalidate before main applies edits in this concurrently changing checkout."
+    },
+    "proposed_paths_already_present_unreviewed": [],
+    "commands_executed": 0,
+    "agents_used": 0,
+    "runtime_checks_executed": 0,
+    "write_set": [
+      "audit/context/pruning-map.json"
+    ],
+    "exact_source_reference_count": 171,
+    "json_roundtrip_before_write": true
+  },
+  "application_status": {
+    "status": "Applied decisions and overrides are recorded separately in retired-text.json and retired-code.json; original review observations above are preserved.",
+    "final_override_ids": [
+      "ARCHITECTURE.md"
+    ]
+  }
+}

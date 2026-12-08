@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "state": "PREPARATION_ONLY_MAIN_QUIESCENT_AUTHORIZATION_REQUIRED",
+  "max_concurrent_jobs": 2,
+  "total_cpu_affinity": 2,
+  "go_version": "go1.26.3 linux/amd64",
+  "expected_head": "vps-5a8c6940",
+  "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+  "probe_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+  "snapshot_roots": [
+    "nexus",
+    "sentry",
+    "protocol",
+    "client",
+    "chaos/harness",
+    "scale_test",
+    "packages",
+    "npm-package",
+    "scripts",
+    "fabric-connect-kit"
+  ],
+  "root_files": [
+    "go.work",
+    "go.work.sum",
+    "Makefile",
+    "package.json",
+    "package-lock.json",
+    "VERSION"
+  ],
+  "root_code_extensions": [
+    ".sh",
+    ".ps1",
+    ".bat",
+    ".py",
+    ".js",
+    ".cjs",
+    ".mjs"
+  ],
+  "excluded_directory_names": [
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".cache"
+  ],
+  "excluded_artifact_extensions": [
+    ".exe",
+    ".dll",
+    ".so",
+    ".dylib",
+    ".a",
+    ".o",
+    ".test",
+    ".zip",
+    ".tar",
+    ".gz",
+    ".tgz"
+  ],
+  "excluded_binary_pattern": "(^|/)(fabric-(client|server|sentry)-(linux|darwin|win32|windows)-[^/]+|nexus-server|sentry-agent)$",
+  "max_files": 12000,
+  "max_file_bytes": 16777216,
+  "max_total_bytes": 268435456,
+  "preserved_test_files": {
+    "nexus/cmd/server/system_step01_test.go": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+    "nexus/cmd/server/auth_session_system_test.go": "ebd234f0259d5b2f1a1d4e038f9b750d9de84228bd295e424dcbb0fa1db0d4ac"
+  },
+  "system_roots": [
+    "TestRealProcess_GuestSessionExecDenied",
+    "TestRealProcess_GuestSessionExecAllowWhoami",
+    "TestRealProcess_MemberSessionMatrix",
+    "TestRealProcess_Session25TLSLifecycle"
+  ],
+  "builds": [
+    {
+      "id": "build-nexus",
+      "module": "nexus",
+      "package": "./cmd/server",
+      "artifact": "source10-nexus-linux-amd64"
+    },
+    {
+      "id": "build-sentry",
+      "module": "sentry",
+      "package": "./cmd/agent",
+      "artifact": "source10-sentry-linux-amd64"
+    },
+    {
+      "id": "build-client",
+      "module": "sentry",
+      "package": "./cmd/client",
+      "artifact": "source10-client-linux-amd64"
+    }
+  ],
+  "go_tests": [
+    {
+      "id": "focused-nexus",
+      "module": "nexus",
+      "packages": [
+        "./..."
+      ],
+      "tags": [],
+      "selection": "^Test"
+    },
+    {
+      "id": "focused-sentry",
+      "module": "sentry",
+      "packages": [
+        "./..."
+      ],
+      "tags": [],
+      "selection": "^Test"
+    },
+    {
+      "id": "focused-protocol",
+      "module": "protocol",
+      "packages": [
+        "./..."
+      ],
+      "tags": [],
+      "selection": "^Test"
+    },
+    {
+      "id": "session25-system",
+      "module": "nexus",
+      "packages": [
+        "./cmd/server"
+      ],
+      "tags": [
+        "system"
+      ],
+      "selection": "^(TestRealProcess_GuestSessionExecDenied|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_MemberSessionMatrix|TestRealProcess_Session25TLSLifecycle)$",
+      "required_roots": [
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_MemberSessionMatrix",
+        "TestRealProcess_Session25TLSLifecycle"
+      ]
+    }
+  ],
+  "python_tests": [
+    "test_infrastructure_probe",
+    "test_infrastructure_certificate34",
+    "test_source10_driver",
+    "test_verify_handoff",
+    "test_release_contracts"
+  ],
+  "node_tests": [
+    "scripts/reality/npm33.test.cjs",
+    "scripts/reality/npm42.test.cjs",
+    "scripts/reality/test_download35.cjs"
+  ],
+  "deadlines": {
+    "build_seconds": 900,
+    "test_seconds": 900,
+    "application_seconds": 180,
+    "driver_seconds": 5400,
+    "output_bytes_per_stream": 16777216
+  },
+  "artifacts_required": [
+    "authorization.json and SHA256",
+    "inventory.json and approved path-list SHA256",
+    "source10-packet.json.gz and SHA256",
+    "source10-manifest.json with every file hash and complete closure digest",
+    "toolchain/version/environment receipts and executable hashes",
+    "all command stdout/stderr bytes, sanitized before cleanup, with byte counts and hashes",
+    "Go discovery and test JSON, expected/missing/root/subtest denominators",
+    "R25 unchanged three system roots plus exact TLS lifecycle root",
+    "source10-nexus-linux-amd64",
+    "source10-sentry-linux-amd64",
+    "source10-client-linux-amd64",
+    "compile argv, exits and source-to-binary bindings for every persisted binary",
+    "21 required application checks with 1 Nexus and 2 real Sentries",
+    "application before_process_cleanup and after_process_reap stream files",
+    "rootless UID/GID/capability/network/PID/CPU-affinity proofs",
+    "child process inventory and supervisor process-group cleanup receipts",
+    "source and binary before/after integrity checks",
+    "all attempts, nonzero statuses, deadlines and blockers",
+    "SHA256 manifest of exported artifacts before removing temporary stage"
+  ],
+  "notes": [
+    "This preparation is not a final current source snapshot. R38 storage and R42 npm remain prerequisites until main explicitly marks both quiescent.",
+    "All validation commands will run through ms-offload on the expected head. All jobs together share a two-CPU affinity and at most two concurrent job supervisors.",
+    "No automatic package copy, deployment, production edit or centralized report update.",
+    "Preexisting npm native artifacts are excluded from source payload and must be mapped separately by main. New Sentry bytes are persisted with compile provenance for main, not copied into npm-package/bin.",
+    "Go dependency resolution is offline with -mod=readonly and the supplied readable module cache. Missing cache/toolchain is BLOCKED, not an implicit network fetch."
+  ]
+}

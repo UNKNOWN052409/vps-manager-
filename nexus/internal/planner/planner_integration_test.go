@@ -51,11 +51,11 @@ func (a *testTraceRecorderAdapter) RecordTrace(intentID string, plan *planner.Ex
 		traceBuilder.AddCandidate(c.CellID, c.FinalScore, c.EstimatedCostPerHour, 0,
 			c.RejectReason, c.Accepted)
 	}
-	status := "completed"
-	if len(plan.Steps) == 0 {
-		status = "empty"
+	estimatedCost := plan.TotalCost
+	estimatedDurationMs := plan.TotalTime.Milliseconds()
+	if err := traceBuilder.Plan(traceui.Estimate{CostUSD: &estimatedCost, DurationMs: &estimatedDurationMs}); err != nil {
+		return
 	}
-	traceBuilder.Complete(status, plan.TotalCost, int64(plan.TotalTime.Milliseconds()))
 	a.store.Record(traceBuilder.Build())
 }
 
@@ -345,7 +345,14 @@ func TestPlannerIntegration_EmptyPlanSafe(t *testing.T) {
 	if trace == nil {
 		t.Fatal("expected trace to be recorded")
 	}
-	if trace.Status != "empty" {
-		t.Fatalf("expected status 'empty', got %s", trace.Status)
+	if trace.Status != "planned" || len(trace.Decisions) != 0 {
+		t.Fatalf("expected an empty planned trace, got %#v", trace)
+	}
+	if trace.Outcome != nil || trace.CompletedAt != nil || trace.UnverifiedReport != nil {
+		t.Fatalf("planning must not fabricate execution evidence: %#v", trace)
+	}
+	if trace.Estimate == nil || trace.Estimate.CostUSD == nil || *trace.Estimate.CostUSD != 0 ||
+		trace.Estimate.DurationMs == nil || *trace.Estimate.DurationMs != 0 {
+		t.Fatalf("known zero estimates must remain explicit: %#v", trace.Estimate)
 	}
 }

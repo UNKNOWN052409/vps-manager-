@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "id": "release-actual-04",
+  "frozen_utc": "2026-12-07T18:02:38.245Z",
+  "status": "ARTIFACTS_VALIDATED_COMPILE_EXIT_UNKNOWN",
+  "retention_status": "NINE_ACTUAL_ARTIFACTS_RETAINED_LOCALLY",
+  "retained_count": 9,
+  "artifact_bytes": 98465585,
+  "artifacts": [
+    {
+      "artifact": "fabric-linux-amd64",
+      "target": {
+        "id": 1,
+        "goos": "linux",
+        "goarch": "amd64",
+        "module": "nexus",
+        "pkg": "./cmd/fabric",
+        "artifact": "fabric-linux-amd64"
+      },
+      "peer": "node-15",
+      "bytes": 7692553,
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce",
+      "header": {
+        "type": "ELF64",
+        "machine": 62
+      },
+      "receipt_relative": "receipts-final/node-15--fabric-linux-amd64--recovered/recovered-result.json",
+      "receipt_sha256": "2126e7e72f286596919f3dec901d8ba5291fa46d2f86230f13e4e61a877d7850",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/fabric-linux-amd64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-linux-amd64",
+        "./cmd/fabric"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "fabric-linux-arm64",
+      "target": {
+        "id": 2,
+        "goos": "linux",
+        "goarch": "arm64",
+        "module": "nexus",
+        "pkg": "./cmd/fabric",
+        "artifact": "fabric-linux-arm64"
+      },
+      "peer": "node-05",
+      "bytes": 7078050,
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d",
+      "header": {
+        "type": "ELF64",
+        "machine": 183
+      },
+      "receipt_relative": "receipts-final/node-05--fabric-linux-arm64--recovered/recovered-result.json",
+      "receipt_sha256": "f90024d16723e7131bb0f79fe1467af6fca1bd93a8ca97517fd07789accb39b0",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/fabric-linux-arm64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-linux-arm64",
+        "./cmd/fabric"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "fabric-darwin-amd64",
+      "target": {
+        "id": 3,
+        "goos": "darwin",
+        "goarch": "amd64",
+        "module": "nexus",
+        "pkg": "./cmd/fabric",
+        "artifact": "fabric-darwin-amd64"
+      },
+      "peer": "node-06",
+      "bytes": 7794576,
+      "sha256": "a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e",
+      "header": {
+        "type": "Mach-O64",
+        "cpu": 16777223
+      },
+      "receipt_relative": "receipts-final/node-06--fabric-darwin-amd64--recovered/recovered-result.json",
+      "receipt_sha256": "a47600cb86c20e7aad9d3ea47feb1cf228112b9a3472762f0e9a0539d893a5f2",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/fabric-darwin-amd64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-darwin-amd64",
+        "./cmd/fabric"
+      ],
+      "environment": {
+        "CC": "clang",
+        "CGO_ENABLED": "0",
+        "CXX": "clang++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "darwin",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "fabric-darwin-arm64",
+      "target": {
+        "id": 4,
+        "goos": "darwin",
+        "goarch": "arm64",
+        "module": "nexus",
+        "pkg": "./cmd/fabric",
+        "artifact": "fabric-darwin-arm64"
+      },
+      "peer": "node-08",
+      "bytes": 7235906,
+      "sha256": "b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5",
+      "header": {
+        "type": "Mach-O64",
+        "cpu": 16777228
+      },
+      "receipt_relative": "receipts-final/node-08--fabric-darwin-arm64--recovered/recovered-result.json",
+      "receipt_sha256": "ceb1579ffe3e493ea640cd52c89c8fbc7708abce3b3cf58c6ae88454de08e781",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/fabric-darwin-arm64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-darwin-arm64",
+        "./cmd/fabric"
+      ],
+      "environment": {
+        "CC": "clang",
+        "CGO_ENABLED": "0",
+        "CXX": "clang++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "darwin",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "fabric-windows-amd64.exe",
+      "target": {
+        "id": 5,
+        "goos": "windows",
+        "goarch": "amd64",
+        "module": "nexus",
+        "pkg": "./cmd/fabric",
+        "artifact": "fabric-windows-amd64.exe"
+      },
+      "peer": "node-01",
+      "bytes": 7927296,
+      "sha256": "0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948",
+      "header": {
+        "type": "PE32+",
+        "machine": 34404
+      },
+      "receipt_relative": "receipts-final/node-01--fabric-windows-amd64.exe--recovered/recovered-result.json",
+      "receipt_sha256": "71a6c4097d45bed46778aef56cbffed9c8dae3e500d8d63fd228defeb6f4e703",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/fabric-windows-amd64.exe",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-windows-amd64.exe",
+        "./cmd/fabric"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "windows",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "nexus-server-linux-amd64",
+      "target": {
+        "id": 6,
+        "goos": "linux",
+        "goarch": "amd64",
+        "module": "nexus",
+        "pkg": "./cmd/server",
+        "artifact": "nexus-server-linux-amd64"
+      },
+      "peer": "node-03",
+      "bytes": 21979401,
+      "sha256": "9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761",
+      "header": {
+        "type": "ELF64",
+        "machine": 62
+      },
+      "receipt_relative": "receipts-final/node-03--nexus-server-linux-amd64--recovered/recovered-result.json",
+      "receipt_sha256": "9272c9d7569e3b4561cdb229254096f6a5ace83162cd3131048810a35f980319",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/nexus-server-linux-amd64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/nexus-server-linux-amd64",
+        "./cmd/server"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "nexus-server-windows-amd64.exe",
+      "target": {
+        "id": 7,
+        "goos": "windows",
+        "goarch": "amd64",
+        "module": "nexus",
+        "pkg": "./cmd/server",
+        "artifact": "nexus-server-windows-amd64.exe"
+      },
+      "peer": "node-09",
+      "bytes": 22258688,
+      "sha256": "ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae",
+      "header": {
+        "type": "PE32+",
+        "machine": 34404
+      },
+      "receipt_relative": "receipts-final/node-09--nexus-server-windows-amd64.exe--retry02--recovered/recovered-result.json",
+      "receipt_sha256": "000465f1f9000092dc23e38a1500a7e4df7e6bef7124ab2c75fce7533cf14fd2",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/nexus-server-windows-amd64.exe",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/nexus-server-windows-amd64.exe",
+        "./cmd/server"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "windows",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "https://proxy.golang.org",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/go.work"
+      },
+      "worker_helper_sha256": "32c95801823d5545c304d98be4f8cd53fa9c6144a9de3945e2752d87b47defca"
+    },
+    {
+      "artifact": "sentry-agent-linux-amd64",
+      "target": {
+        "id": 8,
+        "goos": "linux",
+        "goarch": "amd64",
+        "module": "sentry",
+        "pkg": "./cmd/agent",
+        "artifact": "sentry-agent-linux-amd64"
+      },
+      "peer": "node-07",
+      "bytes": 8634633,
+      "sha256": "42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7",
+      "header": {
+        "type": "ELF64",
+        "machine": 62
+      },
+      "receipt_relative": "receipts-final/node-07--sentry-agent-linux-amd64--recovered/recovered-result.json",
+      "receipt_sha256": "e585df53f49e0205a4ff89430f07bc0f9fe6b0f495aa9206547c39501e8f08de",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/sentry-agent-linux-amd64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/sentry-agent-linux-amd64",
+        "./cmd/agent"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    },
+    {
+      "artifact": "sentry-agent-linux-arm64",
+      "target": {
+        "id": 9,
+        "goos": "linux",
+        "goarch": "arm64",
+        "module": "sentry",
+        "pkg": "./cmd/agent",
+        "artifact": "sentry-agent-linux-arm64"
+      },
+      "peer": "node-10",
+      "bytes": 7864482,
+      "sha256": "6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9",
+      "header": {
+        "type": "ELF64",
+        "machine": 183
+      },
+      "receipt_relative": "receipts-final/node-10--sentry-agent-linux-arm64--recovered/recovered-result.json",
+      "receipt_sha256": "001f2497952e272e4109d5d36db069e73a90ee07253bfaca3ed35da94d7590f4",
+      "original_compile_exit_code": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "local_path": "dist/sentry-agent-linux-arm64",
+      "build_argv_source": "hash-bound original dispatched helper corroborated by recovered binary build metadata",
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/sentry-agent-linux-arm64",
+        "./cmd/agent"
+      ],
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/go.work"
+      },
+      "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+    }
+  ],
+  "checksum_manifest_sha256": "43ce91860d929e2e58c89eaca1cac18e6269733b89ad6bd6a7dab4934b4cf181",
+  "raw_manifest": {
+    "path": "raw-manifest.json",
+    "sha256": "a7a28a7303578c20c3dc15b36452c50d7627b694b34be25e33d4e4bfb2596eae",
+    "file_count": 862,
+    "total_bytes": 249997144,
+    "duplicate_content_groups": 118,
+    "excluded_files": [
+      "raw-manifest.json",
+      "handoff-report.json",
+      "handoff-report.md",
+      "handoff-seal.json"
+    ],
+    "excluded_prefixes": [
+      "release04-milestone-control/"
+    ]
+  },
+  "verification": {
+    "local_artifact_hashes_sizes_target_headers_and_sidecars": "ALL_NINE_VERIFIED",
+    "remote_checksum_commands": 12,
+    "remote_checksum_exit_codes": "ALL_ZERO",
+    "receipts_sha256_verified": 9,
+    "receipt_command_logs_verified": 72,
+    "independent_format_oracle_source_maps_verified": 9,
+    "source_files_per_map": 752,
+    "preserved_prior_snapshot_files_verified": 277,
+    "preserved_prior_snapshot_bytes_verified": 43843417,
+    "failed_first_windows_command_logs_verified": 5,
+    "evidence": "resume-20261207/final-verification.json"
+  },
+  "actual_operations": {
+    "active": null,
+    "retrieval_handle": "55826",
+    "retrieval_exit_code": 0,
+    "retrieval_started_utc": "2026-12-07T17:45:41.177Z",
+    "retrieval_finished_utc": "2026-12-07T17:49:32.162Z",
+    "final_process_observed_utc": "2026-12-07T17:52:24.310Z",
+    "head_related_processes": 0,
+    "registered_workers_checked": 10,
+    "worker_related_processes": 0,
+    "worker_observation_errors": 0,
+    "authoritative_snapshot": "release04-transfer-control/status-1796665935645225154/snapshot.json",
+    "authoritative_snapshot_sha256": "9a932493cfc7b1e9cedfad7b5314307577d1fb9a7d9c61ad341c6837c961b7d5",
+    "resumption_build_restarts": 0,
+    "transfer_result": {
+      "reused_complete": 2,
+      "transferred": 7,
+      "attempts": 7,
+      "exit_codes": "ALL_ZERO"
+    },
+    "binary_execution_performed": false,
+    "local_pull_exit_code": 0
+  },
+  "provenance": {
+    "scope": "immutable source05 archive reference; not current source07",
+    "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+    "source_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "final_source_map_canonical_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+    "source_file_count": 752,
+    "format_path_count": 108,
+    "compressed_archive_rehashed_during_recovery": false,
+    "source_input_verification": "All persisted pre-build and post-build recovery source maps agree with the independent formatting oracle. The compressed archive digest is the sealed reference; archive bytes were not rehashed by recovery.",
+    "toolchain": {
+      "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+      "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+      "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+      "version": "go version go1.26.3 linux/amd64"
+    },
+    "common_flags": {
+      "version": "dev",
+      "build_time_utc": "2026-12-07T16:47:11Z",
+      "ldflags": "-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+      "GOFLAGS": "-p=2",
+      "GOMAXPROCS": "2",
+      "GOTOOLCHAIN": "local",
+      "GOENV_input": "off"
+    },
+    "caches": {
+      "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+      "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+      "hermetic_or_fresh_cache_claimed": false,
+      "module_verification": "recovered go mod verify exited zero for all nine artifacts",
+      "original_windows_failure": "GOPROXY=off; github.com/ncruces/go-strftime v0.1.9 missing",
+      "existing_windows_retry": "node-09 retry02 used https://proxy.golang.org and sum.golang.org; this resumption only retrieved its already materialized artifact"
+    },
+    "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+    "head_helper_sha256": "1e04072a5744def0c32ffff3c2a07bff3ba8d3fa547df24e9e3ade5e65f8aaaf",
+    "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+    "retrieval_helper_sha256": "76bf82fdecf9cecce1d018daba3c02c4caf94d07fd73357d7bfceaf3d89f7085",
+    "registered_logical_workers_are_not_physical_host_independence_proof": true
+  },
+  "contract": {
+    "mode": "MATRIX_CONTRACT_BUILDS_NOT_RELEASE_SCRIPT_INVOCATION",
+    "release_script_sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+    "matrix_contract_equivalent": true,
+    "equivalence_scope": [
+      "nine filenames",
+      "Go target OS/architecture and package mapping",
+      "linker flag template with recorded dev version and fixed build time",
+      "sidecar and combined checksum validation"
+    ],
+    "unmodified_scripts_release_sh_invoked": false,
+    "successful_unmodified_release_script_exit_recorded": false,
+    "full_successful_original_compiler_receipts": false,
+    "original_compiler_exit_unknown_count": 9,
+    "implementation_differences": [
+      "Go formatting on copied source checked against independent oracle, outside release.sh itself",
+      "logical-worker dispatch instead of sequential release.sh invocation",
+      "pinned recorded Go tools and explicit environment/cache controls",
+      "fixed dev version and build time from plan instead of invocation-time git describe/date",
+      "cross targets disable CGO while native linux/amd64 retains CGO",
+      "Windows server retry fetched the missing dependency using the recorded proxy",
+      "one Windows filesystem path represents the two remote checksum filenames differing only by case"
+    ],
+    "release_signing_deployment_publication_performed": false
+  },
+  "failed_first_windows_attempt": {
+    "artifact": "nexus-server-windows-amd64.exe",
+    "peer": "node-11",
+    "status": "BLOCKED",
+    "compile_exit_code": 1,
+    "error": "build exit 1",
+    "receipt_relative": "receipts-final/node-11--nexus-server-windows-amd64.exe/result.json",
+    "receipt_sha256": "817f55b89b594b1861615938276fa2c189d64cd07a9aaad1064ff7fb5323a33b",
+    "failure_log_sha256": "a51f6b0a7cafdafde2222441489f8e33bf813a1b516c52a6a3cb0cefedf52852",
+    "retained_successor": "existing node-09 retry02 artifact; original retry compiler exit unknown"
+  },
+  "retained_history": {
+    "prior_collector_exit_codes": [
+      2,
+      2,
+      2
+    ],
+    "original_matrix_controller_exit_code": 1,
+    "original_matrix_wait_timeouts": 8,
+    "original_matrix_wait_timeout_exit_code": 124,
+    "wait_timeouts_are_not_compiler_exit_codes": true,
+    "prior_transfer_failures": 21,
+    "prior_transfer_failure_exit_code": 1,
+    "transport_cause": "non-root worker could not stat the root-only head registry marker; PermissionError raised before byte transfer",
+    "retrieval_only_fix": "Cloned helper records PERMISSION_DENIED_NON_ROOT and still validates registered hostname, head exclusion, binary path, size and digest. Original helper and all failed attempts are preserved.",
+    "original_helper_unchanged": true,
+    "partial_head_copies_preserved": [
+      {
+        "path": "release04-transfer-control/head-before-resume/dist/fabric-darwin-amd64",
+        "bytes": 3916800,
+        "sha256": "807b76fcd20c3de0ec5f434233d9c6cabc5686b43fb8ead470865055684690ab"
+      },
+      {
+        "path": "release04-transfer-control/head-before-resume/retrieval03-quarantined/fabric-linux-arm64.1796664820076342031.partial",
+        "bytes": 6528000,
+        "sha256": "dcf268f94a214c7dfe35c9a18d671042e7908c250a16cd31f605d4f715454c4a"
+      }
+    ],
+    "earlier_local_copy": {
+      "artifact": "fabric-linux-amd64",
+      "old_bytes": 783360,
+      "old_sha256": "0e212333109b450743441747afa3238e3aa0365e9d8f5957eaba25663e95646b",
+      "expected_bytes": 7692553,
+      "expected_sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce",
+      "action": "preserved_existing_local_mismatching_copy_before_verified_dist_population",
+      "preserved_relative": "resume-20261207/local-dist-before/fabric-linux-amd64",
+      "observed_utc": "2026-12-07T17:55:55.564Z",
+      "cause": "not established; preserved bytes and initial collection evidence"
+    },
+    "preservation_manifest": "release04-transfer-control/head-before-resume/preserved-manifest.json",
+    "all_preserved_duplicates_indexed_in_raw_manifest": true,
+    "serialization_diagnostic_resolved_without_discarding_initial_result": {
+      "initial_relative": "resume-20261207/receipt-verification.json",
+      "corrected_relative": "resume-20261207/receipt-verification-canonical.json",
+      "explanation": "Initial comparison used raw pretty JSON file hash against a canonical sorted compact JSON map digest. Canonical digest and all semantic entries match; both raw and canonical digests remain recorded."
+    }
+  },
+  "current_candidate": {
+    "source05_release_certifies_current07": false,
+    "master_owns_07_source_closure": true,
+    "reason": "Current Sentry/DDoS07 repair work and app07 snapshot/live probe concern distinct source07. This handoff supplies only source05 matrix artifact evidence."
+  },
+  "review": {
+    "status": "PENDING_DIFFERENT_AGENT_AFTER_HANDOFF",
+    "self_certified_independent_review": false,
+    "request": "A different agent should review the frozen report, raw manifest, original failures and actual binaries before any broader release decision."
+  },
+  "drive_milestone": {
+    "authorized": true,
+    "configured_helper": "/usr/local/bin/ms-sync",
+    "target": "release04-milestone-control",
+    "drive_path": "gdrive:mscompute-projects/release04-milestone-control/frozen",
+    "planned_payload": "Frozen report and raw manifest, all nine retained artifacts and checksum files, source/plan descriptors, bounded recovered and failed JSON receipts.",
+    "complete_raw_log_upload_claimed": false,
+    "configured_exclusions": "ms-sync omits dist/build/log/tmp/cache/git paths; retained binaries staged outside dist. Full raw evidence remains local.",
+    "outcome": "Recorded after this immutable report freeze in handoff-seal.json and workers/release-actual-04.json",
+    "staging_helper_sha256": "113f010d77286e5d2ba252ab7dccac4adfdcf42dd57ecdca5c2b0160f576517e"
+  },
+  "owned_paths": [
+    "audit/reality/raw/release04/**",
+    "workers/release-actual-04.json"
+  ]
+}

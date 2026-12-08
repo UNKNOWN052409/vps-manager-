@@ -1,0 +1,266 @@
+{
+  "actual_head": "vps-5a8c6940",
+  "application_probe_started": true,
+  "binaries": {
+    "nexus": {
+      "bytes": 31491897,
+      "sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323"
+    },
+    "sentry": {
+      "bytes": 12454427,
+      "sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd"
+    }
+  },
+  "build_receipt_sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56",
+  "builds": false,
+  "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+  "checks": {
+    "cleanup": "PASS",
+    "device_admin_denied": "PASS",
+    "disconnect": "BLOCKED",
+    "disconnect_process_stopped": "BLOCKED",
+    "enrollment": "PASS",
+    "enrollment_replay": "PASS",
+    "exec_false": "BLOCKED",
+    "exec_timeout": "BLOCKED",
+    "exec_true": "BLOCKED",
+    "health": "PASS",
+    "heartbeats": "FAIL",
+    "http_admin_auth": "PASS",
+    "http_no_auth": "PASS",
+    "http_wrong_auth": "PASS",
+    "isolation": "PASS",
+    "manifest": "PASS",
+    "multi_peer_exec": "BLOCKED",
+    "nexus_process": "PASS",
+    "sentry_processes": "PASS",
+    "timeout_process_stopped": "BLOCKED",
+    "tls_verification": "PASS"
+  },
+  "corrected_helper_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+  "downloads": false,
+  "finished_unix": 1796662104.2090461,
+  "focused_fixed": {
+    "checks": {
+      "files_only_read_only_names": {
+        "observed": {
+          "hosts_read_only": true,
+          "nss_files_only": true,
+          "resolver_supplied": false,
+          "unknown_name_rejected": true
+        },
+        "status": "PASS"
+      },
+      "http_error_reporting": {
+        "observed": {
+          "cases": 4,
+          "error_status_preserved": true,
+          "real_http_requests": 0,
+          "success_json_still_required": true
+        },
+        "status": "PASS"
+      },
+      "isolation": {
+        "observed": {
+          "effective_capabilities": 0,
+          "interfaces": [
+            "lo"
+          ],
+          "netns": "net:[4026532549]",
+          "pidns": "pid:[4026532548]",
+          "read_only_packet": true
+        },
+        "status": "PASS"
+      },
+      "localhost_resolution": {
+        "observed": {
+          "addresses": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "cases": 18
+        },
+        "status": "PASS"
+      },
+      "no_outward_route": {
+        "observed": {
+          "attempts": [
+            {
+              "errno": 101,
+              "family": 2
+            },
+            {
+              "errno": 101,
+              "family": 10
+            }
+          ],
+          "listeners": 0,
+          "packets_sent": 0
+        },
+        "status": "PASS"
+      }
+    },
+    "exit_code": 0,
+    "status": "PASS"
+  },
+  "focused_old": {
+    "checks": {
+      "files_only_read_only_names": {
+        "exception": "FileNotFoundError",
+        "reason": "[Errno 2] No such file or directory: '/etc/hosts'",
+        "status": "FAIL"
+      },
+      "http_error_reporting": {
+        "exception": "JSONDecodeError",
+        "reason": "Expecting value: line 1 column 1 (char 0)",
+        "status": "FAIL"
+      },
+      "isolation": {
+        "observed": {
+          "effective_capabilities": 0,
+          "interfaces": [
+            "lo"
+          ],
+          "netns": "net:[4026532549]",
+          "pidns": "pid:[4026532548]",
+          "read_only_packet": true
+        },
+        "status": "PASS"
+      },
+      "localhost_resolution": {
+        "exception": "AssertionError",
+        "reason": "isolated localhost resolution failed: [Errno -3] Temporary failure in name resolution",
+        "status": "FAIL"
+      },
+      "no_outward_route": {
+        "observed": {
+          "attempts": [
+            {
+              "errno": 101,
+              "family": 2
+            },
+            {
+              "errno": 101,
+              "family": 10
+            }
+          ],
+          "listeners": 0,
+          "packets_sent": 0
+        },
+        "status": "PASS"
+      }
+    },
+    "exit_code": 1,
+    "status": "FAIL"
+  },
+  "gofmt_inputs": 108,
+  "head_temporary_state_removed": true,
+  "input_hashes": {
+    "format-oracle-05.json": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "infrastructure_probe.py": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+    "retained05-bundle.tar.gz": "0d14a909447407ecd4a3d50535df061dddc3d8aa2e2dbc3c6a9a532b6080ee71",
+    "test_infrastructure_localhost.py": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d"
+  },
+  "installs": false,
+  "manifest_sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c",
+  "old_helper_sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+  "policy_changes": false,
+  "probe_exit_code": 1,
+  "probe_status": "FAIL",
+  "probe_supervisor_reaped": true,
+  "probe_temporary_state_removed": true,
+  "retained_source_and_binaries_unchanged": true,
+  "run_id": "infrastructure04b-20261207-e84278c3",
+  "schema": 1,
+  "source_files": 752,
+  "source_writes": false,
+  "started_unix": 1796662071.1945164,
+  "status": "PROBE_FAIL",
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/python3.14",
+        "-I",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/test_infrastructure_localhost.py",
+        "--probe",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/source/scripts/reality/infrastructure_probe.py",
+        "--bwrap",
+        "/usr/bin/bwrap",
+        "--output",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/focused-old.json"
+      ],
+      "evidence_sha256": "4963445e4a556a063fab9e13bae121d698652d9403854dd96c0abfc7df5a8f42",
+      "exit_code": 1,
+      "label": "focused-old",
+      "parent_reaped": true,
+      "seconds": 0.7968575368868187,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 120,
+      "stdout_sha256": "17a3f48e3960a480792d04b7d634c3adc814aa29e4f6a5b550357ad6ad356dda",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3.14",
+        "-I",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/test_infrastructure_localhost.py",
+        "--probe",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/corrected-infrastructure_probe.py",
+        "--bwrap",
+        "/usr/bin/bwrap",
+        "--output",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/focused-fixed.json"
+      ],
+      "evidence_sha256": "c64e89bf1a0931c946c09b08255cc7aed9091735220d848c8234cf4663069cd7",
+      "exit_code": 0,
+      "label": "focused-fixed",
+      "parent_reaped": true,
+      "seconds": 0.6715794699266553,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 122,
+      "stdout_sha256": "f9bf2234a83417165fd3e3bfadeed1b3331dc56f7077bef65de1caab250a00b6",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3.14",
+        "-I",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/corrected-infrastructure_probe.py",
+        "--nexus",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/source/bin/nexus",
+        "--sentry",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/source/bin/sentry",
+        "--manifest",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/source/infra-build.json",
+        "--source-root",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/source",
+        "--output",
+        "/tmp/infrastructure04b-20261207-e84278c3-head-_ck8tfsl/live-evidence.json",
+        "--bwrap",
+        "/usr/bin/bwrap",
+        "--deadline",
+        "180"
+      ],
+      "evidence_sha256": "675aa0e2a5b99654dc2ce4f95135d3671b59c2681341f150a863c1c683a71628",
+      "exit_code": 1,
+      "label": "live",
+      "parent_reaped": true,
+      "seconds": 29.89246897608973,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 209,
+      "stdout_sha256": "be46d643898dd205bc20b7b237dc98a9efeb89d828ac00c30811b170aa343e46",
+      "timed_out": false
+    }
+  ],
+  "test_sha256": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d",
+  "unprivileged_identity": {
+    "CapEff": 0,
+    "CapPrm": 0,
+    "gid": 65534,
+    "groups": [],
+    "uid": 65534
+  }
+}

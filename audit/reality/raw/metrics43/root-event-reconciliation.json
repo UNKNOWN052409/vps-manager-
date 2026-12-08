@@ -1,0 +1,1673 @@
+{
+  "schema": 1,
+  "expected_current_root_declarations": [
+    {
+      "file": "sentry/internal/metrics/registry_test.go",
+      "name": "TestCompileCheck"
+    },
+    {
+      "file": "sentry/internal/metrics/registry_test.go",
+      "name": "TestRegistry_Counter"
+    },
+    {
+      "file": "sentry/internal/metrics/registry_test.go",
+      "name": "TestRegistry_Gauge"
+    },
+    {
+      "file": "sentry/internal/metrics/registry_test.go",
+      "name": "TestRegistry_Histogram"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestSystemMonitor_Basic"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestSystemMonitor_Collect"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestSystemMonitor_DoubleStartStop"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestSystemMonitor_RuntimeMetrics"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestTaskMetricsReporter_Basic"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestTaskMetricsReporter_Concurrent"
+    },
+    {
+      "file": "sentry/internal/metrics/monitoring_test.go",
+      "name": "TestNumFD"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39LabelIdentity"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39LabelInputOwnership"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39CounterPrecisionAndMonotonicity"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39ConcurrentCounter"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39HistogramPrometheus"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39HistogramOwnsCanonicalBuckets"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39ExpiredSampleBecomesStale"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39FreshSampleMetadata"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39UnavailableSampleJSON"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39ReporterLifecycle"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_test.go",
+      "name": "TestReality39SystemMonitorLifecycle"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_candidate_test.go",
+      "name": "TestReality39NetworkResetDelta"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_candidate_test.go",
+      "name": "TestReality39ProcObservationUnavailable"
+    },
+    {
+      "file": "sentry/internal/metrics/reality39_candidate_test.go",
+      "name": "TestReality39MonitorUsesExpiringSamples"
+    }
+  ],
+  "results": [
+    {
+      "id": "METRICS39-FORMAT",
+      "receipt_path": "audit/reality/raw/metrics39/attempt01/receipts/node-13--METRICS39-FORMAT-450124-1796675009856208072.json.z",
+      "receipt_sha256": "74b2cc6c64e3c5d53a48a02de0456110f640bfacd9d27e950020ef82ef32ae1e",
+      "archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "attempt_id": "format-attempt01",
+      "cohort_id": "metrics39-20261208",
+      "job_sha256": "9e7a0e26b3f1dc77dfbfbed624bc59149fec0f5eb2a9ea745692adf2992767e9",
+      "canonical_job_sha256": "9e7a0e26b3f1dc77dfbfbed624bc59149fec0f5eb2a9ea745692adf2992767e9",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "source_hash_mismatches": [],
+      "source_path_set_matches": true,
+      "final_source_changed": [
+        {
+          "path": "sentry/internal/metrics/monitoring.go",
+          "before": "5fb2b38d87e4fb534d4d8c0639f4ef80a0d55ffd369630933ca5f85beae77898",
+          "after": "b50fb9acbee506b10283f9dbc08542f0d51792943ea53c0f661b27c28b040a3d"
+        },
+        {
+          "path": "sentry/internal/metrics/reality39_candidate_test.go",
+          "before": "63db2cd675928271a6fcfcd0fbd64accc49a8c9380860efcd29dbde05724a437",
+          "after": "49e6e5d462e65beddfbdbe2a9fed3a30482ffdc03afe1903d4a21217aaa2fb9f"
+        },
+        {
+          "path": "sentry/internal/metrics/reality39_test.go",
+          "before": "4db3a6e499436893623e9fa568a87b6a83cdbb9d6a789b41ab2f8267a77bbdb8",
+          "after": "fc7269b61dd52f8ca3018ba809744be8a7364dfcf433736bf05b1d958044af91"
+        },
+        {
+          "path": "sentry/internal/metrics/registry.go",
+          "before": "69f0fb9f6ae5a8ee97d6cefdb8b4ffe79b1fd26bef8f23f1018c03eefb97ef8f",
+          "after": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf"
+        }
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "reported_all_expected": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "root_count": 0,
+      "root_runs": 0,
+      "root_pass": 0,
+      "root_fail": 0,
+      "root_skip": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "root_events": [],
+      "package_events": [],
+      "failure_output": [],
+      "forbidden_patterns": [],
+      "forbidden_matches": [],
+      "archive_matches_expected": true
+    },
+    {
+      "id": "METRICS39-CURRENT",
+      "receipt_path": "audit/reality/raw/metrics39/attempt01/receipts/node-16--METRICS39-CURRENT-159336-1796675010897286606.json.z",
+      "receipt_sha256": "2a50024552c9a09af2a04656bc5411267bfd0455ce09ba0b13bed116d7309440",
+      "archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "attempt_id": "current-attempt01",
+      "cohort_id": "metrics39-20261208",
+      "job_sha256": "848433f28598871edbb3209e7f0b3d0371dcfb94550872b26755b8bebbebbb87",
+      "canonical_job_sha256": "848433f28598871edbb3209e7f0b3d0371dcfb94550872b26755b8bebbebbb87",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "source_hash_mismatches": [],
+      "source_path_set_matches": true,
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "reported_all_expected": true,
+      "stdout_sha256": "3addaabef260303bdb1e3ac6039a6456ff0c5f868e06710719130d06024f288a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reported_counts": {
+        "format": "go-json",
+        "valid": true,
+        "tests_run": 25,
+        "skipped": 0,
+        "tests_executed": 25,
+        "packages_completed": [
+          "github.com/omega-vps/sentry/internal/metrics"
+        ]
+      },
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_skip": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "root_events": [
+        {
+          "Time": "2026-12-08T04:23:30.554365572+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.605436532+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic",
+          "Elapsed": 0.05
+        },
+        {
+          "Time": "2026-12-08T04:23:30.605446678+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.805952786+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect",
+          "Elapsed": 0.2
+        },
+        {
+          "Time": "2026-12-08T04:23:30.805980136+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.806711199+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.806728449+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817384207+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817393503+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817475634+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.81748004+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817504649+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817508246+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817580698+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817593+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817604601+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.817609217+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.818117598+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.818173839+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828424141+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828430723+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828494825+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828500067+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828535008+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828539773+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828553167+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828566114+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.82863561+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828640574+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828681114+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828686212+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828721053+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828726348+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828932438+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.82893675+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828951527+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828969659+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828985197+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.828993442+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836878875+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836884512+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836897134+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836900991+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836916088+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836919734+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836932568+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836935871+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836948349+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836952036+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.836978556+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram",
+          "Elapsed": 0
+        }
+      ],
+      "package_events": [
+        {
+          "Time": "2026-12-08T04:23:30.552204731+08:00",
+          "Action": "start",
+          "Package": "github.com/omega-vps/sentry/internal/metrics"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.837631852+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Elapsed": 0.285
+        }
+      ],
+      "failure_output": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "archive_matches_expected": true
+    },
+    {
+      "id": "METRICS39-ORIGINAL",
+      "receipt_path": "audit/reality/raw/metrics39/attempt01/receipts/node-17--METRICS39-ORIGINAL-148951-1796675010704574094.json.z",
+      "receipt_sha256": "1b5a6873edba0d7ee039edbb8623641abf3bd0bf3fd4c5064a8e26c243a5320f",
+      "archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "attempt_id": "original-attempt01",
+      "cohort_id": "metrics39-20261208",
+      "job_sha256": "08b0cea828cfdfda62304b8ff55042972100f2913da8ddeba068c15f2579161c",
+      "canonical_job_sha256": "08b0cea828cfdfda62304b8ff55042972100f2913da8ddeba068c15f2579161c",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "source_hash_mismatches": [],
+      "source_path_set_matches": true,
+      "final_source_changed": [],
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "reported_all_expected": true,
+      "stdout_sha256": "52e4ab7210d17268124315324993058c2f6598d70e7f1d9c025a7299c4554acd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reported_counts": {
+        "format": "go-json",
+        "valid": true,
+        "tests_run": 11,
+        "skipped": 0,
+        "tests_executed": 11,
+        "packages_completed": [
+          "github.com/omega-vps/sentry/internal/metrics"
+        ]
+      },
+      "root_count": 11,
+      "root_runs": 11,
+      "root_pass": 1,
+      "root_fail": 10,
+      "root_skip": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "root_events": [
+        {
+          "Time": "2026-12-08T04:23:30.63393489+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634055552+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634063208+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.6341152+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634121231+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634143852+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634149471+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634172368+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634177151+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634778804+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634789904+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634810672+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634815992+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634836773+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634841822+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.63486138+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634865596+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634888273+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.634893307+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.637850185+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:23:30.637855766+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.638470357+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle",
+          "Elapsed": 0
+        }
+      ],
+      "package_events": [
+        {
+          "Time": "2026-12-08T04:23:30.630851809+08:00",
+          "Action": "start",
+          "Package": "github.com/omega-vps/sentry/internal/metrics"
+        },
+        {
+          "Time": "2026-12-08T04:23:30.639622608+08:00",
+          "Action": "fail",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Elapsed": 0.009
+        }
+      ],
+      "failure_output": [
+        {
+          "test": "TestReality39LabelIdentity",
+          "output": "    reality39_test.go:20: distinct label series collapsed: got 3, want 6\n"
+        },
+        {
+          "test": "TestReality39LabelIdentity",
+          "output": "--- FAIL: TestReality39LabelIdentity (0.00s)\n"
+        },
+        {
+          "test": "TestReality39LabelInputOwnership",
+          "output": "    reality39_test.go:38: caller mutated registered labels: # HELP owned owned\n"
+        },
+        {
+          "test": "TestReality39LabelInputOwnership",
+          "output": "--- FAIL: TestReality39LabelInputOwnership (0.00s)\n"
+        },
+        {
+          "test": "TestReality39CounterPrecisionAndMonotonicity",
+          "output": "    reality39_test.go:47: small measured increments lost: 0\n"
+        },
+        {
+          "test": "TestReality39CounterPrecisionAndMonotonicity",
+          "output": "--- FAIL: TestReality39CounterPrecisionAndMonotonicity (0.00s)\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"1\\\",node=\\\"a\\\"} 1\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"5\\\",node=\\\"a\\\"} 2\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"10\\\",node=\\\"a\\\"} 3\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:83: missing valid cumulative sample \"latency_seconds_bucket{le=\\\"+Inf\\\",node=\\\"a\\\"} 4\" in:\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "    reality39_test.go:85: nested label braces are invalid Prometheus syntax\n"
+        },
+        {
+          "test": "TestReality39HistogramPrometheus",
+          "output": "--- FAIL: TestReality39HistogramPrometheus (0.00s)\n"
+        },
+        {
+          "test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "output": "    reality39_test.go:96: nonfinite observations counted: 3\n"
+        },
+        {
+          "test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "output": "--- FAIL: TestReality39HistogramOwnsCanonicalBuckets (0.00s)\n"
+        },
+        {
+          "test": "TestReality39ExpiredSampleBecomesStale",
+          "output": "    reality39_test.go:111: measured gauge has no expiry/provenance contract\n"
+        },
+        {
+          "test": "TestReality39ExpiredSampleBecomesStale",
+          "output": "--- FAIL: TestReality39ExpiredSampleBecomesStale (0.00s)\n"
+        },
+        {
+          "test": "TestReality39FreshSampleMetadata",
+          "output": "    reality39_test.go:127: measured gauge has no sample contract\n"
+        },
+        {
+          "test": "TestReality39FreshSampleMetadata",
+          "output": "--- FAIL: TestReality39FreshSampleMetadata (0.00s)\n"
+        },
+        {
+          "test": "TestReality39UnavailableSampleJSON",
+          "output": "    reality39_test.go:139: failed measurement is numeric: map[string]interface {}{\"help\":\"unknown\", \"type\":\"gauge\", \"value\":-9.223372036854776e+15}\n"
+        },
+        {
+          "test": "TestReality39UnavailableSampleJSON",
+          "output": "--- FAIL: TestReality39UnavailableSampleJSON (0.00s)\n"
+        },
+        {
+          "test": "TestReality39ReporterLifecycle",
+          "output": "    reality39_test.go:144: lifecycle panicked: close of closed channel\n"
+        },
+        {
+          "test": "TestReality39ReporterLifecycle",
+          "output": "--- FAIL: TestReality39ReporterLifecycle (0.00s)\n"
+        },
+        {
+          "test": "TestReality39SystemMonitorLifecycle",
+          "output": "    reality39_test.go:157: monitor lifecycle panicked: close of closed channel\n"
+        },
+        {
+          "test": "TestReality39SystemMonitorLifecycle",
+          "output": "--- FAIL: TestReality39SystemMonitorLifecycle (0.00s)\n"
+        },
+        {
+          "output": "FAIL\n"
+        },
+        {
+          "output": "FAIL\tgithub.com/omega-vps/sentry/internal/metrics\t0.008s\n"
+        }
+      ],
+      "forbidden_patterns": [
+        "build failed",
+        "DATA RACE"
+      ],
+      "forbidden_matches": [],
+      "archive_matches_expected": true
+    },
+    {
+      "id": "METRICS39-RACE",
+      "receipt_path": "audit/reality/raw/metrics39/followup02/receipts/node-11--METRICS39-RACE-449612-1796675368643906291.json.z",
+      "receipt_sha256": "7844d1004e7c4c86ba75678165e07ea9386afe5a2a31b8403dc4422caaf6535f",
+      "archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+      "attempt_id": "formatted-race-01",
+      "cohort_id": "metrics39-scanner29-followup-20261208",
+      "job_sha256": "c930deea19d7575f4bd09f4416904c474a87e8abdb394e97b673f354d26ea70b",
+      "canonical_job_sha256": "c930deea19d7575f4bd09f4416904c474a87e8abdb394e97b673f354d26ea70b",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "source_hash_mismatches": [],
+      "source_path_set_matches": true,
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "reported_all_expected": true,
+      "stdout_sha256": "64bc147c50b2842d207e993bab7bb5dba1ce96c0665709356bb0b1a377ac8c44",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reported_counts": {
+        "format": "go-json",
+        "valid": true,
+        "tests_run": 25,
+        "skipped": 0,
+        "tests_executed": 25,
+        "packages_completed": [
+          "github.com/omega-vps/sentry/internal/metrics"
+        ]
+      },
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_skip": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "root_events": [
+        {
+          "Time": "2026-12-08T04:29:27.325423219+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.376163547+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic",
+          "Elapsed": 0.05
+        },
+        {
+          "Time": "2026-12-08T04:29:27.376175282+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.577409667+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect",
+          "Elapsed": 0.2
+        },
+        {
+          "Time": "2026-12-08T04:29:27.577419772+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.580048936+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.58005821+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.590500302+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.590511648+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.590727075+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.590810963+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591372617+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591440331+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591687989+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591710005+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591860962+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.591869217+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.592819175+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.592831946+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.609963256+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples",
+          "Elapsed": 0.02
+        },
+        {
+          "Time": "2026-12-08T04:29:27.609973998+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610296463+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610406643+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610562162+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610645344+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610762822+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.610770294+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.611628325+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.611708679+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.61205458+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612091745+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612293334+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612321863+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612821569+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612850122+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.612994973+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.613037119+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.613240504+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.613313542+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.620198782+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.620206811+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625453346+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625471583+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.62558869+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625614564+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625732374+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625755756+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625884312+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.625910756+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.626041776+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram",
+          "Elapsed": 0
+        }
+      ],
+      "package_events": [
+        {
+          "Time": "2026-12-08T04:29:27.31005549+08:00",
+          "Action": "start",
+          "Package": "github.com/omega-vps/sentry/internal/metrics"
+        },
+        {
+          "Time": "2026-12-08T04:29:28.62949223+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Elapsed": 1.319
+        }
+      ],
+      "failure_output": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "archive_matches_expected": true
+    },
+    {
+      "id": "METRICS39-FINAL",
+      "receipt_path": "audit/reality/raw/metrics39/followup02/receipts/node-16--METRICS39-FINAL-159779-1796675367157338098.json.z",
+      "receipt_sha256": "5affa1f4ff9ac63bee477bac624c0a2fba643f5f04db07599eea64a035c76f19",
+      "archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+      "attempt_id": "formatted-final-01",
+      "cohort_id": "metrics39-scanner29-followup-20261208",
+      "job_sha256": "f9fd1ad3f55d94254763024072ee0373fccd1884bde30faa32297aa149004156",
+      "canonical_job_sha256": "f9fd1ad3f55d94254763024072ee0373fccd1884bde30faa32297aa149004156",
+      "job_digest_matches": true,
+      "identity_matches": true,
+      "command_matches": true,
+      "source_hash_mismatches": [],
+      "source_path_set_matches": true,
+      "final_source_changed": [],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output_complete": true,
+      "timed_out": false,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "reported_all_expected": true,
+      "stdout_sha256": "e30e897ff9c6633d18cae1a23e4195160623d79740a351d1c8879e4f0892fbc4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reported_counts": {
+        "format": "go-json",
+        "valid": true,
+        "tests_run": 25,
+        "skipped": 0,
+        "tests_executed": 25,
+        "packages_completed": [
+          "github.com/omega-vps/sentry/internal/metrics"
+        ]
+      },
+      "root_count": 25,
+      "root_runs": 25,
+      "root_pass": 25,
+      "root_fail": 0,
+      "root_skip": 0,
+      "root_membership_matches": true,
+      "missing": [],
+      "unexpected": [],
+      "unpaired_or_duplicate": [],
+      "root_events": [
+        {
+          "Time": "2026-12-08T04:29:26.812536272+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:29:26.863234172+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Basic",
+          "Elapsed": 0.05
+        },
+        {
+          "Time": "2026-12-08T04:29:26.86324433+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.064307989+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_Collect",
+          "Elapsed": 0.2
+        },
+        {
+          "Time": "2026-12-08T04:29:27.064319593+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.065075501+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_DoubleStartStop",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.065084259+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075775452+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestSystemMonitor_RuntimeMetrics",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075784464+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075938494+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Basic",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075943166+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075972622+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestTaskMetricsReporter_Concurrent",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075976565+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.075996577+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestNumFD",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.076000122+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.076014134+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39NetworkResetDelta",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.07601784+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.077239191+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ProcObservationUnavailable",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.077244036+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087568541+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39MonitorUsesExpiringSamples",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087575833+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087651571+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelIdentity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087655873+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087727594+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39LabelInputOwnership",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.08773198+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087745815+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39CounterPrecisionAndMonotonicity",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087751555+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087814849+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ConcurrentCounter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087818913+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087888161+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramPrometheus",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087892316+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087909212+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39HistogramOwnsCanonicalBuckets",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.087949502+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.088154535+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ExpiredSampleBecomesStale",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.08816052+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.088176326+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39FreshSampleMetadata",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.088180528+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.088210746+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39UnavailableSampleJSON",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.088217963+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.094769994+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39ReporterLifecycle",
+          "Elapsed": 0.01
+        },
+        {
+          "Time": "2026-12-08T04:29:27.094776551+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096026644+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestReality39SystemMonitorLifecycle",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096035955+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096051071+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestCompileCheck",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.09605522+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096068152+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Counter",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096072026+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096084688+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Gauge",
+          "Elapsed": 0
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096087981+08:00",
+          "Action": "run",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096186696+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Test": "TestRegistry_Histogram",
+          "Elapsed": 0
+        }
+      ],
+      "package_events": [
+        {
+          "Time": "2026-12-08T04:29:26.810401606+08:00",
+          "Action": "start",
+          "Package": "github.com/omega-vps/sentry/internal/metrics"
+        },
+        {
+          "Time": "2026-12-08T04:29:27.096668318+08:00",
+          "Action": "pass",
+          "Package": "github.com/omega-vps/sentry/internal/metrics",
+          "Elapsed": 0.286
+        }
+      ],
+      "failure_output": [],
+      "forbidden_patterns": [
+        "DATA RACE",
+        "panic:"
+      ],
+      "forbidden_matches": [],
+      "archive_matches_expected": true
+    }
+  ]
+}

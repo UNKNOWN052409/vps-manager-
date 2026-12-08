@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "status": "BLOCKED",
+  "blocker_resolved": false,
+  "physical_ownership": "UNKNOWN",
+  "application_listener_authorized": false,
+  "source_frozen": true,
+  "artifact": {
+    "relative_path": "audit/reality/workers/isolation-discovery.json",
+    "absolute_path": "D:/all project/vps manager-latest/audit/reality/workers/isolation-discovery.json",
+    "retrieval": "Read this local JSON. Raw remote stdout remains in the client tool history identified below; no separate raw receipt file or ms-pull artifact was created."
+  },
+  "sources": [
+    {
+      "path": "D:/all project/vps manager-latest/scripts/reality/probe_isolation_capabilities.py",
+      "bytes": 18506,
+      "sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+      "controller_synced_path": "/root/projects/reality/probe_isolation_capabilities.py",
+      "hash_checked_before_dispatch_and_on_peer": true
+    },
+    {
+      "path": "D:/all project/vps manager-latest/scripts/reality/test_probe_isolation_capabilities.py",
+      "bytes": 15481,
+      "sha256": "c0168a33ca74f1402a809dd9649f1c8775d30c2203910f9102dd4bb7fe2313eb",
+      "declared_test_methods": 27,
+      "test_execution_by_this_lane": "NOT_EXECUTED"
+    }
+  ],
+  "remote_discovery": {
+    "registered_target": "node-04",
+    "registry_path_on_controller": "/root/mscompute/gradio-terminal/studios.json",
+    "registry_fields_used": ["name", "ts_host"],
+    "ssh_endpoint": "ms-terminal@ms-mw-4.tail42abc9.ts.net",
+    "ssh_port": 2222,
+    "ssh_identity": "installed identity; no credential material recorded",
+    "observed_hostname": "studio-meowghost-web-terminal-4-281384-3d1e-594bb55b45-m86xz",
+    "receipt": {
+      "tool": "functions.write_stdin",
+      "session_id": 91891,
+      "output_chunk_id": "9e3201",
+      "initial_exec_output_chunk_id": "7fafb5",
+      "raw_receipt_file": null,
+      "exact_wall_clock_timestamp": null,
+      "wrapper_exit_code": 1,
+      "remote_probe_exit_code": 3,
+      "remote_probe_status": "BLOCKED",
+      "ssh_direct_child_reaped": true,
+      "ssh_timeout": false,
+      "ssh_output_bound_hit": false,
+      "ssh_forced_group_kill": false,
+      "ssh_seconds": 2.852974032983184,
+      "ssh_stderr_bytes_retained": 0,
+      "ssh_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "parent": {
+      "uid": 1000,
+      "euid": 1000,
+      "CapEff": 0,
+      "CapPrm": 0,
+      "NoNewPrivs": 0,
+      "Seccomp": 0,
+      "interfaces": ["lo", "dummy0", "eth0", "eth1"],
+      "namespaces": {
+        "ipc": {"device": 4, "inode": 4026532477},
+        "mnt": {"device": 4, "inode": 4026532490},
+        "net": {"device": 4, "inode": 4026531994},
+        "pid": {"device": 4, "inode": 4026532491},
+        "user": {"device": 4, "inode": 4026531837},
+        "uts": {"device": 4, "inode": 4026531838}
+      }
+    },
+    "sysctl_hints": {
+      "/proc/sys/kernel/unprivileged_userns_clone": 1,
+      "/proc/sys/user/max_user_namespaces": 62853,
+      "/proc/sys/user/max_net_namespaces": 62853,
+      "/proc/sys/kernel/apparmor_restrict_unprivileged_userns": null,
+      "scope": "Hints only; enabled values do not establish usable isolation."
+    },
+    "bubblewrap": {
+      "available": false,
+      "reason": "NOT_FOUND",
+      "executed": false
+    },
+    "unshare_trial": {
+      "path": "/usr/bin/unshare",
+      "sha256": "72a34e6ba98a59f1da0c7b4d8c9722b746b5ade54e4d7e8de8e519c2993858ad",
+      "mode": 493,
+      "file_capabilities": false,
+      "flags": ["--user", "--map-root-user", "--net", "--pid", "--fork", "--kill-child=KILL", "--mount", "--mount-proc", "--ipc", "--uts"],
+      "payload": "Pinned helper CHILD constant: fixed /proc observations; no application or socket operations.",
+      "exit_code": 1,
+      "stderr_reason": "EPERM",
+      "stderr_bytes_retained": 53,
+      "stderr_sha256": "5b7ed65986a3a6041a44517237329ef21e13a8cadc3c2332b7b0fdb533e01450",
+      "raw_stderr_disclosed": false,
+      "seconds": 0.0023317410377785563,
+      "direct_child_reaped": true,
+      "timeout": false,
+      "output_bound_hit": false,
+      "forced_group_kill": false,
+      "child_namespace_observation_received": false,
+      "namespace_prerequisites_observed": false,
+      "bwrap_prerequisites_observed": false,
+      "denied_operation_scope": "The combined unshare invocation failed with EPERM. The receipt does not identify a particular denied namespace operation or syscall.",
+      "specific_denied_namespace": null,
+      "specific_denied_syscall": null
+    },
+    "bounds": {
+      "trial_seconds": 6,
+      "bytes_per_output_stream": 16384,
+      "configured_trials": 2,
+      "helper_subprocess_trials_executed": 1,
+      "kill_reap_seconds": 1
+    },
+    "cleanup": {
+      "temporary_state_removed": true,
+      "helper_stage_removed": true,
+      "peer_stage_filename": "probe_isolation_capabilities.py",
+      "peer_stage_directory_prefix": "omega-node04-isolation-discovery-",
+      "peer_exact_stage_path": null,
+      "peer_exact_stage_path_note": "Generated TemporaryDirectory path was not emitted; it must not be invented."
+    }
+  },
+  "failed_followup": {
+    "status": "NOT_EXECUTED",
+    "purpose": "Separate nested-user creation from network creation in the existing user namespace.",
+    "planned_scopes": ["nested_user_only", "net_in_existing_user", "nested_user_and_net"],
+    "namespace_attempts_executed": 0,
+    "remote_measurement_received": false,
+    "failure_stage": "ms-offload source synchronization, before dispatch",
+    "wrapper_exit_code": 1,
+    "error_observations": ["Timeout, server 65.110.40.62 not responding.", "Sync failed", "ms-offload.ps1:15"],
+    "receipt": {
+      "tool": "functions.write_stdin",
+      "session_id": 80059,
+      "output_chunk_id": "339ea0",
+      "initial_exec_output_chunk_id": "4c5d13",
+      "raw_receipt_file": null
+    }
+  },
+  "interpretation": {
+    "safe_bwrap_use": "NOT_ESTABLISHED",
+    "existing_user_namespace_alternative": "UNRESOLVED; the distinguishing followup did not execute.",
+    "installation": "No install performed. Supplying a private executable alone would not establish isolation; the combined EPERM does not prove that every possible bubblewrap execution path is impossible.",
+    "application_gate_unchanged": true,
+    "application_launches": 0,
+    "application_listener_operations": 0,
+    "physical_ownership_proven": false
+  },
+  "handoff_constraints": {
+    "further_namespace_attempts": "PROHIBITED_BY_CURRENT_USER_INSTRUCTION",
+    "installs": "PROHIBITED_BY_CURRENT_USER_INSTRUCTION",
+    "public_or_wildcard_listener_fallback": "PROHIBITED",
+    "source_changes_in_this_evidence_step": false
+  }
+}

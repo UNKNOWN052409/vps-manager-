@@ -1,0 +1,16 @@
+import os,json,hashlib,shutil,platform
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+SOURCE=Path('/root/projects/reality-session25-20261208')
+EXPECTED=json.loads("{\"red-system.json\":{\"remote_path\":\"/root/projects/reality-session25-20261208/red-system.json\",\"bytes\":164409,\"sha256\":\"d6f6e923e88d17257c32e4924b1ad9630f43e5f61025ade08a7704dcbd1b7361\"},\"red-system.stdout\":{\"bytes\":4745,\"sha256\":\"3b0d4d37686b4ae833ee8b41ae39a3b41ad5225f9f87bc40b2098112de9785f1\",\"remote_path\":\"/root/projects/reality-session25-20261208/red-system.stdout\"},\"red-system.stderr\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"remote_path\":\"/root/projects/reality-session25-20261208/red-system.stderr\"},\"green-system.json\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-system.json\",\"bytes\":164852,\"sha256\":\"1c522d5ee35cef9aeec9895bef3b294d6ea790c2272a889417c944982964d714\"},\"green-system.stdout\":{\"bytes\":3957,\"sha256\":\"c9cb1b44c3dde25230d43a9318221599959e7959f9e2b49dbc206dc2b1b66243\",\"remote_path\":\"/root/projects/reality-session25-20261208/green-system.stdout\"},\"green-system.stderr\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"remote_path\":\"/root/projects/reality-session25-20261208/green-system.stderr\"},\"green-unit.json\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-unit.json\",\"bytes\":215455,\"sha256\":\"0a05ee0790b1beef5006d1b3c7ced71754af8b355612a619d95dcd839d1dc10d\"},\"green-unit.stdout\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-unit.stdout\",\"bytes\":444491,\"sha256\":\"79f2aae9b33c293744b0f43c4266b8ff631e35888ef7ee811ee99b8fb187c6d0\"},\"green-unit.stderr\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-unit.stderr\",\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"green-vet.json\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-vet.json\",\"bytes\":164169,\"sha256\":\"0edb1ba0651a2e1eeed96bedd232aa3d5dc5fe657f6e86f03f51e01f464a6e20\"},\"green-vet.stdout\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-vet.stdout\",\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"green-vet.stderr\":{\"remote_path\":\"/root/projects/reality-session25-20261208/green-vet.stderr\",\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}")
+if platform.node()!='vps-5a8c6940':raise RuntimeError('head required; no fallback')
+os.sched_setaffinity(0,set(sorted(os.sched_getaffinity(0))[:2]))
+out=ROOT/'evidence';out.mkdir(exist_ok=True)
+rows=[]
+for name,expected in EXPECTED.items():
+ data=(SOURCE/name).read_bytes();digest=hashlib.sha256(data).hexdigest()
+ if digest!=expected['sha256'] or len(data)!=expected['bytes']:raise RuntimeError('retained artifact differs: '+name)
+ (out/name).write_bytes(data);rows.append({'name':name,'bytes':len(data),'sha256':digest,'source':str(SOURCE/name)})
+receipt={'task':'R44 evidence retrieval only','head':platform.node(),'product_execution':False,'tests_rerun':False,'artifacts':rows}
+(ROOT/'retrieval-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

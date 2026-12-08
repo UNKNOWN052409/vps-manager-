@@ -4,6 +4,7 @@ package storage
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -81,9 +82,6 @@ func (cm *ConnectorManager) Mount(mount protocol.StorageMount, nodeID string) (*
 			state.ErrorMsg = err.Error()
 			return state, err
 		}
-	case "":
-		// No driver specified -- allow test usage
-		state.Status = "mounted"
 	default:
 		return nil, fmt.Errorf("unsupported storage driver: %s", mount.Driver)
 	}
@@ -254,11 +252,13 @@ func (cm *ConnectorManager) LoadMounts(data []byte) error {
 		return err
 	}
 
+	var failures []error
 	for _, m := range cfg.Mounts {
 		_, err := cm.Mount(m, "default")
 		if err != nil {
 			slog.Error("Failed to re-mount storage", "id", m.ID, "err", err)
+			failures = append(failures, fmt.Errorf("mount %s: %w", m.ID, err))
 		}
 	}
-	return nil
+	return errors.Join(failures...)
 }

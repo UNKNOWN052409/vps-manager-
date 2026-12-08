@@ -38,30 +38,20 @@ func TestMountConfigInit(t *testing.T) {
 
 func TestConnectorMountWithEmptyDriver(t *testing.T) {
 	cm := NewConnectorManager()
-	mount := protocol.StorageMount{ID: "mount-test", Driver: "", MountPoint: "/mnt/test"}
-	state, err := cm.Mount(mount, "node-1")
-	if err != nil {
-		t.Fatalf("Mount failed: %v", err)
+	state, err := cm.Mount(protocol.StorageMount{ID: "mount-test"}, "node-1")
+	if err == nil || state != nil {
+		t.Fatal("empty driver must fail without a mounted state")
 	}
-	if state == nil {
-		t.Fatal("expected non-nil state")
-	}
-	if state.Mount.ID != "mount-test" {
-		t.Errorf("expected mount-test, got %s", state.Mount.ID)
-	}
-	if state.Status != "mounted" {
-		t.Errorf("expected Status mounted, got %s", state.Status)
-	}
-	// Verify it's retrievable
-	got := cm.GetMount("mount-test")
-	if got == nil {
-		t.Fatal("expected to find mount after Mount")
-	}
+}
+
+// storageFixtureMount installs metadata for map operations without claiming a driver ran.
+func storageFixtureMount(cm *ConnectorManager, id, node string) {
+	cm.mounts[id] = &ConnectorState{Mount: protocol.StorageMount{ID: id, Driver: protocol.StorageS3}, NodeID: node, Status: "mounted"}
 }
 
 func TestConnectorMountAndUnmount(t *testing.T) {
 	cm := NewConnectorManager()
-	cm.Mount(protocol.StorageMount{ID: "m1", Driver: ""}, "n1")
+	storageFixtureMount(cm, "m1", "n1")
 
 	err := cm.Unmount("m1")
 	if err != nil {
@@ -84,8 +74,8 @@ func TestConnectorUnmountNonExistent(t *testing.T) {
 
 func TestConnectorListMounts(t *testing.T) {
 	cm := NewConnectorManager()
-	cm.Mount(protocol.StorageMount{ID: "m1", Driver: ""}, "n1")
-	cm.Mount(protocol.StorageMount{ID: "m2", Driver: ""}, "n1")
+	storageFixtureMount(cm, "m1", "n1")
+	storageFixtureMount(cm, "m2", "n1")
 
 	mounts := cm.ListMounts()
 	if len(mounts) != 2 {
@@ -95,8 +85,8 @@ func TestConnectorListMounts(t *testing.T) {
 
 func TestConnectorUnmountReducesList(t *testing.T) {
 	cm := NewConnectorManager()
-	cm.Mount(protocol.StorageMount{ID: "m1", Driver: ""}, "n1")
-	cm.Mount(protocol.StorageMount{ID: "m2", Driver: ""}, "n1")
+	storageFixtureMount(cm, "m1", "n1")
+	storageFixtureMount(cm, "m2", "n1")
 	cm.Unmount("m1")
 
 	mounts := cm.ListMounts()
@@ -107,7 +97,7 @@ func TestConnectorUnmountReducesList(t *testing.T) {
 
 func TestConnectorGetMount(t *testing.T) {
 	cm := NewConnectorManager()
-	cm.Mount(protocol.StorageMount{ID: "m1", Driver: ""}, "n1")
+	storageFixtureMount(cm, "m1", "n1")
 
 	state := cm.GetMount("m1")
 	if state == nil {
@@ -123,7 +113,6 @@ func TestConnectorGetMount(t *testing.T) {
 	}
 }
 
-
 func TestConnectorStateTimestamps(t *testing.T) {
 	now := time.Now()
 	cs := ConnectorState{MountedAt: now}
@@ -134,8 +123,8 @@ func TestConnectorStateTimestamps(t *testing.T) {
 
 func TestSaveLoadMounts(t *testing.T) {
 	cm := NewConnectorManager()
-	cm.Mount(protocol.StorageMount{ID: "m1", Driver: ""}, "n1")
-	cm.Mount(protocol.StorageMount{ID: "m2", Driver: ""}, "n2")
+	storageFixtureMount(cm, "m1", "n1")
+	storageFixtureMount(cm, "m2", "n2")
 
 	data, err := cm.SaveMounts()
 	if err != nil {
@@ -146,11 +135,11 @@ func TestSaveLoadMounts(t *testing.T) {
 	}
 
 	cm2 := NewConnectorManager()
-	if err := cm2.LoadMounts(data); err != nil {
-		t.Fatalf("LoadMounts failed: %v", err)
+	if err := cm2.LoadMounts(data); err == nil {
+		t.Fatal("LoadMounts must report disabled drivers")
 	}
-	if len(cm2.ListMounts()) != 2 {
-		t.Errorf("expected 2 mounts after load, got %d", len(cm2.ListMounts()))
+	if len(cm2.ListMounts()) != 0 {
+		t.Fatal("failed mounts must not be acknowledged")
 	}
 }
 

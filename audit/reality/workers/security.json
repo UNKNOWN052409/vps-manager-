@@ -1,0 +1,1966 @@
+{
+  "schema": "omegavps.reality.security.v1",
+  "worker_id": "R04",
+  "mission": "Authentication, authorization, enrollment, registration recovery, API trust boundaries, and secret handling",
+  "source_root": "D:/all project/vps manager-latest",
+  "owned_output": "audit/reality/workers/security.json",
+  "review_mode": "LOCAL_STATIC_READ_ONLY_WITH_ONE_AUDIT_ARTIFACT",
+  "review_date_local": "2026-12-07",
+  "execution": {
+    "shell_commands": 0,
+    "offloaded_commands": 0,
+    "test_runs": 0,
+    "network_probes": 0,
+    "agents_spawned": 0,
+    "skills_invoked": 0,
+    "runtime_or_source_files_modified": 0,
+    "authorized_artifacts": [
+      "audit/reality/workers/security.json"
+    ]
+  },
+  "status_semantics": {
+    "user_enum_status": "Uses the mission classification enum. BROKEN denotes an invariant contradicted by a concrete static production trace, not a claim of an executed exploit or a real-world verification. IMPLEMENTED_UNWIRED denotes a control implemented separately but absent from the active enforcement path.",
+    "verification_limit": "All probes below are proposals for master execution. No finding is VERIFIED_REAL_WORLD or VERIFIED_LOCAL_ONLY by this review."
+  },
+  "common_live_requirements": [
+    "An operator-authorized disposable Core or canary environment; do not use production nodes for command, reset, revocation, or quota probes.",
+    "Confirm actual listener reachability, reverse-proxy authentication, source filtering, and mTLS policy. Source-level public handlers can be shielded by an external gateway.",
+    "Generate disposable credentials and assert classifications or booleans without recording credential values; redact response bodies and provisioning URIs.",
+    "Any later shell execution must be performed by the master through ms-offload."
+  ],
+  "findings": [
+    {
+      "id": "R04-SEC-001",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Anonymous WebSocket frames reach command relays before any authenticated registration",
+      "severity": "CRITICAL",
+      "reachability": "Remote anonymous, when the Core /ws listener is reachable without an external authentication boundary",
+      "entrypoints": [
+        "/ws without an Authorization header; TypeCommand list_mesh, distrib, terminal_*, proxy_*, kernel_tune"
+      ],
+      "entrypoint_to_sink": [
+        "Active middleware bypasses non-/api/ paths, including /ws.",
+        "serveWS upgrades when the Authorization header is absent; only heartbeat and client-session branches require credentials.",
+        "The command switch has no authenticated-state or actor check before enumeration, distributed execution, and terminal/proxy relays.",
+        "Distributed execution sends exec to the selected agent; terminal/proxy relays forward the requested action to the selected node."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4739,
+          "line_end": 4745,
+          "observation": "Active /ws route calls serveWS with the current shared token."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7168,
+          "line_end": 7168,
+          "observation": "The server installs the middleware package chain around proxyAwareMux."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 125,
+          "line_end": 158,
+          "observation": "Auth protects /api/ routes only and bypasses non-API paths."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 51,
+          "line_end": 68,
+          "observation": "Header validation occurs only if a bearer was provided; missing bearer still reaches Upgrade."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 152,
+          "line_end": 168,
+          "observation": "Heartbeat authentication is branch-local, not a gate for the message loop."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 320,
+          "line_end": 405,
+          "observation": "Unauthenticated command branches enumerate nodes and forward terminal/proxy or distributed commands."
+        },
+        {
+          "path": "nexus/cmd/server/terminal_relay.go",
+          "line_start": 77,
+          "line_end": 107,
+          "observation": "Terminal forwarding validates target/session syntax but has no authenticated owner."
+        },
+        {
+          "path": "nexus/cmd/server/proxy_relay.go",
+          "line_start": 20,
+          "line_end": 49,
+          "observation": "Proxy forwarding sends commands to the requested target."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 238,
+          "line_end": 247,
+          "observation": "Distributed work emits an exec command through the registry."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 641,
+          "line_end": 678,
+          "observation": "Agent exec ultimately runs a shell command after the independent agent allowlist check."
+        },
+        {
+          "path": "sentry/cmd/agent/terminal.go",
+          "line_start": 87,
+          "line_end": 93,
+          "observation": "Interactive terminal creation is refused while an agent exec whitelist is active."
+        },
+        {
+          "path": "sentry/cmd/agent/proxy.go",
+          "line_start": 76,
+          "line_end": 82,
+          "observation": "Proxy creation is refused while an agent exec whitelist is active."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 101,
+          "line_end": 116,
+          "observation": "Unrestricted agent execution requires an explicit trusted/wildcard setting."
+        }
+      ],
+      "failure_modes": [
+        "Anonymous callers can obtain node IDs and network/resource inventory and request agent-side work without a principal.",
+        "Allowed exec commands remain reachable under the default agent whitelist. Arbitrary shell access and TCP pivoting are conditional on an explicitly unrestricted/trusted agent; they are not established for default agents.",
+        "Other unguarded branches also accept state events and result/stream traffic; source/command binding is detailed in R04-SEC-007."
+      ],
+      "attack_preconditions": [
+        "Reachable /ws; a connected target node for command impact.",
+        "A non-browser WebSocket client can omit Origin. An external gateway or valid mTLS requirement may block the entrypoint."
+      ],
+      "assumptions_and_limits": [
+        "No live upgrade or command was attempted. Agent process identity and privileges were not measured; root execution is not assumed.",
+        "Independent agent allowlists and per-action restrictions can reject the forwarded request."
+      ],
+      "smallest_concrete_repair": [
+        "Introduce an explicit authenticated connection state: before authentication accept only the authentication/registration message; reject every command/result/stream/state message.",
+        "Bind a typed actor/node identity to the connection, authorize every target/action/session, and retain the agent allowlist."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Connect to the actual handler with no bearer, then send list_mesh and bounded command frames to a recording fake registry.",
+          "expected_after_repair": "Reject before inventory disclosure or any agent dispatch; no OS processes are needed.",
+          "requires": "HTTP/WebSocket handler integration with fake node sender",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Exercise permitted and denied commands on a disposable safe-default agent and a deliberately trusted canary separately.",
+          "expected_after_repair": "Unauthorized connection cannot dispatch in either mode; authorized agent whitelist behavior remains intact.",
+          "requires": "Explicitly authorized canary agents; never a production shell",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Confirm public ingress and external authentication/mTLS state; real agent validation is optional after the handler-level negative probe."
+      ],
+      "related_ids": [
+        "R04-SEC-005",
+        "R04-SEC-007"
+      ]
+    },
+    {
+      "id": "R04-SEC-002",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Public TOTP setup and QR handlers disclose or replace the administrator login secret",
+      "severity": "CRITICAL",
+      "reachability": "Remote anonymous, subject to Core ingress reachability",
+      "entrypoints": [
+        "GET /qr",
+        "/setup",
+        "POST /login"
+      ],
+      "entrypoint_to_sink": [
+        "The live mux directly registers setup, QR, and login handlers outside /api/.",
+        "HandleQR reads the active TOTP secret and returns a redirect whose provisioning URI contains it.",
+        "HandleSetup calls SetupTOTP for admin on every request, replacing the active secret, and renders the new provisioning material.",
+        "Login accepts a valid code from the active secret and creates a persisted session labelled admin."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3621,
+          "line_end": 3626,
+          "observation": "Login, setup, QR, status, and browser invite handlers are registered directly."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 135,
+          "line_end": 137,
+          "observation": "Non-API auth pages bypass the API bearer guard."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 407,
+          "line_end": 425,
+          "observation": "SetupTOTP deactivates the existing key and inserts a newly generated key."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 429,
+          "line_end": 478,
+          "observation": "The active key is used for TOTP verification and an admin session is persisted/cached."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 788,
+          "line_end": 830,
+          "observation": "Setup has no caller or first-bootstrap guard and renders the key/third-party QR image."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 915,
+          "line_end": 924,
+          "observation": "QR redirects to an external QR service with the provisioning URI containing the active secret."
+        }
+      ],
+      "failure_modes": [
+        "Anonymous disclosure of the active TOTP seed enables administrator login without resetting the existing seed.",
+        "Anonymous setup can replace the administrator seed, enabling takeover and locking out the previously enrolled authenticator.",
+        "Rendering the external QR image or following the QR redirect also sends enrollment material to a third-party service."
+      ],
+      "attack_preconditions": [
+        "Publicly reachable auth pages without an external auth gate.",
+        "For /qr an active key must exist; /setup creates one if needed."
+      ],
+      "assumptions_and_limits": [
+        "No secret was fetched, rendered, or included in this artifact. The third-party endpoint is established by source, not a measured network transfer."
+      ],
+      "smallest_concrete_repair": [
+        "Allow first enrollment only with an out-of-band one-time bootstrap capability; require an authenticated administrator and recent reauthentication for any later change.",
+        "Use POST plus CSRF protection for changes, and generate/display QR data locally without a third-party request.",
+        "Make unauthenticated QR/setup requests neither reveal provisioning material nor mutate the database."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Request setup and QR on an initialized disposable authenticator without credentials, then compare the active-key row before/after.",
+          "expected_after_repair": "401/403; no active-key mutation, provisioning URI, secret-bearing Location, or external image URL.",
+          "requires": "Temporary auth database and local HTTP handler",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Test first-bootstrap capability consumption and an authorized subsequent reset.",
+          "expected_after_repair": "Exactly one initial enrollment; later resets require the intended admin reauthentication.",
+          "requires": "Disposable bootstrap credentials",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Only isolated auth state may be used; a setup probe changes the login key in the current implementation."
+      ]
+    },
+    {
+      "id": "R04-SEC-003",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Mismatched context-key types cause the active node exec handler to treat every session as admin",
+      "severity": "HIGH",
+      "reachability": "Remote authenticated, including an invited guest session",
+      "entrypoints": [
+        "POST /api/nodes/exec"
+      ],
+      "entrypoint_to_sink": [
+        "The installed middleware writes the user label under middleware.ContextKeyUser.",
+        "The exec handler reads auth.ContextKeyUser, a different named key type, and defaults to admin when absent.",
+        "AuthorizeCommand therefore receives RoleAdmin, skipping the role policy while still applying the cell policy first."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 23,
+          "line_end": 27,
+          "observation": "The active middleware declares its own named context key type."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 149,
+          "line_end": 157,
+          "observation": "UserFor result is stored under that middleware key."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 33,
+          "line_end": 37,
+          "observation": "The auth package declares a distinct context key type."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5996,
+          "line_end": 6015,
+          "observation": "The handler reads the other key and defaults the label/role to admin."
+        },
+        {
+          "path": "nexus/internal/auth/commandpolicy.go",
+          "line_start": 309,
+          "line_end": 345,
+          "observation": "Cell restrictions run first, then the admin role bypasses role-specific restrictions."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7168,
+          "line_end": 7168,
+          "observation": "The active server uses the middleware package, not the older local middleware helper."
+        }
+      ],
+      "failure_modes": [
+        "Guest/member role policies are bypassed in the normal HTTP exec path.",
+        "This does not by itself bypass a cell BlockAll/denied list or the independent agent execution whitelist."
+      ],
+      "attack_preconditions": [
+        "Possession of any accepted opaque session token, including a browser invite session; a target node is needed for end-to-end execution."
+      ],
+      "assumptions_and_limits": [
+        "The context mismatch and fail-open default are static facts. No guest command was executed."
+      ],
+      "smallest_concrete_repair": [
+        "Use one shared typed principal/accessor across the actual middleware and handlers; fail closed if the principal is missing.",
+        "Resolve subject activity and per-device authorization before authorizing a command; remove the implicit admin fallback."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Run a guest request through the exact installed middleware chain into /api/nodes/exec with a guest-denied command and recording sender.",
+          "expected_after_repair": "403 and zero dispatches; an authorized admin request still reaches the expected policy.",
+          "requires": "Real handler composition with a disposable guest session; no OS command",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Handler integration can establish the regression without live nodes."
+      ],
+      "related_ids": [
+        "R04-SEC-004",
+        "R04-SEC-005"
+      ]
+    },
+    {
+      "id": "R04-SEC-004",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Any valid session can invoke administrative policy and credential-issuance APIs",
+      "severity": "HIGH",
+      "reachability": "Remote authenticated guest/member, with no administrator role required",
+      "entrypoints": [
+        "/api/users and /api/users/...",
+        "/api/policies/commands and /api/policies/commands/cell",
+        "POST /api/security/token/rotate",
+        "POST /api/connect/code followed by GET /c/<code>"
+      ],
+      "entrypoint_to_sink": [
+        "API middleware authenticates a label but does not enforce administrator authority.",
+        "Administrative user/policy routes call mutation functions without checking the caller role.",
+        "Token rotation accepts authTokens.Verify, which includes ordinary sessions, and returns the new shared admin bearer.",
+        "Connect-code creation also accepts any session; redeeming the code returns an installer containing the current shared admin bearer."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 706,
+          "line_end": 721,
+          "observation": "The shared token maps to admin; Verify also accepts any successfully looked-up session."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1830,
+          "line_end": 1836,
+          "observation": "The token store accepts opaque authenticator sessions regardless of role."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3742,
+          "line_end": 3787,
+          "observation": "The users route lists users and creates requested roles without an actor-role check."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3790,
+          "line_end": 3820,
+          "observation": "User deletion is exposed without an administrator check."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4016,
+          "line_end": 4040,
+          "observation": "Role and cell command policy setters have no actor authority check."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4853,
+          "line_end": 4863,
+          "observation": "Connect-code minting checks validity only."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4904,
+          "line_end": 4942,
+          "observation": "Minted code carries the current shared bearer into the publicly redeemable installer."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5128,
+          "line_end": 5185,
+          "observation": "Rotation accepts any valid bearer/session, accepts caller-selected persistence path/token, rotates, and returns the new token."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 852,
+          "line_end": 886,
+          "observation": "Persistence writes the caller-selected token into an environment file at the requested path."
+        }
+      ],
+      "failure_modes": [
+        "A low-privilege session can obtain a shared admin credential without needing a guessed token.",
+        "The same subject can alter command policies and manage users across the cluster.",
+        "Rotation can disrupt agents; its caller-selected env_path also permits writing token configuration to service-writable locations. Supplied token content is not constrained to a safe encoding."
+      ],
+      "attack_preconditions": [
+        "An accepted session token; public browser invite redemption can issue a guest session.",
+        "Persisted-file impact additionally requires the selected path to be writable by the Core process."
+      ],
+      "assumptions_and_limits": [
+        "Direct user listing is authenticated enumeration of IDs, labels, and roles; User does not expose a credential field.",
+        "No immediate code execution from environment-file content is claimed; later sourcing behavior and service write privileges would need a separate controlled probe."
+      ],
+      "smallest_concrete_repair": [
+        "Require an active administrator principal for credential minting/rotation and administrative policy/user mutations; add per-device checks for device-scoped changes.",
+        "Issue scoped enrollment credentials instead of embedding the global admin bearer in installers.",
+        "Choose the persistence path server-side and generate/validate a strict token encoding; reject embedded control characters and report persistence errors."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Use a disposable guest session against user/policy mutation, connect-code minting, and token rotation via the actual middleware.",
+          "expected_after_repair": "403; unchanged policies/token/file state and no enrollment code.",
+          "requires": "Temporary auth/policy DB and temporary persistence directory",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Run the authorized rotation flow with an arbitrary env_path and unsafe token encoding.",
+          "expected_after_repair": "Reject path override/unsafe token; only the fixed protected file can be changed.",
+          "requires": "Disposable Core process state; never rotate a live shared credential",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "No production rotation or user deletion. Capture only status/state comparisons, not returned credentials."
+      ],
+      "related_ids": [
+        "R04-SEC-003",
+        "R04-SEC-006"
+      ]
+    },
+    {
+      "id": "R04-SEC-005",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Cluster exec dispatch bypasses the command enforcer and device policy",
+      "severity": "HIGH",
+      "reachability": "Remote authenticated; also reachable anonymously through the separate WebSocket defect",
+      "entrypoints": [
+        "POST /api/cluster/exec",
+        "TypeCommand distrib on /ws"
+      ],
+      "entrypoint_to_sink": [
+        "The cluster HTTP handler selects request-specified or all live nodes.",
+        "It calls RunDistributed without AuthorizeCommand or a per-node permission check.",
+        "RunDistributed sends exec commands through the registry, bypassing policies enforced by /api/nodes/exec."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6084,
+          "line_end": 6159,
+          "observation": "Cluster exec selects nodes and runs distributed work without command/device authorization."
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 238,
+          "line_end": 247,
+          "observation": "The executor constructs exec and sends it directly to the registry."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6014,
+          "line_end": 6024,
+          "observation": "The single-node route contains the enforcer that is absent from the cluster route."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 374,
+          "line_end": 405,
+          "observation": "WebSocket distrib dispatch reaches the same executor."
+        }
+      ],
+      "failure_modes": [
+        "Role denials and cell BlockAll/allowlist settings in the Core can be bypassed by choosing the cluster execution API.",
+        "Repairing the context-key mismatch alone does not close this alternate dispatch path.",
+        "Agent-side whitelists still constrain execution; arbitrary commands require the explicit unrestricted/trusted configuration."
+      ],
+      "attack_preconditions": [
+        "An accepted HTTP session token, or the anonymous WebSocket entrypoint in R04-SEC-001.",
+        "A connected agent that permits the particular command."
+      ],
+      "assumptions_and_limits": [
+        "No command was dispatched; this is a missing-enforcement trace in the active route."
+      ],
+      "smallest_concrete_repair": [
+        "Authorize the authenticated actor and exact command separately for every target before sending distributed work.",
+        "Use one enforcement boundary shared by single-node, distributed, terminal, and proxy dispatch; preserve per-cell denial semantics."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Set a cell BlockAll and a guest role denial, then submit equivalent work to single-node and cluster APIs using a fake sender.",
+          "expected_after_repair": "Both deny and the blocked node receives no command, including mixed-target batches.",
+          "requires": "Temporary policy DB and a recording registry",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "The handler regression requires no shell or real agent."
+      ],
+      "related_ids": [
+        "R04-SEC-001",
+        "R04-SEC-003",
+        "R04-SEC-004"
+      ]
+    },
+    {
+      "id": "R04-SEC-006",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Signed enrollment and recovery return the cluster admin bearer regardless of invite role or group",
+      "severity": "HIGH",
+      "reachability": "Remote holder of a valid signed enrollment or recovery invite",
+      "entrypoints": [
+        "/api/invites/redeem with a valid signed invite"
+      ],
+      "entrypoint_to_sink": [
+        "The public redemption route verifies the signed claim, then reads authTokens.Current.",
+        "It returns that shared bearer alongside the role/group metadata rather than a credential scoped to those claims.",
+        "The same bearer authenticates as admin on the API and is accepted for agent registration.",
+        "Each redemption also returns a fresh 90-day recovery invite; that invite can retrieve a later rotated shared bearer."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3638,
+          "line_end": 3692,
+          "observation": "The active signed-invite route returns the current shared token and a newly minted recovery invite; role/group are only output fields."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1061,
+          "line_end": 1080,
+          "observation": "Invite signature verification uses HMAC comparison and parses the signed claim."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 706,
+          "line_end": 715,
+          "observation": "The returned shared token resolves directly to admin."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 158,
+          "line_end": 196,
+          "observation": "Agent admission and heartbeat accept a shared token with caller-selected node/group fields."
+        },
+        {
+          "path": "omegavps.sh",
+          "line_start": 298,
+          "line_end": 311,
+          "observation": "The installer redeems the invite and consumes the returned environment fields."
+        },
+        {
+          "path": "omegavps.sh",
+          "line_start": 1066,
+          "line_end": 1096,
+          "observation": "The shared token is persisted to agent configuration and a recovery invite is stored locally."
+        }
+      ],
+      "failure_modes": [
+        "A member/guest or group-limited invite confers the API power of the cluster admin token.",
+        "Compromise of one enrolled device exposes a credential usable as the administrator and as another device.",
+        "Rotating only the shared bearer does not revoke an outstanding signed recovery invite. Repeated recovery redemption renews access while the signing key remains trusted; no device-bound revocation family is checked."
+      ],
+      "attack_preconditions": [
+        "A valid unexpired signed invite or an unused recovery invite and reachable redemption route.",
+        "For post-rotation reentry, the same signing key must still be accepted and the invite must remain unexpired/unused."
+      ],
+      "assumptions_and_limits": [
+        "This does not allege forgery of the HMAC signature or expose any invite/token value.",
+        "Role/group scoping may be an intended product constraint; independently of that intent, the credential returned is objectively the global administrator bearer."
+      ],
+      "smallest_concrete_repair": [
+        "Return a distinct device credential bound to node ID, group, role, audience, and a revocable enrollment record; do not return the admin bearer.",
+        "Bind recovery to that enrollment and an absolute lifetime/revocation generation. Revoke the recovery family when an enrollment is removed or security rotation requires it."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Redeem a disposable signed low-role/group invite and attempt an admin-only action and a different-group/node registration using the returned credential.",
+          "expected_after_repair": "Both forbidden; the intended device/group can register with its own scoped identity.",
+          "requires": "Disposable signing key and Core; inspect authorization decisions without logging credentials",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Rotate/revoke an enrollment and try its saved recovery invite.",
+          "expected_after_repair": "Revoked recovery cannot obtain a replacement credential; valid recovery restores only the original scoped device.",
+          "requires": "Isolated state and an explicit recovery revocation policy",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Master must define intended role/group/recovery semantics and test with disposable credentials; do not rotate or redeem production material."
+      ],
+      "related_ids": [
+        "R04-SEC-004",
+        "R04-SEC-007",
+        "R04-SEC-011"
+      ]
+    },
+    {
+      "id": "R04-SEC-007",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Agent protocols authenticate a shared secret or human session without binding the device or result origin",
+      "severity": "HIGH",
+      "reachability": "Remote enrolled-token holder; micro endpoints additionally accept any valid human session",
+      "entrypoints": [
+        "Authenticated /ws heartbeats and TypeResult",
+        "/api/micro/heartbeat",
+        "/api/micro/poll",
+        "/api/micro/result"
+      ],
+      "entrypoint_to_sink": [
+        "A WebSocket heartbeat proves only the shared token and claims its own node ID; registry registration replaces an existing connection under that ID.",
+        "Later heartbeat updates use the message node ID rather than enforcing the connection-bound ID.",
+        "The micro routes call authTokens.Verify, which also accepts guest browser sessions, then trust the requested node ID for heartbeat/poll.",
+        "Both micro and WebSocket result dispatch match only CmdID; the sender identity is not compared with the pending command owner."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 158,
+          "line_end": 196,
+          "observation": "Shared credential validation, caller-chosen first node ID, and later message-selected heartbeat updates."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 87,
+          "line_end": 108,
+          "observation": "Register closes and replaces an existing connection using the same claimed node ID."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5008,
+          "line_end": 5039,
+          "observation": "Micro auth accepts any token recognized by the shared token/session verifier."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5064,
+          "line_end": 5064,
+          "observation": "Micro heartbeat updates the request-selected node and group."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5077,
+          "line_end": 5091,
+          "observation": "Micro poll returns a command for the request-selected node after token validity only."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5109,
+          "line_end": 5120,
+          "observation": "Micro result accepts any verified token and caller-provided node/CmdID."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 664,
+          "line_end": 675,
+          "observation": "microHub.deliver ignores its nodeID parameter and matches only CmdID."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 311,
+          "line_end": 318,
+          "observation": "The WebSocket read loop forwards results without a source principal."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 331,
+          "line_end": 349,
+          "observation": "DeliverResult matches pending work by CmdID without checking the sender node."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1830,
+          "line_end": 1836,
+          "observation": "The same verifier accepts opaque human sessions."
+        }
+      ],
+      "failure_modes": [
+        "An enrolled device can impersonate another node ID, replace its connection, and falsify node/group telemetry.",
+        "A human guest session can poll another micro cell queue and obtain pending command content.",
+        "A caller that knows a pending CmdID can inject its completion without being that node; arbitrary CmdID guessing is not assumed."
+      ],
+      "attack_preconditions": [
+        "Node impersonation needs the shared node credential; micro impersonation needs any valid API session.",
+        "A target node ID is required and is obtainable through inventory where authorized or through R04-SEC-001. Result forgery additionally requires a pending CmdID."
+      ],
+      "assumptions_and_limits": [
+        "No live node was disconnected or polled.",
+        "A dedicated per-node authentication layer outside these handlers was not observed; any external admission service needs live verification."
+      ],
+      "smallest_concrete_repair": [
+        "Separate browser principals from device credentials and bind each device credential to an immutable node ID/group.",
+        "Enforce that identity on every heartbeat, poll, stream, result, and session action.",
+        "Check pending command node plus connection/enrollment generation before accepting a result; duplicate IDs must require authorized replacement."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Use a guest session and two disposable device identities to attempt cross-node heartbeat/poll/result requests.",
+          "expected_after_repair": "Human session denied on agent routes; wrong device cannot read a queue, alter telemetry, or finish work.",
+          "requires": "In-memory micro hub/registry and temporary session DB",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Register an unauthorized duplicate ID and send a result with a known CmdID from the wrong connection.",
+          "expected_after_repair": "Original authorized connection stays registered; pending result is unchanged.",
+          "requires": "Local WebSocket pairs and fake command state; no OS process",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "If exercised with real devices, use isolated canaries because duplicate registration currently closes the legitimate connection."
+      ],
+      "related_ids": [
+        "R04-SEC-001",
+        "R04-SEC-006"
+      ]
+    },
+    {
+      "id": "R04-SEC-008",
+      "user_enum_status": "IMPLEMENTED_UNWIRED",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Slot redemption is atomic bookkeeping but is not enforced by actual device admission",
+      "severity": "HIGH",
+      "reachability": "Remote shared-token holder bypasses quota; opaque slot-invite holder can reserve arbitrary cell IDs",
+      "entrypoints": [
+        "POST /api/invites/redeem-slot",
+        "/ws heartbeat registration",
+        "/api/micro/heartbeat"
+      ],
+      "entrypoint_to_sink": [
+        "The slot endpoint takes token/cell ID/company/resource from the request and records a reservation.",
+        "SlotManager serializes a dedicated-connection BEGIN IMMEDIATE transaction and checks max uses/resource quota.",
+        "Successful redemption only returns metadata; neither WebSocket nor micro admission consumes or checks a reservation.",
+        "The same-company limit only runs for a nonempty caller-supplied company string."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4121,
+          "line_end": 4152,
+          "observation": "Slot redemption forwards caller-provided company/resource/cell ID and returns reservation metadata."
+        },
+        {
+          "path": "nexus/internal/auth/invite_slots.go",
+          "line_start": 258,
+          "line_end": 281,
+          "observation": "The manager uses a mutex and dedicated-connection transaction before quota reads."
+        },
+        {
+          "path": "nexus/internal/auth/invite_slots.go",
+          "line_start": 304,
+          "line_end": 375,
+          "observation": "Unique cell checks, quota reads, conditional usage update, and commit are present."
+        },
+        {
+          "path": "nexus/internal/auth/invite_slots.go",
+          "line_start": 342,
+          "line_end": 349,
+          "observation": "Company enforcement trusts the submitted string and skips an empty company."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 158,
+          "line_end": 178,
+          "observation": "Actual WebSocket registration checks the shared token/capacity but no slot reservation."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5036,
+          "line_end": 5064,
+          "observation": "Actual micro registration accepts a token and request fields with no slot lookup."
+        }
+      ],
+      "failure_modes": [
+        "A holder of the shared join credential can register devices without redeeming a resource slot.",
+        "The provider/company diversity restriction is bypassable with empty or differing client-asserted company values.",
+        "A slot invite holder can reserve quota for arbitrary unproven cell IDs, potentially consuming the invitation before genuine devices enroll."
+      ],
+      "attack_preconditions": [
+        "A shared join credential for admission bypass, or a valid opaque slot invite for reservation manipulation.",
+        "Enforcement of resource/provider quotas must be part of the intended admission policy; if bookkeeping is the sole intent, the gap should be stated explicitly in product claims."
+      ],
+      "assumptions_and_limits": [
+        "The fixed transaction is not reported as a concurrent oversubscription race. It was read but not executed.",
+        "Opaque DB slot/browser invites are distinct from signed enrollment/recovery invites; success in one flow does not demonstrate enforcement in the other."
+      ],
+      "smallest_concrete_repair": [
+        "Make successful slot redemption issue a device-bound admission capability and require it at every node admission path.",
+        "Tie reservation lifecycle to a durable enrolled identity; verify provider identity from a trusted source if provider limits are security requirements.",
+        "Preserve the existing transaction/CAS checks; normalizing an untrusted company string alone is insufficient."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Attempt WebSocket and micro admission for a cell with no reservation and for an exhausted/zero-slot invite.",
+          "expected_after_repair": "Admission denied before node registration; a valid device-bound reservation succeeds exactly within quota.",
+          "requires": "Disposable registry, slot DB, and node identities",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Redeem using empty/mixed-case company strings and an unproven cell ID.",
+          "expected_after_repair": "Provider limits follow verified provider identity, and reservations require device ownership; existing concurrency assertions remain.",
+          "requires": "Trusted provider identity policy and temporary slot DB",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Confirm whether quota/diversity are admission promises and how provider identity can be verified; no production invite consumption."
+      ],
+      "related_ids": [
+        "R04-SEC-006",
+        "R04-SEC-007"
+      ]
+    },
+    {
+      "id": "R04-SEC-009",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Soft-deleting a user does not revoke sessions, and deleted admins retain the permission shortcut",
+      "severity": "HIGH",
+      "reachability": "Remote previously authenticated user after account deletion",
+      "entrypoints": [
+        "Any API using a previously issued session",
+        "/vnc and /vnc/ws permission evaluation"
+      ],
+      "entrypoint_to_sink": [
+        "DeleteUser marks Active=false and removes explicit device permission rows, but does not invalidate authenticator sessions.",
+        "The token lookup validates only session existence/expiry and label; it never checks whether the user is active.",
+        "GetUserByLabel still returns the inactive in-memory user; GetDevicePermission grants full control to RoleAdmin without testing Active.",
+        "The VNC permission callback uses those lookups."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/permissions.go",
+          "line_start": 407,
+          "line_end": 415,
+          "observation": "User-by-label lookup does not filter inactive records."
+        },
+        {
+          "path": "nexus/internal/auth/permissions.go",
+          "line_start": 432,
+          "line_end": 453,
+          "observation": "Deletion is a soft delete and removes device permissions, without session invalidation."
+        },
+        {
+          "path": "nexus/internal/auth/permissions.go",
+          "line_start": 526,
+          "line_end": 533,
+          "observation": "Admin full-control shortcut does not check Active."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 482,
+          "line_end": 515,
+          "observation": "Session validation checks cache/database and expiry, not the user account state."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1830,
+          "line_end": 1836,
+          "observation": "The live verifier returns the session label without checking account activity."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1864,
+          "line_end": 1879,
+          "observation": "VNC authority uses GetUserByLabel and Can."
+        }
+      ],
+      "failure_modes": [
+        "Deleting an account leaves its unexpired bearer sessions accepted by the API.",
+        "In the running process, a deleted admin continues receiving the RoleAdmin full-control shortcut for VNC/device checks.",
+        "Persisted sessions are not deleted by account deletion, so a process restart does not itself establish revocation of general API authentication."
+      ],
+      "attack_preconditions": [
+        "A session issued before deletion and not independently logged out/expired.",
+        "For the admin permission shortcut, the soft-deleted admin record remains in the running permission manager."
+      ],
+      "assumptions_and_limits": [
+        "The admin shortcut after reloading the permission cache was not established; the claim is limited to the live in-memory record.",
+        "No account was deleted and no session was tested."
+      ],
+      "smallest_concrete_repair": [
+        "Bind sessions to a stable subject ID and check active status at authentication and permission boundaries.",
+        "Delete/revoke all subject sessions and invalidate caches on deletion; apply an explicit revocation policy to already-open connections.",
+        "Require Active before the admin shortcut."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Create a subject/session, delete the subject, and replay API/VNC permission checks before and after reopening the auth DB.",
+          "expected_after_repair": "Authentication and permission checks fail immediately and after restart; no accepted session remains.",
+          "requires": "Temporary auth/permission DB; disposable subjects",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Use disposable accounts only; production deletion is outside this review."
+      ],
+      "related_ids": [
+        "R04-SEC-004"
+      ]
+    },
+    {
+      "id": "R04-SEC-010",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Browser invite consumption is non-atomic and ignores failures before issuing a session",
+      "severity": "MEDIUM",
+      "reachability": "Remote holder of a valid opaque browser invite; concurrent requests or DB errors trigger the failure",
+      "entrypoints": [
+        "/invite/<token>"
+      ],
+      "entrypoint_to_sink": [
+        "HandleInvite first calls ValidateInvite, which separately reads used/expiry.",
+        "UseInvite unconditionally updates the invite row; it has no used=0 compare-and-set or affected-row check.",
+        "The handler ignores the consumption error and the session INSERT error, then caches the session and sets a cookie."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3626,
+          "line_end": 3626,
+          "observation": "The browser invite handler is directly registered."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 559,
+          "line_end": 583,
+          "observation": "Validation and unconditional consumption are separate operations."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 845,
+          "line_end": 887,
+          "observation": "Consumption, random-read, and session persistence errors are ignored before caching/issuing a session."
+        }
+      ],
+      "failure_modes": [
+        "Concurrent requests can validate the same unused invite and each receive an independent 24-hour session.",
+        "An unsuccessful consumption write can still grant a cached session, leaving the invite reusable.",
+        "An unsuccessful session INSERT can still appear successful in memory and then lose the issued session on restart."
+      ],
+      "attack_preconditions": [
+        "An unused valid browser invite; concurrent redemption or a database write failure."
+      ],
+      "assumptions_and_limits": [
+        "This is the browser invite path, not SlotManager.RedeemSlot, whose quota transaction already exists.",
+        "No concurrency or fault injection was executed."
+      ],
+      "smallest_concrete_repair": [
+        "Consume via conditional UPDATE ... WHERE used=0 with RowsAffected==1 and insert the session in one transaction.",
+        "Check random generation and every DB error; add the cache entry/cookie only after a successful commit."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Coordinate multiple redeemers of one browser invite with barriers, not sleeps, and count persisted/issued sessions.",
+          "expected_after_repair": "Exactly one redemption succeeds and exactly one corresponding session is persisted.",
+          "requires": "Temporary file DB and local handlers",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Inject consumption/session INSERT failure and reopen the database.",
+          "expected_after_repair": "No success cookie or cached session on failure; successful sessions survive restart.",
+          "requires": "Disposable auth DB and a controlled failure hook or DB lock",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Only disposable invites and a temporary database; later execution belongs to master."
+      ]
+    },
+    {
+      "id": "R04-SEC-011",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Signed-invite replay protection fails open when its local ledger is missing or corrupt",
+      "severity": "MEDIUM",
+      "reachability": "Conditional replay by a previously used signed-invite holder after state loss/restart",
+      "entrypoints": [
+        "/api/invites/redeem after a Core restart or working-directory/state change"
+      ],
+      "entrypoint_to_sink": [
+        "Startup loads a JSON used-UID ledger from a relative data directory.",
+        "Missing, empty, unreadable, or malformed state is ignored, leaving no remembered consumed IDs on a fresh process.",
+        "Redemption rewrites the entire ledger in place with os.WriteFile rather than an atomic durable replacement.",
+        "The unchanged signing key still verifies a previously used, unexpired invite, so missing usage state permits reuse."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1800,
+          "line_end": 1803,
+          "observation": "Used-invite state is located under a working-directory-relative data_<nexusID> directory."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1083,
+          "line_end": 1097,
+          "observation": "Loader silently returns for read/empty failures and ignores malformed JSON."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1101,
+          "line_end": 1120,
+          "observation": "In-process UID locking is present, but persistence rewrites the whole JSON file in place."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3661,
+          "line_end": 3683,
+          "observation": "The signed-invite redemption decision depends on signature validation plus this used-UID state."
+        }
+      ],
+      "failure_modes": [
+        "Crash/partial write, missing restore state, or starting with a different working directory can reset single-use enforcement.",
+        "Previously consumed unexpired invites become replayable while the signing key remains valid.",
+        "A UID is consumed before the response is delivered; an interrupted successful response can also strand a legitimate client without its returned recovery material."
+      ],
+      "attack_preconditions": [
+        "For replay, the attacker needs the old signed invite and a separate state-loss/restart condition; the remote caller is not shown capable of deleting the ledger.",
+        "The invite must remain unexpired and the signing key must remain accepted."
+      ],
+      "assumptions_and_limits": [
+        "No crash, file corruption, or replay was induced. The ordinary in-process mutex prevents simple same-process double redemption.",
+        "Backup/restore and stable service working-directory guarantees were not verified live."
+      ],
+      "smallest_concrete_repair": [
+        "Persist consumed UIDs transactionally with enrollment records and uniqueness; refuse or explicitly quarantine corrupt/unreadable replay state.",
+        "Use a configured stable state path and a documented restore/revocation procedure. If retaining JSON, use checked atomic replacement plus appropriate durability.",
+        "Define a device-bound idempotent recovery for a committed enrollment whose response was lost."
+      ],
+      "proposed_probes": [
+        {
+          "description": "In a temporary state directory, consume an invite, restart with truncated/unreadable/missing ledger variants, and attempt reuse.",
+          "expected_after_repair": "Fail closed or require explicit recovery; never silently treat corrupted prior state as a fresh ledger.",
+          "requires": "Disposable signing key, temporary files, and isolated server state",
+          "execution_status": "NOT_RUN"
+        },
+        {
+          "description": "Interrupt response delivery after a committed redemption and recover the same attested device.",
+          "expected_after_repair": "Recovery neither duplicates enrollment nor discloses a shared admin credential.",
+          "requires": "An explicit device-bound retry/recovery design",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Master must verify actual service state directories, backups, and restore behavior; destructive state probes belong only in a sandbox."
+      ],
+      "related_ids": [
+        "R04-SEC-006"
+      ]
+    },
+    {
+      "id": "R04-SEC-012",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Untrusted forwarding headers select login and request throttle identities",
+      "severity": "MEDIUM",
+      "reachability": "Remote anonymous if the origin is directly reachable or an edge preserves attacker-supplied forwarding headers",
+      "entrypoints": [
+        "POST /login with changing X-Forwarded-For or X-Real-IP"
+      ],
+      "entrypoint_to_sink": [
+        "ipFromRequest trusts the first X-Forwarded-For element or X-Real-IP without checking the network peer.",
+        "HandleLogin keys TOTP attempt backoff by that value.",
+        "Active generic rate/DDoS middleware also uses request-provided X-Forwarded-For rather than a trusted-proxy boundary."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 167,
+          "line_end": 182,
+          "observation": "Caller-supplied forwarded IP headers take precedence over RemoteAddr."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 647,
+          "line_end": 682,
+          "observation": "The derived client IP controls login backoff and failure accounting."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 111,
+          "line_end": 118,
+          "observation": "Generic rate-limit identity uses X-Forwarded-For when present."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 203,
+          "line_end": 249,
+          "observation": "DDoS IP selection also accepts forwarded client IP."
+        }
+      ],
+      "failure_modes": [
+        "A single remote peer can change the dedicated login-throttle bucket by changing a header.",
+        "The attacker can also attribute failures to a chosen header IP and potentially interfere with that address bucket.",
+        "This weakens TOTP brute-force defenses; a successful code guess, rate, or denial-of-service capacity has not been measured."
+      ],
+      "attack_preconditions": [
+        "No trusted edge policy stripping/overwriting forwarding headers, or direct access to the Core origin."
+      ],
+      "assumptions_and_limits": [
+        "An edge that securely overwrites these headers and restricts origin access can mitigate this path. That deployment fact is unknown.",
+        "No TOTP guessing or load test was run."
+      ],
+      "smallest_concrete_repair": [
+        "Accept forwarded identity only from configured trusted proxy CIDRs; otherwise key by parsed RemoteAddr.",
+        "Apply bounded per-account and overall login limits in addition to network identity, with bounded/expiring bucket storage."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Submit failed logins from one RemoteAddr while varying forwarded IP headers; repeat with a configured trusted proxy.",
+          "expected_after_repair": "Untrusted header changes cannot reset the peer/account backoff; trusted proxy normalization is explicit and tested.",
+          "requires": "Local handlers with a controllable clock and disposable auth state",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Inspect actual reverse-proxy header rewriting and origin firewall rules; avoid real-account lockout."
+      ]
+    },
+    {
+      "id": "R04-SEC-013",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "TLS initialization and requested mTLS can degrade to weaker transport after configuration errors",
+      "severity": "MEDIUM",
+      "reachability": "Conditional deployment failure; not a demonstrated remote trigger",
+      "entrypoints": [
+        "Core startup TLS auto-configuration",
+        "NEXUS_MTLS_CA configuration"
+      ],
+      "entrypoint_to_sink": [
+        "The default startup path asks ensureNexusTLS for a configuration; a nil result leaves the listener unwrapped and continues.",
+        "Key/certificate generation or reload failures can return nil. With no explicit cert/key paths, the final server branch serves the unwrapped listener.",
+        "Requested mTLS returns an ordinary TLS configuration after unreadable/invalid CA material or failed CA generation."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1806,
+          "line_end": 1820,
+          "observation": "Explicit plaintext requires a debug override, but automatic TLS failure only warns and continues."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1208,
+          "line_end": 1212,
+          "observation": "TLS key generation failure returns nil."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1230,
+          "line_end": 1256,
+          "observation": "Certificate generation/reload errors can return nil."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1262,
+          "line_end": 1294,
+          "observation": "CA read/generation/parse failure falls back to TLS-only instead of enforcing requested client certificates."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7234,
+          "line_end": 7245,
+          "observation": "With no explicit cert/key, the final branch serves the listener as configured earlier."
+        }
+      ],
+      "failure_modes": [
+        "Under TLS auto-configuration failure, an operator can receive a running plaintext service without the explicit insecure override intended by startup policy.",
+        "A deployment that requested mTLS may accept clients without certificates after a CA error, exposing application handlers otherwise assumed protected."
+      ],
+      "attack_preconditions": [
+        "A TLS generation/load failure with no final explicit cert/key fallback, or invalid/unreadable requested mTLS CA configuration.",
+        "Reachable listener without another transport/auth boundary."
+      ],
+      "assumptions_and_limits": [
+        "Normal successful auto-TLS is not alleged to be plaintext. No live TLS or certificate state was inspected.",
+        "The explicit TLS_CERT_PATH/TLS_KEY_PATH serving path has additional behavior and is not assumed to follow the nil-config plaintext branch."
+      ],
+      "smallest_concrete_repair": [
+        "Return startup errors for failed TLS initialization or requested mTLS configuration; require the existing explicit insecure override for any plaintext listener.",
+        "Reject invalid requested certificates/CA rather than silently weakening the configured authentication policy."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Use temporary invalid/unreadable CA files and forced auto-certificate failures in isolated startup tests.",
+          "expected_after_repair": "Startup fails with a clear error; no plaintext or TLS-only listener survives a requested stronger configuration.",
+          "requires": "Disposable filesystem, isolated listen address, and no production cert material",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Confirm actual TLS termination, configured client-certificate policy, and service startup behavior in a sandbox."
+      ]
+    },
+    {
+      "id": "R04-SEC-014",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "The Go client installer writes the agent bearer configuration with mode 0644 and ignores write errors",
+      "severity": "MEDIUM",
+      "reachability": "Local unprivileged user on a typical multi-user Linux host; indirect cluster impact when the stored bearer is shared admin",
+      "entrypoints": [
+        "client omegavps install flow writing /opt/omegavps/sentry.env"
+      ],
+      "entrypoint_to_sink": [
+        "The installer creates parent paths with 0755 and formats NEXUS_AUTH_TOKEN into sentry.env.",
+        "os.WriteFile requests mode 0644 and its error is ignored.",
+        "Typical umask 022 leaves a newly created file readable by other local users; no subsequent chmod hardens this Go installer path."
+      ],
+      "evidence": [
+        {
+          "path": "client/cmd/omegavps/main.go",
+          "line_start": 551,
+          "line_end": 571,
+          "observation": "The Go installer creates 0755 directories and writes bearer-containing configuration with 0644 without checking errors."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3686,
+          "line_end": 3692,
+          "observation": "The signed enrollment route supplies the global bearer used by the enrollment configuration."
+        },
+        {
+          "path": "omegavps.sh",
+          "line_start": 1111,
+          "line_end": 1114,
+          "observation": "The separate shell installer explicitly chmods configuration to 600; the claim is limited to the Go installer."
+        }
+      ],
+      "failure_modes": [
+        "Other local users can read the stored bearer under common Linux permissions and use whatever cluster authority it confers.",
+        "A failed configuration write can be reported as an installation step having completed, causing inconsistent recovery or registration behavior."
+      ],
+      "attack_preconditions": [
+        "The Go installer path is used, a new file is created with permissive effective mode, and an untrusted local account can traverse the install directory.",
+        "Existing file modes and umask may tighten access; Windows ACL behavior is not established by POSIX mode arguments."
+      ],
+      "assumptions_and_limits": [
+        "No filesystem credential contents, mode, umask, or live installation was inspected.",
+        "The separate shell installer already applies chmod 600; this finding does not claim every installer writes world-readable config."
+      ],
+      "smallest_concrete_repair": [
+        "Write configuration atomically with owner-only permissions, explicitly harden an existing file, and check all directory/write/rename errors.",
+        "Protect recovery artifacts with equivalent permissions and avoid storing the shared administrator bearer in the agent configuration."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Factor the file-writing boundary for a temporary Linux directory; exercise fresh/existing permissive files and an unwritable destination.",
+          "expected_after_repair": "Effective mode is owner-only in both success cases; write failures abort installation clearly without a partial config.",
+          "requires": "Master-executed Linux filesystem test; no real credential values",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Measure actual host ACLs, umask, install path, and multi-user exposure without reading or disclosing the bearer."
+      ],
+      "related_ids": [
+        "R04-SEC-006"
+      ]
+    },
+    {
+      "id": "R04-SEC-015",
+      "user_enum_status": "BROKEN",
+      "validation": {
+        "method": "local static entrypoint-to-sink trace",
+        "executed_probe": false,
+        "runtime_reproduction": false
+      },
+      "title": "Default authenticator startup writes generated HMAC key material to application logs",
+      "severity": "LOW",
+      "reachability": "Local/log-reader exposure on startup without an environment-provided JWT secret",
+      "entrypoints": [
+        "auth.NewAuthenticator initialization with no JWT_HMAC_SECRET"
+      ],
+      "entrypoint_to_sink": [
+        "NewAuthenticator obtains an HMAC secret and constructs the JWT manager.",
+        "When no secret is configured, getOrGenerateHMACSecret generates it and passes the raw secret value into an Info log field."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 267,
+          "line_end": 277,
+          "observation": "Authenticator initialization calls getOrGenerateHMACSecret and constructs JWTManager."
+        },
+        {
+          "path": "nexus/internal/auth/jwt.go",
+          "line_start": 585,
+          "line_end": 606,
+          "observation": "The environment-missing branch logs the generated secret under a secret_hex field."
+        }
+      ],
+      "failure_modes": [
+        "Application log collectors/readers receive generated signing-key material.",
+        "The generated key is ephemeral, so restart continuity for JWT consumers would also require an explicit configured key."
+      ],
+      "attack_preconditions": [
+        "No configured JWT_HMAC_SECRET and access to emitted application logs."
+      ],
+      "assumptions_and_limits": [
+        "The live Core API trace uses the shared bearer/opaque sessions; this review found no active JWT token-issuance/validation call from those HTTP handlers. Current API-token forgery using this key is not claimed.",
+        "No log or environment values were read or reproduced. An unused key still should not be logged."
+      ],
+      "smallest_concrete_repair": [
+        "Remove the secret value from logs; log only that managed key configuration is required.",
+        "If JWTs become an active auth path, require securely provisioned stable key material and explicit rotation rather than logging an ephemeral key."
+      ],
+      "proposed_probes": [
+        {
+          "description": "Capture initialization logs with a generated disposable secret and test that raw, encoded, and formatted key representations are absent.",
+          "expected_after_repair": "No secret material appears in structured fields or rendered output.",
+          "requires": "Local logger capture with disposable bytes; never snapshot the secret into test output",
+          "execution_status": "NOT_RUN"
+        }
+      ],
+      "live_requirements": [
+        "Confirm log distribution/retention and whether any deployed JWT consumer is actually wired; no secret retrieval is necessary."
+      ]
+    }
+  ],
+  "immediate_repair_scopes": [
+    {
+      "priority": 1,
+      "findings": [
+        "R04-SEC-001"
+      ],
+      "production_files": [
+        "nexus/cmd/server/ws.go"
+      ],
+      "new_tests": [
+        "nexus/cmd/server/ws_auth_property_test.go (proposed; not created)"
+      ],
+      "bounded_change": "Gate every inbound message on an authenticated connection state. Before authentication allow only the credential-bearing registration/authentication flow; reject command, result, state, and stream frames. Preserve valid agent and header-authenticated client behavior.",
+      "failing_regressions": [
+        "Missing-bearer connection cannot enumerate nodes or cause terminal/proxy/distributed dispatch.",
+        "Pre-auth result/state/stream frames cannot mutate recording dependencies."
+      ],
+      "coordination": "No distributed-fabric implementation changes; master owns executor/distributed enforcement and shared ledger integration.",
+      "implementation_status": "NOT_STARTED; remain read-only until assigned"
+    },
+    {
+      "priority": 2,
+      "findings": [
+        "R04-SEC-002"
+      ],
+      "production_files": [
+        "nexus/internal/auth/auth.go"
+      ],
+      "new_tests": [
+        "nexus/internal/auth/bootstrap_security_test.go (proposed; not created)"
+      ],
+      "bounded_change": "Close unauthenticated QR/seed export and repeat setup. First enrollment requires an out-of-band one-time bootstrap capability; later reset requires active admin reauthentication. Generate QR locally.",
+      "failing_regressions": [
+        "Unauthenticated initialized setup/QR requests cannot disclose provisioning material or change active secret.",
+        "Bootstrap capability is consumed once; authenticated reset remains possible."
+      ],
+      "coordination": "Define first-bootstrap capability provisioning with master before implementation; avoid replacing the broader identity architecture in this patch.",
+      "implementation_status": "NOT_STARTED; remain read-only until assigned"
+    },
+    {
+      "priority": 3,
+      "findings": [
+        "R04-SEC-003",
+        "R04-SEC-004"
+      ],
+      "production_files": [
+        "nexus/cmd/server/middleware/middleware.go",
+        "nexus/cmd/server/main.go",
+        "nexus/internal/auth/auth.go (shared principal/accessor only if chosen)"
+      ],
+      "new_tests": [
+        "Actual-middleware handler authorization regressions (proposed; not created)"
+      ],
+      "bounded_change": "Make middleware and handlers share one principal accessor, reject missing/inactive identity, and require admin authority on rotation, connect-code issuance, and policy/user mutations.",
+      "failing_regressions": [
+        "Guest/member exec uses its real role.",
+        "Guest cannot mint global credentials, rotate the token, or edit policies/users."
+      ],
+      "coordination": "Coordinate shared-principal file changes with master; cluster execution policy is R04-SEC-005 and remains master-owned.",
+      "implementation_status": "NOT_STARTED; remain read-only until assigned"
+    }
+  ],
+  "trust_boundary_trace": [
+    {
+      "boundary": "Internet to Core HTTP/WebSocket mux",
+      "actual": "The active middleware guards /api/ except explicit public enrollment/micro routes. /ws and auth pages bypass that guard; some non-API handlers such as VNC apply their own checks.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7168,
+          "line_end": 7168,
+          "observation": "Installed outer chain."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 125,
+          "line_end": 158,
+          "observation": "Actual API guard and public allowlist."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3620,
+          "line_end": 3630,
+          "observation": "Auth pages direct, VNC separately wrapped."
+        }
+      ]
+    },
+    {
+      "boundary": "Human session versus cluster administrator",
+      "actual": "The shared bearer resolves to admin; opaque sessions resolve to labels. Most administrative handlers authenticate token validity without checking role, and the exec handler reads the wrong principal key.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 706,
+          "line_end": 721,
+          "observation": "Token/session trust union."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1830,
+          "line_end": 1836,
+          "observation": "Opaque-session lookup."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5996,
+          "line_end": 6015,
+          "observation": "Wrong-key admin fallback."
+        }
+      ]
+    },
+    {
+      "boundary": "Signed invite versus admitted device",
+      "actual": "HMAC validation and single-use UID tracking lead to the shared administrator credential, not a scoped device identity. The separate opaque slot reservation is not consulted at admission.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3661,
+          "line_end": 3692,
+          "observation": "Signed redemption."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4121,
+          "line_end": 4152,
+          "observation": "Separate slot redemption."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 158,
+          "line_end": 178,
+          "observation": "Actual WS admission."
+        }
+      ]
+    },
+    {
+      "boundary": "Core dispatch versus agent execution",
+      "actual": "Core WS and cluster dispatch have authorization gaps; the real cmd/agent local executor still applies its whitelist, with interactive terminal/proxy refused unless execution is explicitly unrestricted.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line_start": 238,
+          "line_end": 247,
+          "observation": "Exec dispatch."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 641,
+          "line_end": 678,
+          "observation": "Agent allowlist boundary."
+        },
+        {
+          "path": "sentry/cmd/agent/terminal.go",
+          "line_start": 87,
+          "line_end": 93,
+          "observation": "Default terminal restriction."
+        },
+        {
+          "path": "sentry/cmd/agent/proxy.go",
+          "line_start": 76,
+          "line_end": 82,
+          "observation": "Default proxy restriction."
+        }
+      ]
+    }
+  ],
+  "registration_persistence_and_recovery": {
+    "classification": "IMPLEMENTED_UNVERIFIED",
+    "summary": "Node metadata, human sessions, and signed-invite replay state have different persistence mechanisms. Restoring metadata is not proof of restored device identity or a live connection.",
+    "components": [
+      {
+        "component": "Fleet metadata",
+        "trace": "UpdateHeartbeat creates/updates the in-memory node, then attempts a nonblocking enqueue. A batch worker writes/upserts metadata to SQLite; loadState reconstructs node records on startup. Full queue drops heartbeat persistence, and failed batches/rows are logged without a demonstrated durable retry.",
+        "security_implication": "Persistent caller-claimed node/group metadata is not a device-identity proof. Crash/power-loss durability and real connection recovery have not been tested here.",
+        "evidence": [
+          {
+            "path": "nexus/cmd/server/main.go",
+            "line_start": 1430,
+            "line_end": 1436,
+            "observation": "Active Core constructs the fleet manager with its fleet DB path."
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 421,
+            "line_end": 448,
+            "observation": "Heartbeat registers an in-memory node before persistence."
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 493,
+            "line_end": 507,
+            "observation": "Persistence enqueue can be skipped under saturation."
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 1518,
+            "line_end": 1547,
+            "observation": "Worker batches/flushing and logs lost writes on batch error."
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 1552,
+            "line_end": 1591,
+            "observation": "SQLite upsert transaction; row errors are logged before commit."
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 1646,
+            "line_end": 1689,
+            "observation": "Stored node metadata is loaded, not a live socket or credential binding."
+          }
+        ]
+      },
+      {
+        "component": "Human login/session state",
+        "trace": "Successful TOTP login writes the session before caching. Session validation can reload unexpired sessions from the DB. Browser-invite issuance instead ignores persistence failures; account deletion does not revoke those sessions.",
+        "evidence": [
+          {
+            "path": "nexus/internal/auth/auth.go",
+            "line_start": 441,
+            "line_end": 515,
+            "observation": "TOTP login persistence and session validation."
+          },
+          {
+            "path": "nexus/internal/auth/auth.go",
+            "line_start": 860,
+            "line_end": 887,
+            "observation": "Different browser-invite error behavior."
+          }
+        ],
+        "related_ids": [
+          "R04-SEC-009",
+          "R04-SEC-010"
+        ]
+      },
+      {
+        "component": "Signed enrollment replay and recovery",
+        "trace": "Used invite UIDs live in a relative-path JSON ledger. Every redemption returns a new 90-day recovery invite. The installer stores that recovery invite alongside bearer configuration.",
+        "evidence": [
+          {
+            "path": "nexus/cmd/server/main.go",
+            "line_start": 1800,
+            "line_end": 1803,
+            "observation": "Relative state path."
+          },
+          {
+            "path": "nexus/cmd/server/main.go",
+            "line_start": 3672,
+            "line_end": 3692,
+            "observation": "Renewed recovery capability."
+          },
+          {
+            "path": "omegavps.sh",
+            "line_start": 1093,
+            "line_end": 1113,
+            "observation": "Local recovery/config artifacts."
+          }
+        ],
+        "related_ids": [
+          "R04-SEC-006",
+          "R04-SEC-011"
+        ]
+      },
+      {
+        "component": "Installer recovery selection",
+        "trace": "recover first execs the installer with saved address/bearer when both are nonempty. join.invite is tried only if that saved-configuration branch is not selected; there is no fall-through after an authentication failure in the execed process.",
+        "evidence": [
+          {
+            "path": "omegavps.sh",
+            "line_start": 583,
+            "line_end": 617,
+            "observation": "Saved config is preferred before saved recovery invite."
+          }
+        ],
+        "limit": "Do not infer successful recovery after bearer revocation or full provider disk loss from these branches alone. An externally retained startup command/capability and a real reconnect would need separate verification."
+      }
+    ],
+    "proposed_recovery_probe": {
+      "description": "In a disposable deployment, distinguish Core restart with preserved DB/ledger, missing/corrupt ledger, agent restart with valid/stale saved bearer, saved recovery invite redemption, and loss of all local agent state.",
+      "expected_after_repair": "Only intended scoped identities return; replay/revocation decisions survive restart; no claim of disk-wipe recovery without externally retained material.",
+      "requires": "Master-owned integration plan and disposable credentials/state; no test executed",
+      "execution_status": "NOT_RUN"
+    }
+  },
+  "user_enumeration": {
+    "assessment": "Authenticated enumeration is present; direct anonymous username enumeration is not established by this review.",
+    "authenticated_surface": {
+      "entrypoint": "GET /api/users with any accepted session",
+      "returned_fields": [
+        "user IDs",
+        "labels",
+        "roles"
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3742,
+          "line_end": 3760,
+          "observation": "ListUsers response has no administrator-role guard; no credential field is returned."
+        }
+      ]
+    },
+    "anonymous_surfaces": [
+      {
+        "entrypoint": "/auth/status",
+        "exposure": "Counts of unexpired sessions and unused invites, plus setup/login links; no user labels.",
+        "evidence": [
+          {
+            "path": "nexus/internal/auth/auth.go",
+            "line_start": 928,
+            "line_end": 939,
+            "observation": "Status response contents."
+          }
+        ]
+      },
+      {
+        "entrypoint": "/ws TypeCommand list_mesh",
+        "exposure": "Node identifiers, IPs, and resource inventory; this is node enumeration, not a demonstrated username oracle.",
+        "evidence": [
+          {
+            "path": "nexus/cmd/server/ws.go",
+            "line_start": 340,
+            "line_end": 373,
+            "observation": "Mesh enumeration response."
+          }
+        ]
+      }
+    ],
+    "limit": "The login flow is a single active TOTP admin login rather than a username/password search; no timing probe or exhaustive account-recovery enumeration test was performed."
+  },
+  "controls_observed": [
+    {
+      "control": "Strong invite MAC verification",
+      "assessment": "The signed invite parser checks a nonempty signing key, decodes fields, compares the HMAC in constant time, and validates required/expiry fields. Signature forgery is not the identified enrollment weakness.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1023,
+          "line_end": 1080,
+          "observation": "Signed claim parsing and HMAC verification."
+        }
+      ]
+    },
+    {
+      "control": "Slot transaction already present",
+      "assessment": "The slot manager uses a dedicated connection, BEGIN IMMEDIATE, unique-cell check, quota reads, conditional update, and commit. The finding concerns admission wiring and untrusted company identity, not an old non-atomic quota implementation.",
+      "evidence": [
+        {
+          "path": "nexus/internal/auth/invite_slots.go",
+          "line_start": 258,
+          "line_end": 375,
+          "observation": "Existing transactional quota logic."
+        }
+      ]
+    },
+    {
+      "control": "Agent safe defaults remain effective",
+      "assessment": "A real cmd/agent independent whitelist restricts exec and disables interactive terminal/proxy when active. Full arbitrary shell/pivot impact requires explicit unrestricted mode.",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 101,
+          "line_end": 116,
+          "observation": "Explicit trusted/wildcard opt-out."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 641,
+          "line_end": 678,
+          "observation": "Exec allowlist check."
+        },
+        {
+          "path": "sentry/cmd/agent/terminal.go",
+          "line_start": 87,
+          "line_end": 93,
+          "observation": "Terminal denial."
+        },
+        {
+          "path": "sentry/cmd/agent/proxy.go",
+          "line_start": 76,
+          "line_end": 82,
+          "observation": "Proxy denial."
+        }
+      ]
+    },
+    {
+      "control": "VNC has a separate authentication wrapper",
+      "assessment": "VNC is not classified as an anonymous route simply because it is outside /api/. Its stale-account/admin permission issue is separate.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3628,
+          "line_end": 3630,
+          "observation": "VNC AuthMiddleware wrapping."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1864,
+          "line_end": 1879,
+          "observation": "Device permission callback."
+        }
+      ]
+    },
+    {
+      "control": "Legacy helper tests do not prove active handler composition",
+      "assessment": "Existing auth-token tests exercise the older local apiAuthMiddleware; middleware package tests check their own context key. Those do not demonstrate that the exec handler reads the principal emitted by the active chain.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/auth_token_test.go",
+          "line_start": 42,
+          "line_end": 60,
+          "observation": "Local middleware test reads auth.ContextKeyUser."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware_test.go",
+          "line_start": 283,
+          "line_end": 300,
+          "observation": "Middleware-package test reads its separate key."
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "This is static production-path analysis, not a penetration test, build result, or race-test result. No shell, offload, runtime probe, network connection, or test execution was performed.",
+    "Only this audit artifact is written. No runtime/source files, master ledger, unrelated worker outputs, or assigned-owner areas were edited.",
+    "No deployed ports, ingress rules, actual mTLS state, certificate values, account database contents, environment variables, or credential files were read.",
+    "Source evidence is fingerprinted per relied-on file. There is no claimed repository-wide commit or composed-module source-match verification.",
+    "The named entrypoints were traced from the active main mux/middleware into the relevant sinks. This is not an exhaustive review of all routes, plugins, UI clients, hypervisor, resources, or distributed-fabric internals.",
+    "Absence of an external auth boundary is an explicit reachability precondition, not a deployment fact.",
+    "Default agent allowlist restrictions are preserved in impact statements. Process UID, privileged capabilities, successful arbitrary execution, and successful network pivot were not observed.",
+    "JWT support exists in the authenticator, but JWT issuance/validation was not observed in the traced live HTTP token/session routes. No active API JWT-forgery claim is made.",
+    "All repair scopes and regression probes are proposals only; runtime/source implementation remains unassigned and untouched."
+  ],
+  "created_at_utc": "2026-12-07T08:26:32.688Z",
+  "source_evidence": [
+    {
+      "path": "client/cmd/omegavps/main.go",
+      "sha256": "33b9bc28783fb7ad16611ac689f9d0171f2d76a3e67ef063ddbe1338bce483f9",
+      "line_count": 720
+    },
+    {
+      "path": "nexus/cmd/server/auth_token_test.go",
+      "sha256": "a53e7173d6e4f70c581e4b5103d027eaebf168eabb5ddd94f92f200bcb92deba",
+      "line_count": 71
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+      "line_count": 7262
+    },
+    {
+      "path": "nexus/cmd/server/middleware/middleware.go",
+      "sha256": "9dbcbd5f0ac2140bbd4cf182d4009dd9d88a001a1e421bea1824fddfcab567b7",
+      "line_count": 341
+    },
+    {
+      "path": "nexus/cmd/server/middleware/middleware_test.go",
+      "sha256": "75997d9d48b6c7f680cd453aa13799d714e64738cface8cc26a007ddbdbead29",
+      "line_count": 1085
+    },
+    {
+      "path": "nexus/cmd/server/proxy_relay.go",
+      "sha256": "e56bb69da3e2f18fa5e5d359c49b85c2d50c9db02d2ec1f0060181b9fb07f565",
+      "line_count": 68
+    },
+    {
+      "path": "nexus/cmd/server/terminal_relay.go",
+      "sha256": "e29e1cd9902d753ed06b1299a84b31c1fb50d4366dd9f787623b5bdc71c8eb25",
+      "line_count": 127
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "bee51a815cec3c0c7ce86cbcb4bd6ed1400e6116d53e3ed09b0496e77fae1c10",
+      "line_count": 627
+    },
+    {
+      "path": "nexus/internal/auth/auth.go",
+      "sha256": "860286d6b82403ee5590c70615366aafef3b61cc502eb4c0ef6a011521ce4135",
+      "line_count": 952
+    },
+    {
+      "path": "nexus/internal/auth/commandpolicy.go",
+      "sha256": "41de41f416cbb5d6ddc5bbecf3e4a7e311ea64bd2fa682d9295581fd962914b1",
+      "line_count": 446
+    },
+    {
+      "path": "nexus/internal/auth/invite_slots.go",
+      "sha256": "098e9badc4b79490a3feefc7750ca874c724ebd8ca84b1109187a7d72fa25bfd",
+      "line_count": 480
+    },
+    {
+      "path": "nexus/internal/auth/jwt.go",
+      "sha256": "2b544ccd3f4d8902d9ff813f2cbef2ffbd14374767be723f3aa908a2f9e44210",
+      "line_count": 624
+    },
+    {
+      "path": "nexus/internal/auth/permissions.go",
+      "sha256": "a93c11ac5c3d452a33c08afbd99109ab8a42e8c5af03b3c38552c3251abbdaf6",
+      "line_count": 714
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "sha256": "f9251951346dc15f4640a5ae9791336497ff958598310e006b531f9e01e4b9f8",
+      "line_count": 322
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a",
+      "line_count": 1691
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+      "line_count": 476
+    },
+    {
+      "path": "omegavps.sh",
+      "sha256": "3a8fdaa7fc954ad5a1baf5c0e99ad6bef8b7a9cedfaed219195dc0321056cfc3",
+      "line_count": 1245
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+      "line_count": 2891
+    },
+    {
+      "path": "sentry/cmd/agent/proxy.go",
+      "sha256": "1cef303937b554746913a3e97363b73408336da7868414be166d90a41ab7223f",
+      "line_count": 304
+    },
+    {
+      "path": "sentry/cmd/agent/terminal.go",
+      "sha256": "8524e4fab3198cabdd718a6209cf7f8257523483c17b86e17a4f310277a39e49",
+      "line_count": 277
+    }
+  ],
+  "source_integrity": {
+    "method": "Re-read every evidence file through local Node fs immediately before writing; compare with reviewed cached content and hash the matching file text.",
+    "files": 20,
+    "all_evidence_files_unchanged_at_recheck": true,
+    "repository_commit_match": "NOT_ASSERTED"
+  },
+  "summary": {
+    "finding_count": 15,
+    "severity_counts": {
+      "CRITICAL": 2,
+      "HIGH": 7,
+      "MEDIUM": 5,
+      "LOW": 1
+    },
+    "highest_confidence_action_ids": [
+      "R04-SEC-001",
+      "R04-SEC-002",
+      "R04-SEC-003",
+      "R04-SEC-004"
+    ],
+    "runtime_implementation": "NOT_STARTED; awaiting assignment",
+    "tests_and_live_probes": "NOT_RUN"
+  }
+}

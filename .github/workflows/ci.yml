@@ -8,16 +8,45 @@ on:
   pull_request:
     branches: [master, main]
 
-env:
-  GOVERSION: "1.23"
-
 jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.modules.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: modules
+        run: echo "modules=$(python3 scripts/check.py modules)" >> "$GITHUB_OUTPUT"
+
+  policy:
+    name: Executable repository contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check.py policy
+      - run: python3 -m unittest discover -s scripts/tests -v
+
+  reality-contracts:
+    name: Failure propagation and bounded worker contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m unittest discover -s scripts/reality -p 'test_*.py' -v
+
   build-and-test:
+    needs: workspace
     name: Build + Test + Vet
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        module: [nexus, client, protocol, sentry, chaos/harness, scale_test]
+        module: ${{ fromJSON(needs.workspace.outputs.modules) }}
 
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +54,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GOVERSION }}
+          go-version-file: go.work
 
       - name: Build
         working-directory: ${{ matrix.module }}
@@ -41,7 +70,41 @@ jobs:
 
       - name: Race Test
         working-directory: ${{ matrix.module }}
-        run: go test -race -count=1 ./... 2>&1 || echo "⚠️ Race tests skipped for this module"
+        run: go test -race -count=1 ./...
+
+  protocol-contracts:
+    name: Wire properties on amd64 and 386
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.work
+      - name: 32-bit wire compatibility
+        working-directory: protocol
+        env:
+          GOARCH: '386'
+          CGO_ENABLED: '0'
+        run: go test -count=1 ./...
+      - name: Decoder fuzz properties
+        working-directory: protocol
+        run: |
+          go test -run '^$' -fuzz '^FuzzUnmarshalEnvBinary$' -fuzztime=5s -parallel=2
+          go test -run '^$' -fuzz '^FuzzUnmarshalStreamDataBinary$' -fuzztime=5s -parallel=2
+      - name: Bounded arithmetic proofs
+        run: |
+          python3 -m pip install z3-solver==4.13.3
+          python3 scripts/audit/invariants.py
+
+  workflow-lint:
+    name: Workflow syntax and expressions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.work
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -shellcheck= -pyflakes= .github/workflows/ci.yml .github/workflows/release.yml
 
   lint:
     name: Lint (golangci-lint)
@@ -52,12 +115,12 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GOVERSION }}
+          go-version-file: go.work
 
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: v1.60
+          version: v2.10.1
           working-directory: nexus
           args: --timeout=5m
 
@@ -70,7 +133,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GOVERSION }}
+          go-version-file: go.work
 
       - name: Check formatting
         run: |
@@ -91,18 +154,18 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GOVERSION }}
+          go-version-file: go.work
 
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@latest
 
       - name: Scan nexus
         working-directory: nexus
-        run: govulncheck ./... 2>&1 || echo "⚠️ govulncheck found issues — review required"
+        run: govulncheck ./...
 
       - name: Scan client
         working-directory: client
-        run: govulncheck ./... 2>&1 || echo "⚠️ govulncheck found issues — review required"
+        run: govulncheck ./...
 
   deadcode:
     name: Dead code detection
@@ -113,15 +176,16 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GOVERSION }}
+          go-version-file: go.work
 
       - name: Install deadcode
         run: go install golang.org/x/tools/cmd/deadcode@latest
 
       - name: Run deadcode
         working-directory: nexus
-        continue-on-error: true
-        run: deadcode ./... 2>&1 | tee deadcode_report.txt
+        run: |
+          set -o pipefail
+          deadcode ./... 2>&1 | tee deadcode_report.txt
 
       - name: Upload deadcode report
         uses: actions/upload-artifact@v4
@@ -137,15 +201,5 @@ jobs:
 
       - name: Run shellcheck
         run: |
-          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -x -S style 2>&1 || echo "⚠️ shellcheck found issues"
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -x -S style
 
-  notify:
-    name: Notification
-    needs: [build-and-test, lint, gofmt, govulncheck]
-    if: failure() && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Failure notice
-        run: |
-          echo "❌ CI pipeline failed for commit ${{ github.sha }}"
-          echo "See: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"

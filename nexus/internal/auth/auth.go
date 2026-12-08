@@ -8,7 +8,6 @@
 package auth
 
 import (
-	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha1"
@@ -18,7 +17,6 @@ import (
 	"fmt"
 	"html"
 	"log/slog"
-	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -164,37 +162,20 @@ func isSafeRedirect(url string) bool {
 }
 
 // IPFromRequest extracts the client IP from the request.
-func ipFromRequest(r *http.Request) string {
-	// Try X-Forwarded-For header first (for reverse proxies)
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		return strings.TrimSpace(parts[0])
-	}
-	// Try X-Real-IP
-	if xri := r.Header.Get("X-Real-IP"); xri != "" {
-		return xri
-	}
-	// Fall back to RemoteAddr
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
-}
-
-// ── Authenticator ──
+func ipFromRequest(r *http.Request) string { return ClientIP(r) }
 
 // Authenticator manages TOTP secrets, sessions, and invites.
 // All data is stored in SQLite.
 type Authenticator struct {
 	db       *sql.DB
-	sessions map[string]*Session // in-memory session cache (validated against DB on write)
+	sessions map[string]*Session // session cache; persisted sessions are authoritative on every validation
 	mu       sync.RWMutex
 
 	issuer     string // shown in authenticator app (e.g., "OmegaVPS")
 	jwtManager *JWTManager
 
-	loginLimiter *loginRateLimiter // rate limiter for login attempts
+	loginLimiter         *loginRateLimiter // rate limiter for login attempts
+	enrollmentAuthorizer func(*http.Request) bool
 }
 
 // Session represents an authenticated browser session.
@@ -248,6 +229,14 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 			used       INTEGER DEFAULT 0,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		);
+  CREATE TABLE IF NOT EXISTS device_credentials (
+   credential_hash TEXT PRIMARY KEY,
+   invite_uid TEXT NOT NULL UNIQUE,
+   group_name TEXT NOT NULL,
+   role TEXT NOT NULL,
+   node_id TEXT NOT NULL DEFAULT '',
+   revoked INTEGER NOT NULL DEFAULT 0
+  );
 		CREATE TABLE IF NOT EXISTS backup_codes (
 			id         INTEGER PRIMARY KEY AUTOINCREMENT,
 			code_hash  TEXT NOT NULL,
@@ -264,7 +253,7 @@ func NewAuthenticator(dbPath, issuer string) (*Authenticator, error) {
 	db.Exec("ALTER TABLE invites ADD COLUMN max_uses INTEGER DEFAULT 0")
 	db.Exec("ALTER TABLE invites ADD COLUMN use_count INTEGER DEFAULT 0")
 
-		// Initialize JWT manager
+	// Initialize JWT manager
 	hmacSecret, err := getOrGenerateHMACSecret()
 	if err != nil {
 		return nil, fmt.Errorf("init JWT: %w", err)
@@ -480,39 +469,29 @@ func (a *Authenticator) Login(code string) (*Session, error) {
 
 // ValidateSession checks if a session token is valid.
 func (a *Authenticator) ValidateSession(token string) (*Session, error) {
-	a.mu.RLock()
-	s, ok := a.sessions[token]
-	a.mu.RUnlock()
-
-	if !ok {
-		// Try loading from DB (in case memory was cleared)
-		var session Session
-		var created, expires string
-		err := a.db.QueryRow(
-			"SELECT token, user_label, created_at, expires_at FROM sessions WHERE token=? AND expires_at > ?",
-			token, time.Now().Format("2006-01-02 15:04:05"),
-		).Scan(&session.Token, &session.UserLabel, &created, &expires)
-		if err != nil {
-			return nil, ErrInvalidToken
-		}
-		session.CreatedAt, _ = time.ParseInLocation("2006-01-02 15:04:05", created, time.Local)
-		session.ExpiresAt, _ = time.ParseInLocation("2006-01-02 15:04:05", expires, time.Local)
-
-		a.mu.Lock()
-		a.sessions[session.Token] = &session
-		a.mu.Unlock()
-		return &session, nil
-	}
-
-	if time.Now().After(s.ExpiresAt) {
-		a.mu.Lock()
-		delete(a.sessions, token)
-		a.mu.Unlock()
-		a.db.Exec("DELETE FROM sessions WHERE token=?", token)
+	// The persisted session is authoritative, including after user deletion or
+	// revocation by another handler. Never authorize solely from the cache.
+	var s Session
+	var created, expires string
+	err := a.db.QueryRow("SELECT token, user_label, CAST(created_at AS TEXT), CAST(expires_at AS TEXT) FROM sessions WHERE token=? AND expires_at > ?", token, time.Now().Format("2006-01-02 15:04:05")).Scan(&s.Token, &s.UserLabel, &created, &expires)
+	if err != nil {
 		return nil, ErrInvalidToken
 	}
+	s.CreatedAt, _ = parseSessionTimestamp(created)
+	s.ExpiresAt, err = parseSessionTimestamp(expires)
+	if err != nil || !time.Now().Before(s.ExpiresAt) {
+		return nil, ErrInvalidToken
+	}
+	return &s, nil
+}
 
-	return s, nil
+func parseSessionTimestamp(raw string) (time.Time, error) {
+	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05", "2006-01-02 15:04:05.999999999 -0700 MST"} {
+		if parsed, err := time.ParseInLocation(layout, raw, time.Local); err == nil {
+			return parsed, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("invalid session timestamp")
 }
 
 // Logout invalidates a session.
@@ -552,7 +531,7 @@ func (a *Authenticator) CreateInvite(createdBy, label string, expiry time.Durati
 		return nil, fmt.Errorf("save invite: %w", err)
 	}
 
-	slog.Info("[Auth] Invite created: (expires)", "arg", token[:8]+"...", "arg", invite.ExpiresAt)
+	slog.Info("[Auth] Invite created", "expires_at", invite.ExpiresAt)
 	return invite, nil
 }
 
@@ -579,8 +558,18 @@ func (a *Authenticator) ValidateInvite(token string) (*Invite, error) {
 
 // UseInvite marks an invite as used.
 func (a *Authenticator) UseInvite(token string) error {
-	_, err := a.db.Exec("UPDATE invites SET used=1 WHERE token=?", token)
-	return err
+	result, err := a.db.Exec("UPDATE invites SET used=1 WHERE token=? AND used=0 AND expires_at > ?", token, time.Now().Format("2006-01-02 15:04:05"))
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return ErrInvalidToken
+	}
+	return nil
 }
 
 // ListInvites returns all non-expired invites.
@@ -635,7 +624,11 @@ func (a *Authenticator) AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
 
 		// Set session info in context (for downstream handlers)
 		// Using context instead of headers to avoid mutating request headers
-		ctx := context.WithValue(r.Context(), ContextKeyUser, session.UserLabel)
+		role := RoleGuest
+		if session.UserLabel == RoleAdmin {
+			role = RoleAdmin
+		}
+		ctx := WithPrincipal(r.Context(), Principal{Label: session.UserLabel, Role: role})
 		next(w, r.WithContext(ctx))
 	}
 }
@@ -784,117 +777,50 @@ if(params.get('error')) {
 	fmt.Fprint(w, page)
 }
 
-// HandleSetup serves the TOTP setup page (for first-time admin or re-setup).
+// SetEnrollmentAuthorizer binds the server's administrator authentication.
+// Without an authorizer, HTTP enrollment disclosure is disabled.
+func (a *Authenticator) SetEnrollmentAuthorizer(fn func(*http.Request) bool) {
+	a.enrollmentAuthorizer = fn
+}
+
+func (a *Authenticator) allowEnrollment(w http.ResponseWriter, r *http.Request) bool {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return false
+	}
+	if a.enrollmentAuthorizer == nil || !a.enrollmentAuthorizer(r) {
+		http.Error(w, "administrator authentication required", http.StatusUnauthorized)
+		return false
+	}
+	return true
+}
+
+// HandleSetup shows the existing enrollment key to an authenticated administrator.
+// A GET must never rotate an existing credential or send it to a third party.
 func (a *Authenticator) HandleSetup(w http.ResponseWriter, r *http.Request) {
-	// Generate new secret
-	secret, uri, err := a.SetupTOTP("admin")
-	if err != nil {
-		http.Error(w, "setup failed", http.StatusInternalServerError)
+	if !a.allowEnrollment(w, r) {
 		return
 	}
-
-	_ = secret // included in URI
-	qrLink := fmt.Sprintf("https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=%s", uri)
-
-	page := fmt.Sprintf(`<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OmegaVPS — Setup Authenticator</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0d1117;color:#c9d1d9;font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-display:flex;align-items:center;justify-content:center;min-height:100vh}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:40px;width:420px;max-width:90vw;text-align:center}
-h1{font-size:20px;margin-bottom:8px}
-p{color:#8b949e;font-size:13px;margin-bottom:20px;line-height:1.5}
-.qr-container{background:#fff;border-radius:12px;padding:16px;display:inline-block;margin-bottom:16px}
-.qr-container img{width:240px;height:240px;display:block;image-rendering:pixelated}
-.secret-box{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;
-font-family:monospace;font-size:12px;word-break:break-all;margin-bottom:16px;color:#58a6ff}
-a{color:#58a6ff;text-decoration:none;font-size:13px}
-.btn{display:inline-block;padding:10px 24px;background:#238636;border:none;border-radius:8px;
-color:#fff;font-size:14px;cursor:pointer;text-decoration:none;margin-top:8px}
-.btn:hover{background:#2ea043}
-</style></head>
-<body>
-<div class="card">
-<h1>🔐 Set Up Authenticator</h1>
-<p>Scan this QR code with Google Authenticator, Authy, or any TOTP app.<br>
-After scanning, go to <a href="/login">login page</a> and enter the code.</p>
-<div class="qr-container">
-<img src="%s" alt="QR Code">
-</div>
-<p style="font-size:11px;color:#8b949e;margin-bottom:8px">Or enter this key manually:</p>
-<div class="secret-box">%s</div>
-<a href="/login" class="btn">Go to Login →</a>
-</div>
-</body></html>`, qrLink, secret)
-
+	secret, err := a.GetActiveSecret()
+	if err != nil {
+		http.Error(w, "no enrollment configured", http.StatusNotFound)
+		return
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprint(w, page)
+	fmt.Fprintf(w, "<!doctype html><title>Authenticator setup</title><h1>Authenticator setup</h1><p>Enter this existing key in your authenticator app:</p><pre>%s</pre><p><a href='/login'>Login</a></p>", html.EscapeString(secret))
 }
 
 // HandleInvite handles invite links: /invite/<token>
 func (a *Authenticator) HandleInvite(w http.ResponseWriter, r *http.Request) {
 	token := strings.TrimPrefix(r.URL.Path, "/invite/")
-
-	if token == "" {
-		http.Error(w, "missing invite token", http.StatusBadRequest)
-		return
-	}
-
-	iv, err := a.ValidateInvite(token)
+	session, err := a.RedeemInvite(token)
 	if err != nil {
-		page := fmt.Sprintf(`<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invite Invalid</title><style>
-body{background:#0d1117;color:#c9d1d9;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:40px}
-h2{color:#f85149;margin-bottom:8px}
-p{color:#8b949e}
-</style></head><body><div class="card"><h2>⛔ Invite Invalid</h2><p>%v</p></div></body></html>`, err)
-		w.Header().Set("Content-Type", "text/html")
-		fmt.Fprint(w, page)
+		http.Error(w, "invite unavailable", http.StatusBadRequest)
 		return
 	}
-
-	// Mark invite as used
-	a.UseInvite(iv.Token)
-	slog.Info("[Auth] Invite used: (label:)", "arg", iv.Token[:8], "user", iv.Label)
-
-	// Create a session for the invited user
-	tokenBytes := make([]byte, sessionTokenBytes)
-	rand.Read(tokenBytes)
-	sessionToken := hex.EncodeToString(tokenBytes)
-	label := "guest-" + token[:6]
-
-	inviteeSession := &Session{
-		Token:     sessionToken,
-		UserLabel: label,
-		CreatedAt: time.Now(),
-		ExpiresAt: time.Now().Add(24 * time.Hour),
-	}
-	_, _ = a.db.Exec(
-		"INSERT INTO sessions (token, user_label, expires_at) VALUES (?, ?, ?)",
-		inviteeSession.Token, inviteeSession.UserLabel,
-		inviteeSession.ExpiresAt.Format("2006-01-02 15:04:05"))
-
-	a.mu.Lock()
-	a.sessions[sessionToken] = inviteeSession
-	a.mu.Unlock()
-
-	// Set cookie and redirect to VNC setup
-	isSecure := r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
-		Value:    sessionToken,
-		Path:     "/",
-		HttpOnly: true,
-		Secure:   isSecure,
-		SameSite: http.SameSiteStrictMode,
-		MaxAge:   86400,
-	})
-
-	// Redirect to VNC
+	http.SetCookie(w, &http.Cookie{Name: "session_token", Value: session.Token, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: 86400})
 	http.Redirect(w, r, "/vnc?invited=true", http.StatusFound)
 }
 
@@ -911,17 +837,18 @@ func (a *Authenticator) HandleLogout(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login", http.StatusFound)
 }
 
-// HandleQR serves the provisioning QR code as an image redirect.
+// HandleQR returns a provisioning URI locally; no secret-bearing redirect.
 func (a *Authenticator) HandleQR(w http.ResponseWriter, r *http.Request) {
-	secret, err := a.GetActiveSecret()
-	if err != nil {
-		http.Error(w, "no secret", http.StatusNotFound)
+	if !a.allowEnrollment(w, r) {
 		return
 	}
-
-	uri := a.ProvisioningURI(secret, "admin")
-	qrURL := fmt.Sprintf("https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=%s", uri)
-	http.Redirect(w, r, qrURL, http.StatusFound)
+	secret, err := a.GetActiveSecret()
+	if err != nil {
+		http.Error(w, "no enrollment configured", http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	fmt.Fprint(w, a.ProvisioningURI(secret, "admin"))
 }
 
 // HandleStatus returns the auth status for the dashboard API.

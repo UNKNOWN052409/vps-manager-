@@ -1,0 +1,231 @@
+{
+  "schema": "cell45.source-semantic-review.v1",
+  "source_hashes": [
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "bytes": 21589,
+      "current": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "r32": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "embedded": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "receipt": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689"
+    },
+    {
+      "path": "packages/fabric-cell/install.js",
+      "bytes": 5561,
+      "current": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "r32": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "embedded": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "receipt": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906"
+    }
+  ],
+  "review": {
+    "executable_pins": {
+      "disposition": "SUPPORTED_WITH_RELEASE_AND_EXECUTION_SEAM_LIMITS",
+      "source": [
+        {
+          "path": "packages/fabric-cell/install.js",
+          "start_line": 17,
+          "end_line": 38,
+          "text": "function trustedDigest(prefix){\n  // FABRIC_SHA256 has the same sentry-artifact contract as install-fabric-cell.sh.\n  // A server is a different artifact and must have its own independently trusted pin.\n  const key=prefix==='fabric-server'?'FABRIC_SERVER_SHA256':'FABRIC_SHA256';\n  const digest=process.env[key]||'';\n  if(!/^[a-fA-F0-9]{64}$/.test(digest))throw Error(key+' must be an independently trusted 64-hex SHA-256 for '+binName(prefix));\n  return digest.toLowerCase();\n}\n\nasync function validateBinary(file,digest,minBytes,platform=process.platform){\n  const st=fs.lstatSync(file);\n  if(!st.isFile()||st.size<minBytes)throw Error('Native artifact is not a regular file of the required size');\n  const hash=crypto.createHash('sha256');\n  let header=Buffer.alloc(0);\n  for await(const chunk of fs.createReadStream(file)){\n    if(header.length<4)header=Buffer.concat([header,chunk]).subarray(0,4);\n    hash.update(chunk);\n  }\n  if(hash.digest('hex')!==digest)throw Error('Native artifact SHA-256 mismatch');\n  const magic=header.toString('hex');\n  const valid=platform==='win32'?magic.startsWith('4d5a'):platform==='darwin'?\n    ['feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca','cafebabf','bfbafeca'].includes(magic):magic==='7f454c46';"
+        },
+        {
+          "path": "packages/fabric-cell/install.js",
+          "start_line": 89,
+          "end_line": 104,
+          "text": "}\n\nasync function ensureBinary(prefix,minMB){\n  const name=binName(prefix),digest=trustedDigest(prefix),dest=path.join(BIN_DIR,name);\n  const minBytes=minMB*1024*1024;\n  if(fs.existsSync(dest)){\n    // Never chmod through a cache symlink or replace it implicitly.\n    if(!fs.lstatSync(dest).isFile())throw Error('Native cache must be a regular file');\n    try{await validateBinary(dest,digest,minBytes);fs.chmodSync(dest,0o755);return dest;}\n    catch(e){console.error('[fabric] Cached '+name+' failed validation; staging a verified replacement.');}\n  }\n  fs.mkdirSync(BIN_DIR,{recursive:true});\n  const mirror=(process.env.FABRIC_CDN||DEFAULT_CDN).replace(/\\/+$/,'');\n  const urls=[mirror+'/'+name,'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/'+name];\n  let lastError;\n  for(const url of urls){"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 274,
+          "end_line": 279,
+          "text": "async function joinCore(coreAddr,token,nodeId,group,extraEnv){\n  const bp=await ensureBinary('fabric-sentry',1);\n  const resolved=resolveCore(coreAddr);\n  const env={...process.env,NEXUS_ADDR:resolved.h+':'+resolved.p,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};\n  env.OMEGAVPS_TLS=String(resolved.tls);\n  const c=spawn(bp,[],{stdio:'inherit',env});"
+        }
+      ],
+      "observations": [
+        "Sentry and server have distinct operator-supplied 64-hex digest contracts. No checksum fetched from the mutable artifact URL establishes trust.",
+        "Missing/malformed trust fails before cache/network. Cached and downloaded files must be regular, satisfy a minimum size, match the trusted SHA-256 and carry an OS-specific executable magic.",
+        "Exclusive same-directory random temporary candidates are fully streamed, validated, chmodded, fsynced and atomically renamed; old bytes are preserved until successful publication.",
+        "The cache key is platform/architecture/prefix, not a digest or release version. There is no new cryptographic child-to-binary attestation or final descriptor-bound execution guarantee. This review does not claim immunity from concurrent writers or same-user filesystem replacement.",
+        "The R32 artifact fixtures are magic-tagged byte buffers. Its child fixtures and the R45 probes replace ensureBinary with a synthetic Node child; they do not prove a released native artifact, ABI, architecture or provenance."
+      ]
+    },
+    "redirects_and_errors": {
+      "disposition": "DOWNLOADER_REPAIR_SUPPORTED_PROXY_LIFECYCLE_GAP_CONFIRMED",
+      "source": [
+        {
+          "path": "packages/fabric-cell/install.js",
+          "start_line": 40,
+          "end_line": 87,
+          "text": "}\n\nfunction secureURL(value,base){\n  const u=new URL(value,base);\n  if(u.protocol!=='https:'||u.username||u.password)throw Error('Native downloads require credential-free HTTPS URLs');\n  return u;\n}\n\nasync function dl(url,dest,digest,minBytes){\n  let current=secureURL(url),tmp=null;\n  const controller=new AbortController();\n  const deadline=setTimeout(()=>controller.abort(),30000);\n  try{\n    for(let redirects=0;;redirects++){\n      const response=await new Promise((resolve,reject)=>{\n        const req=https.get(current,{signal:controller.signal,rejectUnauthorized:true},resolve);\n        req.setTimeout(15000,()=>req.destroy(Error('Native download timed out')));\n        req.on('error',reject);\n      });\n      if([301,302,303,307,308].includes(response.statusCode)){\n        response.destroy();\n        if(!response.headers.location||redirects>=5)throw Error('Native download redirect limit or missing Location');\n        current=secureURL(response.headers.location,current);\n        continue;\n      }\n      if(response.statusCode!==200){response.destroy();throw Error('HTTP '+response.statusCode);}\n      const candidate=dest+'.tmp.'+process.pid+'.'+crypto.randomBytes(8).toString('hex');\n      let fd;\n      try{fd=fs.openSync(candidate,'wx',0o600);}catch(e){response.destroy();throw e;}\n      tmp=candidate;\n      let bytes=0;\n      const limit=new Transform({transform(chunk,encoding,done){\n        bytes+=chunk.length;\n        done(bytes>512*1024*1024?Error('Native artifact exceeds size limit'):null,chunk);\n      }});\n      await pipeline(response,limit,fs.createWriteStream(tmp,{fd,autoClose:true}),{signal:controller.signal});\n      await validateBinary(tmp,digest,minBytes);\n      fs.chmodSync(tmp,0o755);\n      const syncfd=fs.openSync(tmp,'r');\n      try{fs.fsyncSync(syncfd);}finally{fs.closeSync(syncfd);}\n      // The old cache remains intact until verification and all writes complete.\n      fs.renameSync(tmp,dest);\n      tmp=null;\n      return dest;\n    }\n  }finally{\n    clearTimeout(deadline);\n    if(tmp)fs.unlinkSync(tmp);"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 198,
+          "end_line": 216,
+          "text": "function cWS(core,token,target){\n  return new Promise((res,rej)=>{\n    const{h,p,tls:sec}=resolveCore(core);\n    if(/[\\r\\n]/.test(token))return rej(Error('Invalid Core credential'));\n    const options={host:h,port:p};\n    if(sec){options.rejectUnauthorized=true;options.servername=net.isIP(h)?undefined:h;if(process.env.FABRIC_CA_FILE)options.ca=fs.readFileSync(process.env.FABRIC_CA_FILE);}\n    const sock=sec?tls.connect(options):net.connect(options);\n    const key=crypto.randomBytes(16).toString('base64');\n    const wsPath='/api/proxy/ws?target='+encodeURIComponent(target);\n    let hand=Buffer.alloc(0),ready=false,st={b:Buffer.alloc(0)};\n    const api={socket:sock,send:b=>{if(!sock.destroyed)sock.write(wsFr(Buffer.from(b)))},close:()=>{try{sock.end()}catch(e){}},onData:null,onClose:null};\n    sock.setTimeout(30000);\n    sock.on(sec?'secureConnect':'connect',()=>{sock.write('GET '+wsPath+' HTTP/1.1\\r\\nHost: '+core+'\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Key: '+key+'\\r\\nSec-WebSocket-Version: 13\\r\\nSec-WebSocket-Protocol: omegavps-binary\\r\\nAuthorization: Bearer '+token+'\\r\\n\\r\\n')});\n    sock.on('data',c=>{\n      if(!ready){hand=Buffer.concat([hand,c]);let i=hand.indexOf('\\r\\n\\r\\n');if(i<0)return;let hd=hand.slice(0,i).toString('latin1');if(!hd.startsWith('HTTP/1.1 101')&&!hd.startsWith('HTTP/1.0 101')){sock.destroy();return rej(Error(hd.split('\\r\\n')[0]||'ws fail'))}ready=true;let r=hand.slice(i+4);if(r.length){st.b=Buffer.concat([st.b,r]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose())}return res(api)}\n      st.b=Buffer.concat([st.b,c]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose());\n    });\n    sock.on('timeout',()=>{sock.destroy();rej(Error('ws t/o'))});\n    sock.on('error',rej);sock.on('close',()=>{if(api.onClose)api.onClose()});"
+        }
+      ],
+      "observations": [
+        "Downloader permits credential-free HTTPS at each hop, resolves relative Location per current URL, permits at most five redirects, requests normal TLS validation, uses 15-second socket inactivity and a 30-second AbortController deadline per attempt, and limits bytes to 512 MiB. Both mirror attempts retain the same pin.",
+        "Non-200 responses, transport failures, aborted/truncated streams and pipeline failures reject. Unpublished temp paths are removed; unlink failure itself rejects. Normal cleanup/preservation is fixture-covered; forced filesystem cleanup failures are not claimed proven.",
+        "The cWS close-before-upgrade path has no rejection and leaves the caller pending (R45-CELL-02). Header/frame size bounding and a full WebSocket conformance audit were outside this bounded review."
+      ]
+    },
+    "secure_autostart": {
+      "disposition": "SUPPORTED_FOR_NEW_OWNED_STARTUP",
+      "source": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 122,
+          "end_line": 147,
+          "text": "}\n\nasync function tryElectMaster(port,token){\n  port=Number(port);\n  if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid Core port');\n  // The launcher never opts into plaintext, including when a debug environment\n  // is inherited. An explicitly started debug Core can still be joined by URL.\n  if(process.env.NEXUS_DISABLE_TLS==='true')throw Error('Auto-election requires TLS; unset NEXUS_DISABLE_TLS');\n  const coreState=path.join(STATE_DIR,'core-state.json');\n  let knownMaster;\n  try{knownMaster=JSON.parse(fs.readFileSync(coreState,'utf8'));}catch(e){}\n  if(knownMaster&&knownMaster.addr&&await tryHealth(knownMaster.addr,{\n    caFile:knownMaster.caFile,expectedId:knownMaster.nexusId,local:knownMaster.local===true\n  }))return{...knownMaster,owned:false};\n  const bp=await ensureBinary('fabric-server',5);\n  // A pre-existing listener must never be mistaken for our newly spawned Core.\n  await assertPortFree(port);\n  const nexusId=process.env.NEXUS_ID||'nexus-'+port;\n  const healthHost=process.env.FABRIC_CORE_HOST||'localhost';\n  const caFile=process.env.TLS_CERT_PATH||path.join(STATE_DIR,'data',nexusId,'nexus-cert.pem');\n  const child=spawn(bp,[],{stdio:['ignore','ignore','pipe'],env:{...process.env,\n    FABRIC_STATE_DIR:STATE_DIR,NEXUS_ID:nexusId,NEXUS_AUTH_TOKEN:token,NEXUS_PORT:String(port)}});\n  let startupError=null,exited=false,ready=false;\n  child.on('error',e=>{startupError=e;});\n  child.on('exit',(code,signal)=>{\n    exited=true;"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 267,
+          "end_line": 279,
+          "text": "function resolveCore(addr){\n  const explicit=/^https?:\\/\\//.test(addr);\n  const u=new URL(explicit?addr:(process.env.FABRIC_TLS==='false'?'http://':'https://')+addr);\n  if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Invalid Core address');\n  return{h:u.hostname.replace(/^\\[|\\]$/g,''),p:Number(u.port||(u.protocol==='https:'?443:9090)),tls:u.protocol==='https:'};\n}\n\nasync function joinCore(coreAddr,token,nodeId,group,extraEnv){\n  const bp=await ensureBinary('fabric-sentry',1);\n  const resolved=resolveCore(coreAddr);\n  const env={...process.env,NEXUS_ADDR:resolved.h+':'+resolved.p,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};\n  env.OMEGAVPS_TLS=String(resolved.tls);\n  const c=spawn(bp,[],{stdio:'inherit',env});"
+        }
+      ],
+      "observations": [
+        "New auto-election rejects inherited NEXUS_DISABLE_TLS=true, does not set an insecure opt-in, and leaves native TLS defaults enabled. Health uses a local CA/certificate, certificate hostname validation and expected nexus_id.",
+        "The independent synthetic child received neither NEXUS_DISABLE_TLS=true nor FABRIC_ALLOW_INSECURE_CORE=true. This is not released-native TLS integration evidence.",
+        "Explicit http:// joins/proxies and FABRIC_TLS=false address resolution remain operator-selected plaintext behavior, as disclosed. The launcher does not silently add either setting."
+      ]
+    },
+    "master_success": {
+      "disposition": "CORE_FAILURE_GUARDS_SUPPORTED_DEADLINE_CLAIM_PARTIAL",
+      "source": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 76,
+          "end_line": 113,
+          "text": "}\n\nasync function tryHealth(addr,options={}){\n  try{\n    const resolved=resolveCore(addr),proto=resolved.tls?https:http;\n    return await new Promise(resolve=>{\n      const opts={hostname:options.local?'127.0.0.1':resolved.h,port:resolved.p,path:'/health',timeout:1000};\n      if(resolved.tls){\n        opts.servername=resolved.h;\n        opts.rejectUnauthorized=true;\n        const caFile=options.caFile||process.env.FABRIC_CA_FILE;\n        if(caFile)opts.ca=fs.readFileSync(caFile);\n      }\n      const req=proto.get(opts,res=>{\n        let body='';\n        res.on('error',()=>resolve(false));\n        res.on('aborted',()=>resolve(false));\n        res.on('data',chunk=>{body+=chunk;if(body.length>65536){res.destroy();resolve(false);}});\n        res.on('end',()=>{\n          try{\n            const health=JSON.parse(body);\n            resolve(res.statusCode===200&&health.status==='ok'&&(!options.expectedId||health.nexus_id===options.expectedId));\n          }catch(e){resolve(false);}\n        });\n      });\n      req.on('error',()=>resolve(false));\n      req.on('timeout',()=>{req.destroy();resolve(false);});\n    });\n  }catch(e){return false;}\n}\n\nfunction assertPortFree(port){\n  return new Promise((resolve,reject)=>{\n    const probe=net.createServer();\n    probe.once('error',reject);\n    probe.listen(port,'127.0.0.1',()=>probe.close(resolve));\n  });\n}"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 148,
+          "end_line": 169,
+          "text": "    if(ready){console.error('[fabric] Owned Core exited ('+(signal||code)+').');process.exitCode=1;}\n  });\n  if(child.stderr)child.stderr.on('data',d=>process.stderr.write(d));\n  const requested=Number(process.env.FABRIC_STARTUP_TIMEOUT_MS||20000);\n  const timeout=Number.isFinite(requested)?Math.max(100,Math.min(requested,120000)):20000;\n  const deadline=Date.now()+timeout;\n  try{\n    while(Date.now()<deadline){\n      if(startupError||exited)throw startupError||Error('Core exited before readiness');\n      const alive=await tryHealth('https://'+healthHost+':'+port,{local:true,caFile,expectedId:nexusId});\n      if(alive&&!exited&&!startupError&&child.exitCode===null){\n        const state={...knownMaster,addr:'https://'+healthHost+':'+port,caFile,nexusId,local:true,from:child.pid};\n        fs.mkdirSync(STATE_DIR,{recursive:true});\n        const tmp=coreState+'.tmp.'+process.pid+'.'+crypto.randomBytes(8).toString('hex');\n        try{fs.writeFileSync(tmp,JSON.stringify(state),{mode:0o600,flag:'wx'});fs.renameSync(tmp,coreState);}\n        finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}\n        ready=true;\n        console.error('[fabric] Master ready at',state.addr);\n        return{...state,owned:true,child};\n      }\n      await new Promise(resolve=>setTimeout(resolve,Math.min(250,Math.max(1,deadline-Date.now()))));\n    }"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 391,
+          "end_line": 401,
+          "text": "  // ── VPS / LAPTOP: find or elect master, then join ──\n  const coreAddr=stableUrl||'ourproxy.sryze.cc';\n  const masterAlive=await tryHealth(coreAddr);\n\n  if(!masterAlive&&info.canMaster){\n    console.error('[fabric] No active master. Electing self...');\n    const m=await tryElectMaster(port,myToken);\n    if(m.owned)return;\n    // discovered master at different addr\n    await joinCore(m.addr,myToken,info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),info.type,capacityEnv());\n    return;"
+        }
+      ],
+      "observations": [
+        "New owned election checks port availability before spawn, observes child error/exit, requires HTTP 200 JSON status=ok with expected nexus_id over validated TLS, and atomically publishes 0600 state. Main stops joining only for owned=true.",
+        "Retained fixtures and an independent early-exit child confirm failure rather than false success for an exited child. Wrong identity, busy port, spawn error and ordinary readiness timeout are covered by retained fixtures.",
+        "The deadline is checked before the awaited health request but not after it. A valid late response causes ready=true and state publication beyond the configured deadline (R45-CELL-01).",
+        "For reused state, expectedId is conditional on knownMaster.nexusId. A legacy state record without that field does not get an identity equality check; it returns owned=false rather than claiming a newly owned child.",
+        "No kernel socket-owner proof or cryptographic child-to-health attestation is supplied; R32 already disclosed this limit."
+      ]
+    },
+    "capacity": {
+      "disposition": "SUPPORTED_AS_JS_ENVIRONMENT_CLAIM_ONLY",
+      "source": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 294,
+          "end_line": 299,
+          "text": "function capacityEnv(){\n  // CPU count is locally measured. Disk quota and usable network throughput are\n  // not measured here: omit those offers and explicitly disable storage.\n  console.error('[fabric] Capacity: CPU count measured; disk and bandwidth unavailable.');\n  return{SENTRY_OFFERING:'type=full,cpu='+os.cpus().length,SENTRY_DISABLE_STORAGE:'true',\n    SENTRY_CAPACITY_STATUS:'cpu=logical-count,disk=unavailable,bw=unavailable'};"
+        }
+      ],
+      "observations": [
+        "Only os.cpus().length is advertised, explicitly a logical CPU count. RAM-derived disk and canned bandwidth offers were removed. SENTRY_DISABLE_STORAGE=true and unavailable disk/bandwidth status are passed.",
+        "Four retained main-path fixtures intercept joinCore to inspect the extra environment. They do not prove native parsing, actual storage refusal, schedulable CPU quotas or network capacity."
+      ]
+    },
+    "loopback_proxy_boundary": {
+      "disposition": "SUPPORTED_WITH_EXPLICIT_LOCAL_TRUST_AND_REMOTE_TRANSPORT_LIMITS",
+      "source": [
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 220,
+          "end_line": 260,
+          "text": "async function startProxy(core,token,opts={}){\n  const listen=opts.listen||'127.0.0.1:1080',pacLs=opts.pac||'127.0.0.1:1081';\n  const endpoint=value=>{\n    const u=new URL('http://'+value),host=u.hostname.replace(/^\\[|\\]$/g,'');\n    if(!u.port||u.username||u.password||u.pathname!=='/')throw Error('Invalid proxy listener');\n    return{host,port:Number(u.port),loopback:['127.0.0.1','::1','localhost'].includes(host)};\n  };\n  const proxy=endpoint(listen),pac=endpoint(pacLs),remote=!proxy.loopback||!pac.loopback;\n  const auth=opts.authToken||'';\n  if(remote&&(opts.allowRemote!==true||auth.length<16||auth===token))throw Error('Remote proxy requires explicit opt-in and a separate FABRIC_PROXY_AUTH_TOKEN (16+ characters)');\n  const expected=crypto.createHash('sha256').update('Basic '+Buffer.from('fabric:'+auth).toString('base64')).digest();\n  const authorized=q=>!auth||crypto.timingSafeEqual(expected,crypto.createHash('sha256').update(q.headers['proxy-authorization']||'').digest());\n  const server=http.createServer((q,r)=>{r.writeHead(501,{'content-type':'text/plain'});r.end('Fabric: HTTPS CONNECT only.\\n');});\n  server.on('connect',async(q,client,head)=>{\n    let ws;\n    client.on('error',()=>{if(ws)ws.close();});\n    if(!authorized(q)){client.end('HTTP/1.1 407 Proxy Authentication Required\\r\\nProxy-Authenticate: Basic realm=\"Fabric\"\\r\\nContent-Length: 0\\r\\n\\r\\n');return;}\n    try{\n      ws=await cWS(core,token,q.url);\n      if(client.destroyed){ws.close();return;}\n      client.write('HTTP/1.1 200 Connection Established\\r\\n\\r\\n');\n      ws.onData=b=>client.write(b);ws.onClose=()=>client.destroy();\n      client.on('data',b=>ws.send(b));client.on('close',()=>ws.close());\n      if(head.length)ws.send(head);\n    }catch(e){client.end('HTTP/1.1 502 Bad Gateway\\r\\nContent-Length: 0\\r\\n\\r\\n');}\n  });\n  const host=proxy.host==='0.0.0.0'?getLocalIP():proxy.host;\n  const pacHost=net.isIP(host)===6?'['+host+']':host;\n  const pacServer=http.createServer((q,r)=>{\n    r.writeHead(200,{'content-type':'application/x-ns-proxy-autoconfig'});\n    r.end('function FindProxyForURL(u,h){return \"PROXY '+pacHost+':'+proxy.port+'; DIRECT\"}');\n  });\n  const open=(s,ep)=>new Promise((resolve,reject)=>{s.once('error',reject);s.listen(ep.port,ep.host,resolve);});\n  const opened=await Promise.allSettled([open(server,proxy),open(pacServer,pac)]);\n  const failure=opened.find(result=>result.status==='rejected');\n  if(failure){\n    await Promise.all([server,pacServer].filter(s=>s.listening).map(s=>new Promise(resolve=>s.close(resolve))));\n    throw failure.reason;\n  }\n  console.error('[fabric] Proxy active on '+listen+'; PAC http://'+pacLs+'/proxy.pac');\n  return{server,pacServer};"
+        },
+        {
+          "path": "packages/fabric-cell/bin/fabric-cell.js",
+          "start_line": 380,
+          "end_line": 387,
+          "text": "  // ── PHONE: local HTTP CONNECT/PAC (no sentry) ──\n  if(info.type==='phone'){\n    const coreAddr=stableUrl||'ourproxy.sryze.cc';\n    const shareToken=userToken||getOrCreateShareToken();\n    await startProxy(coreAddr,shareToken,{listen:process.env.FABRIC_PROXY_LISTEN,\n      pac:process.env.FABRIC_PAC_LISTEN,allowRemote:process.env.FABRIC_PROXY_ALLOW_REMOTE==='true',\n      authToken:process.env.FABRIC_PROXY_AUTH_TOKEN});\n    setInterval(()=>tryHealth(coreAddr).catch(e=>{}),30000);"
+        }
+      ],
+      "observations": [
+        "Default CONNECT and PAC listeners use 127.0.0.1. Non-loopback on either listener requires explicit allowRemote and a separate 16+ character password different from the Core token.",
+        "Configured inbound Proxy-Authorization is verified before cWS can forward the Core bearer. The bearer is written on secureConnect for TLS. Core/proxy credentials do not appear in PAC or the inspected logging paths.",
+        "Retained remote-auth fixtures use real loopback CONNECT sockets, assert 407 and zero upstream requests for absent/wrong credentials, and one upstream request for valid credentials. Their safe listener wrapper remaps requested wildcard binds to loopback; exposure on an actual LAN is not tested.",
+        "Unauthenticated loopback access is intentionally available to local processes by default. Explicit remote opt-in uses Basic authentication over HTTP and relies on an operator-trusted transport/network, as R32 discloses.",
+        "A pre-upgrade clean upstream close still strands an authorized CONNECT caller awaiting cWS (R45-CELL-02)."
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "R45-CELL-01",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "classification": "CONFIRMED_RELIABILITY_AND_CONTRACT_GAP",
+      "related_finding": "R17-09",
+      "title": "In-flight health can exceed the startup deadline and still publish master readiness",
+      "location": {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "start_line": 148,
+        "end_line": 169,
+        "related_lines": [
+          81,
+          103
+        ]
+      },
+      "evidence": {
+        "probe": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+        "case": "late-health",
+        "configured_deadline_ms": 800,
+        "observed_elapsed_ms": 1468,
+        "owned": true,
+        "state_published": true,
+        "controls": [
+          "normal-health: owned=true at 656 ms",
+          "child-exits: rejected at 520 ms with no state publication"
+        ]
+      },
+      "cause": "tryElectMaster checks Date.now() only at while entry, then awaits tryHealth. The latter has an inactivity timeout, not a deadline tied to remaining startup time. An alive response is accepted without a post-await deadline check.",
+      "impact": "The advertised startup deadline is not a hard bound. Slow but active health responses can delay rejection or produce a success/state update after expiry. This reproduction involved a live TLS child with matching identity, not dead-child success or a TLS bypass.",
+      "recommendation": "Pass an absolute deadline/AbortSignal into health requests, destroy the request when remaining startup time expires, recheck the deadline immediately before publishing readiness, and stop/reap the owned child on timeout.",
+      "production_changed_by_R45": false
+    },
+    {
+      "id": "R45-CELL-02",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "classification": "CONFIRMED_RELIABILITY_LIFECYCLE_GAP",
+      "related_finding": "R17-07",
+      "title": "Clean upstream close before WebSocket upgrade never settles cWS",
+      "location": {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "start_line": 198,
+        "end_line": 216,
+        "caller_lines": [
+          238,
+          244
+        ]
+      },
+      "evidence": {
+        "probe": "audit/reality/raw/cell45/probe-stage/probe-receipt.json",
+        "case": "ws-early-close",
+        "peer_closed": true,
+        "observation_window_ms": 350,
+        "promise_settled": false,
+        "control": "ws-upgrade-control resolved and promiseSettled=true"
+      },
+      "cause": "The socket close handler only invokes api.onClose when assigned. Before upgrade api.onClose is null and cWS neither resolves nor rejects. A closed socket no longer supplies its inactivity timer; startProxy awaits the unresolved promise before it can send 502.",
+      "impact": "A normal FIN during handshake can leave a CONNECT client and async work waiting without a response or bounded completion. The experiment observed pending for 350 ms; the persistent lifecycle gap is corroborated by the missing close/end rejection in source.",
+      "recommendation": "Use one settlement/cleanup path, reject end/close before upgrade, retain post-upgrade close callbacks, and enforce a handshake deadline with bounded buffers. Add a CONNECT-level close-before-101 regression.",
+      "present_in_old_source": true,
+      "production_changed_by_R45": false
+    }
+  ]
+}

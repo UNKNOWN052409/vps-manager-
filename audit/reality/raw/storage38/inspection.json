@@ -1,0 +1,355 @@
+{
+  "initial_files": [
+    "nexus/internal/storage/connectors.go",
+    "nexus/internal/storage/sync.go",
+    "sentry/internal/storage/interfaces.go",
+    "sentry/internal/storage/manager.go",
+    "nexus/go.mod"
+  ],
+  "preimages": [
+    {
+      "path": "nexus/internal/storage/connectors.go",
+      "sha256": "691d41db64834d5a61d43fd6f2ad2c57adb01f207db9be79ea225ca8d72804bf",
+      "bytes": 7828
+    },
+    {
+      "path": "nexus/internal/storage/storage_test.go",
+      "sha256": "de910eca45c1d1f981426275018876bf50948066510adfeaffc8210eee5e17f2",
+      "bytes": 4347
+    },
+    {
+      "path": "nexus/internal/storage/sync.go",
+      "sha256": "98fa32c3166154234eb69da0e991c814dd5292171659be59eb5e05f4ed121d88",
+      "bytes": 10693
+    },
+    {
+      "path": "sentry/internal/storage/interfaces.go",
+      "sha256": "1d490f002ff12e746107dbeb8afaddafda32a12eb9678b0b2898bb902bdcb1d9",
+      "bytes": 3127
+    },
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "sha256": "450aef4acb83ad9db2128fa245ef89580379dcd929e0a2442abfac23214adb84",
+      "bytes": 6446
+    },
+    {
+      "path": "sentry/internal/storage/manager_test.go",
+      "sha256": "1f100fefc0de0a759c98c90c1e9578041e1497ae47a0b27e4d846f20aa29a5fc",
+      "bytes": 1367
+    }
+  ],
+  "callers": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "lines": [
+        {
+          "line": 100,
+          "text": "\t\"github.com/omega-vps/nexus/internal/storage\""
+        },
+        {
+          "line": 1643,
+          "text": "\tstorageCtrl := storage.NewStorageController(manager)"
+        },
+        {
+          "line": 1645,
+          "text": "\tmigrator := controller.NewDataMigrator(manager, storageCtrl)"
+        },
+        {
+          "line": 1671,
+          "text": "\t// Node storage: auto-discovers each node's WebDAV and merges them"
+        },
+        {
+          "line": 2027,
+          "text": "\t\t\t\t\tgo storageCtrl.Start()"
+        },
+        {
+          "line": 2049,
+          "text": "\t\tgo func() { defer wg.Done(); storageCtrl.Start() }()"
+        },
+        {
+          "line": 3589,
+          "text": "\t\t\t\tmath.Max(0, 100-avgRAM*0.3), // storage — estimated"
+        },
+        {
+          "line": 5070,
+          "text": "\t\t\t\t\"full_required_for\":        []string{\"bandwidth_proxy\", \"storage\", \"long_running_workloads\"},"
+        },
+        {
+          "line": 5306,
+          "text": "\tmux.HandleFunc(\"/api/storage/circuits\", func(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "line": 5308,
+          "text": "\t\tjson.NewEncoder(w).Encode(storageCtrl.GetCircuitStorageSummary())"
+        },
+        {
+          "line": 5310,
+          "text": "\tmux.HandleFunc(\"/api/storage/files\", func(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "line": 5316,
+          "text": "\t\tjson.NewEncoder(w).Encode(storageCtrl.GetFilesInCircuit(circuit))"
+        }
+      ]
+    },
+    {
+      "path": "nexus/cmd/server/server/deps_core.go",
+      "lines": [
+        {
+          "line": 32,
+          "text": "\t\"github.com/omega-vps/nexus/internal/storage\"\r"
+        },
+        {
+          "line": 110,
+          "text": "\tStorageCtrl        *storage.StorageController\r"
+        },
+        {
+          "line": 194,
+          "text": "\td.StorageCtrl = storage.NewStorageController(d.Manager)\r"
+        }
+      ]
+    },
+    {
+      "path": "nexus/internal/controller/controller_test.go",
+      "lines": [
+        {
+          "line": 10,
+          "text": "\t\"github.com/omega-vps/nexus/internal/storage\"\r"
+        },
+        {
+          "line": 202,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 210,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 226,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 240,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 248,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 257,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 264,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 272,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 279,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 290,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 302,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 311,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 324,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 332,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 346,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        },
+        {
+          "line": 358,
+          "text": "\tsc := storage.NewStorageController(nil)\r"
+        }
+      ]
+    },
+    {
+      "path": "nexus/internal/controller/migrator.go",
+      "lines": [
+        {
+          "line": 15,
+          "text": "\t\"github.com/omega-vps/nexus/internal/storage\"\r"
+        },
+        {
+          "line": 57,
+          "text": "\tstorageCtrl *storage.StorageController\r"
+        },
+        {
+          "line": 74,
+          "text": "func NewDataMigrator(manager *fleet.Manager, storageCtrl *storage.StorageController) *DataMigrator {\r"
+        },
+        {
+          "line": 77,
+          "text": "\t\tstorageCtrl:   storageCtrl,\r"
+        },
+        {
+          "line": 210,
+          "text": "// in the same circuit. Uses the storage controller for replication.\r"
+        },
+        {
+          "line": 230,
+          "text": "\tfiles := dm.storageCtrl.GetFilesInCircuit(circuit)\r"
+        },
+        {
+          "line": 231,
+          "text": "\tourFiles := make([]*storage.FileEntry, 0)\r"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/bootstrap/bootstrap.go",
+      "lines": [
+        {
+          "line": 56,
+          "text": "\t\"github.com/omega-vps/sentry/internal/storage\""
+        },
+        {
+          "line": 629,
+          "text": "\t\treturn storage.NewManager(), nil"
+        }
+      ]
+    }
+  ],
+  "out_of_scope_observation": "controller/migrator.go appends destination to a returned snapshot and marks migration; no byte transfer. Read-only; excluded from repair claims.",
+  "closure": [
+    {
+      "path": "nexus/internal/storage/connectors.go",
+      "sha256": "691d41db64834d5a61d43fd6f2ad2c57adb01f207db9be79ea225ca8d72804bf",
+      "bytes": 7828
+    },
+    {
+      "path": "protocol/capacity.go",
+      "sha256": "244173e9c518736824753c23fb821d0846a60747291ae6176698786971002287",
+      "bytes": 4514
+    },
+    {
+      "path": "protocol/message.go",
+      "sha256": "7b5de8a72873d0a9f326600fbbd24db9257d0905ca8c95c1b8e247874962e28c",
+      "bytes": 32554
+    },
+    {
+      "path": "protocol/tlsconfig.go",
+      "sha256": "a4126f2c59a2404202d7376fd043bfb3ef0838dda1f5c1a31c733559a1f152c0",
+      "bytes": 927
+    },
+    {
+      "path": "protocol/validation.go",
+      "sha256": "fe76f156c4ece00622f76b915915b8dd3aff0507fba809cbce46ddc0fc5bdf9c",
+      "bytes": 4914
+    },
+    {
+      "path": "nexus/internal/storage/sync.go",
+      "sha256": "98fa32c3166154234eb69da0e991c814dd5292171659be59eb5e05f4ed121d88",
+      "bytes": 10693
+    },
+    {
+      "path": "nexus/internal/fleet/crash_circuit.go",
+      "sha256": "b10f1faa4a2535b96bd46138c528cbc2a2336bc722aea6113675360b1921faa1",
+      "bytes": 5298
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd",
+      "bytes": 55722
+    },
+    {
+      "path": "nexus/internal/optimizer/cmaes.go",
+      "sha256": "1535614d81a454d0e486730802cefd7c084c944d41329ee20f46913d41b22236",
+      "bytes": 13703
+    },
+    {
+      "path": "nexus/internal/optimizer/domain.go",
+      "sha256": "a382631e858ca3943350ddfdd20918ef7cea53f9f397cd090f60669bbccdc36e",
+      "bytes": 3691
+    },
+    {
+      "path": "nexus/internal/optimizer/online.go",
+      "sha256": "d52ab62e3636fc7339da1f3952fca8760aa92021a30a20f2d4f84387f6a2c3a8",
+      "bytes": 21997
+    },
+    {
+      "path": "nexus/internal/optimizer/optimizer.go",
+      "sha256": "b40c82b0629ee355c8b10cc61df14358fc2d30917f47e4356f4dd908a64ee655",
+      "bytes": 10621
+    },
+    {
+      "path": "nexus/internal/optimizer/provider_pricing.go",
+      "sha256": "989d2336f26256eaaea7860fbb3dc22de49308bdd5ae8c3bade145f0317b264c",
+      "bytes": 8495
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "sha256": "b0f5a8a56aa9e9fafb5213b5086b5a1334c15623438f38af7c6d58b3e66e0692",
+      "bytes": 15746
+    },
+    {
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "sha256": "65f15eac63d826264f39bd62ef3315d5f9b045aad088aa9f849771b2ddabad4a",
+      "bytes": 4528
+    },
+    {
+      "path": "sentry/internal/storage/interfaces.go",
+      "sha256": "1d490f002ff12e746107dbeb8afaddafda32a12eb9678b0b2898bb902bdcb1d9",
+      "bytes": 3127
+    },
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "sha256": "450aef4acb83ad9db2128fa245ef89580379dcd929e0a2442abfac23214adb84",
+      "bytes": 6446
+    },
+    {
+      "path": "nexus/go.mod",
+      "sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719",
+      "bytes": 2583
+    },
+    {
+      "path": "nexus/go.sum",
+      "sha256": "c42c2a393caa876e3bc44e133c0a25cec9fdd1d666316a40176d169cd82a9c06",
+      "bytes": 22875
+    },
+    {
+      "path": "sentry/go.mod",
+      "sha256": "07b1a86c507f11c4ecef55413cbee24c151fb1383a22e4264685436976cbab4b",
+      "bytes": 850
+    },
+    {
+      "path": "sentry/go.sum",
+      "sha256": "4479b5dff24ae37debe7fb043d1d0d657746397451eae61481278d1fbaaea86e",
+      "bytes": 4292
+    },
+    {
+      "path": "protocol/go.mod",
+      "sha256": "0282e36a94642e09c58e5ad105a7f27fcb947fee83d321770e4ae7259f4f9694",
+      "bytes": 46
+    },
+    {
+      "path": "nexus/internal/storage/storage_test.go",
+      "sha256": "de910eca45c1d1f981426275018876bf50948066510adfeaffc8210eee5e17f2",
+      "bytes": 4347
+    },
+    {
+      "path": "sentry/internal/storage/manager_test.go",
+      "sha256": "1f100fefc0de0a759c98c90c1e9578041e1497ae47a0b27e4d846f20aa29a5fc",
+      "bytes": 1367
+    }
+  ]
+}

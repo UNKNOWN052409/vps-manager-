@@ -1,0 +1,180 @@
+[
+  {
+    "id": "APPLICATION08-SYSTEM-TAGGED-01",
+    "go": true,
+    "scope": "Actual previously unexecuted system-tag roots on immutable complete source08. Builds real binaries and uses isolated temporary dirs/loopback; test-only insecure config is not production TLS certification.",
+    "cohort_id": "application08-system-build-tagged",
+    "attempt_id": "system08-shard-1-attempt01",
+    "selected_root_tests": [
+      "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+      "TestRealProcess_StatePathsUnderDataDir",
+      "TestRealProcess_GuestSessionExecDenied"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-tags=system",
+          "-timeout=300s",
+          "-run",
+          "^(TestRealProcess_DataDirUsesNEXUS_DATA_DIR|TestRealProcess_StatePathsUnderDataDir|TestRealProcess_GuestSessionExecDenied)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 360,
+        "min_tests": 3,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ],
+        "required_output": [
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_DataDirUsesNEXUS_DATA_DIR\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_StatePathsUnderDataDir\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestSessionExecDenied\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "APPLICATION08-SYSTEM-TAGGED-02",
+    "go": true,
+    "scope": "Actual previously unexecuted system-tag roots on immutable complete source08. Builds real binaries and uses isolated temporary dirs/loopback; test-only insecure config is not production TLS certification.",
+    "cohort_id": "application08-system-build-tagged",
+    "attempt_id": "system08-shard-2-attempt01",
+    "selected_root_tests": [
+      "TestRealProcess_WSAuthRejectsBadToken",
+      "TestRealProcess_DefaultDataRootNotCWD",
+      "TestRealProcess_GuestSessionExecAllowWhoami"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-tags=system",
+          "-timeout=300s",
+          "-run",
+          "^(TestRealProcess_WSAuthRejectsBadToken|TestRealProcess_DefaultDataRootNotCWD|TestRealProcess_GuestSessionExecAllowWhoami)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 360,
+        "min_tests": 3,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ],
+        "required_output": [
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_WSAuthRejectsBadToken\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_DefaultDataRootNotCWD\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestSessionExecAllowWhoami\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "APPLICATION08-SYSTEM-TAGGED-03",
+    "go": true,
+    "scope": "Actual previously unexecuted system-tag roots on immutable complete source08. Builds real binaries and uses isolated temporary dirs/loopback; test-only insecure config is not production TLS certification.",
+    "cohort_id": "application08-system-build-tagged",
+    "attempt_id": "system08-shard-3-attempt01",
+    "selected_root_tests": [
+      "TestRealProcess_APIAuthzBearerRequired",
+      "TestRealProcess_TwoCoresIsolatedDataDirs",
+      "TestRealProcess_MemberSessionMatrix"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-tags=system",
+          "-timeout=300s",
+          "-run",
+          "^(TestRealProcess_APIAuthzBearerRequired|TestRealProcess_TwoCoresIsolatedDataDirs|TestRealProcess_MemberSessionMatrix)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 360,
+        "min_tests": 3,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ],
+        "required_output": [
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_APIAuthzBearerRequired\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_TwoCoresIsolatedDataDirs\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_MemberSessionMatrix\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "APPLICATION08-SYSTEM-TAGGED-04",
+    "go": true,
+    "scope": "Actual previously unexecuted system-tag roots on immutable complete source08. Builds real binaries and uses isolated temporary dirs/loopback; test-only insecure config is not production TLS certification.",
+    "cohort_id": "application08-system-build-tagged",
+    "attempt_id": "system08-shard-4-attempt01",
+    "selected_root_tests": [
+      "TestClientSource_NoAuthTokenInQuery",
+      "TestRealProcess_GuestCommandPolicyCheck"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-tags=system",
+          "-timeout=300s",
+          "-run",
+          "^(TestClientSource_NoAuthTokenInQuery|TestRealProcess_GuestCommandPolicyCheck)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 360,
+        "min_tests": 2,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ],
+        "required_output": [
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestClientSource_NoAuthTokenInQuery\"",
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestCommandPolicyCheck\""
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,1270 @@
+{
+  "schema_version": 1,
+  "worker_id": "R02",
+  "project": "OMEGAVPS Project Reality",
+  "lane": "CellPool / compute admission correctness",
+  "audit_date": "2026-12-07",
+  "repository_root": "D:/all project/vps manager-latest",
+  "status": "IMPLEMENTED_UNVERIFIED",
+  "summary": "Scoped source implementation and generated oracle tests are written. No shell, formatter, build, test, remote dispatch, resource discovery or experiment was executed by this worker.",
+  "scope": {
+    "authorized_write_paths": [
+      "nexus/internal/universalcomputefabric/*",
+      "audit/reality/workers/fabric-repair.json",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go"
+    ],
+    "changed_paths": [
+      "nexus/internal/universalcomputefabric/fabric.go",
+      "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "nexus/internal/universalcomputefabric/admission.go",
+      "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "audit/reality/workers/fabric-repair.json",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go"
+    ],
+    "excluded_ownership": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "owner": "master after security release",
+        "worker_writes": false
+      },
+      {
+        "path": "nexus/internal/distributedfabric",
+        "owner": "master",
+        "worker_writes": false
+      },
+      {
+        "path": "nexus/internal/resource",
+        "owner": "Erdos / Sentry resource quotas",
+        "worker_writes": false
+      },
+      {
+        "path": "nexus/internal/hypervisor",
+        "owner": "stable under master test",
+        "worker_writes": false
+      }
+    ],
+    "method": "Local filesystem APIs only; no subagents; no source changes outside the declared lane.",
+    "latest_lane": "HTTP workload integration only; completed fabric repair sources were read but not rewritten",
+    "latest_lane_write_paths": [
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/cmd/server/fabric_workload_test.go",
+      "audit/reality/workers/fabric-repair.json"
+    ]
+  },
+  "baseline": {
+    "path": "nexus/internal/universalcomputefabric/fabric.go",
+    "sha256": "723e0b4cb4f66045bc0b67231ba39eecad595cb9312a8b2c17047fb86ded0b0a",
+    "lines": 725,
+    "description": "Original source captured before this worker changed fabric.go; baseline line numbers below refer to this hash."
+  },
+  "source_manifest": [
+    {
+      "path": "nexus/internal/universalcomputefabric/fabric.go",
+      "change": "MODIFIED",
+      "sha256": "82e48cb6130ec60ca70f516b778ee59fb63fa168b1691226cdf73b140004f559",
+      "lines": 627
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "change": "ADDED",
+      "sha256": "a5a3a79017f271963483add5d898568e1740b5d8c5e76331c351e62d22035e4f",
+      "lines": 244
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/admission.go",
+      "change": "ADDED",
+      "sha256": "600f1eaca84f35f175d0c79cb2809dc824e04a213ddcd683d74f9b3034a7fd07",
+      "lines": 383
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+      "change": "ADDED",
+      "sha256": "467383465f24155a6a5db3ec7ece06115a20e08aa3f6f59b19e659d06c533d07",
+      "lines": 608
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "change": "ADDED",
+      "sha256": "89962f21739f772ad2afb00e7fb8442498fef9815ce45f7ed3473b3aa3f054fc",
+      "lines": 394
+    },
+    {
+      "path": "nexus/cmd/server/fabric_workload.go",
+      "change": "ADDED",
+      "sha256": "5d7c01d3bca782762221d6c9f1f7d1e1346d0b34c60f4fc7fa3d4d948b5ee01a",
+      "lines": 317
+    },
+    {
+      "path": "nexus/cmd/server/fabric_workload_test.go",
+      "change": "ADDED",
+      "sha256": "2c6045f0028711d588b42aa8cba3c8ba83b4d674abf4de0c49d6a8ec9dad41c3",
+      "lines": 514
+    }
+  ],
+  "read_only_dependency_snapshots": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+      "lines": 7216,
+      "worker_writes": false
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler.go",
+      "sha256": "43ade5b5d93c660e66bae8dbb9926d31393ca64616f7adb73439dc68726c8af4",
+      "lines": 685,
+      "worker_writes": false
+    },
+    {
+      "path": "nexus/internal/optimizer/optimizer.go",
+      "sha256": "b40c82b0629ee355c8b10cc61df14358fc2d30917f47e4356f4dd908a64ee655",
+      "lines": 393,
+      "worker_writes": false
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "lane": "HTTP integration",
+      "sha256": "f43cff16386c3a710a71a571261ec305cd1ddff7435bad9a4d8ef61568fa787d",
+      "lines": 7195
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "lane": "HTTP integration",
+      "sha256": "aaf3175d4b8fc5b2f4e88abb53e5002c0ad0f0f6b20de5edbf057abfa29c9238",
+      "lines": 419
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "lane": "HTTP integration",
+      "sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3",
+      "lines": 426
+    },
+    {
+      "path": "nexus/cmd/server/middleware/middleware.go",
+      "lane": "HTTP integration",
+      "sha256": "ba926fb57cc1277d614065eadb50d45c88e10690a5828aef85380ffbb8088e33",
+      "lines": 346
+    },
+    {
+      "path": "nexus/cmd/server/middleware/authorization.go",
+      "lane": "HTTP integration",
+      "sha256": "9885365e6c2ecc2976a9eb4bc57794e9b188bd04a89a757ca7dbbbead2035e92",
+      "lines": 17
+    }
+  ],
+  "api_contract": {
+    "existing_signatures_preserved": [
+      "NewCellPool() *CellPool",
+      "(*CellPool).AddOrUpdate(...)",
+      "(*CellPool).Get(string) *PooledCell",
+      "(*CellPool).List(string, string, string, bool) []*PooledCell",
+      "(*PlacementPlanner).Plan(string, string, *WorkloadRequirements) *PlacementPlan",
+      "(*ExecutionRouter).Route(string, *WorkloadRequirements) *ExecutionRoute",
+      "(*Fabric).ExecuteWorkload(string, *WorkloadRequirements) *ExecutionRoute"
+    ],
+    "additions": [
+      {
+        "signature": "(*CellPool).Snapshot() PoolSnapshot",
+        "ref": {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 107,
+          "symbol": "func (cp *CellPool) Snapshot("
+        }
+      },
+      {
+        "signature": "(*CellPool).GetLease(workloadID string) *WorkloadLease",
+        "ref": {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 216,
+          "symbol": "func (cp *CellPool) GetLease("
+        }
+      },
+      {
+        "signature": "(*Fabric).ExecuteWorkloadContext(ctx context.Context, workloadID string, reqs *WorkloadRequirements) *ExecutionRoute",
+        "ref": {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 360,
+          "symbol": "func (f *Fabric) ExecuteWorkloadContext("
+        }
+      },
+      {
+        "signature": "(*Fabric).ReleaseWorkload(workloadID, leaseID string) bool",
+        "ref": {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 375,
+          "symbol": "func (f *Fabric) ReleaseWorkload("
+        }
+      },
+      {
+        "signature": "(*Fabric).CancelWorkload(workloadID, leaseID string) bool",
+        "ref": {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 380,
+          "symbol": "func (f *Fabric) CancelWorkload("
+        }
+      }
+    ],
+    "route_status": "proposed",
+    "admission_states": [
+      "admitted",
+      "already_admitted",
+      "terminal",
+      "conflict",
+      "rejected",
+      "cancelled"
+    ],
+    "lease_states": [
+      "active",
+      "released",
+      "cancelled",
+      "expired"
+    ],
+    "whole_cell_exclusive": true,
+    "all_requested_replicas_or_none": true,
+    "freshness_ttl_seconds": 600,
+    "reservation_ttl_seconds": 180,
+    "terminal_retention_seconds": 600,
+    "max_workload_records": 10000,
+    "max_retained_reservation_entries": 10000,
+    "max_workload_id_bytes": 256,
+    "max_constraints": 32,
+    "max_constraint_key_bytes": 128,
+    "max_constraint_value_bytes": 512,
+    "cpu_usage_units": "fraction; omitted or zero MaxCPUUsage becomes 1.0; legacy values above 1 are capped at 1.0; comparison remains strict <",
+    "replica_defaults": "zero becomes one; single/any require exactly one; spread/pack require all normalized replicas; unsupported strategies are rejected",
+    "capacity_basis": "advertised; no effective-quota integration in this lane",
+    "idempotency": "Successful IDs retain a normalized placement-requirements digest. Active identical retries return the same lease metadata without TTL extension or dispatch CellIDs. Changed requirements conflict. Terminal identical retries return terminal metadata without dispatch. Rejected first admissions do not consume ledger records. After terminal retention expires the ID may acquire a new token; old-token release/cancel cannot affect it.",
+    "ownership_removal": "Inventory removal/pruning does not free a live lease. Remove/re-register of a leased cell ID cannot bypass ownership. Pruning skips active leased IDs.",
+    "context_ownership": "Only first successful context-aware admission installs a cancellation callback; retry contexts cannot replace that owner. Cancellation releases local accounting only. The caller must stop dispatch before local ownership can safely be reused.",
+    "snapshot_contract": "Get, List, Snapshot, GetLease and returned route/plan collections own their data. Fabric.Status derives all pool totals and the nested lifecycle pool view from one PoolSnapshot. Generation counts explicit mutations; ObservedAt is also required because freshness and lease expiry can change eligibility without a generation increment."
+  },
+  "records": [
+    {
+      "id": "R02-REPAIR-001",
+      "title": "Provider/region/offering reindexing and cleanup",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_FAILURE",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 97
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 103
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 155
+          }
+        ],
+        "finding": "Existing-cell updates changed provider/region without removing old memberships, omitted Offering, and later removal used only current fields."
+      },
+      "implementation": "Update removes old memberships before changing all identity-index fields, then installs new memberships; remove/prune share cleanup and delete empty buckets. JoinedAt is preserved.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 89,
+          "symbol": "func (cp *CellPool) AddOrUpdate("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 83,
+          "symbol": "func (cp *CellPool) indexLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 95,
+          "symbol": "func (cp *CellPool) removeLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 45,
+          "symbol": "func assertRepairIndexes("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "line": 115,
+          "symbol": "func (model *repairModel) upsert("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-002",
+      "title": "Owned snapshots instead of internal pointers",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_FAILURE",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 168
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 175
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 193
+          }
+        ],
+        "finding": "Get and List exposed pointers stored in the pool after releasing its lock."
+      },
+      "implementation": "Read APIs clone flat cells. Lease slices, constraint maps, route targets and provider-breakdown maps are independently owned. Tests deliberately mutate returned values and then compare pool/index/accounting state.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 127,
+          "symbol": "func (cp *CellPool) Get("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 135,
+          "symbol": "func (cp *CellPool) List("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 61,
+          "symbol": "func cloneCell("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 107,
+          "symbol": "func (cp *CellPool) Snapshot("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 70,
+          "symbol": "func cloneLease("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 77,
+          "symbol": "func TestRepairSnapshotsAndIndexOwnership("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 489,
+          "symbol": "func TestRepairConcurrentSnapshotsAndUpdates("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-003",
+      "title": "One freshness oracle for planning, admission and totals",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_FAILURE",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 181
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 209
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 299
+          }
+        ],
+        "finding": "Alive status alone kept stale capacity in lists, placement and aggregates until an explicit lifecycle call."
+      },
+      "implementation": "Eligibility requires Alive, nonzero LastSeen, nonfuture observation time, and age strictly below ten minutes. The same predicate governs alive-only lists, snapshots/aggregates and candidate selection. Boundary tests include TTL minus one nanosecond, exact TTL, past TTL, future, zero and crashed observations.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 55,
+          "symbol": "func (cp *CellPool) eligibleLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 161,
+          "symbol": "func (cp *CellPool) candidatesLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 163,
+          "symbol": "func (cp *CellPool) AggregateResources("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 118,
+          "symbol": "func TestRepairFreshnessOracleBoundaries("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "line": 73,
+          "symbol": "func repairModelFresh("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-004",
+      "title": "Cached health checks do not invent observations",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_FAILURE",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 529
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 539
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 541
+          }
+        ],
+        "finding": "High cached CPU usage was passed back into UpdateMetrics, advancing LastSeen without a new observation."
+      },
+      "implementation": "Health evaluation and stale removal use the pool lock and current observation values; health does not call UpdateMetrics. Retirement still sees stale entries despite alive-only filtering elsewhere. Lifecycle configuration/stat access is synchronized.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 430,
+          "symbol": "func (lm *LifecycleManager) HealthCheck("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 212,
+          "symbol": "func (cp *CellPool) healthCheck("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 454,
+          "symbol": "func (lm *LifecycleManager) statsWithPool("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 185,
+          "symbol": "func TestRepairHealthDoesNotRefreshCachedMetrics("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-005",
+      "title": "CPU threshold defaults and bounded request normalization",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_FAILURE",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 367
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 373
+          }
+        ],
+        "finding": "A resource-filtered request with omitted MaxCPUUsage compared an idle CPU fraction against zero and selected no cell; the actual HTTP caller omits the field."
+      },
+      "implementation": "Normalize once for both planner and admission. Zero threshold defaults to 1.0, finite legacy values above one are capped, negative/nonfinite requirements are rejected, and invalid CPU/RAM advertisements cannot be selected. Nil requirements use safe defaults. Replica strategy, workload-ID size and constraint sizes are bounded.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 86,
+          "symbol": "func normalizeRequirements("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 152,
+          "symbol": "func cellFits("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 210,
+          "symbol": "func TestRepairCPUDefaultAndInputBounds("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 524,
+          "symbol": "func TestRepairReservationRequestBoundsAndCanonicalReplay("
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6944,
+          "symbol": "route := ucFabric.ExecuteWorkload("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-006",
+      "title": "Atomic all-or-none ownership in the real ExecuteWorkload facade",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "status": "BROKEN",
+        "classification": "SOURCE_CONFIRMED_MISSING_ADMISSION",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 599
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 684
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 685
+          }
+        ],
+        "finding": "ExecuteWorkload only routed a static plan; independent requests could select the same cells without accounting."
+      },
+      "implementation": "ExecuteWorkload now delegates to context-aware admission. Freshness/fit filtering, active-ownership exclusion, full-replica selection and typed reservation installation occur while holding the same CellPool mutex. Whole-cell exclusivity avoids inventing fractional/effective resource-sharing behavior. No targets or ownership are returned for partial capacity.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 586,
+          "symbol": "func (f *Fabric) ExecuteWorkload("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 245,
+          "symbol": "func (cp *CellPool) admit("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 172,
+          "symbol": "func (cp *CellPool) reservedLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 257,
+          "symbol": "func TestRepairAdmissionAtomicReplayAndRelease("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 439,
+          "symbol": "func TestRepairConcurrentAdmissionDoesNotOverlap("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-007",
+      "title": "Bounded TTL and idempotency ledger",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "classification": "NEW_LOCAL_CORRECTNESS_IMPLEMENTATION",
+      "implementation": "Local TTL reservations last three minutes; repeated IDs do not renew. Terminal records are retained ten minutes. Both workload records and retained per-cell reservation entries are capped at 10,000, with fail-closed admission when either bound is reached. Cleanup is lazy. Digests use normalized requirements and deterministic JSON map ordering. Tokens guard against stale release after ID reuse. Replayed requests have no dispatch targets.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 18,
+          "symbol": "DefaultReservationTTL ="
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 201,
+          "symbol": "func (cp *CellPool) cleanupReservationsLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 226,
+          "symbol": "func (cp *CellPool) finishLease("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 338,
+          "symbol": "func TestRepairLedgerMemoryBounds("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 304,
+          "symbol": "func TestRepairExpiryRetentionAndReRegistration("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 560,
+          "symbol": "func TestRepairConcurrentDuplicateIDs("
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-008",
+      "title": "Token-checked release and cancellation",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": "Explicit release/cancel affect only matching ownership. Repeating the same terminal operation succeeds during retention; a different terminal operation or stale token fails. First successful context-aware admission owns the cancellation callback; retries do not add or replace callbacks. Removal preserves leased IDs until release/cancel/expiry.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 375,
+          "symbol": "func (f *Fabric) ReleaseWorkload("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 380,
+          "symbol": "func (f *Fabric) CancelWorkload("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 342,
+          "symbol": "record.stopCancel = context.AfterFunc("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 95,
+          "symbol": "func (cp *CellPool) removeLocked("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 390,
+          "symbol": "func TestRepairContextCancellationAndRetryOwnership("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 304,
+          "symbol": "func TestRepairExpiryRetentionAndReRegistration("
+        }
+      ],
+      "limits": "Cancellation/expiry release local metadata, not remote processes. In-flight external work can outlive metadata unless its owner bounds/stops execution."
+    },
+    {
+      "id": "R02-REPAIR-009",
+      "title": "Existing typed reservation implementation reused without its separate scheduler lock",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "reuse": "cognitive.Reservation is used for live cell ownership and exposed lease snapshots. cognitive imports optimizer and the standard library; optimizer was already a fabric dependency. No dependency/module file changes were needed.",
+      "not_reused_reason": "Scheduler.ReserveCell refreshes same-plan TTL and owns an independent mutex; ReleaseReservation returns after one matching cell. Those methods cannot atomically protect this pool’s multi-cell selection and full release without changing the separately owned scheduler package.",
+      "refs": [
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line": 435,
+          "symbol": "type Reservation struct {"
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line": 453,
+          "symbol": "func (s *Scheduler) ReserveCell("
+        },
+        {
+          "path": "nexus/internal/cognitive/scheduler.go",
+          "line": 490,
+          "symbol": "func (s *Scheduler) ReleaseReservation("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission.go",
+          "line": 61,
+          "symbol": "Reservations []cognitive.Reservation"
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 42,
+          "symbol": "cellLeases      map[string]cognitive.Reservation"
+        }
+      ]
+    },
+    {
+      "id": "R02-REPAIR-010",
+      "title": "Coherent API capacity snapshots, with advertised totals identified",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pre_repair": {
+        "classification": "SOURCE_CONFIRMED_SNAPSHOT_INCONSISTENCY_CANDIDATE",
+        "status": "PARTIALLY_VERIFIED",
+        "baseline_refs": [
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 704
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 705
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 706
+          },
+          {
+            "path": "nexus/internal/universalcomputefabric/fabric.go",
+            "line": 720
+          }
+        ],
+        "finding": "Status gathered aggregate, pool stats and lifecycle pool stats through separate reads; inconsistent combinations were possible under concurrent mutation, not reproduced by this worker."
+      },
+      "implementation": "One PoolSnapshot supplies all pool-derived Status fields. Snapshot includes observation time, mutation generation, fresh advertised totals, unreserved advertised totals, active lease counts and bounded ledger counts. Capacity totals clamp negative/nonfinite advertisements and saturate integer/float overflow; selection separately rejects invalid capacity. Existing resource/effective-limit work is not integrated.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 19,
+          "symbol": "type PoolSnapshot struct {"
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 107,
+          "symbol": "func (cp *CellPool) Snapshot("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+          "line": 150,
+          "symbol": "func advertisedResources("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 606,
+          "symbol": "func (f *Fabric) Status("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 422,
+          "symbol": "func TestRepairAdvertisedTotalsAreNonnegativeAndBounded("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "line": 140,
+          "symbol": "func (model *repairModel) assert("
+        }
+      ],
+      "limits": "Available capacity means fresh unreserved advertised inventory, not guaranteed cgroup/host capacity or workload-specific CPU eligibility. ObservedAt must accompany Generation for time-based expiry/freshness."
+    },
+    {
+      "id": "R02-REPAIR-011",
+      "title": "Plans remain proposed; external dispatch integration is still separately owned",
+      "status": "PARTIALLY_VERIFIED",
+      "implementation_status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": "Planner and static router remain non-reserving proposals; all-or-none placement no longer silently truncates replica requests. Static Provider is captured under the same placement read lock. ExecutionRoute.Status remains proposed even when Admission is admitted; neither code path proves remote dispatch/completion.",
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 271,
+          "symbol": "func (pp *PlacementPlanner) Plan("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 504,
+          "symbol": "func (er *ExecutionRouter) Route("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric.go",
+          "line": 472,
+          "symbol": "type ExecutionRoute struct {"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6944,
+          "symbol": "route := ucFabric.ExecuteWorkload("
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6950,
+          "symbol": "\"status\":      \"planned\""
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6960,
+          "symbol": "out, err := distExec.RunDistributed(r.Context(), route.CellIDs"
+        }
+      ],
+      "integration_remaining": "The HTTP caller still always invokes ExecuteWorkload, including Command-empty planning requests, hides lease/admission metadata, blindly treats empty replay routes as unavailable for commands, and has no explicit completion release. Current command dispatch has a 120-second argument while the local lease TTL is 180 seconds; process termination/fencing is not verified. main.go was not edited."
+    },
+    {
+      "id": "R02-REPAIR-012",
+      "title": "Independent generated sequence and concurrency checks written for master execution",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "validation_state": "NOT_EXECUTED_BY_R02",
+      "test_functions_added": 14,
+      "generated_sequence": {
+        "seeds": 24,
+        "steps_per_seed": 384,
+        "total_steps_if_executed": 9216,
+        "operations": [
+          "add/update provider-region-offering",
+          "remove/re-register",
+          "metrics",
+          "advance clock across lease/freshness/retention boundaries",
+          "admit/replay/conflict",
+          "release",
+          "cancel",
+          "health retirement",
+          "mutate returned snapshots",
+          "static plan",
+          "pre-cancelled context",
+          "crashed status"
+        ],
+        "oracles": [
+          "value-based inventory and exact index membership",
+          "one live owner per cell ID",
+          "all-or-none replicas and no replay dispatch",
+          "fixed TTL and terminal retention",
+          "token ownership after reuse",
+          "nonnegative counts and bounded record/entry storage",
+          "fresh Alive predicate independent of production helpers",
+          "same-observation API totals"
+        ]
+      },
+      "refs": [
+        {
+          "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "line": 229,
+          "symbol": "func TestRepairGeneratedOperationSequences("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+          "line": 140,
+          "symbol": "func (model *repairModel) assert("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 439,
+          "symbol": "func TestRepairConcurrentAdmissionDoesNotOverlap("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 560,
+          "symbol": "func TestRepairConcurrentDuplicateIDs("
+        },
+        {
+          "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+          "line": 489,
+          "symbol": "func TestRepairConcurrentSnapshotsAndUpdates("
+        }
+      ]
+    },
+    {
+      "id": "R02-HTTP-001",
+      "title": "Plan-only HTTP requests call the static router without admission",
+      "status": "IMPLEMENTED_UNWIRED",
+      "classification": "SOURCE_REVIEWED_IMPLEMENTATION_RUNTIME_UNVERIFIED",
+      "finding": "The current main handler calls ExecuteWorkload before checking Command, so even a plan-only request reserves cells and hides admission metadata.",
+      "implementation": "The injected handler routes an empty command through Plan=Router.Route only, returns status/route_status proposed and admission not_requested, and never calls Admit, Release or RunDistributed. Requirement validation failures return 400; an empty-capacity proposal remains 200/proposed with its reason.",
+      "refs": [
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 99,
+          "symbol": "func newFabricWorkloadHandler("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 79,
+          "symbol": "func TestFabricWorkloadHTTPPlanDoesNotReserve("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 503,
+          "symbol": "func TestFabricWorkloadHTTPInvalidRequirementsAndEmptyProposal("
+        }
+      ]
+    },
+    {
+      "id": "R02-HTTP-002",
+      "title": "Only first admitted targets dispatch; retries have no duplicate command effects",
+      "status": "IMPLEMENTED_UNWIRED",
+      "classification": "SOURCE_REVIEWED_IMPLEMENTATION_RUNTIME_UNVERIFIED",
+      "implementation": "The handler exposes admission, reason, replay, lease and route_status. Only AdmissionAccepted with a matching active lease and unique reservation-owned targets reaches the exact RunDistributed method. Active/terminal retries, conflicts and rejected admissions cannot dispatch or release the original owner. Replays do not replay output or renew TTL. Dispatch receives copied target IDs. The existing pool fingerprint covers normalized requirements, not command bytes; changed commands under the same retained ID are still retries without effects.",
+      "refs": [
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 189,
+          "symbol": "func runFabricWorkload("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 298,
+          "symbol": "func validFabricWorkloadTargets("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 230,
+          "symbol": "func TestFabricWorkloadHTTPConcurrentAdmissionDispatchesOnce("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 194,
+          "symbol": "func TestFabricWorkloadHTTPReplayAndConflictNeverDispatch("
+        }
+      ]
+    },
+    {
+      "id": "R02-HTTP-003",
+      "title": "Request deadline bounds the collector; local ownership outlives its cancellation cleanup",
+      "status": "IMPLEMENTED_UNWIRED",
+      "classification": "SOURCE_REVIEWED_IMPLEMENTATION_RUNTIME_UNVERIFIED",
+      "implementation": "Admission uses a detached ownership context so the pool cancellation callback cannot release on raw request cancellation. The collector gets the earliest of request deadline, configured timeout capped at 120 seconds, and lease expiry, with a positive relative budget passed to RunDistributed. The handler waits synchronously and token-releases only after the collector returns, including partial-output failure/cancel/timeout. It then reads the lease snapshot. Cancellation between admission and dispatch releases without invoking the dispatcher.",
+      "limits": [
+        "Timeout depends on the injected RunDistributed honoring its context; the wrapper deliberately does not abandon a live synchronous collector in another goroutine.",
+        "Lease TTL remains the existing pool policy. A blocked dispatcher beyond TTL, registry writes and remote work cannot be fenced by this wrapper.",
+        "lease_released describes token-checked local accounting only; dispatch_returned means the RunDistributed collector returned. remote_stop_confirmed is always false."
+      ],
+      "refs": [
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 198,
+          "symbol": "ownershipCtx, stopOwnership :="
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 244,
+          "symbol": "response.LeaseReleased = deps.Release("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 264,
+          "symbol": "func TestFabricWorkloadHTTPCancellationRetainsOwnershipUntilReturn("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 474,
+          "symbol": "func TestFabricWorkloadHTTPParentDeadlineAndCancelDuringAdmission("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 313,
+          "symbol": "func TestFabricWorkloadHTTPDeadlineBoundsAndAdmissionGuards("
+        }
+      ]
+    },
+    {
+      "id": "R02-HTTP-004",
+      "title": "HTTP behavior, concurrency and generated ownership oracle tests prepared",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "classification": "TEST_SOURCE_WRITTEN_NOT_EXECUTED",
+      "implementation": "Thirteen test functions exercise actual httptest HTTP handlers, the real Fabric/CellPool, the existing auth middleware, and the concrete executor method without a registry. Controlled dispatch fakes check arguments, timeout, replay, partial-output errors, release order, retained ownership during delayed cancellation cleanup, and immutable target snapshots. A 32-request same-ID concurrency test expects one dispatch. A generated independent oracle covers 16 seeds x 128 operations = 2048 proposal/admit/dispatch/replay/conflict/token-release/pre-cancel operations with bounded nonnegative accounting after every step. No source-string tests substitute for handler behavior.",
+      "refs": [
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 364,
+          "symbol": "func TestFabricWorkloadHTTPGeneratedOwnershipSequences("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 464,
+          "symbol": "func TestFabricWorkloadHTTPActualExecutorFailure("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 436,
+          "symbol": "func TestFabricWorkloadHTTPPreservesOuterAuthorization("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line": 122,
+          "symbol": "func TestFabricWorkloadHTTPInputAndDependencyGuards("
+        }
+      ],
+      "validation": "NOT_RUN_MASTER_IMMUTABLE_CLUSTER_OWNS_VALIDATION"
+    },
+    {
+      "id": "R02-HTTP-005",
+      "title": "Exact main registration replacement supplied without changing its owner file",
+      "status": "IMPLEMENTED_UNWIRED",
+      "classification": "LOCAL_SOURCE_AND_CALLERS_VERIFIED_WIRING_PROPOSED",
+      "implementation": "http_integration.main_replacement contains the exact current 59-line registration block and its replacement. Existing captured dependencies authTokens, ucFabric and distExec have matching method signatures; no additional main.go import is required. The existing server mid.Auth wrapper and its administrator policy remain in place. The standalone handler preserves the old bearer Verify guard and is not a replacement for authorization middleware.",
+      "refs": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6893,
+          "symbol": "mux.HandleFunc(\"/api/compute-fabric/execute\""
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 1539,
+          "symbol": "distExec := executor.New("
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 2344,
+          "symbol": "ucFabric := universalcomputefabric.NewFabric("
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 7114,
+          "symbol": "handler := mid.CORS("
+        },
+        {
+          "path": "nexus/cmd/server/middleware/authorization.go",
+          "line": 10,
+          "symbol": "func requiresAdministrator("
+        }
+      ],
+      "owner": "master; R02 does not edit main.go"
+    },
+    {
+      "id": "R02-HTTP-006",
+      "title": "Collector cancellation cannot prove transport drain or remote stop",
+      "status": "PARTIALLY_VERIFIED",
+      "classification": "SOURCE_CONFIRMED_LIMITATION_RUNTIME_OUTCOME_UNVERIFIED",
+      "finding": "RunDistributed dispatchAll waits for its local workers, and dispatchOne selects context cancellation versus a result channel. ConnRegistry.SendCommandMultiplexed independently starts a goroutine that later acquires the connection mutex and writes; that goroutine has no collector context. A collector return therefore is not proof that a queued transport write was cancelled or a remote process stopped. A late write/overlapping remote execution is a candidate runtime consequence, not an observed experiment.",
+      "action": "Keep this boundary explicit in the HTTP response/handoff. Transport cancellation/fencing requires the master-owned transport/executor protocol lane; do not edit registry, executor, resource or ring code from this lane.",
+      "refs": [
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line": 252,
+          "symbol": "func (de *DistributedExecutor) dispatchAll("
+        },
+        {
+          "path": "nexus/internal/executor/distributed.go",
+          "line": 268,
+          "symbol": "func (de *DistributedExecutor) dispatchOne("
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line": 234,
+          "symbol": "func (r *ConnRegistry) SendCommandMultiplexed("
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 276,
+          "symbol": "but cannot drain asynchronous registry writes"
+        }
+      ]
+    }
+  ],
+  "master_handoff": [
+    {
+      "owner": "master",
+      "action": "Validate the five Go source hashes on an immutable cluster snapshot; run formatting/build/test/race checks there. No validation result is asserted by this report."
+    },
+    {
+      "owner": "master / main.go owner",
+      "action": "Apply only http_integration.main_replacement after reviewing its exact pinned old_text and preserving existing authorization middleware; run immutable cluster HTTP/race tests. HTTP wrapper/test sources are stable at their recorded hashes.",
+      "refs": [
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line": 99,
+          "symbol": "func newFabricWorkloadHandler("
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line": 6893,
+          "symbol": "mux.HandleFunc(\"/api/compute-fabric/execute\""
+        }
+      ]
+    },
+    {
+      "owner": "Erdos / Sentry resource quota lane",
+      "action": "Effective quota/resource integration is deferred to the owner; this implementation labels inventory as advertised and does not modify resource helpers."
+    },
+    {
+      "owner": "master",
+      "action": "No architecture alternatives were integrated. The three prior fabric.json prototypes remain proposed until preregistered results exist."
+    },
+    {
+      "owner": "master",
+      "action": "Inspect the source-confirmed collector-versus-asynchronous-registry boundary in R02-HTTP-006; do not treat lease release as remote fencing. Transport/protocol changes remain out of R02 scope."
+    }
+  ],
+  "validation": {
+    "local_actions_completed": [
+      "Read source and callers with filesystem APIs",
+      "Manually review ownership, index, freshness, cancellation and accounting semantics",
+      "Compare written files with prepared source text",
+      "Compute SHA-256 source manifest",
+      "Resolve exact report references against pinned local source snapshots"
+    ],
+    "local_actions_not_performed": [
+      "Shell commands",
+      "gofmt or other executable formatters",
+      "Build/compile",
+      "Go tests or race detector",
+      "Execution of generated operation sequences",
+      "Runtime experiments or remote command dispatch",
+      "Cluster/resource discovery"
+    ],
+    "master_working_directory": "nexus",
+    "proposed_master_commands_not_executed": [
+      {
+        "purpose": "format review",
+        "command": "gofmt -d internal/universalcomputefabric/fabric.go internal/universalcomputefabric/pool_snapshot.go internal/universalcomputefabric/admission.go internal/universalcomputefabric/fabric_repair_test.go internal/universalcomputefabric/admission_sequence_test.go"
+      },
+      {
+        "purpose": "existing and new package regression plus race checks",
+        "command": "go test -race ./internal/universalcomputefabric -count=1"
+      },
+      {
+        "purpose": "repeat generated/freshness/ownership/concurrency checks",
+        "command": "go test -race ./internal/universalcomputefabric -run TestRepair -count=20"
+      },
+      {
+        "purpose": "HTTP source formatting review on immutable cluster only",
+        "command": "gofmt -d cmd/server/fabric_workload.go cmd/server/fabric_workload_test.go"
+      },
+      {
+        "purpose": "HTTP behavior/concurrency/oracle coverage on immutable cluster only",
+        "command": "go test -race ./cmd/server -run '^TestFabricWorkloadHTTP' -count=1"
+      },
+      {
+        "purpose": "repeat HTTP concurrency/cancellation coverage on immutable cluster only",
+        "command": "go test -race ./cmd/server -run '^TestFabricWorkloadHTTP(Concurrent|Cancellation|Generated)' -count=10"
+      }
+    ],
+    "snapshot_caveat": "main.go changed under its separate owner during this lane; external references are pinned by the dependency snapshot hash. Owned package files are protected by exact readback comparisons. No git status or shell diff was run.",
+    "latest_http_lane": "All writes/readbacks used local filesystem APIs. No shell, formatter, build, test or experiment executed. Existing five package hashes are unchanged."
+  },
+  "http_integration": {
+    "status": "IMPLEMENTED_UNWIRED",
+    "validation": "IMPLEMENTED_UNVERIFIED; no shell/build/formatter/tests were run by R02",
+    "checkpoint_date": "2026-12-07",
+    "stable_source_manifest": [
+      {
+        "path": "nexus/cmd/server/fabric_workload.go",
+        "change": "ADDED",
+        "sha256": "5d7c01d3bca782762221d6c9f1f7d1e1346d0b34c60f4fc7fa3d4d948b5ee01a",
+        "lines": 317
+      },
+      {
+        "path": "nexus/cmd/server/fabric_workload_test.go",
+        "change": "ADDED",
+        "sha256": "2c6045f0028711d588b42aa8cba3c8ba83b4d674abf4de0c49d6a8ec9dad41c3",
+        "lines": 514
+      }
+    ],
+    "completed_pool_source_unchanged": true,
+    "completed_pool_hash_check": [
+      {
+        "path": "nexus/internal/universalcomputefabric/fabric.go",
+        "sha256": "82e48cb6130ec60ca70f516b778ee59fb63fa168b1691226cdf73b140004f559",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+        "sha256": "a5a3a79017f271963483add5d898568e1740b5d8c5e76331c351e62d22035e4f",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/universalcomputefabric/admission.go",
+        "sha256": "600f1eaca84f35f175d0c79cb2809dc824e04a213ddcd683d74f9b3034a7fd07",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/universalcomputefabric/fabric_repair_test.go",
+        "sha256": "467383465f24155a6a5db3ec7ece06115a20e08aa3f6f59b19e659d06c533d07",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/universalcomputefabric/admission_sequence_test.go",
+        "sha256": "89962f21739f772ad2afb00e7fb8442498fef9815ce45f7ed3473b3aa3f054fc",
+        "unchanged": true
+      }
+    ],
+    "dependency_injection": {
+      "constructor": "newFabricWorkloadHandler(fabricWorkloadDependencies) http.HandlerFunc",
+      "Verify": "authTokens.Verify",
+      "Plan": "ucFabric.Router.Route",
+      "Admit": "ucFabric.ExecuteWorkloadContext",
+      "Release": "ucFabric.ReleaseWorkload",
+      "Lease": "ucFabric.Pool.GetLease",
+      "RunDistributed": "distExec.RunDistributed (context.Context, []string, string, executor.ChunkStrategy, string, time.Duration) (string,error)",
+      "Timeout": "positive values <=120s; otherwise 120s; execution also respects request deadline and lease expiry"
+    },
+    "http_contract": {
+      "request": "Existing workload_id/command/min_cpu_cores/min_ram_gb/replicas/strategy plus max_cpu_usage and constraints, bounded to one JSON object <=1MiB; empty command is plan-only.",
+      "response_fields": [
+        "workload_id",
+        "cell_ids",
+        "provider",
+        "parallel",
+        "status",
+        "route_status",
+        "admission",
+        "reason",
+        "replayed",
+        "lease",
+        "dispatched",
+        "dispatch_returned",
+        "lease_released",
+        "release_scope",
+        "remote_stop_confirmed",
+        "output",
+        "error"
+      ],
+      "status_codes": [
+        {
+          "code": 200,
+          "meaning": "proposal, terminal replay, or collector success; check status/admission/dispatch fields"
+        },
+        {
+          "code": 202,
+          "meaning": "active admission replay; no dispatch and no cached output"
+        },
+        {
+          "code": 400,
+          "meaning": "invalid request, workload ID or requirements"
+        },
+        {
+          "code": 401,
+          "meaning": "bearer guard denied"
+        },
+        {
+          "code": 403,
+          "meaning": "existing outer administrator middleware denied"
+        },
+        {
+          "code": 405,
+          "meaning": "POST required"
+        },
+        {
+          "code": 408,
+          "meaning": "cancelled request/collector"
+        },
+        {
+          "code": 409,
+          "meaning": "same retained workload ID with changed normalized requirements"
+        },
+        {
+          "code": 413,
+          "meaning": "body exceeds 1MiB"
+        },
+        {
+          "code": 500,
+          "meaning": "invalid injected plan/admission/lease/target contract"
+        },
+        {
+          "code": 502,
+          "meaning": "collector reported an execution failure, preserving partial output"
+        },
+        {
+          "code": 503,
+          "meaning": "unavailable dependency, rejected capacity/ledger admission or inactive lease"
+        },
+        {
+          "code": 504,
+          "meaning": "request/collector deadline exceeded after admission"
+        }
+      ],
+      "idempotency": "Existing pool retention only: global workload ID + normalized placement requirements, not command bytes or an output cache. Only admitted responses dispatch. Retries after terminal retention may create new command effects; caller must manage stable IDs within that horizon.",
+      "execution_claim": "status completed follows the concrete executor returning success, not a route/lease. dispatched means the dispatcher method was invoked; it is not per-node delivery proof. dispatch_returned means collector return. release_scope is local_accounting; remote_stop_confirmed remains false."
+    },
+    "main_replacement": {
+      "status": "PROPOSED_NOT_APPLIED",
+      "owner": "master",
+      "path": "nexus/cmd/server/main.go",
+      "start_line": 6893,
+      "end_line": 6951,
+      "source_sha256": "f43cff16386c3a710a71a571261ec305cd1ddff7435bad9a4d8ef61568fa787d",
+      "old_text_sha256": "9c61ec476b90690e844952e6e742a505fcf2f4932c48931a28a3329693f3f9ab",
+      "old_text": "\tmux.HandleFunc(\"/api/compute-fabric/execute\", func(w http.ResponseWriter, r *http.Request) {\n\t\tbearer := strings.TrimPrefix(r.Header.Get(\"Authorization\"), \"Bearer \")\n\t\tif !authTokens.Verify(bearer) {\n\t\t\tw.WriteHeader(http.StatusUnauthorized)\n\t\t\tjson.NewEncoder(w).Encode(map[string]string{\"error\": \"unauthorized\"})\n\t\t\treturn\n\t\t}\n\t\tif r.Method != \"POST\" {\n\t\t\thttp.Error(w, `{\"error\":\"use POST\"}`, 405)\n\t\t\treturn\n\t\t}\n\t\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t\tvar req struct {\n\t\t\tWorkloadID  string  `json:\"workload_id\"`\n\t\t\tCommand     string  `json:\"command\"`\n\t\t\tMinCPUCores int     `json:\"min_cpu_cores\"`\n\t\t\tMinRAMGB    float64 `json:\"min_ram_gb\"`\n\t\t\tReplicas    int     `json:\"replicas\"`\n\t\t\tStrategy    string  `json:\"strategy\"`\n\t\t}\n\t\tif err := json.NewDecoder(r.Body).Decode(&req); err != nil {\n\t\t\thttp.Error(w, `{\"error\":\"invalid request\"}`, 400)\n\t\t\treturn\n\t\t}\n\t\treqs := &universalcomputefabric.WorkloadRequirements{\n\t\t\tMinCPUCores: req.MinCPUCores,\n\t\t\tMinRAMGB:    req.MinRAMGB,\n\t\t\tReplicas:    req.Replicas,\n\t\t\tStrategy:    req.Strategy,\n\t\t}\n\t\troute := ucFabric.ExecuteWorkload(req.WorkloadID, reqs)\n\t\tresp := map[string]interface{}{\n\t\t\t\"workload_id\": route.WorkloadID,\n\t\t\t\"cell_ids\":    route.CellIDs,\n\t\t\t\"provider\":    route.Provider,\n\t\t\t\"parallel\":    route.Parallel,\n\t\t\t\"status\":      \"planned\",\n\t\t}\n\t\tif req.Command != \"\" {\n\t\t\tif len(route.CellIDs) == 0 {\n\t\t\t\tw.WriteHeader(http.StatusServiceUnavailable)\n\t\t\t\tresp[\"status\"] = \"failed\"\n\t\t\t\tresp[\"error\"] = \"no routed Cells available for execution\"\n\t\t\t\tjson.NewEncoder(w).Encode(resp)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tout, err := distExec.RunDistributed(r.Context(), route.CellIDs, req.Command, executor.SplitByNode, \"concat\", 120*time.Second)\n\t\t\tif err != nil {\n\t\t\t\tw.WriteHeader(http.StatusBadGateway)\n\t\t\t\tresp[\"status\"] = \"failed\"\n\t\t\t\tresp[\"error\"] = err.Error()\n\t\t\t\tjson.NewEncoder(w).Encode(resp)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tresp[\"status\"] = \"completed\"\n\t\t\tresp[\"output\"] = out\n\t\t}\n\t\tjson.NewEncoder(w).Encode(resp)\n\t})\n",
+      "new_text": "\tmux.HandleFunc(\"/api/compute-fabric/execute\", newFabricWorkloadHandler(fabricWorkloadDependencies{\n\t\tVerify:         authTokens.Verify,\n\t\tPlan:           ucFabric.Router.Route,\n\t\tAdmit:          ucFabric.ExecuteWorkloadContext,\n\t\tRelease:        ucFabric.ReleaseWorkload,\n\t\tLease:          ucFabric.Pool.GetLease,\n\t\tRunDistributed: distExec.RunDistributed,\n\t\tTimeout:        120 * time.Second,\n\t}))\n",
+      "preconditions": [
+        "Replace only this registration block if old_text still matches uniquely; rebase with master if main.go has drifted.",
+        "Retain the existing outer middleware stack including mid.Auth and its administrator policy.",
+        "No main.go import changes are required; referenced methods were inspected from current source."
+      ]
+    },
+    "tests": {
+      "functions": 13,
+      "concurrent_same_id_requests": 32,
+      "generated_seeds": 16,
+      "generated_steps_per_seed": 128,
+      "generated_total_operations": 2048,
+      "executed": false
+    },
+    "known_limits": [
+      "The wrapper remains unwired until master applies the exact replacement.",
+      "No remote command, cluster discovery or runtime experiment was performed.",
+      "The concrete registry launches asynchronous writes not cancellable by collector context; possible late transport/remote effects require separate master validation/fencing.",
+      "The wrapper bounds the concrete cooperative collector; an injected dispatcher ignoring ctx can block and outlive lease TTL.",
+      "Capacity is the existing exclusive whole-cell advertised-capacity model; Erdos owns effective resource quotas and master owns ring repairs."
+    ]
+  }
+}

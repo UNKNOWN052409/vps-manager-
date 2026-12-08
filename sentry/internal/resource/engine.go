@@ -7,11 +7,14 @@ package resource
 import (
 	"context"
 	"fmt"
+	"maps"
+	"os"
 	"runtime"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/omega-vps/protocol"
 	"github.com/omega-vps/sentry/internal/linux"
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/disk"
@@ -26,7 +29,7 @@ import (
 type ResourceType int
 
 const (
-	ResourceCPU     ResourceType = iota
+	ResourceCPU ResourceType = iota
 	ResourceMemory
 	ResourceDisk
 	ResourceNetwork
@@ -58,28 +61,37 @@ func (r ResourceType) String() string {
 
 // ResourceQuantity is a scalar resource amount.
 type ResourceQuantity struct {
-	Type   ResourceType `json:"type"`
-	Value  int64        `json:"value"`  // absolute value (bytes for memory, per-mill for CPU, etc.)
-	Unit   string       `json:"unit"`   // "bytes", "millicores", "percent", "count"
+	Type  ResourceType `json:"type"`
+	Value int64        `json:"value"` // absolute value (bytes for memory, per-mill for CPU, etc.)
+	Unit  string       `json:"unit"`  // "bytes", "millicores", "percent", "count"
 }
 
 // ─────────────────────────────────────────────────────────────────────
 // Resource inventory — discover available resources
 // ─────────────────────────────────────────────────────────────────────
 
-// Inventory contains the total system resources.
+// Inventory contains a resource snapshot. CPUCount is the whole-core floor of
+// Effective.CPUMillicores; memory fields use measured effective bounds. These
+// legacy fields are zero when effective capacity is unknown (and CPUCount may
+// also be zero for a measured sub-core quota). Use Effective for provenance and
+// fractional CPU capacity. Observed fields retain the old raw observations.
 type Inventory struct {
-	CPUCount      int     `json:"cpu_count"`
-	CPUMHz        float64 `json:"cpu_mhz"`
-	MemTotalBytes int64   `json:"mem_total_bytes"`
-	MemAvailBytes int64   `json:"mem_avail_bytes"`
-	SwapTotalBytes int64  `json:"swap_total_bytes"`
-	SwapFreeBytes int64   `json:"swap_free_bytes"`
-	DiskTotal     map[string]int64 `json:"disk_total"`     // mount -> bytes
-	DiskFree      map[string]int64 `json:"disk_free"`      // mount -> bytes
-	DiskFSType    map[string]string `json:"disk_fs_type"`  // mount -> fs type
-	NUMA          bool    `json:"numa"`
-	NUMANodes     int     `json:"numa_nodes"`
+	CPUCount              int                `json:"cpu_count"`
+	CPUMHz                float64            `json:"cpu_mhz"`
+	MemTotalBytes         int64              `json:"mem_total_bytes"`
+	MemAvailBytes         int64              `json:"mem_avail_bytes"`
+	SwapTotalBytes        int64              `json:"swap_total_bytes"`
+	SwapFreeBytes         int64              `json:"swap_free_bytes"`
+	DiskTotal             map[string]int64   `json:"disk_total"`   // mount -> bytes
+	DiskFree              map[string]int64   `json:"disk_free"`    // mount -> bytes
+	DiskFSType            map[string]string  `json:"disk_fs_type"` // mount -> fs type
+	NUMA                  bool               `json:"numa"`
+	NUMANodes             int                `json:"numa_nodes"`
+	ObservedCPUCount      int                `json:"observed_cpu_count"`
+	ObservedMemTotalBytes int64              `json:"observed_mem_total_bytes"`
+	ObservedMemAvailBytes int64              `json:"observed_mem_avail_bytes"`
+	Effective             EffectiveResources `json:"effective"`
+	AtUnixMS              int64              `json:"at_unix_ms"`
 }
 
 // ResourceInventory discovers system resources.
@@ -99,11 +111,15 @@ func NewResourceInventory() *ResourceInventory {
 	}
 }
 
-// Discover returns the current resource inventory, using cache if fresh.
+// Discover returns an independent snapshot, using the private cache if fresh.
+// Callers may mutate the result without changing subsequent discoveries.
 func (ri *ResourceInventory) Discover(ctx context.Context) (*Inventory, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	ri.mu.RLock()
 	if ri.cached != nil && time.Since(ri.lastRead) < ri.cacheTTL {
-		inv := ri.cached
+		inv := cloneInventory(ri.cached)
 		ri.mu.RUnlock()
 		return inv, nil
 	}
@@ -115,8 +131,12 @@ func (ri *ResourceInventory) Discover(ctx context.Context) (*Inventory, error) {
 func (ri *ResourceInventory) refresh(ctx context.Context) (*Inventory, error) {
 	ri.mu.Lock()
 	defer ri.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	// CPU
+	observedAt := time.Now().UnixMilli()
 	cpuInfo, err := cpu.Info()
 	cpuCount := runtime.NumCPU()
 	cpuMHz := 0.0
@@ -126,12 +146,20 @@ func (ri *ResourceInventory) refresh(ctx context.Context) (*Inventory, error) {
 
 	// Memory
 	memStat, err := mem.VirtualMemory()
-	memTotal := int64(0)
-	memAvail := int64(0)
-	if err == nil {
-		memTotal = int64(memStat.Total)
-		memAvail = int64(memStat.Available)
+	hostTotal := unknownCapacity("gopsutil/mem.VirtualMemory.Total", "host memory total unavailable")
+	hostAvailable := unknownCapacity("gopsutil/mem.VirtualMemory.Available", "host memory availability unavailable")
+	if err != nil {
+		hostTotal.unknown(err.Error())
+		hostAvailable.unknown(err.Error())
+	} else if memStat != nil {
+		if memStat.Total > 0 {
+			hostTotal = memoryObservation(memStat.Total, "gopsutil/mem.VirtualMemory.Total")
+		}
+		if memStat.Total > 0 && memStat.Available <= memStat.Total {
+			hostAvailable = memoryObservation(memStat.Available, "gopsutil/mem.VirtualMemory.Available")
+		}
 	}
+	effective := readEffectiveResources(runtime.GOOS, os.ReadFile, cpuCount, hostTotal, hostAvailable)
 
 	swapStat, _ := mem.SwapMemory()
 	swapTotal := int64(0)
@@ -173,22 +201,81 @@ func (ri *ResourceInventory) refresh(ctx context.Context) (*Inventory, error) {
 	}
 
 	inv := &Inventory{
-		CPUCount:       cpuCount,
-		CPUMHz:         cpuMHz,
-		MemTotalBytes:  memTotal,
-		MemAvailBytes:  memAvail,
-		SwapTotalBytes: swapTotal,
-		SwapFreeBytes:  swapFree,
-		DiskTotal:      diskTotal,
-		DiskFree:       diskFree,
-		DiskFSType:     diskFSType,
-		NUMA:           isNUMA,
-		NUMANodes:      numaNodes,
+		AtUnixMS:              observedAt,
+		CPUCount:              int(measuredValue(effective.CPUMillicores) / 1000),
+		CPUMHz:                cpuMHz,
+		MemTotalBytes:         measuredValue(effective.MemoryTotalBytes),
+		MemAvailBytes:         measuredValue(effective.MemoryAvailableBytes),
+		SwapTotalBytes:        swapTotal,
+		SwapFreeBytes:         swapFree,
+		DiskTotal:             diskTotal,
+		DiskFree:              diskFree,
+		DiskFSType:            diskFSType,
+		NUMA:                  isNUMA,
+		NUMANodes:             numaNodes,
+		ObservedCPUCount:      cpuCount,
+		ObservedMemTotalBytes: measuredValue(hostTotal),
+		ObservedMemAvailBytes: measuredValue(hostAvailable),
+		Effective:             effective,
 	}
 
 	ri.cached = inv
 	ri.lastRead = time.Now()
-	return inv, nil
+	return cloneInventory(inv), nil
+}
+
+// Capacity returns a typed snapshot for offering producers. Unknown effective
+// legacy fields stay zero; consumers explicitly choose visible best-effort bounds.
+func (ri *ResourceInventory) Capacity(ctx context.Context) (*protocol.CapacityEnvelope, error) {
+	inv, err := ri.Discover(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return inv.CapacityEnvelope(), nil
+}
+
+// CapacityEnvelope derives independently owned visible ceilings. An unknown
+// partial sample retains diagnostics but cannot pass the best-effort getters.
+func (inv *Inventory) CapacityEnvelope() *protocol.CapacityEnvelope {
+	if inv == nil {
+		return nil
+	}
+	return &protocol.CapacityEnvelope{
+		AtUnixMS:             inv.AtUnixMS,
+		Scope:                protocol.CapacityScopeVisible,
+		CPUMillicores:        envelopeBound(inv.Effective.CPUMillicores),
+		MemoryTotalBytes:     envelopeBound(inv.Effective.MemoryTotalBytes),
+		MemoryAvailableBytes: envelopeBound(inv.Effective.MemoryAvailableBytes),
+		Limitations:          append([]string(nil), inv.Effective.Limitations...),
+	}
+}
+
+func envelopeBound(sample CapacitySample) protocol.CapacityBound {
+	sample = cloneCapacitySample(sample)
+	state := protocol.CapacityUnknown
+	if sample.State == CapacityMeasured {
+		state = protocol.CapacityMeasured
+	} else if sample.State != CapacityUnknown || len(sample.Uncertainty) == 0 {
+		sample.Uncertainty = append(sample.Uncertainty, protocol.CapacityIncompleteSample)
+	}
+	if len(sample.Issues) > 0 && len(sample.Uncertainty) == 0 {
+		sample.Uncertainty = append(sample.Uncertainty, protocol.CapacityIncompleteSample)
+	}
+	return protocol.CapacityBound{
+		State:       state,
+		UpperBound:  sample.Value,
+		Sources:     sample.Sources,
+		Uncertainty: sample.Uncertainty,
+	}
+}
+
+func cloneInventory(inv *Inventory) *Inventory {
+	copy := *inv
+	copy.DiskTotal = maps.Clone(inv.DiskTotal)
+	copy.DiskFree = maps.Clone(inv.DiskFree)
+	copy.DiskFSType = maps.Clone(inv.DiskFSType)
+	copy.Effective = cloneEffectiveResources(inv.Effective)
+	return &copy
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -197,10 +284,10 @@ func (ri *ResourceInventory) refresh(ctx context.Context) (*Inventory, error) {
 
 // CPUManager controls CPU resources via cgroups (Linux) or process priority.
 type CPUManager struct {
-	cgroupMgr  linux.CgroupManager
-	detector   linux.KernelDetector
-	mu         sync.Mutex
-	quotas     map[string]cpuQuota // path -> quota
+	cgroupMgr linux.CgroupManager
+	detector  linux.KernelDetector
+	mu        sync.Mutex
+	quotas    map[string]cpuQuota // path -> quota
 }
 
 type cpuQuota struct {
@@ -393,12 +480,12 @@ func NewStorageManager() *StorageManager {
 
 // MountInfo contains information about a mounted filesystem.
 type MountInfo struct {
-	Path       string `json:"path"`
-	FSType     string `json:"fs_type"`
-	Device     string `json:"device"`
-	TotalBytes int64  `json:"total_bytes"`
-	FreeBytes  int64  `json:"free_bytes"`
-	UsedBytes  int64  `json:"used_bytes"`
+	Path       string  `json:"path"`
+	FSType     string  `json:"fs_type"`
+	Device     string  `json:"device"`
+	TotalBytes int64   `json:"total_bytes"`
+	FreeBytes  int64   `json:"free_bytes"`
+	UsedBytes  int64   `json:"used_bytes"`
 	UsedPct    float64 `json:"used_pct"`
 }
 
@@ -448,19 +535,19 @@ func (sm *StorageManager) DeviceInfo() ([]linux.BlockDevice, error) {
 
 // Policy defines a set of resource constraints.
 type Policy struct {
-	Name        string            `json:"name"`
-	CPUQuota    int64             `json:"cpu_quota_micros"` // per period
-	CPUPeriod   int64             `json:"cpu_period_micros"`
-	CPUShares   uint64            `json:"cpu_shares"`
-	CPUSet      []int             `json:"cpu_set,omitempty"`
-	MemMaxBytes int64             `json:"mem_max_bytes"`
-	MemSwapMax  int64             `json:"mem_swap_max"`
-	DiskMaxBytes int64            `json:"disk_max_bytes"`
-	PIDMax      int64             `json:"pid_max"`
-	IOReadBPS   uint64            `json:"io_read_bps"`
-	IOWriteBPS  uint64            `json:"io_write_bps"`
-	Priority    int               `json:"priority"` // higher = more important
-	Labels      map[string]string `json:"labels,omitempty"`
+	Name         string            `json:"name"`
+	CPUQuota     int64             `json:"cpu_quota_micros"` // per period
+	CPUPeriod    int64             `json:"cpu_period_micros"`
+	CPUShares    uint64            `json:"cpu_shares"`
+	CPUSet       []int             `json:"cpu_set,omitempty"`
+	MemMaxBytes  int64             `json:"mem_max_bytes"`
+	MemSwapMax   int64             `json:"mem_swap_max"`
+	DiskMaxBytes int64             `json:"disk_max_bytes"`
+	PIDMax       int64             `json:"pid_max"`
+	IOReadBPS    uint64            `json:"io_read_bps"`
+	IOWriteBPS   uint64            `json:"io_write_bps"`
+	Priority     int               `json:"priority"` // higher = more important
+	Labels       map[string]string `json:"labels,omitempty"`
 }
 
 // PolicyEngine evaluates admission requests against resource policies.
@@ -556,10 +643,10 @@ func (pe *PolicyEngine) Admit(resources []ResourceQuantity) *AdmissionResult {
 
 // Manager provides unified access to resource management.
 type Manager struct {
-	CPU     *CPUManager
-	Memory  *MemoryManager
-	Storage *StorageManager
-	Policy  *PolicyEngine
+	CPU       *CPUManager
+	Memory    *MemoryManager
+	Storage   *StorageManager
+	Policy    *PolicyEngine
 	Inventory *ResourceInventory
 }
 

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "action": "FREEZE_AND_VALIDATE",
+  "authorized": true,
+  "approved_by": "main",
+  "quiescent": true,
+  "authorization_ref": "main-quiescent-2026-12-08-r46-final",
+  "issued_at": "2026-12-07T22:06:48.220Z",
+  "expires_at": "2026-12-08T04:06:48.221Z",
+  "approved_inventory_sha256": "e8b3a0d62e62ba3559763ca9d45380668ad9454b1ab18aaed7e8a39c28b7d80e",
+  "max_concurrent_jobs": 2,
+  "total_cpu_affinity": 2,
+  "expected_head": "vps-5a8c6940",
+  "go_version": "go1.26.3 linux/amd64",
+  "go_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+  "module_cache": "/home/ms-terminal/.cache/codex-go-1.26.3/gomod",
+  "plan_sha256": "a6c1f4d8c57924e4416196bc13160e26262325ca797a0cdd079d2842670d9ac7",
+  "driver_sha256": "be10129f19d8b9a65348ae76cb980cb0f6ba96c18088b192919809de7e20a49a",
+  "worker_sha256": "13f2e9eef5d1bb56ff1b973b746ab7171c0dde91080441d138f87c77ea49d935",
+  "snapshot_tool_sha256": "d07a9caa3caf4e2d89cbf4fcec19647c0ae1a9ac781060e1144d1a4c89c4fc3b",
+  "probe_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+  "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+  "prerequisites": {
+    "R38": {
+      "complete": true,
+      "receipt_path": "audit/reality/workers/storage38-repair.json",
+      "receipt_sha256": "7fcd909da504762033cc26413b4b2bd4845d8c5e3d12b776fbdd239c1068ed72"
+    },
+    "R42": {
+      "complete": true,
+      "receipt_path": "audit/reality/workers/npm42-repair.json",
+      "receipt_sha256": "6f7de689e0b38e63e10563e2c97081a5151af6147755dfd3289f46b2eaf01e92"
+    }
+  }
+}

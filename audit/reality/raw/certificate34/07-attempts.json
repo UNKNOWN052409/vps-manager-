@@ -1,0 +1,353 @@
+{
+  "schema": 1,
+  "run_id": "source09-certificate34-20261208-be7152e4",
+  "previous_attempts_preserved": [
+    {
+      "operation": "NoSync fresh cwd discovery",
+      "exit": 1,
+      "gap": "remote cwd did not yet exist"
+    },
+    {
+      "operation": "NoSync read-only from existing stage",
+      "exit": 0,
+      "active_source09": 0,
+      "bundle_verified": true
+    },
+    {
+      "operation": "sync stage; msc status && python driver legacy",
+      "exit": 1,
+      "status_stderr": "KeyError: 'studio'",
+      "driver_started": true,
+      "probe_exit": 1,
+      "receipt": "legacy-receipt.json"
+    },
+    {
+      "operation": "ms-pull",
+      "exit": 0
+    },
+    {
+      "operation": "msc rs batch --help",
+      "exit": 1,
+      "stderr": "unknown flag: --help"
+    },
+    {
+      "operation": "msc rs",
+      "exit": 1,
+      "stdout": "Usage: mscompute-rs <status|run|all|batch> [--project <id>] [--exec <cmd>] [--tasks-file <file>] [--count N] [--per-node 1] [--retries 3] [--min-mem-mb 384] [--json]"
+    }
+  ],
+  "completed_runs": [
+    {
+      "name": "legacy_path_minimal_startup",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4/legacy-receipt.json",
+      "exit_code": 1,
+      "passed": 5,
+      "failed": 1,
+      "denominator": 6,
+      "timeout_seconds": 20.0753,
+      "sentry_started": false
+    },
+    {
+      "name": "frozen_probe_red_contract_batch",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch-receipt.json",
+      "exit_code": 1,
+      "tasks": 20,
+      "distinct_nodes": 20,
+      "tests": 20,
+      "passed": 0,
+      "failures": 1,
+      "errors": 19,
+      "skipped": 0,
+      "all_attempts": [
+        {
+          "job": "job-000",
+          "node": "node-16",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-001",
+          "node": "node-10",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-002",
+          "node": "node-20",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-003",
+          "node": "node-13",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-004",
+          "node": "node-12",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-005",
+          "node": "node-01",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-006",
+          "node": "node-09",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-007",
+          "node": "node-19",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-008",
+          "node": "node-15",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-009",
+          "node": "node-14",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-010",
+          "node": "node-03",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-011",
+          "node": "node-05",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-012",
+          "node": "node-08",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-013",
+          "node": "node-07",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-014",
+          "node": "node-18",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-015",
+          "node": "node-06",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-016",
+          "node": "node-17",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-017",
+          "node": "node-11",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-018",
+          "node": "node-02",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-019",
+          "node": "node-04",
+          "exit": 1,
+          "attempts": 1
+        }
+      ],
+      "stdout": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch.stdout.log",
+      "stderr": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch.stderr.log"
+    },
+    {
+      "name": "repaired_probe_contract_batch",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch-receipt.json",
+      "exit_code": 0,
+      "tasks": 20,
+      "distinct_nodes": 20,
+      "tests": 32,
+      "passed": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "all_attempts": [
+        {
+          "job": "job-000",
+          "node": "node-19",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-001",
+          "node": "node-01",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-002",
+          "node": "node-13",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-003",
+          "node": "node-15",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-004",
+          "node": "node-20",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-005",
+          "node": "node-07",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-006",
+          "node": "node-05",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-007",
+          "node": "node-10",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-008",
+          "node": "node-14",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-009",
+          "node": "node-17",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-010",
+          "node": "node-16",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-011",
+          "node": "node-09",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-012",
+          "node": "node-06",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-013",
+          "node": "node-18",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-014",
+          "node": "node-02",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-015",
+          "node": "node-03",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-016",
+          "node": "node-11",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-017",
+          "node": "node-12",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-018",
+          "node": "node-08",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-019",
+          "node": "node-04",
+          "exit": 0,
+          "attempts": 1
+        }
+      ],
+      "stdout": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch.stdout.log",
+      "stderr": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch.stderr.log"
+    },
+    {
+      "name": "repaired_path_minimal_startup",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/configured-receipt.json",
+      "exit_code": 0,
+      "passed": 6,
+      "denominator": 6,
+      "certificate_wait_seconds": 0.0002,
+      "sentry_started": false
+    },
+    {
+      "name": "repaired_harness_full_application",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/full-receipt.json",
+      "exit_code": 0,
+      "passed": 21,
+      "denominator": 21,
+      "nexus_processes": 1,
+      "sentry_processes": 2,
+      "new_builds": 0
+    }
+  ],
+  "finalization": {
+    "transport": "ms-offload -NoSync, msc status prefix, encoded Python manifest builder on existing authenticated head",
+    "outer_exit": 0,
+    "observed_status_error": "KeyError: 'studio'",
+    "driver_executed": true,
+    "file_count": 79,
+    "active_owned_application_processes": [],
+    "ms_pull_exit": 0
+  },
+  "nonzero_status_policy": "All failed diagnostic and red contract attempts remain stored. Status CLI traceback does not prove a driver failed to execute; receipts and process inventory were checked before any subsequent run. No active run was duplicated.",
+  "logging_gap": "The first R34 logging overlay reused a pathname and overwrote two pre-cleanup stderr snapshots. The retained final bytes and all event hashes are preserved; the final repaired phase-scoped implementation was verified separately."
+}

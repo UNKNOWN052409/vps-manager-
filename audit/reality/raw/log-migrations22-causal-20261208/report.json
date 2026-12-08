@@ -1,0 +1,487 @@
+{
+  "schema": 1,
+  "worker_id": "R22",
+  "id": "log-migrations22-repair",
+  "status": "COMPLETE",
+  "verdict": "TWO_CONFIRMED_MAINTENANCE_HELPER_DEFECTS_REPAIRED_WITH_BOUNDED_CAUSAL_EVIDENCE",
+  "completed_utc": "2026-12-07T18:58:56.442Z",
+  "local_date": "2026-12-08",
+  "repo": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/log-migrations22-repair.json",
+  "scope": {
+    "product_files_edited": [
+      "_migrate_internal_log.py",
+      "_migrate_log_srv.py"
+    ],
+    "new_test": "scripts/reality/test_log_migrations.py",
+    "production_application_files_edited": 0,
+    "application_main_edited": false,
+    "master_reports_edited": false,
+    "cancellation_candidate_raw_test_modified": false,
+    "migration_main_entrypoints_executed": 0,
+    "repo_or_user_go_files_migrated": 0,
+    "disposable_fixture_only": true,
+    "shell_commands": "Two ms-offload launches only; first setup failure executed zero tests. All compilation and runtime checks offloaded. No full repo tests/build/infrastructure run.",
+    "third_party_dependencies_added": 0
+  },
+  "r18_authority": {
+    "path": "audit/reality/workers/source-audit-r18.json",
+    "bytes": 58806,
+    "sha256": "f3eaa7481a55072564291717246c1f0322c4cc2aefa898aac717b29997e55e62",
+    "finding_ids": [
+      "R18-D05",
+      "R18-D06"
+    ],
+    "both_current_preimages_matched_r18": true
+  },
+  "source_bindings": {
+    "preimages": {
+      "_migrate_internal_log.py": {
+        "path": "audit/reality/raw/log-migrations22-causal-20261208/before/_migrate_internal_log.py",
+        "bytes": 8454,
+        "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59"
+      },
+      "_migrate_log_srv.py": {
+        "path": "audit/reality/raw/log-migrations22-causal-20261208/before/_migrate_log_srv.py",
+        "bytes": 3120,
+        "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655"
+      }
+    },
+    "repairs": {
+      "_migrate_internal_log.py": {
+        "path": "_migrate_internal_log.py",
+        "retained_candidate": "audit/reality/raw/log-migrations22-causal-20261208/after/_migrate_internal_log.py",
+        "bytes": 11221,
+        "sha256": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204",
+        "applied_exact_tested_bytes": true
+      },
+      "_migrate_log_srv.py": {
+        "path": "_migrate_log_srv.py",
+        "retained_candidate": "audit/reality/raw/log-migrations22-causal-20261208/after/_migrate_log_srv.py",
+        "bytes": 5045,
+        "sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1",
+        "applied_exact_tested_bytes": true
+      }
+    },
+    "property": {
+      "path": "scripts/reality/test_log_migrations.py",
+      "bytes": 11372,
+      "sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648"
+    },
+    "patch": {
+      "path": "audit/reality/raw/log-migrations22-causal-20261208/repair.patch",
+      "bytes": 31126,
+      "sha256": "bf52adeb03ac6ba75be7d70db42c2f90d0f106234ef10e7cd966b090826ede2f"
+    }
+  },
+  "changes": [
+    {
+      "finding": "R18-D05",
+      "cause": "The old unused-log guard searches for the substring log., which is also present in every emitted slog selector.",
+      "repair": "Mask Go strings/comments and distinguish standalone package selectors; remove an unused default log import while retaining real log.Logger uses. Reconcile required slog imports for the covered block/single import forms.",
+      "compiled_red_diagnostic": "# command-line-arguments\n./main.go:3:5: \"log\" imported and not used\n"
+    },
+    {
+      "finding": "R18-D06",
+      "cause": "Fatalf adds slog.Error(fmt.Sprintf( but no matching outer close or terminating os.Exit(1).",
+      "repair": "Find the complete standalone call using masked Go code, preserve nested/multiline arguments, emit balanced slog.Error(fmt.Sprintf(...)) followed by os.Exit(1), and reconcile fmt/log/slog/os imports.",
+      "compiled_red_diagnostic": "# command-line-arguments\n./main.go:9:56: syntax error: unexpected newline in argument list; possibly missing comma or )\n",
+      "exit_only_control": {
+        "explanation": "A distinct old-output diagnostic control adds exactly one missing close parenthesis; unconverted log.Print retains the existing log import. No exit is supplied by the adapter.",
+        "compiled_exit": 0,
+        "runtime_exit": 0,
+        "stdout": "ARG_ONCE\nAFTER_FATAL\nDEFER_RAN\n",
+        "stderr": "2026/12/08 02:56:21 BEFORE_FATAL\n2026/12/08 02:56:21 ERROR fatal value=37\n",
+        "conclusion": "Old fatal transformation continues after logging and runs deferred code even when syntax alone is repaired."
+      }
+    },
+    {
+      "support": "Both helpers now place legacy file edits behind __main__ guards. Server exposes convert_source and convert_file; internal retains convert_simple. Actual imports are tested with file IO prohibited."
+    }
+  ],
+  "causal_plan": {
+    "path": "audit/reality/raw/log-migrations22-causal-20261208/plan-attempt02.json",
+    "sha256": "31ffbc2e83956341429c02aa28153954f0503ad2f7a781939cfd0ea7a00d4275",
+    "packet_path": "audit/reality/raw/log-migrations22-causal-20261208/source-packet-attempt02.json.z",
+    "packet_sha256": "d198ecd394c17e13e8980550f598f459bbc2fedba22e068c60c4022f9327b62b",
+    "driver_path": "audit/reality/raw/log-migrations22-causal-20261208/run22_attempt02.py",
+    "driver_sha256": "c3c84e5ae707a7029b42fd917a569cda7a47703b7ad6e22fe7dc94963a38613b",
+    "packet_worker_sha256": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "cohort_id": "log-migrations22-causal-20261208",
+    "only_source_map_differences": [
+      "_migrate_internal_log.py",
+      "_migrate_log_srv.py"
+    ],
+    "identical_test_and_bootstrap_bytes": true,
+    "execution_adapter_difference": "Only red passes --legacy to use the two documented preimage loading/path adapters; no original transformation body is repaired by those adapters. The separately named balance-only exit control is explicitly identified in fixture evidence."
+  },
+  "compiler": {
+    "version": "go version go1.26.3 linux/amd64",
+    "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "fixture_compile_argv": "go build -o <owned temp>/fixture <owned temp>/main.go",
+    "module_mode": "GO111MODULE=off, GOWORK=off; standard library only"
+  },
+  "results": {
+    "red": {
+      "path": "audit/reality/raw/log-migrations22-causal-20261208/red-attempt02-receipt.json.z",
+      "bytes": 8880,
+      "sha256": "6ce32fc1077b2b3dc4884d2ea1bbd71263ea91a3d3a5f5f680fd6282d9efd612",
+      "evidence_path": "audit/reality/raw/log-migrations22-causal-20261208/red-attempt02-evidence.json",
+      "evidence_sha256": "22d40206ed53d585e789936718bf654ecc7620bce2f758f0d84600690e6111e0",
+      "job_sha256": "ae4e4753afec99b4b5beaa4327d2fa1c9ae7e0b6d232d0d8b5aa558359dbde2a",
+      "attempt_id": "red-attempt02",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "source_members": 5,
+      "source_unchanged": true,
+      "command": [
+        "python3",
+        "scripts/reality/test_log_migrations.py",
+        "--helpers-dir",
+        ".",
+        "--evidence-dir",
+        "evidence",
+        "--go",
+        "go",
+        "--legacy"
+      ],
+      "command_exit": 1,
+      "seconds": 5.297261187020922,
+      "output_complete": true,
+      "owned_process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "tests_run": 10,
+      "failures": 9,
+      "errors": 0,
+      "skipped": 0,
+      "terminal_events": [
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_internal_ignores_slog_and_literal_comment_lookalikes"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_internal_import_is_inert"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_keeps_real_log_type"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_internal_removes_unused_log_import"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_internal_supports_single_import"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_server_fatalf_balance_only_control_still_requires_exit"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_server_fatalf_compiles_and_exits_without_running_defers"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_server_import_is_inert"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_server_multiline_fatalf_preserves_nested_arguments"
+        },
+        {
+          "action": "fail",
+          "test": "__main__.LogMigrationProperties.test_server_nonfatal_and_fatal_literal_paths"
+        }
+      ],
+      "fixtures": [
+        {
+          "name": "internal_selector_lookalikes",
+          "input_sha256": "0e6a93fb4322150e30ec6bcd796ed80e79ac05fc0729a7ebd37f99ab3b0fbf54",
+          "raw_transformed_sha256": "6d0a6658da824fa0d029743c1c4eb95d780740af29a3b3f8a6a0a7edc82571b6",
+          "compiled_transformed_sha256": "6d0a6658da824fa0d029743c1c4eb95d780740af29a3b3f8a6a0a7edc82571b6",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_retained_log_type",
+          "input_sha256": "1b7e157d183ae6db11c3a24593739b3feb98ecbb4ffe5dfe7c44b1c8074e99fc",
+          "raw_transformed_sha256": "5c44089d52213827edb14bda78e7cf9ef3d1249c6b07ad1b7510620b32f8c62f",
+          "compiled_transformed_sha256": "5c44089d52213827edb14bda78e7cf9ef3d1249c6b07ad1b7510620b32f8c62f",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_unused_log_block",
+          "input_sha256": "a3a9c651b3bd03eece041f70fe0666528b6be518584b0b19d6d2f28f640b2dea",
+          "raw_transformed_sha256": "3e9c07015ca6a31af198593f760ae0e57922e874aea65163a8760c47fa47d63d",
+          "compiled_transformed_sha256": "3e9c07015ca6a31af198593f760ae0e57922e874aea65163a8760c47fa47d63d",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_single_import",
+          "input_sha256": "c715214924101887ca9c6cfc64246ec5bf1baccd9d2d4ed5e316993ee05c872f",
+          "raw_transformed_sha256": "401fc4d54befbee5c6476f9839f7ccc806b24870799a28ac1211656f5a926615",
+          "compiled_transformed_sha256": "401fc4d54befbee5c6476f9839f7ccc806b24870799a28ac1211656f5a926615",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_fatalf_exit_control",
+          "input_sha256": "20f54e577467520757ff19d85ce958fdc2dedc385f934efbfe40a093707b25b7",
+          "raw_transformed_sha256": "76c62a6fa66a938c446a20fac1ae69e8df3c90c078374882e54697981a0a4eeb",
+          "compiled_transformed_sha256": "30088a5f60cbb27d89a7dc04799904ac0cfff0e8ef323422b5ae28dc73f0cab8",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": true,
+          "control_edit": "one extra closing parenthesis only; no exit/import repair"
+        },
+        {
+          "name": "server_fatalf",
+          "input_sha256": "18597b57a0cb8e4a5e1c3c80c68dacb92a8dd1d8e5405bc7b59143d118cc96ad",
+          "raw_transformed_sha256": "66b2c6ab69b4392c1b71762b0fb9fb6f7280b406740e05d7108fbc505584e0ce",
+          "compiled_transformed_sha256": "66b2c6ab69b4392c1b71762b0fb9fb6f7280b406740e05d7108fbc505584e0ce",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_fatalf_multiline_nested",
+          "input_sha256": "a3b2f7b5937408bd86d711b94f76bb6627b3fecf3f71239d69ef7d0f40f35cdb",
+          "raw_transformed_sha256": "c405f3f8ba791cd0f041b8a2abb589c6c92ababbd58dd7436857b8630e09b895",
+          "compiled_transformed_sha256": "c405f3f8ba791cd0f041b8a2abb589c6c92ababbd58dd7436857b8630e09b895",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_nonfatal",
+          "input_sha256": "b047be8a2c928718c63132b038563bd4af39d0407ff572af360782a17fe8ce3f",
+          "raw_transformed_sha256": "ca4be22b69fc8d7a2df235dd6a03c196aefce2f60b4c4235cef71ca61e8b1d6f",
+          "compiled_transformed_sha256": "ca4be22b69fc8d7a2df235dd6a03c196aefce2f60b4c4235cef71ca61e8b1d6f",
+          "input_compile_exit": 0,
+          "output_compile_exit": 1,
+          "balance_only_diagnostic_control": false
+        }
+      ]
+    },
+    "green": {
+      "path": "audit/reality/raw/log-migrations22-causal-20261208/green-attempt02-receipt.json.z",
+      "bytes": 7538,
+      "sha256": "7329d39acc9a619fb47c54a91eb672caba329fbbd9635697df82ec976548205a",
+      "evidence_path": "audit/reality/raw/log-migrations22-causal-20261208/green-attempt02-evidence.json",
+      "evidence_sha256": "328dc2789336874bc337d1986ae07a8bcce4846566a7426f16db3b9b7daeec79",
+      "job_sha256": "e2990915bf8aa0a0c1b41cc01f800699cd4d40077d176516658f88502ed2f697",
+      "attempt_id": "green-attempt02",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "source_members": 5,
+      "source_unchanged": true,
+      "command": [
+        "python3",
+        "scripts/reality/test_log_migrations.py",
+        "--helpers-dir",
+        ".",
+        "--evidence-dir",
+        "evidence",
+        "--go",
+        "go"
+      ],
+      "command_exit": 0,
+      "seconds": 7.239421000005677,
+      "output_complete": true,
+      "owned_process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "tests_run": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "terminal_events": [
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_ignores_slog_and_literal_comment_lookalikes"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_import_is_inert"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_keeps_real_log_type"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_removes_unused_log_import"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_internal_supports_single_import"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_server_fatalf_balance_only_control_still_requires_exit"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_server_fatalf_compiles_and_exits_without_running_defers"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_server_import_is_inert"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_server_multiline_fatalf_preserves_nested_arguments"
+        },
+        {
+          "action": "pass",
+          "test": "__main__.LogMigrationProperties.test_server_nonfatal_and_fatal_literal_paths"
+        }
+      ],
+      "fixtures": [
+        {
+          "name": "internal_selector_lookalikes",
+          "input_sha256": "0e6a93fb4322150e30ec6bcd796ed80e79ac05fc0729a7ebd37f99ab3b0fbf54",
+          "raw_transformed_sha256": "8dde132929b4d3d76147fa7ee2eedd889f0b19cab14b71d773275d9244e01766",
+          "compiled_transformed_sha256": "8dde132929b4d3d76147fa7ee2eedd889f0b19cab14b71d773275d9244e01766",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_retained_log_type",
+          "input_sha256": "1b7e157d183ae6db11c3a24593739b3feb98ecbb4ffe5dfe7c44b1c8074e99fc",
+          "raw_transformed_sha256": "2ee404d75891b5782bcaa1113303dddba16170a19cd2e0ed5ab21c62f0d47836",
+          "compiled_transformed_sha256": "2ee404d75891b5782bcaa1113303dddba16170a19cd2e0ed5ab21c62f0d47836",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_unused_log_block",
+          "input_sha256": "a3a9c651b3bd03eece041f70fe0666528b6be518584b0b19d6d2f28f640b2dea",
+          "raw_transformed_sha256": "53719b97bc35ecf57e938794da4054ad236adc8aa921f2652e0622565e472e23",
+          "compiled_transformed_sha256": "53719b97bc35ecf57e938794da4054ad236adc8aa921f2652e0622565e472e23",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "internal_single_import",
+          "input_sha256": "c715214924101887ca9c6cfc64246ec5bf1baccd9d2d4ed5e316993ee05c872f",
+          "raw_transformed_sha256": "32f9142a5e13c44ae6676e9a1fff70b1f6c096b64447f97233c9bc7195205024",
+          "compiled_transformed_sha256": "32f9142a5e13c44ae6676e9a1fff70b1f6c096b64447f97233c9bc7195205024",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_fatalf_exit_control",
+          "input_sha256": "20f54e577467520757ff19d85ce958fdc2dedc385f934efbfe40a093707b25b7",
+          "raw_transformed_sha256": "63ef186dd89a027e02d2a8eea6824d96c98c255c4bc7d9f0f5f0f801b2ba7339",
+          "compiled_transformed_sha256": "63ef186dd89a027e02d2a8eea6824d96c98c255c4bc7d9f0f5f0f801b2ba7339",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 1,
+          "balance_only_diagnostic_control": true
+        },
+        {
+          "name": "server_fatalf",
+          "input_sha256": "18597b57a0cb8e4a5e1c3c80c68dacb92a8dd1d8e5405bc7b59143d118cc96ad",
+          "raw_transformed_sha256": "0ef5b573abb7d7bbaf1fc760fef304c09832ea208d8a96594982e52f558053ef",
+          "compiled_transformed_sha256": "0ef5b573abb7d7bbaf1fc760fef304c09832ea208d8a96594982e52f558053ef",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_fatalf_multiline_nested",
+          "input_sha256": "a3b2f7b5937408bd86d711b94f76bb6627b3fecf3f71239d69ef7d0f40f35cdb",
+          "raw_transformed_sha256": "db8af7c2171d893f6cc8ff6416b58e028364150aad0e0d2076ab472901aa929a",
+          "compiled_transformed_sha256": "db8af7c2171d893f6cc8ff6416b58e028364150aad0e0d2076ab472901aa929a",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 1,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_nonfatal",
+          "input_sha256": "b047be8a2c928718c63132b038563bd4af39d0407ff572af360782a17fe8ce3f",
+          "raw_transformed_sha256": "d3a76b485394f9df7ccb94433a01b8906c46d81f5db1b2afe0ea592da526ec36",
+          "compiled_transformed_sha256": "d3a76b485394f9df7ccb94433a01b8906c46d81f5db1b2afe0ea592da526ec36",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 0,
+          "balance_only_diagnostic_control": false
+        },
+        {
+          "name": "server_fatal_literal",
+          "input_sha256": "d27bdf151c849027a3a0ccfe84a6c9b573dfdf0a39079f28b6af5d6fc54df482",
+          "raw_transformed_sha256": "846a47c99b220c1f3f82b83543d3b3be48d633bd348b1d53e964b668de69236c",
+          "compiled_transformed_sha256": "846a47c99b220c1f3f82b83543d3b3be48d633bd348b1d53e964b668de69236c",
+          "input_compile_exit": 0,
+          "output_compile_exit": 0,
+          "runtime_exit": 1,
+          "balance_only_diagnostic_control": false
+        }
+      ]
+    },
+    "green_input_fixture_compiles": 9,
+    "green_transformed_fixture_compiles": 9,
+    "green_fatal_runtime_checks": 4,
+    "green_fatal_runtime_all_exit_1": true,
+    "green_fatal_all_no_later_statement_or_defer": true,
+    "green_fatal_all_argument_evaluated_once": true,
+    "green_nonfatal_runtime_checks": 5,
+    "green_inert_import_roots": 2,
+    "raw_result": {
+      "path": "audit/reality/raw/log-migrations22-causal-20261208/result-attempt02.json.z",
+      "bytes": 17028,
+      "sha256": "839ec05e0fcdc397b3dc4058a110fae891b7b840084e4ce43f423ca975fa5d00"
+    }
+  },
+  "retained_attempt01": {
+    "status": "SETUP_FAILED_ZERO_TESTS",
+    "cause": "Fixture packet initially omitted go.work required by the existing compiler bootstrap; fixed metadata only for attempt02.",
+    "raw_path": "audit/reality/raw/log-migrations22-causal-20261208/attempt-01-setup",
+    "test_or_candidate_source_changed": false
+  },
+  "limits": [
+    "No helper main() or historical target paths invoked; no production application source or master reports edited.",
+    "Fixtures prove the stated default import forms and standalone call shapes, not a general Go AST/type-preservation theorem. Internal Printf parsing and custom Bond replacements retain legacy limitations.",
+    "Fatal tests execute actual built disposable binaries and require exit code 1, no statements after fatal, no defer execution and exactly one argument evaluation.",
+    "No third-party dependency or broad repository migration/test run.",
+    "Import reconciliation handles the default standard-library block/single import forms exercised here; aliased required imports are rejected before writing instead of silently emitting conflicting bindings. This is not a Go AST rewriter.",
+    "The internal helper still has historical regex/comma-based Printf argument conversion and literal Bond rewriting. Arbitrary Go syntax, aliases/shadowing, unusual import formatting and the ten real bulk targets are outside this fixture certificate.",
+    "The original server output fails compilation, so its unmodified Fatalf output has no runtime result. Missing exit is dynamically isolated only by the separately retained balance-only control.",
+    "Legacy direct-script default targets are retained but were never invoked. No claim of application runtime repair or new live/infrastructure acceptance."
+  ],
+  "verification": {
+    "source_maps_before_and_after_verified": true,
+    "go_json_not_applicable": "These are Python unittest properties driving actual Go build and binary executions; 10 paired named root events independently parsed in each condition.",
+    "output_complete": true,
+    "final_local_helper_and_property_readback": "PASS: exact tested candidate and property bytes",
+    "manifest_path": "audit/reality/raw/log-migrations22-causal-20261208/sha256-manifest.json"
+  }
+}

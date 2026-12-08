@@ -1,0 +1,28 @@
+diff --git a/sentry/cmd/agent/main.go b/sentry/cmd/agent/main.go
+--- a/sentry/cmd/agent/main.go
++++ b/sentry/cmd/agent/main.go
+@@ -1921,7 +1921,11 @@
+ 		if err == nil {
+ 			// Authenticate before publishing the connection to any other writer.
+ 			// Startup, storage and lifespan frames require heartbeat registration.
+-			if heartbeatErr := a.sendHeartbeatTo(conn); heartbeatErr != nil {
++			// Cancellation owns the transport while initialization is private.
++			stopInitialCancel := context.AfterFunc(a.ctx, func() { _ = conn.Close() })
++			heartbeatErr := a.sendHeartbeatTo(conn)
++			stopInitialCancel()
++			if heartbeatErr != nil {
+ 				_ = conn.Close()
+ 				err = fmt.Errorf("initial heartbeat: %w", heartbeatErr)
+ 			}
+@@ -1971,6 +1975,11 @@
+ 		})
+ 
+ 		a.connMu.Lock()
++		if a.ctx.Err() != nil {
++			a.connMu.Unlock()
++			_ = conn.Close()
++			return
++		}
+ 		a.conn = conn
+ 		a.connMu.Unlock()
+ 

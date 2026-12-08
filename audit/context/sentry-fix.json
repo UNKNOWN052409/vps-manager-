@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-07",
+  "status": "source_changes_applied_pending_central_cluster_validation",
+  "scope": {
+    "root": "D:/all project/vps manager-latest",
+    "allowed_write_paths": [
+      "sentry/cmd/agent/*",
+      "audit/context/sentry-fix.json"
+    ],
+    "changed_files": [
+      "sentry/cmd/agent/main.go",
+      "sentry/cmd/agent/agent_test.go",
+      "sentry/cmd/agent/cycle2_test.go",
+      "sentry/cmd/agent/execute_cmd_test.go",
+      "sentry/cmd/agent/executor_test.go",
+      "audit/context/sentry-fix.json"
+    ]
+  },
+  "method": {
+    "inspection": "Read ancestor and project AGENTS.md, current cmd/agent source and tests, sentry README, and platform source through local Node filesystem access.",
+    "edits": "Applied exact, unique local replacements while preserving line endings and bytes outside the scoped edits. Follow-up adds a per-executor Linux reboot execution hook and replaces every restart test call site with channel-based external-effect observation.",
+    "execution": "No shell commands, cluster commands, agents, builds, tests, gofmt, linters, or Go executables were run. The central cluster owns formatting, compilation, and execution validation."
+  },
+  "diagnoses": [
+    {
+      "id": "edge-cache-environment-contract",
+      "reported_failure": "On Linux TestDefaultEdgeCacheDirFromEnv expected /custom/cache/path but received /home/ms-terminal/.cache/fabric-edge-cache.",
+      "report_origin": "User-provided failure; not reproduced by this worker.",
+      "root_cause": "The test set FABRIC_EDGE_CACHE, which the current production helper never reads. defaultEdgeCacheDir treats XDG_CACHE_HOME as a cache root and appends fabric-edge-cache, otherwise using os.UserCacheDir or os.TempDir. The distinct FABRIC_EDGE_CACHE_DIR override is read by startEdgeCacheFromCommand and documented in sentry/README.md.",
+      "source_rationale": [
+        {
+          "path": "sentry/cmd/agent/edge_cache.go",
+          "line": 504,
+          "symbol": "defaultEdgeCacheDir"
+        },
+        {
+          "path": "sentry/cmd/agent/edge_cache.go",
+          "line": 76,
+          "symbol": "startEdgeCacheFromCommand"
+        },
+        {
+          "path": "sentry/README.md",
+          "line": 235,
+          "symbol": "FABRIC_EDGE_CACHE_DIR configuration"
+        }
+      ],
+      "fix": "Test the existing XDG_CACHE_HOME contract with an exact filepath.Join(cacheHome, \"fabric-edge-cache\") assertion on all operating systems. Do not add an undocumented environment-variable alias or change production cache precedence.",
+      "test": {
+        "path": "sentry/cmd/agent/agent_test.go",
+        "line": 620,
+        "symbol": "TestDefaultEdgeCacheDirFromEnv"
+      }
+    },
+    {
+      "id": "restart-platform-selection",
+      "reported_failure": "TestDoRestartVPSSkipOnNonLinux and TestExecuteRestartVPS did not invoke the injected exitFn after two seconds on Linux.",
+      "report_origin": "User-provided failure; not reproduced by this worker.",
+      "root_cause": "Both tests injected exitFn but did not override the operating system. The original handler selected runtime.GOOS, so Linux scheduled sudo reboot and returned before reaching the supervisor/exitFn branch. Changing GOOS in the process environment cannot change the compiled runtime.GOOS.",
+      "source_rationale": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 125,
+          "symbol": "Executor"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 348,
+          "symbol": "Executor.doRestartVPS"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 199,
+          "symbol": "Executor.Execute restart_vps dispatch"
+        }
+      ],
+      "fix": "Add a per-executor goos override with runtime.GOOS fallback; set it to windows in the two non-Linux tests. Retain Linux reboot selection independently of exitFn and ignore ambient GOOS.",
+      "tests": [
+        {
+          "path": "sentry/cmd/agent/cycle2_test.go",
+          "line": 335,
+          "symbol": "TestDoRestartVPSSkipOnNonLinux"
+        },
+        {
+          "path": "sentry/cmd/agent/execute_cmd_test.go",
+          "line": 107,
+          "symbol": "TestExecuteRestartVPS"
+        }
+      ]
+    },
+    {
+      "id": "restart-test-observation",
+      "root_cause": "The callback goroutines wrote shared booleans while the tests read them after sleeping, without synchronization. The tests also did not require the selected restart output or exit status.",
+      "source_rationale": [
+        {
+          "path": "sentry/cmd/agent/cycle2_test.go",
+          "line": 335,
+          "symbol": "TestDoRestartVPSSkipOnNonLinux"
+        },
+        {
+          "path": "sentry/cmd/agent/execute_cmd_test.go",
+          "line": 107,
+          "symbol": "TestExecuteRestartVPS"
+        }
+      ],
+      "fix": "Receive the callback exit status through buffered channels with a five-second deadline and check code zero plus an observed delay of at least two seconds. Require the precise supervisor result and dispatcher command ID."
+    },
+    {
+      "id": "linux-restart-external-effect-isolation",
+      "reported_issue": "Main review found both Linux restart tests still scheduled a real sudo reboot; stronger result assertions alone did not isolate the external effect.",
+      "report_origin": "User-provided review finding, confirmed by reading the current production branch and both Linux test setups; not executed.",
+      "root_cause": "The Linux branch had no injected execution action, and the two Linux tests called doRestartVPS without replacing command execution. The exitFn only belongs to the supervisor path and cannot intercept Linux reboot.",
+      "source_rationale": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 136,
+          "symbol": "Executor.rebootFn"
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line": 348,
+          "symbol": "Executor.doRestartVPS"
+        },
+        {
+          "path": "sentry/cmd/agent/executor_test.go",
+          "line": 137,
+          "symbol": "recordRebootInvocations"
+        },
+        {
+          "path": "sentry/cmd/agent/executor_test.go",
+          "line": 146,
+          "symbol": "assertLinuxRebootInvocation"
+        }
+      ],
+      "fix": "Inject only Linux reboot command execution, preserving the real Linux branch and the nil-hook production command. Install the observer before every one of the four restart test calls, including the non-Linux tests as protection against wrong-branch regressions.",
+      "timing": "The production two-second sleep remains. Linux tests receive a copied argument vector and callback timestamp over a buffered channel, require [sudo reboot] exactly and at least two seconds from request to callback, and time out after five seconds. No test sleep or shared flag is used."
+    }
+  ],
+  "changed_code_files": [
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "before_sha256": "065e9db069e65c623c65b461b0982cca65ce86b7142031135a62b556e4fa39c7",
+      "after_sha256": "c6c03334f9bb7df5c8feea3b0c92fa1ee6717ab2e4f433c6625b80f39624c77b",
+      "line_endings": "LF",
+      "rationale": "Use the per-executor restart OS override with runtime.GOOS fallback. Add an optional per-executor rebootFn accepting the constructed *exec.Cmd; capture it before launching the goroutine. With a nil hook the default still sleeps two seconds, constructs exec.Command(\"sudo\", \"reboot\"), and calls cmd.Run with its error ignored. No constructor sets the hook, and the non-Linux supervisor body is unchanged.",
+      "initial_targeted_replacements": 2,
+      "followup_before_sha256": "e385864fbd1b3ce45c0e2b5dbd6fbe1b1f14c6a64c78fdb00c00de85956f06ac",
+      "followup_targeted_replacements": 2
+    },
+    {
+      "path": "sentry/cmd/agent/agent_test.go",
+      "before_sha256": "61d9bb2a963c833e58320aa356747377c030b4e76fefa5f7f4a8230adf97699d",
+      "after_sha256": "52527174d97a49b70409c42f9e82868c2e06a9fcef5f57097aae6cf1a3bebb49",
+      "line_endings": "CRLF",
+      "targeted_replacements": 2,
+      "rationale": "Correct TestDefaultEdgeCacheDirFromEnv to set the supported XDG_CACHE_HOME root and require the exact fabric-edge-cache child path on every platform; use t.Setenv for restoration and remove the now-unused runtime import."
+    },
+    {
+      "path": "sentry/cmd/agent/cycle2_test.go",
+      "before_sha256": "d935c9073704ca93e84ef3dd899716ebc3b1f8bec5b0866338a5da8c8f0c363d",
+      "after_sha256": "aa0d44a946e826ec7f82b3181e64131e98dc80aef8f24853a5caa966f3e4702f",
+      "line_endings": "CRLF",
+      "rationale": "Explicitly select the Windows supervisor path and retain channel-based exit status/delay assertions. Also install a reboot observer so a wrong-branch regression cannot run sudo reboot and can be reported through its channel.",
+      "initial_targeted_replacements": 2,
+      "followup_before_sha256": "04421883c0dfb22ed53297ebe4643907a708d3540f6b9e25a3b741d6d4ceeaac",
+      "followup_targeted_replacements": 1
+    },
+    {
+      "path": "sentry/cmd/agent/execute_cmd_test.go",
+      "before_sha256": "be84bc76d5839161f6cca9057a8d0252dae7ef52f4832c2cc3cd846caf833278",
+      "after_sha256": "4783f7a61d6c5145855822cacef5c0b374e58f7850471d09d65b08a350d104e2",
+      "line_endings": "CRLF",
+      "rationale": "Explicitly select the Windows supervisor path and retain dispatcher CmdID, result, exit status, and delay assertions. Install the reboot observer before dispatch, isolating an unintended Linux branch as well.",
+      "initial_targeted_replacements": 1,
+      "followup_before_sha256": "4d627e24086f70e60abfcd44dd0e45bd7e302374c3f6c34ec34e7c73978801d3",
+      "followup_targeted_replacements": 1
+    },
+    {
+      "path": "sentry/cmd/agent/executor_test.go",
+      "before_sha256": "df43db0e0c3324fcce22e89fa757f701fd7000c86fa894ac13cc38c14ef674ed",
+      "after_sha256": "b00a283b392879abe843d5528fc6ecae3b74929bdb0d774a363750df07fe7536",
+      "line_endings": "LF",
+      "rationale": "Both Linux restart tests install a reboot observer and a channel-based exit hook. The shared assertion requires the exact [sudo reboot] arguments, measures the timestamp recorded inside the injected action to require at least two seconds, rejects supervisor exit, and has a five-second deadline. The existing GOOS-environment guard is retained.",
+      "initial_targeted_replacements": 1,
+      "followup_before_sha256": "1305fdbf3a9bafe7ac2998b0738e01a19dbbdbe0ff0ff566972fad7344fef3f1",
+      "followup_targeted_replacements": 4
+    }
+  ],
+  "regression_coverage": {
+    "new_test_functions": [],
+    "reason": "Reuse the existing failing tests and strengthen both existing Linux restart tests with direct observation of the scheduled reboot action. No new test function is needed; all four restart test call sites now replace the external execution boundary.",
+    "strengthened_linux_test": {
+      "path": "sentry/cmd/agent/executor_test.go",
+      "line": 163,
+      "symbol": "TestDoRestartVPSReturnsResult",
+      "assertions": [
+        "An empty per-executor OS override uses the real Linux platform even when ambient GOOS=windows.",
+        "An exitFn hook does not force Linux into the supervisor branch.",
+        "The result identifies restart initiated (sudo reboot).",
+        "The injected reboot action receives exactly [sudo reboot], at least two seconds after the request, within a five-second channel wait.",
+        "A supervisor exit callback is rejected."
+      ],
+      "limit": "The command execution is deliberately observed instead of run. This covers command scheduling and arguments after central execution, without testing host reboot success or sudo permissions."
+    },
+    "assertions_not_weakened": "All existing test functions are retained, no new test skips are introduced, and branch/path/status assertions are more precise. The cache expectation now follows the supported environment contract; Windows now also requires exact path equality.",
+    "strengthened_missing_reason_test": {
+      "path": "sentry/cmd/agent/executor_test.go",
+      "line": 183,
+      "symbol": "TestDoRestartVPSMissingReason",
+      "assertions": [
+        "An empty reason still returns the precise Linux reboot result.",
+        "The same injected reboot action receives exactly [sudo reboot] after the two-second delay.",
+        "Supervisor exit is rejected, and the wait is bounded."
+      ]
+    },
+    "external_effect_observer": {
+      "path": "sentry/cmd/agent/executor_test.go",
+      "line": 137,
+      "symbol": "recordRebootInvocations",
+      "assertion_helper": {
+        "path": "sentry/cmd/agent/executor_test.go",
+        "line": 146,
+        "symbol": "assertLinuxRebootInvocation"
+      },
+      "coverage": [
+        {
+          "path": "sentry/cmd/agent/executor_test.go",
+          "test": "TestDoRestartVPSReturnsResult",
+          "recordsRebootAction": true,
+          "hasSleep": false,
+          "hasSharedExitFlag": false,
+          "linuxInvocationAssertion": true,
+          "unexpectedRebootAssertion": false
+        },
+        {
+          "path": "sentry/cmd/agent/executor_test.go",
+          "test": "TestDoRestartVPSMissingReason",
+          "recordsRebootAction": true,
+          "hasSleep": false,
+          "hasSharedExitFlag": false,
+          "linuxInvocationAssertion": true,
+          "unexpectedRebootAssertion": false
+        },
+        {
+          "path": "sentry/cmd/agent/cycle2_test.go",
+          "test": "TestDoRestartVPSSkipOnNonLinux",
+          "recordsRebootAction": true,
+          "hasSleep": false,
+          "hasSharedExitFlag": false,
+          "linuxInvocationAssertion": false,
+          "unexpectedRebootAssertion": true
+        },
+        {
+          "path": "sentry/cmd/agent/execute_cmd_test.go",
+          "test": "TestExecuteRestartVPS",
+          "recordsRebootAction": true,
+          "hasSleep": false,
+          "hasSharedExitFlag": false,
+          "linuxInvocationAssertion": false,
+          "unexpectedRebootAssertion": true
+        }
+      ],
+      "observer_behavior": "Copy cmd.Args and record time.Now at callback invocation, send that record over a buffered channel, and return nil. Never call cmd.Run, Start, Output, CombinedOutput, or another executor.",
+      "all_restart_call_sites_in_current_agent_tests": 4
+    }
+  },
+  "source_preservation": {
+    "review": [
+      {
+        "path": "sentry/cmd/agent/agent_test.go",
+        "only_targeted_replacements": true,
+        "line_endings_preserved": true
+      },
+      {
+        "path": "sentry/cmd/agent/cycle2_test.go",
+        "only_targeted_replacements": true,
+        "line_endings_preserved": true,
+        "followup_only_targeted_replacements": true,
+        "followup_line_endings_preserved": true
+      },
+      {
+        "path": "sentry/cmd/agent/execute_cmd_test.go",
+        "only_targeted_replacements": true,
+        "line_endings_preserved": true,
+        "followup_only_targeted_replacements": true,
+        "followup_line_endings_preserved": true
+      },
+      {
+        "path": "sentry/cmd/agent/executor_test.go",
+        "only_targeted_replacements": true,
+        "line_endings_preserved": true,
+        "followup_only_targeted_replacements": true,
+        "followup_line_endings_preserved": true
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "only_targeted_replacements": true,
+        "line_endings_preserved": true,
+        "followup_only_targeted_replacements": true,
+        "followup_line_endings_preserved": true
+      }
+    ],
+    "linux_reboot_body_byte_unchanged": false,
+    "supervisor_exit_body_byte_unchanged": true,
+    "production_edge_cache_file_byte_unchanged": true,
+    "untouched_agent_go_files_compared": 37,
+    "concurrent_change_strategy": "Reread each target immediately before writing; match unique edit anchors and preserve all bytes outside those replacements. No git reset, checkout, clean, commit, or other workspace mutation was performed.",
+    "linux_reboot_body_change_reason": "The Linux body now captures and conditionally invokes the dedicated per-executor command action. Its nil-hook production behavior is preserved; byte identity is no longer claimed.",
+    "linux_default_contract_by_source_review": {
+      "real_runtime_platform_is_default": true,
+      "reboot_action_nil_by_default": true,
+      "delay_seconds": 2,
+      "command_arguments": [
+        "sudo",
+        "reboot"
+      ],
+      "default_execution": "cmd.Run()",
+      "scheduling": "background goroutine after the immediate command result",
+      "error_handling": "Run error remains ignored",
+      "result": "restart initiated (sudo reboot)",
+      "runtime_execution_verified": false
+    },
+    "followup_untouched_agent_go_files_compared": 38
+  },
+  "validation": {
+    "status": "not_run_by_this_worker",
+    "tests_not_run": [
+      "TestDefaultEdgeCacheDirFromEnv",
+      "TestDoRestartVPSSkipOnNonLinux",
+      "TestExecuteRestartVPS",
+      "TestDoRestartVPSReturnsResult",
+      "TestDoRestartVPSMissingReason",
+      "Full sentry/cmd/agent baseline suite",
+      "Race-enabled sentry/cmd/agent suite"
+    ],
+    "build_not_run": true,
+    "gofmt_not_run": true,
+    "shell_commands_executed": [],
+    "reason": "Explicit user instruction: local Node fs reads/edits only; central cluster validates.",
+    "source_review_only": [
+      "Reread the saved edits and compared them with their exact intended replacements.",
+      "Inspected all four restart test call sites; each installs the reboot observer before invocation.",
+      "Inspected both Linux tests and the shared assertion: exact arguments, callback timestamp, two-second lower bound, five-second deadline, and exit-path rejection; no test sleeps or shared flags.",
+      "Inspected the nil-hook Linux production path: original command, two-second delay, ignored Run error, goroutine, and success result are retained.",
+      "Compared the non-Linux supervisor body byte-for-byte with the pre-follow-up source.",
+      "Confirmed the production cache source and the already-corrected cache test were untouched in this follow-up.",
+      "Reviewed the added os/exec import and test-helper references."
+    ],
+    "runtime_pass_claim": false
+  },
+  "revision": 2,
+  "followup": {
+    "reason": "Isolate externally effective Linux reboot execution without bypassing Linux restart behavior.",
+    "changed_files": [
+      "sentry/cmd/agent/main.go",
+      "sentry/cmd/agent/executor_test.go",
+      "sentry/cmd/agent/cycle2_test.go",
+      "sentry/cmd/agent/execute_cmd_test.go",
+      "audit/context/sentry-fix.json"
+    ],
+    "source_review_only": true,
+    "tests_builds_gofmt_not_run": true,
+    "stage_handling": "No quickstage or finalstage snapshot artifacts were changed; main owns the finalstage refresh."
+  }
+}

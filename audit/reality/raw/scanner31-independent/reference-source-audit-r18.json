@@ -1,0 +1,994 @@
+{
+  "schema": 1,
+  "worker_id": "R18",
+  "id": "source-audit-r18",
+  "status": "COMPLETE",
+  "started_utc": "2026-12-07T18:33:02.970Z",
+  "completed_utc": "2026-12-07T18:39:47.140Z",
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Calcutta",
+  "repo": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/source-audit-r18.json",
+  "verdict": "BOUNDED_SEMANTIC_REVIEW_COMPLETE_CONFIRMED_TOOLING_DEFECTS",
+  "scope": "Existing Go vault/audit scanner implementations and the two root _migrate Python maintenance scripts. Five complete actual source files. Independent of source08 build/live/system-check work.",
+  "write_scope": [
+    "audit/reality/workers/source-audit-r18.json",
+    "audit/reality/raw/source-audit-r18/**"
+  ],
+  "definitions": {
+    "full_semantic_review": "Entire source text read, every declared helper/pass and entrypoint examined, purposes/inputs/outputs/error paths/control and data flow compared with claims, invariants and concrete counterexamples recorded. Hashing/citations/metadata alone do not count.",
+    "confirmed_static_defect": "A defect directly entailed by the reviewed implementation with a concrete counterexample and complete relevant path trace. High confidence about that implementation; execution is not claimed.",
+    "suspicious_observation": "An actual source fact whose harmful meaning or current operational reachability was not established; kept outside the confirmed defect count.",
+    "severity_scope": "Tool correctness, audit evidence integrity and maintenance transformation risk. Not a CVE ranking or a claim of a current remotely exploitable application vulnerability."
+  },
+  "method": {
+    "local_operations": [
+      "NodeFS read-only source and metadata reads",
+      "SHA256 over actual bytes",
+      "zlib decoding of the retained source08 JSON packet for provenance/membership",
+      "write/readback of owned audit JSON only"
+    ],
+    "shell_commands": 0,
+    "target_source_executions": 0,
+    "scanners_run": 0,
+    "migration_scripts_run": 0,
+    "tests_run": 0,
+    "builds": 0,
+    "rebuilds": 0,
+    "restarts": 0,
+    "deploys": 0,
+    "artifact_fetches": 0,
+    "production_writes": 0,
+    "master_report_writes": 0,
+    "remote_commands": 0,
+    "delegated_agents": 0,
+    "verification": "Static proof and retained-byte/readback verification only; no Go/Python command was run locally or remotely.",
+    "skill": {
+      "name": "security-review",
+      "path": "C:/Users/Unkno/.agents/skills/security-review/SKILL.md",
+      "applied": "Research-before-reporting and confidence separation, with user-requested JSON output and bounded functional source review.",
+      "missing_optional_reference": "languages/go.md is absent in the installed skill; no security assertion relies on an unread guide."
+    }
+  },
+  "baseline_binding": {
+    "manifest": {
+      "path": "audit/reality/baseline.json",
+      "bytes": 1427134,
+      "sha256": "af4caf907098c5610f8e68dc1a586e6c20ebb58710bdfc8eabd61996d2860167",
+      "recorded_head": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+      "files": 6375
+    },
+    "inventory": {
+      "path": "audit/reality/inventory.json",
+      "bytes": 513327,
+      "sha256": "e244536691a24739b49b1eb4336302ba7c8dc4bb39a7aab109b84f1d75035dd6",
+      "files": 1375,
+      "scope": "All baseline non-.git files; nested repositories and historical agent state separately labeled. Nested .claude/worktrees excluded and untouched."
+    },
+    "actual_backup_root": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot",
+    "actual_baseline_files_hashed": 5,
+    "actual_baseline_matches_manifest": 5,
+    "current_matches_actual_baseline": 5,
+    "current_matches_inventory": 5,
+    "baseline_backup_checks": [
+      {
+        "path": "vault/audit/scanner.go",
+        "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner.go",
+        "bytes": 6948,
+        "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+        "manifest_match": true,
+        "equals_current": true
+      },
+      {
+        "path": "vault/audit/scanner_v2.go",
+        "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v2.go",
+        "bytes": 11477,
+        "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+        "manifest_match": true,
+        "equals_current": true
+      },
+      {
+        "path": "vault/audit/scanner_v3.go",
+        "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\vault\\audit\\scanner_v3.go",
+        "bytes": 16451,
+        "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+        "manifest_match": true,
+        "equals_current": true
+      },
+      {
+        "path": "_migrate_internal_log.py",
+        "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\_migrate_internal_log.py",
+        "bytes": 8454,
+        "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+        "manifest_match": true,
+        "equals_current": true
+      },
+      {
+        "path": "_migrate_log_srv.py",
+        "backup_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality-baseline\\20261207-reality-01\\snapshot\\_migrate_log_srv.py",
+        "bytes": 3120,
+        "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+        "manifest_match": true,
+        "equals_current": true
+      }
+    ],
+    "prior_coverage_manifest": {
+      "path": "audit/reality/coverage-ledger.json",
+      "bytes": 1528391,
+      "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce"
+    },
+    "prior_selected_source_semantic_coverage": "All five selected paths are no_documented_review_or_evidence in the captured coverage ledger; inventory entries say pending."
+  },
+  "source08": {
+    "packet": {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-packet.json.z",
+      "bytes": 2692323,
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+    },
+    "oracle": {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/format-oracle-08.json",
+      "bytes": 88971,
+      "sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4"
+    },
+    "requested_hash_matches": true,
+    "packet_files": 761,
+    "packet_hash_entries": 761,
+    "oracle_entries": 761,
+    "packet_hash_map_equals_oracle": true,
+    "reviewed_file_membership": [
+      {
+        "path": "vault/audit/scanner.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "vault/audit/scanner_v2.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "vault/audit/scanner_v3.go",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "_migrate_internal_log.py",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      },
+      {
+        "path": "_migrate_log_srv.py",
+        "in_packet": false,
+        "in_packet_hash_map": false,
+        "in_oracle": false
+      }
+    ],
+    "scope": "The five R18 tools are outside this source08 application packet. Hashing the packet is provenance/negative membership verification only, not semantic review of its 761 files."
+  },
+  "coverage": {
+    "new_full_source_files": 5,
+    "new_partial_source_files": 0,
+    "full_source_bytes": 46450,
+    "full_source_lines": 1610,
+    "go_files": 3,
+    "root_migration_python_files": 2,
+    "metadata_files_counted_as_semantic_review": 0,
+    "source08_packet_members_semantically_reviewed": 0,
+    "document_context_review_mode": "EXPLICIT_PARTIAL_RANGES_ONLY",
+    "document_context_ranges": [
+      {
+        "path": "CHANGELOG.md",
+        "bytes": 22172,
+        "sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588",
+        "reviewed_lines": [
+          65,
+          90
+        ],
+        "full_document_semantic_review": false
+      },
+      {
+        "path": "vault/audit/line_by_line_audit.md",
+        "bytes": 4002,
+        "sha256": "ace110a717e5b43e6f1428f5a019026de14d37050d854de4afe34129add3c37f",
+        "reviewed_lines": [
+          1,
+          55
+        ],
+        "full_document_semantic_review": false
+      },
+      {
+        "path": "vault/audit/mock_audit_2026-07-14.md",
+        "bytes": 3190,
+        "sha256": "b4fb82007a4c63bbbf136947c8139e0d0961efb58eb5f85ba6e14a881956b111",
+        "reviewed_lines": [
+          1,
+          70
+        ],
+        "full_document_semantic_review": false
+      }
+    ],
+    "master_coverage_ledger_modified": false
+  },
+  "source_reviews": [
+    {
+      "path": "vault/audit/scanner.go",
+      "purpose": "Standalone read-only lexical mock/placeholder/error-pattern scanner.",
+      "units_reviewed": [
+        "main traversal/filter/read/report",
+        "scanFile categories A through N",
+        "hasWord and isAlpha boundary logic",
+        "add snippet truncation",
+        "getContext",
+        "init parser placeholder"
+      ],
+      "semantic_summary": "The implementation reads .go file bytes and applies line/substring heuristics; it does not construct a Go AST. The parser import is only assigned to a blank identifier in init. Success/return checks use small preceding-line windows, and naming uses the first substring occurrence plus ASCII boundary checks. Matches are candidates, not behavioral proof. Traversal and read failures vanish from its report.",
+      "supported_invariants": [
+        "Input source is read, not imported or executed.",
+        "Recorded finding line numbers are derived from byte-split source lines.",
+        "Paths not ending in .go do not enter scanFile."
+      ],
+      "claims_compared": [
+        {
+          "claim": "Scans ALL .go files and detects behavioral patterns (header lines 1-2).",
+          "assessment": "PARTIAL/OVERBROAD: configured exclusions, swallowed errors and lexical context windows prevent exhaustive behavioral certification."
+        },
+        {
+          "claim": "Try parsing each file (init comment line 247).",
+          "assessment": "NOT IMPLEMENTED by init; no parser.ParseFile invocation occurs."
+        }
+      ],
+      "finding_ids": [
+        "R18-D01"
+      ],
+      "limits": [
+        "No AST/type/control-flow reasoning is implemented by this version.",
+        "Named keyword matches and apparent silent errors require human context; no production exploit is inferred."
+      ],
+      "bytes": 6948,
+      "sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "line_count": 250,
+      "review_mode": "FULL_SEMANTIC_SOURCE_REVIEW",
+      "reviewed_line_ranges": [
+        [
+          1,
+          250
+        ]
+      ],
+      "baseline_manifest_match": true,
+      "inventory_manifest_match": true,
+      "actual_baseline_snapshot_equal": true,
+      "in_source08_packet": false,
+      "prior_coverage": "no_documented_review_or_evidence"
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "purpose": "Standalone AST mock/callback/TLS/origin candidate scanner with production/test labels.",
+      "units_reviewed": [
+        "main traversal/exclusions/ParseFile/report",
+        "AST declaration collection",
+        "passes 1-6",
+        "finding append",
+        "exprListString/exprString",
+        "isLiteralValue/isSimpleValue/allSame",
+        "testVarPattern and isTestVarName",
+        "funcAncestorCache/getFuncNameFromAncestor",
+        "init"
+      ],
+      "semantic_summary": "This version parses syntax without type checking. It inventories declarations and emits candidate names, hardcoded struct returns, explicitly typed function variables, literal CheckOrigin/TLS settings and test osExit overrides. Function literal return summaries are lossy, some simple-return checks have empty bodies, and ancestor name resolution returns an empty string. The unchecked function-type assertion can panic, and syntax failures are silently omitted.",
+      "supported_invariants": [
+        "AST token positions back reported match locations.",
+        "A literal CheckOrigin function with exactly one return true statement is a syntactic candidate.",
+        "A literal InsecureSkipVerify:true key/value is a syntactic candidate, not independently type-resolved TLS proof."
+      ],
+      "claims_compared": [
+        {
+          "claim": "AST-based detection at Go syntax level (header lines 1-2).",
+          "assessment": "SUPPORTED for implemented syntax predicates; not a semantic or whole-program guarantee."
+        },
+        {
+          "claim": "PASS 3 checks global func variables.",
+          "assessment": "LIMITED: ast.Inspect also collects local GenDecls; inferred func literals with vs.Type=nil are not emitted here. Interface-typed literals can panic."
+        },
+        {
+          "claim": "Walk up AST to enclosing function (line 432).",
+          "assessment": "NOT IMPLEMENTED: function returns an empty string."
+        }
+      ],
+      "finding_ids": [
+        "R18-D01",
+        "R18-D03"
+      ],
+      "limits": [
+        "No whole-program input provenance, symbol/type resolution or test-double legitimacy was established.",
+        "No new defect is inferred solely from a fixture or dependency-injection naming convention."
+      ],
+      "bytes": 11477,
+      "sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "line_count": 440,
+      "review_mode": "FULL_SEMANTIC_SOURCE_REVIEW",
+      "reviewed_line_ranges": [
+        [
+          1,
+          440
+        ]
+      ],
+      "baseline_manifest_match": true,
+      "inventory_manifest_match": true,
+      "actual_baseline_snapshot_equal": true,
+      "in_source08_packet": false,
+      "prior_coverage": "no_documented_review_or_evidence"
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "purpose": "Standalone AST/text candidate scanner with sorted/deduplicated reports and additional test-pattern passes.",
+      "units_reviewed": [
+        "main collection/root handling/exclusions",
+        "deduplication and sort",
+        "summary/affected-file/detail output",
+        "scanFile read/parse",
+        "all passes 1-10, 12-15 and comment-only 17-18",
+        "add",
+        "getRecvType",
+        "countMethods"
+      ],
+      "semantic_summary": "The scanner combines syntactic literals, type-name heuristics and text patterns. It deduplicates by file/line/category and sorts most report output. It stores relative paths during discovery but reads them against CWD, and hides read/parse errors. It does not resolve interfaces or prove always-success control flow. A map keyed only by function name loses receiver distinction. The PASS 8 inner type lookup is unreachable after its earlier identical positive lookup continues; this is recorded as an implementation observation rather than a separately counted high-impact defect.",
+      "supported_invariants": [
+        "Deduplication preserves distinct categories on a shared source line.",
+        "Top-level finding ordering is sorted by file then line.",
+        "No scanned source code is executed by its AST visitor."
+      ],
+      "claims_compared": [
+        {
+          "claim": "Scanning ALL mock/stub/fake/dummy/placeholder patterns (line 52).",
+          "assessment": "REJECTED as exhaustive evidence; requested-root binding and silent omissions have concrete counterexamples."
+        },
+        {
+          "claim": "Production CommandResult always returns Success:true (line 459).",
+          "assessment": "REJECTED by R18-D04; a literal successful branch can coexist with an explicit failure branch."
+        },
+        {
+          "claim": "Test-only receivers implement interfaces (PASS 8 heading).",
+          "assessment": "NOT PROVED: interface method matching is not implemented, and the inner emitter branch is unreachable."
+        }
+      ],
+      "finding_ids": [
+        "R18-D01",
+        "R18-D02",
+        "R18-D04"
+      ],
+      "limits": [
+        "No scanner output is a verified application vulnerability without manual semantic tracing.",
+        "Function/receiver name maps and text-only no-op/TODO rules are heuristic coverage limits."
+      ],
+      "bytes": 16451,
+      "sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "line_count": 580,
+      "review_mode": "FULL_SEMANTIC_SOURCE_REVIEW",
+      "reviewed_line_ranges": [
+        [
+          1,
+          580
+        ]
+      ],
+      "baseline_manifest_match": true,
+      "inventory_manifest_match": true,
+      "actual_baseline_snapshot_equal": true,
+      "in_source08_packet": false,
+      "prior_coverage": "no_documented_review_or_evidence"
+    },
+    {
+      "path": "_migrate_internal_log.py",
+      "purpose": "Historical one-shot source rewriter for ten named Nexus internal files, with special Bond logger replacements.",
+      "units_reviewed": [
+        "module docstring and ROOT binding",
+        "arg_key",
+        "clean_msg",
+        "convert_simple complete loop/import handling/write",
+        "all literal Bond replacements",
+        "os import insertion",
+        "remaining nine file iteration"
+      ],
+      "semantic_summary": "This Python script immediately reads and rewrites a fixed legacy workspace when executed/imported; it has no main guard or dry-run. It rewrites Print/Println/Printf using regex and line-parenthesis counting, derives structured keys heuristically, and applies fixed Bond text replacements. The log-import removal guard is false after emitted slog calls. The regex/comma splitter is not a Go parser, replacement counts for Bond are printed as a constant, and writes are performed before compilation/validation; these limits do not establish that it was run or damaged current sources.",
+      "supported_invariants": [
+        "The target file list is constant rather than request-controlled.",
+        "Unmatched simple log lines fall back to the original line.",
+        "The script itself contains no shell/subprocess execution."
+      ],
+      "claims_compared": [
+        {
+          "claim": "Migrate log.* to slog.* in ten internal files (docstring lines 2-20).",
+          "assessment": "INTENDED but not a generally valid transformation; import preservation counterexample R18-D05."
+        },
+        {
+          "claim": "Remove unused log import (line 137).",
+          "assessment": "BROKEN after conversion because slog. contains log.."
+        },
+        {
+          "claim": "bond/bond.go: 8 calls converted (line 212).",
+          "assessment": "A fixed print string, not an actual replacement-count assertion or proof."
+        }
+      ],
+      "finding_ids": [
+        "R18-D05"
+      ],
+      "limits": [
+        "No migration execution and no review of all ten output target files.",
+        "Hardcoded target ROOT is an operator-context observation, not an attacker-controlled path vulnerability."
+      ],
+      "bytes": 8454,
+      "sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+      "line_count": 232,
+      "review_mode": "FULL_SEMANTIC_SOURCE_REVIEW",
+      "reviewed_line_ranges": [
+        [
+          1,
+          232
+        ]
+      ],
+      "baseline_manifest_match": true,
+      "inventory_manifest_match": true,
+      "actual_baseline_snapshot_equal": true,
+      "in_source08_packet": false,
+      "prior_coverage": "no_documented_review_or_evidence"
+    },
+    {
+      "path": "_migrate_log_srv.py",
+      "purpose": "Historical one-shot source rewriter for log calls in the fixed Nexus server main.go path.",
+      "units_reviewed": [
+        "module docstring/path/read",
+        "Fatal branch",
+        "Fatalf branch",
+        "Println branch",
+        "multiline Printf collection/wrapper",
+        "remaining Printf fallback",
+        "unmatched lines/result/write"
+      ],
+      "semantic_summary": "The script immediately reads and overwrites one hardcoded main.go. It explicitly preserves exit(1) only for its simple Fatal branch; its Fatalf template is unbalanced and loses termination. It does not update imports or parse/type-check the generated Go. It transforms Println arguments directly into slog attributes rather than preserving all fmt.Print-style semantics. No execution, source mutation or current server-runtime defect is inferred.",
+      "supported_invariants": [
+        "Simple literal Fatal conversion appends os.Exit(1).",
+        "The matched multiline Printf branch explicitly inserts a wrapping closing parenthesis.",
+        "Unmatched lines are retained."
+      ],
+      "claims_compared": [
+        {
+          "claim": "Migrate log.Printf/Println/Fatal/Fatalf to slog (line 2).",
+          "assessment": "PARTIAL/BROKEN for Fatalf as shown by R18-D06; other branch behavior does not repair that early-continue path."
+        }
+      ],
+      "finding_ids": [
+        "R18-D06"
+      ],
+      "limits": [
+        "No live server shutdown behavior was tested.",
+        "No current main.go compile failure is claimed; the confirmed defect is in this migration template."
+      ],
+      "bytes": 3120,
+      "sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+      "line_count": 108,
+      "review_mode": "FULL_SEMANTIC_SOURCE_REVIEW",
+      "reviewed_line_ranges": [
+        [
+          1,
+          108
+        ]
+      ],
+      "baseline_manifest_match": true,
+      "inventory_manifest_match": true,
+      "actual_baseline_snapshot_equal": true,
+      "in_source08_packet": false,
+      "prior_coverage": "no_documented_review_or_evidence"
+    }
+  ],
+  "confirmed_defects": [
+    {
+      "id": "R18-D01",
+      "title": "Traversal, read and parse errors can produce an unqualified zero-findings report",
+      "severity": "MEDIUM",
+      "class": "audit_completeness_correctness",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "vault/audit/scanner.go",
+        "vault/audit/scanner_v2.go",
+        "vault/audit/scanner_v3.go"
+      ],
+      "invariant": "A scan with an unreadable/nonexistent root or an unparsed candidate must distinguish incomplete coverage from a completed scan with no matches.",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner.go",
+          "source_bytes": 6948,
+          "source_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+          "line_start": 36,
+          "line_end": 57,
+          "excerpt": "\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif strings.Contains(path, \".claude\") || strings.Contains(path, \"node_modules\") || strings.Contains(path, \".git\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tdata, err := os.ReadFile(path)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanFile(path, data)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"\\n📋 REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r",
+          "excerpt_sha256": "74da7117342470b3767649b465d5f320f5c112ab312ae8b17ddc3f259b2107fc"
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 42,
+          "line_end": 68,
+          "excerpt": "\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfset := token.NewFileSet()\r\n\t\tf, err := parser.ParseFile(fset, path, nil, parser.ParseComments)\r\n\t\tif err != nil {\r\n\t\t\treturn nil\r\n\t\t}\r\n\r\n\t\tscanAST(fset, f, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\t// Summary\r\n\tfmt.Printf(\"\\n📋 FINAL REPORT\\n\")\r\n\tfmt.Printf(\"Total findings: %d\\n\\n\", len(findings))\r",
+          "excerpt_sha256": "b27620f3e2e87a2220670821a0bda26377bde3bd61a9bb0a27dbd2e5fbfccbb7"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 33,
+          "line_end": 56,
+          "excerpt": "\t// Count files\r\n\tgoFiles := []string{}\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\t\tgoFiles = append(goFiles, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\r\n\r\n\tfor _, f := range goFiles {\r\n\t\tscanFile(f)\r\n\t}\r",
+          "excerpt_sha256": "1ab88ffbb08dcb314775897460453e2a42ded39e992b41e843b75531b75a52b7"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 120,
+          "line_end": 130,
+          "excerpt": "func scanFile(path string) {\r\n\tdata, err := os.ReadFile(path)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tfset := token.NewFileSet()\r\n\tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r",
+          "excerpt_sha256": "6eb92aa2af555582534778056988554f35e4a570bc958d0ecf721e8fdbb265da"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_control_flow_counterexample",
+        "precondition": "Fresh process; CLI root names a nonexistent directory. For the parser variants, a candidate .go file may instead contain a syntax error.",
+        "input": "scanner <nonexistent-root>",
+        "trace": [
+          "The Walk callback sees err != nil and returns nil; the Walk return value is discarded.",
+          "No scan function appends a finding for the missing root, and no failure counter/diagnostic is recorded.",
+          "Each main continues to its ordinary summary and returns normally.",
+          "For v2/v3, parser.ParseFile errors likewise return without a finding or coverage-error record."
+        ],
+        "derived_result": "The nonexistent-root case reports zero findings and returns normally. v3 additionally announces zero Go files. No incomplete/failed scan status distinguishes that outcome.",
+        "execution_status": "NOT_EXECUTED; derived from complete source control flow"
+      },
+      "impact": "Invalid scan inputs and silently skipped files cannot support an all-files-clean conclusion. This is a scanner evidence defect, not proof that an active CI gate accepted such a scan.",
+      "repair": "Collect traversal/read/parse failures, report scanned/failed/excluded denominators, and return a distinct nonzero incomplete-scan status."
+    },
+    {
+      "id": "R18-D02",
+      "title": "Scanner v3 discards the requested root when opening discovered files",
+      "severity": "HIGH",
+      "class": "wrong_input_bytes",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "vault/audit/scanner_v3.go"
+      ],
+      "invariant": "Every file analyzed must be the file discovered beneath the requested root, independent of the process working directory.",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 24,
+          "line_end": 56,
+          "excerpt": "func main() {\r\n\tflag.Parse()\r\n\troot := \".\"\r\n\tif flag.NArg() > 0 {\r\n\t\troot = flag.Arg(0)\r\n\t}\r\n\r\n\texcludeDirs := map[string]bool{\".claude\": true, \".git\": true, \"vault/audit\": true}\r\n\r\n\t// Count files\r\n\tgoFiles := []string{}\r\n\tfilepath.Walk(root, func(path string, info os.FileInfo, err error) error {\r\n\t\tif err != nil || info.IsDir() {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\tif !strings.HasSuffix(path, \".go\") {\r\n\t\t\treturn nil\r\n\t\t}\r\n\t\trel, _ := filepath.Rel(root, path)\r\n\t\tfor d := range excludeDirs {\r\n\t\t\tif strings.Contains(rel, d) {\r\n\t\t\t\treturn nil\r\n\t\t\t}\r\n\t\t}\r\n\t\tgoFiles = append(goFiles, rel)\r\n\t\treturn nil\r\n\t})\r\n\r\n\tfmt.Printf(\"🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\", len(goFiles))\r\n\r\n\tfor _, f := range goFiles {\r\n\t\tscanFile(f)\r\n\t}\r",
+          "excerpt_sha256": "8e1a1d86a55a79389ea8cef61da3f402c0ec469683e2d4d258e37ab98af20707"
+        },
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 120,
+          "line_end": 129,
+          "excerpt": "func scanFile(path string) {\r\n\tdata, err := os.ReadFile(path)\r\n\tif err != nil {\r\n\t\treturn\r\n\t}\r\n\r\n\tfset := token.NewFileSet()\r\n\tf, err := parser.ParseFile(fset, path, data, parser.ParseComments)\r\n\tif err != nil {\r\n\t\treturn\r",
+          "excerpt_sha256": "255b8e1a312aa7b001b0b69d6f90719f6d7a51cbc024ccc854c1efc3792bbddd"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_path_resolution_counterexample",
+        "precondition": "Process working directory is /review; CLI root is /review/sample; /review/sample/target.go exists.",
+        "input": {
+          "cwd": "/review",
+          "root": "/review/sample",
+          "discovered_file": "/review/sample/target.go"
+        },
+        "trace": [
+          "filepath.Rel(root, path) produces target.go and that relative string is appended to goFiles.",
+          "main invokes scanFile(\"target.go\").",
+          "scanFile invokes os.ReadFile(\"target.go\") without filepath.Join(root, ...) or a chdir."
+        ],
+        "derived_result": "The attempted read is /review/target.go. If absent, the discovered file is silently skipped; if present, different bytes outside the selected root are scanned and labeled target.go.",
+        "execution_status": "NOT_EXECUTED; exact string/path data flow"
+      },
+      "impact": "Any non-CWD scan root can omit the intended source or analyze a same-named CWD file. This directly invalidates the requested input binding.",
+      "repair": "Carry the discovered absolute path separately from its reporting path, or join root to every saved relative path before reading."
+    },
+    {
+      "id": "R18-D03",
+      "title": "Scanner v2 panics on valid interface-typed function-valued variables",
+      "severity": "MEDIUM",
+      "class": "unchecked_type_assertion",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "vault/audit/scanner_v2.go"
+      ],
+      "invariant": "A syntactically valid Go declaration must not terminate the scanner merely because its declared type is not an ast.FuncType.",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 113,
+          "line_end": 130,
+          "excerpt": "\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tswitch x := n.(type) {\r\n\t\tcase *ast.GenDecl:\r\n\t\t\tif x.Tok == token.TYPE {\r\n\t\t\t\tfor _, spec := range x.Specs {\r\n\t\t\t\t\tif ts, ok := spec.(*ast.TypeSpec); ok {\r\n\t\t\t\t\t\ttypeDecls[ts.Name.Name] = ts\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif x.Tok == token.VAR {\r\n\t\t\t\tvarDecls = append(varDecls, x)\r\n\t\t\t}\r\n\t\tcase *ast.FuncDecl:\r\n\t\t\tfuncDecls[x.Name.Name] = x\r\n\t\t}\r\n\t\treturn true\r\n\t})\r",
+          "excerpt_sha256": "457f90318f3ec725cbbf8be2cc776745a72853fe2c85329bf02ef64e738a4d81"
+        },
+        {
+          "path": "vault/audit/scanner_v2.go",
+          "source_bytes": 11477,
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+          "line_start": 232,
+          "line_end": 255,
+          "excerpt": "\t// PASS 3: Check for global var function pointers\r\n\tfor _, decl := range varDecls {\r\n\t\tgd := decl.(*ast.GenDecl)\r\n\t\tfor _, spec := range gd.Specs {\r\n\t\t\tvs, ok := spec.(*ast.ValueSpec)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tfor _, v := range vs.Values {\r\n\t\t\t\tif _, ok := v.(*ast.FuncLit); ok {\r\n\t\t\t\t\tfor _, name := range vs.Names {\r\n\t\t\t\t\t\t// Check if type is func\r\n\t\t\t\t\t\tif vs.Type != nil {\r\n\t\t\t\t\t\t\t_ = vs.Type.(*ast.FuncType)\r\n\t\t\t\t\t\t\tpos := fset.Position(vs.Pos())\r\n\t\t\t\t\t\t\tif isTest {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR\", fmt.Sprintf(\"global func var '%s' = func literal (overridable)\", name), \"\")\r\n\t\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\t\tadd(filename, pos.Line, \"MOCK-GLOBAL-FUNCVAR-PROD\", fmt.Sprintf(\"GLOBAL func var '%s' in PRODUCTION = func literal (can be replaced in tests)\", name), \"\")\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r",
+          "excerpt_sha256": "3b0f7fec8b9f13b458b7331763c95e930414e848ef017d6dd60853ed3f80a8b2"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_AST_type_counterexample",
+        "precondition": "An included .go file contains a legal interface-typed variable initialized by a function literal.",
+        "input_go": "package sample\nvar callback interface{} = func() {}\n",
+        "trace": [
+          "The declaration is collected as an ast.GenDecl with token.VAR.",
+          "The initializer is an ast.FuncLit and vs.Type is a nonnil ast.InterfaceType.",
+          "Pass 3 reaches the single-result assertion vs.Type.(*ast.FuncType) at line 245.",
+          "The dynamic node is not ast.FuncType; no comma-ok guard or recovery exists."
+        ],
+        "derived_result": "The scan panics before completing its report.",
+        "execution_status": "NOT_EXECUTED; exact Go AST shape and unchecked assertion"
+      },
+      "impact": "A valid source declaration can abort an audit run. The scanner input is a user-selected source tree; no remote network attack path is asserted.",
+      "repair": "Use a checked type assertion and handle inferred/interface/named function types without panicking."
+    },
+    {
+      "id": "R18-D04",
+      "title": "Scanner v3 reports always-success behavior without inspecting control flow or the result type",
+      "severity": "MEDIUM",
+      "class": "unsound_semantic_finding",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "vault/audit/scanner_v3.go"
+      ],
+      "invariant": "An always-success production finding requires all reachable outcomes to be successful; a literal on one successful branch is insufficient.",
+      "evidence": [
+        {
+          "path": "vault/audit/scanner_v3.go",
+          "source_bytes": 16451,
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+          "line_start": 440,
+          "line_end": 464,
+          "excerpt": "\t// ===== PASS 9: Production code returning always-success =====\r\n\tast.Inspect(f, func(n ast.Node) bool {\r\n\t\tcl, ok := n.(*ast.CompositeLit)\r\n\t\tif !ok {\r\n\t\t\treturn true\r\n\t\t}\r\n\t\t// Find CommandResult{Success: true, ...} in production code\r\n\t\tfor _, elt := range cl.Elts {\r\n\t\t\tkv, ok := elt.(*ast.KeyValueExpr)\r\n\t\t\tif !ok {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tkey, ok := kv.Key.(*ast.Ident)\r\n\t\t\tif !ok || key.Name != \"Success\" {\r\n\t\t\t\tcontinue\r\n\t\t\t}\r\n\t\t\tif id, ok := kv.Value.(*ast.Ident); ok && id.Name == \"true\" {\r\n\t\t\t\tpos := fset.Position(cl.Pos())\r\n\t\t\t\tif !isTest {\r\n\t\t\t\t\tadd(path, pos.Line, \"SUCCESS_TRUE_PROD\", \"production CommandResult always returns Success: true\")\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn true\r\n\t})\r",
+          "excerpt_sha256": "971f4e1ddcc4e96caedac5383a603a56670b2582a168492c6f90c97f0c6a2dcc"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_AST_match_counterexample",
+        "input_go": "package sample\ntype CommandResult struct { Success bool }\nfunc operation(err error) CommandResult {\n    if err != nil { return CommandResult{Success: false} }\n    return CommandResult{Success: true}\n}\n",
+        "trace": [
+          "The function explicitly returns Success:false for a nonnil error.",
+          "Pass 9 visits every ast.CompositeLit without tracing its enclosing branches or checking its declared type.",
+          "The successful-branch KeyValueExpr named Success with identifier true matches lines 452-459."
+        ],
+        "derived_result": "The emitted detail says \"production CommandResult always returns Success: true\" even though the provided function has a failure outcome.",
+        "execution_status": "NOT_EXECUTED; exact matching predicate and contradictory branch"
+      },
+      "impact": "This output cannot be treated as a verified behavioral defect in the scanned application. It is a confirmed false-positive explanation in the audit tool.",
+      "repair": "Label this as a literal-success candidate requiring review, or perform type-aware control/data-flow analysis before asserting always-success."
+    },
+    {
+      "id": "R18-D05",
+      "title": "Internal log migration cannot remove an unused log import after converting calls to slog",
+      "severity": "MEDIUM",
+      "class": "source_transformation_compile_failure",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "_migrate_internal_log.py"
+      ],
+      "invariant": "A valid input file that imports log only for a converted call must remain valid Go after migration.",
+      "evidence": [
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 54,
+          "line_end": 89,
+          "excerpt": "def convert_simple(path):\n    \"\"\"Convert a file with simple log.Printf/Println/Print calls (no custom log.Logger).\"\"\"\n    with open(path, 'r', encoding='utf-8') as f:\n        content = f.read()\n    \n    old = content\n    lines = content.split('\\n')\n    out = []\n    i = 0\n    total = 0\n    \n    while i < len(lines):\n        line = lines[i]\n        stripped = line.strip()\n        \n        if 'log.' not in line:\n            out.append(line)\n            i += 1\n            continue\n        \n        indent = re.match(r'^(\\s*)', line).group(1)\n        \n        # === log.Println ===\n        if re.match(r'log\\.Println\\(', stripped):\n            inner = re.search(r'log\\.Println\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')\n                total += 1; i += 1; continue\n        \n        # === log.Print ===\n        if re.match(r'log\\.Print\\(', stripped):\n            inner = re.search(r'log\\.Print\\((.*)\\)', stripped)\n            if inner:\n                arg = inner.group(1).strip()\n                out.append(f'{indent}slog.Info({arg})')",
+          "excerpt_sha256": "28548cd30ccebff2b0dda95c156d990d6587888279b142aff8a4513e02daf5c6"
+        },
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 130,
+          "line_end": 145,
+          "excerpt": "    result = '\\n'.join(out)\n    \n    # Add log/slog import if not present\n    if 'log/slog' not in result and old != result:\n        result = result.replace('\"log/slog\"\\n', '')  # Remove if accidentally added\n        result = re.sub(r'(\"log\"\\n)', '\"log\"\\n\\t\"log/slog\"\\n', result)\n    \n    # Remove unused \"log\" import if no more log.* calls\n    if 'log/slog' in result and 'log.' not in result:\n        result = re.sub(r'\\t\"log\"\\n', '', result)\n    \n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(result)\n    \n    print(f\"  {os.path.relpath(path, ROOT)}: {total} calls converted\")\n    return old != result",
+          "excerpt_sha256": "0a6a161862e1f77756234e92e2f5b29371abe5e630eb98f47962a016abd9744d"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_string_transformation_counterexample",
+        "precondition": "The target has a standard block import of log and no other uses of the log package.",
+        "input_go": "package sample\nimport (\n\t\"log\"\n)\nfunc f() {\n\tlog.Println(\"started\")\n}\n",
+        "trace": [
+          "The Println branch emits slog.Info(\"started\").",
+          "The import substitution adds \"log/slog\" while preserving \"log\".",
+          "The removal guard requires \"log.\" not in result.",
+          "Every emitted \"slog.Info\" contains the substring \"log.\", so this guard is false after the conversion."
+        ],
+        "derived_result": "The transformed file retains an unused \"log\" import. Its intended call conversion is present but the output violates Go unused-import rules.",
+        "execution_status": "NOT_EXECUTED; exact substring/branch proof"
+      },
+      "impact": "The maintenance helper is not generally compile-preserving. This does not assert that the already migrated current application files have an unused log import.",
+      "repair": "Use Go import/selector-aware transformation or explicitly distinguish log selectors from slog selectors, then validate staged output before replacing originals."
+    },
+    {
+      "id": "R18-D06",
+      "title": "Server log migration emits an unclosed Fatalf wrapper and omits fatal termination",
+      "severity": "MEDIUM",
+      "class": "source_transformation_compile_and_control_flow_failure",
+      "status": "CONFIRMED_STATIC",
+      "confidence": "HIGH",
+      "files": [
+        "_migrate_log_srv.py"
+      ],
+      "invariant": "Converting log.Fatalf must preserve syntactically balanced calls and fatal process termination.",
+      "evidence": [
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 28,
+          "line_end": 48,
+          "excerpt": "    # Check for log.Fatal(\"...\") - single line\n    m = re.match(r'^(\\s*)log\\.Fatal\\(\"([^\"]*)\"\\)', line)\n    if m:\n        ind = m.group(1)\n        msg = m.group(2)\n        new_lines.append(f'{ind}slog.Error(\"{msg}\")')\n        new_lines.append(f'{ind}os.Exit(1)')\n        changes += 1\n        i += 1\n        continue\n    \n    # Check for log.Fatalf(\"...\", args) - single line\n    m = re.match(r'^(\\s*)log\\.Fatalf\\(', line)\n    if m:\n        ind = m.group(1)\n        rest = line[m.end():]\n        # Find the matching format string and args\n        new_lines.append(f'{ind}slog.Error(fmt.Sprintf({rest}')\n        changes += 1\n        i += 1\n        continue",
+          "excerpt_sha256": "99f950ed119e7d4aa14326e9747959968891982c559463f9d754ba47a62f095d"
+        },
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 102,
+          "line_end": 108,
+          "excerpt": "result = '\\n'.join(new_lines)\nprint(f\"Changes: {changes}\")\n\nwith open(path, 'w', encoding='utf-8') as f:\n    f.write(result)\n\nprint(\"Done\")",
+          "excerpt_sha256": "6a95b8a980c9c8bcccc26cc2c1e8ff2654c37148017a892ecffa1b6dbb3b771d"
+        }
+      ],
+      "counterexample": {
+        "kind": "static_string_transformation_counterexample",
+        "precondition": "A target line begins with a single-line formatted fatal log call.",
+        "input_go": "    log.Fatalf(\"boom: %v\", err)",
+        "trace": [
+          "The Fatalf regex consumes log.Fatalf( and leaves \"boom: %v\", err).",
+          "Line 45 prefixes that rest with slog.Error(fmt.Sprintf( without adding the second closing parenthesis.",
+          "The branch advances to the next input line and never appends os.Exit(1); only the separate Fatal branch does that.",
+          "The result is written directly to the hardcoded main.go path."
+        ],
+        "derived_go": "    slog.Error(fmt.Sprintf(\"boom: %v\", err)",
+        "derived_result": "The generated statement has two opening call parentheses and one closing call parenthesis. Even a manual balance fix would still leave Fatalf termination unpreserved.",
+        "execution_status": "NOT_EXECUTED; exact template expansion"
+      },
+      "impact": "The helper can overwrite a valid source file with invalid Go. No script execution or current production-file corruption is claimed.",
+      "repair": "Emit slog.Error(fmt.Sprintf(...)) followed by os.Exit(1), reconcile imports, and validate staged source before writing it."
+    }
+  ],
+  "confirmed_defect_summary": {
+    "count": 6,
+    "high": 1,
+    "medium": 5,
+    "verified_by_execution": 0,
+    "confirmed_by_static_proof": 6,
+    "application_runtime_defects_claimed": 0
+  },
+  "claim_comparisons": [
+    {
+      "id": "R18-C01",
+      "candidate_id": "candidate-000019",
+      "evidence": {
+        "path": "CHANGELOG.md",
+        "source_bytes": 22172,
+        "source_sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588",
+        "line_start": 74,
+        "line_end": 80,
+        "excerpt": "**Anti-pattern Removal (rule.md compliance):**\r\n- `mockBondBWProxy` → `testBandwidthProxy` (legitimate test helper)\r\n- `mockCapSource` → `testCapSource` (legitimate test helper)\r\n- `ExternalBackend` placeholder → `ExplicitBackend` real HTTP inference backend\r\n- Fixed duplicate comment in `execute_cmd_test.go:33`\r\n- Verified zero stubs, fakes, TODO-as-implementation, smoke tests, synthetic data violations across entire codebase\r\n- Full rule.md §2/§3/§5/§7 compliance scan — all clean\r",
+        "excerpt_sha256": "aa623816e96e5b007aaef2ef619d0f16c6867883083dd555c4738d2ac3f940ec"
+      },
+      "claim": "Verified zero stubs/fakes/TODO-as-implementation/smoke/synthetic violations across the entire codebase; all clean.",
+      "disposition": "NOT_ESTABLISHED_BY_AUDITED_TOOLS",
+      "reason": "D01-D04 prevent treating these scanners as exhaustive or semantically authoritative proof. R18 did not review the entire codebase and does not newly prove or disprove every historical application claim."
+    },
+    {
+      "id": "R18-C02",
+      "candidate_id": "candidate-000531",
+      "evidence": {
+        "path": "vault/audit/line_by_line_audit.md",
+        "source_bytes": 4002,
+        "source_sha256": "ace110a717e5b43e6f1428f5a019026de14d37050d854de4afe34129add3c37f",
+        "line_start": 1,
+        "line_end": 16,
+        "excerpt": "# Line-by-Line Mock Audit Tracker\r\n> Started: 2026-07-12 | Last Updated: 2026-07-14 (HONEST STATUS)\r\n> Method: Read every `.go` file line by line\r\n> Total Go files: 293 | STATUS: **INCOMPLETE** — many unchecked boxes remain\r\n\r\n## ⚠️ HONEST STATUS (2026-07-14)\r\n\r\n**Previous claim: \"All 293 files line-by-line complete, zero mocks\" was FALSE.**\r\n\r\nThis tracker itself shows the truth — most files were never checked off. The vault documentation claimed completion while this internal tracker contradicted it. This is a documented honesty failure.\r\n\r\n**Actual completed reads: ~130 files** (critical path). The remaining unchecked files were not read line-by-line.\r\n\r\n## Original tracker (preserved as-is below)\r\n\r\nThe unchecked [] boxes below are the honest record. Do not claim completion until all are checked.\r",
+        "excerpt_sha256": "f67f3871f5e8c194415c85e8faba7673c9261d62ddfe5dd3d9bafc28599da187"
+      },
+      "claim": "The tracker is INCOMPLETE and the prior all-293-files read claim was false.",
+      "disposition": "ACKNOWLEDGED_SCOPE_WARNING",
+      "reason": "R18 contributes five explicit new complete source reviews only. It neither validates the historical ~130-file count nor changes the master coverage ledger."
+    },
+    {
+      "id": "R18-C03",
+      "evidence": {
+        "path": "vault/audit/mock_audit_2026-07-14.md",
+        "source_bytes": 3190,
+        "source_sha256": "b4fb82007a4c63bbbf136947c8139e0d0961efb58eb5f85ba6e14a881956b111",
+        "line_start": 55,
+        "line_end": 67,
+        "excerpt": "## E. Corrective Actions Taken\r\n\r\n1. **mock_inventory.md**: Added corrected header + residual test doubles table\r\n2. **mock_cleanup_tracker.md**: Status downgraded from COMPLETE to OVERCLAIMED\r\n3. **line_by_line_audit.md**: Status corrected to INCOMPLETE with honest explanation\r\n4. **trust_score.md**: Score reduced to 50/100 with documented violation reasons\r\n\r\n## F. Final Verdict\r\n\r\n> Ceiling ML: NO (~20/100). Mock-free under strict rule.md: NO (6+ residual test doubles).  \r\n> Production classic mocks: MOSTLY CLEAN.  \r\n> All tasks done: NO.  \r\n> Vault documentation: CORRECTED for honesty.\r",
+        "excerpt_sha256": "298312bd000fb519d6cbe75757b4683a07d3491dd3d1f6e97b9418d56a7c99e7"
+      },
+      "claim": "Mock/ML/complete-work claims are separately qualified; all tasks done: NO.",
+      "disposition": "DO_NOT_INHERIT_HISTORICAL_CERTIFICATION",
+      "reason": "These qualifications agree with bounded review. Their current product-clean or ML-score assertions were not independently reviewed in R18."
+    }
+  ],
+  "suspicious_observations": [
+    {
+      "id": "R18-S01",
+      "status": "OPERATOR_CONTEXT_UNVERIFIED",
+      "paths": [
+        "_migrate_internal_log.py",
+        "_migrate_log_srv.py"
+      ],
+      "observation": "Both migration scripts target C:\\Users\\Unkno\\Videos\\New folder\\vps manager rather than the requested D:/all project/vps manager-latest workspace, and perform writes at module top level.",
+      "evidence": [
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 22,
+          "line_end": 25,
+          "excerpt": "import re\nimport os\n\nROOT = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager'",
+          "excerpt_sha256": "2d3d0401775629772f7943132ca977d15052ca9e82ff71157430214bc9c905ec"
+        },
+        {
+          "path": "_migrate_internal_log.py",
+          "source_bytes": 8454,
+          "source_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+          "line_start": 147,
+          "line_end": 151,
+          "excerpt": "# ===== t2: bond.go (custom logger) =====\nbond_path = os.path.join(ROOT, 'nexus/internal/bandwidth_merger/bond/bond.go')\nprint(\"=== t2: bond.go ===\")\nwith open(bond_path, 'r', encoding='utf-8') as f:\n    bond_content = f.read()",
+          "excerpt_sha256": "2b5952a8d7df99635fee03914d9a2ccdd596056e1d4d826f63da74545b9338a0"
+        },
+        {
+          "path": "_migrate_log_srv.py",
+          "source_bytes": 3120,
+          "source_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+          "line_start": 1,
+          "line_end": 9,
+          "excerpt": "#!/usr/bin/env python3\n\"\"\"Migrate log.Printf/Println/Fatal/Fatalf to slog in nexus/cmd/server/main.go\"\"\"\nimport re\nimport sys\n\npath = r'C:\\Users\\Unkno\\Videos\\New folder\\vps manager\\nexus\\cmd\\server\\main.go'\n\nwith open(path, 'r', encoding='utf-8') as f:\n    content = f.read()",
+          "excerpt_sha256": "5b3c37cd31ab51f5a1b8a8e500814c817e7dd4eecce7ed986ac2f7f31ab4498c"
+        }
+      ],
+      "not_a_confirmed_defect": "These may be intentionally retained historical one-shot tools. The old directory existence, operator intent and invocation in any current workflow were not established. No path traversal, remote exploit, wrong-target write or current damage is alleged.",
+      "verification_needed": "Before any future use, an owner would need to decide the intended workspace and execution contract. R18 does not execute or retarget the scripts."
+    }
+  ],
+  "acceptance": [
+    "Five exact current files were fully read and semantically reviewed, with per-file purpose, complete line ranges, hashes, invariants, claim comparisons and static counterexamples.",
+    "Actual baseline backup files, baseline manifest entries, source inventory entries and current bytes agree for all five paths.",
+    "Actual local source08 compressed packet matches the supplied archive SHA256 and its 761-entry hash map equals the retained oracle; all five audited tool paths are absent.",
+    "R16 completed report remains byte-for-byte preserved."
+  ],
+  "rejections": [
+    "No exhaustive mock-free, all-files-clean or complete semantic source-audit certification from these scanner outputs.",
+    "No general compile/control-flow preservation certification for either migration script.",
+    "No source08 application acceptance or failure inference from these out-of-packet maintenance/audit tools.",
+    "No runtime-confirmed findings, successful tests, successful builds, system-check results, deployment or live health are claimed."
+  ],
+  "limits": [
+    "This is a five-source-file review, not a review of every Go/Python file in the 6375-file baseline or 1375-file non-.git inventory.",
+    "nexus/internal/audit, sentry/internal/audit, scripts/audit and production migration output targets are outside this bounded vault/audit plus root-migration scope.",
+    "No scanner was compiled or executed, no migration was imported/run, no target source was altered, and no reproduction output is presented as observed runtime evidence.",
+    "A concrete static counterexample establishes a tooling defect for its stated input; it does not prove the current production application hit that path or that a current workflow invokes these legacy tools.",
+    "The source08 packet was read for provenance and negative membership. Its 761 application members did not receive semantic review credit from R18.",
+    "Document context was reviewed only at the declared line ranges, and historical clean/ML/test claims were not inherited as evidence.",
+    "Metadata files are bound to their captured byte versions; concurrent master updates to other files are neither overwritten nor automatically included."
+  ],
+  "preserved_prior_review": {
+    "path": "audit/reality/workers/release04-independent-review.json",
+    "bytes": 19933,
+    "sha256": "020f576b763f58f192a0738fcadd7bfe9d3d07168ad46a2a5abfe2cbfa21cf4e",
+    "status": "COMPLETE",
+    "unchanged": true
+  },
+  "evidence": {
+    "path": "audit/reality/raw/source-audit-r18/semantic-evidence.json",
+    "bytes": 93164,
+    "sha256": "a725c0f4ef133e35ad802bf82d82378568644ccfb335a060b351182a0d4d7df6",
+    "contains": "Exact five full UTF8 source snapshots, baseline/current binding, prior coverage, source08 membership, line excerpts and static counterexamples."
+  },
+  "input_manifest": [
+    {
+      "path": "audit/reality/application-source-08.json",
+      "bytes": 1355,
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+    },
+    {
+      "path": "audit/reality/inventory.json",
+      "bytes": 513327,
+      "sha256": "e244536691a24739b49b1eb4336302ba7c8dc4bb39a7aab109b84f1d75035dd6"
+    },
+    {
+      "path": "audit/reality/claim-ledger.json",
+      "bytes": 794572,
+      "sha256": "2f2d016c3ab743a552e0db59a9a7f60ff140eb3ac94fccf515591b06bfda8d6f"
+    },
+    {
+      "path": "audit/reality/baseline.json",
+      "bytes": 1427134,
+      "sha256": "af4caf907098c5610f8e68dc1a586e6c20ebb58710bdfc8eabd61996d2860167"
+    },
+    {
+      "path": "audit/reality/coverage-ledger.json",
+      "bytes": 1528391,
+      "sha256": "465dbeea90ed40116e3c0951bd016a887e1d2acfae442efa502eda8eb261f7ce"
+    },
+    {
+      "path": "audit/reality/raw/format08/retained-manifest.json",
+      "bytes": 961,
+      "sha256": "c77ccb5540e9dd3a5169f6fa070ded23bac5956733d5758700b812ca8a0098e4"
+    },
+    {
+      "path": "audit/reality/raw/format08/format-input.json",
+      "bytes": 274531,
+      "sha256": "b84acf19be2b85c4ce4a6c50eca280bd602e7d89885360874e5876562a69ec88"
+    },
+    {
+      "path": "audit/reality/raw/format08/format-output.json",
+      "bytes": 276568,
+      "sha256": "5e7b0e895dd77c581e8d953ca8b7725300e9495aad1549934700a6106ddca2ec"
+    },
+    {
+      "path": "audit/reality/application08-integration-journal.json",
+      "bytes": 1123,
+      "sha256": "b6d7ea79520232924e1936e534a66f22735ded02285083b7ddb74e8582263628"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-closure.json",
+      "bytes": 356,
+      "sha256": "e257e14b33a550de4436b99686fed060647604bb46a67c736fac9ba5ea0b619d"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/format-oracle-08.json",
+      "bytes": 88971,
+      "sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4"
+    },
+    {
+      "path": "audit/reality/raw/application08-build-transfer-attempt01/source08-packet.json.z",
+      "bytes": 2692323,
+      "sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 22172,
+      "sha256": "8844fd2d9feb2bf067f8017b0afe3957d074e0daeb62403a019d6341577e6588"
+    },
+    {
+      "path": "vault/audit/line_by_line_audit.md",
+      "bytes": 4002,
+      "sha256": "ace110a717e5b43e6f1428f5a019026de14d37050d854de4afe34129add3c37f"
+    },
+    {
+      "path": "vault/audit/mock_audit_2026-07-14.md",
+      "bytes": 3190,
+      "sha256": "b4fb82007a4c63bbbf136947c8139e0d0961efb58eb5f85ba6e14a881956b111"
+    }
+  ],
+  "progress": "COMPLETE. No requested implementation changes; confirmed defects are handed off as review findings only."
+}

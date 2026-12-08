@@ -1,0 +1,148 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "robustness",
+    "1",
+    "2",
+    "8"
+  ],
+  "cpusAllowed": [
+    8,
+    9
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796675112.973093,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "8,9",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30",
+    "mode": "robustness",
+    "output": "audit/reality/raw/download35/results/robustness-1-shard2.json",
+    "passedExpectations": 5,
+    "results": [
+      {
+        "expectedPass": true,
+        "name": "cache-rehash-after-tamper",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "unsupported-platform",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Unsupported platform: freebsd/x64"
+          ],
+          "published": false,
+          "requests": [],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "tls-error-no-fallback",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: CERT_HAS_EXPIRED"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "response-error",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: fixture body reset"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "sigint-aborts-and-cleans",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: fixture aborted"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 2,
+    "shardCount": 8,
+    "sourceBinding": [
+      {
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 1,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 10,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796675112.4390926,
+  "stderr": ""
+}

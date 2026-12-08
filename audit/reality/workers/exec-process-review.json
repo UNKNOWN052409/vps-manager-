@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "worker": "R03",
+  "date": "2026-12-07",
+  "review_kind": "READ_ONLY_SOURCE_REVIEW",
+  "scope": {
+    "entrypoint": "Executor.doExecContext -> runExecProcess -> runOwnedExecProcess",
+    "source_edits": 0,
+    "tests_executed": 0,
+    "shell_commands_executed": 0,
+    "artifact": "audit/reality/workers/exec-process-review.json",
+    "excluded": "No immutable03 result interpretation, reruns, production/test changes, or other-lane repairs."
+  },
+  "summary": {
+    "ordinary_linux_path": "No unconditional defect established in the ordinary supported Linux path. The leader remains unreaped during group cleanup; root Wait and capture-copy goroutines are subsequently joined.",
+    "conditional_findings": 2,
+    "compiler": "No new source-visible Linux/Windows compiler blocker found. API/build-constraint inspection is not a compilation result.",
+    "runtime_proof": "Neither conditional counterexample was executed. Master owns immutable03 failures and validation."
+  },
+  "source_manifest": [
+    {
+      "path": "sentry/cmd/agent/exec_process.go",
+      "bytes": 1545,
+      "sha256": "8e81ea2cb855c3d47a47447e17bb5cbdf9c5d670f23c99ed323ef65aa013a703"
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_unix.go",
+      "bytes": 2137,
+      "sha256": "30e1914ae24aaecc6bd282fda71f02b91548e513ceedd15eb95acfd5ced74918"
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_other.go",
+      "bytes": 395,
+      "sha256": "d035e7fb68320cb4f01a7897b6dabbe104f3afea037771d168b2cc52bbaed32e"
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_property_test.go",
+      "bytes": 4761,
+      "sha256": "f0c422057b64c820a4d60a2abcbb8b921afb0a0a8d26965ce90e3dd8f5e10c69"
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_unix_test.go",
+      "bytes": 3840,
+      "sha256": "31faacacd44c7ba16473890446b1ebedeeebf3681a4d4944d8913583e9560eb0"
+    },
+    {
+      "path": "sentry/cmd/agent/exec_process_buffer_test.go",
+      "bytes": 2056,
+      "sha256": "ed11a078ab04973c6b2af9cf2d7915c3a32656c8294151f35f4d4f7d3d18cd6b"
+    },
+    {
+      "path": "sentry/go.mod",
+      "bytes": 850,
+      "sha256": "07b1a86c507f11c4ecef55413cbee24c151fb1383a22e4264685436976cbab4b"
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "bytes": 96896,
+      "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R03-EXEC-REVIEW-01",
+      "priority": "P2",
+      "status": "CONFIRMED_CONDITIONAL_SOURCE_GAP",
+      "title": "Exit-observation failure falls back to killing only the root",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "line_start": 31,
+          "line_end": 40,
+          "fact": "The observer forwards non-EINTR waitid errors."
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "line_start": 44,
+          "line_end": 50,
+          "fact": "The observer-result branch sends group KILL only when observeErr == nil."
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "line_start": 58,
+          "line_end": 66,
+          "fact": "On observation error the fallback kills cmd.Process and waits; group cleanup is absent on this branch."
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process.go",
+          "line_start": 53,
+          "line_end": 60,
+          "fact": "WaitDelay bounds capture drainage; it does not terminate children using independent descriptors."
+        }
+      ],
+      "counterexample": "If waitid(P_PID, ..., WEXITED|WNOWAIT) returns a capability/policy error such as ENOSYS after a payload has spawned an ordinary same-PGID child, this branch kills only the root. A child with its own control socket and capture redirected can remain executing after the failed command result. No process-group/session escape or privilege change is required.",
+      "confidence_boundary": "The cleanup omission is proven by control flow. No waitid restriction or surviving child was observed on the cluster. No competing SIGCHLD reaper was found in inspected Sentry Go source. The trigger is conditional, not an immutable03 failure claim.",
+      "smallest_repair": "Distinguish observer capability/policy failure from lost ownership. Where the root is known unreaped and owned, clean its group before Process.Kill/Wait. For ECHILD or ambiguous ownership, avoid an unverified late negative-PGID signal and report cleanup unconfirmed. If safe ownership cannot be established, reject unsupported capability before payload work instead of silently providing root-only cleanup.",
+      "regression_probe": "An isolated Linux seccomp-user-notification harness can hold the WNOWAIT call until root/ordinary-child TCP readiness, then return an observation error while permitting the normal root wait. Assert failed result, bounded join and child termination or explicit cleanup-unconfirmed contract; externally clean up the fixture. No parent-process global function hooks. Not executed; requires a suitable isolated Linux harness."
+    },
+    {
+      "id": "R03-EXEC-REVIEW-02",
+      "priority": "P2",
+      "status": "CONFIRMED_CONDITIONAL_SOURCE_GAP",
+      "title": "Canceled results discard lifecycle cleanup errors",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "line_start": 51,
+          "line_end": 66,
+          "fact": "Group-signal/observation errors are joined into the lifecycle helper error."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 735,
+          "line_end": 739,
+          "fact": "When ctx.Err() is nonnil, doExecContext reports only capture plus ctx.Err(), discarding that helper error."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "line_start": 740,
+          "line_end": 755,
+          "fact": "The later error/event branch is bypassed by the cancellation return."
+        }
+      ],
+      "counterexample": "When cancellation occurs and negative-PGID TERM/KILL is denied, but the root subsequently exits or is killed by the Go WaitDelay watchdog, the lifecycle helper can return group-cleanup errors. doExecContext reports only context canceled/deadline exceeded. Success=false remains correct, but the result cannot distinguish completed cancellation from failed/unconfirmed descendant cleanup.",
+      "confidence_boundary": "Error loss is exact source behavior. Group-signal denial was not induced or observed. Context-error precedence existed before this patch; the new cleanup errors make its diagnostic loss relevant. Ordinary cancellation is correctly non-successful and is not mislabeled as a crash.",
+      "smallest_repair": "Keep cancellation primary and keep intentional-cancel crash events suppressed, while exposing distinct cleanup/observation failure in bounded result diagnostics. A small typed lifecycle outcome can separate expected signal-exit errors from cleanup failures.",
+      "regression_probe": "In an isolated real Linux policy harness, deny negative-PGID signaling while permitting direct-root termination. Coordinate TCP readiness then cancel. Assert Success=false, original cancellation text and cleanup-failure evidence, with external child cleanup/join. Also retain the successful-cancel no-crash-event assertion. Not executed."
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "SC01",
+      "result": "CHECKED_SOURCE_ONLY",
+      "claim": "Cancel=nil does not disable the nonzero WaitDelay watchdog on a CommandContext. After one second it may still kill the direct root, but does not reap it; this does not itself invalidate retained leader identity during the 200 ms grace.",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/exec_process.go",
+          "lines": "58"
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "lines": "25,51-62"
+        },
+        {
+          "path": "C:/Program Files/Go/src/os/exec/exec.go",
+          "lines": "780-783,804-809,826-847,930-948"
+        }
+      ]
+    },
+    {
+      "id": "SC02",
+      "result": "CHECKED_SOURCE_ONLY",
+      "claim": "Explicit linux/!linux constraints give Linux and Windows one backend each. Windows excludes the Linux x/sys/unix import and SysProcAttr.Setpgid. The _unix filename is not an automatic GOOS selector; explicit tags control the split. Android also satisfies linux.",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "lines": "1,5-13,21-28"
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_other.go",
+          "lines": "1,5-14"
+        },
+        {
+          "path": "C:/Program Files/Go/src/go/build/build.go",
+          "lines": "1947-1965,1995-2026"
+        }
+      ]
+    },
+    {
+      "id": "SC03",
+      "result": "CHECKED_SOURCE_ONLY",
+      "claim": "Resolved x/sys v0.47.0 exposes the used Waitid signature and Signal alias. Windows syscall declares SIGTERM, used in the common test helper. Sentry declares Go 1.25.0; no newly used language/API version incompatibility was identified. No target compilation was performed.",
+      "evidence": [
+        {
+          "path": "sentry/go.mod",
+          "lines": "3,10"
+        },
+        {
+          "path": "C:/Users/Unkno/go/pkg/mod/golang.org/x/sys@v0.47.0/unix/zsyscall_linux.go",
+          "lines": "248-253,1116-1121"
+        },
+        {
+          "path": "C:/Users/Unkno/go/pkg/mod/golang.org/x/sys@v0.47.0/unix/aliases.go",
+          "lines": "5-11"
+        },
+        {
+          "path": "C:/Program Files/Go/src/syscall/types_windows.go",
+          "lines": "74"
+        }
+      ]
+    },
+    {
+      "id": "SC04",
+      "result": "CHECKED_SOURCE_ONLY",
+      "claim": "One mutex-protected 1 MiB capture budget serves both streams, consumes complete writes while discarding excess, and returns independent snapshot storage plus a marker after Wait. No unbounded retained-output buffer or capture alias was found in this path.",
+      "evidence": [
+        {
+          "path": "sentry/cmd/agent/exec_process.go",
+          "lines": "10-50,53-60"
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_unix.go",
+          "lines": "62-66"
+        },
+        {
+          "path": "sentry/cmd/agent/exec_process_other.go",
+          "lines": "13-14"
+        }
+      ]
+    }
+  ],
+  "acknowledged_limits_not_new_findings": [
+    "Deliberate process-group/session escape is not contained.",
+    "Windows and non-Linux Unix retain the approved direct-child backend; no Job Object or non-Linux tree guarantee.",
+    "No hard wall-clock guarantee against uninterruptible kernel states or privilege boundaries.",
+    "No default deadline for a caller supplying none.",
+    "Generic executor/workload/optimize paths were not reassessed or changed."
+  ],
+  "validation": {
+    "performed": [
+      "Local source reads and exact line evidence",
+      "Installed Go 1.26.3 os/exec/os/build source inspection",
+      "Resolved x/sys v0.47.0 API inspection",
+      "Re-read current helper/test sources and doExecContext after controller source drift; findings apply to the current formatted bodies",
+      "Source hash consistency guard and JSON readback"
+    ],
+    "not_performed": [
+      "Shell commands",
+      "Builds/cross-compiles",
+      "Tests/race/stress/red replay",
+      "Seccomp fault harnesses",
+      "Runtime/live process inspection"
+    ],
+    "followup_owner": "Master consumes actual immutable03 results and decides whether conditional failure-path hardening is in scope."
+  }
+}

@@ -25,7 +25,6 @@ func (a *transportAdapter) ObserveTransfer(from, to string, pathType string, rtt
 	a.eng.ObserveTransfer(from, to, adaptivetransport.PathType(pathType), rtt, bytes, ok)
 }
 
-
 // TestSendCommandMultiplexed_ObservesWSSuccess proves LOOP 6 residual:
 // exec command results feed Adaptive Transport via ConnRegistry.SetTransport.
 func TestSendCommandMultiplexed_ObservesWSSuccess(t *testing.T) {
@@ -94,7 +93,7 @@ func TestSendCommandMultiplexed_ObservesWSSuccess(t *testing.T) {
 			if json.Unmarshal(env.Data, &res) != nil {
 				continue
 			}
-			reg.DeliverResult(res)
+			reg.DeliverResultFrom("cell-exec", wsConn, res)
 		}
 	}()
 

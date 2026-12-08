@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "results": [
+    {
+      "schema": 1,
+      "id": "RING-baseline-counterexample-03",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "started_unix": 1796632782.3440335,
+      "scope": "Baseline source with new independent regression/property probes; failure is expected, not repaired verification",
+      "source": [
+        {
+          "path": "go.work",
+          "bytes": 23,
+          "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+        },
+        {
+          "path": "nexus/go.mod",
+          "bytes": 45,
+          "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "bytes": 3648,
+          "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "bytes": 10884,
+          "sha256": "cebb7d12fdef73b551eeaa2582a3611d5f718d3bb96510bb02d3bd36bee57fd5"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/ring_test.go",
+          "bytes": 665,
+          "sha256": "57d1b4444f567fa608630063d228dcc76149dd83759440ec24e6f69d48b114ce"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/reality_test.go",
+          "bytes": 4118,
+          "sha256": "c0a986098d7bdda8d796a1aa71c615ce4efe5336cbed496fd20027bf37d61b52"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=30s",
+            "-run",
+            "^Test(OwnersPreferAllAvailableOnlineNodes|GCReferenceSequenceAgainstModel|GCCollectorRegistrationDuringCollection)$",
+            "./..."
+          ],
+          "cwd": "nexus",
+          "exit_code": 1,
+          "stdout": "--- FAIL: TestOwnersPreferAllAvailableOnlineNodes (0.00s)\n    reality_test.go:29: offline owner selected with three online nodes: [0 1 2]\n--- FAIL: TestGCReferenceSequenceAgainstModel (0.00s)\n    reality_test.go:129: step 2 release(6)=true want false\n==================\nWARNING: DATA RACE\nRead at 0x00c0000ac318 by goroutine 12:\n  github.com/omega-vps/nexus/internal/distributedfabric.(*GC).Collect()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/fabric.go:350 +0x250\n  github.com/omega-vps/nexus/internal/distributedfabric.TestGCCollectorRegistrationDuringCollection.func3()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/reality_test.go:159 +0xe6\n\nPrevious write at 0x00c0000ac318 by goroutine 11:\n  github.com/omega-vps/nexus/internal/distributedfabric.(*GC).RegisterCollector()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/fabric.go:369 +0x16e\n  github.com/omega-vps/nexus/internal/distributedfabric.TestGCCollectorRegistrationDuringCollection.func2()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/reality_test.go:152 +0x4f\n\nGoroutine 12 (running) created at:\n  sync.(*WaitGroup).Go()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/sync/waitgroup.go:238 +0x72\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n\nGoroutine 11 (finished) created at:\n  sync.(*WaitGroup).Go()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/sync/waitgroup.go:238 +0x72\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n==================\n==================\nWARNING: DATA RACE\nRead at 0x00c00012a208 by goroutine 12:\n  github.com/omega-vps/nexus/internal/distributedfabric.(*GC).Collect()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/fabric.go:350 +0x284\n  github.com/omega-vps/nexus/internal/distributedfabric.TestGCCollectorRegistrationDuringCollection.func3()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/reality_test.go:159 +0xe6\n\nPrevious write at 0x00c00012a208 by goroutine 11:\n  github.com/omega-vps/nexus/internal/distributedfabric.(*GC).RegisterCollector()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/fabric.go:369 +0x127\n  github.com/omega-vps/nexus/internal/distributedfabric.TestGCCollectorRegistrationDuringCollection.func2()\n      /tmp/reality-packet-_0ucdhnx/nexus/internal/distributedfabric/reality_test.go:152 +0x4f\n\nGoroutine 12 (running) created at:\n  sync.(*WaitGroup).Go()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/sync/waitgroup.go:238 +0x72\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n\nGoroutine 11 (finished) created at:\n  sync.(*WaitGroup).Go()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/sync/waitgroup.go:238 +0x72\n  testing.tRunner()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2036 +0x21c\n  testing.(*T).Run.gowrap1()\n      /home/ms-terminal/.cache/codex-go-1.26.3/go/src/testing/testing.go:2101 +0x38\n==================\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n2026/12/07 16:39:43 INFO GC collected objects count=1\n--- FAIL: TestGCCollectorRegistrationDuringCollection (0.01s)\n    testing.go:1712: race detected during execution of test\nFAIL\nFAIL\tgithub.com/omega-vps/nexus/internal/distributedfabric\t0.031s\nFAIL\n",
+          "stderr": "",
+          "seconds": 0.8874458639911609,
+          "matches_expectation": true
+        }
+      ],
+      "go": "go version go1.26.3 linux/amd64",
+      "all_expected": true,
+      "finished_unix": 1796632783.2684011
+    },
+    {
+      "schema": 1,
+      "id": "RING-fixed-03",
+      "node": "studio-unknown1927-unkn-node-2-281629-885a-79d5c6f559-28h2d",
+      "started_unix": 1796632780.576519,
+      "scope": "Local package correctness/race validation on real cluster worker; no network replication tested",
+      "source": [
+        {
+          "path": "go.work",
+          "bytes": 23,
+          "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+        },
+        {
+          "path": "nexus/go.mod",
+          "bytes": 45,
+          "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "bytes": 3648,
+          "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/fabric.go",
+          "bytes": 10936,
+          "sha256": "a1e593e192b6ea7e7d24be5ef76f54f9c0140873a386ff057a153e9fab75845f"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/ring_test.go",
+          "bytes": 665,
+          "sha256": "57d1b4444f567fa608630063d228dcc76149dd83759440ec24e6f69d48b114ce"
+        },
+        {
+          "path": "nexus/internal/distributedfabric/reality_test.go",
+          "bytes": 4118,
+          "sha256": "c0a986098d7bdda8d796a1aa71c615ce4efe5336cbed496fd20027bf37d61b52"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=60s",
+            "./..."
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "ok  \tgithub.com/omega-vps/nexus/internal/distributedfabric\t6.918s\n",
+          "stderr": "",
+          "seconds": 7.4256165319966385,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "gofmt",
+            "-d",
+            "internal/distributedfabric"
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.00417737899988424,
+          "matches_expectation": true
+        }
+      ],
+      "go": "go version go1.26.3 linux/amd64",
+      "all_expected": true,
+      "finished_unix": 1796632788.0329285
+    },
+    {
+      "schema": 1,
+      "id": "HYP-fixed-02",
+      "node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "started_unix": 1796632780.597688,
+      "scope": "Local provider contracts with injected SSH and real subprocess cancellation on a compute worker; no real LXC lifecycle exercised",
+      "source": [
+        {
+          "path": "go.work",
+          "bytes": 23,
+          "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+        },
+        {
+          "path": "nexus/go.mod",
+          "bytes": 45,
+          "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+        },
+        {
+          "path": "scripts/audit/cluster_bootstrap.py",
+          "bytes": 3648,
+          "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor.go",
+          "bytes": 18193,
+          "sha256": "dc2d7a740d4b8c9299b3998ad0d6910a096a8e60739803e65095cd263d77d9df"
+        },
+        {
+          "path": "nexus/internal/hypervisor/hypervisor_test.go",
+          "bytes": 4408,
+          "sha256": "db23c4027ca0f410bda56d2c2b3932e624686aba855344107bf43a5c05036850"
+        },
+        {
+          "path": "nexus/internal/hypervisor/reality_test.go",
+          "bytes": 26278,
+          "sha256": "2e62f721b3e63f271ec9936305ec0baf187176825e41bdfb4f42279995719b96"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "-timeout=90s",
+            "./..."
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "ok  \tgithub.com/omega-vps/nexus/internal/hypervisor\t1.141s\n",
+          "stderr": "",
+          "seconds": 2.9634544169530272,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "go",
+            "test",
+            "-run=^$",
+            "-fuzz=^FuzzRealityVPSRejectsUnmanagedIDs$",
+            "-fuzztime=20s",
+            "-parallel=2",
+            "./internal/hypervisor"
+          ],
+          "cwd": "nexus",
+          "exit_code": 0,
+          "stdout": "fuzz: elapsed: 0s, gathering baseline coverage: 0/8 completed\nfuzz: elapsed: 0s, gathering baseline coverage: 8/8 completed, now fuzzing with 2 workers\nfuzz: elapsed: 3s, execs: 17736 (5902/sec), new interesting: 27 (total: 35)\nfuzz: elapsed: 6s, execs: 43768 (8690/sec), new interesting: 44 (total: 52)\nfuzz: elapsed: 9s, execs: 60104 (5434/sec), new interesting: 54 (total: 62)\nfuzz: elapsed: 12s, execs: 60104 (0/sec), new interesting: 54 (total: 62)\nfuzz: elapsed: 15s, execs: 60104 (0/sec), new interesting: 54 (total: 62)\nfuzz: elapsed: 18s, execs: 60104 (0/sec), new interesting: 54 (total: 62)\nfuzz: elapsed: 21s, execs: 60104 (0/sec), new interesting: 54 (total: 62)\nfuzz: elapsed: 21s, execs: 60104 (0/sec), new interesting: 54 (total: 62)\nPASS\nok  \tgithub.com/omega-vps/nexus/internal/hypervisor\t21.029s\n",
+          "stderr": "",
+          "seconds": 50.59706331498455,
+          "matches_expectation": true
+        },
+        {
+          "argv": [
+            "gofmt",
+            "-d",
+            "internal/hypervisor"
+          ],
+          "cwd": "nexus",
+          "exit_code": 1,
+          "stdout": "diff internal/hypervisor/reality_test.go.orig internal/hypervisor/reality_test.go\n--- internal/hypervisor/reality_test.go.orig\n+++ internal/hypervisor/reality_test.go\n@@ -397,11 +397,11 @@\n \tctx, cancel := context.WithCancel(context.Background())\n \tcancel()\n \tchecks := map[string]func() error{\n-\t\t\"vps-provision\": func() error { _, err := p.Provision(ctx, ProvisionRequest{}); return err },\n-\t\t\"vps-destroy\":   func() error { return p.Destroy(ctx, realityVPSID) },\n-\t\t\"vps-status\":    func() error { _, err := p.GetStatus(ctx, realityVPSID); return err },\n-\t\t\"vps-exec\":      func() error { _, err := p.Exec(ctx, realityVPSID, \"echo unwanted\"); return err },\n-\t\t\"vps-metrics\":   func() error { _, err := p.GetMetrics(ctx, realityVPSID); return err },\n+\t\t\"vps-provision\":   func() error { _, err := p.Provision(ctx, ProvisionRequest{}); return err },\n+\t\t\"vps-destroy\":     func() error { return p.Destroy(ctx, realityVPSID) },\n+\t\t\"vps-status\":      func() error { _, err := p.GetStatus(ctx, realityVPSID); return err },\n+\t\t\"vps-exec\":        func() error { _, err := p.Exec(ctx, realityVPSID, \"echo unwanted\"); return err },\n+\t\t\"vps-metrics\":     func() error { _, err := p.GetMetrics(ctx, realityVPSID); return err },\n \t\t\"local-provision\": func() error { _, err := local.Provision(ctx, ProvisionRequest{}); return err },\n \t\t\"local-destroy\":   func() error { return local.Destroy(ctx, \"local-host\") },\n \t\t\"local-status\":    func() error { _, err := local.GetStatus(ctx, \"local-host\"); return err },\n@@ -420,10 +420,16 @@\n func TestRealityVPSCommandsCancelInFlight(t *testing.T) {\n \tt.Setenv(\"VPS_SSH_HOST\", \"owned.example\")\n \tchecks := map[string]func(context.Context, *VPSProvider) error{\n-\t\t\"provision\": func(ctx context.Context, p *VPSProvider) error { _, err := p.Provision(ctx, ProvisionRequest{}); return err },\n-\t\t\"destroy\":   func(ctx context.Context, p *VPSProvider) error { return p.Destroy(ctx, realityVPSID) },\n-\t\t\"status\":    func(ctx context.Context, p *VPSProvider) error { _, err := p.GetStatus(ctx, realityVPSID); return err },\n-\t\t\"exec\":      func(ctx context.Context, p *VPSProvider) error { _, err := p.Exec(ctx, realityVPSID, \"sleep 60\"); return err },\n+\t\t\"provision\": func(ctx context.Context, p *VPSProvider) error {\n+\t\t\t_, err := p.Provision(ctx, ProvisionRequest{})\n+\t\t\treturn err\n+\t\t},\n+\t\t\"destroy\": func(ctx context.Context, p *VPSProvider) error { return p.Destroy(ctx, realityVPSID) },\n+\t\t\"status\":  func(ctx context.Context, p *VPSProvider) error { _, err := p.GetStatus(ctx, realityVPSID); return err },\n+\t\t\"exec\": func(ctx context.Context, p *VPSProvider) error {\n+\t\t\t_, err := p.Exec(ctx, realityVPSID, \"sleep 60\")\n+\t\t\treturn err\n+\t\t},\n \t}\n \tfor name, check := range checks {\n \t\tt.Run(name, func(t *testing.T) {\n",
+          "stderr": "",
+          "seconds": 0.031046920106746256,
+          "matches_expectation": false
+        }
+      ],
+      "go": "go version go1.26.3 linux/amd64",
+      "all_expected": false,
+      "finished_unix": 1796632834.22883
+    }
+  ]
+}

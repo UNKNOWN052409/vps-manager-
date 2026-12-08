@@ -1,0 +1,655 @@
+{
+  "schema": 1,
+  "review_id": "architecture-independent-review",
+  "mission": "OMEGAVPS architecture-01 independent adversarial sidecar",
+  "review_type": "static_source_review",
+  "review_started_at_utc": "2026-12-07T08:52:26.904Z",
+  "review_completed_at_utc": "2026-12-07T08:59:20.256Z",
+  "repository": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/architecture-independent-review.json",
+  "advisory": true,
+  "permission_gate": false,
+  "status": "ISSUES_FOUND_SOURCE_REVIEW_ONLY",
+  "runtime_verdict": "NOT_EVALUATED",
+  "execution": {
+    "shell_commands_run": 0,
+    "tests_run": 0,
+    "subprocesses_launched": 0,
+    "ssh_sessions_started": 0,
+    "production_or_test_files_edited": 0,
+    "other_agents_files_edited": 0,
+    "method": "Local node fs reads, in-memory source inspection, SHA-256 snapshots, and creation/readback of this JSON only. No Python module import, test discovery, test execution, shell, cluster run or peer observation was performed.",
+    "other_lanes": "Main is arranging real four-peer samples and unit tests; this review makes no claim about their execution or outcomes."
+  },
+  "summary": {
+    "finding_count": 3,
+    "severity_counts": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 3,
+      "P3": 0
+    },
+    "conclusion": "Three source-supported limitations require precise claims and targeted follow-up: selector comparability checks, blocking worker output outside the idle cancellation path, and physical-host-count terminology. No executed failure, passing tests, measured speedup, actual four-physical-host proof, current credential leak, or invalid real sample is claimed.",
+    "main_handoff_priority": [
+      "Bind reused selector evidence to one pinned plan, task/input hashes, fixed workload counts and host map.",
+      "Capture lease-expiry/SSH cleanup evidence separately from immediate exit-75 interruption and normal four-peer timings.",
+      "Describe the observed IDs as OS identities until independent infrastructure mapping establishes physical hosts."
+    ]
+  },
+  "reviewed_files": [
+    {
+      "path": "audit/reality/experiments.json",
+      "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "bytes": 3157,
+      "line_count": 73,
+      "read_observed_at_utc": "2026-12-07T08:52:26.913Z",
+      "read_stable": true,
+      "current_sha256_at_final_check": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "current_bytes_at_final_check": 3157,
+      "current_mtime_at_final_check_utc": "2026-12-07T08:27:21.886Z",
+      "stale": false
+    },
+    {
+      "path": "scripts/reality/architecture_experiment.py",
+      "sha256": "a06653b9301237ec4457661d5be546678b6d3b1a37834db9e90553fbb6419147",
+      "bytes": 64317,
+      "line_count": 1233,
+      "read_observed_at_utc": "2026-12-07T08:52:26.914Z",
+      "read_stable": true,
+      "current_sha256_at_final_check": "a06653b9301237ec4457661d5be546678b6d3b1a37834db9e90553fbb6419147",
+      "current_bytes_at_final_check": 64317,
+      "current_mtime_at_final_check_utc": "2026-12-07T08:50:14.947Z",
+      "stale": false
+    },
+    {
+      "path": "scripts/reality/test_architecture_experiment.py",
+      "sha256": "97c3e30de6d2ee88d1dca12b5285f58ead1fdd5da8bc7adce363d6752b56d618",
+      "bytes": 28868,
+      "line_count": 518,
+      "read_observed_at_utc": "2026-12-07T08:52:26.915Z",
+      "read_stable": true,
+      "current_sha256_at_final_check": "97c3e30de6d2ee88d1dca12b5285f58ead1fdd5da8bc7adce363d6752b56d618",
+      "current_bytes_at_final_check": 28868,
+      "current_mtime_at_final_check_utc": "2026-12-07T08:50:14.948Z",
+      "stale": false
+    }
+  ],
+  "freshness": {
+    "stale": false,
+    "checked_at_utc": "2026-12-07T08:59:20.256Z",
+    "changed_files": [],
+    "policy": "This review applies only to the exact raw-byte SHA-256 snapshots listed in reviewed_files. Any subsequent change to any of the three files makes the review STALE, including test-only edits. Recompute the three hashes before using it as evidence; this sidecar does not monitor future writes."
+  },
+  "findings": [
+    {
+      "id": "AIR-001",
+      "severity": "P2",
+      "confidence": 10,
+      "evidence_class": "source_supported_validator_gap",
+      "title": "Pruning validates rows individually without proving comparable samples",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 974,
+          "line_end": 997,
+          "note": "Eligibility checks only a generic positive task count, internal rate arithmetic, result equality, cleanup flags, and per-row host cardinality."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 1002,
+          "line_end": 1011,
+          "note": "Pruning checks nine workload/replicate labels per condition; it does not compare record provenance or fixed workload counts."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 44,
+          "line_end": 59,
+          "note": "The synthetic selector fixture omits source, plan, registration, taskset and input hashes and any event/order evidence."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 1048,
+          "line_end": 1054,
+          "note": "The current run_plan path mitigates this by collecting fixed workloads with one pinned host map."
+        }
+      ],
+      "source_supported_issue": "prune() does not bind expected_tasks to the declared workload or require/compare plan_sha256, registration_sha256, source_sha256, taskset_sha256, inputs_sha256, a fixed slot-to-host map, or execution order. Rows with different work or peers can therefore qualify if their labels and individual arithmetic are valid.",
+      "static_counterexample": "Starting with the synthetic selection_rows(h2=(200,200,200)) fixture, relabel H2 cpu records as one-task records, update completed_unique_tasks=1 and makespan_seconds=1/200, and replace their four host IDs with four other distinct values. The inspected predicates still accept those rows and their 200-task/s median. This is a hand-traced counterexample, not an executed test.",
+      "reachability_and_limit": "This affects standalone/reused/merged summary evaluation. No mixed-workload or host-substitution path was found in the normal validated run_plan collector; it uses fixed WORKLOADS and pinned_hosts. Do not describe this as an observed invalid WAN sample.",
+      "minimal_repair": "Have prune accept the pinned plan and expected workload descriptors; reject missing or mismatched provenance, task counts, task/input hashes and slot host IDs across all 27 samples. Keep expected condition-order indices in the raw evidence and validate those when assessing externally supplied rows.",
+      "suggested_validation": "Add negative selector cases with changed/missing provenance, altered task counts with internally consistent rates, a different host map in one replicate, and reordered condition evidence. Tests are suggested only; this reviewer did not run or edit them."
+    },
+    {
+      "id": "AIR-002",
+      "severity": "P2",
+      "confidence": 10,
+      "evidence_class": "source_supported_unbounded_io_path_conditional_failure",
+      "title": "The worker idle bound does not cover blocking output writes",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 409,
+          "line_end": 417,
+          "note": "emit loops over blocking os.write without a deadline or cancellation check."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 450,
+          "line_end": 472,
+          "note": "The idle limit is evaluated from the main loop and CPU cancellation callback, so it cannot interrupt emit while write is blocked."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 676,
+          "line_end": 729,
+          "note": "Controller cleanup bounds its local wait and requires remote exit evidence for SSH confirmation."
+        }
+      ],
+      "source_supported_issue": "Worker output uses a synchronous os.write loop. If a worker stdout pipe is backpressured while its reader remains open, the main thread cannot reach cancelled() or the idle-exit path. WORKER_IDLE_SECONDS therefore does not bound that path by itself.",
+      "failure_trigger": "A stalled/non-reading stdout consumer that causes the write to block; whether a real SSH connection and the bounded normal frames reach that state is unobserved. The normal protocol has only one outstanding chunk per peer, limiting the buffered output and reducing exposure.",
+      "false_pass_assessment": "No cleanup false PASS is established here: SSH close requires a zero exit plus bye or an observed 75 exit. Killing only the local SSH client does not satisfy that check. The remaining gap is a remote lifetime guarantee when no remote exit confirmation is obtainable.",
+      "minimal_repair": "Use deadline-aware/nonblocking worker output or an independent bounded worker watchdog that can exit even when the main thread is blocked in output. Retain the existing refusal to confirm remote cleanup from local-client death alone.",
+      "suggested_validation": "Have main exercise a deliberately blocked output pipe or non-reading consumer and a lease expiry; assert bounded worker termination or explicit unconfirmed remote cleanup with no eligible sample. No such scenario was executed by this reviewer."
+    },
+    {
+      "id": "AIR-003",
+      "severity": "P2",
+      "confidence": 10,
+      "evidence_class": "source_supported_measurement_semantics",
+      "title": "physical_host_count is a count of reported OS identities",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 287,
+          "line_end": 316,
+          "note": "Identity material is /etc/machine-id when available, otherwise hostname; there is no physical/provider host attestation."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 623,
+          "line_end": 630,
+          "note": "SSH startup requires a machine-ID hash and measured quota."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 915,
+          "line_end": 918,
+          "note": "Four distinct machine-ID hashes and exclusion of the controller are required."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 961,
+          "line_end": 962,
+          "note": "physical_host_count is computed solely from the distinct reported hostid values."
+        }
+      ],
+      "source_supported_issue": "The reported physical_host_count is the cardinality of hashed OS machine IDs (hostname fallback in local mode). Those observations support four distinct reported OS identities; the code does not independently establish four separate physical hosts.",
+      "reachability_and_limit": "This is a reporting/proof limitation, not a finding that the authorized peers share hardware. Distinct configured names alone are already rejected as sufficient evidence, and duplicate observed machine IDs are rejected for SSH. Four physical hosts still require independent infrastructure evidence.",
+      "minimal_repair": "Name the field observed_machine_identity_count or documented OS-instance count. Attach independently observed provider/hypervisor/cluster host mapping before making a physical-host-count claim; retain the raw hello identity and quota evidence.",
+      "suggested_validation": "Include the independent four-peer mapping in the handoff for the real samples. Treat hostname-only local identities as weak evidence and keep local subprocess results out of WAN selection."
+    }
+  ],
+  "source_supported_controls": [
+    {
+      "topic": "Preregistration, workloads, order and timing scope",
+      "assessment": "The reviewed registration bytes match the embedded registration hash. Plan validation reconstructs the fixed source/workload/limit plan. There are three rotated condition orders, three fixed workload definitions, identical generated task objects reused per workload, and fresh PeerRPC workers per condition. Timing includes startup, input placement, execution and cleanup; controller oracle preparation is excluded. H3 changes chunk grouping and uses centrally mediated stealing of queued, unleased chunks, as documented.",
+      "locations": [
+        {
+          "path": "audit/reality/experiments.json",
+          "line_start": 24,
+          "line_end": 47,
+          "note": "Workloads, rotation, replicate count and budgets."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 117,
+          "line_end": 133,
+          "note": "Registration hash and required fields."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 171,
+          "line_end": 204,
+          "note": "Fixed plan, source hash and exact plan reconstruction."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 207,
+          "line_end": 230,
+          "note": "Deterministic payloads/specifications and content-based input IDs."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 743,
+          "line_end": 776,
+          "note": "Condition-specific queues and queued-only stealing."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 1028,
+          "line_end": 1054,
+          "note": "Rotated schedule, oracle preparation exclusion and common workload objects."
+        }
+      ]
+    },
+    {
+      "topic": "Stale lease and result scope",
+      "assessment": "receive checks run_id and worker_id. chunk rejects a different lease before observe, rejects results outside the leased IDs, and requires the chunk_done set and observed task IDs to equal the whole lease. A modeled test asserts that stale/out-of-scope frames do not reach observe. That test is source evidence only; no delayed SSH response was exercised here.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 550,
+          "line_end": 592,
+          "note": "Bounded receive and run/worker identity checks."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 650,
+          "line_end": 674,
+          "note": "Lease, task membership and complete chunk confirmation."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 349,
+          "line_end": 363,
+          "note": "Modeled stale/out-of-scope rejection assertions."
+        }
+      ]
+    },
+    {
+      "topic": "Retries and idempotency scope",
+      "assessment": "Actor retries use a finite 1..MAX_ATTEMPTS loop (three) and restart the same slot/target only after old-worker cleanup confirmation. Whole chunks can be recomputed after process loss; controller acceptance is deduplicated by task ID after oracle verification. The live worker result cache suppresses repeated pure-task computation only within that worker process. The code explicitly disclaims durable or external-side-effect exactly-once guarantees.",
+      "locations": [
+        {
+          "path": "audit/reality/experiments.json",
+          "line_start": 61,
+          "line_end": 69,
+          "note": "Registered stress requirements and external-side-effect limitation."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 369,
+          "line_end": 400,
+          "note": "Live result cache, execution counters and injected immediate exit."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 817,
+          "line_end": 843,
+          "note": "Oracle matching and controller-side duplicate suppression."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 865,
+          "line_end": 897,
+          "note": "Finite attempts, cleanup prerequisite and same-target restart."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 1089,
+          "line_end": 1120,
+          "note": "Live RPC replay checks and explicit process-local scope."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 426,
+          "line_end": 453,
+          "note": "Local interruption/retry assertions; not executed by this reviewer."
+        }
+      ]
+    },
+    {
+      "topic": "Independent oracle correctness",
+      "assessment": "By source inspection, the oracle and worker use the same intended initial SHA-256(payload || nonce-as-8-big-endian-bytes), then exactly rounds iterations of SHA-256(previous-digest || 4-byte-big-endian-counter), starting at counter zero. The oracle does not call task_digest. The tests include seeded agreement cases, a one-round formula and a patch that would fail if the oracle called the worker function. observe checks every accepted digest against that oracle; mismatches cannot be healed by later correct duplicates. This is structural/oracle reasoning, not an executed cryptographic vector verification.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 233,
+          "line_end": 258,
+          "note": "Separate oracle loop and worker task implementation."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 817,
+          "line_end": 843,
+          "note": "Per-result digest verification before acceptance; mismatch recorded and raised."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 163,
+          "line_end": 187,
+          "note": "Seeded agreement and one-round formula assertions."
+        }
+      ]
+    },
+    {
+      "topic": "Correctness and selection thresholds",
+      "assessment": "Eligibility is recomputed rather than trusting eligible_outputs: complete count, empty missing/errors, no cancellation, equal output/oracle hashes, bounded wall time/attempt values/inflight and started/confirmed acceptable-exit cleanup rows are checked. Pruning rejects local transport, missing replicate labels and any ineligible row. Three-replicate medians are compared at >=1.15 on two workloads and >=0.9 everywhere; both-qualified results intentionally have no preferred tiebreak. AIR-001 describes the remaining cross-row provenance limitation.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 974,
+          "line_end": 1025,
+          "note": "Eligibility predicates and preregistered threshold arithmetic."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 293,
+          "line_end": 346,
+          "note": "Synthetic selection and boundary assertions; not executed."
+        }
+      ]
+    },
+    {
+      "topic": "Subprocess, SSH and resource bounds",
+      "assessment": "Four startup tasks are bounded at START_SECONDS; active conditions reserve cleanup time from the 90-second cap. One chunk per peer gives at most four leased H1 tasks or 32 H2/H3 tasks under these fixed constants, below the declared cap of 64. Workers validate task, input, chunk and cache bounds. SSH uses a sanitized fixed-domain target, fixed account/port, installed identity, BatchMode, strict host checking and connect/keepalive options. close attempts protocol cancellation/shutdown, observes exit/bye, escalates local child termination, and declines SSH cleanup confirmation without remote exit evidence. AIR-002 limits the remote idle-bound claim.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 35,
+          "line_end": 78,
+          "note": "Fixed bounds and limits."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 261,
+          "line_end": 284,
+          "note": "Task/payload validation."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 325,
+          "line_end": 374,
+          "note": "Chunk and cache bounds."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 493,
+          "line_end": 502,
+          "note": "SSH argv and fixed target grammar."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 676,
+          "line_end": 740,
+          "note": "Close, bounded waits, exit evidence and cleanup record."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 860,
+          "line_end": 863,
+          "note": "Inflight count guard."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 908,
+          "line_end": 947,
+          "note": "Startup/condition timeout and cleanup collection."
+        }
+      ]
+    }
+  ],
+  "byte_accounting": {
+    "assessment": "The reviewed names and experiment_start byte_scope distinguish application pipe accounting from actual WAN traffic. No network-wire-byte claim follows from these counters.",
+    "counters": [
+      {
+        "name": "stdin_bytes_queued",
+        "semantics": "Sum of canonical JSON plus newline bytes passed to StreamWriter.write across all peer incarnations. Includes bootstrap source, base64 payload expansion, task/protocol metadata and cancellation/shutdown frames. Counted before drain, so it is queued application data, not acknowledged delivery or a measured SSH/network byte count.",
+        "locations": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 540,
+            "line_end": 548,
+            "note": "Accounting increments after write and before await drain."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 609,
+            "line_end": 620,
+            "note": "Bootstrap source is sent through the same accounting."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 963,
+            "line_end": 965,
+            "note": "All peer incarnations are aggregated."
+          }
+        ]
+      },
+      {
+        "name": "stdout_bytes_read",
+        "semantics": "Bytes returned by controller readline calls, including handshake, task/chunk responses and consumed cleanup/bye frames. It does not count unread bytes still in buffers or transport buffers, SSH framing, or stderr.",
+        "locations": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 550,
+            "line_end": 592,
+            "note": "Read-side accounting."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 691,
+            "line_end": 694,
+            "note": "Cleanup consumes response frames until bye or failure."
+          }
+        ]
+      },
+      {
+        "name": "input_payload_bytes",
+        "semantics": "Logical decoded payload lengths supplied per request/attempt. H1/H2 count explicit payload for each task; H3 counts newly supplied cache inputs once per request/peer cache state. Retries are included. Excludes base64 expansion, bootstrap and metadata. This measures submitted payload volume, not unique useful input bytes or delivery acknowledgments.",
+        "locations": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 634,
+            "line_end": 649,
+            "note": "Payload/cache placement and decoded-size counters."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 529,
+            "line_end": 548,
+            "note": "Per-peer accumulation."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 963,
+            "line_end": 965,
+            "note": "All retry incarnations included."
+          }
+        ]
+      },
+      {
+        "name": "stderr_bytes and stderr_sha256",
+        "semantics": "Per-peer cleanup records retain stderr byte length/hash and overflow flag, not raw stderr. These bytes are separate from stdout_bytes_read.",
+        "locations": [
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 594,
+            "line_end": 607,
+            "note": "Raw stderr is drained into counters/hash and overflow state."
+          },
+          {
+            "path": "scripts/reality/architecture_experiment.py",
+            "line_start": 732,
+            "line_end": 737,
+            "note": "Cleanup record fields."
+          }
+        ]
+      }
+    ],
+    "interpretation_limit": "H3 payload savings must be reported with the logical-payload metric or queued JSON metric explicitly named. WAN bandwidth, SSH overhead and on-wire transfer reduction need separate transport measurements."
+  },
+  "logging_review": {
+    "confirmed_current_credential_leak_found": false,
+    "assessment": "No source-supported credential leak was found on the intended worker path. Registry rows are reduced to authorized name/ts_host, payloads are deterministic generated bytes, raw SSH stderr is hashed rather than logged, and controller errors print only exception class. Hostnames, authorized target names, OS IDs/hashes, PIDs, quota and Python version are intentionally logged infrastructure metadata.",
+    "locations": [
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "line_start": 136,
+        "line_end": 168,
+        "note": "Allowlisted registry selection."
+      },
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "line_start": 287,
+        "line_end": 316,
+        "note": "Actual hello identity fields."
+      },
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "line_start": 594,
+        "line_end": 607,
+        "note": "stderr retained only as counters/hash."
+      },
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "line_start": 1225,
+        "line_end": 1228,
+        "note": "Redacted controller exception output."
+      },
+      {
+        "path": "scripts/reality/test_architecture_experiment.py",
+        "line_start": 88,
+        "line_end": 99,
+        "note": "Registry secret-canary assertion only, unexecuted."
+      }
+    ],
+    "conditional_hardening_only": {
+      "evidence_class": "hypothetical_not_current_leak",
+      "description": "PeerRPC.start logs the entire received identity dict after validating only required fields, and task_observed logs a result string before rejecting a mismatch. A malformed or compromised worker that inserts secrets into extra hello fields or an invalid digest could therefore copy those values into events. The reviewed worker emits a fixed identity dictionary and generated digests, so no such leak is established.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 623,
+          "line_end": 632,
+          "note": "Received identity object is logged without output-field allowlisting."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 819,
+          "line_end": 838,
+          "note": "Digest is recorded before the mismatch raises."
+        }
+      ],
+      "minimal_hardening": "If untrusted worker output is in scope, whitelist hello fields and encode invalid result observations with fixed reason/length/hash rather than raw text."
+    }
+  },
+  "coverage_gaps": [
+    {
+      "id": "AIR-COV-001",
+      "severity": "P2",
+      "evidence_class": "source_supported_missing_scenario_not_executed_failure",
+      "topic": "Lease expiry, blocked output and SSH cleanup failure evidence",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 891,
+          "line_end": 897,
+          "note": "Lease-timeout cleanup/restart branch."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 676,
+          "line_end": 729,
+          "note": "Terminate/kill, missing bye and SSH remote-exit handling."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 1124,
+          "line_end": 1164,
+          "note": "Stress suite covers immediate exit-75, duplicate frames, cancel, invalid input and live replay, without a timeout/backpressure case."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 426,
+          "line_end": 453,
+          "note": "Interruption tests use the intentional exit-75 fault."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 480,
+          "line_end": 503,
+          "note": "Partial-start test parks after three start calls complete; it does not exercise an SSH handshake/connection hang."
+        },
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 1,
+          "line_end": 6,
+          "note": "Tests explicitly disclaim SSH, WAN failure and four physical-node validation."
+        }
+      ],
+      "gap": "The inspected 33 test definitions do not exercise lease timeout, non-reading worker output, missing remote bye/exit acknowledgment, cleanup escalation failure, stderr overflow or a real SSH disconnect. Successful immediate interruption/replay and normal four-peer samples do not establish those failure branches.",
+      "minimal_follow_up": "Main can add/run a targeted deadline/cleanup scenario on the authorized infrastructure, with shortened explicit bounds where appropriate, and record old-worker exit evidence before replacement or a correctly ineligible uncertain-cleanup result. This is a suggested evidence task, not a permission gate."
+    },
+    {
+      "id": "AIR-COV-002",
+      "severity": "P3",
+      "evidence_class": "source_supported_test_scope_limit",
+      "topic": "Logging canary covers registry selection only",
+      "locations": [
+        {
+          "path": "scripts/reality/test_architecture_experiment.py",
+          "line_start": 88,
+          "line_end": 99,
+          "note": "The only secret canary checks the selected target representation."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 594,
+          "line_end": 607,
+          "note": "stderr processing has no corresponding inspected canary test."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 632,
+          "line_end": 632,
+          "note": "Hello logging path."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 832,
+          "line_end": 838,
+          "note": "Result/mismatch logging path."
+        }
+      ],
+      "gap": "There is no end-to-end event/summary stderr or malformed-worker-output secret-canary case in the inspected test file. This does not establish a leak; it limits the evidence supporting a broad no-secrets-in-outputs claim.",
+      "minimal_follow_up": "If main strengthens that claim, scan captured events/summary for a canary injected through controlled stderr and any worker fields considered untrusted, while verifying raw stderr never appears."
+    }
+  ],
+  "unverified_and_not_claimed": [
+    {
+      "topic": "Real WAN execution and four hosts",
+      "status": "NOT_OBSERVED",
+      "detail": "No registry credentials were read, no SSH session was opened and no generated benchmark events or timing summaries were assessed by this reviewer. Configured target count and synthetic test host IDs are not independent execution evidence."
+    },
+    {
+      "topic": "Test outcomes",
+      "status": "NOT_RUN",
+      "detail": "All test references identify assertions present in source. Names containing real describe intended local test mechanics, not a run witnessed here."
+    },
+    {
+      "topic": "Source-file changes versus loaded controller code",
+      "status": "CONDITIONAL_PROVENANCE_LIMIT",
+      "detail": "source_bytes reads the on-disk script and plans pin that file; this is not attestation of an already imported controller module if the file changes during process loading/execution. No such race was observed. Run the final source from an immutable snapshot and bind main observations to its hash.",
+      "locations": [
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 113,
+          "line_end": 114,
+          "note": "Read source from __file__."
+        },
+        {
+          "path": "scripts/reality/architecture_experiment.py",
+          "line_start": 783,
+          "line_end": 785,
+          "note": "Per-condition disk hash compared with plan."
+        }
+      ]
+    }
+  ],
+  "handoff": {
+    "code_changes_made": false,
+    "required_permission_or_approval": false,
+    "suggested_next_step": "Use this as independent sidecar context while main finalizes the source and captures authorized four-peer/unit/stress evidence. Compare the three hashes first; any mismatch requires marking this review stale or refreshing it. Keep actual sample verdicts separate from these source findings."
+  }
+}

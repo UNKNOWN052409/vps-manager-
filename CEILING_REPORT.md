@@ -26,11 +26,18 @@ The ceiling for this constraint class is set by:
 
 ## Measured Metrics vs Ceiling Targets
 
+Project Reality audit, December 7, 2026: the table below is an unverified historical
+claim set. The original generator copied the memory value from this report and
+multiplied synthetic expert-call latency by 100 to project a 0.01-core workload.
+Neither operation measured constrained-CPU token generation. The generator now
+measures process peak RSS where supported and reports the projection as a warning.
+No original source-bound verdict was recovered; the historical score is unverified.
+
 | Component | Our Metric | Ceiling Target | Gap | Evidence |
 |-----------|-----------|----------------|-----|----------|
 | **Params** | 92,608 | 92K-170K | ✅ Within range | bench_ceiling |
-| **Memory** | 0.4MB | <512MB | ✅ 0.08% of limit | bench_ceiling |
-| **Inference @0.01 core** | 0.13s (20 tok) | <5s | ✅ **38x headroom** | bench_ceiling |
+| **Memory** | UNKNOWN | <512MB | Original 0.4MB was copied, not measured | Generator source audit |
+| **Synthetic expert latency projection** | Historical 0.13s projection | <5s | CPU quota and token generation unmeasured | Generator source audit |
 | **Neuroplastic** | 2→1 experts | Adaptive resource allocation | ✅ Verified range, 1000-tick stability | bench_ceiling |
 | **Metalania** | temp 1.0→0.2 | Hyperparameter feedback loop | ✅ Meta-learning loop + adaptive interval (10-300s) | bench_ceiling |
 | **Ensemble fusion** | 15.29=15.29 | Correct weighted avg | ✅ Float/dict/list/string fusion verified | bench_ceiling |

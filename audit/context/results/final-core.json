@@ -1,0 +1,230 @@
+{
+  "phase": "core",
+  "source_manifest_sha256": "5554a8b887796db7c716e236b18636670d05e1ec4b28daa4a0bdc0ad11ff5e76",
+  "files_checked": 1077,
+  "seconds": 295.702,
+  "results": [
+    {
+      "module": "client",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 4.431,
+          "output": "go: downloading github.com/gorilla/websocket v1.5.3\n"
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 1.145,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 6.097,
+          "output": "ok  \tgithub.com/omega-vps/client/cmd/omegavps\t1.477s\n"
+        }
+      ]
+    },
+    {
+      "module": "chaos/harness",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 4.399,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 1.266,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 6.026,
+          "output": "ok  \tgithub.com/omega-vps/chaos/harness\t0.029s\nok  \tgithub.com/omega-vps/chaos/harness/harness\t1.066s\n"
+        }
+      ]
+    },
+    {
+      "module": "protocol",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 0.359,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 0.326,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 1.256,
+          "output": "ok  \tgithub.com/omega-vps/protocol\t0.030s\n"
+        }
+      ]
+    },
+    {
+      "module": "scale_test",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 1.648,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 0.569,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 0.584,
+          "output": "?   \tscale_test\t[no test files]\n"
+        }
+      ]
+    },
+    {
+      "module": "sentry",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 21.174,
+          "output": "go: downloading github.com/shirou/gopsutil/v3 v3.24.5\ngo: downloading github.com/quic-go/quic-go v0.60.0\ngo: downloading github.com/tklauser/go-sysconf v0.3.12\ngo: downloading github.com/tklauser/numcpus v0.6.1\ngo: downloading golang.org/x/net v0.57.0\n"
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 14.893,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 92.389,
+          "output": "omega-vps/sentry/internal/api/rest\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/ws\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/audit\t0.078s\nok  \tgithub.com/omega-vps/sentry/internal/auth\t0.062s\nok  \tgithub.com/omega-vps/sentry/internal/authz\t0.030s\nok  \tgithub.com/omega-vps/sentry/internal/bootstrap\t0.138s\nok  \tgithub.com/omega-vps/sentry/internal/capability\t0.055s\nok  \tgithub.com/omega-vps/sentry/internal/certs\t0.142s\nok  \tgithub.com/omega-vps/sentry/internal/cli\t0.084s\nok  \tgithub.com/omega-vps/sentry/internal/command\t0.077s\nok  \tgithub.com/omega-vps/sentry/internal/compat\t0.088s\nok  \tgithub.com/omega-vps/sentry/internal/config\t0.041s\nok  \tgithub.com/omega-vps/sentry/internal/di\t0.088s\nok  \tgithub.com/omega-vps/sentry/internal/env\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/events\t0.139s\nok  \tgithub.com/omega-vps/sentry/internal/executor\t0.867s\nok  \tgithub.com/omega-vps/sentry/internal/ext\t0.144s\nok  \tgithub.com/omega-vps/sentry/internal/fabric\t0.066s\nok  \tgithub.com/omega-vps/sentry/internal/fflag\t0.027s\nok  \tgithub.com/omega-vps/sentry/internal/filesystem\t0.540s\nok  \tgithub.com/omega-vps/sentry/internal/health\t0.003s\nok  \tgithub.com/omega-vps/sentry/internal/identity\t0.045s\nok  \tgithub.com/omega-vps/sentry/internal/lifecycle\t0.204s\nok  \tgithub.com/omega-vps/sentry/internal/linux\t0.146s\nok  \tgithub.com/omega-vps/sentry/internal/logging\t0.038s\nok  \tgithub.com/omega-vps/sentry/internal/metrics\t0.309s\nok  \tgithub.com/omega-vps/sentry/internal/platform\t0.923s\nok  \tgithub.com/omega-vps/sentry/internal/plugin\t0.015s\nok  \tgithub.com/omega-vps/sentry/internal/recovery\t0.022s\nok  \tgithub.com/omega-vps/sentry/internal/resource\t0.012s\nok  \tgithub.com/omega-vps/sentry/internal/rpc\t0.041s\nok  \tgithub.com/omega-vps/sentry/internal/rpc/ipc\t0.171s\nok  \tgithub.com/omega-vps/sentry/internal/runtime\t0.035s\nok  \tgithub.com/omega-vps/sentry/internal/sdk\t1.028s\nok  \tgithub.com/omega-vps/sentry/internal/secrets\t0.053s\nok  \tgithub.com/omega-vps/sentry/internal/session\t0.073s\nok  \tgithub.com/omega-vps/sentry/internal/state\t0.066s\nok  \tgithub.com/omega-vps/sentry/internal/storage\t0.016s\nok  \tgithub.com/omega-vps/sentry/internal/task\t3.178s\nok  \tgithub.com/omega-vps/sentry/internal/terminal\t1.301s\nok  \tgithub.com/omega-vps/sentry/internal/transport\t3.546s\n?   \tgithub.com/omega-vps/sentry/internal/transport/connmgr\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/watchdog\t0.213s\nok  \tgithub.com/omega-vps/sentry/internal/workload\t0.082s\n"
+        }
+      ]
+    },
+    {
+      "module": "nexus",
+      "results": [
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 134.938,
+          "output": "o: downloading github.com/prometheus/client_golang v1.19.0\ngo: downloading modernc.org/sqlite v1.36.1\ngo: downloading golang.org/x/crypto v0.54.0\ngo: downloading gopkg.in/yaml.v3 v3.0.1\ngo: downloading github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1\ngo: downloading github.com/hashicorp/raft v1.7.0\ngo: downloading github.com/hanwen/go-fuse/v2 v2.10.1\ngo: downloading go.opentelemetry.io/otel v1.44.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.44.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.44.0\ngo: downloading go.opentelemetry.io/otel/sdk v1.44.0\ngo: downloading go.opentelemetry.io/otel/trace v1.44.0\ngo: downloading github.com/prometheus/client_model v0.5.0\ngo: downloading github.com/prometheus/common v0.48.0\ngo: downloading github.com/armon/go-metrics v0.4.1\ngo: downloading github.com/hashicorp/go-hclog v1.6.2\ngo: downloading github.com/hashicorp/go-msgpack/v2 v2.1.1\ngo: downloading github.com/beorn7/perks v1.0.1\ngo: downloading github.com/cespare/xxhash/v2 v2.3.0\ngo: downloading github.com/prometheus/procfs v0.12.0\ngo: downloading google.golang.org/protobuf v1.36.11\ngo: downloading golang.org/x/sys v0.47.0\ngo: downloading github.com/go-logr/logr v1.4.3\ngo: downloading go.opentelemetry.io/otel/metric v1.44.0\ngo: downloading go.opentelemetry.io/proto/otlp v1.10.0\ngo: downloading github.com/google/uuid v1.6.0\ngo: downloading github.com/hashicorp/go-immutable-radix v1.0.0\ngo: downloading github.com/fatih/color v1.13.0\ngo: downloading github.com/mattn/go-isatty v0.0.20\ngo: downloading github.com/go-logr/stdr v1.2.2\ngo: downloading go.opentelemetry.io/auto/sdk v1.2.1\ngo: downloading google.golang.org/grpc v1.81.1\ngo: downloading github.com/cenkalti/backoff/v5 v5.0.3\ngo: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0\ngo: downloading github.com/hashicorp/golang-lru v0.5.0\ngo: downloading github.com/mattn/go-colorable v0.1.12\ngo: downloading google.golang.org/genproto/googleapis/api v0.0.0-20260526163538-3dc84a4a5aaa\ngo: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa\ngo: downloading golang.org/x/text v0.40.0\ngo: downloading modernc.org/libc v1.61.13\ngo: downloading golang.org/x/exp v0.0.0-20230315142452-642cacee5cc0\ngo: downloading github.com/dustin/go-humanize v1.0.1\ngo: downloading modernc.org/mathutil v1.7.1\ngo: downloading modernc.org/memory v1.8.2\ngo: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec\n"
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 21.777,
+          "output": ""
+        },
+        {
+          "command": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "test",
+            "-count=1",
+            "-timeout=300s",
+            "./..."
+          ],
+          "exit_code": 0,
+          "seconds": 127.289,
+          "output": "ithub.com/omega-vps/nexus/internal/kgraph\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/knowledgefabric\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/lb\t0.099s\nok  \tgithub.com/omega-vps/nexus/internal/learnsched\t0.014s\nok  \tgithub.com/omega-vps/nexus/internal/lifecycle\t0.617s\nok  \tgithub.com/omega-vps/nexus/internal/livingcap\t0.014s\nok  \tgithub.com/omega-vps/nexus/internal/market\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/metrics\t0.005s\nok  \tgithub.com/omega-vps/nexus/internal/mlbridge\t0.013s\nok  \tgithub.com/omega-vps/nexus/internal/monitor\t2.080s\nok  \tgithub.com/omega-vps/nexus/internal/mount\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/multiagent\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/netfabric\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/notebook\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/objectfabric\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/optimization\t0.005s\nok  \tgithub.com/omega-vps/nexus/internal/optimizer\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/output\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/overlay\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/passive\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/planner\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/policy\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/predictor\t0.007s\nok  \tgithub.com/omega-vps/nexus/internal/provider\t0.013s\nok  \tgithub.com/omega-vps/nexus/internal/reverse\t0.019s\nok  \tgithub.com/omega-vps/nexus/internal/scheduler\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/secegn\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/security\t0.207s\nok  \tgithub.com/omega-vps/nexus/internal/semanticmemory\t0.007s\nok  \tgithub.com/omega-vps/nexus/internal/storage\t0.005s\nok  \tgithub.com/omega-vps/nexus/internal/supervisor\t0.017s\nok  \tgithub.com/omega-vps/nexus/internal/traceui\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/tracing\t0.012s\nok  \tgithub.com/omega-vps/nexus/internal/treeml\t0.002s\nok  \tgithub.com/omega-vps/nexus/internal/tunnel\t0.003s\nok  \tgithub.com/omega-vps/nexus/internal/turbo\t21.100s\nok  \tgithub.com/omega-vps/nexus/internal/universalcomputefabric\t0.006s\nok  \tgithub.com/omega-vps/nexus/internal/validate\t0.021s\nok  \tgithub.com/omega-vps/nexus/internal/virtual\t2.025s\nok  \tgithub.com/omega-vps/nexus/internal/vnc\t0.025s\nok  \tgithub.com/omega-vps/nexus/internal/waf\t0.009s\nok  \tgithub.com/omega-vps/nexus/internal/wireguard\t0.004s\nok  \tgithub.com/omega-vps/nexus/internal/workload\t0.032s\nok  \tgithub.com/omega-vps/nexus/internal/ztp\t0.003s\n"
+        }
+      ]
+    }
+  ]
+}

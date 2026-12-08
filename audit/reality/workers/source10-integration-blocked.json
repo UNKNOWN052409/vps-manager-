@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "recorded_at_utc": "2026-12-07T23:01:12.124Z",
+  "status": "BLOCKED_REMOTE_EXECUTION_RECEIPTS_ABSENT",
+  "decision": "SEALED_SOURCE_PACKET_AND_AUTHORIZATION_VALIDATED_BUT_CURRENT_SOURCE_APPLICATION_INTEGRATION_UNVERIFIED",
+  "scope": {
+    "source_packet": {
+      "path": "audit/reality/raw/source10/source10-sealed-final-20261208",
+      "archive_sha256": "868b972d6d4765159ae96bcbcbbc75aa0b9ad1bb2c5df25a1627e43151d29664",
+      "source_closure_sha256": "39b865ae8ceeec8a9962c491d36f5672245b5aff7eb0fcd59606d2d9dcf185c4",
+      "files": 950,
+      "bytes": 39757540
+    },
+    "authorization": {
+      "path": "audit/reality/raw/source10/source10-run-final-20261208/authorization.json",
+      "sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236",
+      "expected_head": "vps-5a8c6940",
+      "quiescent": true
+    },
+    "staged_driver": {
+      "path": "audit/reality/raw/source10/source10-run-final-20261208/source10_driver.py",
+      "sha256": "be10129f19d8b9a65348ae76cb980cb0f6ba96c18088b192919809de7e20a49a"
+    },
+    "staged_worker": {
+      "path": "audit/reality/raw/source10/source10-run-final-20261208/source10_worker.py",
+      "sha256": "13f2e9eef5d1bb56ff1b973b746ab7171c0dde91080441d138f87c77ea49d935"
+    }
+  },
+  "attempts": [
+    {
+      "kind": "ms-offload",
+      "outcome": "LOCAL_WRAPPER_SSH_UNRESOLVED",
+      "evidence": "audit/reality/raw/source10/source10-run-final-20261208/ms-offload-source10.log"
+    },
+    {
+      "kind": "ms-offload-with-system-aliases",
+      "outcome": "WRAPPER_DISPATCH_RETURNED_WITHOUT_REMOTE_RECEIPTS",
+      "evidence": "audit/reality/raw/source10/source10-run-final-20261208/ms-offload-source10-system-aliases.log"
+    },
+    {
+      "kind": "ms-pull",
+      "outcome": "PULL_RETURNED_NO_DRIVER_OUTPUTS_OR_COMPLETION_MARKER",
+      "evidence": "audit/reality/raw/source10/ms-pull-source10.log"
+    }
+  ],
+  "remote_receipts": {
+    "driver_output": false,
+    "completion_marker": false,
+    "build_artifacts": false,
+    "application_probe": false,
+    "rootless_proof": false,
+    "cleanup_proof": false
+  },
+  "blockers": [
+    "The current execution environment could not provide remote driver stdout or generated receipts through the prescribed ms-offload/ms-pull transport.",
+    "The project instruction after the first offload failure prohibits retry loops; no further remote execution was attempted after the permitted recovery pull."
+  ],
+  "limitations": [
+    "No current-source build, test, real Sentry, rootless application probe or cleanup result may be inferred from the sealed packet alone.",
+    "Existing source08/source09 and bounded repair receipts remain source-scoped historical evidence and do not certify this current source10 composition."
+  ],
+  "observed_files": {
+    "source10-plan.json": {
+      "bytes": 7034,
+      "sha256": "a6c1f4d8c57924e4416196bc13160e26262325ca797a0cdd079d2842670d9ac7"
+    },
+    "authorization.json": {
+      "bytes": 1709,
+      "sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236"
+    },
+    "source10-manifest.json": {
+      "bytes": 122987,
+      "sha256": "6017b396e2849a81f3133ed27d26ef3053d48056262abfe56002a1f05d658167"
+    },
+    "source10-packet.json.gz": {
+      "bytes": 21294332,
+      "sha256": "868b972d6d4765159ae96bcbcbbc75aa0b9ad1bb2c5df25a1627e43151d29664"
+    },
+    "source10_driver.py": {
+      "bytes": 28515,
+      "sha256": "be10129f19d8b9a65348ae76cb980cb0f6ba96c18088b192919809de7e20a49a"
+    },
+    "source10_worker.py": {
+      "bytes": 8180,
+      "sha256": "13f2e9eef5d1bb56ff1b973b746ab7171c0dde91080441d138f87c77ea49d935"
+    },
+    "ms-offload-source10.log": {
+      "bytes": 637,
+      "sha256": "b1e58691b79f7e60c096b192ba1c843ccc561fac324a101c34ca3faafdfbc082"
+    },
+    "ms-offload-source10-retry.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ms-offload-source10-retry2.log": {
+      "bytes": 646,
+      "sha256": "d2ef1f1aef4adcea350b1cf6e9a63b2fa663266e694b5d678ef606ed6b030e2a"
+    },
+    "ms-offload-source10-alias.log": {
+      "bytes": 646,
+      "sha256": "ccb1222215061f3ae16d63b89b57d19096c4247a6df0ea45309b3942bcda21ca"
+    },
+    "ms-offload-source10-system-aliases.log": {
+      "bytes": 74,
+      "sha256": "6d576f671ceb0d725d3f6746a9223866b7f1378f346d89cd2133ebf623023f3a"
+    },
+    "ms-offload-status.log": {
+      "bytes": 54,
+      "sha256": "b2421137687c1b3816ee4b1083665d0c3a623d33fc2ff38339d15bdb1f2cf174"
+    },
+    "ms-offload-remote-stage.log": {
+      "bytes": 54,
+      "sha256": "35e17661d0a9a4fff7e95a40872372f907e511f25819d3de0f84be409caf14aa"
+    },
+    "ms-offload-source10-driver.log": {
+      "bytes": 54,
+      "sha256": "a9b3607af41655f2e0c846f9ea79d2fb509ed041b5797bd913d3682aa837412d"
+    }
+  }
+}

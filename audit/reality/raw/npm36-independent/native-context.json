@@ -1,0 +1,171 @@
+{
+  "path": "sentry/cmd/agent/main.go",
+  "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+  "source_lines": [
+    {
+      "line": 2905,
+      "text": "func main() {"
+    },
+    {
+      "line": 2906,
+      "text": "\t// Service install mode"
+    },
+    {
+      "line": 2907,
+      "text": "\tif len(os.Args) > 1 {"
+    },
+    {
+      "line": 2908,
+      "text": "\t\tswitch os.Args[1] {"
+    },
+    {
+      "line": 2909,
+      "text": "\t\tcase \"install\":"
+    },
+    {
+      "line": 2910,
+      "text": "\t\t\tbinary, _ := os.Executable()"
+    },
+    {
+      "line": 2911,
+      "text": "\t\t\tid := os.Getenv(\"SENTRY_NODE_ID\")"
+    },
+    {
+      "line": 2912,
+      "text": "\t\t\tif id == \"\" {"
+    },
+    {
+      "line": 2913,
+      "text": "\t\t\t\tid = \"vps-unknown\""
+    },
+    {
+      "line": 2914,
+      "text": "\t\t\t}"
+    },
+    {
+      "line": 2915,
+      "text": "\t\t\tnexus := os.Getenv(\"NEXUS_ADDR\")"
+    },
+    {
+      "line": 2916,
+      "text": "\t\t\tif nexus == \"\" {"
+    },
+    {
+      "line": 2917,
+      "text": "\t\t\t\tnexus = \"localhost:9090\""
+    },
+    {
+      "line": 2918,
+      "text": "\t\t\t}"
+    },
+    {
+      "line": 2919,
+      "text": "\t\t\ttok := os.Getenv(\"NEXUS_AUTH_TOKEN\")"
+    },
+    {
+      "line": 2920,
+      "text": "\t\t\tfmt.Println(platform.InstallService(binary, id, nexus, tok))"
+    },
+    {
+      "line": 2921,
+      "text": "\t\t\treturn"
+    },
+    {
+      "line": 2922,
+      "text": "\t\tcase \"remove\":"
+    },
+    {
+      "line": 2923,
+      "text": "\t\t\tfmt.Println(platform.RemoveService())"
+    },
+    {
+      "line": 2924,
+      "text": "\t\t\treturn"
+    },
+    {
+      "line": 2925,
+      "text": "\t\t}"
+    },
+    {
+      "line": 2926,
+      "text": "\t}"
+    },
+    {
+      "line": 2927,
+      "text": ""
+    },
+    {
+      "line": 2928,
+      "text": "\tnodeID := os.Getenv(\"SENTRY_NODE_ID\")"
+    },
+    {
+      "line": 2929,
+      "text": "\tif nodeID == \"\" {"
+    },
+    {
+      "line": 2930,
+      "text": "\t\tnodeID = \"vps-unknown\""
+    },
+    {
+      "line": 2931,
+      "text": "\t}"
+    },
+    {
+      "line": 2932,
+      "text": "\tauthToken := os.Getenv(\"NEXUS_AUTH_TOKEN\")"
+    },
+    {
+      "line": 2933,
+      "text": "\tnexusAddr := os.Getenv(\"NEXUS_ADDR\")"
+    },
+    {
+      "line": 2934,
+      "text": "\tif nexusAddr == \"\" {"
+    },
+    {
+      "line": 2935,
+      "text": "\t\tnexusAddr = \"localhost:9090\""
+    },
+    {
+      "line": 2936,
+      "text": "\t}"
+    },
+    {
+      "line": 2937,
+      "text": "\tnodeGroup := os.Getenv(\"SENTRY_GROUP\")"
+    },
+    {
+      "line": 2938,
+      "text": "\tif nodeGroup == \"\" {"
+    },
+    {
+      "line": 2939,
+      "text": "\t\tnodeGroup = \"default\""
+    },
+    {
+      "line": 2940,
+      "text": "\t}"
+    },
+    {
+      "line": 2941,
+      "text": ""
+    },
+    {
+      "line": 2942,
+      "text": "\tnodeServices := os.Getenv(\"SENTRY_SERVICES\")"
+    },
+    {
+      "line": 2943,
+      "text": "\tnodeOffering := os.Getenv(\"SENTRY_OFFERING\")"
+    },
+    {
+      "line": 2944,
+      "text": "\ta := newAgent(nodeID, authToken, nodeGroup, nexusAddr, nodeServices, nodeOffering)"
+    },
+    {
+      "line": 2945,
+      "text": ""
+    }
+  ],
+  "no_SENTRY_CORE_URL_reference": true
+}

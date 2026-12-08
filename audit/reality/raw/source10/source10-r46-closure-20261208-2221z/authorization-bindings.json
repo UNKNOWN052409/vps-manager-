@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "status": "BOUND_BEFORE_REMOTE_EXECUTION",
+  "recorded_at": "2026-12-07T22:45:37.589Z",
+  "authorization": {
+    "path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/authorization.json",
+    "sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236"
+  },
+  "inventory": {
+    "path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/inventory.json",
+    "sha256": "7f6ebe7c5919b6014f6f3793501d4029159b77fa7c79065bbe733531bfa6ce18",
+    "files": 950
+  },
+  "plan": {
+    "path": "audit/reality/raw/source10/source10-r46-closure-20261208-2221z/source10-plan.json",
+    "sha256": "a6c1f4d8c57924e4416196bc13160e26262325ca797a0cdd079d2842670d9ac7"
+  },
+  "prerequisites": {
+    "R38": {
+      "complete": true,
+      "path": "audit/reality/workers/storage38-repair.json",
+      "sha256": "7fcd909da504762033cc26413b4b2bd4845d8c5e3d12b776fbdd239c1068ed72"
+    },
+    "R42": {
+      "complete": true,
+      "path": "audit/reality/workers/npm42-repair.json",
+      "sha256": "6f7de689e0b38e63e10563e2c97081a5151af6147755dfd3289f46b2eaf01e92"
+    }
+  },
+  "resources": {
+    "max_concurrent_jobs": 2,
+    "total_cpu_affinity": 2
+  }
+}

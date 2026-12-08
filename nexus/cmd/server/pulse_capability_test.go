@@ -9,10 +9,61 @@ package main
 
 import (
 	"testing"
+	"time"
 
 	"github.com/omega-vps/nexus/internal/capability"
 	"github.com/omega-vps/protocol"
 )
+
+func TestHeartbeatToCapabilitySetTypedEnvelopeOverridesAdvertisedTotals(t *testing.T) {
+	msg := testIngestHeartbeat(time.Now())
+	cs := heartbeatToCapabilitySet(msg, "")
+	for _, tc := range []struct {
+		name  string
+		value float64
+	}{
+		{capability.CapCPUCores, .5}, {capability.CapRAMGB, 1},
+	} {
+		got, ok := cs.Get(tc.name)
+		if !ok || got.Value != tc.value || got.Source != "visible_best_effort" || got.Updated.UnixMilli() != msg.Offering.Capacity.AtUnixMS {
+			t.Fatalf("typed observation lost or advertised total substituted: %s %+v %v", tc.name, got, ok)
+		}
+	}
+	*msg.Offering.Capacity.CPUMillicores.UpperBound = 9000
+	if got, _ := cs.Get(capability.CapCPUCores); got.Value != .5 {
+		t.Fatal("producer mutation changed stored CPU")
+	}
+}
+
+func TestHeartbeatToCapabilitySetTypedUnknownZeroAndAgeDoNotFallback(t *testing.T) {
+	for _, condition := range []string{"unknown", "zero", "stale", "future"} {
+		t.Run(condition, func(t *testing.T) {
+			msg := testIngestHeartbeat(time.Now())
+			switch condition {
+			case "unknown":
+				msg.Offering.Capacity.CPUMillicores = protocol.CapacityBound{State: protocol.CapacityUnknown}
+				msg.Offering.Capacity.MemoryTotalBytes = protocol.CapacityBound{State: protocol.CapacityUnknown}
+			case "zero":
+				*msg.Offering.Capacity.CPUMillicores.UpperBound = 0
+				*msg.Offering.Capacity.MemoryTotalBytes.UpperBound = 0
+			case "stale":
+				msg.Offering.Capacity.AtUnixMS = time.Now().Add(-10 * time.Minute).UnixMilli()
+			case "future":
+				msg.Offering.Capacity.AtUnixMS = time.Now().Add(10 * time.Minute).UnixMilli()
+			}
+			cs := heartbeatToCapabilitySet(msg, "")
+			for _, name := range []string{capability.CapCPUCores, capability.CapRAMGB} {
+				got, ok := cs.Get(name)
+				if ok && got.Value != 0 {
+					t.Fatalf("%s became positive capacity: %+v", condition, got)
+				}
+				if condition == "zero" && !ok {
+					t.Fatal("known zero disappeared")
+				}
+			}
+		})
+	}
+}
 
 func TestHeartbeatToCapabilitySet_FullOffering(t *testing.T) {
 	msg := protocol.Heartbeat{
@@ -88,36 +139,26 @@ func TestHeartbeatToCapabilitySet_FullOffering(t *testing.T) {
 }
 
 func TestHeartbeatToCapabilitySet_NoOffering(t *testing.T) {
-	// Without an Offering, it should infer capabilities from heartbeat usage fields
+	// Host usage totals do not establish allocatable execution capacity.
 	msg := protocol.Heartbeat{
 		NodeID:    "test-cell-2",
 		Platform:  "windows",
 		Arch:      "arm64",
-		RAMTotal:  16384, // MB → 16 GB
+		RAMTotal:  16384,  // MB → 16 GB
 		DiskTotal: 512000, // MB → 500 GB
 	}
 
 	cs := heartbeatToCapabilitySet(msg, "")
 
-	// RAM should be inferred from RAMTotal (MB → GB)
-	c, ok := cs.Get(capability.CapRAMGB)
-	if !ok {
-		t.Fatalf("missing inferred %q", capability.CapRAMGB)
+	for _, name := range []string{capability.CapCPUCores, capability.CapRAMGB, capability.CapDiskGB} {
+		if c, ok := cs.Get(name); ok {
+			t.Errorf("usage totals invented capacity %q: %+v", name, c)
+		}
 	}
-	if c.Value != 16.0 {
-		t.Errorf("inferred RAM = %v GB, want 16.0", c.Value)
-	}
-	if c.Source != "inferred" {
-		t.Errorf("source = %q, want %q", c.Source, "inferred")
-	}
-
-	// Disk should be inferred from DiskTotal (MB → GB)
-	d, ok := cs.Get(capability.CapDiskGB)
-	if !ok {
-		t.Fatalf("missing inferred %q", capability.CapDiskGB)
-	}
-	if d.Value != 500.0 {
-		t.Errorf("inferred Disk = %v GB, want 500.0", d.Value)
+	for _, name := range []string{"platform", "arch"} {
+		if _, ok := cs.Get(name); !ok {
+			t.Errorf("missing non-capacity marker %q", name)
+		}
 	}
 
 	// No GPU capabilities should exist

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "task": "R46-SOURCE10-INTEGRATION",
+  "attempt": 1,
+  "command": "ms-offload \"cd /root/projects/vps-manager-latest && python3 scripts/reality/source10_driver.py run --root audit/reality/raw/source10/source10-r46-closure-20261208-2221z --authorization-sha256 708f4058fc92ded8eb74e38d4bc53236\"",
+  "transport_status": "FAILED_BEFORE_REMOTE_COMMAND",
+  "exit_code": 1,
+  "stdout": "[ms-offload] VPS unreachable! Auto-failing over to direct ModelScope container...\n",
+  "stderr": "Exception: Neither VPS nor backup Tailscale containers reachable!\n",
+  "remote_driver_receipt": false,
+  "notes": "First attempt used an incomplete authorization digest in the command, but transport failed before the remote command could run."
+}

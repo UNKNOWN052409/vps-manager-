@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "worker": "R04",
+  "finding_id": "R04-INT-002",
+  "status": "FROZEN_SOURCE_READY_FOR_MASTER_VALIDATION",
+  "date": "2026-12-07",
+  "scope": {
+    "production": [
+      "nexus/internal/auth/device_credentials.go"
+    ],
+    "new_tests": [
+      "nexus/internal/auth/device_uniqueness_property_test.go"
+    ],
+    "manifest": "audit/reality/workers/device-uniqueness-repair.json",
+    "no_further_writes_pending": true,
+    "registry_go_released": true,
+    "main_ws_untouched": true,
+    "auth_schema_untouched": true,
+    "reverse_stream_lane": "Dalton owns new fleet/stream_binding.go; no registry.go overlap"
+  },
+  "root_cause": "A credential was bound to at most one node, but multiple active credentials could bind the same node ID. Enrollment admission checked in-memory fleet state before the atomic per-credential UPDATE, leaving reciprocal ownership unenforced.",
+  "repair": {
+    "binding": "A single SQLite UPDATE with NOT EXISTS excludes other active credentials owning the requested nonempty node ID, globally across groups. SQLite serializes writes for the statement transaction; no application mutex, explicit multi-statement transaction, or index migration is added.",
+    "identity": "DeviceIdentity rejects a bound active credential when any other active credential has the same nonempty node ID. Ambiguity and SQL errors return empty identity fields and false. Unbound credentials remain eligible for initial enrollment.",
+    "legacy_conflicts": "Existing conflicting records are not updated, deleted, revoked, reassigned, or silently chosen between. Every ambiguous active credential fails identity lookup, idempotent bind, and bound authorization until explicitly resolved by an authorized operator.",
+    "compatibility": [
+      "IssueDeviceCredential implementation and all public signatures unchanged",
+      "Unique active ownership remains idempotent and persists after reopening",
+      "Group scoping and one-credential-to-one-node restriction retained",
+      "Revoked records remain stored but do not reserve active node ownership",
+      "Legacy shared bearer handling in server main remains unchanged outside auth",
+      "No schema, index, migration, startup, runtime registration, or secret changes"
+    ]
+  },
+  "files": [
+    {
+      "path": "nexus/internal/auth/device_credentials.go",
+      "bytes": 3073,
+      "sha256": "45de5c6497188bc1c46b7097fbfd119e1a1359e26c14c70dbd3d284eb51538eb"
+    },
+    {
+      "path": "nexus/internal/auth/device_uniqueness_property_test.go",
+      "bytes": 8601,
+      "sha256": "589cd8042b5a22e6f5a386b0e3942f7621052f8b3d35a3f6cd661575da227f4a"
+    }
+  ],
+  "preimage": {
+    "path": "nexus/internal/auth/device_credentials.go",
+    "sha256": "d1b8d9760c8451e665f49ef92d86e04a1f6571688525e20182de52e98a6369ad",
+    "source_text": "package auth\n\nimport (\n \"crypto/rand\"\n \"crypto/sha256\"\n \"encoding/hex\"\n \"fmt\"\n)\n\nfunc deviceCredentialHash(token string) string {\n digest := sha256.Sum256([]byte(token))\n return hex.EncodeToString(digest[:])\n}\n\n// IssueDeviceCredential creates an enrollment credential with no API/admin role.\n// Only the digest is persisted. Existing shared-bearer registrations are retained.\nfunc (a *Authenticator) IssueDeviceCredential(uid, group, role string) (string, error) {\n if uid == \"\" { return \"\", fmt.Errorf(\"invite uid required\") }\n if group == \"\" { group = \"default\" }\n if role != RoleAdmin && role != RoleMember && role != RoleGuest { return \"\", fmt.Errorf(\"invalid enrollment role\") }\n raw := make([]byte, 32)\n if _, err := rand.Read(raw); err != nil { return \"\", err }\n token := hex.EncodeToString(raw)\n _, err := a.db.Exec(\"INSERT INTO device_credentials (credential_hash, invite_uid, group_name, role) VALUES (?, ?, ?, ?)\", deviceCredentialHash(token), uid, group, role)\n if err != nil { return \"\", fmt.Errorf(\"persist device credential: %w\", err) }\n return token, nil\n}\n\nfunc (a *Authenticator) DeviceIdentity(token string) (nodeID, group string, ok bool) {\n if token == \"\" { return \"\", \"\", false }\n err := a.db.QueryRow(\"SELECT node_id, group_name FROM device_credentials WHERE credential_hash=? AND revoked=0\", deviceCredentialHash(token)).Scan(&nodeID, &group)\n return nodeID, group, err == nil\n}\n\n// AuthorizeDevice binds the first heartbeat atomically; poll/results require an\n// existing binding. A browser session is never a device credential.\nfunc (a *Authenticator) AuthorizeDevice(token, nodeID, group string, bind bool) bool {\n if token == \"\" || nodeID == \"\" { return false }\n if bind {\n  if group == \"\" { group = \"default\" }\n  result, err := a.db.Exec(\"UPDATE device_credentials SET node_id=? WHERE credential_hash=? AND revoked=0 AND group_name=? AND (node_id='' OR node_id=?)\", nodeID, deviceCredentialHash(token), group, nodeID)\n  if err != nil { return false }\n  n, err := result.RowsAffected()\n  return err == nil && n == 1\n }\n stored, storedGroup, ok := a.DeviceIdentity(token)\n return ok && stored == nodeID && (group == \"\" || group == storedGroup)\n}\n",
+    "purpose": "Exact old-source replay; new tests use only preexisting production APIs."
+  },
+  "evidence": [
+    {
+      "path": "nexus/internal/auth/device_credentials.go",
+      "line_start": 29,
+      "line_end": 43,
+      "claim": "Reject ambiguous active identity while permitting unbound enrollment."
+    },
+    {
+      "path": "nexus/internal/auth/device_credentials.go",
+      "line_start": 47,
+      "line_end": 68,
+      "claim": "Atomic global reciprocal ownership predicate and existing scope checks."
+    }
+  ],
+  "tests": [
+    {
+      "name": "TestDeviceCredentialUniqueActiveNodeOwnershipProperty",
+      "path": "nexus/internal/auth/device_uniqueness_property_test.go",
+      "line": 28,
+      "design": "12 deterministic waves, 2-6 contenders, same/cross-group claims and all roles. Reject second owner, preserve losing unbound credentials, idempotence, original scope, persisted cardinality, and reopen ownership.",
+      "expected_old_behavior": "First wave accepts a second credential for the same active node and fails by assertion."
+    },
+    {
+      "name": "TestDeviceCredentialConcurrentNodeOwnershipProperty",
+      "path": "nexus/internal/auth/device_uniqueness_property_test.go",
+      "line": 66,
+      "design": "8 waves x 8 simultaneous contenders through two independent Authenticator/sql.DB handles, each pool permits four connections. Channel start barrier, exactly one accepted and persisted owner, both handles observe it, 2-second assertion watchdog, no sleeps/retries."
+    },
+    {
+      "name": "TestDeviceCredentialLegacyAmbiguityFailsClosedProperty",
+      "path": "nexus/internal/auth/device_uniqueness_property_test.go",
+      "line": 112,
+      "design": "Seed 2-5 active duplicate legacy bindings in isolated DBs; reject all identity/bind/poll paths and outsider claims; verify duplicate rows remain active and intact and outsider remains unbound.",
+      "expected_old_behavior": "DeviceIdentity accepts an ambiguous bound credential and fails by assertion."
+    },
+    {
+      "name": "TestDeviceCredentialRevokedNodeOwnershipProperty",
+      "path": "nexus/internal/auth/device_uniqueness_property_test.go",
+      "line": 138,
+      "design": "Explicit fixture-only revocation permits one new active owner across groups, denies a third claimant, preserves revoked binding history and all credential rows."
+    }
+  ],
+  "validation": {
+    "performed": [
+      "Local Node filesystem reads and scoped writes",
+      "Exact production/test readback",
+      "Verified only two intended production text blocks changed",
+      "Verified IssueDeviceCredential byte-for-byte unchanged",
+      "Checked focused test helper/function names against existing auth tests",
+      "SHA256 raw-byte fingerprints"
+    ],
+    "not_performed": [
+      "gofmt",
+      "Go build",
+      "Go vet",
+      "Go tests",
+      "race tests",
+      "old/fixed replay",
+      "shell or offload commands",
+      "production database or live network probes"
+    ],
+    "master_required": [
+      "Format and source-bind the frozen module snapshot",
+      "Run focused new properties and existing auth/security regressions with race detection",
+      "Replay deterministic new properties against exact preimage above",
+      "Perform isolated enrollment admission/API integration probes; never production registration/state"
+    ]
+  },
+  "limits": [
+    "Uniqueness is enforced by this API rather than a schema constraint. Privileged out-of-band DB writers can introduce duplicates; subsequent auth checks fail closed.",
+    "The existing bool APIs do not distinguish ambiguous ownership from other authorization/DB failures; no new disclosure/error wire contract was introduced.",
+    "NOT EXISTS checks scan active ownership without a new index; no performance benchmark was run.",
+    "Concurrent SQLite write errors continue to deny authorization; no busy-timeout or retry policy was changed.",
+    "No claim that already-established connections are immediately revoked solely by this auth change; integration still uses existing connection authorization checks."
+  ],
+  "registry_cleanup_handoff": {
+    "api": "func (r *ConnRegistry) UnregisterCurrent(conn *websocket.Conn, cleanup func(nodeID string)) bool",
+    "registry_sha256": "0adb2898cd643a944ed021981fb4efdda5da8885410aa512d27e314c8814f4df",
+    "focused_test_sha256": "01d7db4c84648dba210354084bdad5d7613a35b905c5f776d6677cccc9e6c20b",
+    "write_status": "FROZEN; no registry edits in this task",
+    "lock_order": "r.mu -> pendingMu; pendingMu fully released before callback; r.mu write lock spans callback. Callback must be bounded, not re-enter registry directly/indirectly, and not wait on registry-dependent work.",
+    "audited_callbacks": [
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "line": 469,
+        "method": "HandleDisconnect",
+        "locks": "nodesMu released before node.mu; no registry reentry; later async DB status update is outside generation guard"
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager.go",
+        "line": 164,
+        "method": "UnregisterNode",
+        "locks": "m.mu only; dispatch path releases lifecycle locks before registry access"
+      },
+      {
+        "path": "nexus/internal/mount/manager.go",
+        "line": 247,
+        "method": "RemoveNode",
+        "locks": "nsm.mu and bounded backend cleanup; reviewed CachedBackend/HTTPBackend close path has no registry reentry"
+      },
+      {
+        "path": "nexus/internal/capability/capability.go",
+        "line": 185,
+        "method": "UnregisterNode",
+        "locks": "g.mu only; deletes node/version; no callbacks or registry references"
+      },
+      {
+        "path": "nexus/internal/digitaltwin/twin.go",
+        "line": 414,
+        "method": "RemoveNode",
+        "locks": "t.mu only; deletes node; no callbacks or registry references"
+      }
+    ],
+    "prohibited_callback": "fleet.Manager.RemoveNode invokes arbitrary onNodeLeave callbacks; do not use it under registry lock.",
+    "master_wiring": "Move all synchronous fleet/lifecycle/storage/graph/twin disconnect cleanup into UnregisterCurrent callback using the supplied nodeID. Keep conn.Close and audit logging outside callback where practical.",
+    "limits": [
+      "Async fleet DB status write is not ordered against new heartbeat persistence.",
+      "An already executing old heartbeat can still publish outside this cleanup guard.",
+      "The lock spans bounded cleanup for all registry users; no network or callback fanout belongs inside it."
+    ]
+  }
+}

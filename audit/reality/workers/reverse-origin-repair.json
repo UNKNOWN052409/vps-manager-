@@ -1,0 +1,451 @@
+{
+  "schema": "omegavps.reality.worker-repair.v1",
+  "worker_id": "R02",
+  "lane": "reverse-stream-origin",
+  "snapshot": "final03 handoff",
+  "date_local": "2026-12-07",
+  "frozen_at_utc": "2026-12-07T11:44:05.676Z",
+  "status": "IMPLEMENTED_UNWIRED",
+  "validation_status": "IMPLEMENTED_UNVERIFIED",
+  "source_root": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/reverse-origin-repair.json",
+  "source_frozen": true,
+  "scope": {
+    "written_paths": [
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go",
+      "audit/reality/workers/reverse-origin-repair.json"
+    ],
+    "protected_paths_not_written": [
+      "nexus/internal/fleet/registry.go",
+      "nexus/cmd/server/ws.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/fabric_workload.go",
+      "nexus/internal/distributedfabric",
+      "nexus/internal/resource",
+      "nexus/internal/hypervisor",
+      "nexus/internal/universalcomputefabric"
+    ],
+    "ownership": "R02 owns only the four listed Go files and this manifest. Master owns the two WS ingress replacements. registry.go remains owned by Cicero and is read-only to this lane.",
+    "no_extra_features": true
+  },
+  "execution": {
+    "local_filesystem_apis_only": true,
+    "shell_commands_run": 0,
+    "tests_run": 0,
+    "builds_run": 0,
+    "gofmt_run": false,
+    "subagents_used": 0,
+    "network_experiments_run": 0,
+    "note": "Loopback/race/property tests are authored source only; master must execute validation on immutablecluster. No passing build/test claim is made."
+  },
+  "source_hashes": [
+    {
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "sha256": "65f15eac63d826264f39bd62ef3315d5f9b045aad088aa9f849771b2ddabad4a",
+      "bytes": 4528,
+      "lines": 119,
+      "role": "new_source"
+    },
+    {
+      "path": "nexus/internal/fleet/stream_binding_test.go",
+      "sha256": "fe37b8deca6f93f081b6eadd7f93879f9e258956587321716ecd8f000958c023",
+      "bytes": 8835,
+      "lines": 275,
+      "role": "focused_new_test"
+    },
+    {
+      "path": "nexus/internal/reverse/reverse.go",
+      "sha256": "03c3fb3fd4df0d84b32c6bcab8b5084a4a774cd1ece98e47bd7c8873490a34ca",
+      "bytes": 14180,
+      "lines": 481,
+      "role": "modified_source"
+    },
+    {
+      "path": "nexus/internal/reverse/source_ownership_test.go",
+      "sha256": "f4c3d6ce33579195a5b932c71d4fa08c20a5f1d1d7f010b3b84f6fd322756ee2",
+      "bytes": 11910,
+      "lines": 272,
+      "role": "focused_new_test"
+    }
+  ],
+  "dependency_snapshot": [
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "sha256": "0adb2898cd643a944ed021981fb4efdda5da8885410aa512d27e314c8814f4df",
+      "bytes": 13779,
+      "modified_by_this_lane": false
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "f3065ff517e6287dd4a2aab86700cb89d7657035f5b9b7ea491f0043c7b92d04",
+      "bytes": 20534,
+      "modified_by_this_lane": false
+    },
+    {
+      "path": "protocol/message.go",
+      "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e",
+      "bytes": 32483,
+      "modified_by_this_lane": false
+    },
+    {
+      "path": "nexus/go.mod",
+      "sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719",
+      "bytes": 2583,
+      "modified_by_this_lane": false
+    }
+  ],
+  "records": [
+    {
+      "id": "R02-REV-001",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "title": "Opaque stream binding captures original registry entry and socket",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/stream_binding.go",
+          "line_start": 16,
+          "line_end": 48
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 53,
+          "line_end": 86
+        }
+      ],
+      "semantics": [
+        "BindStream validates reciprocal byID/byConn ownership and captures the entry identity, node ID and socket. It does not send.",
+        "An empty/offline registry binding fails. Nil/zero binding operations reject.",
+        "A replacement entry, even reusing the same socket pointer, cannot inherit an old binding. Binding never re-resolves node ID to a replacement."
+      ]
+    },
+    {
+      "id": "R02-REV-002",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "title": "Authenticated ingress is checked atomically before stream effects",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/stream_binding.go",
+          "line_start": 51,
+          "line_end": 69
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 96,
+          "line_end": 161
+        }
+      ],
+      "semantics": [
+        "DeliverFrom(nodeID, source, frame) and DeliverDataFrom(nodeID, source, streamID, payload) require exact captured node, socket and still-current entry.",
+        "Wrong-node, wrong-socket, retired-entry and unknown-stream inputs reject before queue publication, stream deletion or closure.",
+        "Hub lock is acquired before the registry read guard. The callback does not acquire locks or perform I/O. Binary payload ownership is copied before publication; JSON/base64 decoding is outside the registry guard."
+      ]
+    },
+    {
+      "id": "R02-REV-003",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "title": "Open, data and local close all use the same pinned generation",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/stream_binding.go",
+          "line_start": 71,
+          "line_end": 119
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 199,
+          "line_end": 250
+        }
+      ],
+      "semantics": [
+        "Shared ConnEntry write lock serializes with existing registry transport writes. Current ownership is rechecked after acquiring that write lock.",
+        "JSON fallback and binary negotiation are preserved. Retired operations return ErrStreamBindingRetired and never target the replacement.",
+        "No registry or hub lock spans network I/O. Replacement after the final check may race an old-socket write/close, but the bytes cannot reach the replacement. This is generation pinning, not an atomic remote-stop guarantee."
+      ]
+    },
+    {
+      "id": "R02-REV-004",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "title": "Peer completion is local and cannot recursively send under the guard",
+      "evidence": [
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 125,
+          "line_end": 160
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 219,
+          "line_end": 250
+        }
+      ],
+      "semantics": [
+        "Peer close/error invokes only closeLocalLocked under hub.mu plus the registry read guard; it never calls network-sending Close.",
+        "Local closure is idempotent using hub.mu and closes the local notification channel once.",
+        "The receive queue remains 256 entries. A valid owner overflowing the queue fails the stream locally and returns false, instead of silently dropping bytes or blocking the guard. No remote-stop acknowledgement is inferred, and this path sends no close frame."
+      ]
+    },
+    {
+      "id": "R02-REV-005",
+      "status": "IMPLEMENTED_UNWIRED",
+      "title": "Master must wire exactly two source-aware WS ingress calls",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 410,
+          "line_end": 410
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 418,
+          "line_end": 418
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 89,
+          "line_end": 94
+        }
+      ],
+      "semantics": [
+        "Legacy Deliver and DeliverData are retained for compilation compatibility but always return false with no effects. Tests explicitly assert rejection.",
+        "Current ws.go still calls those legacy methods at the captured snapshot. Reverse ingress therefore rejects all frames until master applies the two replacements. Do not interpret source readiness as end-to-end integration completion."
+      ]
+    },
+    {
+      "id": "R02-REV-006",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "title": "Focused ownership, generation, operation-sequence and race regressions authored",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/stream_binding_test.go",
+          "line_start": 87,
+          "line_end": 275
+        },
+        {
+          "path": "nexus/internal/reverse/source_ownership_test.go",
+          "line_start": 94,
+          "line_end": 272
+        }
+      ],
+      "semantics": [
+        "Five fleet tests cover nil/offline rejection, origin guards, JSON/binary pinning, queued-write recheck, 300 generated ownership combinations and guard/replacement concurrency.",
+        "Six reverse tests cover cross-node/anonymous/stale sources, binary payload ownership, peer-close/error/overflow without echo or guard blocking, pinned outbound data/local close, 64 deterministic generated sequences of 40 operations, and delivery/close/replacement concurrency.",
+        "Socket tests use local httptest WebSocket pairs when executed by master. No test has been executed by R02."
+      ]
+    },
+    {
+      "id": "R02-REV-007",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "title": "Unrelated proxy/egress tail preserved and deadline work deferred",
+      "evidence": [
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 259,
+          "line_end": 276
+        }
+      ],
+      "semantics": [
+        "The original source tail starting at func PickEgressNode is byte-identical to the captured preimage.",
+        "The origin repair does not implement stream deadline setters, remote open acknowledgement, automatic remote cancellation, registry command context propagation or /api/nodes/exec timeout changes.",
+        "HTTP execute deadline/context versus the registry 60-second timeout remains an explicitly deferred blocker owned outside this lane. No HTTP handler edits."
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "declaration": "func (r *ConnRegistry) BindStream(nodeID string) (*StreamBinding, error)",
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "line": 28
+    },
+    {
+      "declaration": "func (b *StreamBinding) GuardFrom(nodeID string, source *websocket.Conn, apply func() bool) bool",
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "line": 59
+    },
+    {
+      "declaration": "func (b *StreamBinding) SendFrame(frame protocol.StreamFrame) error",
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "line": 72
+    },
+    {
+      "declaration": "func (b *StreamBinding) SendData(streamID string, payload []byte) error",
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "line": 86
+    },
+    {
+      "declaration": "var ErrStreamBindingRetired error",
+      "path": "nexus/internal/fleet/stream_binding.go",
+      "line": 14
+    },
+    {
+      "declaration": "func (h *Hub) DeliverFrom(nodeID string, source *websocket.Conn, frame protocol.StreamFrame) bool",
+      "path": "nexus/internal/reverse/reverse.go",
+      "line": 99
+    },
+    {
+      "declaration": "func (h *Hub) DeliverDataFrom(nodeID string, source *websocket.Conn, streamID string, payload []byte) bool",
+      "path": "nexus/internal/reverse/reverse.go",
+      "line": 120
+    }
+  ],
+  "guard_contract": {
+    "allowed": "Bounded, nonblocking local hub/state/channel mutation only. The caller holds hub.mu before calling GuardFrom.",
+    "forbidden": [
+      "Network I/O",
+      "Blocking channel operations",
+      "Taking another lock",
+      "Registry re-entry, including indirectly",
+      "Calling Conn.Close from a guarded peer close/error callback"
+    ],
+    "lock_order": [
+      "reverse ingress: hub.mu -> registry.mu.RLock",
+      "outbound transport: ConnEntry.mu -> registry.mu.RLock for current check, then release registry lock before socket I/O"
+    ],
+    "integration_caution": "Registry-held cleanup callbacks must not acquire hub.mu or wait for hub-dependent work. There is no new registry-to-hub callback in this lane."
+  },
+  "master_handoff": {
+    "owner": "master",
+    "path": "nexus/cmd/server/ws.go",
+    "replacements": [
+      {
+        "line": 410,
+        "old": "reverseHub.Deliver(frame)",
+        "new": "reverseHub.DeliverFrom(nodeID, conn, frame)"
+      },
+      {
+        "line": 418,
+        "old": "if !reverseHub.DeliverData(streamID, payload) {",
+        "new": "if !reverseHub.DeliverDataFrom(nodeID, conn, streamID, payload) {"
+      }
+    ],
+    "identity_source": "Use the existing authenticated, latched nodeID and current handler conn; never frame-supplied identities.",
+    "status": "PENDING_MASTER_WIRING_AT_CAPTURE"
+  },
+  "caller_scan": {
+    "status": "VERIFIED_LOCAL_ONLY",
+    "method": "Local filesystem enumeration and Go-source text reference inspection; no shell, compiler, test or call-graph tool.",
+    "go_files_scanned": 1698,
+    "active_nexus_and_protocol_go_files": 456,
+    "active_production_ingress_calls": 2,
+    "production_entries": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "line": 1394,
+        "purpose": "constructs reverse.NewHub(connRegistry)"
+      },
+      {
+        "path": "nexus/cmd/server/server/deps_core.go",
+        "line": 103,
+        "purpose": "declares ReverseHub *reverse.Hub"
+      },
+      {
+        "path": "nexus/cmd/server/server/deps_core.go",
+        "line": 163,
+        "purpose": "constructs reverse.NewHub(d.ConnRegistry)"
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "line": 79,
+        "purpose": "serveWS receives the hub and registry"
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "line": 410,
+        "purpose": "legacy JSON/control ingress; master replacement required"
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "line": 418,
+        "purpose": "legacy binary ingress; master replacement required"
+      }
+    ],
+    "other_checkout_matches": [
+      {
+        "path": ".claude/worktrees/infallible-bell-260f24/nexus/cmd/server/main.go",
+        "line": 7187,
+        "text": "reverseHub.Deliver(frame)"
+      },
+      {
+        "path": ".claude/worktrees/infallible-bell-260f24/nexus/cmd/server/main.go",
+        "line": 7195,
+        "text": "if !reverseHub.DeliverData(streamID, payload) {"
+      },
+      {
+        "path": ".claude/worktrees/wizardly-mendel-99b677/nexus/cmd/server/main.go",
+        "line": 7187,
+        "text": "reverseHub.Deliver(frame)"
+      },
+      {
+        "path": ".claude/worktrees/wizardly-mendel-99b677/nexus/cmd/server/main.go",
+        "line": 7195,
+        "text": "if !reverseHub.DeliverData(streamID, payload) {"
+      },
+      {
+        "path": ".claude/worktrees/youthful-dirac-4d60fa/nexus/cmd/server/ws.go",
+        "line": 365,
+        "text": "reverseHub.Deliver(frame)"
+      },
+      {
+        "path": ".claude/worktrees/youthful-dirac-4d60fa/nexus/cmd/server/ws.go",
+        "line": 373,
+        "text": "if !reverseHub.DeliverData(streamID, payload) {"
+      }
+    ],
+    "other_checkout_note": "Three nested .claude/worktrees checkouts contain older independent copies. They were read for caller inventory, not edited and are not the active nexus module.",
+    "excludes": [
+      "vendor",
+      "node_modules",
+      ".git",
+      ".venv",
+      "venv",
+      "__pycache__",
+      "symlink traversal"
+    ],
+    "limit": "Text reference inventory is not compiler-proven runtime reachability."
+  },
+  "verification": {
+    "source_readback": "All four Go files were read back after writes. APIs and protocol helper signatures were inspected locally.",
+    "tail_preservation": true,
+    "compile": "NOT_RUN_MASTER_OWNED",
+    "tests": "NOT_RUN_MASTER_OWNED",
+    "race_detector": "NOT_RUN_MASTER_OWNED",
+    "formatting": "GOFMT_NOT_RUN_MASTER_OWNED",
+    "recommended_master_validation": [
+      {
+        "scope": "nexus module on immutablecluster",
+        "command": "gofmt -w internal/fleet/stream_binding.go internal/fleet/stream_binding_test.go internal/reverse/reverse.go internal/reverse/source_ownership_test.go",
+        "note": "Formatting changes hashes; recapture a new master validation snapshot afterward."
+      },
+      {
+        "scope": "nexus module on immutablecluster",
+        "command": "go test -race ./internal/fleet ./internal/reverse -run 'Test(StreamBinding|ReverseOrigin)' -count=10",
+        "note": "Proposed command only; execute through the master approved offload route."
+      },
+      {
+        "scope": "server WS integration owned by master",
+        "check": "Exercise actual serveWS JSON/control and binary ingress with authenticated target/other/replacement sockets; assert only matching current original generation can alter the opened hub stream.",
+        "note": "Direct hub/registry regressions do not prove serveWS wiring. Add/run focused integration coverage after the two replacements."
+      }
+    ],
+    "not_claimed": [
+      "Compilation",
+      "Passing tests",
+      "Race freedom proven by execution",
+      "End-to-end WS integration",
+      "Remote stop on local close, overflow, timeout or lease release"
+    ]
+  },
+  "freeze_policy": {
+    "hash_algorithm": "SHA-256 over exact file bytes",
+    "source_files": [
+      "nexus/internal/fleet/stream_binding.go",
+      "nexus/internal/fleet/stream_binding_test.go",
+      "nexus/internal/reverse/reverse.go",
+      "nexus/internal/reverse/source_ownership_test.go"
+    ],
+    "manifest_self_hash": "Excluded to avoid recursive self-hashing; final handoff reports SHA-256 of the written manifest separately.",
+    "dependency_hashes": "Read-only dependency capture for reproducibility; other owners may replace them after this snapshot.",
+    "post_freeze": "R02 will make no further source edits unless an explicit scoped repair is assigned."
+  }
+}

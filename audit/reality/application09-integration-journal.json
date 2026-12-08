@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:48:28.537Z",
+  "state": "THREE_BOUNDED_INDEPENDENT_ACCEPTED_REPAIRS_INTEGRATED_EXACT_SOURCE09_VALIDATION_RUNNING",
+  "source08_immutable": {
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "descriptor": {
+      "path": "audit/reality/application-source-08.json",
+      "bytes": 1355,
+      "sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+    }
+  },
+  "changes": [
+    {
+      "id": "LEGACY-CLIENT-CREDENTIAL-TRANSPORT-09",
+      "production": {
+        "path": "sentry/cmd/client/main.go",
+        "before_sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+        "after": {
+          "path": "sentry/cmd/client/main.go",
+          "bytes": 32635,
+          "sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+        }
+      },
+      "test": {
+        "path": "sentry/cmd/client/credential_transport_property_test.go",
+        "bytes": 2546,
+        "sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae"
+      },
+      "causal": {
+        "path": "audit/reality/workers/legacy-client09-repair.json",
+        "bytes": 4723,
+        "sha256": "581e387b7bc77db1b1f58972b50c08fe1f0d39167d8036858133e81a34b60a71"
+      },
+      "independent": {
+        "path": "audit/reality/workers/legacy-client09-independent-review.json",
+        "bytes": 63773,
+        "sha256": "a6bd309e8712b6ce67d983de3fbe867452631d883e0473ec210f9f3e6063fe90"
+      },
+      "applied_at": "2026-12-07T18:48:28.543Z"
+    },
+    {
+      "id": "INITIAL-HEARTBEAT-CANCELLATION-09",
+      "production": {
+        "path": "sentry/cmd/agent/main.go",
+        "before_sha256": "9057ca7aa8b0aee0dff021539093841b4b10431fa4552ba60effbf86276ef8c0",
+        "after": {
+          "path": "sentry/cmd/agent/main.go",
+          "bytes": 97809,
+          "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2"
+        }
+      },
+      "test": {
+        "path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+        "bytes": 7044,
+        "sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c"
+      },
+      "causal": {
+        "path": "audit/reality/raw/heartbeat-cancel08-causal-20261207/report.json",
+        "bytes": 18801,
+        "sha256": "7bcdf995c211e4222f62c0744b97e583f168fe06f2eea710ad71dce78295bf6d"
+      },
+      "independent": {
+        "path": "audit/reality/workers/heartbeat-cancel09-independent-review.json",
+        "bytes": 24106,
+        "sha256": "8ac15519d7e6f6c1b60986ee53e607fc3e111aa0f74f6d9a30aaa153f7860019"
+      },
+      "applied_at": "2026-12-07T18:57:50.787Z",
+      "scope": "Two reviewed cancellation hunks; nil collector guard retained. No atomic arbitrary-cancellation or stalled collector/mutex termination proof."
+    },
+    {
+      "id": "CORE-STATE-ROOT-09",
+      "production": {
+        "path": "nexus/cmd/server/main.go",
+        "before_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "after": {
+          "path": "nexus/cmd/server/main.go",
+          "bytes": 264719,
+          "sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31"
+        }
+      },
+      "test": {
+        "path": "nexus/cmd/server/statepath08_independent_property_test.go",
+        "bytes": 7290,
+        "sha256": "26b6643d6536beecd49af772a08caa79cac430918547d093fb1bddb81309756b"
+      },
+      "causal": {
+        "path": "audit/reality/workers/system08-statepath-investigation.json",
+        "bytes": 24228,
+        "sha256": "4b209f448a6cffd177e0e9c92b5902eca995e9f4c512aa395209b588c77da864"
+      },
+      "independent": {
+        "path": "audit/reality/workers/statepath09-independent-review.json",
+        "bytes": 1170009,
+        "sha256": "d66cde330b3d391e7ec4dd4785e84b9e182d8d04bd961409d24fe520e5059871"
+      },
+      "format": {
+        "path": "audit/reality/format09-result.json",
+        "bytes": 2598,
+        "sha256": "ad1d3b81402442733b81fe8b1f2ee870f3de0fde11c852f39a04e9e85dd079a3"
+      },
+      "applied_at": "2026-12-07T19:07:24.704Z",
+      "scope": "Persistent state root relocation and conservative legacy CWD-state refusal. No automatic migration, memory-mode runtime parity or equal-CWD proof."
+    }
+  ],
+  "limits": [
+    "No source08 result certifies this evolving source09. Exact composition, formatting and affected source-bound regression validation remain required.",
+    "No commit/push/deploy or unrelated user edits."
+  ],
+  "updated_at": "2026-12-07T19:07:24.704Z",
+  "source09": {
+    "path": "audit/reality/application-source-09.json",
+    "bytes": 1759,
+    "sha256": "b1409771eb51ebce8a26c56ed01b327fd56f6bdf8537b9a6c304b089e7b8c7ee"
+  },
+  "source09_candidate_bytes_match_integrated_changed_paths": true
+}

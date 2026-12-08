@@ -88,17 +88,16 @@ func TestMergeConcat_Empty(t *testing.T) {
 	}
 }
 
-func TestMergeConcat_SkipsFailures(t *testing.T) {
+func TestMergeConcat_ReportsFailures(t *testing.T) {
 	results := []ChunkResult{
 		{NodeID: "n1", Success: true, Output: "ok"},
 		{NodeID: "n2", Success: false, Output: "error"},
 	}
 	out := mergeConcat(results)
-	if strings.Contains(out, "error") {
-		t.Fatalf("expected failure output excluded, got: %s", out)
-	}
-	if !strings.Contains(out, "ok") {
-		t.Fatal("expected 'ok' in output")
+	for _, want := range []string{"[n1] ok", "[n2] FAILED: error"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q in merged diagnostics: %s", want, out)
+		}
 	}
 }
 
@@ -211,97 +210,97 @@ func TestRunDistributedWithInput_Basic(t *testing.T) {
 // It reads commands and sends back results.
 func startTestAgent(t *testing.T) (*httptest.Server, *fleet.ConnRegistry, *websocket.Conn) {
 	t.Helper()
-
-	var upgrader = websocket.Upgrader{
-		CheckOrigin: func(r *http.Request) bool { return true },
-	}
-
+	upgrader := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+	handlerDone := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer close(handlerDone)
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
-			t.Logf("upgrade: %v", err)
 			return
 		}
 		defer conn.Close()
-
+		_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 		for {
-			_, msg, err := conn.ReadMessage()
-			if err != nil {
+			var env protocol.Envelope
+			if err := conn.ReadJSON(&env); err != nil {
 				return
 			}
-			var env protocol.Envelope
-			if err := json.Unmarshal(msg, &env); err != nil {
+			if env.Type != protocol.TypeCommand {
 				continue
 			}
 			var cmd protocol.Command
 			if err := json.Unmarshal(env.Data, &cmd); err != nil {
-				continue
+				return
 			}
-
-			resp := protocol.CommandResult{
-				CmdID:   cmd.CmdID,
-				Success: true,
-				Output:  "executed: " + cmd.Params["cmd"],
+			_ = conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+			if err := conn.WriteJSON(protocol.MarshalResult(protocol.CommandResult{
+				CmdID: cmd.CmdID, Success: true, Output: "executed: " + cmd.Params["cmd"],
+			})); err != nil {
+				return
 			}
-			respEnv := protocol.MarshalResult(resp)
-			conn.WriteJSON(respEnv)
 		}
 	}))
 	t.Cleanup(srv.Close)
-
-	u := "ws" + strings.TrimPrefix(srv.URL, "http")
-	wsConn, _, err := websocket.DefaultDialer.Dial(u, nil)
+	wsConn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(srv.URL, "http"), nil)
 	if err != nil {
 		t.Fatalf("dial: %v", err)
 	}
-	t.Cleanup(func() { wsConn.Close() })
-
 	reg := fleet.NewConnRegistry(10)
-	reg.Register("test-node", wsConn)
-
+	if !reg.Register("test-node", wsConn) {
+		_ = wsConn.Close()
+		t.Fatal("register test agent")
+	}
+	readerDone := make(chan struct{})
+	go func() {
+		defer close(readerDone)
+		_ = wsConn.SetReadDeadline(time.Now().Add(5 * time.Second))
+		for {
+			var env protocol.Envelope
+			if err := wsConn.ReadJSON(&env); err != nil {
+				return
+			}
+			if env.Type != protocol.TypeResult {
+				continue
+			}
+			var result protocol.CommandResult
+			if err := json.Unmarshal(env.Data, &result); err != nil {
+				return
+			}
+			reg.DeliverResultFrom("test-node", wsConn, result)
+		}
+	}()
+	t.Cleanup(func() {
+		_ = wsConn.Close()
+		for _, done := range []<-chan struct{}{readerDone, handlerDone} {
+			select {
+			case <-done:
+			case <-time.After(5 * time.Second):
+				t.Error("test WebSocket worker did not stop")
+			}
+		}
+		reg.Unregister(wsConn)
+	})
 	return srv, reg, wsConn
 }
 
 func TestDispatchOne_WithRealWS(t *testing.T) {
 	_, reg, _ := startTestAgent(t)
-
-	// Start a read loop to deliver results
-	go func() {
-		// The registered connection is the client side.
-		// When the server sends back a result, we need to read it
-		// and deliver it via ConnRegistry.DeliverResult.
-		// The connection is `wsConn` but that's the same connection
-		// registered with the registry. However, the server also
-		// writes to this connection. We need a read loop on this
-		// connection to pick up results.
-		// Actually, the server's websocket handler IS the other end.
-		// The `wsConn` is client side. When the server writes,
-		// the client reads. But `wsConn` is also the registered conn,
-		// which is the one used by SendCommandMultiplexed to write commands.
-		// So the read loop reads results from the SAME connection.
-		// Let me re-think:
-		//   - server (httptest) = agent side, receives command, sends result
-		//   - client (wsConn) = nexus side, sends command via SendCommandMultiplexed, receives result
-		// But SendCommandMultiplexed writes to wsConn as well.
-		// So we need a separate goroutine reading from wsConn to pick up results.
-		// This is usually done by the server's main read loop.
-	}()
-
 	de := New(nil, reg)
-
-	ctx := context.Background()
-	result, err := de.RunDistributed(ctx, []string{"test-node"}, "my command", SplitByCount, "concat", 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	result, err := de.RunDistributed(ctx, []string{"test-node"}, "my command", SplitByCount, "concat", time.Second)
 	if err != nil {
 		t.Fatalf("RunDistributed: %v", err)
 	}
-	_ = result
+	if result != "[test-node] executed: my command" {
+		t.Fatalf("actual remote output was not collected: %q", result)
+	}
 }
 
-// ── dispatchAll test with simulated timeout ──
+// ── Offline registry result ──
 
-func TestDispatchAll_Timeout(t *testing.T) {
-	// Create a minimal executor with a registry that returns
-	// a channel that never sends (simulates timeout)
+func TestDispatchAll_Offline(t *testing.T) {
+	// The actual registry immediately returns a failed result for an offline node.
 	reg := fleet.NewConnRegistry(10)
 	de := New(nil, reg)
 
@@ -362,4 +361,27 @@ func TestDispatchAll_Concurrent(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// Uses the production registry and public APIs so the original aggregate-success
+// bug can be replayed without the private dispatcher used by matrix properties.
+func TestRunDistributed_AllFailuresReturnError(t *testing.T) {
+	for _, withInput := range []bool{false, true} {
+		for _, reducer := range []string{"concat", "first", "jsonlist", "unknown"} {
+			de := New(nil, fleet.NewConnRegistry(1))
+			var out string
+			var err error
+			if withInput {
+				out, err = de.RunDistributedWithInput(context.Background(), map[string]string{"offline-node": "payload"}, "echo hello", reducer, time.Second)
+			} else {
+				out, err = de.RunDistributed(context.Background(), []string{"offline-node"}, "echo hello", SplitByNode, reducer, time.Second)
+			}
+			if err == nil || !strings.Contains(err.Error(), "offline-node") || !strings.Contains(err.Error(), "offline") {
+				t.Fatalf("actual offline failure became success: input=%v reducer=%s output=%q error=%v", withInput, reducer, out, err)
+			}
+			if (reducer == "concat" || reducer == "unknown") && !strings.Contains(out, "[offline-node] FAILED:") {
+				t.Fatalf("offline failure diagnostics disappeared: %q", out)
+			}
+		}
+	}
 }

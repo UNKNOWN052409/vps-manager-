@@ -1,0 +1,1606 @@
+{
+  "schema": 1,
+  "task": "R26-SOURCE09-VALIDATION",
+  "at": "2026-12-07T19:40:11.052Z",
+  "run_id": "application09-20261208-0302e2af",
+  "expected_head_from_frozen_driver": "vps-5a8c6940",
+  "archive_sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+  "regression_archive_sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+  "archive_bytes": 2708201,
+  "format_oracle_sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+  "regression_format_oracle_sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+  "descriptor_archive_match": true,
+  "descriptor_oracle_match": true,
+  "packet_source_count": 766,
+  "oracle_final_source_count": 766,
+  "required_count": 766,
+  "required_set_matches_packet": true,
+  "content_mismatches": [],
+  "format_changed_paths": [],
+  "driver_sha256": {
+    "application": "9beef05a48e9428dedd1e4c5f08a7774ec1b6116f359d7ab248bda386c01a8c3",
+    "regressions": "4bf74ac538bea12c1db254f0281b31ff78787b269e3187048763ec1193bb4585"
+  },
+  "changed_source_binding": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "packet_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+      "final_oracle_sha256": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31"
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "packet_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "final_oracle_sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2"
+    },
+    {
+      "path": "sentry/cmd/client/main.go",
+      "packet_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d",
+      "final_oracle_sha256": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+    },
+    {
+      "path": "nexus/cmd/server/statepath08_independent_property_test.go",
+      "packet_sha256": "26b6643d6536beecd49af772a08caa79cac430918547d093fb1bddb81309756b",
+      "final_oracle_sha256": "26b6643d6536beecd49af772a08caa79cac430918547d093fb1bddb81309756b"
+    },
+    {
+      "path": "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "packet_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c",
+      "final_oracle_sha256": "277af08e311db4eaf272635e3a2f68f42c125eaacc6b00c414fe52ea85860b5c"
+    },
+    {
+      "path": "sentry/cmd/client/credential_transport_property_test.go",
+      "packet_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae",
+      "final_oracle_sha256": "d1d7b33114beb198b3d061d008cf1aee362d8478cec4421ccd44890326e8f8ae"
+    },
+    {
+      "path": "scripts/reality/verify_handoff.py",
+      "packet_sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97",
+      "final_oracle_sha256": "82a1187accce75ca97abccce55e7b8559447a6d44786d924a524d8986e17aa97"
+    },
+    {
+      "path": "scripts/reality/test_verify_handoff.py",
+      "packet_sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34",
+      "final_oracle_sha256": "0c2113f429261ab05a03262293c0ebe0bd99bd710c6dd57de6947ac56707fb34"
+    }
+  ],
+  "jobs_count": 27,
+  "selected_root_entries": 599,
+  "python_test_minimum": [
+    {
+      "id": "APPLICATION09-HANDOFF-VALIDATOR",
+      "min_tests": 32
+    }
+  ],
+  "job_bindings": [
+    {
+      "id": "APPLICATION-09-REGRESSION-01",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-1-attempt01",
+      "job_sha256": "9612d56e609b466e3b41e56a20f02f38a4f562b994704d8423065d63e59c3d38",
+      "selected_root_tests": [
+        "TestAutoBlacklist",
+        "TestAutoBlacklistUnblock",
+        "TestChallengeGate",
+        "TestChallengeGateOutstandingNonceProperty",
+        "TestConcurrentConnections",
+        "TestConnectionLeaseFailedAcquireCannotReleaseOwner",
+        "TestConnectionTable",
+        "TestExtractIP",
+        "TestMiddlewareEvaluate",
+        "TestMiddlewareSYNFlood",
+        "TestSYNFloodDetector",
+        "TestTokenBucket",
+        "TestVolumeAnomalyDetector"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAutoBlacklist|TestAutoBlacklistUnblock|TestChallengeGate|TestChallengeGateOutstandingNonceProperty|TestConcurrentConnections|TestConnectionLeaseFailedAcquireCannotReleaseOwner|TestConnectionTable|TestExtractIP|TestMiddlewareEvaluate|TestMiddlewareSYNFlood|TestSYNFloodDetector|TestTokenBucket|TestVolumeAnomalyDetector)$",
+            "./internal/ddos"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 9,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-02",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-2-attempt01",
+      "job_sha256": "f4d6b97ffe753da45d21b27e71ffe3c86bb0e0a09200da0643487d16b0bfc0c7",
+      "selected_root_tests": [
+        "TestAutoBlacklistHitCount",
+        "TestBeginRequestDenialRetainsOnlyExistingOwner",
+        "TestChallengeGateExpiry",
+        "TestConcurrentBlacklist",
+        "TestConnectionLeaseConcurrentLimitAndRelease",
+        "TestConnectionLeaseOwnershipModel",
+        "TestEvaluateRequestDoesNotRetainSlots",
+        "TestMetricsRace",
+        "TestMiddlewareMetrics",
+        "TestRequestRateTracker",
+        "TestSYNFloodDetectorReset",
+        "TestTokenBucketReset",
+        "TestVolumeAnomalyDetectorReset"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAutoBlacklistHitCount|TestBeginRequestDenialRetainsOnlyExistingOwner|TestChallengeGateExpiry|TestConcurrentBlacklist|TestConnectionLeaseConcurrentLimitAndRelease|TestConnectionLeaseOwnershipModel|TestEvaluateRequestDoesNotRetainSlots|TestMetricsRace|TestMiddlewareMetrics|TestRequestRateTracker|TestSYNFloodDetectorReset|TestTokenBucketReset|TestVolumeAnomalyDetectorReset)$",
+            "./internal/ddos"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 9,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-03",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-3-attempt01",
+      "job_sha256": "b164552935f08e8ff45895c8734a15e572eaa72781d1c2d799aefa6ed42625a2",
+      "selected_root_tests": [
+        "TestAdministrativeAPIAuthorizationProperty",
+        "TestAuth_EmptyBearer",
+        "TestAuth_NonAPIPathsBypass",
+        "TestAuth_SetsUserInContext",
+        "TestCORS_EmptyOrigin",
+        "TestCORS_RespectsAllowedOrigins",
+        "TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing",
+        "TestDDoSHijackedCloseErrorReturnsSlot",
+        "TestDDoSResponseWriterPreservesFlush",
+        "TestDDoS_AllowsNormalRequest",
+        "TestDDoS_NilEnginePassesThrough",
+        "TestForwardedHeadersCannotResetRateLimitProperty",
+        "TestFullChain_RateLimitAfterAuth",
+        "TestLoggingResponseWriter_Flush",
+        "TestLoggingResponseWriter_WriteAfterStatus",
+        "TestRateLimit_AllowsWithinLimit",
+        "TestRateLimit_UsesXForwardedFor",
+        "TestWAF_BlocksSQLInjection",
+        "TestWAF_MLBlocksAttack"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdministrativeAPIAuthorizationProperty|TestAuth_EmptyBearer|TestAuth_NonAPIPathsBypass|TestAuth_SetsUserInContext|TestCORS_EmptyOrigin|TestCORS_RespectsAllowedOrigins|TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing|TestDDoSHijackedCloseErrorReturnsSlot|TestDDoSResponseWriterPreservesFlush|TestDDoS_AllowsNormalRequest|TestDDoS_NilEnginePassesThrough|TestForwardedHeadersCannotResetRateLimitProperty|TestFullChain_RateLimitAfterAuth|TestLoggingResponseWriter_Flush|TestLoggingResponseWriter_WriteAfterStatus|TestRateLimit_AllowsWithinLimit|TestRateLimit_UsesXForwardedFor|TestWAF_BlocksSQLInjection|TestWAF_MLBlocksAttack)$",
+            "./cmd/server/middleware"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 13,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-04",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-4-attempt01",
+      "job_sha256": "2bf04049c3c344745273d9ae55bbb7c560a8fd406bd0554405d842467356667c",
+      "selected_root_tests": [
+        "TestAuth_BandwidthSharePath",
+        "TestAuth_FabricPublishHeader",
+        "TestAuth_OptionsPreflightBypass",
+        "TestAuth_ValidToken",
+        "TestCORS_NoOriginPassthrough",
+        "TestCheckWebSocketOrigin_ExplicitOrigins",
+        "TestDDoSDownstreamReturnsAndPanicsReleaseSlot",
+        "TestDDoSHijackedConnectionOwnsSlotUntilClose",
+        "TestDDoSResponseWriterPreservesUnsupportedFlush",
+        "TestDDoS_BlocksBlacklistedIP",
+        "TestDDoS_RateLimits",
+        "TestFullChain_AllowsCleanRequest",
+        "TestFullChain_WAFBlocksBeforeAuth",
+        "TestLoggingResponseWriter_Hijack",
+        "TestLoggingResponseWriter_WritesStatus",
+        "TestRateLimit_BlocksOverLimit",
+        "TestWAF_AllowsCleanRequest",
+        "TestWAF_BlocksXSS",
+        "TestWAF_MLFallthroughWhenUnavailable"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAuth_BandwidthSharePath|TestAuth_FabricPublishHeader|TestAuth_OptionsPreflightBypass|TestAuth_ValidToken|TestCORS_NoOriginPassthrough|TestCheckWebSocketOrigin_ExplicitOrigins|TestDDoSDownstreamReturnsAndPanicsReleaseSlot|TestDDoSHijackedConnectionOwnsSlotUntilClose|TestDDoSResponseWriterPreservesUnsupportedFlush|TestDDoS_BlocksBlacklistedIP|TestDDoS_RateLimits|TestFullChain_AllowsCleanRequest|TestFullChain_WAFBlocksBeforeAuth|TestLoggingResponseWriter_Hijack|TestLoggingResponseWriter_WritesStatus|TestRateLimit_BlocksOverLimit|TestWAF_AllowsCleanRequest|TestWAF_BlocksXSS|TestWAF_MLFallthroughWhenUnavailable)$",
+            "./cmd/server/middleware"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 13,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-05",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-5-attempt01",
+      "job_sha256": "04013ef93ceb8cfb41fa3bbb8de0c2063dce3f2b0be8f4f7c4a8b6a69a17fa60",
+      "selected_root_tests": [
+        "TestAuth_BandwidthShareTokenNoStore",
+        "TestAuth_InvalidToken",
+        "TestAuth_PublicPathsBypass",
+        "TestCORS_AllowsAllOriginsWhenNil",
+        "TestCORS_Preflight",
+        "TestCheckWebSocketOrigin_NilOrigins",
+        "TestDDoSHijackFailuresAndPanicReleaseSlot",
+        "TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns",
+        "TestDDoSSequentialRequestsBeyondConnectionCap",
+        "TestDDoS_ExtractsXForwardedFor",
+        "TestDefaultCORSDoesNotExposeCredentialsCrossOrigin",
+        "TestFullChain_DDoSBlocksBeforeAuth",
+        "TestLog_PassesThrough",
+        "TestLoggingResponseWriter_HijackError",
+        "TestNodeExecUsesTypedPrincipalProperty",
+        "TestRateLimit_NilLimiter",
+        "TestWAF_BlockPathTraversal",
+        "TestWAF_CommandInjection",
+        "TestWAF_NilEnginePassesThrough"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAuth_BandwidthShareTokenNoStore|TestAuth_InvalidToken|TestAuth_PublicPathsBypass|TestCORS_AllowsAllOriginsWhenNil|TestCORS_Preflight|TestCheckWebSocketOrigin_NilOrigins|TestDDoSHijackFailuresAndPanicReleaseSlot|TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns|TestDDoSSequentialRequestsBeyondConnectionCap|TestDDoS_ExtractsXForwardedFor|TestDefaultCORSDoesNotExposeCredentialsCrossOrigin|TestFullChain_DDoSBlocksBeforeAuth|TestLog_PassesThrough|TestLoggingResponseWriter_HijackError|TestNodeExecUsesTypedPrincipalProperty|TestRateLimit_NilLimiter|TestWAF_BlockPathTraversal|TestWAF_CommandInjection|TestWAF_NilEnginePassesThrough)$",
+            "./cmd/server/middleware"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 13,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-06",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-6-attempt01",
+      "job_sha256": "2dae915e5476bcd7673652592cdfc770bb63665f826e48e31c86f16e78ec21e3",
+      "selected_root_tests": [
+        "TestAPIAuthMiddlewareSetsContextUserFromBearer",
+        "TestAuthTokenStoreBindsLookupTokenToUser",
+        "TestCapScorerAdapterBudgetMaximaInvariantProperty",
+        "TestDeploymentClockAfterLookupRejectsExpiredCapacity",
+        "TestDeploymentLifecycleRejectsAllIneligibleTargets",
+        "TestDispatchAdmittedPlanMissingDependenciesNeverDispatches",
+        "TestDispatchAdmittedPlanRechecksCurrentFleetSnapshot",
+        "TestFabricStateBasePrefersNexusDataDir",
+        "TestFabricWorkloadHTTPDeadlineBoundsAndAdmissionGuards",
+        "TestFabricWorkloadHTTPInvalidRequirementsAndEmptyProposal",
+        "TestFabricWorkloadHTTPPreservesOuterAuthorization",
+        "TestHandleBlueprints_Get",
+        "TestHandleDataLocalityRecord_Validation",
+        "TestHandleStage_NotFound",
+        "TestHeartbeatToCapabilitySetTypedUnknownZeroAndAgeDoNotFallback",
+        "TestHeartbeatToCapabilitySet_PartialOffering",
+        "TestPersistNexusAuthTokenReplaceAndAppend",
+        "TestPlannerAdmissionTypedUnknownAndZeroCannotBeRescued",
+        "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_WSAuthRejectsBadToken",
+        "TestTLSConfigurationFailureDoesNotDowngradeProperty"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAPIAuthMiddlewareSetsContextUserFromBearer|TestAuthTokenStoreBindsLookupTokenToUser|TestCapScorerAdapterBudgetMaximaInvariantProperty|TestDeploymentClockAfterLookupRejectsExpiredCapacity|TestDeploymentLifecycleRejectsAllIneligibleTargets|TestDispatchAdmittedPlanMissingDependenciesNeverDispatches|TestDispatchAdmittedPlanRechecksCurrentFleetSnapshot|TestFabricStateBasePrefersNexusDataDir|TestFabricWorkloadHTTPDeadlineBoundsAndAdmissionGuards|TestFabricWorkloadHTTPInvalidRequirementsAndEmptyProposal|TestFabricWorkloadHTTPPreservesOuterAuthorization|TestHandleBlueprints_Get|TestHandleDataLocalityRecord_Validation|TestHandleStage_NotFound|TestHeartbeatToCapabilitySetTypedUnknownZeroAndAgeDoNotFallback|TestHeartbeatToCapabilitySet_PartialOffering|TestPersistNexusAuthTokenReplaceAndAppend|TestPlannerAdmissionTypedUnknownAndZeroCannotBeRescued|TestRealProcess_DataDirUsesNEXUS_DATA_DIR|TestRealProcess_GuestSessionExecDenied|TestRealProcess_WSAuthRejectsBadToken|TestTLSConfigurationFailureDoesNotDowngradeProperty)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 15,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-07",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-7-attempt01",
+      "job_sha256": "667bbbe15f3a189e30b6061fa0e39be58cbe93e8b38cfd045486e52c7b0a5fae",
+      "selected_root_tests": [
+        "TestAPILogMiddlewarePreservesWebSocketUpgrade",
+        "TestAuthTokenStoreRotate",
+        "TestCapScorerAdapterScoreCapabilityFit",
+        "TestDeploymentFailureAndCancellationDoNotReportSuccess",
+        "TestDeploymentMissingDependenciesFailClosed",
+        "TestDispatchAdmittedPlanPlanningFailureNeverDispatches",
+        "TestDownloadOriginIPPolicyBlocksPrivateRanges",
+        "TestFabricWorkloadHTTPActualExecutorFailure",
+        "TestFabricWorkloadHTTPDispatchAndRelease",
+        "TestFabricWorkloadHTTPParentDeadlineAndCancelDuringAdmission",
+        "TestFabricWorkloadHTTPReplayAndConflictNeverDispatch",
+        "TestHandleBlueprints_NotFound",
+        "TestHandleDataLocalityStats",
+        "TestHandleStage_Post",
+        "TestHeartbeatToCapabilitySet_FullOffering",
+        "TestHeartbeatToCapabilitySet_ZeroValues",
+        "TestPlannerAdmissionGPUIsRequestLocalAndKeepsPolicyFloors",
+        "TestPlannerTraceAdapterDoesNotInventOutcomes",
+        "TestRealProcess_DefaultDataRootNotCWD",
+        "TestRealProcess_MemberSessionMatrix",
+        "TestServeWSReverseIngressReplacementGenerationProperty",
+        "TestTypedSessionPrincipalIsNotClusterAdministrator"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAPILogMiddlewarePreservesWebSocketUpgrade|TestAuthTokenStoreRotate|TestCapScorerAdapterScoreCapabilityFit|TestDeploymentFailureAndCancellationDoNotReportSuccess|TestDeploymentMissingDependenciesFailClosed|TestDispatchAdmittedPlanPlanningFailureNeverDispatches|TestDownloadOriginIPPolicyBlocksPrivateRanges|TestFabricWorkloadHTTPActualExecutorFailure|TestFabricWorkloadHTTPDispatchAndRelease|TestFabricWorkloadHTTPParentDeadlineAndCancelDuringAdmission|TestFabricWorkloadHTTPReplayAndConflictNeverDispatch|TestHandleBlueprints_NotFound|TestHandleDataLocalityStats|TestHandleStage_Post|TestHeartbeatToCapabilitySet_FullOffering|TestHeartbeatToCapabilitySet_ZeroValues|TestPlannerAdmissionGPUIsRequestLocalAndKeepsPolicyFloors|TestPlannerTraceAdapterDoesNotInventOutcomes|TestRealProcess_DefaultDataRootNotCWD|TestRealProcess_MemberSessionMatrix|TestServeWSReverseIngressReplacementGenerationProperty|TestTypedSessionPrincipalIsNotClusterAdministrator)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 15,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-08",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-8-attempt01",
+      "job_sha256": "51d5fdfe38a8d10ce054ea3b0688188955172095aaa2e176f007a014b660a0ca",
+      "selected_root_tests": [
+        "TestAnonymousWebSocketPrivilegedFramesProperty",
+        "TestAuthenticatedHeartbeatIngestPreservesEvidenceOwnership",
+        "TestClientSource_NoAuthTokenInQuery",
+        "TestDeploymentFreshnessBoundaryUsesCurrentSnapshot",
+        "TestDeploymentRechecksCurrentSnapshotAndOriginalTimes",
+        "TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty",
+        "TestFabricStateBaseExplicitOverride",
+        "TestFabricWorkloadHTTPCancellationRetainsOwnershipUntilReturn",
+        "TestFabricWorkloadHTTPGeneratedOwnershipSequences",
+        "TestFabricWorkloadHTTPPlanDoesNotReserve",
+        "TestHandleBlueprints_Delete",
+        "TestHandleDataLocalityLocate",
+        "TestHandleStage_Get",
+        "TestHeartbeatRoutingRequiresAllFreshNumericMetrics",
+        "TestHeartbeatToCapabilitySet_GPUModelString",
+        "TestHeartbeatTwinBoundaryRejectsUnknownStaleAndInvalidMetrics",
+        "TestPlannerAdmissionGPUUnknownInvalidOrStaleCannotFit",
+        "TestPlannerTraceAdapterRejectsInvalidEstimates",
+        "TestRealProcess_GuestCommandPolicyCheck",
+        "TestRealProcess_StatePathsUnderDataDir",
+        "TestServeWSReverseIngressSourceOwnershipProperty",
+        "TestWebSocketRegistryResultSourceOwnershipProperty"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAnonymousWebSocketPrivilegedFramesProperty|TestAuthenticatedHeartbeatIngestPreservesEvidenceOwnership|TestClientSource_NoAuthTokenInQuery|TestDeploymentFreshnessBoundaryUsesCurrentSnapshot|TestDeploymentRechecksCurrentSnapshotAndOriginalTimes|TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty|TestFabricStateBaseExplicitOverride|TestFabricWorkloadHTTPCancellationRetainsOwnershipUntilReturn|TestFabricWorkloadHTTPGeneratedOwnershipSequences|TestFabricWorkloadHTTPPlanDoesNotReserve|TestHandleBlueprints_Delete|TestHandleDataLocalityLocate|TestHandleStage_Get|TestHeartbeatRoutingRequiresAllFreshNumericMetrics|TestHeartbeatToCapabilitySet_GPUModelString|TestHeartbeatTwinBoundaryRejectsUnknownStaleAndInvalidMetrics|TestPlannerAdmissionGPUUnknownInvalidOrStaleCannotFit|TestPlannerTraceAdapterRejectsInvalidEstimates|TestRealProcess_GuestCommandPolicyCheck|TestRealProcess_StatePathsUnderDataDir|TestServeWSReverseIngressSourceOwnershipProperty|TestWebSocketRegistryResultSourceOwnershipProperty)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 15,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-09",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-9-attempt01",
+      "job_sha256": "8460f752b8e0150cb320f73b41b17f143889583cbe305c5604d0e7f5b58c51d1",
+      "selected_root_tests": [
+        "TestAuthTokenStoreBindsLegacyTokenToAdmin",
+        "TestCapScorerAdapterBudgetCannotBypassPositivePolicyFloors",
+        "TestDeploymentAdmissionBroadcastProperty",
+        "TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets",
+        "TestDispatchAdmittedPlanExpiresAfterScoring",
+        "TestDispatchAdmittedPlanPreservesDispatcherResult",
+        "TestFabricStateBaseMemoryOnlyEmpty",
+        "TestFabricWorkloadHTTPConcurrentAdmissionDispatchesOnce",
+        "TestFabricWorkloadHTTPInputAndDependencyGuards",
+        "TestFabricWorkloadHTTPPreCancelledRequestDoesNotAdmit",
+        "TestHandleBlueprints_Execute",
+        "TestHandleDataLocalityRecord",
+        "TestHandleStage_InvalidJSON",
+        "TestHeartbeatToCapabilitySetTypedEnvelopeOverridesAdvertisedTotals",
+        "TestHeartbeatToCapabilitySet_NoOffering",
+        "TestMicroResultSourceOwnershipProperty",
+        "TestPlannerAdmissionInvalidVRAMRejected",
+        "TestRealProcess_APIAuthzBearerRequired",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_TwoCoresIsolatedDataDirs",
+        "TestSignedInviteReplayLedgerFailureProperty"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAuthTokenStoreBindsLegacyTokenToAdmin|TestCapScorerAdapterBudgetCannotBypassPositivePolicyFloors|TestDeploymentAdmissionBroadcastProperty|TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets|TestDispatchAdmittedPlanExpiresAfterScoring|TestDispatchAdmittedPlanPreservesDispatcherResult|TestFabricStateBaseMemoryOnlyEmpty|TestFabricWorkloadHTTPConcurrentAdmissionDispatchesOnce|TestFabricWorkloadHTTPInputAndDependencyGuards|TestFabricWorkloadHTTPPreCancelledRequestDoesNotAdmit|TestHandleBlueprints_Execute|TestHandleDataLocalityRecord|TestHandleStage_InvalidJSON|TestHeartbeatToCapabilitySetTypedEnvelopeOverridesAdvertisedTotals|TestHeartbeatToCapabilitySet_NoOffering|TestMicroResultSourceOwnershipProperty|TestPlannerAdmissionInvalidVRAMRejected|TestRealProcess_APIAuthzBearerRequired|TestRealProcess_GuestSessionExecAllowWhoami|TestRealProcess_TwoCoresIsolatedDataDirs|TestSignedInviteReplayLedgerFailureProperty)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 14,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-10",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-10-attempt01",
+      "job_sha256": "10a5c74fd3c92ccea3dadb7df5ac31ccf2f35805508b842d1cfba57f2034c379",
+      "selected_root_tests": [
+        "TestAddServiceAdvert",
+        "TestAgentSendHeartbeatNoConn",
+        "TestBuildColabSetupNoAPIKey",
+        "TestConnectAndReadLoopIntegration",
+        "TestDeployWatchdogMissingURL",
+        "TestDoDeployWorkloadInvalidID",
+        "TestDoListWorkloads",
+        "TestDoQuarantinePeerBlockAlpine",
+        "TestDoReadFileMissing",
+        "TestDoRestartVPSReturnsResult",
+        "TestDoTurboFetchRange",
+        "TestEdgeParseSingleRangeEmptyPrefix",
+        "TestEdgeSecurityHeaders",
+        "TestEnsureTLSConfigWithEnvFiles",
+        "TestExecuteDeployWatchdog",
+        "TestExecuteRestartService",
+        "TestExecute_DeleteFile_FullGate",
+        "TestHandleDownloadMethodNotAllowed",
+        "TestHandleProxyClientCONNECTBasic",
+        "TestHandleStorageDelete",
+        "TestHandleStorageRequestDelete",
+        "TestHandleStreamDataEmptyPayload",
+        "TestMainInstallMode",
+        "TestOpenDataChannelUnknownDirection",
+        "TestParseAddrHostPort",
+        "TestParseOfferingBandwidthComplete",
+        "TestParseOfferingFull",
+        "TestProxyEndToEndThroughRelay",
+        "TestRangePath",
+        "TestRunWithTimeoutSuccess",
+        "TestSendLoopDeliversResults",
+        "TestServeRangeCacheMissOriginFails",
+        "TestStartEdgeCacheFromCommandBadPort",
+        "TestStreamFull",
+        "TestTransportManagerDialPrimarySucceeds",
+        "TestTransportManagerSendSuccess",
+        "TestWSTransportDialAndClose"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAddServiceAdvert|TestAgentSendHeartbeatNoConn|TestBuildColabSetupNoAPIKey|TestConnectAndReadLoopIntegration|TestDeployWatchdogMissingURL|TestDoDeployWorkloadInvalidID|TestDoListWorkloads|TestDoQuarantinePeerBlockAlpine|TestDoReadFileMissing|TestDoRestartVPSReturnsResult|TestDoTurboFetchRange|TestEdgeParseSingleRangeEmptyPrefix|TestEdgeSecurityHeaders|TestEnsureTLSConfigWithEnvFiles|TestExecuteDeployWatchdog|TestExecuteRestartService|TestExecute_DeleteFile_FullGate|TestHandleDownloadMethodNotAllowed|TestHandleProxyClientCONNECTBasic|TestHandleStorageDelete|TestHandleStorageRequestDelete|TestHandleStreamDataEmptyPayload|TestMainInstallMode|TestOpenDataChannelUnknownDirection|TestParseAddrHostPort|TestParseOfferingBandwidthComplete|TestParseOfferingFull|TestProxyEndToEndThroughRelay|TestRangePath|TestRunWithTimeoutSuccess|TestSendLoopDeliversResults|TestServeRangeCacheMissOriginFails|TestStartEdgeCacheFromCommandBadPort|TestStreamFull|TestTransportManagerDialPrimarySucceeds|TestTransportManagerSendSuccess|TestWSTransportDialAndClose)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-11",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-11-attempt01",
+      "job_sha256": "d8e16fd42fa5ff9a5e1fb76000ee882516533b783aa393e39911b823dd4a9784",
+      "selected_root_tests": [
+        "TestAddServiceAdvertDuplicate",
+        "TestAgentSendHeartbeatWithStats",
+        "TestBuildCustomSetup",
+        "TestConnectLoopConnectsAndExitsOnCancel",
+        "TestDeployWorkloadMissingParams",
+        "TestDoDeployWorkloadMissingID",
+        "TestDoMkdirCreatesAbsoluteDirectory",
+        "TestDoQuarantinePeerBlockDebian",
+        "TestDoReadFileOversize",
+        "TestDoRestartVPSSkipOnNonLinux",
+        "TestDoTurboFetchRejectsLargeChunk",
+        "TestEdgeParseSingleRangeFull",
+        "TestEdgeSecurityHeadersChained",
+        "TestExecCanceledBeforeLaunchProperty",
+        "TestExecuteDeployWorkload",
+        "TestExecuteRestartVPS",
+        "TestExecute_ReadFile_FullGate",
+        "TestHandleDownloadNoSlash",
+        "TestHandleProxyClientConnectToUnreachable",
+        "TestHandleStorageDirectoryListing",
+        "TestHandleStorageRequestDeleteNonExistent",
+        "TestHandleStreamDataNonexistent",
+        "TestNewAgentBasic",
+        "TestOriginMeta_BothFail",
+        "TestParseAddrIPPort",
+        "TestParseOfferingBandwidthOnly",
+        "TestParseOfferingGPUOnly",
+        "TestPruneEmptyDir",
+        "TestReadLoopHandlesBinaryFrame",
+        "TestRunWithTimeoutTimeout",
+        "TestSendLoopHeartbeat",
+        "TestServeRangeCacheMissOriginOK",
+        "TestStartEdgeCacheFromCommandInvalidPort",
+        "TestStreamFull_OriginFetchFailsGracefully",
+        "TestTransportManagerEmptySendReceive",
+        "TestTrustedExecEnvAllowsAllCommands",
+        "TestWSTransportDialTimeout"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAddServiceAdvertDuplicate|TestAgentSendHeartbeatWithStats|TestBuildCustomSetup|TestConnectLoopConnectsAndExitsOnCancel|TestDeployWorkloadMissingParams|TestDoDeployWorkloadMissingID|TestDoMkdirCreatesAbsoluteDirectory|TestDoQuarantinePeerBlockDebian|TestDoReadFileOversize|TestDoRestartVPSSkipOnNonLinux|TestDoTurboFetchRejectsLargeChunk|TestEdgeParseSingleRangeFull|TestEdgeSecurityHeadersChained|TestExecCanceledBeforeLaunchProperty|TestExecuteDeployWorkload|TestExecuteRestartVPS|TestExecute_ReadFile_FullGate|TestHandleDownloadNoSlash|TestHandleProxyClientConnectToUnreachable|TestHandleStorageDirectoryListing|TestHandleStorageRequestDeleteNonExistent|TestHandleStreamDataNonexistent|TestNewAgentBasic|TestOriginMeta_BothFail|TestParseAddrIPPort|TestParseOfferingBandwidthOnly|TestParseOfferingGPUOnly|TestPruneEmptyDir|TestReadLoopHandlesBinaryFrame|TestRunWithTimeoutTimeout|TestSendLoopHeartbeat|TestServeRangeCacheMissOriginOK|TestStartEdgeCacheFromCommandInvalidPort|TestStreamFull_OriginFetchFailsGracefully|TestTransportManagerEmptySendReceive|TestTrustedExecEnvAllowsAllCommands|TestWSTransportDialTimeout)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-12",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-12-attempt01",
+      "job_sha256": "af784922623e259d07b6cf23753c057cd093e52e953401faec2e1c476e78c125",
+      "selected_root_tests": [
+        "TestAddServiceAdvertMultiple",
+        "TestAgentSendStateEventNoConn",
+        "TestBuildCustomSetupBasic",
+        "TestConnectLoopConnectsDirectly",
+        "TestDeployWorkloadValidationErrors",
+        "TestDoDeployWorkloadMissingType",
+        "TestDoOpenDataChannelInvalidPort",
+        "TestDoQuarantinePeerInvalidIP",
+        "TestDoReadFileRejectsRelative",
+        "TestDoSelfUpdate404Response",
+        "TestDoUpdateConfig",
+        "TestEdgeParseSingleRangeInvalid",
+        "TestEdgeValidateOriginEmptyHost",
+        "TestExecCancellationAfterStartProperty",
+        "TestExecuteEdgeCacheStartWithHook",
+        "TestExecuteRoutesOptimize",
+        "TestFirstParam",
+        "TestHandleDownloadRangeRequest",
+        "TestHandleProxyClientHTTPForward",
+        "TestHandleStorageDirectoryTraversalPrevention",
+        "TestHandleStorageRequestDirectoryListing",
+        "TestHandleStreamDataWithExistingConn",
+        "TestNewAgentEmptyServices",
+        "TestOriginMeta_HEAD_Success",
+        "TestParseBytes",
+        "TestParseOfferingCPUGHz",
+        "TestParseOfferingGPUWithRealValues",
+        "TestPruneOverLimit",
+        "TestReadLoopProcessesCommand",
+        "TestRuntimeExecPropertyHelper",
+        "TestSendLoopKeepalive",
+        "TestServeRangeFullMiss",
+        "TestStartEdgeCacheFromCommandStartsAndStops",
+        "TestStreamFull_OriginFetchesWithMultiWriter",
+        "TestTransportManagerIsConnected",
+        "TestUnmarshalDataChannelOffer",
+        "TestWSTransportDialWithTLSConfig"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAddServiceAdvertMultiple|TestAgentSendStateEventNoConn|TestBuildCustomSetupBasic|TestConnectLoopConnectsDirectly|TestDeployWorkloadValidationErrors|TestDoDeployWorkloadMissingType|TestDoOpenDataChannelInvalidPort|TestDoQuarantinePeerInvalidIP|TestDoReadFileRejectsRelative|TestDoSelfUpdate404Response|TestDoUpdateConfig|TestEdgeParseSingleRangeInvalid|TestEdgeValidateOriginEmptyHost|TestExecCancellationAfterStartProperty|TestExecuteEdgeCacheStartWithHook|TestExecuteRoutesOptimize|TestFirstParam|TestHandleDownloadRangeRequest|TestHandleProxyClientHTTPForward|TestHandleStorageDirectoryTraversalPrevention|TestHandleStorageRequestDirectoryListing|TestHandleStreamDataWithExistingConn|TestNewAgentEmptyServices|TestOriginMeta_HEAD_Success|TestParseBytes|TestParseOfferingCPUGHz|TestParseOfferingGPUWithRealValues|TestPruneOverLimit|TestReadLoopProcessesCommand|TestRuntimeExecPropertyHelper|TestSendLoopKeepalive|TestServeRangeFullMiss|TestStartEdgeCacheFromCommandStartsAndStops|TestStreamFull_OriginFetchesWithMultiWriter|TestTransportManagerIsConnected|TestUnmarshalDataChannelOffer|TestWSTransportDialWithTLSConfig)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-13",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-13-attempt01",
+      "job_sha256": "86159bb134df2f9885ea96e4fa0dcae64661fcedda3f3a0295cdffa0682b1629",
+      "selected_root_tests": [
+        "TestAdvertiseStorageCloudEndpoint",
+        "TestAgentSendStreamData",
+        "TestBuildCustomSetupMinimal",
+        "TestConnectLoopInitialHeartbeatOrderProperty",
+        "TestDoDeleteFileIdempotentMissing",
+        "TestDoDeployWorkloadUnknownType",
+        "TestDoOpenDataChannelMissingParams",
+        "TestDoQuarantinePeerInvalidIPAddr",
+        "TestDoReadFileRoundTrip",
+        "TestDoSelfUpdateBinaryTooSmall",
+        "TestDoWriteFileChunkAssemblesAndVerifiesHash",
+        "TestEdgeParseSingleRangeInvalidStart",
+        "TestEdgeValidateOriginLocalDomain",
+        "TestExecInputAndChunkParametersProperty",
+        "TestExecuteEdgeCacheStartWithoutHook",
+        "TestExecuteRoutesUnknownAction",
+        "TestFirstParamEdgeCache",
+        "TestHandleDownload_CachedObjectServedDirectly",
+        "TestHandleProxyClientHTTPForwardSuccess",
+        "TestHandleStorageGetFile",
+        "TestHandleStorageRequestDirectoryTraversal",
+        "TestHandleStreamFrameClose",
+        "TestNewExecutor",
+        "TestOriginMeta_RangeFallback",
+        "TestParseBytesInvalid",
+        "TestParseOfferingCPUGHzNoGHz",
+        "TestParseOfferingInt64Fields",
+        "TestPruneUnderLimit",
+        "TestReadLoopReceivesCmd",
+        "TestSafeHash",
+        "TestSendLoopKeepaliveCancel",
+        "TestServeRangeOriginBadStatus",
+        "TestStartEdgeCacheFromCommandWithCoreHTTPEnv",
+        "TestTermEndToEndThroughRelay",
+        "TestTransportManagerNoTransport",
+        "TestUnmarshalDataChannelOfferEmptyObject",
+        "TestWSTransportReceiveBinaryFrame"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageCloudEndpoint|TestAgentSendStreamData|TestBuildCustomSetupMinimal|TestConnectLoopInitialHeartbeatOrderProperty|TestDoDeleteFileIdempotentMissing|TestDoDeployWorkloadUnknownType|TestDoOpenDataChannelMissingParams|TestDoQuarantinePeerInvalidIPAddr|TestDoReadFileRoundTrip|TestDoSelfUpdateBinaryTooSmall|TestDoWriteFileChunkAssemblesAndVerifiesHash|TestEdgeParseSingleRangeInvalidStart|TestEdgeValidateOriginLocalDomain|TestExecInputAndChunkParametersProperty|TestExecuteEdgeCacheStartWithoutHook|TestExecuteRoutesUnknownAction|TestFirstParamEdgeCache|TestHandleDownload_CachedObjectServedDirectly|TestHandleProxyClientHTTPForwardSuccess|TestHandleStorageGetFile|TestHandleStorageRequestDirectoryTraversal|TestHandleStreamFrameClose|TestNewExecutor|TestOriginMeta_RangeFallback|TestParseBytesInvalid|TestParseOfferingCPUGHzNoGHz|TestParseOfferingInt64Fields|TestPruneUnderLimit|TestReadLoopReceivesCmd|TestSafeHash|TestSendLoopKeepaliveCancel|TestServeRangeOriginBadStatus|TestStartEdgeCacheFromCommandWithCoreHTTPEnv|TestTermEndToEndThroughRelay|TestTransportManagerNoTransport|TestUnmarshalDataChannelOfferEmptyObject|TestWSTransportReceiveBinaryFrame)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-14",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-14-attempt01",
+      "job_sha256": "21438c50b664bbc0ecbf9d30de36220d68aef6f29bf5576ffe963717a7d63a09",
+      "selected_root_tests": [
+        "TestAdvertiseStorageDisabled",
+        "TestAgentSendStreamFrame",
+        "TestBuildLightningAISetup",
+        "TestConnectLoopRejectsFailedInitialHeartbeatProperty",
+        "TestDoDeleteFileRejectsDirectory",
+        "TestDoDeployWorkloadValidCustom",
+        "TestDoOptimizeCreatesOutput",
+        "TestDoQuarantinePeerMissingID",
+        "TestDoRemoveWorkloadMissingID",
+        "TestDoSelfUpdateHTTPError",
+        "TestDoWriteFileRejectsHashMismatch",
+        "TestEdgeParseSingleRangeMultiRange",
+        "TestEdgeValidateOriginLocalhost",
+        "TestExecInvalidLimitProperty",
+        "TestExecuteExec",
+        "TestExecuteSelfUpdate",
+        "TestFirstParamMultipleKeys",
+        "TestHandleDownload_MethodNotAllowed",
+        "TestHandleProxyClientHTTPReadRequestFails",
+        "TestHandleStorageGetNotFound",
+        "TestHandleStorageRequestGetFile",
+        "TestHandleStreamFrameDataInvalidB64",
+        "TestNewExecutorWithEdgeCache",
+        "TestPacketpairResponderBurstDispersion",
+        "TestParseBytesWithSuffix",
+        "TestParseOfferingCPUOnly",
+        "TestParseOfferingStorageOnly",
+        "TestPruneZeroLimit",
+        "TestReadLoopReceivesCmdWS",
+        "TestSafeHashEmpty",
+        "TestSendLoopSendsResult",
+        "TestServeRange_CacheHit",
+        "TestStartForwardProxyAndShutdown",
+        "TestTerminalPTYEndToEnd",
+        "TestTransportManagerNotConnectedReceive",
+        "TestUnmarshalDataChannelOfferFullObject",
+        "TestWSTransportReceiveNoConnection"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageDisabled|TestAgentSendStreamFrame|TestBuildLightningAISetup|TestConnectLoopRejectsFailedInitialHeartbeatProperty|TestDoDeleteFileRejectsDirectory|TestDoDeployWorkloadValidCustom|TestDoOptimizeCreatesOutput|TestDoQuarantinePeerMissingID|TestDoRemoveWorkloadMissingID|TestDoSelfUpdateHTTPError|TestDoWriteFileRejectsHashMismatch|TestEdgeParseSingleRangeMultiRange|TestEdgeValidateOriginLocalhost|TestExecInvalidLimitProperty|TestExecuteExec|TestExecuteSelfUpdate|TestFirstParamMultipleKeys|TestHandleDownload_MethodNotAllowed|TestHandleProxyClientHTTPReadRequestFails|TestHandleStorageGetNotFound|TestHandleStorageRequestGetFile|TestHandleStreamFrameDataInvalidB64|TestNewExecutorWithEdgeCache|TestPacketpairResponderBurstDispersion|TestParseBytesWithSuffix|TestParseOfferingCPUOnly|TestParseOfferingStorageOnly|TestPruneZeroLimit|TestReadLoopReceivesCmdWS|TestSafeHashEmpty|TestSendLoopSendsResult|TestServeRange_CacheHit|TestStartForwardProxyAndShutdown|TestTerminalPTYEndToEnd|TestTransportManagerNotConnectedReceive|TestUnmarshalDataChannelOfferFullObject|TestWSTransportReceiveNoConnection)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-15",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-15-attempt01",
+      "job_sha256": "995a8de3a9c6691ea98815a3391657445caef71b7d70d208016c2b7da92071a5",
+      "selected_root_tests": [
+        "TestAdvertiseStorageDisabledFlag",
+        "TestAgentSendStreamFrameContextDone",
+        "TestBuildLightningAISetupNoGPU",
+        "TestCopyStreamToCorePipeCloseCausesExit",
+        "TestDoDeleteFileRejectsRelative",
+        "TestDoExecEcho",
+        "TestDoOptimizeLinuxAlpine",
+        "TestDoQuarantinePeerStopStart",
+        "TestDoRemoveWorkloadNonexistent",
+        "TestDoSelfUpdateInvalidURL",
+        "TestDoWriteFileWritesBytesAndVerifiesHash",
+        "TestEdgeParseSingleRangeOutOfBounds",
+        "TestEdgeValidateOriginLoopbackIP",
+        "TestExecLargeOutputBoundedProperty",
+        "TestExecuteListWorkloads",
+        "TestExecuteShutdown",
+        "TestForwardProxyHandler",
+        "TestHandleDownload_NoToken",
+        "TestHandleProxyClientInvalidMethod",
+        "TestHandleStorageHead",
+        "TestHandleStorageRequestGetNotFound",
+        "TestHandleStreamFrameOpenInvalid",
+        "TestObjectPath",
+        "TestPacketpairResponderBurstWindowExpiry",
+        "TestParseExecWhitelistCommaSeparated",
+        "TestParseOfferingCPUZeroFallback",
+        "TestParseOfferingTrailingComma",
+        "TestQUICTransportCloseIdempotent",
+        "TestResolve_CacheHit",
+        "TestSelfUpdateWithRealHTTPServer",
+        "TestSendLoopSendsResultNew",
+        "TestServeRange_CacheHitWrongSize",
+        "TestStartForwardProxyBoundPort",
+        "TestTransportCloseIdempotent",
+        "TestTransportManagerNotConnectedSend",
+        "TestUnmarshalDataChannelOfferInvalid",
+        "TestWSTransportReceiveWithRealWS"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageDisabledFlag|TestAgentSendStreamFrameContextDone|TestBuildLightningAISetupNoGPU|TestCopyStreamToCorePipeCloseCausesExit|TestDoDeleteFileRejectsRelative|TestDoExecEcho|TestDoOptimizeLinuxAlpine|TestDoQuarantinePeerStopStart|TestDoRemoveWorkloadNonexistent|TestDoSelfUpdateInvalidURL|TestDoWriteFileWritesBytesAndVerifiesHash|TestEdgeParseSingleRangeOutOfBounds|TestEdgeValidateOriginLoopbackIP|TestExecLargeOutputBoundedProperty|TestExecuteListWorkloads|TestExecuteShutdown|TestForwardProxyHandler|TestHandleDownload_NoToken|TestHandleProxyClientInvalidMethod|TestHandleStorageHead|TestHandleStorageRequestGetNotFound|TestHandleStreamFrameOpenInvalid|TestObjectPath|TestPacketpairResponderBurstWindowExpiry|TestParseExecWhitelistCommaSeparated|TestParseOfferingCPUZeroFallback|TestParseOfferingTrailingComma|TestQUICTransportCloseIdempotent|TestResolve_CacheHit|TestSelfUpdateWithRealHTTPServer|TestSendLoopSendsResultNew|TestServeRange_CacheHitWrongSize|TestStartForwardProxyBoundPort|TestTransportCloseIdempotent|TestTransportManagerNotConnectedSend|TestUnmarshalDataChannelOfferInvalid|TestWSTransportReceiveWithRealWS)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-16",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-16-attempt01",
+      "job_sha256": "70aa64f287ca04e1635aa277256b62e88ada94e2448e08526aecef259aa226ea",
+      "selected_root_tests": [
+        "TestAdvertiseStorageNilConn",
+        "TestAgentShutdownNilConn",
+        "TestBuildLightningAISetupNoToken",
+        "TestDefaultEdgeCacheDir",
+        "TestDoDeleteFileRemovesFile",
+        "TestDoExecLongCommand",
+        "TestDoOptimizeLinuxArch",
+        "TestDoQuarantinePeerUnblock",
+        "TestDoRestartServiceInvalidService",
+        "TestDoSelfUpdateMirrorEnv",
+        "TestEdgeCacheResolveNilContext",
+        "TestEdgeParseSingleRangePartialEnd",
+        "TestEdgeValidateOriginPrivateAllowed",
+        "TestExecNormalChildrenTerminatedProperty",
+        "TestExecuteMkdir",
+        "TestExecuteTurboFetch",
+        "TestHandleDataChannelInvalidOffer",
+        "TestHandleDownload_ResolveFails",
+        "TestHandleProxyClientInvalidMethodV2",
+        "TestHandleStorageMethodNotAllowed",
+        "TestHandleStorageRequestMKCOL",
+        "TestHeartbeatOfferingCapacityProperty",
+        "TestOpenDataChannelInvalidPort",
+        "TestPacketpairResponderConcurrentSources",
+        "TestParseExecWhitelistDefault",
+        "TestParseOfferingCaseInsensitivity",
+        "TestParseOfferingZeroValues",
+        "TestQUICTransportDialFails",
+        "TestResolve_CacheMissFetchesFromCore",
+        "TestSendHeartbeatSendsToConn",
+        "TestSendLoopSendsStateEvent",
+        "TestServiceSnapshot",
+        "TestStartForwardProxyOnZeroPort",
+        "TestTransportManagerConcurrentDial",
+        "TestTransportManagerNotConnectedSendReceive",
+        "TestWSSchemeDefault",
+        "TestWSTransportSendNoConnection"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageNilConn|TestAgentShutdownNilConn|TestBuildLightningAISetupNoToken|TestDefaultEdgeCacheDir|TestDoDeleteFileRemovesFile|TestDoExecLongCommand|TestDoOptimizeLinuxArch|TestDoQuarantinePeerUnblock|TestDoRestartServiceInvalidService|TestDoSelfUpdateMirrorEnv|TestEdgeCacheResolveNilContext|TestEdgeParseSingleRangePartialEnd|TestEdgeValidateOriginPrivateAllowed|TestExecNormalChildrenTerminatedProperty|TestExecuteMkdir|TestExecuteTurboFetch|TestHandleDataChannelInvalidOffer|TestHandleDownload_ResolveFails|TestHandleProxyClientInvalidMethodV2|TestHandleStorageMethodNotAllowed|TestHandleStorageRequestMKCOL|TestHeartbeatOfferingCapacityProperty|TestOpenDataChannelInvalidPort|TestPacketpairResponderConcurrentSources|TestParseExecWhitelistDefault|TestParseOfferingCaseInsensitivity|TestParseOfferingZeroValues|TestQUICTransportDialFails|TestResolve_CacheMissFetchesFromCore|TestSendHeartbeatSendsToConn|TestSendLoopSendsStateEvent|TestServiceSnapshot|TestStartForwardProxyOnZeroPort|TestTransportManagerConcurrentDial|TestTransportManagerNotConnectedSendReceive|TestWSSchemeDefault|TestWSTransportSendNoConnection)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-17",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-17-attempt01",
+      "job_sha256": "9fbdcd3400b3ae4b7f8be9232f6650076171fa202900a2e4a11805f90cd90039",
+      "selected_root_tests": [
+        "TestAdvertiseStorageNoConn",
+        "TestAgentShutdownNoConn",
+        "TestBuildWorkloadStartCmdColab",
+        "TestDefaultEdgeCacheDirAlt",
+        "TestDoDeployWatchdogFullSuccess",
+        "TestDoExecMissingCmd",
+        "TestDoOptimizeLinuxDefaultFamily",
+        "TestDoQuarantinePeerUnblockAction",
+        "TestDoRestartServiceMissingParam",
+        "TestDoSelfUpdateRequestFails",
+        "TestEdgeHTTPClientDefault",
+        "TestEdgeParseSingleRangeStartAfterEnd",
+        "TestEdgeValidateOriginPublic",
+        "TestExecProcessCapturePartitionAndConcurrencyProperty",
+        "TestExecuteOpenDataChannel",
+        "TestExecuteUnknownAction",
+        "TestHandleDownloadCachedObjectServe",
+        "TestHandleHealth",
+        "TestHandleProxyClientRegularHTTP",
+        "TestHandleStorageMkcol",
+        "TestHandleStorageRequestMethodNotAllowed",
+        "TestHeartbeatOfferingDiscoveryFailureClearsCapacity",
+        "TestOpenDataChannelMissingParams",
+        "TestPacketpairResponderFirstProbeDispersionZero",
+        "TestParseExecWhitelistFromEnv",
+        "TestParseOfferingDiskLarge",
+        "TestParseServicesEmpty",
+        "TestQUICTransportDialSuccess",
+        "TestResolve_CoreReturnsInvalid",
+        "TestSendHeartbeatWithNilStats",
+        "TestSendLoopSendsStreamFrame",
+        "TestServiceSnapshotEdgeCase",
+        "TestStartForwardProxyPortZero",
+        "TestTransportManagerDialFallbackSucceeds",
+        "TestTransportManagerPrimaryFailsFallbackSucceeds",
+        "TestWSSchemeForPort443",
+        "TestWSTransportSendReceive"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageNoConn|TestAgentShutdownNoConn|TestBuildWorkloadStartCmdColab|TestDefaultEdgeCacheDirAlt|TestDoDeployWatchdogFullSuccess|TestDoExecMissingCmd|TestDoOptimizeLinuxDefaultFamily|TestDoQuarantinePeerUnblockAction|TestDoRestartServiceMissingParam|TestDoSelfUpdateRequestFails|TestEdgeHTTPClientDefault|TestEdgeParseSingleRangeStartAfterEnd|TestEdgeValidateOriginPublic|TestExecProcessCapturePartitionAndConcurrencyProperty|TestExecuteOpenDataChannel|TestExecuteUnknownAction|TestHandleDownloadCachedObjectServe|TestHandleHealth|TestHandleProxyClientRegularHTTP|TestHandleStorageMkcol|TestHandleStorageRequestMethodNotAllowed|TestHeartbeatOfferingDiscoveryFailureClearsCapacity|TestOpenDataChannelMissingParams|TestPacketpairResponderFirstProbeDispersionZero|TestParseExecWhitelistFromEnv|TestParseOfferingDiskLarge|TestParseServicesEmpty|TestQUICTransportDialSuccess|TestResolve_CoreReturnsInvalid|TestSendHeartbeatWithNilStats|TestSendLoopSendsStreamFrame|TestServiceSnapshotEdgeCase|TestStartForwardProxyPortZero|TestTransportManagerDialFallbackSucceeds|TestTransportManagerPrimaryFailsFallbackSucceeds|TestWSSchemeForPort443|TestWSTransportSendReceive)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-18",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-18-attempt01",
+      "job_sha256": "c3f1ff6680c3b70cd06fdb9980fb0d608c169aa293f60d3cada2e81e13d563a1",
+      "selected_root_tests": [
+        "TestAdvertiseStorageWithWSConnection",
+        "TestAgentWriteWS",
+        "TestBuildWorkloadStartCmdCustom",
+        "TestDefaultEdgeCacheDirCoverage",
+        "TestDoDeployWatchdogRealHTTPServer",
+        "TestDoExecWhitelistAllowed",
+        "TestDoOptimizeLinuxDefaultInit",
+        "TestDoQuarantinePeerUnknownAct",
+        "TestDoRestartServiceNonExistent",
+        "TestDoSelfUpdateSmallBinary",
+        "TestEdgeHTTPClientInsecure",
+        "TestEdgeParseSingleRangeSuffix",
+        "TestEnsureTLSConfig",
+        "TestExecProcessPropertyHelper",
+        "TestExecuteOptimize",
+        "TestExecuteUpdateConfig",
+        "TestHandleDownloadEmptyToken",
+        "TestHandleProxyClientBadRequest",
+        "TestHandleProxyClientRegularHTTPSuccess",
+        "TestHandleStoragePutFile",
+        "TestHandleStorageRequestPut",
+        "TestJitterRange",
+        "TestOpenDataChannelReceiveAndSend",
+        "TestPacketpairResponderInvalidPacket",
+        "TestParseExecWhitelistStar",
+        "TestParseOfferingDiskOnly",
+        "TestParseServicesInvalidSkips",
+        "TestQUICTransportDialTCPFallback",
+        "TestResolve_CoreUnreachable",
+        "TestSendHeartbeatWithNoConnection",
+        "TestSendShutdownNilConn",
+        "TestSetDownloadHeaders",
+        "TestStartForwardProxyWithInvalidPort",
+        "TestTransportManagerDialNoTransport",
+        "TestTransportManagerPrimarySuccess",
+        "TestWSSchemeForPort9090",
+        "TestWriteFileChunkOverwrite"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAdvertiseStorageWithWSConnection|TestAgentWriteWS|TestBuildWorkloadStartCmdCustom|TestDefaultEdgeCacheDirCoverage|TestDoDeployWatchdogRealHTTPServer|TestDoExecWhitelistAllowed|TestDoOptimizeLinuxDefaultInit|TestDoQuarantinePeerUnknownAct|TestDoRestartServiceNonExistent|TestDoSelfUpdateSmallBinary|TestEdgeHTTPClientInsecure|TestEdgeParseSingleRangeSuffix|TestEnsureTLSConfig|TestExecProcessPropertyHelper|TestExecuteOptimize|TestExecuteUpdateConfig|TestHandleDownloadEmptyToken|TestHandleProxyClientBadRequest|TestHandleProxyClientRegularHTTPSuccess|TestHandleStoragePutFile|TestHandleStorageRequestPut|TestJitterRange|TestOpenDataChannelReceiveAndSend|TestPacketpairResponderInvalidPacket|TestParseExecWhitelistStar|TestParseOfferingDiskOnly|TestParseServicesInvalidSkips|TestQUICTransportDialTCPFallback|TestResolve_CoreUnreachable|TestSendHeartbeatWithNoConnection|TestSendShutdownNilConn|TestSetDownloadHeaders|TestStartForwardProxyWithInvalidPort|TestTransportManagerDialNoTransport|TestTransportManagerPrimarySuccess|TestWSSchemeForPort9090|TestWriteFileChunkOverwrite)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-19",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-19-attempt01",
+      "job_sha256": "fb3dca59002f86b2127bdbbb06f82b696629d0069be96d033e069ad40486ee7e",
+      "selected_root_tests": [
+        "TestAgentCloseStreamNonexistent",
+        "TestAgentWriteWSWithTimeout",
+        "TestBuildWorkloadStartCmdLightning",
+        "TestDefaultEdgeCacheDirFromEnv",
+        "TestDoDeployWatchdogSmallBinary",
+        "TestDoExecWhitelistBlock",
+        "TestDoOptimizeLinuxFedora",
+        "TestDoQuarantinePeerUnknownAction",
+        "TestDoRestartServiceSystemd",
+        "TestDoShutdownReturnsSuccess",
+        "TestEdgeHTTPClientInsecureFallback",
+        "TestEdgeParseSingleRangeSuffixTooLarge",
+        "TestEnsureTLSConfigCustomPath",
+        "TestExecTimeoutProcessGroupProperty",
+        "TestExecuteQuarantinePeer",
+        "TestExecuteWriteFile",
+        "TestHandleDownloadHeadNoObject",
+        "TestHandleProxyClientBadRequestEmpty",
+        "TestHandleProxyClientRelativeURL",
+        "TestHandleStoragePutInSubdir",
+        "TestHandleStorageRequestPutInSymlinkedPath",
+        "TestJitterZeroInput",
+        "TestOpenDataChannelReceiveWithBadToken",
+        "TestParseAddrEmptyDefault",
+        "TestParseExecWhitelistTrustedExec",
+        "TestParseOfferingEdgeCases",
+        "TestParseServicesMultiple",
+        "TestQUICTransportNotConnected",
+        "TestRunWithTimeoutCommandError",
+        "TestSendHeartbeatWithOffering",
+        "TestSendShutdownWritesMessage",
+        "TestSetDownloadHeadersNoContentType",
+        "TestStartStorageServerAndShutdown",
+        "TestTransportManagerDialOnlyFallbackFails",
+        "TestTransportManagerReceive",
+        "TestWSSchemeForPortIntegration",
+        "TestWsSchemeForPortTLS"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAgentCloseStreamNonexistent|TestAgentWriteWSWithTimeout|TestBuildWorkloadStartCmdLightning|TestDefaultEdgeCacheDirFromEnv|TestDoDeployWatchdogSmallBinary|TestDoExecWhitelistBlock|TestDoOptimizeLinuxFedora|TestDoQuarantinePeerUnknownAction|TestDoRestartServiceSystemd|TestDoShutdownReturnsSuccess|TestEdgeHTTPClientInsecureFallback|TestEdgeParseSingleRangeSuffixTooLarge|TestEnsureTLSConfigCustomPath|TestExecTimeoutProcessGroupProperty|TestExecuteQuarantinePeer|TestExecuteWriteFile|TestHandleDownloadHeadNoObject|TestHandleProxyClientBadRequestEmpty|TestHandleProxyClientRelativeURL|TestHandleStoragePutInSubdir|TestHandleStorageRequestPutInSymlinkedPath|TestJitterZeroInput|TestOpenDataChannelReceiveWithBadToken|TestParseAddrEmptyDefault|TestParseExecWhitelistTrustedExec|TestParseOfferingEdgeCases|TestParseServicesMultiple|TestQUICTransportNotConnected|TestRunWithTimeoutCommandError|TestSendHeartbeatWithOffering|TestSendShutdownWritesMessage|TestSetDownloadHeadersNoContentType|TestStartStorageServerAndShutdown|TestTransportManagerDialOnlyFallbackFails|TestTransportManagerReceive|TestWSSchemeForPortIntegration|TestWsSchemeForPortTLS)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION-09-REGRESSION-20",
+      "cohort_id": "application09-affected-regressions",
+      "attempt_id": "regression09-shard-20-attempt01",
+      "job_sha256": "d119ec33e0934f23d9212f2c789cf7ef12e58786842d8e8b70e26fd6b6bbc736",
+      "selected_root_tests": [
+        "TestAgentHeartbeatSampleEnvelope",
+        "TestBuildColabSetup",
+        "TestCollectLenHelper",
+        "TestDeployWatchdogCustomURL",
+        "TestDoDeployWatchdogWriteError",
+        "TestDoExecWithStateEvent",
+        "TestDoOptimizeOnNonLinux",
+        "TestDoQuarantinePeerValidIP",
+        "TestDoRestartVPSMissingReason",
+        "TestDoTurboFetchFullFile",
+        "TestEdgeParseSingleRangeBasic",
+        "TestEdgeParseSingleRangeZeroSize",
+        "TestEnsureTLSConfigReusesCert",
+        "TestExecuteCanceledFullResultQueueProperty",
+        "TestExecuteRemoveWorkload",
+        "TestExecuteWriteFileChunk",
+        "TestHandleDownloadHeadRequest",
+        "TestHandleProxyClientBadRequestNew",
+        "TestHandleProxyClientShortRead",
+        "TestHandleStoragePutWithPathClean",
+        "TestHandleStorageRequestSlashPath",
+        "TestKernelTuneHonestReport",
+        "TestOpenDataChannelSendMissingFile",
+        "TestParseAddrHostOnly",
+        "TestParseOfferingAllFields",
+        "TestParseOfferingEmptyString",
+        "TestParseServicesSingle",
+        "TestQUICTransportReceiveNotConnected",
+        "TestRunWithTimeoutStr",
+        "TestSendLifespan",
+        "TestSendStateEventBufferedChannel",
+        "TestSetDownloadHeadersNoMeta",
+        "TestStartStorageServerResponds",
+        "TestTransportManagerDialPrimaryAndFallbackBothFail",
+        "TestTransportManagerSend",
+        "TestWSSchemeFromEnv"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=180s",
+            "-run",
+            "^(TestAgentHeartbeatSampleEnvelope|TestBuildColabSetup|TestCollectLenHelper|TestDeployWatchdogCustomURL|TestDoDeployWatchdogWriteError|TestDoExecWithStateEvent|TestDoOptimizeOnNonLinux|TestDoQuarantinePeerValidIP|TestDoRestartVPSMissingReason|TestDoTurboFetchFullFile|TestEdgeParseSingleRangeBasic|TestEdgeParseSingleRangeZeroSize|TestEnsureTLSConfigReusesCert|TestExecuteCanceledFullResultQueueProperty|TestExecuteRemoveWorkload|TestExecuteWriteFileChunk|TestHandleDownloadHeadRequest|TestHandleProxyClientBadRequestNew|TestHandleProxyClientShortRead|TestHandleStoragePutWithPathClean|TestHandleStorageRequestSlashPath|TestKernelTuneHonestReport|TestOpenDataChannelSendMissingFile|TestParseAddrHostOnly|TestParseOfferingAllFields|TestParseOfferingEmptyString|TestParseServicesSingle|TestQUICTransportReceiveNotConnected|TestRunWithTimeoutStr|TestSendLifespan|TestSendStateEventBufferedChannel|TestSetDownloadHeadersNoMeta|TestStartStorageServerResponds|TestTransportManagerDialPrimaryAndFallbackBothFail|TestTransportManagerSend|TestWSSchemeFromEnv)$",
+            "./cmd/agent"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 25,
+          "forbidden_output": [
+            "WARNING: DATA RACE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-SYSTEM-TAGGED-01",
+      "cohort_id": "application09-affected-system",
+      "attempt_id": "system09-shard-1-attempt01",
+      "job_sha256": "4b35a5ce1143a84247a3fe43ec90a0166b37d757d79c5b484a046b7d072121f1",
+      "selected_root_tests": [
+        "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+        "TestRealProcess_StatePathsUnderDataDir",
+        "TestRealProcess_GuestSessionExecDenied"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-tags=system",
+            "-timeout=300s",
+            "-run",
+            "^(TestRealProcess_DataDirUsesNEXUS_DATA_DIR|TestRealProcess_StatePathsUnderDataDir|TestRealProcess_GuestSessionExecDenied)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 360,
+          "min_tests": 3,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_DataDirUsesNEXUS_DATA_DIR\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_StatePathsUnderDataDir\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestSessionExecDenied\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-SYSTEM-TAGGED-02",
+      "cohort_id": "application09-affected-system",
+      "attempt_id": "system09-shard-2-attempt01",
+      "job_sha256": "be26cd0d07d3d8c6cf3736ec91e46f93108b5303fbf1d3278f8b070053661a2d",
+      "selected_root_tests": [
+        "TestRealProcess_WSAuthRejectsBadToken",
+        "TestRealProcess_DefaultDataRootNotCWD",
+        "TestRealProcess_GuestSessionExecAllowWhoami"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-tags=system",
+            "-timeout=300s",
+            "-run",
+            "^(TestRealProcess_WSAuthRejectsBadToken|TestRealProcess_DefaultDataRootNotCWD|TestRealProcess_GuestSessionExecAllowWhoami)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 360,
+          "min_tests": 3,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_WSAuthRejectsBadToken\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_DefaultDataRootNotCWD\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestSessionExecAllowWhoami\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-SYSTEM-TAGGED-03",
+      "cohort_id": "application09-affected-system",
+      "attempt_id": "system09-shard-3-attempt01",
+      "job_sha256": "88ec3e0bd224c6c9a84a87f16cdc7e02c7448751f559a89cd6b85a4756414e27",
+      "selected_root_tests": [
+        "TestRealProcess_APIAuthzBearerRequired",
+        "TestRealProcess_TwoCoresIsolatedDataDirs",
+        "TestRealProcess_MemberSessionMatrix"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-tags=system",
+            "-timeout=300s",
+            "-run",
+            "^(TestRealProcess_APIAuthzBearerRequired|TestRealProcess_TwoCoresIsolatedDataDirs|TestRealProcess_MemberSessionMatrix)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 360,
+          "min_tests": 3,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_APIAuthzBearerRequired\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_TwoCoresIsolatedDataDirs\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_MemberSessionMatrix\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-SYSTEM-TAGGED-04",
+      "cohort_id": "application09-affected-system",
+      "attempt_id": "system09-shard-4-attempt01",
+      "job_sha256": "0cf2e3cdf11897bcaad6755dbee233fadd0264a7f9596b1bdf63c4b51f919cad",
+      "selected_root_tests": [
+        "TestClientSource_NoAuthTokenInQuery",
+        "TestRealProcess_GuestCommandPolicyCheck"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-tags=system",
+            "-timeout=300s",
+            "-run",
+            "^(TestClientSource_NoAuthTokenInQuery|TestRealProcess_GuestCommandPolicyCheck)$",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 360,
+          "min_tests": 2,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestClientSource_NoAuthTokenInQuery\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestRealProcess_GuestCommandPolicyCheck\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-PROPERTIES-NEXUS",
+      "cohort_id": "application09-new-properties",
+      "attempt_id": "application09-properties-nexus-attempt01",
+      "job_sha256": "15b68135ba1964316cf04f51d2aad469e1e2bad46c1b5da2aacb96ca4c93c728",
+      "selected_root_tests": [
+        "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+        "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+        "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP",
+        "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient",
+        "TestStatePath08ExplicitRootOwnsAudit",
+        "TestStatePath08DefaultRootOwnsAudit",
+        "TestStatePath08SameIDSeparateRoots",
+        "TestStatePath08LegacyStateCannotBeSilentlyReplaced"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=240s",
+            "-run",
+            "^(TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty|TestVolumeDecreaseDoesNotBlacklistFollowingRequests|TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP|TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient|TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+            "./internal/ddos",
+            "./cmd/server/middleware",
+            "./cmd/server"
+          ],
+          "cwd": "nexus",
+          "timeout_seconds": 300,
+          "min_tests": 8,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestVolumeDecreaseDoesNotBlacklistFollowingRequests\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestStatePath08ExplicitRootOwnsAudit\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestStatePath08DefaultRootOwnsAudit\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestStatePath08SameIDSeparateRoots\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestStatePath08LegacyStateCannotBeSilentlyReplaced\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-PROPERTIES-SENTRY",
+      "cohort_id": "application09-new-properties",
+      "attempt_id": "application09-properties-sentry-attempt01",
+      "job_sha256": "5396e146e07561b036b9564b475a47fc3ab6266c1033a3e4fecc9a4ee0bb2ae7",
+      "selected_root_tests": [
+        "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+        "TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty",
+        "TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty",
+        "TestLegacyClientCredentialTransportProperties"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "go",
+            "test",
+            "-json",
+            "-race",
+            "-count=1",
+            "-p=2",
+            "-parallel=2",
+            "-timeout=240s",
+            "-run",
+            "^(TestInitialHeartbeatUnavailableTelemetryFailsClosed|TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty|TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty|TestLegacyClientCredentialTransportProperties)$",
+            "./cmd/agent",
+            "./cmd/client"
+          ],
+          "cwd": "sentry",
+          "timeout_seconds": 300,
+          "min_tests": 4,
+          "expected_exit": 0,
+          "forbidden_output": [
+            "WARNING: DATA RACE",
+            "build failed",
+            "syntax error",
+            "\"Action\":\"skip\""
+          ],
+          "required_output": [
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestInitialHeartbeatUnavailableTelemetryFailsClosed\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestConnectLoopCancelBlockedInitialWriteClosesPrivateTransportProperty\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestConnectLoopCancelAfterInitialWritePreventsPublicationProperty\"",
+            "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestLegacyClientCredentialTransportProperties\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "APPLICATION09-HANDOFF-VALIDATOR",
+      "cohort_id": "application09-handoff-validator",
+      "attempt_id": "handoff09-attempt01",
+      "job_sha256": "2ec1d4d288af0d09ccaf3681da76d30b307480537b58a4bc6d094eadd3049911",
+      "selected_root_tests": [],
+      "commands": [
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts/reality",
+            "-p",
+            "test_verify_handoff.py",
+            "-v"
+          ],
+          "timeout_seconds": 60,
+          "min_tests": 32,
+          "expected_exit": 0,
+          "required_output": [
+            "Ran 32 tests",
+            "OK"
+          ],
+          "forbidden_output": [
+            "FAILED",
+            "Traceback",
+            "skipped="
+          ]
+        }
+      ]
+    }
+  ],
+  "oracle_provenance": {
+    "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "format_paths": [
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/statepath08_independent_property_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "sentry/cmd/client/main.go",
+      "sentry/cmd/client/credential_transport_property_test.go"
+    ],
+    "go_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "gofmt_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+    "format_output_path": "audit/reality/raw/format08/format-output.json",
+    "format_output_sha256": "5e7b0e895dd77c581e8d953ca8b7725300e9495aad1549934700a6106ddca2ec",
+    "format_worker_node": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "registered_format_target": "node-19",
+    "format_input_sha256": "b84acf19be2b85c4ce4a6c50eca280bd602e7d89885360874e5876562a69ec88",
+    "format_changed_paths": [],
+    "source09_format": {
+      "path": "audit/reality/format09-result.json",
+      "bytes": 2598,
+      "sha256": "ad1d3b81402442733b81fe8b1f2ee870f3de0fde11c852f39a04e9e85dd079a3"
+    }
+  }
+}

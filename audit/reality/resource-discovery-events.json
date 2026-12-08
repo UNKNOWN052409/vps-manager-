@@ -1,0 +1,68 @@
+{
+  "observations": [
+    {
+      "attempt": 1,
+      "controller": "unreachable",
+      "fallbacks": "unreachable",
+      "exit_code": 1
+    },
+    {
+      "attempt": 2,
+      "controller": "reachable",
+      "exit_code": 1,
+      "error": "unsupported --help; scheduler advertised status|run|all|batch|ray"
+    },
+    {
+      "attempt": 3,
+      "controller": "reachable",
+      "exit_code": 0,
+      "nodes_eligible": 20,
+      "nodes_total": 20,
+      "nproc_sum": 50,
+      "available_memory_mib_sum": 285692,
+      "scope": "scheduler status, not independently verified cgroup capacity",
+      "raw_status": "20/20 ready, head nproc12, other19 nproc2 each"
+    },
+    {
+      "attempt": 4,
+      "controller": "reachable",
+      "exit_code": 1,
+      "error": "msc rs batch without --tasks-file panicked; no tasks dispatched",
+      "role": "CLI contract discovery"
+    },
+    {
+      "attempt": 5,
+      "scope": "First 20-task resource probe",
+      "status": "SCRIPT_MISSING_ON_PEERS",
+      "fallback": "all retried on head",
+      "result": "20 tasks; one physical host; not multinode evidence"
+    },
+    {
+      "attempt": 6,
+      "scope": "self-contained discovery",
+      "status": "PASS",
+      "probe_jobs": 20,
+      "unique_hosts": 19,
+      "fetch_jobs": 1,
+      "evidence": "raw/discovery-20261207.txt"
+    },
+    {
+      "attempt": 7,
+      "scope": "quota and short SHA calibration",
+      "status": "PARTIAL",
+      "quota_jobs": 20,
+      "unique_hosts": 20,
+      "calibrations_passed": 19,
+      "calibration_failed": 1,
+      "reason": "Head Python3.14 forkserver inline function unavailable",
+      "evidence": "raw/capacity-20261207.txt"
+    },
+    {
+      "attempt": 8,
+      "scope": "Manager evidence download and revision comparison",
+      "status": "CONNECTION_RESET",
+      "recorded_utc": "2026-12-07T08:53:17.008Z",
+      "note": "No source/prod action inferred from scheduler completion; recovering outputs before retrying"
+    }
+  ]
+}

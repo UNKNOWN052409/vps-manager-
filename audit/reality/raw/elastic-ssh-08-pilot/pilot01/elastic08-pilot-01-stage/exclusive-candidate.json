@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "frozen_at_utc": "2026-12-07T18:28:06.186Z",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "source_count": 761,
+  "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+  "staged_files": {
+    "source08-packet.json.z": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "format-oracle-08.json": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "master-source08-closure.json": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b",
+    "closure-proof.json": "57cdc7a9e004bc6d264d1551fe3bded275938d82e45fc75489df13b064a5f355",
+    "tasks.json": "f208a89f485f7c73cf4bd1771b75a48242c98583ace753da5cec3caffc4f1ef4",
+    "pilot-test-harness.json.z": "0f4d066143dbadbab0b6d40a46d77a8c7f76432df91b3174db2af1c4c59027d2",
+    "job-command-A.py": "2982afdc89205396852bbb4ab08362dc17799735335e7d661c5424f38d232ab0",
+    "job-command-B.py": "08e9ffe5a189798500c6b907c7bdf9918b969daef32fe90238263f4e12ad5bbd",
+    "run-elastic08-pilot.py": "8e370e813d4f5cde088bdd0cf468502188c4fc01091d2d0c0b7c4162ae01da53",
+    "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+    "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18"
+  },
+  "controller_sources": [
+    "scripts/reality/distribute_snapshot.py",
+    "scripts/reality/elastic_scheduler.py",
+    "scripts/reality/elastic_ssh.py",
+    "scripts/reality/packet_worker.py",
+    "scripts/reality/run_source_job.py"
+  ],
+  "auxiliary_test_harness": {
+    "archive_sha256": "0f4d066143dbadbab0b6d40a46d77a8c7f76432df91b3174db2af1c4c59027d2",
+    "remote_root": "/tmp/omegavps-elastic08-harness-0f4d066143dbadbab0b6",
+    "files": {
+      "test_source08_part_a.py": "2982afdc89205396852bbb4ab08362dc17799735335e7d661c5424f38d232ab0",
+      "test_source08_part_b.py": "08e9ffe5a189798500c6b907c7bdf9918b969daef32fe90238263f4e12ad5bbd"
+    },
+    "scope": "Two new bounded live unittest modules outside immutable source08; complete distinct source partitions plus actual kernel/cgroup observations."
+  },
+  "bounds": {
+    "registered_peers": 20,
+    "preflight_parallel": 4,
+    "preflight_ssh_seconds": 12,
+    "preexecution_wall_seconds": 240,
+    "actual_peer_negative_contracts": 9,
+    "actual_controller_local_denials": 3,
+    "task_count": 2,
+    "max_attempts_per_task": 1,
+    "positive_driver_deadline_seconds": 120,
+    "task_timeout_seconds": 90,
+    "command_timeout_seconds": 20,
+    "max_parallel": 2,
+    "global_cpu_millis": 2000,
+    "global_memory_bytes": 536870912,
+    "task_cpu_millis": 1000,
+    "task_memory_bytes": 268435456,
+    "worker_memory_cap_bytes": 536870912
+  },
+  "source08_immutable": true,
+  "source06_reused": false,
+  "completed71_or82_suite_rerun": false,
+  "master_application_or_system_root_checks_included": false,
+  "registry_authority": "Complete fresh canonical registered_targets; no invented host or removed registry entry; reauthorized before every SSH connection.",
+  "negative_control_scope": "Actual unchanged embedded INSPECT/STAGE/EXECUTE: unknown controller/changed expected peer runtime/changed node over authenticated SSH; actual local controller kernel denial. No head task execution.",
+  "uncertainty_policy": "Started tasks never automatically retried; retain all failed attempts and exact original error evidence."
+}

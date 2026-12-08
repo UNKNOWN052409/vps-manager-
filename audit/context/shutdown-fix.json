@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "family": "Runtime Stop progress with concurrent metadata writers",
+  "cause": "Stop held pr.mu.RLock while calling KillGroup, which takes the same read lock. A queued metadata writer can block that nested read lock while the outer read lock prevents the writer from progressing. Stop then cannot reach its context select.",
+  "production": "sentry/internal/executor/process_runtime.go",
+  "property": "sentry/internal/executor/stop_property_test.go",
+  "property_name": "TestProcessRuntimeStopAllowsConcurrentMetadataProperty",
+  "scope": "Eight waves, 128 empty groups, eight writers with 128 SetMeta/GetMeta rounds each; channel/lock coordination, one-second caller context and independent two-second assertion watchdog. No OS processes, signals or sleeps.",
+  "implementation": "Snapshot group IDs under the read lock, release it, then invoke KillGroup.",
+  "evidence": {
+    "fixture": "../fixtures/pre-executor-metadata.json",
+    "acceptance": "results/final-delta.json"
+  },
+  "limits": "No claim of Stop idempotency, prevention of new work after Stop, or correctness of every process lifecycle interleaving.",
+  "validation": "PASS: property race count=20, old/fixed replay, and full Sentry build/vet/race. Old source fails the named watchdog assertion in wave zero. Lint remains independently red."
+}

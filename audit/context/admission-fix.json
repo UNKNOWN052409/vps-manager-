@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-07",
+  "status": "implemented; central validation pending",
+  "root_causes": [
+    {
+      "source": "nexus/internal/lb/balancer.go: original canAccept and director",
+      "detail": "canAccept read ActiveConns without the backend mutex, then director incremented under a later lock. Concurrent requests could both observe space at capacity one, reserve twice, and race with increments or releases."
+    },
+    {
+      "source": "nexus/internal/lb/balancer.go: BestBackendWithOffering and Score",
+      "detail": "Backend selection held be.mu.RLock and called Score, which reacquired that read lock. A queued admission or completion writer could block the nested read lock while waiting for its outer read lock, causing deadlock under contention."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "nexus/internal/lb/balancer.go",
+      "rationale": "Director uses tryAcquire to check circuit, capacity, and rate limits and increment ActiveConns while holding the same backend write lock. canAccept retains its signature, non-reserving behavior, guard order, reasons, and rate-token consumption while protecting capacity reads. Locked circuit and score helpers avoid recursive acquisition; admission lock order is backend mu then rlMu. A shared sync.Once in each admitted request context releases capacity and applies terminal circuit effects once across response/error callbacks and request copies. HTTP 500 remains a backend response, capacity/circuit rejection stays 503, rate rejection stays 429, and transport errors stay 502."
+    },
+    {
+      "path": "nexus/internal/lb/admission_property_test.go",
+      "rationale": "New bounded concurrency/property tests hold all successful admissions open until the independent admitted-request set is checked, then exercise normal responses, HTTP 500, transport errors, repeated hooks, and pre-completion request copies. Also tests simultaneous terminal callbacks while another request remains outstanding and checks circuit/rate behavior and canAccept compatibility."
+    },
+    {
+      "path": "audit/context/admission-fix.json",
+      "rationale": "Record the actual fix, test coverage, preservation evidence, and deferred validation."
+    }
+  ],
+  "preserved_files": [
+    {
+      "path": "nexus/internal/lb/balancer_property_test.go",
+      "policy": "Read only; preserve byte-for-byte. Existing tests and assertions were not weakened.",
+      "sha256_at_initial_read": "1dd70f99cb07635ce7b36ad8eeb9db9a82f1891bafacf9f7a2b202a986c70225",
+      "byte_for_byte_preserved_at_final_readback": true
+    }
+  ],
+  "tests_added": [
+    {
+      "name": "TestPropertyConcurrentAdmissionRespectsCapacity",
+      "workers_per_subtest": 12,
+      "rounds_per_subtest": 64,
+      "capacities": [
+        1,
+        2,
+        5
+      ],
+      "total_admission_attempts": 2304,
+      "synchronization": "All workers announce readiness before a per-round start channel is closed. Completion commands are withheld until all admission results are collected and checked.",
+      "oracle": "At the admission barrier, the independent set of backend-bearing requests must have exactly the configured capacity and equal ActiveConns; all other requests must reject for capacity with 503. After each completion barrier ActiveConns must be zero and fault count must equal the modeled first transport-error outcomes. Calls to the retained canAccept API are interleaved with real reservations.",
+      "terminal_outcomes": [
+        "HTTP 200",
+        "HTTP 500",
+        "transport error",
+        "HTTP 204 followed by error on a prior request copy",
+        "transport error followed by HTTP 500 and repeated error on a prior request copy",
+        "HTTP 500 followed by HTTP 200 and error on a prior request copy"
+      ]
+    },
+    {
+      "name": "TestAdmissionConcurrentCompletionReleasesOnce",
+      "workers_per_subtest": 2,
+      "modes": [
+        "responses",
+        "errors",
+        "mixed"
+      ],
+      "oracle": "Concurrent terminal callbacks on pre-existing request copies release only one reservation while another stays outstanding; repeated errors count at most one fault and later duplicate callbacks cannot decrement the other request."
+    },
+    {
+      "name": "TestAdmissionGuardCompatibility",
+      "cases": [
+        "canAccept consumes a rate token without reserving",
+        "capacity rejection preserves the remaining rate token and outstanding reservation",
+        "rate exhaustion rejects with 429 without reserving",
+        "open circuit rejection preserves the probe token and a half-open HTTP 500 closes the circuit as before",
+        "transport error opens the circuit once and later copied callbacks cannot heal or decrement again"
+      ]
+    }
+  ],
+  "validation": {
+    "method": "source inspection and local file readback only",
+    "tests": "not run",
+    "race_detector": "not run",
+    "build": "not run",
+    "formatter": "not run",
+    "reason": "User explicitly restricted this task to Node local file reads and edits; central cluster owns execution. No shell commands, builds, test runs, network requests, or agents were used.",
+    "central_runner": {
+      "working_directory": "nexus",
+      "command": "go test -race ./internal/lb -count=1",
+      "targeted_stress_command": "go test -race ./internal/lb -run \"TestPropertyConcurrentAdmissionRespectsCapacity|TestAdmissionConcurrentCompletionReleasesOnce|TestAdmissionGuardCompatibility\" -count=20"
+    },
+    "local_observations": [
+      "All three owned files were read back after editing.",
+      "balancer_property_test.go and balancer_test.go match their initial contents byte-for-byte.",
+      "Repository Go call sites of canAccept, circuitAllow, rlAllow, ActiveConns, and the decrement context key were inspected locally."
+    ]
+  }
+}

@@ -1,0 +1,658 @@
+{
+  "completed_unix": 1796665308.727255,
+  "documents": {
+    "final-collector-v2.log": {
+      "bytes": 495,
+      "data": "{\"status\": \"BLOCKED\", \"error_type\": \"TimeoutExpired\", \"error\": \"Command '['scp', '-q', '-P', '2222', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=yes', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'ms-terminal@ms-dm-01.tail42abc9.ts.net:/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64', '/root/projects/release04/retained/fabric-linux-arm64']' timed out after 180 seconds\", \"hostname\": \"vps-5a8c6940\"}\n",
+      "sha256": "253b7007853e43b954e32614e74cd6681ff43e12e6aa25a806fa5e7781968b99"
+    },
+    "final-collector.log": {
+      "bytes": 0,
+      "data": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-controller-receipt.json": {
+      "bytes": 427,
+      "data": {
+        "argv": [
+          "python3",
+          "/root/projects/release04/release04_collect_final.py",
+          "collect"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664668.4336932,
+        "head_hostname": "vps-5a8c6940",
+        "log_bytes": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scope": "recovery/retention/checksum controller exit; not original compiler exits",
+        "started_unix": 1796664117.2187765
+      },
+      "sha256": "274704d2f09952dbce9189dbf376545249ae38dff14d4c879db0513fa5cfa619"
+    },
+    "final-controller-v2-receipt.json": {
+      "bytes": 523,
+      "data": {
+        "argv": [
+          "python3",
+          "/root/projects/release04/release04_collect_final_v2.py",
+          "collect"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664568.6739516,
+        "head_hostname": "vps-5a8c6940",
+        "helper_sha256": "08691d34ee687d38646b37dd060fc9274905b1414382746bc7186b7d0ac935d9",
+        "log_bytes": 495,
+        "log_sha256": "253b7007853e43b954e32614e74cd6681ff43e12e6aa25a806fa5e7781968b99",
+        "scope": "final recovery/retention/checksum controller exit; not original compiler exits",
+        "started_unix": 1796664377.86944
+      },
+      "sha256": "a01b22bac985c5eba93786e898ba620e9a7471e6ba4cf2647893d6f996a7c6a6"
+    },
+    "final-controller-v3-receipt.json": {
+      "bytes": 497,
+      "data": {
+        "argv": [
+          "retrieve_existing.py"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664835.2205713,
+        "head_hostname": "vps-5a8c6940",
+        "helper_sha256": "65482bb620c70a9855b35744379b6e7c9dc61ce36c6e68f1adbf8f1847f857ba",
+        "retained_count": 2,
+        "scope": "existing artifact retrieval and strict checksums only; original compile exits UNKNOWN; no build rerun",
+        "started_unix": 1796664819.4556785,
+        "transfer_plan_sha256": "88b89053187043c178656847935a930a196f398dea591814ebbc385209387056"
+      },
+      "sha256": "60a10118a9da2396e62b044bcd03bc36a23d9d532af4757d6ffb35f9757b3251"
+    },
+    "retrieval03-error.json": {
+      "bytes": 1312,
+      "data": {
+        "completed": 2,
+        "error": "not all nine existing artifacts retained",
+        "error_type": "RuntimeError",
+        "errors": [
+          {
+            "artifact": "fabric-darwin-amd64",
+            "error": "transfer remains incomplete fabric-darwin-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-windows-amd64.exe",
+            "error": "transfer remains incomplete fabric-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-darwin-arm64",
+            "error": "transfer remains incomplete fabric-darwin-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-linux-amd64",
+            "error": "transfer remains incomplete nexus-server-linux-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-windows-amd64.exe",
+            "error": "transfer remains incomplete nexus-server-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-arm64",
+            "error": "transfer remains incomplete sentry-agent-linux-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-amd64",
+            "error": "transfer remains incomplete sentry-agent-linux-amd64",
+            "error_type": "RuntimeError"
+          }
+        ],
+        "observed_unix": 1796664835.2196326
+      },
+      "sha256": "0327f422bf5d085910d27451c7a284e8e9be5bd33180c819714e753283e274ac"
+    },
+    "retrieval03-initial.json": {
+      "bytes": 450,
+      "data": {
+        "existing_retained": [
+          {
+            "bytes": 6528000,
+            "name": "fabric-linux-arm64",
+            "sha256": "dcf268f94a214c7dfe35c9a18d671042e7908c250a16cd31f605d4f715454c4a"
+          },
+          {
+            "bytes": 7692553,
+            "name": "fabric-linux-amd64",
+            "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+          }
+        ],
+        "head_hostname": "vps-5a8c6940",
+        "no_earlier_collectors": true,
+        "observed_unix": 1796664819.992921
+      },
+      "sha256": "40501b0c1592751b7123fc07ac9d1339c5436896af7c219b32dc6798e56929a1"
+    },
+    "retrieval03-progress.json": {
+      "bytes": 1260,
+      "data": {
+        "completed": 2,
+        "errors": [
+          {
+            "artifact": "fabric-darwin-amd64",
+            "error": "transfer remains incomplete fabric-darwin-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-windows-amd64.exe",
+            "error": "transfer remains incomplete fabric-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-darwin-arm64",
+            "error": "transfer remains incomplete fabric-darwin-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-linux-amd64",
+            "error": "transfer remains incomplete nexus-server-linux-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-windows-amd64.exe",
+            "error": "transfer remains incomplete nexus-server-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-arm64",
+            "error": "transfer remains incomplete sentry-agent-linux-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-amd64",
+            "error": "transfer remains incomplete sentry-agent-linux-amd64",
+            "error_type": "RuntimeError"
+          }
+        ],
+        "head_hostname": "vps-5a8c6940",
+        "observed_unix": 1796664835.2157094
+      },
+      "sha256": "17bf72e7848c92e9612b506083ebeeaccf17c927b7e26cc281da28192d2f30eb"
+    }
+  },
+  "head_files": [
+    {
+      "bytes": 3916800,
+      "folder": "dist",
+      "mtime_ns": 1796664661987731460,
+      "name": "fabric-darwin-amd64",
+      "sha256": "807b76fcd20c3de0ec5f434233d9c6cabc5686b43fb8ead470865055684690ab"
+    },
+    {
+      "bytes": 7692553,
+      "folder": "dist",
+      "mtime_ns": 1796664367015165186,
+      "name": "fabric-linux-amd64",
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+    },
+    {
+      "bytes": 7078050,
+      "folder": "dist",
+      "mtime_ns": 1796664487833673865,
+      "name": "fabric-linux-arm64",
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+    },
+    {
+      "bytes": 7692553,
+      "folder": "retained",
+      "mtime_ns": 1796664387830769690,
+      "name": "fabric-linux-amd64",
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+    },
+    {
+      "bytes": 7078050,
+      "folder": "retained",
+      "mtime_ns": 1796664820054344000,
+      "name": "fabric-linux-arm64",
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820035343445,
+      "name": "fabric-darwin-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7477,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827118979103,
+      "name": "fabric-darwin-amd64.transport.json",
+      "sha256": "8f17d76cb6bb93d6a016675837f6711c1cbf975e3d5fcd9f77a7821ecc7a43c4"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820037343503,
+      "name": "fabric-darwin-arm64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7480,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827452939381,
+      "name": "fabric-darwin-arm64.transport.json",
+      "sha256": "46f8a4da9e0e54838c309a795f317525c907bbe9115f6debd1e7a80e214f129a"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820046343766,
+      "name": "fabric-windows-amd64.exe.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7541,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827427739523,
+      "name": "fabric-windows-amd64.exe.transport.json",
+      "sha256": "2ae62b2b83f47cd2290bf3cda0d508c58cccb20400b986985541c6862fe69162"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820106345518,
+      "name": "nexus-server-linux-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7543,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827523917650,
+      "name": "nexus-server-linux-amd64.transport.json",
+      "sha256": "e1cf7873ceebcc32f1ab819b2c63f6687512bb3db4ad501d1e8f9a3758161b68"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827121550370,
+      "name": "nexus-server-windows-amd64.exe.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7575,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664834364761881,
+      "name": "nexus-server-windows-amd64.exe.transport.json",
+      "sha256": "86b96ceb289bbf493e5e3a91f861b4e8bde5f27e56424a59073d16fa93c1c169"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827429579948,
+      "name": "sentry-agent-linux-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7512,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664835214977292,
+      "name": "sentry-agent-linux-amd64.transport.json",
+      "sha256": "05e0fd31073817a4a43776213117118851b63672688bc7d3c9e6348fbd40f603"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827455560124,
+      "name": "sentry-agent-linux-arm64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7562,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664834636785899,
+      "name": "sentry-agent-linux-arm64.transport.json",
+      "sha256": "b8d357d03651da7998d2eda02c768030510881fe75b2fbfa0a25c5464d0f616d"
+    },
+    {
+      "bytes": 6528000,
+      "folder": "retrieval03-quarantined",
+      "mtime_ns": 1796664560334779366,
+      "name": "fabric-linux-arm64.1796664820076342031.partial",
+      "sha256": "dcf268f94a214c7dfe35c9a18d671042e7908c250a16cd31f605d4f715454c4a"
+    }
+  ],
+  "head_hostname": "vps-5a8c6940",
+  "head_processes": [],
+  "helper_sha256": "3d7e8c2782548fa6dc7eed09552ae8982f839e4a2ffe66bb852edeabca9dbab2",
+  "observed_unix": 1796665300.4576523,
+  "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+  "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+  "schema": 1,
+  "workers": [
+    {
+      "observation": {
+        "hostname": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7927296,
+                "mtime_ns": 1796663422519149826,
+                "name": "fabric-windows-amd64.exe"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-windows-amd64.exe",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "71a6c4097d45bed46778aef56cbffed9c8dae3e500d8d63fd228defeb6f4e703",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe"
+          }
+        ],
+        "observed_unix": 1796665303.4951458,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-mw-01.tail42abc9.ts.net",
+        "name": "node-01"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 21979401,
+                "mtime_ns": 1796663637784363772,
+                "name": "nexus-server-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "nexus-server-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "9272c9d7569e3b4561cdb229254096f6a5ace83162cd3131048810a35f980319",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665303.4878328,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-mw-3.tail42abc9.ts.net",
+        "name": "node-03"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7078050,
+                "mtime_ns": 1796663416774243500,
+                "name": "fabric-linux-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-linux-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "f90024d16723e7131bb0f79fe1467af6fca1bd93a8ca97517fd07789accb39b0",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64"
+          }
+        ],
+        "observed_unix": 1796665303.516257,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-01.tail42abc9.ts.net",
+        "name": "node-05"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7794576,
+                "mtime_ns": 1796663426276823585,
+                "name": "fabric-darwin-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-darwin-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "a47600cb86c20e7aad9d3ea47feb1cf228112b9a3472762f0e9a0539d893a5f2",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64"
+          }
+        ],
+        "observed_unix": 1796665303.3839407,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-02.tail42abc9.ts.net",
+        "name": "node-06"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 8634633,
+                "mtime_ns": 1796663475619197058,
+                "name": "sentry-agent-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "sentry-agent-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "e585df53f49e0205a4ff89430f07bc0f9fe6b0f495aa9206547c39501e8f08de",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665306.0438735,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-03.tail42abc9.ts.net",
+        "name": "node-07"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7235906,
+                "mtime_ns": 1796663420521390845,
+                "name": "fabric-darwin-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-darwin-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "ceb1579ffe3e493ea640cd52c89c8fbc7708abce3b3cf58c6ae88454de08e781",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64"
+          }
+        ],
+        "observed_unix": 1796665306.0224755,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-04.tail42abc9.ts.net",
+        "name": "node-08"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 22258688,
+                "mtime_ns": 1796663880595619319,
+                "name": "nexus-server-windows-amd64.exe"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "nexus-server-windows-amd64.exe",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "000465f1f9000092dc23e38a1500a7e4df7e6bef7124ab2c75fce7533cf14fd2",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02"
+          }
+        ],
+        "observed_unix": 1796665305.956111,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-05.tail42abc9.ts.net",
+        "name": "node-09"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7864482,
+                "mtime_ns": 1796663454825656509,
+                "name": "sentry-agent-linux-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "sentry-agent-linux-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "001f2497952e272e4109d5d36db069e73a90ee07253bfaca3ed35da94d7590f4",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64"
+          }
+        ],
+        "observed_unix": 1796665305.969273,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-yo-node-01.tail42abc9.ts.net",
+        "name": "node-10"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+        "jobs": [
+          {
+            "binaries": [],
+            "receipts": [
+              {
+                "artifact": "nexus-server-windows-amd64.exe",
+                "error": "build exit 1",
+                "name": "result.json",
+                "original_build_exit_code": null,
+                "sha256": "817f55b89b594b1861615938276fa2c189d64cd07a9aaad1064ff7fb5323a33b",
+                "status": "BLOCKED"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe"
+          }
+        ],
+        "observed_unix": 1796665308.5065532,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-yo-node-02.tail42abc9.ts.net",
+        "name": "node-11"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7692553,
+                "mtime_ns": 1796663432323963347,
+                "name": "fabric-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "2126e7e72f286596919f3dec901d8ba5291fa46d2f86230f13e4e61a877d7850",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665308.5419133,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-unkn-node.tail42abc9.ts.net",
+        "name": "node-15"
+      }
+    }
+  ]
+}

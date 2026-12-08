@@ -1,0 +1,185 @@
+{
+  "source_manifest_sha256": "0a59ce0d9d4c4dcf5dab24abe1d4631cb84c092981d952c42c5b6ff680d30dda",
+  "status": "lint still running",
+  "checks": {
+    "python": {
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.715,
+      "output": "test_all_repository_check_and_audit_scripts_compile (test_audit_scripts.AuditScriptSyntax.test_all_repository_check_and_audit_scripts_compile) ... ok\ntest_a_failing_module_cannot_be_hidden_by_successful_siblings (test_checks.RepositoryContracts.test_a_failing_module_cannot_be_hidden_by_successful_siblings) ... ok\ntest_dependency_and_nested_checkout_instructions_are_not_local_policy (test_checks.RepositoryContracts.test_dependency_and_nested_checkout_instructions_are_not_local_policy) ... ok\ntest_duplicate_and_empty_module_sets_are_rejected (test_checks.RepositoryContracts.test_duplicate_and_empty_module_sets_are_rejected) ... ok\ntest_fresh_race_mode_reaches_every_test_process (test_checks.RepositoryContracts.test_fresh_race_mode_reaches_every_test_process) ... ok\ntest_generated_workspaces_run_each_declared_module_once (test_checks.RepositoryContracts.test_generated_workspaces_run_each_declared_module_once) ... ok\ntest_instruction_growth_and_retired_contract_copies_are_rejected (test_checks.RepositoryContracts.test_instruction_growth_and_retired_contract_copies_are_rejected) ... ok\ntest_missing_tool_is_a_failure (test_checks.RepositoryContracts.test_missing_tool_is_a_failure) ... ok\ntest_nested_rules_and_skills_cannot_bypass_context_budget (test_checks.RepositoryContracts.test_nested_rules_and_skills_cannot_bypass_context_budget) ... ok\ntest_retired_packages_cannot_return_unchecked (test_checks.RepositoryContracts.test_retired_packages_cannot_return_unchecked) ... ok\ntest_source_directory_names_do_not_skip_builds (test_checks.RepositoryContracts.test_source_directory_names_do_not_skip_builds) ... ok\ntest_swallowed_gate_failures_are_rejected (test_checks.RepositoryContracts.test_swallowed_gate_failures_are_rejected) ... ok\ntest_workspace_cannot_execute_outside_its_root (test_checks.RepositoryContracts.test_workspace_cannot_execute_outside_its_root) ... ok\ntest_regular_tool_is_extracted_with_executable_permission (test_cluster_archives.ClusterArchives.test_regular_tool_is_extracted_with_executable_permission) ... ok\ntest_streaming_checksum_includes_bytes_after_chunk_boundary (test_cluster_archives.ClusterArchives.test_streaming_checksum_includes_bytes_after_chunk_boundary) ... ok\ntest_traversal_and_special_files_are_rejected_before_extracting (test_cluster_archives.ClusterArchives.test_traversal_and_special_files_are_rejected_before_extracting) ... ok\ntest_cli_check_reports_staleness_without_writing (test_inventory.InventoryContracts.test_cli_check_reports_staleness_without_writing) ... ok\ntest_cli_reports_parse_decode_and_read_errors (test_inventory.InventoryContracts.test_cli_reports_parse_decode_and_read_errors) ... ok\ntest_nested_checkouts_are_separate_from_active_instruction_totals (test_inventory.InventoryContracts.test_nested_checkouts_are_separate_from_active_instruction_totals) ... ok\ntest_nonempty_lines_and_assertive_headings_are_retained (test_inventory.InventoryContracts.test_nonempty_lines_and_assertive_headings_are_retained) ... ok\ntest_reviews_require_matching_document_and_fresh_source_bytes (test_inventory.InventoryContracts.test_reviews_require_matching_document_and_fresh_source_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.363s\n\nOK\n",
+      "output_sha256": "9f27652584e241ce661216fa160800a113b4ea75ade466466f3b8b1993758046",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "policy": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "exit_code": 0,
+      "seconds": 0.129,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "stop_stress": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "test",
+        "-race",
+        "-count=20",
+        "-timeout=90s",
+        "-run",
+        "^TestProcessRuntimeStopAllowsConcurrentMetadataProperty$",
+        "./internal/executor"
+      ],
+      "exit_code": 0,
+      "seconds": 4.499,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/executor\t1.598s\n",
+      "output_sha256": "07011e3a57ba9475e4ffd37c6978b92f44eeb937bc328961cd2f9c53d185adcb",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "stop_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_stop"
+      ],
+      "exit_code": 0,
+      "seconds": 4.75,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"executor_stop\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"aeaaf6a4968271cc7206220757b0c5b45bb54f3d42e4d49b607899f6a2188b89\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestProcessRuntimeStopAllowsConcurrentMetadataProperty)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/executor\\t0.015s\\n\",\"output_sha256\":\"19561c7ced3b116c4f1bea0f2bb4854ad140d52053ffb0229cd1314bf9739146\",\"observed_test_failures\":[],\"compile_failure\":false},\"pre_fix\":{\"exit_code\":1,\"output\":\"--- FAIL: TestProcessRuntimeStopAllowsConcurrentMetadataProperty (2.00s)\\n    stop_property_test.go:72: wave 0: Stop blocked past its caller deadline (context deadline exceeded); possible nested runtime read lock\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor\\t2.004s\\nFAIL\\n\",\"output_sha256\":\"9b463e7f8ccb27e58f7c74e96ee9f44d4486f12172b3a286aef1b8d2a425135f\",\"observed_test_failures\":[\"TestProcessRuntimeStopAllowsConcurrentMetadataProperty\"],\"compile_failure\":false}}}\n",
+      "output_sha256": "a9b1161ca384e1dbf6b498ed1bee969713dfc7f26b84016cab01ce6d545ace58",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "metadata_red_green": {
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/audit/red_green.py",
+        "--case",
+        "executor_meta"
+      ],
+      "exit_code": 0,
+      "seconds": 5.046,
+      "output": "AUDIT_RED_GREEN_JSON {\"case\":\"executor_meta\",\"regression_sensitive\":true,\"pre_fix_source_sha256\":\"aeaaf6a4968271cc7206220757b0c5b45bb54f3d42e4d49b607899f6a2188b89\",\"command\":[\"/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go\",\"test\",\"-count=1\",\"-run\",\"^(TestProcessRuntimeMetadataSnapshotsDoNotAlias)$\",\"./internal/executor\"],\"results\":{\"fixed\":{\"exit_code\":0,\"output\":\"ok  \\tgithub.com/omega-vps/sentry/internal/executor\\t0.040s\\n\",\"output_sha256\":\"9a0c46bd4ec90ad87e03b093e4235e90c5f2d4c3ffadb67357fd02a753b6ff25\",\"observed_test_failures\":[],\"compile_failure\":false},\"pre_fix\":{\"exit_code\":1,\"output\":\"Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\", \\\"key-5\\\", \\\"key-6\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\", \\\"key-5\\\":\\\"environment\\\", \\\"key-6\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\", \\\"key-5\\\":\\\"label\\\", \\\"key-6\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:5, Reason:\\\"key-5\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:6, Reason:\\\"key-6\\\"}}}\\n    --- FAIL: TestProcessRuntimeMetadataSnapshotsDoNotAlias/size=8 (0.00s)\\n        snapshot_property_test.go:111: SetMeta retained caller-owned data: got &executor.ProcessMeta{ID:42, Command:\\\"changed\\\", Args:[]string{\\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"changed\\\", \\\"appended\\\"}, Env:map[string]string{\\\"added\\\":\\\"environment\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\", \\\"key-7\\\":\\\"changed\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"added\\\":\\\"label\\\", \\\"key-0\\\":\\\"changed\\\", \\\"key-1\\\":\\\"changed\\\", \\\"key-2\\\":\\\"changed\\\", \\\"key-3\\\":\\\"changed\\\", \\\"key-4\\\":\\\"changed\\\", \\\"key-5\\\":\\\"changed\\\", \\\"key-6\\\":\\\"changed\\\", \\\"key-7\\\":\\\"changed\\\"}, Restart:executor.RestartStrategy{Policy:2, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:3, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:-1, Reason:\\\"changed\\\"}, executor.ExitRecord{ExitedAt:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), ExitCode:-2, Reason:\\\"\\\"}}}, want &executor.ProcessMeta{ID:41, Command:\\\"worker\\\", Args:[]string{\\\"key-0\\\", \\\"key-1\\\", \\\"key-2\\\", \\\"key-3\\\", \\\"key-4\\\", \\\"key-5\\\", \\\"key-6\\\", \\\"key-7\\\"}, Env:map[string]string{\\\"key-0\\\":\\\"environment\\\", \\\"key-1\\\":\\\"environment\\\", \\\"key-2\\\":\\\"environment\\\", \\\"key-3\\\":\\\"environment\\\", \\\"key-4\\\":\\\"environment\\\", \\\"key-5\\\":\\\"environment\\\", \\\"key-6\\\":\\\"environment\\\", \\\"key-7\\\":\\\"environment\\\"}, WorkDir:\\\"work\\\", Owner:\\\"owner\\\", Group:\\\"workers\\\", Labels:map[string]string{\\\"key-0\\\":\\\"label\\\", \\\"key-1\\\":\\\"label\\\", \\\"key-2\\\":\\\"label\\\", \\\"key-3\\\":\\\"label\\\", \\\"key-4\\\":\\\"label\\\", \\\"key-5\\\":\\\"label\\\", \\\"key-6\\\":\\\"label\\\", \\\"key-7\\\":\\\"label\\\"}, Restart:executor.RestartStrategy{Policy:0, MaxRetries:3, Delay:1000000000, MaxDelay:300000000000, BackoffMult:2}, RetryCount:2, Deadline:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ProcessGroup:7, CreatedBy:\\\"test\\\", ExitHistory:[]executor.ExitRecord{executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:0, Reason:\\\"key-0\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:1, Reason:\\\"key-1\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:2, Reason:\\\"key-2\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:3, Reason:\\\"key-3\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:4, Reason:\\\"key-4\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:5, Reason:\\\"key-5\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:6, Reason:\\\"key-6\\\"}, executor.ExitRecord{ExitedAt:time.Date(2023, time.November, 14, 22, 13, 20, 0, time.UTC), ExitCode:7, Reason:\\\"key-7\\\"}}}\\nFAIL\\nFAIL\\tgithub.com/omega-vps/sentry/internal/executor\\t0.067s\\nFAIL\\n\",\"output_sha256\":\"11c77d7307b114acabc2cc0718775639cc1d1e5e61a6787ec3bcfdfa8249a6e1\",\"observed_test_failures\":[\"TestProcessRuntimeMetadataSnapshotsDoNotAlias\"],\"compile_failure\":false}}}\n",
+      "output_sha256": "64f27f5809cf641d0155157600f9f58221c60e43e25487fd87f8d712eb99655b",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    },
+    "go_format": {
+      "command": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "-l",
+        "protocol/message.go",
+        "protocol/binary_codec_test.go",
+        "nexus/internal/auth/permissions_property_test.go",
+        "nexus/internal/adapter/registry_property_test.go",
+        "nexus/internal/lb/balancer.go",
+        "nexus/internal/lb/admission_property_test.go",
+        "nexus/internal/lb/balancer_property_test.go",
+        "nexus/internal/ddos/challenge_nonce_property_test.go",
+        "nexus/internal/gpumanager/cuda_version_property_test.go",
+        "nexus/internal/evolution/fixtures_test.go",
+        "nexus/internal/evolution/closed_loop_test.go",
+        "sentry/cmd/agent/main.go",
+        "sentry/cmd/agent/agent_test.go",
+        "sentry/cmd/agent/cycle2_test.go",
+        "sentry/cmd/agent/execute_cmd_test.go",
+        "sentry/cmd/agent/executor_test.go",
+        "scripts/audit/package_graph.go",
+        "scripts/audit/probe_protocol_test.go",
+        "sentry/internal/terminal/manager.go",
+        "sentry/internal/terminal/ownership_property_test.go",
+        "sentry/cmd/agent/sendloop_test.go",
+        "client/cmd/omegavps/tunnel_test.go",
+        "nexus/internal/bandwidth_merger/thermal/engine.go",
+        "nexus/internal/bandwidth_merger/thermal/lifecycle_property_test.go",
+        "nexus/internal/monitor/integration_test.go",
+        "sentry/internal/executor/manager.go",
+        "sentry/internal/executor/process_runtime.go",
+        "sentry/internal/executor/snapshot_property_test.go",
+        "sentry/internal/terminal/pty_linux_test.go",
+        "nexus/internal/deploy/engine.go",
+        "nexus/internal/deploy/snapshot_property_test.go",
+        "sentry/internal/terminal/read_property_test.go",
+        "sentry/cmd/agent/ceiling4_test.go",
+        "nexus/internal/workload/manager.go",
+        "nexus/internal/workload/sqlite_pragma_property_test.go",
+        "sentry/internal/executor/stop_property_test.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.248,
+      "output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_test_failures": [],
+      "failure_details": [],
+      "race_warnings": 0
+    }
+  },
+  "modules": {
+    "sentry": [
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 25.767,
+        "output": "go: downloading github.com/gorilla/websocket v1.5.3\ngo: downloading github.com/quic-go/quic-go v0.60.0\ngo: downloading github.com/shirou/gopsutil/v3 v3.24.5\ngo: downloading golang.org/x/sys v0.47.0\ngo: downloading golang.org/x/net v0.57.0\ngo: downloading github.com/tklauser/go-sysconf v0.3.12\ngo: downloading golang.org/x/crypto v0.54.0\ngo: downloading github.com/tklauser/numcpus v0.6.1\n",
+        "output_sha256": "81438438e6734d5faee8a15748f017a99046ccfc6b201de8ce16a7d4e606f64e",
+        "observed_test_failures": [],
+        "failure_details": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 11.087,
+        "output": "",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed_test_failures": [],
+        "failure_details": [],
+        "race_warnings": 0
+      },
+      {
+        "command": [
+          "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=300s",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 109.311,
+        "output": "ok  \tgithub.com/omega-vps/sentry/cmd/agent\t67.671s\n?   \tgithub.com/omega-vps/sentry/cmd/client\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/fabric-agent\t[no test files]\n?   \tgithub.com/omega-vps/sentry/cmd/watchdog\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/api\t1.322s\n?   \tgithub.com/omega-vps/sentry/internal/api/config\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/rest\t[no test files]\n?   \tgithub.com/omega-vps/sentry/internal/api/ws\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/audit\t1.073s\nok  \tgithub.com/omega-vps/sentry/internal/auth\t1.017s\nok  \tgithub.com/omega-vps/sentry/internal/authz\t1.017s\nok  \tgithub.com/omega-vps/sentry/internal/bootstrap\t1.123s\nok  \tgithub.com/omega-vps/sentry/internal/capability\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/certs\t1.047s\nok  \tgithub.com/omega-vps/sentry/internal/cli\t1.020s\nok  \tgithub.com/omega-vps/sentry/internal/command\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/compat\t1.077s\nok  \tgithub.com/omega-vps/sentry/internal/config\t1.018s\nok  \tgithub.com/omega-vps/sentry/internal/di\t1.022s\nok  \tgithub.com/omega-vps/sentry/internal/env\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/events\t1.109s\nok  \tgithub.com/omega-vps/sentry/internal/executor\t4.638s\nok  \tgithub.com/omega-vps/sentry/internal/ext\t1.015s\nok  \tgithub.com/omega-vps/sentry/internal/fabric\t1.019s\nok  \tgithub.com/omega-vps/sentry/internal/fflag\t1.018s\nok  \tgithub.com/omega-vps/sentry/internal/filesystem\t1.287s\nok  \tgithub.com/omega-vps/sentry/internal/health\t1.032s\nok  \tgithub.com/omega-vps/sentry/internal/identity\t1.032s\nok  \tgithub.com/omega-vps/sentry/internal/lifecycle\t1.126s\nok  \tgithub.com/omega-vps/sentry/internal/linux\t1.069s\nok  \tgithub.com/omega-vps/sentry/internal/logging\t1.017s\nok  \tgithub.com/omega-vps/sentry/internal/metrics\t1.284s\nok  \tgithub.com/omega-vps/sentry/internal/platform\t1.267s\nok  \tgithub.com/omega-vps/sentry/internal/plugin\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/recovery\t1.022s\nok  \tgithub.com/omega-vps/sentry/internal/resource\t1.023s\nok  \tgithub.com/omega-vps/sentry/internal/rpc\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/rpc/ipc\t1.300s\nok  \tgithub.com/omega-vps/sentry/internal/runtime\t1.016s\nok  \tgithub.com/omega-vps/sentry/internal/sdk\t2.027s\nok  \tgithub.com/omega-vps/sentry/internal/secrets\t1.017s\nok  \tgithub.com/omega-vps/sentry/internal/session\t1.045s\nok  \tgithub.com/omega-vps/sentry/internal/state\t1.035s\nok  \tgithub.com/omega-vps/sentry/internal/storage\t1.030s\nok  \tgithub.com/omega-vps/sentry/internal/task\t4.201s\nok  \tgithub.com/omega-vps/sentry/internal/terminal\t2.473s\nok  \tgithub.com/omega-vps/sentry/internal/transport\t4.631s\n?   \tgithub.com/omega-vps/sentry/internal/transport/connmgr\t[no test files]\nok  \tgithub.com/omega-vps/sentry/internal/watchdog\t1.244s\nok  \tgithub.com/omega-vps/sentry/internal/workload\t1.128s\n",
+        "output_sha256": "e5497f75b1aa7b9369eeeb6eb2abea7974edf67478557a6975905d9dcb31c40f",
+        "observed_test_failures": [],
+        "failure_details": [],
+        "race_warnings": 0
+      }
+    ]
+  }
+}

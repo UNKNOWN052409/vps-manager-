@@ -9,7 +9,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -125,17 +124,17 @@ func TestAgentSendStateEventNoConn(t *testing.T) {
 	}
 	// sendStateEvent with nil conn should silently return
 	a.sendStateEvent(protocol.StateEvent{
-		Type:   protocol.StateCPUHigh,
-		NodeID: "test-state-noconn",
+		Type:    protocol.StateCPUHigh,
+		NodeID:  "test-state-noconn",
 		Message: "cpu at 95%",
 	})
 }
 
 func TestAgentSendStreamFrame(t *testing.T) {
 	a := &agent{
-		id:           "test-stream-frame",
+		id:            "test-stream-frame",
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
-		ctx:          context.Background(),
+		ctx:           context.Background(),
 	}
 
 	a.sendStreamFrame(protocol.StreamFrame{
@@ -159,9 +158,9 @@ func TestAgentSendStreamFrame(t *testing.T) {
 
 func TestAgentSendStreamData(t *testing.T) {
 	a := &agent{
-		id:          "test-stream-data",
+		id:           "test-stream-data",
 		streamDataCh: make(chan streamDataPayload, 10),
-		ctx:         context.Background(),
+		ctx:          context.Background(),
 	}
 
 	payload := []byte("hello stream data")
@@ -185,9 +184,9 @@ func TestAgentSendStreamFrameContextDone(t *testing.T) {
 	cancel() // immediately cancelled
 
 	a := &agent{
-		id:           "test-cancel",
+		id:            "test-cancel",
 		streamFrameCh: make(chan protocol.StreamFrame, 1),
-		ctx:          ctx,
+		ctx:           ctx,
 	}
 
 	// Should not block (select with cancelled ctx falls through)
@@ -204,8 +203,8 @@ func TestAgentShutdownNoConn(t *testing.T) {
 
 func TestAgentSendHeartbeatNoConn(t *testing.T) {
 	a := &agent{
-		id:      "test-hb-noconn",
-		token:   "tok",
+		id:       "test-hb-noconn",
+		token:    "tok",
 		offering: &protocol.Offering{Type: protocol.OfferingCPU, CPUCores: 2, RAMGB: 4},
 	}
 	a.ctx, a.cancel = context.WithCancel(context.Background())
@@ -216,8 +215,8 @@ func TestAgentSendHeartbeatNoConn(t *testing.T) {
 
 func TestAgentSendHeartbeatWithStats(t *testing.T) {
 	a := &agent{
-		id:      "test-hb-stats",
-		token:   "tok",
+		id:       "test-hb-stats",
+		token:    "tok",
 		statsCol: platform.NewCollector(),
 		offering: &protocol.Offering{Type: protocol.OfferingGPU, GPUs: 2, GPUModel: "RTX4090", VRAMGB: 24},
 	}
@@ -238,9 +237,9 @@ func TestAgentCloseStreamNonexistent(t *testing.T) {
 
 func TestHandleStreamDataNonexistent(t *testing.T) {
 	a := &agent{
-		id:           "test-stream-data-nonexistent",
-		streams:      make(map[string]net.Conn),
-		ctx:          context.Background(),
+		id:            "test-stream-data-nonexistent",
+		streams:       make(map[string]net.Conn),
+		ctx:           context.Background(),
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
 	}
 	// Should not panic — sends error frame
@@ -295,10 +294,10 @@ func TestAgentShutdownNilConn(t *testing.T) {
 
 func TestHandleStreamFrameOpenInvalid(t *testing.T) {
 	a := &agent{
-		id:         "test-stream-open",
-		streams:    make(map[string]net.Conn),
+		id:            "test-stream-open",
+		streams:       make(map[string]net.Conn),
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
-		ctx:        context.Background(),
+		ctx:           context.Background(),
 	}
 
 	// Opening connection to an invalid address should return an error frame
@@ -321,11 +320,11 @@ func TestHandleStreamFrameOpenInvalid(t *testing.T) {
 
 func TestHandleStreamFrameClose(t *testing.T) {
 	a := &agent{
-		id:         "test-stream-close",
-		streams:    make(map[string]net.Conn),
+		id:            "test-stream-close",
+		streams:       make(map[string]net.Conn),
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
-		streamsMu:  sync.Mutex{},
-		ctx:        context.Background(),
+		streamsMu:     sync.Mutex{},
+		ctx:           context.Background(),
 	}
 
 	// Should not panic even if stream doesn't exist
@@ -337,10 +336,10 @@ func TestHandleStreamFrameClose(t *testing.T) {
 
 func TestHandleStreamFrameDataInvalidB64(t *testing.T) {
 	a := &agent{
-		id:         "test-stream-data-invalid",
-		streams:    make(map[string]net.Conn),
+		id:            "test-stream-data-invalid",
+		streams:       make(map[string]net.Conn),
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
-		ctx:        context.Background(),
+		ctx:           context.Background(),
 	}
 
 	a.handleStreamFrame(protocol.StreamFrame{
@@ -364,10 +363,10 @@ func TestCopyStreamToCorePipeCloseCausesExit(t *testing.T) {
 	pr, pw := net.Pipe()
 
 	a := &agent{
-		id:           "test-copy-pipe",
-		streamDataCh: make(chan streamDataPayload, 10),
+		id:            "test-copy-pipe",
+		streamDataCh:  make(chan streamDataPayload, 10),
 		streamFrameCh: make(chan protocol.StreamFrame, 10),
-		streams:      make(map[string]net.Conn),
+		streams:       make(map[string]net.Conn),
 	}
 	ctx := context.Background()
 	a.ctx = ctx
@@ -619,19 +618,11 @@ func TestDefaultEdgeCacheDir(t *testing.T) {
 }
 
 func TestDefaultEdgeCacheDirFromEnv(t *testing.T) {
-	// On Windows, an absolute path with forward slashes gets converted
-	testDir := "/custom/cache/path"
-	os.Setenv("FABRIC_EDGE_CACHE", testDir)
-	defer os.Unsetenv("FABRIC_EDGE_CACHE")
-	dir := defaultEdgeCacheDir()
-	if runtime.GOOS != "windows" && dir != testDir {
-		t.Fatalf("got %q, want %q", dir, testDir)
-	}
-	if runtime.GOOS == "windows" {
-		// Windows may convert /custom/cache/path to something else; just verify non-empty
-		if dir == "" {
-			t.Fatal("got empty dir on windows")
-		}
+	cacheHome := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cacheHome)
+	want := filepath.Join(cacheHome, "fabric-edge-cache")
+	if dir := defaultEdgeCacheDir(); dir != want {
+		t.Fatalf("got %q, want %q", dir, want)
 	}
 }
 

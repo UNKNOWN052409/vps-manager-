@@ -1,78 +1,41 @@
-.PHONY: build test lint vet clean all
+PYTHON ?= python3
+CHECK = $(PYTHON) scripts/check.py
 
-MODULES = nexus client sentry protocol chaos/harness scale_test
+.PHONY: all build test test-fresh race vet lint policy clean nexus client sentry protocol chaos scale handoff
 
-build: $(MODULES)
-	@echo "✅ All modules built"
+all: policy build test vet
+build test vet:
+	$(CHECK) $@
 
-test: $(MODULES:%=test-%)
-	@echo "✅ All modules tested"
+test-fresh:
+	$(CHECK) test --fresh
 
-vet: $(MODULES:%=vet-%)
-	@echo "✅ All modules vetted"
+race:
+	$(CHECK) test --fresh --race
 
-lint: vet
-	@echo "✅ Lint passed"
+lint: policy vet
 
-all: build test lint
+policy:
+	$(CHECK) policy
+	$(PYTHON) -m unittest discover -s scripts/tests -v
 
-clean:
-	@rm -f execution workload sentry/agent
-	@for m in $(MODULES); do \
-		(cd "$$m" && go clean -cache -testcache 2>/dev/null || true); \
-	done
-	@echo "✅ Clean complete"
-
-nexus:
-	cd nexus && go build ./...
-
-client:
-	cd client && go build ./...
-
-sentry:
-	cd sentry && go build ./...
-
-protocol:
-	cd protocol && go build ./...
+nexus client sentry protocol:
+	$(CHECK) build --module $@
 
 chaos:
-	cd chaos/harness && go build ./...
+	$(CHECK) build --module chaos/harness
 
 scale:
-	cd scale_test && go build ./...
+	$(CHECK) build --module scale_test
 
-test-nexus:
-	cd nexus && go test ./... -count=1
+test-%:
+	$(CHECK) test --module $(if $(filter chaos,$*),chaos/harness,$(if $(filter scale,$*),scale_test,$*))
 
-test-client:
-	cd client && go test ./... -count=1
+vet-%:
+	$(CHECK) vet --module $(if $(filter chaos,$*),chaos/harness,$(if $(filter scale,$*),scale_test,$*))
 
-test-sentry:
-	cd sentry && go test ./... -count=1
+clean:
+	$(PYTHON) -c "from pathlib import Path; [p.unlink(missing_ok=True) for p in map(Path, ('execution', 'workload', 'sentry/agent'))]"
 
-test-protocol:
-	cd protocol && go test ./... -count=1
-
-test-chaos:
-	cd chaos/harness && go test ./... -count=1
-
-test-scale:
-	cd scale_test && go test ./... -count=1
-
-vet-nexus:
-	cd nexus && go vet ./...
-
-vet-client:
-	cd client && go vet ./...
-
-vet-sentry:
-	cd sentry && go vet ./...
-
-vet-protocol:
-	cd protocol && go vet ./...
-
-vet-chaos:
-	cd chaos/harness && go vet ./...
-
-vet-scale:
-	cd scale_test && go vet ./...
+handoff:
+	$(PYTHON) scripts/reality/verify_handoff.py --index audit/reality/HANDOFF-index.json --root .

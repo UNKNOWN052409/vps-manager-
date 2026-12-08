@@ -1,0 +1,657 @@
+{
+  "schema": 1,
+  "task_id": "R33-NPM-ARTIFACT-MAP",
+  "recorded_utc": "2026-12-07T20:16:58.364Z",
+  "status": "CANDIDATE_TARGETED_FIXTURES_PASS_INDEPENDENT_REVIEW_PENDING",
+  "findings": [
+    "R17-01",
+    "R17-02",
+    "R17-12 partially",
+    "default synthetic credential and bandwidth claims",
+    "shortcut/native child status loss"
+  ],
+  "source_changes": [
+    {
+      "path": "npm-package/bin/fabric.js",
+      "before_sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "sha256": "cd2bee934a5e3872af891719b9ccaed98f702a03faca10eb3fee04658b6fabca",
+      "bytes": 7948
+    },
+    {
+      "path": "npm-package/bin/download.js",
+      "before_sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "sha256": "4e0329019819b97127637ce8bb96d224e610d9096431e88408d6390496b9285e",
+      "bytes": 1077
+    },
+    {
+      "path": "npm-package/bin/connect.js",
+      "before_sha256": "2f8bd7cb47aae6882f8ec6adf0476c200fd58aa91695202295c1b585d8e0c967",
+      "sha256": "368a92fb40b6f603ca3f37095950bfb66aeb6ced0660ad65b2d03f4e88306c9c",
+      "bytes": 207
+    },
+    {
+      "path": "npm-package/bin/server.js",
+      "before_sha256": "bba254acdb155c0066bedcacca17fd1b16d2e4ec9bf3b8267be85cd43771b0b4",
+      "sha256": "4e80683718307cd59835185a6d54bfae8a21d489f0cf638f7fb79ff976c44a8d",
+      "bytes": 206
+    },
+    {
+      "path": "npm-package/bin/agent.js",
+      "before_sha256": "3c9c1368ae2c12390dd5680faceaed344e717bad5f26946f4eadd5bcbc4074ed",
+      "sha256": "6d1bc4a74ede1e98269f1290544064099030315d2b69f836c14a8b710d033847",
+      "bytes": 205
+    },
+    {
+      "path": "npm-package/bin/artifacts.js",
+      "before_sha256": "3c9c1368ae2c12390dd5680faceaed344e717bad5f26946f4eadd5bcbc4074ed",
+      "sha256": "75e05463f7413c41907945c807422120fd03eb27e32d76f11da736cdd8f1f7e8",
+      "bytes": 1735
+    },
+    {
+      "path": "npm-package/bin/child.js",
+      "before_sha256": "3c9c1368ae2c12390dd5680faceaed344e717bad5f26946f4eadd5bcbc4074ed",
+      "sha256": "3c2c9691a67931855bbb4090bf76ec759da4d6fed66a1dac8bc4ab16222e9f87",
+      "bytes": 864
+    }
+  ],
+  "root_cause": "Runtime looked outside packaged bin/, platform spellings diverged, install/download presence claims could succeed with missing artifacts, and child process errors/signals were not consistently propagated.",
+  "implemented": [
+    "One role/platform map resolves actual artifacts in bin/ and explicitly rejects unsupported roles/platforms",
+    "Common child lifecycle forwards termination, nonzero native exit and signal-derived failure statuses",
+    "Postinstall fails missing/chmod errors; download command describes and checks presence without pretending to fetch",
+    "Computer enrollment requires explicit token and removes fabricated bandwidth; OS CPU/RAM quantities described as reported capacity requiring native admission"
+  ],
+  "source_packet": {
+    "archive_sha256": "8f5b3cadadc96cdf8c18bfbc5f710b4e9e9f48c619a48fa05c095828761a07d8",
+    "files": 21,
+    "manifest": "audit/reality/raw/npm33/source-manifest.json"
+  },
+  "verification": {
+    "mode": "20 remote jobs:19 two-root candidate shards plus one preserved-original negative control",
+    "candidate": {
+      "tests": 38,
+      "pass": 38,
+      "fail": 0,
+      "skipped": 0
+    },
+    "original": {
+      "tests": 38,
+      "pass": 7,
+      "fail": 31,
+      "skipped": 0,
+      "exit": 1
+    },
+    "real_child_cases": 3,
+    "real_child_scope": "Actual Unix Node wrapper plus temporary synthetic executable returning 23/19/17; no production native binary executed",
+    "receipts": [
+      {
+        "id": "NPM33-05",
+        "receipt": "audit/reality/raw/npm33/receipts/node-01--NPM33-05-138129-1796673958463856056.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:linux-arm64: agent resolves bin directory and preserves credentials|linux-arm64: computer enrollment uses same agent without invented bandwidth)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-18",
+        "receipt": "audit/reality/raw/npm33/receipts/node-02--NPM33-18-1480955-1796673940762818813.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:agent shortcut preserves arguments and nonzero signal result|status: real child exit propagates through packaged files)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-12",
+        "receipt": "audit/reality/raw/npm33/receipts/node-03--NPM33-12-152045-1796673940615988460.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:missing packaged artifact makes presence command fail|postinstall missing artifact fails without success announcement)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-15",
+        "receipt": "audit/reality/raw/npm33/receipts/node-04--NPM33-15-561095-1796673960487903691.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:native nonzero exit propagates|native signal termination cannot become successful exit)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-08",
+        "receipt": "audit/reality/raw/npm33/receipts/node-05--NPM33-08-475051-1796673957625717231.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:darwin-x64: computer enrollment uses same agent without invented bandwidth|darwin-arm64: tunnel and pass-through use packaged client)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-14",
+        "receipt": "audit/reality/raw/npm33/receipts/node-06--NPM33-14-496561-1796673960877284322.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:Windows client package does not invent server or agent support|agent requires actual credentials even with a legacy artifact present)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-11",
+        "receipt": "audit/reality/raw/npm33/receipts/node-07--NPM33-11-469645-1796673957873171770.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:win32-x64: tunnel and pass-through use packaged client|win32-x64: postinstall checks exactly the packaged roles)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-17",
+        "receipt": "audit/reality/raw/npm33/receipts/node-08--NPM33-17-469161-1796673940535558013.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:connect shortcut preserves arguments and nonzero signal result|server shortcut preserves arguments and nonzero signal result)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-13",
+        "receipt": "audit/reality/raw/npm33/receipts/node-09--NPM33-13-470814-1796673958455509543.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:postinstall permission error is visible and fails|unsupported Windows arm64 is explicit failure)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-06",
+        "receipt": "audit/reality/raw/npm33/receipts/node-10--NPM33-06-458280-1796673959099767959.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:darwin-x64: tunnel and pass-through use packaged client|darwin-x64: postinstall checks exactly the packaged roles)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-02",
+        "receipt": "audit/reality/raw/npm33/receipts/node-11--NPM33-02-447678-1796673960473467311.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:linux-x64: server resolves bin directory and preserves port|linux-x64: agent resolves bin directory and preserves credentials)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-04",
+        "receipt": "audit/reality/raw/npm33/receipts/node-12--NPM33-04-462886-1796673959125854704.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:linux-arm64: postinstall checks exactly the packaged roles|linux-arm64: server resolves bin directory and preserves port)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-19",
+        "receipt": "audit/reality/raw/npm33/receipts/node-13--NPM33-19-448233-1796673957163270008.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:server: real child exit propagates through packaged files|agent: real child exit propagates through packaged files)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-20",
+        "receipt": "audit/reality/raw/npm33/receipts/node-14--NPM33-20-468070-1796673959214036135.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "env",
+              "NPM33_PREIMAGE=1",
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 1,
+            "output_complete": true,
+            "counts": {
+              "tests": 38,
+              "pass": 7,
+              "fail": 31,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-07",
+        "receipt": "audit/reality/raw/npm33/receipts/node-15--NPM33-07-135231-1796673955873794209.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:darwin-x64: server resolves bin directory and preserves port|darwin-x64: agent resolves bin directory and preserves credentials)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-16",
+        "receipt": "audit/reality/raw/npm33/receipts/node-16--NPM33-16-158070-1796673947811514611.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:spawn failure becomes a nonzero terminal result|termination forwards once and removes forwarding after child exit)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-09",
+        "receipt": "audit/reality/raw/npm33/receipts/node-17--NPM33-09-147689-1796673953207956905.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:darwin-arm64: postinstall checks exactly the packaged roles|darwin-arm64: server resolves bin directory and preserves port)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-10",
+        "receipt": "audit/reality/raw/npm33/receipts/node-18--NPM33-10-133938-1796673956434381261.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:darwin-arm64: agent resolves bin directory and preserves credentials|darwin-arm64: computer enrollment uses same agent without invented bandwidth)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-03",
+        "receipt": "audit/reality/raw/npm33/receipts/node-19--NPM33-03-133878-1796673940502495450.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:linux-x64: computer enrollment uses same agent without invented bandwidth|linux-arm64: tunnel and pass-through use packaged client)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "NPM33-01",
+        "receipt": "audit/reality/raw/npm33/receipts/vps-head--NPM33-01-2566099-1796673940548866985.json.z",
+        "binding_status": "bound",
+        "all_expected": true,
+        "commands": [
+          {
+            "argv": [
+              "node",
+              "--test",
+              "--test-concurrency=2",
+              "--test-name-pattern",
+              "^(?:linux-x64: tunnel and pass-through use packaged client|linux-x64: postinstall checks exactly the packaged roles)$",
+              "scripts/reality/npm33.test.cjs"
+            ],
+            "exit_code": 0,
+            "output_complete": true,
+            "counts": {
+              "tests": 2,
+              "pass": 2,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Missing local linux-amd64 Sentry artifact prevents complete package presence today",
+    "Other bundled native binaries are not certified as current source builds",
+    "Cross-platform mapping uses isolated VM fixtures; actual process cases ran Unix only",
+    "No trusted native artifact signature or release publication introduced",
+    "No production deployment"
+  ],
+  "independent_review": "audit/reality/workers/npm36-independent.json"
+}

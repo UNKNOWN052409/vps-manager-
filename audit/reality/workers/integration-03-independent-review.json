@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "role": "independent offline source-evidence review; sidecar, not permission gate",
+  "created_utc": "2026-12-07T13:20:56.858Z",
+  "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+  "source_manifest_sha256": "3a9090e700f61120f6360d51ac3688e544c7cd9a841d9843531d90fdbc1686cb",
+  "jobs_manifest_sha256": "960d486905ab143559ff4646649dcee274b6f711f1aadc3cddd270df65411fc7",
+  "frozen_files": [
+    {
+      "path": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64"
+    },
+    {
+      "path": "scripts/reality/test_reconcile_source_results.py",
+      "sha256": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d"
+    }
+  ],
+  "focused_tests": {
+    "command": "ms-offload \"python3 -m unittest discover -s scripts/reality -p test_reconcile_source_results.py -v\"",
+    "reported_target": "vps-head",
+    "tests_run": 39,
+    "exit_code": 0,
+    "status": "PASS",
+    "component_jobs_rerun": false
+  },
+  "reconciliation": {
+    "exit_code": 2,
+    "verdict": "REJECT",
+    "expected_attempts": 20,
+    "retained_receipts": 20,
+    "passes": 15,
+    "rejected": [
+      {
+        "job": "INTEGRATION-03-NEXUS-OTHER-0",
+        "errors": [
+          "COMMAND_EXPECTATION_FAILED"
+        ],
+        "commands": [
+          {
+            "index": 1,
+            "expected_exit": 0,
+            "observed_exit": 1,
+            "verdict": "REJECT",
+            "errors": [
+              "EXIT_MISMATCH",
+              "TEST_EXECUTION_EVIDENCE_INVALID"
+            ]
+          }
+        ]
+      },
+      {
+        "job": "INTEGRATION-03-SCALE_TEST",
+        "errors": [
+          "COMMAND_EXPECTATION_FAILED",
+          "RECORDED_RECEIPT_VERDICT_MISMATCH"
+        ],
+        "commands": [
+          {
+            "index": 1,
+            "expected_exit": 0,
+            "observed_exit": 0,
+            "test_counts": {
+              "format": "go-json",
+              "valid": true,
+              "tests_run": 0,
+              "skipped": 0,
+              "tests_executed": 0,
+              "packages_completed": [
+                "scale_test"
+              ]
+            },
+            "verdict": "REJECT",
+            "errors": [
+              "EXECUTED_TEST_MINIMUM_NOT_MET",
+              "RECORDED_COMMAND_VERDICT_MISMATCH"
+            ]
+          }
+        ]
+      },
+      {
+        "job": "INTEGRATION-03-NEXUS-OTHER-2",
+        "errors": [
+          "COMMAND_EXPECTATION_FAILED"
+        ],
+        "commands": [
+          {
+            "index": 1,
+            "expected_exit": 0,
+            "observed_exit": 1,
+            "verdict": "REJECT",
+            "errors": [
+              "EXIT_MISMATCH",
+              "TEST_EXECUTION_EVIDENCE_INVALID"
+            ]
+          }
+        ]
+      },
+      {
+        "job": "INTEGRATION-03-CHAOS-HARNESS",
+        "errors": [
+          "COMMAND_EXPECTATION_FAILED"
+        ],
+        "commands": [
+          {
+            "index": 2,
+            "expected_exit": 0,
+            "observed_exit": 0,
+            "test_counts": {
+              "format": "go-json",
+              "valid": true,
+              "tests_run": 0,
+              "skipped": 0,
+              "tests_executed": 0,
+              "packages_completed": [
+                "bandwidth-test/client",
+                "bandwidth-test/server"
+              ]
+            },
+            "verdict": "REJECT",
+            "errors": [
+              "EXECUTED_TEST_MINIMUM_NOT_MET"
+            ]
+          }
+        ]
+      },
+      {
+        "job": "INTEGRATION-03-FLEET-EXEC",
+        "errors": [
+          "COMMAND_EXPECTATION_FAILED"
+        ],
+        "commands": [
+          {
+            "index": 1,
+            "expected_exit": 0,
+            "observed_exit": 1,
+            "verdict": "REJECT",
+            "errors": [
+              "EXIT_MISMATCH",
+              "TEST_EXECUTION_EVIDENCE_INVALID"
+            ]
+          }
+        ]
+      }
+    ],
+    "missing_attempts": [],
+    "conflicts": [],
+    "transport_errors": [],
+    "recorded_worker_claims": {
+      "true": 16,
+      "false": 4
+    },
+    "strict_policy_difference": "SCALE_TEST Go command has zero executed tests and no min_tests: worker legacy contract accepted it; reconciler defaults suite minimum to one and rejects. This additional rejection does not erase the four original03 failures."
+  },
+  "oracle": {
+    "artifact": "integration-03-independent-format-oracle.json",
+    "sha256": "ed8ec7b67062c81a1a54f3d03053259c1923cf5af01f370616fae0a0086851e4",
+    "method": "independent gofmt reproduction from hash-verified sealed source archive, fresh scratch directory",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "source_files": 741,
+    "format_paths": 98,
+    "changed_paths": 81,
+    "assigned_target": "node-18",
+    "full_map_sha256": "0fbf96b5182e3037afb867e8c5b9e09c8c25c60db80b011f5388d07f9260074b",
+    "auth_returned_files_independently_match": true
+  },
+  "api": {
+    "entrypoint": "scripts/reality/reconcile_source_results.py",
+    "required": [
+      "--source",
+      "--jobs",
+      "--receipts"
+    ],
+    "optional": [
+      "--archive-sha256",
+      "--final-source",
+      "--output"
+    ],
+    "final_source_shape": "{archive_sha256, final_source_sha256:{path:sha256}}; exact full map, format-path allowlist, only applied for declared gofmt commands",
+    "exit_codes": {
+      "0": "all planned expectations met",
+      "2": "reject"
+    },
+    "output": "exclusive creation; every raw receipt retained; no any-success retry selection",
+    "compile_only": "Use go build for positive compile-only checks. No compile_only flag is implemented."
+  },
+  "artifacts": [
+    {
+      "path": "audit/reality/workers/integration-03-independent-reconciliation.json",
+      "sha256": "b9db1099e4e88efedd675b6996cef2b1a3b01cfed8b4cdef0149d488ce328b19"
+    },
+    {
+      "path": "audit/reality/workers/integration-03-independent-format-oracle.json",
+      "sha256": "ed8ec7b67062c81a1a54f3d03053259c1923cf5af01f370616fae0a0086851e4"
+    },
+    {
+      "path": "audit/reality/workers/integration-03-independent-unchanged-input.json",
+      "sha256": "a8e7d057a3a82d84493aa08989adea1846b63136e51c4bf2f83aa3b75f162f42"
+    }
+  ],
+  "limitations": [
+    "Offline verification executed no component jobs or new source batches.",
+    "Original03 input manifests, compressed receipts, failure details and raw logs were not edited.",
+    "New reconciler/test files are not part of immutable03 archive.",
+    "No physical-host ownership, production integration, log authentication, or exactly-once guarantee.",
+    "Current04 source, sealer, and attempt02 results have not been independently reviewed in this handoff.",
+    "Earlier offload sync/registry/host-key attempts failed before reconciliation; successful oracle used ms-offload assigned peer without disabling host-key checks."
+  ]
+}

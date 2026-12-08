@@ -1,0 +1,68 @@
+{
+  "proof_scope": "Integer bounds of the stated guards, not an end-to-end verification of Go or UTF-8. Admission counterexample models the original split check/increment; preservation proof assumes one atomic guarded increment.",
+  "solver": "4.13.3",
+  "source_hashes": {
+    "protocol/message.go": "e2b86032d4bb592de3fb89626f3ec7f00c65b1b58e2da6d05cad3d5599ff5dff",
+    "nexus/internal/lb/balancer.go": "9a42362bce96cbf3d07a481c0aea95987306f6ca280571c57eae64ad68930514"
+  },
+  "proofs": [
+    {
+      "name": "decoder_header_bounds_32",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n32 () Int)\n(declare-fun t32 () Int)\n(declare-fun d32 () Int)\n(assert\n (>= n32 7))\n(assert\n (<= n32 2147483647))\n(assert\n (>= t32 0))\n(assert\n (<= t32 65535))\n(assert\n (<= t32 (- n32 7)))\n(assert\n (>= d32 0))\n(assert\n (<= d32 4294967295))\n(assert\n (or (< (+ 7 t32) 7) (> (+ 7 t32) n32) (> (+ 7 t32) 2147483647)))\n(check-sat)\n"
+    },
+    {
+      "name": "decoder_payload_bounds_32",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n32 () Int)\n(declare-fun t32 () Int)\n(declare-fun d32 () Int)\n(assert\n (>= n32 7))\n(assert\n (<= n32 2147483647))\n(assert\n (>= t32 0))\n(assert\n (<= t32 65535))\n(assert\n (<= t32 (- n32 7)))\n(assert\n (>= d32 0))\n(assert\n (<= d32 4294967295))\n(assert\n (= d32 (- n32 (+ 7 t32))))\n(assert\n (or (> d32 2147483647) (and (distinct (+ (+ 7 t32) d32) n32) true) (> (+ (+ 7 t32) d32) 2147483647)))\n(check-sat)\n"
+    },
+    {
+      "name": "encoder_acceptance_bounds_32",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun t32 () Int)\n(declare-fun length32 () Int)\n(assert\n (>= t32 0))\n(assert\n (<= t32 65535))\n(assert\n (>= length32 0))\n(assert\n (<= length32 4294967295))\n(assert\n (<= length32 (- 2147483640 t32)))\n(assert\n (or (> (+ (+ 7 t32) length32) 2147483647) (< (+ (+ 7 t32) length32) 0)))\n(check-sat)\n"
+    },
+    {
+      "name": "decoder_header_bounds_64",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n64 () Int)\n(declare-fun t64 () Int)\n(declare-fun d64 () Int)\n(assert\n (>= n64 7))\n(assert\n (<= n64 9223372036854775807))\n(assert\n (>= t64 0))\n(assert\n (<= t64 65535))\n(assert\n (<= t64 (- n64 7)))\n(assert\n (>= d64 0))\n(assert\n (<= d64 4294967295))\n(assert\n (or (< (+ 7 t64) 7) (> (+ 7 t64) n64) (> (+ 7 t64) 9223372036854775807)))\n(check-sat)\n"
+    },
+    {
+      "name": "decoder_payload_bounds_64",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun n64 () Int)\n(declare-fun t64 () Int)\n(declare-fun d64 () Int)\n(assert\n (>= n64 7))\n(assert\n (<= n64 9223372036854775807))\n(assert\n (>= t64 0))\n(assert\n (<= t64 65535))\n(assert\n (<= t64 (- n64 7)))\n(assert\n (>= d64 0))\n(assert\n (<= d64 4294967295))\n(assert\n (= d64 (- n64 (+ 7 t64))))\n(assert\n (or (> d64 9223372036854775807) (and (distinct (+ (+ 7 t64) d64) n64) true) (> (+ (+ 7 t64) d64) 9223372036854775807)))\n(check-sat)\n"
+    },
+    {
+      "name": "encoder_acceptance_bounds_64",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun t64 () Int)\n(declare-fun length64 () Int)\n(assert\n (>= t64 0))\n(assert\n (<= t64 65535))\n(assert\n (>= length64 0))\n(assert\n (<= length64 4294967295))\n(assert\n (<= length64 (- 9223372036854775800 t64)))\n(assert\n (or (> (+ (+ 7 t64) length64) 9223372036854775807) (< (+ (+ 7 t64) length64) 0)))\n(check-sat)\n"
+    },
+    {
+      "name": "atomic_admission_preserves_capacity",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun active () Int)\n(declare-fun limit () Int)\n(assert\n (>= active 0))\n(assert\n (>= limit 1))\n(assert\n (< active limit))\n(assert\n (> (+ active 1) limit))\n(check-sat)\n"
+    }
+  ],
+  "counterexamples": [
+    {
+      "name": "old_decoder_signed_length_counterexample",
+      "result": "sat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun declared () (_ BitVec 32))\n(assert\n (bvugt declared (_ bv2147483647 32)))\n(assert\n (let ((?x40 (bv2int declared)))\n(let ((?x18 (ite (bvslt declared (_ bv0 32)) (- ?x40 4294967296) ?x40)))\n(and (<= (+ 7 ?x18) 7) (< ?x18 0)))))\n(check-sat)\n",
+      "counterexample": "[declared = 2147483648]"
+    },
+    {
+      "name": "split_check_increment_admission",
+      "result": "counterexample",
+      "model": {
+        "limit": 1,
+        "active": 2,
+        "trace": [
+          "request 1: check passes then unlock",
+          "request 2: check passes then unlock",
+          "request 1: lock then increment",
+          "request 2: lock then increment"
+        ],
+        "states_explored": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,1144 @@
+{
+  "schema": 1,
+  "task": "R31-INDEPENDENT",
+  "started_unix": 1796673419.7053754,
+  "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+  "pid": 146751,
+  "suites": [
+    {
+      "kind": "current",
+      "discovery_pattern": "test_audit_scanners.py",
+      "roots": [
+        "test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd",
+        "test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components",
+        "test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete",
+        "test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic",
+        "test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete",
+        "test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete",
+        "test_audit_scanners.ScannerContracts.test_root_file_is_rejected",
+        "test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success"
+      ],
+      "tests_run": 8,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "successful": true,
+      "output": "test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) ... ok\ntest_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) ... ok\ntest_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) ... ok\ntest_interface_typed_function_does_not_panic (test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic) ... ok\ntest_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) ... ok\ntest_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) ... ok\ntest_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) ... ok\ntest_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 1.427s\n\nOK\n",
+      "calls": [
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/scanner31-independent-bq8e88bm/vault/audit/scanner.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.40330361999804154,
+          "binary_sha256": "82501fc4884cab1c9d3f5e66c3f0c4038847c34fd837ef18880118e6979c89fe",
+          "source_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81"
+        },
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.451391139999032,
+          "binary_sha256": "4412dd9aaf423157b017a461878fe60fd5752b620bfa486c6afdc02326290272",
+          "source_sha256": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7"
+        },
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.4680940809776075,
+          "binary_sha256": "0b7b3ec8cc740b4b3573bd6c6347b478003bcceae5ced5ab7075d02d8962c862",
+          "source_sha256": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9"
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmpe4is68ft/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpe4is68ft/requested\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0027377340011298656
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmpe4is68ft/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpe4is68ft/requested\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0027282579976599663
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmpe4is68ft/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 1\n\n=== BY CATEGORY ===\n  RENAMED_DOUBLE: 1\n\n=== AFFECTED FILES (1) ===\n  /tmp/tmpe4is68ft/requested/target.go [RENAMED_DOUBLE]\n\n=== DETAILED FINDINGS ===\n\n[RENAMED_DOUBLE] /tmp/tmpe4is68ft/requested/target.go:2 — type 'bridgeTarget' contains 'bridge' — potentially renamed mock\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0021416660165414214
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmps1t9ndjc"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmps1t9ndjc\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=2 scanned=2 failed=0 excluded_dirs=2\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0020508180023171008
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmps1t9ndjc"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmps1t9ndjc\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=2 scanned=2 failed=0 excluded_dirs=2\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.001976247993297875
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmps1t9ndjc"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 2 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=2 scanned=2 failed=0 excluded_dirs=2\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.001893751003080979
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmpibbyp5lj"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpibbyp5lj\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: not a regular Go source file: /tmp/tmpibbyp5lj/outside.go\n",
+          "seconds": 0.0015337539953179657
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmpibbyp5lj"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpibbyp5lj\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: not a regular Go source file: /tmp/tmpibbyp5lj/outside.go\n",
+          "seconds": 0.0019291430071461946
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmpibbyp5lj"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 Scanning 0 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: not a regular Go source file: /tmp/tmpibbyp5lj/outside.go\n",
+          "seconds": 0.0017652700189501047
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmp333m1von"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp333m1von\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-E: 1\n  CAT-B: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] :2\n  Pattern: global func var\n  Snippet: var callback interface{} = func() {}\n\n[CAT-E] :2\n  Pattern: no-op func() {}\n  Snippet: var callback interface{} = func() {}\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0017961460107471794
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmp333m1von"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmp333m1von\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0018225740059278905
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmp333m1von"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0018227410037070513
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmpygvxe0s3/absent"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: lstat /tmp/tmpygvxe0s3/absent: no such file or directory\n",
+          "seconds": 0.001546622981550172
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmpygvxe0s3/absent"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: lstat /tmp/tmpygvxe0s3/absent: no such file or directory\n",
+          "seconds": 0.0018226539832539856
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmpygvxe0s3/absent"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: lstat /tmp/tmpygvxe0s3/absent: no such file or directory\n",
+          "seconds": 0.0018673540034797043
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmp_ay81pc4"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp_ay81pc4\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: /tmp/tmp_ay81pc4/broken.go:2:7: expected '(', found 'EOF' (and 4 more errors)\n",
+          "seconds": 0.0019493660074658692
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmp_ay81pc4"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmp_ay81pc4\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: /tmp/tmp_ay81pc4/broken.go:2:7: expected ')', found 'EOF'\n",
+          "seconds": 0.0018435230012983084
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmp_ay81pc4"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 Scanning 1 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=1 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: /tmp/tmp_ay81pc4/broken.go:2:7: expected ')', found 'EOF'\n",
+          "seconds": 0.0019877669983543456
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmpt_wxmd5a/input.go"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: scan root must be a directory, not a symlink or file: /tmp/tmpt_wxmd5a/input.go\n",
+          "seconds": 0.0015773609920870513
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmpt_wxmd5a/input.go"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: scan root must be a directory, not a symlink or file: /tmp/tmpt_wxmd5a/input.go\n",
+          "seconds": 0.0017484409909229726
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmpt_wxmd5a/input.go"
+          ],
+          "exit_code": 2,
+          "stdout": "\nSCAN_STATUS=INCOMPLETE candidates=0 scanned=0 failed=1 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "scan error: scan root must be a directory, not a symlink or file: /tmp/tmpt_wxmd5a/input.go\n",
+          "seconds": 0.001763976993970573
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner",
+            "/tmp/tmpnfu0tho7"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpnfu0tho7\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0018534909759182483
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v2",
+            "/tmp/tmpnfu0tho7"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpnfu0tho7\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.002054090000456199
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-f1m14fd7/scanner_v3",
+            "/tmp/tmpnfu0tho7"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 1\n\n=== BY CATEGORY ===\n  SUCCESS_TRUE_PROD: 1\n\n=== AFFECTED FILES (1) ===\n  /tmp/tmpnfu0tho7/branch.go [SUCCESS_TRUE_PROD]\n\n=== DETAILED FINDINGS ===\n\n[SUCCESS_TRUE_PROD] /tmp/tmpnfu0tho7/branch.go:5 — literal Success: true; result type and reachable failure paths require review\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+          "stderr": "",
+          "seconds": 0.0019408160005696118
+        }
+      ],
+      "temporary_directories": [
+        {
+          "path": "/tmp/scanner-contracts-f1m14fd7",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpe4is68ft",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmps1t9ndjc",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpibbyp5lj",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmp333m1von",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpygvxe0s3",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmp_ay81pc4",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpt_wxmd5a",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpnfu0tho7",
+          "exists_after_suite": false
+        }
+      ]
+    },
+    {
+      "kind": "original",
+      "discovery_pattern": "test_audit_scanners.py",
+      "roots": [
+        "test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd",
+        "test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components",
+        "test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete",
+        "test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic",
+        "test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete",
+        "test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete",
+        "test_audit_scanners.ScannerContracts.test_root_file_is_rejected",
+        "test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success"
+      ],
+      "tests_run": 8,
+      "failures": 22,
+      "errors": 0,
+      "skips": 0,
+      "successful": false,
+      "output": "test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) ... \n  test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner') ... FAIL\n  test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner_v2') ... FAIL\n  test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner_v3') ... FAIL\ntest_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) ... \n  test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner') ... FAIL\n  test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner_v2') ... FAIL\n  test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner_v3') ... FAIL\ntest_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) ... \n  test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner') ... FAIL\n  test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner_v2') ... FAIL\n  test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner_v3') ... FAIL\ntest_interface_typed_function_does_not_panic (test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic) ... \n  test_interface_typed_function_does_not_panic (test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic) (scanner='scanner_v2') ... FAIL\ntest_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) ... \n  test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner') ... FAIL\n  test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner_v2') ... FAIL\n  test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner_v3') ... FAIL\ntest_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) ... \n  test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner') ... FAIL\n  test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner_v2') ... FAIL\n  test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner_v3') ... FAIL\ntest_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) ... \n  test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner') ... FAIL\n  test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner_v2') ... FAIL\n  test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner_v3') ... FAIL\ntest_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) ... \n  test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner') ... FAIL\n  test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner_v2') ... FAIL\n  test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner_v3') ... FAIL\n\n======================================================================\nFAIL: test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 88, in test_discovered_root_is_used_instead_of_cwd\n    self.assertIn(\"candidates=1 scanned=1 failed=0\", result.stdout)\nAssertionError: 'candidates=1 scanned=1 failed=0' not found in '🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp76rv9ixc/requested\\n\\n\\n📋 REPORT\\nTotal findings: 0\\n\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 88, in test_discovered_root_is_used_instead_of_cwd\n    self.assertIn(\"candidates=1 scanned=1 failed=0\", result.stdout)\nAssertionError: 'candidates=1 scanned=1 failed=0' not found in '🔍 AST Mock Scanner v2 — scanning /tmp/tmp76rv9ixc/requested\\n\\n\\n📋 FINAL REPORT\\nTotal findings: 0\\n\\n\\n=== AFFECTED FILES ===\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_discovered_root_is_used_instead_of_cwd (test_audit_scanners.ScannerContracts.test_discovered_root_is_used_instead_of_cwd) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 88, in test_discovered_root_is_used_instead_of_cwd\n    self.assertIn(\"candidates=1 scanned=1 failed=0\", result.stdout)\nAssertionError: 'candidates=1 scanned=1 failed=0' not found in '🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\\nTOTAL FINDINGS: 0\\n\\n=== BY CATEGORY ===\\n\\n=== AFFECTED FILES (0) ===\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 132, in test_exclusions_match_directory_components\n    self.assertIn(\"candidates=2 scanned=2 failed=0 excluded_dirs=2\", result.stdout)\nAssertionError: 'candidates=2 scanned=2 failed=0 excluded_dirs=2' not found in '🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpd8kv0kc0\\n\\n\\n📋 REPORT\\nTotal findings: 0\\n\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 132, in test_exclusions_match_directory_components\n    self.assertIn(\"candidates=2 scanned=2 failed=0 excluded_dirs=2\", result.stdout)\nAssertionError: 'candidates=2 scanned=2 failed=0 excluded_dirs=2' not found in '🔍 AST Mock Scanner v2 — scanning /tmp/tmpd8kv0kc0\\n\\n\\n📋 FINAL REPORT\\nTotal findings: 0\\n\\n\\n=== AFFECTED FILES ===\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_exclusions_match_directory_components (test_audit_scanners.ScannerContracts.test_exclusions_match_directory_components) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 132, in test_exclusions_match_directory_components\n    self.assertIn(\"candidates=2 scanned=2 failed=0 excluded_dirs=2\", result.stdout)\nAssertionError: 'candidates=2 scanned=2 failed=0 excluded_dirs=2' not found in '🔍 Scanning 2 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\\nTOTAL FINDINGS: 0\\n\\n=== BY CATEGORY ===\\n\\n=== AFFECTED FILES (0) ===\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 140, in test_go_symlink_is_reported_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpvxd8vpdi\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 140, in test_go_symlink_is_reported_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 AST Mock Scanner v2 — scanning /tmp/tmpvxd8vpdi\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_go_symlink_is_reported_incomplete (test_audit_scanners.ScannerContracts.test_go_symlink_is_reported_incomplete) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 140, in test_go_symlink_is_reported_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_interface_typed_function_does_not_panic (test_audit_scanners.ScannerContracts.test_interface_typed_function_does_not_panic) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 101, in test_interface_typed_function_does_not_panic\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\nAssertionError: 2 != 0 : 🔍 AST Mock Scanner v2 — scanning /tmp/tmpreny7w_6\n\npanic: interface conversion: ast.Expr is *ast.InterfaceType, not *ast.FuncType\n\ngoroutine 1 [running]:\nmain.scanAST(0xdc92fa98330, 0xdc92fa941e0, {0xdc92fac0031, 0xb})\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:245 +0xee5\nmain.main.func1({0xdc92fac0020, 0x1c}, {0x54b768?, 0xdc92fab0340?}, {0x0?, 0x0?})\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:62 +0x1b4\npath/filepath.walk({0xdc92fac0020, 0x1c}, {0x54b768, 0xdc92fab0340}, 0xdc92fac7c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:346 +0xff\npath/filepath.walk({0x7ffdcb91dd91, 0x10}, {0x54b768, 0xdc92fab0270}, 0xdc92fae5c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:370 +0x245\npath/filepath.Walk({0x7ffdcb91dd91, 0x10}, 0xdc92fac7c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:428 +0x66\nmain.main()\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:42 +0x245\n\n\n======================================================================\nFAIL: test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 63, in test_missing_root_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpu3vzsd45/absent\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 63, in test_missing_root_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 AST Mock Scanner v2 — scanning /tmp/tmpu3vzsd45/absent\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_missing_root_is_incomplete (test_audit_scanners.ScannerContracts.test_missing_root_is_incomplete) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 63, in test_missing_root_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Scanning 0 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 73, in test_parse_error_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpu18notgp\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 73, in test_parse_error_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 AST Mock Scanner v2 — scanning /tmp/tmpu18notgp\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_parse_error_is_incomplete (test_audit_scanners.ScannerContracts.test_parse_error_is_incomplete) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 73, in test_parse_error_is_incomplete\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 150, in test_root_file_is_rejected\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp_n5az8pw/input.go\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 150, in test_root_file_is_rejected\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 AST Mock Scanner v2 — scanning /tmp/tmp_n5az8pw/input.go\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_root_file_is_rejected (test_audit_scanners.ScannerContracts.test_root_file_is_rejected) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 150, in test_root_file_is_rejected\n    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)\nAssertionError: 0 != 2 : 🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\n\n======================================================================\nFAIL: test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 117, in test_success_literal_does_not_assert_always_success\n    self.assertIn(\"review candidates\", result.stdout)\nAssertionError: 'review candidates' not found in '🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpe2j3q74a\\n\\n\\n📋 REPORT\\nTotal findings: 0\\n\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner_v2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 117, in test_success_literal_does_not_assert_always_success\n    self.assertIn(\"review candidates\", result.stdout)\nAssertionError: 'review candidates' not found in '🔍 AST Mock Scanner v2 — scanning /tmp/tmpe2j3q74a\\n\\n\\n📋 FINAL REPORT\\nTotal findings: 0\\n\\n\\n=== AFFECTED FILES ===\\n\\n=== DETAILED FINDINGS ===\\n\\n'\n\n======================================================================\nFAIL: test_success_literal_does_not_assert_always_success (test_audit_scanners.ScannerContracts.test_success_literal_does_not_assert_always_success) (scanner='scanner_v3')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-independent-bq8e88bm/scripts/reality/test_audit_scanners.py\", line 116, in test_success_literal_does_not_assert_always_success\n    self.assertNotIn(\"always returns Success: true\", result.stdout)\nAssertionError: 'always returns Success: true' unexpectedly found in '🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\\n\\n\\nTOTAL FINDINGS: 1\\n\\n=== BY CATEGORY ===\\n  SUCCESS_TRUE_PROD: 1\\n\\n=== AFFECTED FILES (1) ===\\n  branch.go [SUCCESS_TRUE_PROD]\\n\\n=== DETAILED FINDINGS ===\\n\\n[SUCCESS_TRUE_PROD] branch.go:5 — production CommandResult always returns Success: true\\n'\n\n----------------------------------------------------------------------\nRan 8 tests in 1.830s\n\nFAILED (failures=22)\n",
+      "calls": [
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.4699709250126034,
+          "binary_sha256": "cc9039cb490f5dc8c3056049b9124f594cfaf3ab6b88a0fc276642080fefc54c",
+          "source_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e"
+        },
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.684510566003155,
+          "binary_sha256": "9f9bcdc10d5e5c862773457f18b57164b8c08ae93628e870889995f4fba6c7d0",
+          "source_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38"
+        },
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-o",
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v3.go"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.5671076839789748,
+          "binary_sha256": "7549e7bd11bdd208b9af5a7d46ef23d4149f2c64cc259f07fbe0c492ba24210b",
+          "source_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f"
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmp76rv9ixc/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp76rv9ixc/requested\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.002391266025369987
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmp76rv9ixc/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmp76rv9ixc/requested\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.002491633000317961
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmp76rv9ixc/requested"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.002214016014477238
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpd8kv0kc0"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpd8kv0kc0\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0019893879943992943
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpd8kv0kc0"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpd8kv0kc0\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0020953819912392646
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpd8kv0kc0"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 2 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0019170450104866177
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpvxd8vpdi"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpvxd8vpdi\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0016673810023348778
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpvxd8vpdi"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpvxd8vpdi\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.00180527800694108
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpvxd8vpdi"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0017855599871836603
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpreny7w_6"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpreny7w_6\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-B: 1\n  CAT-E: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] :2\n  Pattern: global func var\n  Snippet: var callback interface{} = func() {}\n\n[CAT-E] :2\n  Pattern: no-op func() {}\n  Snippet: var callback interface{} = func() {}\n\n",
+          "stderr": "",
+          "seconds": 0.0016802699828986079
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpreny7w_6"
+          ],
+          "exit_code": 2,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpreny7w_6\n\n",
+          "stderr": "panic: interface conversion: ast.Expr is *ast.InterfaceType, not *ast.FuncType\n\ngoroutine 1 [running]:\nmain.scanAST(0xdc92fa98330, 0xdc92fa941e0, {0xdc92fac0031, 0xb})\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:245 +0xee5\nmain.main.func1({0xdc92fac0020, 0x1c}, {0x54b768?, 0xdc92fab0340?}, {0x0?, 0x0?})\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:62 +0x1b4\npath/filepath.walk({0xdc92fac0020, 0x1c}, {0x54b768, 0xdc92fab0340}, 0xdc92fac7c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:346 +0xff\npath/filepath.walk({0x7ffdcb91dd91, 0x10}, {0x54b768, 0xdc92fab0270}, 0xdc92fae5c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:370 +0x245\npath/filepath.Walk({0x7ffdcb91dd91, 0x10}, 0xdc92fac7c48)\n\t/home/ms-terminal/.cache/codex-go-1.26.3/go/src/path/filepath/path.go:428 +0x66\nmain.main()\n\t/tmp/scanner31-independent-bq8e88bm/audit/reality/raw/scanner29/preimage/scanner_v2.go:42 +0x245\n",
+          "seconds": 0.0041956439963541925
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpreny7w_6"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0018699700012803078
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpu3vzsd45/absent"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpu3vzsd45/absent\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.00151658701361157
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpu3vzsd45/absent"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpu3vzsd45/absent\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0017157770053017884
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpu3vzsd45/absent"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 0 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.001815686991903931
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpu18notgp"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpu18notgp\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0016859849856700748
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpu18notgp"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpu18notgp\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0020465560082811862
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpu18notgp"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0018785189895424992
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmp_n5az8pw/input.go"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmp_n5az8pw/input.go\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.001664520998019725
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmp_n5az8pw/input.go"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmp_n5az8pw/input.go\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0018955820123665035
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmp_n5az8pw/input.go"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0017283350171055645
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner",
+            "/tmp/tmpe2j3q74a"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/tmpe2j3q74a\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.001723060995573178
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v2",
+            "/tmp/tmpe2j3q74a"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/tmpe2j3q74a\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+          "stderr": "",
+          "seconds": 0.0018577869923319668
+        },
+        {
+          "argv": [
+            "/tmp/scanner-contracts-q1c7tscs/scanner_v3",
+            "/tmp/tmpe2j3q74a"
+          ],
+          "exit_code": 0,
+          "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 1\n\n=== BY CATEGORY ===\n  SUCCESS_TRUE_PROD: 1\n\n=== AFFECTED FILES (1) ===\n  branch.go [SUCCESS_TRUE_PROD]\n\n=== DETAILED FINDINGS ===\n\n[SUCCESS_TRUE_PROD] branch.go:5 — production CommandResult always returns Success: true\n",
+          "stderr": "",
+          "seconds": 0.0019116140028927475
+        }
+      ],
+      "temporary_directories": [
+        {
+          "path": "/tmp/scanner-contracts-q1c7tscs",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmp76rv9ixc",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpd8kv0kc0",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpvxd8vpdi",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpreny7w_6",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpu3vzsd45",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpu18notgp",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmp_n5az8pw",
+          "exists_after_suite": false
+        },
+        {
+          "path": "/tmp/tmpe2j3q74a",
+          "exists_after_suite": false
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "pid": 146757,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146783,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146809,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146834,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146838,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146842,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146846,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146850,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146854,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146858,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146862,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146866,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146870,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146874,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146878,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146882,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146886,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146890,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146894,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146898,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146902,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146906,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146910,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146914,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146918,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146922,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146926,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146930,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146956,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 146982,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147008,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147012,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147016,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147020,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147024,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147028,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147032,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147036,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147040,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147044,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147048,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147052,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147056,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147060,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147064,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147068,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147072,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147076,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147080,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147084,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147088,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147092,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147096,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147100,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147104,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147108,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147112,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147116,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147120,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147124,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147128,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147132,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147136,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147140,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147144,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147148,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147152,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147156,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147160,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147164,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147168,
+      "group_gone_before_extra_cleanup": true
+    },
+    {
+      "pid": 147172,
+      "group_gone_before_extra_cleanup": true
+    }
+  ],
+  "probes": [
+    {
+      "kind": "current",
+      "variant": "scanner",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-B: 1\n  CAT-E: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] :2\n  Pattern: global func var\n  Snippet: var Requested = func() {}\n\n[CAT-E] :2\n  Pattern: no-op func() {}\n  Snippet: var Requested = func() {}\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v2",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v3",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 Scanning 1 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 2\n\n=== BY CATEGORY ===\n  FUNC_LITERAL_VAR: 1\n  RENAMED_DOUBLE: 1\n\n=== AFFECTED FILES (1) ===\n  /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested/target.go [FUNC_LITERAL_VAR,RENAMED_DOUBLE]\n\n=== DETAILED FINDINGS ===\n\n[FUNC_LITERAL_VAR] /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested/target.go:2 — var 'Requested' assigned func literal\n[RENAMED_DOUBLE] /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested/target.go:3 — type 'bridgeRequested' contains 'bridge' — potentially renamed mock\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    },
+    {
+      "kind": "original",
+      "variant": "scanner",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-B: 1\n  CAT-E: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] :2\n  Pattern: global func var\n  Snippet: var Requested = func() {}\n\n[CAT-E] :2\n  Pattern: no-op func() {}\n  Snippet: var Requested = func() {}\n\n",
+      "stderr": ""
+    },
+    {
+      "kind": "original",
+      "variant": "scanner_v2",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/scanner31-independent-bq8e88bm/probes/lineage/requested\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n",
+      "stderr": ""
+    },
+    {
+      "kind": "original",
+      "variant": "scanner_v3",
+      "case": "positive_lineage_and_finding_filename",
+      "exit_code": 0,
+      "stdout": "🔍 Scanning 1 Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n\nTOTAL FINDINGS: 2\n\n=== BY CATEGORY ===\n  FUNC_LITERAL_VAR: 1\n  RENAMED_DOUBLE: 1\n\n=== AFFECTED FILES (1) ===\n  target.go [FUNC_LITERAL_VAR,RENAMED_DOUBLE]\n\n=== DETAILED FINDINGS ===\n\n[FUNC_LITERAL_VAR] target.go:2 — var 'CwdDecoy' assigned func literal\n[RENAMED_DOUBLE] target.go:3 — type 'bridgeCwdDecoy' contains 'bridge' — potentially renamed mock\n",
+      "stderr": ""
+    },
+    {
+      "kind": "current",
+      "variant": "scanner",
+      "case": "permission_read_and_traversal_error",
+      "exit_code": 2,
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/scanner31-independent-bq8e88bm/probes/denied\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=2 scanned=1 failed=2 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": "scan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/closed: permission denied\nscan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/unreadable.go: permission denied\n",
+      "child_uid": 1000
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v2",
+      "case": "permission_read_and_traversal_error",
+      "exit_code": 2,
+      "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/scanner31-independent-bq8e88bm/probes/denied\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=2 scanned=1 failed=2 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": "scan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/closed: permission denied\nscan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/unreadable.go: permission denied\n",
+      "child_uid": 1000
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v3",
+      "case": "permission_read_and_traversal_error",
+      "exit_code": 2,
+      "stdout": "🔍 Scanning 2 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=INCOMPLETE candidates=2 scanned=1 failed=2 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": "scan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/closed: permission denied\nscan error: open /tmp/scanner31-independent-bq8e88bm/probes/denied/unreadable.go: permission denied\n",
+      "child_uid": 1000
+    },
+    {
+      "kind": "current",
+      "variant": "scanner",
+      "case": "directory_symlink_scope",
+      "exit_code": 0,
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/scanner31-independent-bq8e88bm/probes/directory-symlink\n\n\n📋 REPORT\nTotal findings: 0\n\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=0 scanned=0 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v2",
+      "case": "directory_symlink_scope",
+      "exit_code": 0,
+      "stdout": "🔍 AST Mock Scanner v2 — scanning /tmp/scanner31-independent-bq8e88bm/probes/directory-symlink\n\n\n📋 FINAL REPORT\nTotal findings: 0\n\n\n=== AFFECTED FILES ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=0 scanned=0 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    },
+    {
+      "kind": "current",
+      "variant": "scanner_v3",
+      "case": "directory_symlink_scope",
+      "exit_code": 0,
+      "stdout": "🔍 Scanning 0 Go files for mock/stub/fake/dummy/placeholder candidates...\n\n\nTOTAL FINDINGS: 0\n\n=== BY CATEGORY ===\n\n=== AFFECTED FILES (0) ===\n\n=== DETAILED FINDINGS ===\n\n\nSCAN_STATUS=COMPLETE candidates=0 scanned=0 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n",
+      "stderr": ""
+    }
+  ],
+  "format": [
+    {
+      "path": "vault/audit/scanner.go",
+      "exit_code": 0,
+      "input_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "formatted_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "changed": false,
+      "diff": ""
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "exit_code": 0,
+      "input_sha256": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+      "formatted_sha256": "3dfb56a31716d70ae5860338293a4fd2b0d31a8e0fef11af10ccdde56c71365f",
+      "changed": true,
+      "diff": "diff /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go.orig /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go\n--- /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go.orig\n+++ /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v2.go\n@@ -38,7 +38,6 @@\n \t\treturn\n \t}\n \n-\n \tfmt.Printf(\"🔍 AST Mock Scanner v2 — scanning %s\\n\\n\", root)\n \n \twalkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {\n"
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "exit_code": 0,
+      "input_sha256": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9",
+      "formatted_sha256": "e08883b13cc0a0e8bf337c602299a674112ed7975aa79a558c7dc4db97c7ffd9",
+      "changed": true,
+      "diff": "diff /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go.orig /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go\n--- /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go.orig\n+++ /tmp/scanner31-independent-bq8e88bm/vault/audit/scanner_v3.go\n@@ -491,8 +491,6 @@\n \t\t}\n \t}\n \n-\n-\n \t// ===== PASS 12: Named types with \"configurable\" or similar (renamed mocks) =====\n \tfor name, ts := range typeDecls {\n \t\tlower := strings.ToLower(name)\n@@ -530,7 +528,7 @@\n \t\t\t\tcontinue\n \t\t\t}\n \t\t\tif vs.Names[0].Name == \"_\" && len(vs.Values) == 1 {\n-\t\t\tif _, ok := vs.Values[0].(*ast.CallExpr); ok {\n+\t\t\t\tif _, ok := vs.Values[0].(*ast.CallExpr); ok {\n \t\t\t\t\t// This is var _ Interface = (*Type)(nil) — NOT a mock, skip\n \t\t\t\t}\n \t\t\t}\n@@ -548,8 +546,6 @@\n \t\t}\n \t}\n \n-\n-\n \t// ===== PASS 17: Empty test structs that match production interfaces =====\n \t// Already caught by TEST_NAMED_STRUCT above.\n \n"
+    }
+  ],
+  "affinity": [
+    0,
+    1
+  ],
+  "go": "go version go1.26.3 linux/amd64",
+  "input_packet_sha256": "145c722eb85d0ca02bc4ba81436a960bc97f4772bf2729aa8ff81d373faeb391",
+  "temporary_root": "/tmp/scanner31-independent-bq8e88bm",
+  "source_before": {
+    "vault/audit/scanner.go": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+    "vault/audit/scanner_v2.go": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+    "vault/audit/scanner_v3.go": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9",
+    "scripts/reality/test_audit_scanners.py": "674659027d0068c0187e899767f8025da1f6b0306963653882f81952f148b899",
+    "audit/reality/raw/scanner29/preimage/scanner.go": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+    "audit/reality/raw/scanner29/preimage/scanner_v2.go": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+    "audit/reality/raw/scanner29/preimage/scanner_v3.go": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f"
+  },
+  "source_after": {
+    "vault/audit/scanner.go": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+    "vault/audit/scanner_v2.go": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+    "vault/audit/scanner_v3.go": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9",
+    "scripts/reality/test_audit_scanners.py": "674659027d0068c0187e899767f8025da1f6b0306963653882f81952f148b899",
+    "audit/reality/raw/scanner29/preimage/scanner.go": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+    "audit/reality/raw/scanner29/preimage/scanner_v2.go": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+    "audit/reality/raw/scanner29/preimage/scanner_v3.go": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f"
+  },
+  "temporary_root_absent": true,
+  "finished_unix": 1796673423.0499332,
+  "observer_completed": true
+}

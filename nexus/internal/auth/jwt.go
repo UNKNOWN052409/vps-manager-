@@ -602,7 +602,6 @@ func getOrGenerateHMACSecret() ([]byte, error) {
 		return nil, err
 	}
 	slog.Warn("No HMAC secret set, generated ephemeral secret", "env_var", EnvHMACSecret)
-	slog.Info("To persist HMAC secret", "env_var", EnvHMACSecret, "secret_hex", secret)
 	return secret, nil
 }
 

@@ -1,0 +1,295 @@
+{
+  "schema": "omegavps.reality.admission-property-scope.v1",
+  "worker": "R05",
+  "date": "2026-12-07",
+  "status": "sealed05_source_identity_confirmed_runtime_strict_binding_owned_by_master",
+  "nonredundant_scope": "Sealed05 identity comparison and property/example/non-proof classification only; no renewed source or advertised-claim audit.",
+  "authorization": {
+    "source_writes": 0,
+    "new_code_or_tests": 0,
+    "only_write": "audit/reality/workers/admission-property-scope-05.json",
+    "exact_file_reads": 3,
+    "read_paths": [
+      "audit/reality/workers/server-admission-repair.json",
+      "audit/reality/workers/deployment-admission-repair.json",
+      "audit/reality/integration-source-05.json"
+    ],
+    "directory_enumeration": "Names only to locate the exact sealed05 inventory.",
+    "shell_browser_runtime_or_subagent_runs": 0
+  },
+  "sealed05_binding": {
+    "inventory_path": "audit/reality/integration-source-05.json",
+    "inventory_bytes": 91874,
+    "inventory_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_entries": 752,
+    "task_count": 22,
+    "inventory_status": "FROZEN_PENDING_EXECUTION",
+    "status_qualification": "Creation-time inventory status is not the current runtime result.",
+    "reported_runtime": {
+      "source": "user checkpoint",
+      "completed_workers": 22,
+      "worker_true": 22,
+      "strict": "pending",
+      "runtime_results_independently_read": false,
+      "actual_property_trials": null,
+      "passing_test_names": null
+    },
+    "source_hash_authority": "Hashes read from sealed05 source_sha256 and compared to latest applicable handoff. Live source files were not re-read or rehashed.",
+    "repair_source_file_count": 6,
+    "all_latest_handoff_hashes_match": true,
+    "files": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "sealed05_sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+        "latest_handoff_sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+        "unchanged_at_seal": true
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission.go",
+        "sealed05_sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+        "latest_handoff_sha256": "31335919631937592b118a78f6e7242c2250609c475d1da4dbc9c8bdfe611aa9",
+        "unchanged_at_seal": true
+      },
+      {
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "sealed05_sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87",
+        "latest_handoff_sha256": "9c58cf01b783f41d9bc62a628e67cdc70c1ef63e678c196e156d15a4e853fe87",
+        "unchanged_at_seal": true
+      },
+      {
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "sealed05_sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+        "latest_handoff_sha256": "3f50bf2c321eebb406c142ab9159cd2e6acc1c791a82d59ad2a9c9e43f93ec57",
+        "unchanged_at_seal": true
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission.go",
+        "sealed05_sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+        "latest_handoff_sha256": "80326da7000c61a0a6e42a25d3e125397efa2b138863a9459f705aabebce6a15",
+        "unchanged_at_seal": true
+      },
+      {
+        "path": "nexus/cmd/server/deployment_admission_test.go",
+        "sealed05_sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+        "latest_handoff_sha256": "9135adc48505acebcda89dc884e0e6946ebfa4e3d9f3072eca0451ac2554f128",
+        "unchanged_at_seal": true
+      }
+    ],
+    "main_lineage": "Sealed05 matches later deployment main handoff d42b0dec, superseding earlier admission-only ac44b92e. This is expected authorized progression.",
+    "live_worktree_identity_reverified": false,
+    "handoff_manifests": [
+      {
+        "path": "audit/reality/workers/server-admission-repair.json",
+        "bytes": 27896,
+        "sha256": "812f8aff0d11bfee93ca8556a1b9ae04051e4d2158c1563ded677367dc1b1a73"
+      },
+      {
+        "path": "audit/reality/workers/deployment-admission-repair.json",
+        "bytes": 19477,
+        "sha256": "0a1e816effb5fceb42df38c7bab5d3aac979bbe5872b8e5b1de3f991afbc23e7"
+      }
+    ],
+    "line_coordinates": "Handoff test line coordinates apply because corresponding test hashes match sealed05."
+  },
+  "property_evidence": {
+    "test_functions": 3,
+    "configured_trials_each": 500,
+    "configured_trials_total": 1500,
+    "actual05_trials": null,
+    "local_trials_this_task": 0,
+    "interpretation": "Finite property regression checks, not universal proof. Master must reconcile actual05 invocation, pass and trial evidence with strict results.",
+    "properties": [
+      {
+        "name": "TestCapScorerAdapterBudgetMaximaInvariantProperty",
+        "path": "nexus/cmd/server/cap_scorer_test.go",
+        "line": 62,
+        "configured_trials": 500,
+        "invariant": "Generated maximum RAM/GPU budget arguments cannot change the capability policy-floor score. Maxima do not create minimum demand.",
+        "limit": "Scorer seam only; not all budget enforcement or an external demand-schema bridge."
+      },
+      {
+        "name": "TestDispatchAdmittedPlanPositiveFloorsAndGPUProperty",
+        "path": "nexus/cmd/server/planner_admission_test.go",
+        "line": 244,
+        "configured_trials": 500,
+        "invariant": "Generated CPU/RAM and request-local GPU/VRAM cases must satisfy positive admission floors before the dispatcher callback can run.",
+        "limit": "Helper/scorer fixtures; not HTTP, transport, atomic reservations or measured GPU entitlement."
+      },
+      {
+        "name": "TestDeploymentAdmissionBroadcastProperty",
+        "path": "nexus/cmd/server/deployment_admission_test.go",
+        "line": 211,
+        "configured_trials": 500,
+        "seed": 5020302,
+        "invariant": "The exact deduplicated dispatch set matches an independent integer-unit eligibility oracle: ALIVE, fresh LastSeen, original typed-capacity age and knownness, CPU millicores, total/available memory. Empty eligibility causes zero executor calls.",
+        "limit": "Finite deterministic generator, up to eight candidates per trial; executor stub, no real command frames."
+      }
+    ]
+  },
+  "example_evidence": {
+    "test_functions": 18,
+    "classification": "Table/example/lifecycle cases, not randomized properties.",
+    "groups": [
+      {
+        "invariant": "Positive policy floors; request-local GPU demand; invalid, missing, zero, insufficient or stale evidence rejection.",
+        "tests": [
+          {
+            "name": "TestCapScorerAdapterScoreCapabilityFit",
+            "path": "nexus/cmd/server/cap_scorer_test.go",
+            "line": 12
+          },
+          {
+            "name": "TestCapScorerAdapterBudgetCannotBypassPositivePolicyFloors",
+            "path": "nexus/cmd/server/cap_scorer_test.go",
+            "line": 41
+          },
+          {
+            "name": "TestPlannerAdmissionGPUIsRequestLocalAndKeepsPolicyFloors",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 43
+          },
+          {
+            "name": "TestPlannerAdmissionInvalidVRAMRejected",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 69
+          },
+          {
+            "name": "TestPlannerAdmissionTypedUnknownAndZeroCannotBeRescued",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 77
+          },
+          {
+            "name": "TestPlannerAdmissionGPUUnknownInvalidOrStaleCannotFit",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 106
+          }
+        ]
+      },
+      {
+        "invariant": "Failed planning or invalid selection cannot dispatch; current fleet snapshot and use-time expiry checks; dependency rejection and dispatcher-result preservation.",
+        "tests": [
+          {
+            "name": "TestDispatchAdmittedPlanPlanningFailureNeverDispatches",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 133
+          },
+          {
+            "name": "TestDispatchAdmittedPlanRechecksCurrentFleetSnapshot",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 156
+          },
+          {
+            "name": "TestDispatchAdmittedPlanExpiresAfterScoring",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 189
+          },
+          {
+            "name": "TestDispatchAdmittedPlanPreservesDispatcherResult",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 206
+          },
+          {
+            "name": "TestDispatchAdmittedPlanMissingDependenciesNeverDispatches",
+            "path": "nexus/cmd/server/planner_admission_test.go",
+            "line": 226
+          }
+        ]
+      },
+      {
+        "invariant": "Compiled serve/deploy/host denial and eligible broadcast controls, current-snapshot rejection, lookup-delay expiry, time boundaries, cancellation, dependency and executor errors.",
+        "tests": [
+          {
+            "name": "TestDeploymentLifecycleRejectsAllIneligibleTargets",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 33
+          },
+          {
+            "name": "TestDeploymentLifecycleBroadcastsOnlyAdmittedTargets",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 68
+          },
+          {
+            "name": "TestDeploymentRechecksCurrentSnapshotAndOriginalTimes",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 105
+          },
+          {
+            "name": "TestDeploymentClockAfterLookupRejectsExpiredCapacity",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 144
+          },
+          {
+            "name": "TestDeploymentFreshnessBoundaryUsesCurrentSnapshot",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 156
+          },
+          {
+            "name": "TestDeploymentFailureAndCancellationDoNotReportSuccess",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 170
+          },
+          {
+            "name": "TestDeploymentMissingDependenciesFailClosed",
+            "path": "nexus/cmd/server/deployment_admission_test.go",
+            "line": 195
+          }
+        ],
+        "seam": "Real intent engine/compiler and production callback factory; fleet, provision, monitor and executor are fixtures or stubs.",
+        "table_cases": {
+          "lifecycle_goals_each_negative_and_positive": 3,
+          "current_snapshot_rejections": 17,
+          "freshness_boundaries": 2,
+          "cancellation_and_failure": 3,
+          "missing_dependencies": 3
+        }
+      }
+    ]
+  },
+  "not_established_by_these_tests": [
+    {
+      "invariant": "External intent-specific minimum CPU/RAM/GPU/VRAM demand reaches the production request.",
+      "reason": "Intent schema exposes budget maxima; no minimum-demand schema or GPU text inference was added."
+    },
+    {
+      "invariant": "Visible best-effort capacity or declared GPU observations establish dedicated resources, measured device availability, entitlement or exclusivity.",
+      "reason": "Policy evidence and fixtures do not establish these physical guarantees."
+    },
+    {
+      "invariant": "No concurrent overcommit or post-admission connection/state change before socket write.",
+      "reason": "No atomic reservation/write-time lease proof in these tests. Sealed05 lists additional fleet/executor changes and tests; those were not reviewed here, so no conclusion about them is made."
+    },
+    {
+      "invariant": "Authenticated HTTP, actual WebSocket frame counts, browser behavior, full listener startup or actual deployment success.",
+      "reason": "Helper/lifecycle seams use explicit stubs; separate master runtime evidence is needed."
+    },
+    {
+      "invariant": "All commands and routes use default admission floors.",
+      "reason": "The explicitly requested administrative cluster-exec route remains a separate policy boundary."
+    },
+    {
+      "invariant": "Every budget rule or provision rollback is repaired.",
+      "reason": "Other budget preference/cap semantics and provision-before-deploy cleanup are outside this repair."
+    }
+  ],
+  "denominator": {
+    "exact_files_read": 3,
+    "new_manual_source_reviews": 0,
+    "sealed_hash_entries_compared": 6,
+    "test_functions_classified": 21,
+    "property_functions": 3,
+    "example_functions": 18,
+    "new_test_functions": 20,
+    "updated_existing_test_functions": 1,
+    "configured_property_trials": 1500,
+    "actual05_trials": null,
+    "new_advertised_claims_audited": 0,
+    "repository_coverage_extrapolated": false
+  },
+  "handoff": {
+    "source_frozen": true,
+    "no_source_or_test_edits": true,
+    "master_action": "Bind these exact sealed05 identities and named tests to strict05 runtime. Historical pending/executed-zero handoff fields do not describe current runtime.",
+    "further_reads_or_source_work_planned": false
+  }
+}

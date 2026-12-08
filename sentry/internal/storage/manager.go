@@ -2,11 +2,15 @@
 package storage
 
 import (
+	"bytes"
 	"context"
+	"crypto/rand"
 	"fmt"
 	"io"
 	"os"
+	pathpkg "path"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -27,149 +31,277 @@ func NewLocalBackend(rootPath string) *LocalBackend {
 // Driver returns the driver type.
 func (b *LocalBackend) Driver() DriverType { return DriverLocal }
 
-// Get retrieves a stored object.
+// Get retrieves a stored object, observing cancellation during reads.
 func (b *LocalBackend) Get(ctx context.Context, key string) ([]byte, error) {
-	cleanPath, err := b.safePath(key)
+	r, err := b.GetStream(ctx, key)
 	if err != nil {
 		return nil, err
 	}
-	return os.ReadFile(cleanPath)
+	defer r.Close()
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return data, nil
 }
 
-// GetStream retrieves an object as a reader.
+// GetStream returns a reader that checks cancellation on each Read.
+// Cancellation cannot preempt an already blocked operating-system read.
 func (b *LocalBackend) GetStream(ctx context.Context, key string) (io.ReadCloser, error) {
-	cleanPath, err := b.safePath(key)
+	rel, err := b.relativeKey(key)
 	if err != nil {
 		return nil, err
 	}
-	return os.Open(cleanPath)
+	root, err := b.openRoot(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	f, err := root.Open(rel)
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return &storageReadCloser{contextReader: contextReader{ctx: ctx, reader: f}, closer: f}, nil
 }
 
-// Put stores an object.
+// Put commits a complete object by the same atomic path as PutStream.
 func (b *LocalBackend) Put(ctx context.Context, key string, data []byte) error {
-	cleanPath, err := b.safePath(key)
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(cleanPath), 0755); err != nil {
-		return fmt.Errorf("storage: mkdir: %w", err)
-	}
-	return os.WriteFile(cleanPath, data, 0644)
+	return b.PutStream(ctx, key, bytes.NewReader(data))
 }
 
-// PutStream stores an object from a reader.
+// PutStream publishes only after copying, syncing and closing a temporary file.
+// An arbitrary caller Reader can block inside Read; cancellation is checked at
+// read boundaries and immediately before commit, without spawning leaked workers.
 func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Reader) error {
-	cleanPath, err := b.safePath(key)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if reader == nil {
+		return fmt.Errorf("storage: nil reader")
+	}
+	rel, err := b.relativeKey(key)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(cleanPath), 0755); err != nil {
+	root, err := b.openRoot(ctx, true)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	// Stat follows links under the root capability, rejecting external targets.
+	mode := os.FileMode(0644)
+	if info, err := root.Stat(rel); err == nil {
+		mode = info.Mode().Perm()
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	dir := filepath.Dir(rel)
+	if err := root.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("storage: mkdir: %w", err)
 	}
-
-	f, err := os.Create(cleanPath)
-	if err != nil {
-		return fmt.Errorf("storage: create: %w", err)
-	}
-	defer f.Close()
-
-	_, err = io.Copy(f, reader)
-	return err
-}
-
-// Delete removes an object.
-func (b *LocalBackend) Delete(ctx context.Context, key string) error {
-	cleanPath, err := b.safePath(key)
+	parent, err := root.OpenRoot(dir)
 	if err != nil {
 		return err
 	}
-	return os.Remove(cleanPath)
+	defer parent.Close()
+	temp := ".storage38-" + rand.Text()
+	f, err := parent.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	if err != nil {
+		return err
+	}
+	// Removing by the opened parent also remains safe if that directory is renamed.
+	defer parent.Remove(temp)
+	_, copyErr := io.Copy(f, &contextReader{ctx: ctx, reader: reader})
+	if copyErr == nil {
+		copyErr = ctx.Err()
+	}
+	if copyErr == nil {
+		copyErr = f.Sync()
+	}
+	closeErr := f.Close()
+	if copyErr != nil {
+		return copyErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := parent.Rename(temp, filepath.Base(rel)); err != nil {
+		return fmt.Errorf("storage: commit: %w", err)
+	}
+	return nil
 }
 
-// Exists checks if an object exists.
+func (b *LocalBackend) Delete(ctx context.Context, key string) error {
+	rel, err := b.relativeKey(key)
+	if err != nil {
+		return err
+	}
+	root, err := b.openRoot(ctx, false)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	// Refuse an escaping final symlink too; Remove alone would unlink it safely.
+	if _, err := root.Stat(rel); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return root.Remove(rel)
+}
+
 func (b *LocalBackend) Exists(ctx context.Context, key string) (bool, error) {
-	cleanPath, err := b.safePath(key)
+	rel, err := b.relativeKey(key)
 	if err != nil {
 		return false, err
 	}
-	_, err = os.Stat(cleanPath)
+	root, err := b.openRoot(ctx, false)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return false, nil
 		}
 		return false, err
 	}
+	defer root.Close()
+	_, err = root.Stat(rel)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
 	return true, nil
 }
 
-// List returns objects under a prefix.
 func (b *LocalBackend) List(ctx context.Context, prefix string) ([]ObjectInfo, error) {
-	cleanPrefix, err := b.safePath(prefix)
+	rel, err := b.relativeKey(prefix)
 	if err != nil {
 		return nil, err
 	}
-
-	entries, err := os.ReadDir(cleanPrefix)
+	root, err := b.openRoot(ctx, false)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("storage: list: %w", err)
+		return nil, err
 	}
-
-	var objects []ObjectInfo
-	for _, entry := range entries {
-		info, err := entry.Info()
-		if err != nil {
-			continue
+	defer root.Close()
+	dir, err := root.OpenRoot(rel)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
 		}
-		relPath := filepath.Join(prefix, entry.Name())
-		objects = append(objects, ObjectInfo{
-			Key:     relPath,
-			Size:    info.Size(),
-			ModTime: info.ModTime(),
-			IsDir:   entry.IsDir(),
-		})
+		return nil, err
 	}
-
-	sort.Slice(objects, func(i, j int) bool {
-		return objects[i].Key < objects[j].Key
-	})
-
+	defer dir.Close()
+	f, err := dir.Open(".")
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	entries, err := f.ReadDir(-1)
+	if err != nil {
+		return nil, err
+	}
+	objects := make([]ObjectInfo, 0, len(entries))
+	for _, entry := range entries {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		info, err := dir.Lstat(entry.Name())
+		if err != nil {
+			return nil, fmt.Errorf("storage: list %s: %w", entry.Name(), err)
+		}
+		objects = append(objects, ObjectInfo{Key: filepath.Join(prefix, entry.Name()), Size: info.Size(), ModTime: info.ModTime(), IsDir: info.IsDir()})
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	sort.Slice(objects, func(i, j int) bool { return objects[i].Key < objects[j].Key })
 	return objects, nil
 }
 
-// Close shuts down the backend.
 func (b *LocalBackend) Close() error { return nil }
 
-func (b *LocalBackend) safePath(key string) (string, error) {
-	if key == "" {
-		return "", fmt.Errorf("storage: empty key")
+func (b *LocalBackend) relativeKey(key string) (string, error) {
+	if key == "" || strings.ContainsRune(key, 0) {
+		return "", fmt.Errorf("storage: invalid key")
 	}
-	if strings.Contains(key, "\x00") {
-		return "", fmt.Errorf("storage: key contains NUL byte")
+	// Preserve slash-prefixed object keys while rejecting drive/UNC and parent escapes.
+	clean := filepath.Clean(strings.TrimPrefix(key, "/"))
+	if !filepath.IsLocal(clean) {
+		return "", fmt.Errorf("storage: key %q escapes sandbox", key)
 	}
-	clean := filepath.Clean(key)
-	// Remove leading slash to make relative
-	clean = strings.TrimPrefix(clean, "/")
-	fullPath := filepath.Join(b.rootPath, clean)
-
-	// Verify path is under rootPath (sandbox)
-	absRoot, _ := filepath.Abs(b.rootPath)
-	absPath, _ := filepath.Abs(fullPath)
-	if !strings.HasPrefix(absPath, absRoot) {
-		return "", fmt.Errorf("storage: path %q escapes sandbox %q", key, b.rootPath)
-	}
-
-	return fullPath, nil
+	return clean, nil
 }
+
+func (b *LocalBackend) openRoot(ctx context.Context, create bool) (*os.Root, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	name := b.rootPath
+	if name == "" {
+		name = "."
+	}
+	if create {
+		if err := os.MkdirAll(name, 0755); err != nil {
+			return nil, err
+		}
+	}
+	root, err := os.OpenRoot(name)
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		root.Close()
+		return nil, err
+	}
+	return root, nil
+}
+
+type contextReader struct {
+	ctx    context.Context
+	reader io.Reader
+}
+
+func (r *contextReader) Read(p []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	n, err := r.reader.Read(p)
+	if canceled := r.ctx.Err(); canceled != nil {
+		return n, canceled
+	}
+	return n, err
+}
+
+type storageReadCloser struct {
+	contextReader
+	closer io.Closer
+}
+
+func (r *storageReadCloser) Close() error { return r.closer.Close() }
 
 // ── ManagerImpl ──
 
 // ManagerImpl implements Manager with mount-based routing.
 type ManagerImpl struct {
-	mu      sync.RWMutex
-	mounts  []MountInfo
+	mu     sync.RWMutex
+	mounts []MountInfo
 }
 
 // NewManager creates a storage manager.
@@ -179,6 +311,14 @@ func NewManager() *ManagerImpl {
 
 // Mount adds a storage backend at the given mount point.
 func (m *ManagerImpl) Mount(mountPoint string, backend Backend) error {
+	var err error
+	mountPoint, err = storageRoute(mountPoint)
+	if err != nil {
+		return err
+	}
+	if backend == nil || (reflect.ValueOf(backend).Kind() == reflect.Pointer && reflect.ValueOf(backend).IsNil()) {
+		return fmt.Errorf("storage: nil backend")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -200,6 +340,11 @@ func (m *ManagerImpl) Mount(mountPoint string, backend Backend) error {
 
 // Unmount removes a storage backend.
 func (m *ManagerImpl) Unmount(mountPoint string) error {
+	var err error
+	mountPoint, err = storageRoute(mountPoint)
+	if err != nil {
+		return err
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for i, mi := range m.mounts {
@@ -213,6 +358,11 @@ func (m *ManagerImpl) Unmount(mountPoint string) error {
 
 // Backend returns the backend for a given path.
 func (m *ManagerImpl) Backend(path string) (Backend, string, error) {
+	var err error
+	path, err = storageRoute(path)
+	if err != nil {
+		return nil, "", err
+	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
@@ -220,7 +370,7 @@ func (m *ManagerImpl) Backend(path string) (Backend, string, error) {
 	var best MountInfo
 	bestDepth := -1
 	for _, mi := range m.mounts {
-		if strings.HasPrefix(path, mi.MountPoint) && len(mi.MountPoint) > bestDepth {
+		if (path == mi.MountPoint || strings.HasPrefix(path, strings.TrimSuffix(mi.MountPoint, "/")+"/")) && len(mi.MountPoint) > bestDepth {
 			best = mi
 			bestDepth = len(mi.MountPoint)
 		}
@@ -262,4 +412,17 @@ func (m *ManagerImpl) List() []MountInfo {
 	out := make([]MountInfo, len(m.mounts))
 	copy(out, m.mounts)
 	return out
+}
+
+// storageRoute keeps absolute and relative namespaces distinct and disallows traversal.
+func storageRoute(value string) (string, error) {
+	if value == "" || strings.ContainsRune(value, 0) || strings.Contains(value, "\\") {
+		return "", fmt.Errorf("storage: invalid route %q", value)
+	}
+	for _, part := range strings.Split(value, "/") {
+		if part == ".." {
+			return "", fmt.Errorf("storage: parent traversal in route %q", value)
+		}
+	}
+	return pathpkg.Clean(value), nil
 }

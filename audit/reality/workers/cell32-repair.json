@@ -1,0 +1,889 @@
+{
+  "schema": "reality.worker-repair.v1",
+  "worker_id": "R32-INSTALLER-CELL-RUNTIME-REPAIR",
+  "recorded_at_utc": "2026-12-07T20:24:27.178Z",
+  "status": "REPAIRED_IN_OWNED_JS_WITH_CAUSAL_FIXTURES_NATIVE_RELEASE_UNVERIFIED",
+  "output": "audit/reality/workers/cell32-repair.json",
+  "selected_finding_ids": [
+    "R17-05",
+    "R17-06",
+    "R17-07",
+    "R17-08",
+    "R17-09",
+    "R17-10",
+    "R17-12"
+  ],
+  "requested_primary_finding_ids": [
+    "R17-05",
+    "R17-06",
+    "R17-08",
+    "R17-09",
+    "R17-10",
+    "R17-12"
+  ],
+  "additional_relevant_boundary": "R17-07",
+  "ownership": {
+    "production": [
+      "packages/fabric-cell/bin/fabric-cell.js",
+      "packages/fabric-cell/install.js"
+    ],
+    "new_tests": [
+      "scripts/reality/test_cell32.py",
+      "scripts/reality/test_cell32_fixture.js"
+    ],
+    "report": "audit/reality/workers/cell32-repair.json",
+    "untouched_scopes": [
+      "npm-package (main owns paths/platforms)",
+      "nexus and sentry Go",
+      "bridge/transfer packages",
+      "existing centralized audit reports",
+      "plan/tasks files",
+      "R28 shell repairs"
+    ]
+  },
+  "input": {
+    "path": "audit/reality/workers/source-audit-r17.json",
+    "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42",
+    "read_only": true,
+    "original_owned_files_match_r17": true
+  },
+  "read_only_contract_evidence": {
+    "path": "nexus/cmd/server/main.go",
+    "sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+    "scope": "Only TLS state/certificate, startup and health/nexus_id snippets; no edits or native execution. This current source differs from the frozen auxiliary source cited by R17, so it does not identify any distributed binary build."
+  },
+  "findings": [
+    {
+      "id": "R17-05",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "One shared Promise-based downloader now resolves relative redirects per hop, permits HTTPS only, bounds redirects/time/size, opens a fresh exclusive temporary stream only for the final 200 response, handles stream/transport failure, and cleans unpublished candidates.",
+      "causal_and_regression_tests": [
+        "download-relative",
+        "download-absolute",
+        "download-loop",
+        "download-downgrade",
+        "download-missing-location",
+        "download-truncated",
+        "download-deadline",
+        "download-concurrent"
+      ]
+    },
+    {
+      "id": "R17-06",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "Both postinstall and runtime require independent trusted pins, validate cache and downloads by SHA-256 plus minimum size and platform executable header, and publish chmodded/fsynced candidates by same-directory atomic rename. Failed replacements preserve old cache bytes. Actual hook returns nonzero for missing trust and ordinary transport failure.",
+      "causal_and_regression_tests": [
+        "download-wrong-pin",
+        "download-short",
+        "download-html",
+        "download-untrusted-tls",
+        "cache-no-pin",
+        "cache-wrong-pin",
+        "cache-invalid-preserved",
+        "cache-symlink",
+        "cache-repair",
+        "postinstall-entry-nonzero",
+        "postinstall-transport-nonzero"
+      ]
+    },
+    {
+      "id": "R17-07",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "Phone main and both listener defaults are loopback. Non-loopback proxy or PAC binds require explicit opt-in and a distinct 16+ character proxy password. CONNECT checks inbound Basic authentication before forwarding the Core bearer. No credential prefix is logged. TLS proxy sends its bearer only after secureConnect. Failed listener startup closes its peer.",
+      "causal_and_regression_tests": [
+        "phone-main-default",
+        "proxy-default",
+        "proxy-remote-no-optin",
+        "proxy-remote-no-auth",
+        "proxy-reuse-core-token",
+        "proxy-remote-auth",
+        "proxy-bind-failure"
+      ]
+    },
+    {
+      "id": "R17-08",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "Auto-election never sets NEXUS_DISABLE_TLS or FABRIC_ALLOW_INSECURE_CORE. It refuses inherited plaintext Core configuration, retains native TLS defaults, and uses a local certificate trust anchor with hostname validation.",
+      "causal_and_regression_tests": [
+        "election-success",
+        "election-opt-out"
+      ]
+    },
+    {
+      "id": "R17-09",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "Election verifies port availability, tracks the spawned child, validates HTTP 200 JSON status and expected nexus_id over TLS, rejects dead/error/unready children on a bounded deadline, and terminates failed startup. Only a confirmed owned result stops joining. Atomic 0600 state updates retain existing fields; failure leaves previous state untouched.",
+      "causal_and_regression_tests": [
+        "election-success",
+        "election-exit",
+        "election-timeout",
+        "election-spawn-error",
+        "election-wrong-id",
+        "election-port-busy",
+        "health-valid",
+        "health-status",
+        "health-substring",
+        "health-wrong-id",
+        "health-untrusted"
+      ]
+    },
+    {
+      "id": "R17-10",
+      "status": "REPAIRED_IN_OWNED_SOURCE_AND_FIXTURE_VERIFIED",
+      "change": "RAM-derived disk and every hardcoded bandwidth value were removed. Only the measured logical CPU count is offered. Disk and bandwidth are explicitly unavailable in status/logging/help, absent from offers, and storage is disabled until measured.",
+      "causal_and_regression_tests": [
+        "capacity-vps",
+        "capacity-modal",
+        "capacity-laptop",
+        "capacity-tiny"
+      ]
+    },
+    {
+      "id": "R17-12",
+      "status": "CELL_COMPONENT_REPAIRED_NPM_COMPONENT_REMAINS_OUT_OF_SCOPE",
+      "change": "Cell runtime and hook share the same FABRIC_CDN artifact-directory override. Help names @fancide/fabric, documents independent pins and TLS startup, describes laptop Cell behavior and phone HTTP CONNECT/PAC without a sentry, and describes unavailable capacity. The npm-package cmdDownload and path/platform work is outside R32 ownership.",
+      "causal_and_regression_tests": [
+        "mirror-runtime",
+        "mirror-postinstall",
+        "help",
+        "phone-main-default"
+      ]
+    }
+  ],
+  "trusted_artifact_contract": {
+    "FABRIC_SHA256": "Required independent 64-hex SHA-256 of the exact sentry artifact for this platform; same contract as the R28 install-fabric-cell.sh fix. Uppercase accepted, normalized lowercase. No digest fetched alongside mutable downloads.",
+    "FABRIC_SERVER_SHA256": "Separate required independent 64-hex SHA-256 of the exact server artifact for auto-election; never implicitly substitute the sentry digest.",
+    "FABRIC_CDN": "HTTPS artifact directory, same in postinstall and runtime. Default https://ourproxy.sryze.cc/install/fabric-cell. Fallback and primary must satisfy the same trusted digest.",
+    "trust_failures": "Missing/malformed pins fail before cache acceptance or network. No unpinned offline cache escape. Required postinstall failures exit nonzero.",
+    "artifact_validation": "Regular file, minimum size (sentry 1 MiB / server 5 MiB), trusted SHA-256 and executable magic for the selected OS. This is not an ABI, architecture, signature, version or release provenance certification.",
+    "publication": "Exclusive random 0600 temporary file in the destination directory; complete stream then validation, chmod 0755, fsync and atomic rename. No deletion of the old cache before successful publication. Concurrent same-artifact downloads are fixture-tested."
+  },
+  "tls_and_state_contract": {
+    "election": "TLS mandatory. Native cert path is TLS_CERT_PATH or FABRIC_STATE_DIR/data/<NEXUS_ID or nexus-port>/nexus-cert.pem. FABRIC_CORE_HOST defaults to localhost and controls certificate hostname; probe dials local loopback while validating that hostname.",
+    "health": "Require HTTP 200, JSON status=ok, and expected nexus_id for elected/reused local state. Never rejectUnauthorized:false. Optional FABRIC_CA_FILE supports normal trusted-CA verification for other Core connections.",
+    "startup": "FABRIC_STARTUP_TIMEOUT_MS clamps to 100..120000 ms, default 20000. Startup errors/exit/unconfirmed health reject; failed owned child is terminated. A pre-existing listener is not accepted as a newly spawned Core.",
+    "state": "No real credentials or user state read or modified during tests. Runtime retains existing core-state fields on successful metadata update, uses atomic 0600 publication, and preserves state on failure. Existing token/share-token behavior remains; token prefixes are no longer printed.",
+    "plaintext": "No automatic insecure-Core opt-in. Auto-election refuses NEXUS_DISABLE_TLS=true. Explicit http:// remote URLs remain an operator-selected plaintext join/proxy route; normal default Core resolution uses TLS."
+  },
+  "proxy_contract": {
+    "defaults": [
+      "127.0.0.1:1080 CONNECT",
+      "127.0.0.1:1081 PAC"
+    ],
+    "remote_opt_in": "FABRIC_PROXY_ALLOW_REMOTE=true AND FABRIC_PROXY_AUTH_TOKEN of at least 16 characters different from the Core token. FABRIC_PROXY_LISTEN / FABRIC_PAC_LISTEN select explicit binds.",
+    "inbound_auth": "HTTP Proxy-Authorization Basic, username fabric, separate password; constant-time comparison of fixed-length hashes. Missing/wrong credentials return 407 before any Core request.",
+    "caveat": "Loopback remains available to local users/processes. Remote opt-in uses HTTP CONNECT proxy authentication; deploy only on an operator-trusted transport/network. No Core or proxy credential is published in PAC or logs."
+  },
+  "capacity_contract": {
+    "cpu": "os.cpus().length, explicitly a measured logical CPU count",
+    "disk": "Unavailable; no RAM-derived quantity or disk offer; SENTRY_DISABLE_STORAGE=true",
+    "bandwidth": "Unavailable; no synthetic speed test or canned bw offer",
+    "provenance": "SENTRY_CAPACITY_STATUS=cpu=logical-count,disk=unavailable,bw=unavailable plus explicit stderr/help. Native admission/default behavior is not asserted."
+  },
+  "files": [
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "kind": "production_modified",
+      "before_sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "after_sha256": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+      "unified_diff": "--- a/packages/fabric-cell/bin/fabric-cell.js\n+++ b/packages/fabric-cell/bin/fabric-cell.js\n@@ -4,18 +4,18 @@\n  * Zero Go. Zero git. One npm install.\n  *\n  * USAGE:\n- *   npm install -g fabric\n+ *   npm install -g @fancide/fabric\n  *   fabric [<stable-cf-url>] [<token>]\n  *\n  * Auto-Detection & Decision:\n  *   • Modal (Zo)  → Cell (cannot be master, ephemeral)\n  *   • Real VPS    → tries to be master, else Cell\n- *   • Laptop      → Cell + bandwidth proxy (share internet)\n- *   • Phone       → Cell + bandwidth consumer\n+ *   • Laptop      → Cell\n+ *   • Phone       → Local HTTP CONNECT/PAC (no sentry)\n  *\n- * Each node auto-generates its own token (~/.fabric/token).\n+ * Each node keeps its own token (~/.fabric/token); joining requires a Core-issued token.\n  * First capable node claims master automatically.\n- * Phone works via WiFi → Fabric proxy even without mobile coverage.\n+ * Phone proxy requires access to the configured Core.\n  */\n \n const {spawn}=require('child_process');\n@@ -23,57 +23,13 @@\n const net=require('net'),tls=require('tls'),crypto=require('crypto');\n const path=require('path'),fs=require('fs'),os=require('os');\n \n-const BIN_DIR=path.join(__dirname,'..','bin');\n+const {ensureBinary}=require('../install');\n const STATE_DIR=process.env.FABRIC_STATE_DIR||path.join(os.homedir(),'.fabric');\n-const STABLE_CDN='https://ourproxy.sryze.cc';\n-const GITHUB_BASE='https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin';\n \n // ═══════════════════════════════════════════════════════\n // UTILITY FUNCTIONS\n // ═══════════════════════════════════════════════════════\n \n-function plat(){return{os:{win32:'windows',linux:'linux',darwin:'darwin'}[process.platform]||'linux',arch:{x64:'amd64',arm64:'arm64'}[process.arch]||'amd64'};}\n-function binName(p){const x=plat();return p+'-'+x.os+'-'+x.arch+(x.os==='windows'?'.exe':'');}\n-\n-function dl(url,dest){\n-  return new Promise((res,rej)=>{\n-    const tmp=dest+'.tmp.'+process.pid;\n-    const f=fs.createWriteStream(tmp);\n-    const proto=url.startsWith('https')?https:http;\n-    const cl=()=>{try{fs.unlinkSync(tmp)}catch(e){}};\n-    const go=u=>{\n-      proto.get(u,r=>{\n-        if(r.statusCode>=300&&r.statusCode<400&&r.headers.location){f.close();cl();return go(r.headers.location).then(res).catch(rej);}\n-        if(r.statusCode!==200){f.close();cl();return rej(Error('HTTP '+r.statusCode));}\n-        r.pipe(f);f.on('finish',()=>{f.close();try{fs.renameSync(tmp,dest)}catch(e){cl();return rej(e)};res();});\n-        r.on('error',e=>{f.close();cl();rej(e);});\n-      }).on('error',e=>{f.close();cl();rej(e);});\n-    };go(url);\n-  });\n-}\n-\n-async function ensureBinary(prefix,minMB){\n-  const name=binName(prefix),p=path.join(BIN_DIR,name);\n-  if(fs.existsSync(p)){\n-    const st=fs.statSync(p);\n-    if(st.size>=minMB*1024*1024){\n-      // Force chmod — tarball/extracted binary may lack +x\n-      try{fs.chmodSync(p,0o755)}catch(e){}\n-      return p;\n-    }\n-    try{fs.unlinkSync(p)}catch(e){}\n-  }\n-  fs.mkdirSync(BIN_DIR,{recursive:true});\n-  const urls=[STABLE_CDN+'/install/fabric-cell/'+name, GITHUB_BASE+'/'+name];\n-  let lastErr=null;\n-  for(const url of urls){\n-    try{await dl(url,p);try{fs.chmodSync(p,0o755)}catch(e){};return p;}catch(e){lastErr=e;}\n-  }\n-  console.error('[fabric] Download failed: '+lastErr.message);\n-  process.exit(1);\n-}\n-\n-function splitHP(a){const i=a.lastIndexOf(':');return i<=0?{h:a,p:443}:{h:a.slice(0,i),p:parseInt(a.slice(i+1),10)||443};}\n function getLocalIP(){for(const l of Object.values(os.networkInterfaces()))for(const n of l||[])if(n.family==='IPv4'&&!n.internal)return n.address;return'127.0.0.1';}\n \n // ═════════════════════════════════════════════════════════\n@@ -119,49 +75,100 @@\n   return tok;\n }\n \n-async function tryHealth(addr){\n+async function tryHealth(addr,options={}){\n   try{\n-    const{h,p}=splitHP(addr);\n-    const useTLS=p===443||addr.includes('ourproxy.sryze.cc');\n-    const proto=useTLS?https:http;\n-    return await new Promise(r=>{\n-      const opts={host:h,port:p,path:'/health',timeout:5000,rejectUnauthorized:false};\n+    const resolved=resolveCore(addr),proto=resolved.tls?https:http;\n+    return await new Promise(resolve=>{\n+      const opts={hostname:options.local?'127.0.0.1':resolved.h,port:resolved.p,path:'/health',timeout:1000};\n+      if(resolved.tls){\n+        opts.servername=resolved.h;\n+        opts.rejectUnauthorized=true;\n+        const caFile=options.caFile||process.env.FABRIC_CA_FILE;\n+        if(caFile)opts.ca=fs.readFileSync(caFile);\n+      }\n       const req=proto.get(opts,res=>{\n-        let d='';res.on('data',c=>d+=c);res.on('end',()=>r(d.includes('ok')));\n+        let body='';\n+        res.on('error',()=>resolve(false));\n+        res.on('aborted',()=>resolve(false));\n+        res.on('data',chunk=>{body+=chunk;if(body.length>65536){res.destroy();resolve(false);}});\n+        res.on('end',()=>{\n+          try{\n+            const health=JSON.parse(body);\n+            resolve(res.statusCode===200&&health.status==='ok'&&(!options.expectedId||health.nexus_id===options.expectedId));\n+          }catch(e){resolve(false);}\n+        });\n       });\n-      req.on('error',()=>r(false));req.on('timeout',()=>{req.destroy();r(false)});\n+      req.on('error',()=>resolve(false));\n+      req.on('timeout',()=>{req.destroy();resolve(false);});\n     });\n-  }catch(e){return false}\n+  }catch(e){return false;}\n+}\n+\n+function assertPortFree(port){\n+  return new Promise((resolve,reject)=>{\n+    const probe=net.createServer();\n+    probe.once('error',reject);\n+    probe.listen(port,'127.0.0.1',()=>probe.close(resolve));\n+  });\n+}\n+\n+async function stopOwnedChild(child){\n+  if(!child.pid||child.exitCode!==null||child.signalCode!==null)return;\n+  await new Promise(resolve=>{\n+    const timer=setTimeout(()=>{child.kill('SIGKILL');resolve();},1500);\n+    child.once('exit',()=>{clearTimeout(timer);resolve();});\n+    child.kill('SIGTERM');\n+  });\n }\n \n async function tryElectMaster(port,token){\n+  port=Number(port);\n+  if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid Core port');\n+  // The launcher never opts into plaintext, including when a debug environment\n+  // is inherited. An explicitly started debug Core can still be joined by URL.\n+  if(process.env.NEXUS_DISABLE_TLS==='true')throw Error('Auto-election requires TLS; unset NEXUS_DISABLE_TLS');\n   const coreState=path.join(STATE_DIR,'core-state.json');\n-  let knownMaster=null;\n-  if(fs.existsSync(coreState)){\n-    try{knownMaster=JSON.parse(fs.readFileSync(coreState,'utf8'))}catch(e){}\n-  }\n-  if(knownMaster&&knownMaster.addr){\n-    const alive=await tryHealth(knownMaster.addr);\n-    if(alive){console.error('[fabric] Found existing master at',knownMaster.addr);return knownMaster;}\n-  }\n-  // Start master\n-  console.error('[fabric] Starting Core master on port',port,'...');\n+  let knownMaster;\n+  try{knownMaster=JSON.parse(fs.readFileSync(coreState,'utf8'));}catch(e){}\n+  if(knownMaster&&knownMaster.addr&&await tryHealth(knownMaster.addr,{\n+    caFile:knownMaster.caFile,expectedId:knownMaster.nexusId,local:knownMaster.local===true\n+  }))return{...knownMaster,owned:false};\n   const bp=await ensureBinary('fabric-server',5);\n-  const c=spawn(bp,['--port',port],{stdio:'pipe',env:{...process.env,NEXUS_AUTH_TOKEN:token,NEXUS_PORT:String(port),NEXUS_DISABLE_TLS:'true'}});\n-  c.stderr.on('data',d=>process.stderr.write(d));\n-  for(let i=0;i<20;i++){\n-    await new Promise(r=>setTimeout(r,1000));\n-    const alive=await tryHealth('127.0.0.1:'+port);\n-    if(alive){\n-      const publicIP=getLocalIP();\n-      const addr=publicIP+':'+port;\n-      fs.writeFileSync(coreState,JSON.stringify({addr,token,from:c.pid}),'utf8');\n-      console.error('[fabric] ✅ Master ready at',addr);\n-      return{addr,token};\n+  // A pre-existing listener must never be mistaken for our newly spawned Core.\n+  await assertPortFree(port);\n+  const nexusId=process.env.NEXUS_ID||'nexus-'+port;\n+  const healthHost=process.env.FABRIC_CORE_HOST||'localhost';\n+  const caFile=process.env.TLS_CERT_PATH||path.join(STATE_DIR,'data',nexusId,'nexus-cert.pem');\n+  const child=spawn(bp,[],{stdio:['ignore','ignore','pipe'],env:{...process.env,\n+    FABRIC_STATE_DIR:STATE_DIR,NEXUS_ID:nexusId,NEXUS_AUTH_TOKEN:token,NEXUS_PORT:String(port)}});\n+  let startupError=null,exited=false,ready=false;\n+  child.on('error',e=>{startupError=e;});\n+  child.on('exit',(code,signal)=>{\n+    exited=true;\n+    if(ready){console.error('[fabric] Owned Core exited ('+(signal||code)+').');process.exitCode=1;}\n+  });\n+  if(child.stderr)child.stderr.on('data',d=>process.stderr.write(d));\n+  const requested=Number(process.env.FABRIC_STARTUP_TIMEOUT_MS||20000);\n+  const timeout=Number.isFinite(requested)?Math.max(100,Math.min(requested,120000)):20000;\n+  const deadline=Date.now()+timeout;\n+  try{\n+    while(Date.now()<deadline){\n+      if(startupError||exited)throw startupError||Error('Core exited before readiness');\n+      const alive=await tryHealth('https://'+healthHost+':'+port,{local:true,caFile,expectedId:nexusId});\n+      if(alive&&!exited&&!startupError&&child.exitCode===null){\n+        const state={...knownMaster,addr:'https://'+healthHost+':'+port,caFile,nexusId,local:true,from:child.pid};\n+        fs.mkdirSync(STATE_DIR,{recursive:true});\n+        const tmp=coreState+'.tmp.'+process.pid+'.'+crypto.randomBytes(8).toString('hex');\n+        try{fs.writeFileSync(tmp,JSON.stringify(state),{mode:0o600,flag:'wx'});fs.renameSync(tmp,coreState);}\n+        finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}\n+        ready=true;\n+        console.error('[fabric] Master ready at',state.addr);\n+        return{...state,owned:true,child};\n+      }\n+      await new Promise(resolve=>setTimeout(resolve,Math.min(250,Math.max(1,deadline-Date.now()))));\n     }\n-  }\n-  console.error('[fabric] Master may still be starting...');\n-  return{addr:'127.0.0.1:'+port,token};\n+    throw Error('Core did not confirm TLS readiness before startup deadline');\n+  }catch(e){await stopOwnedChild(child);throw e;}\n }\n \n // ═════════════════════════════════════════════════════════\n@@ -190,15 +197,17 @@\n }\n function cWS(core,token,target){\n   return new Promise((res,rej)=>{\n-    const{h,p}=splitHP(core);\n-    const sec=p===443||process.env.FABRIC_TLS==='true';\n-    const sock=sec?tls.connect({host:h,port:p,servername:h,rejectUnauthorized:process.env.FABRIC_TLS_INSECURE!=='1'}):net.connect({host:h,port:p});\n+    const{h,p,tls:sec}=resolveCore(core);\n+    if(/[\\r\\n]/.test(token))return rej(Error('Invalid Core credential'));\n+    const options={host:h,port:p};\n+    if(sec){options.rejectUnauthorized=true;options.servername=net.isIP(h)?undefined:h;if(process.env.FABRIC_CA_FILE)options.ca=fs.readFileSync(process.env.FABRIC_CA_FILE);}\n+    const sock=sec?tls.connect(options):net.connect(options);\n     const key=crypto.randomBytes(16).toString('base64');\n     const wsPath='/api/proxy/ws?target='+encodeURIComponent(target);\n     let hand=Buffer.alloc(0),ready=false,st={b:Buffer.alloc(0)};\n     const api={socket:sock,send:b=>{if(!sock.destroyed)sock.write(wsFr(Buffer.from(b)))},close:()=>{try{sock.end()}catch(e){}},onData:null,onClose:null};\n     sock.setTimeout(30000);\n-    sock.on('connect',()=>{sock.write('GET '+wsPath+' HTTP/1.1\\r\\nHost: '+core+'\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Key: '+key+'\\r\\nSec-WebSocket-Version: 13\\r\\nSec-WebSocket-Protocol: omegavps-binary\\r\\nAuthorization: Bearer '+token+'\\r\\n\\r\\n')});\n+    sock.on(sec?'secureConnect':'connect',()=>{sock.write('GET '+wsPath+' HTTP/1.1\\r\\nHost: '+core+'\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Key: '+key+'\\r\\nSec-WebSocket-Version: 13\\r\\nSec-WebSocket-Protocol: omegavps-binary\\r\\nAuthorization: Bearer '+token+'\\r\\n\\r\\n')});\n     sock.on('data',c=>{\n       if(!ready){hand=Buffer.concat([hand,c]);let i=hand.indexOf('\\r\\n\\r\\n');if(i<0)return;let hd=hand.slice(0,i).toString('latin1');if(!hd.startsWith('HTTP/1.1 101')&&!hd.startsWith('HTTP/1.0 101')){sock.destroy();return rej(Error(hd.split('\\r\\n')[0]||'ws fail'))}ready=true;let r=hand.slice(i+4);if(r.length){st.b=Buffer.concat([st.b,r]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose())}return res(api)}\n       st.b=Buffer.concat([st.b,c]);parseWS(st,b=>api.onData&&api.onData(b),()=>api.onClose&&api.onClose());\n@@ -208,15 +217,47 @@\n   });\n }\n \n-function startProxy(core,token,opts){\n-  const listen=opts.listen||'127.0.0.1:1080',pacLs=opts.pac||(opts.phone?'0.0.0.0:1081':'127.0.0.1:1081');\n-  const pHost=listen.startsWith('0.0.0.0:')?getLocalIP():listen.split(':')[0],pPort=listen.split(':').pop();\n-  http.createServer((q,r)=>{r.writeHead(501,{'content-type':'text/plain'});r.end('Fabric: HTTPS CONNECT only.\\n')})\n-    .on('connect',async(q,c)=>{let ws;try{ws=await cWS(core,token,q.url);c.write('HTTP/1.1 200 Connection Established\\r\\n\\r\\n');ws.onData=b=>c.write(b);ws.onClose=()=>c.destroy();c.on('data',b=>ws.send(b));c.on('close',()=>ws.close());c.on('error',()=>ws.close())}catch(e){console.error('[fabric] CONNECT '+q.url+' failed:',e.message);c.write('HTTP/1.1 502 Bad Gateway\\r\\nContent-Type: text/plain\\r\\nContent-Length: '+Buffer.byteLength(e.message)+'\\r\\n\\r\\n'+e.message);c.destroy()}})\n-    .listen(parseInt(pPort,10),listen.split(':')[0]);\n-  http.createServer((q,r)=>{r.writeHead(200,{'content-type':'application/x-ns-proxy-autoconfig'});r.end('function FindProxyForURL(u,h){return\"PROXY '+pHost+':'+pPort+'; DIRECT\"}')}).listen(parseInt(pacLs.split(':').pop(),10),pacLs.split(':')[0]);\n-  console.error('[fabric] 🌐 Proxy active: http://'+listen+' (PAC: http://'+pHost+':'+pacLs.split(':').pop()+'/proxy.pac)');\n-  if(opts.phone)console.error('[fabric] 📱 Set WiFi proxy to',getLocalIP()+':'+pPort);\n+async function startProxy(core,token,opts={}){\n+  const listen=opts.listen||'127.0.0.1:1080',pacLs=opts.pac||'127.0.0.1:1081';\n+  const endpoint=value=>{\n+    const u=new URL('http://'+value),host=u.hostname.replace(/^\\[|\\]$/g,'');\n+    if(!u.port||u.username||u.password||u.pathname!=='/')throw Error('Invalid proxy listener');\n+    return{host,port:Number(u.port),loopback:['127.0.0.1','::1','localhost'].includes(host)};\n+  };\n+  const proxy=endpoint(listen),pac=endpoint(pacLs),remote=!proxy.loopback||!pac.loopback;\n+  const auth=opts.authToken||'';\n+  if(remote&&(opts.allowRemote!==true||auth.length<16||auth===token))throw Error('Remote proxy requires explicit opt-in and a separate FABRIC_PROXY_AUTH_TOKEN (16+ characters)');\n+  const expected=crypto.createHash('sha256').update('Basic '+Buffer.from('fabric:'+auth).toString('base64')).digest();\n+  const authorized=q=>!auth||crypto.timingSafeEqual(expected,crypto.createHash('sha256').update(q.headers['proxy-authorization']||'').digest());\n+  const server=http.createServer((q,r)=>{r.writeHead(501,{'content-type':'text/plain'});r.end('Fabric: HTTPS CONNECT only.\\n');});\n+  server.on('connect',async(q,client,head)=>{\n+    let ws;\n+    client.on('error',()=>{if(ws)ws.close();});\n+    if(!authorized(q)){client.end('HTTP/1.1 407 Proxy Authentication Required\\r\\nProxy-Authenticate: Basic realm=\"Fabric\"\\r\\nContent-Length: 0\\r\\n\\r\\n');return;}\n+    try{\n+      ws=await cWS(core,token,q.url);\n+      if(client.destroyed){ws.close();return;}\n+      client.write('HTTP/1.1 200 Connection Established\\r\\n\\r\\n');\n+      ws.onData=b=>client.write(b);ws.onClose=()=>client.destroy();\n+      client.on('data',b=>ws.send(b));client.on('close',()=>ws.close());\n+      if(head.length)ws.send(head);\n+    }catch(e){client.end('HTTP/1.1 502 Bad Gateway\\r\\nContent-Length: 0\\r\\n\\r\\n');}\n+  });\n+  const host=proxy.host==='0.0.0.0'?getLocalIP():proxy.host;\n+  const pacHost=net.isIP(host)===6?'['+host+']':host;\n+  const pacServer=http.createServer((q,r)=>{\n+    r.writeHead(200,{'content-type':'application/x-ns-proxy-autoconfig'});\n+    r.end('function FindProxyForURL(u,h){return \"PROXY '+pacHost+':'+proxy.port+'; DIRECT\"}');\n+  });\n+  const open=(s,ep)=>new Promise((resolve,reject)=>{s.once('error',reject);s.listen(ep.port,ep.host,resolve);});\n+  const opened=await Promise.allSettled([open(server,proxy),open(pacServer,pac)]);\n+  const failure=opened.find(result=>result.status==='rejected');\n+  if(failure){\n+    await Promise.all([server,pacServer].filter(s=>s.listening).map(s=>new Promise(resolve=>s.close(resolve))));\n+    throw failure.reason;\n+  }\n+  console.error('[fabric] Proxy active on '+listen+'; PAC http://'+pacLs+'/proxy.pac');\n+  return{server,pacServer};\n }\n \n // ═════════════════════════════════════════════════════════\n@@ -224,22 +265,17 @@\n // ═════════════════════════════════════════════════════════\n \n function resolveCore(addr){\n-  // Cloudflare tunnel detection: https://ourproxy.sryze.cc → port 443 + TLS\n-  if(addr.includes('ourproxy.sryze.cc')||addr.startsWith('https://')){\n-    const h=addr.replace(/^https?:\\/\\//,'').split(':')[0];\n-    return{h,p:443,tls:true};\n-  }\n-  // Normal: host:port\n-  const i=addr.lastIndexOf(':');\n-  if(i<=0)return{h:addr,p:9090,tls:false};\n-  return{h:addr.slice(0,i),p:parseInt(addr.slice(i+1),10)||9090,tls:addr.includes('443')};\n+  const explicit=/^https?:\\/\\//.test(addr);\n+  const u=new URL(explicit?addr:(process.env.FABRIC_TLS==='false'?'http://':'https://')+addr);\n+  if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Invalid Core address');\n+  return{h:u.hostname.replace(/^\\[|\\]$/g,''),p:Number(u.port||(u.protocol==='https:'?443:9090)),tls:u.protocol==='https:'};\n }\n \n async function joinCore(coreAddr,token,nodeId,group,extraEnv){\n   const bp=await ensureBinary('fabric-sentry',1);\n   const resolved=resolveCore(coreAddr);\n   const env={...process.env,NEXUS_ADDR:resolved.h+':'+resolved.p,NEXUS_AUTH_TOKEN:token,SENTRY_NODE_ID:nodeId,SENTRY_GROUP:group,...extraEnv};\n-  if(resolved.tls)env.OMEGAVPS_TLS='true';\n+  env.OMEGAVPS_TLS=String(resolved.tls);\n   const c=spawn(bp,[],{stdio:'inherit',env});\n   c.on('exit',code=>{\n     console.error('[fabric] Disconnected (code '+code+'). Reconnecting in 5s...');\n@@ -255,6 +291,14 @@\n // MAIN ENTRY POINT\n // ═════════════════════════════════════════════════════════\n \n+function capacityEnv(){\n+  // CPU count is locally measured. Disk quota and usable network throughput are\n+  // not measured here: omit those offers and explicitly disable storage.\n+  console.error('[fabric] Capacity: CPU count measured; disk and bandwidth unavailable.');\n+  return{SENTRY_OFFERING:'type=full,cpu='+os.cpus().length,SENTRY_DISABLE_STORAGE:'true',\n+    SENTRY_CAPACITY_STATUS:'cpu=logical-count,disk=unavailable,bw=unavailable'};\n+}\n+\n async function main(){\n   const args=process.argv.slice(2);\n   const first=args[0]||'';\n@@ -268,26 +312,39 @@\n   fabric [<stable-cf-url>] [<token>]\n \n EXAMPLES:\n-  npm install -g fabric && fabric\n+  Export trusted FABRIC_SHA256 before installation and FABRIC_SERVER_SHA256\n+  before auto-election (different platform artifacts, independently obtained).\n+  npm install -g @fancide/fabric && fabric\n     → auto-detects, connects or elects master\n-  npm install -g fabric https://ourproxy.sryze.cc\n+  fabric https://ourproxy.sryze.cc\n     → connect to known Core via Cloudflare (WSS)\n \n HOW IT WORKS:\n   1. Detects: VPS? Modal (Zo)? Laptop? Phone?\n   2. Modal → auto-join Cell (can't be master)\n   3. Real VPS → try master else Cell\n-  4. Laptop → Cell + bandwidth proxy\n-  5. Phone → Cell + bandwidth consumer\n-\n-  Each node auto-generates its own token (~/.fabric/token).\n-  First capable node claims master.\n-  Phone: WiFi → Fabric proxy works without mobile coverage.\n+  4. Laptop → Cell (no local proxy)\n+  5. Phone → local HTTP CONNECT/PAC (no sentry)\n+\n+  Local tokens persist in ~/.fabric/token; joining requires a Core-issued token.\n+  Local Core starts only after confirmed TLS health; startup failure is an error.\n+  Phone: loopback proxy forwards via the configured Core; Core access is required.\n \n ENV:\n   FABRIC_STATE_DIR   State dir (default: ~/.fabric)\n   FABRIC_PORT        Master port (default: 9090)\n-  FABRIC_CDN         Binary download mirror\n+  FABRIC_CDN         HTTPS artifact directory (same in postinstall and runtime)\n+  FABRIC_SHA256      Independently trusted sentry SHA-256 for this platform\n+  FABRIC_SERVER_SHA256 Independently trusted server SHA-256 for auto-election\n+  FABRIC_CA_FILE     Trusted Core CA/certificate PEM (normal TLS validation)\n+  FABRIC_CORE_HOST   Auto-election certificate hostname (default: localhost)\n+  FABRIC_STARTUP_TIMEOUT_MS Startup deadline (100..120000 ms, default 20000)\n+  FABRIC_PROXY_LISTEN / FABRIC_PAC_LISTEN Default 127.0.0.1:1080 / :1081\n+  FABRIC_PROXY_ALLOW_REMOTE=true Explicit opt-in for non-loopback listeners\n+  FABRIC_PROXY_AUTH_TOKEN Separate 16+ character proxy password, user \"fabric\"\n+                         Required for remote proxy; never use the Core token.\n+  Disk/bandwidth offers are unavailable until measured; storage is disabled.\n+  Auto-election requires TLS. Explicit http:// Core URLs are plaintext.\n `);\n     return;\n   }\n@@ -306,29 +363,27 @@\n   console.error('  Device:   '+info.desc);\n   console.error('  Host:     '+os.hostname());\n   console.error('  IP:       '+getLocalIP());\n-  console.error('  Token:    '+myToken.slice(0,16)+'...');\n   console.error('');\n \n-  // ── MODAL: always Cell — offers compute + bandwidth + storage ──\n+  // ── MODAL: always Cell — measured CPU count only ──\n   if(info.type==='modal'){\n     const coreAddr=stableUrl||'ourproxy.sryze.cc';\n     const alive=await tryHealth(coreAddr);\n     if(!alive)console.error('[fabric] ⚠️ Core unreachable. Will retry...');\n     const extraEnv={\n-      SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=1000',\n-      OMEGAVPS_TLS:'true'\n+      ...capacityEnv(),OMEGAVPS_TLS:'true'\n     };\n     await joinCore(coreAddr,myToken,'modal-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),'modal',extraEnv);\n     return;\n   }\n \n-  // ── PHONE: bandwidth consumer (socks proxy, no sentry) ──\n+  // ── PHONE: local HTTP CONNECT/PAC (no sentry) ──\n   if(info.type==='phone'){\n     const coreAddr=stableUrl||'ourproxy.sryze.cc';\n     const shareToken=userToken||getOrCreateShareToken();\n-    console.error('[fabric] 📱 Starting internet proxy on 0.0.0.0:1080...');\n-    startProxy(coreAddr,shareToken,{listen:'0.0.0.0:1080',phone:true});\n-    console.error('[fabric] 📱 Set WiFi proxy to '+getLocalIP()+':1080');\n+    await startProxy(coreAddr,shareToken,{listen:process.env.FABRIC_PROXY_LISTEN,\n+      pac:process.env.FABRIC_PAC_LISTEN,allowRemote:process.env.FABRIC_PROXY_ALLOW_REMOTE==='true',\n+      authToken:process.env.FABRIC_PROXY_AUTH_TOKEN});\n     setInterval(()=>tryHealth(coreAddr).catch(e=>{}),30000);\n     return;\n   }\n@@ -340,26 +395,16 @@\n   if(!masterAlive&&info.canMaster){\n     console.error('[fabric] No active master. Electing self...');\n     const m=await tryElectMaster(port,myToken);\n-    if(m.addr.startsWith('127.0.0.1')){\n-      return; // we ARE the master\n-    }\n+    if(m.owned)return;\n     // discovered master at different addr\n-    await joinCore(m.addr,myToken,info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),info.type,{});\n+    await joinCore(m.addr,myToken,info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex'),info.type,capacityEnv());\n     return;\n   }\n \n-  // ── JOIN as Cell with full resource offering ──\n+  // ── JOIN as Cell with measured CPU count ──\n   const nodeId=info.type+'-'+os.hostname()+'-'+crypto.randomBytes(4).toString('hex');\n-  let extraEnv={};\n-  if(info.type==='laptop'||info.type==='macos'){\n-    extraEnv={SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=100',SENTRY_DISABLE_STORAGE:'true'};\n-  }else if(info.type==='vps'){\n-    const diskGB=Math.floor((info.ramMB||4096)*0.5);\n-    extraEnv={SENTRY_OFFERING:'type=full,cpu='+(info.cpuCount||os.cpus().length)+',bw=2000,disk='+diskGB};\n-  }else{\n-    extraEnv={SENTRY_OFFERING:'type=full,cpu='+os.cpus().length+',bw=500'};\n-  }\n+  const extraEnv=capacityEnv();\n   await joinCore(coreAddr,myToken,nodeId,info.type,extraEnv);\n }\n \n-if(require.main===module)main();\n+if(require.main===module)main().catch(e=>{console.error('[fabric] '+e.message);process.exitCode=1;});\n"
+    },
+    {
+      "path": "packages/fabric-cell/install.js",
+      "kind": "production_modified",
+      "before_sha256": "3a66b1d9d20a1b499238b487a2839e303771b4dba6025bd812a2e9be45eeb5f6",
+      "after_sha256": "f97ccea6ffea244fb0f4dbaed9ea70bab443e2bcbccb6ca78c98a01169aed906",
+      "unified_diff": "--- a/packages/fabric-cell/install.js\n+++ b/packages/fabric-cell/install.js\n@@ -1,43 +1,116 @@\n #!/usr/bin/env node\n-/**\n- * Fabric — postinstall hook.\n- * Downloads platform binary from Core CDN (Cloudflare, 100% stable).\n- */\n-const https=require('https'),http=require('http'),path=require('path'),fs=require('fs');\n+// Native artifacts require an independently trusted SHA-256, never a digest\n+// fetched alongside a mutable binary. Shared by postinstall and the CLI.\n+const https=require('https'),path=require('path'),fs=require('fs'),crypto=require('crypto');\n+const {pipeline}=require('stream/promises');\n+const {Transform}=require('stream');\n const BIN_DIR=path.join(__dirname,'bin');\n-var MIRROR=process.env.FABRIC_CDN||'https://ourproxy.sryze.cc/install/fabric-cell';\n+const DEFAULT_CDN='https://ourproxy.sryze.cc/install/fabric-cell';\n \n-function binName(){\n-  const m={'win32':'windows','linux':'linux','darwin':'darwin'},a={'x64':'amd64','arm64':'arm64'};\n-  return 'fabric-sentry-'+(m[process.platform]||'linux')+'-'+(a[process.arch]||'amd64')+(process.platform==='win32'?'.exe':'');\n+function binName(prefix='fabric-sentry'){\n+  const platforms={win32:'windows',linux:'linux',darwin:'darwin',android:'linux'};\n+  const arches={x64:'amd64',arm64:'arm64'};\n+  if(!platforms[process.platform]||!arches[process.arch])throw Error('Unsupported native platform');\n+  return prefix+'-'+platforms[process.platform]+'-'+arches[process.arch]+(process.platform==='win32'?'.exe':'');\n }\n \n-function dl(url,fp){\n-  const tp=fp+'.tmp.'+process.pid;\n-  return new Promise((res,rej)=>{\n-    const f=fs.createWriteStream(tp),p=url.startsWith('https')?https:http;\n-    const cl=()=>{try{fs.unlinkSync(tp)}catch(e){}};\n-    const go=u=>{\n-      p.get(u,r=>{\n-        if(r.statusCode>=300&&r.statusCode<400&&r.headers.location){f.close();cl();return go(r.headers.location).then(res).catch(rej);}\n-        if(r.statusCode!==200){f.close();cl();return rej(Error('HTTP '+r.statusCode));}\n-        r.pipe(f);f.on('finish',()=>{f.close();try{fs.renameSync(tp,fp)}catch(e){cl();return rej(e)};res();});\n-        r.on('error',e=>{f.close();cl();rej(e);});\n-      }).on('error',e=>{f.close();cl();rej(e);});\n-    };go(url);\n-  });\n+function trustedDigest(prefix){\n+  // FABRIC_SHA256 has the same sentry-artifact contract as install-fabric-cell.sh.\n+  // A server is a different artifact and must have its own independently trusted pin.\n+  const key=prefix==='fabric-server'?'FABRIC_SERVER_SHA256':'FABRIC_SHA256';\n+  const digest=process.env[key]||'';\n+  if(!/^[a-fA-F0-9]{64}$/.test(digest))throw Error(key+' must be an independently trusted 64-hex SHA-256 for '+binName(prefix));\n+  return digest.toLowerCase();\n+}\n+\n+async function validateBinary(file,digest,minBytes,platform=process.platform){\n+  const st=fs.lstatSync(file);\n+  if(!st.isFile()||st.size<minBytes)throw Error('Native artifact is not a regular file of the required size');\n+  const hash=crypto.createHash('sha256');\n+  let header=Buffer.alloc(0);\n+  for await(const chunk of fs.createReadStream(file)){\n+    if(header.length<4)header=Buffer.concat([header,chunk]).subarray(0,4);\n+    hash.update(chunk);\n+  }\n+  if(hash.digest('hex')!==digest)throw Error('Native artifact SHA-256 mismatch');\n+  const magic=header.toString('hex');\n+  const valid=platform==='win32'?magic.startsWith('4d5a'):platform==='darwin'?\n+    ['feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca','cafebabf','bfbafeca'].includes(magic):magic==='7f454c46';\n+  if(!valid)throw Error('Native artifact has an invalid executable header');\n+}\n+\n+function secureURL(value,base){\n+  const u=new URL(value,base);\n+  if(u.protocol!=='https:'||u.username||u.password)throw Error('Native downloads require credential-free HTTPS URLs');\n+  return u;\n+}\n+\n+async function dl(url,dest,digest,minBytes){\n+  let current=secureURL(url),tmp=null;\n+  const controller=new AbortController();\n+  const deadline=setTimeout(()=>controller.abort(),30000);\n+  try{\n+    for(let redirects=0;;redirects++){\n+      const response=await new Promise((resolve,reject)=>{\n+        const req=https.get(current,{signal:controller.signal,rejectUnauthorized:true},resolve);\n+        req.setTimeout(15000,()=>req.destroy(Error('Native download timed out')));\n+        req.on('error',reject);\n+      });\n+      if([301,302,303,307,308].includes(response.statusCode)){\n+        response.destroy();\n+        if(!response.headers.location||redirects>=5)throw Error('Native download redirect limit or missing Location');\n+        current=secureURL(response.headers.location,current);\n+        continue;\n+      }\n+      if(response.statusCode!==200){response.destroy();throw Error('HTTP '+response.statusCode);}\n+      const candidate=dest+'.tmp.'+process.pid+'.'+crypto.randomBytes(8).toString('hex');\n+      let fd;\n+      try{fd=fs.openSync(candidate,'wx',0o600);}catch(e){response.destroy();throw e;}\n+      tmp=candidate;\n+      let bytes=0;\n+      const limit=new Transform({transform(chunk,encoding,done){\n+        bytes+=chunk.length;\n+        done(bytes>512*1024*1024?Error('Native artifact exceeds size limit'):null,chunk);\n+      }});\n+      await pipeline(response,limit,fs.createWriteStream(tmp,{fd,autoClose:true}),{signal:controller.signal});\n+      await validateBinary(tmp,digest,minBytes);\n+      fs.chmodSync(tmp,0o755);\n+      const syncfd=fs.openSync(tmp,'r');\n+      try{fs.fsyncSync(syncfd);}finally{fs.closeSync(syncfd);}\n+      // The old cache remains intact until verification and all writes complete.\n+      fs.renameSync(tmp,dest);\n+      tmp=null;\n+      return dest;\n+    }\n+  }finally{\n+    clearTimeout(deadline);\n+    if(tmp)fs.unlinkSync(tmp);\n+  }\n+}\n+\n+async function ensureBinary(prefix,minMB){\n+  const name=binName(prefix),digest=trustedDigest(prefix),dest=path.join(BIN_DIR,name);\n+  const minBytes=minMB*1024*1024;\n+  if(fs.existsSync(dest)){\n+    // Never chmod through a cache symlink or replace it implicitly.\n+    if(!fs.lstatSync(dest).isFile())throw Error('Native cache must be a regular file');\n+    try{await validateBinary(dest,digest,minBytes);fs.chmodSync(dest,0o755);return dest;}\n+    catch(e){console.error('[fabric] Cached '+name+' failed validation; staging a verified replacement.');}\n+  }\n+  fs.mkdirSync(BIN_DIR,{recursive:true});\n+  const mirror=(process.env.FABRIC_CDN||DEFAULT_CDN).replace(/\\/+$/,'');\n+  const urls=[mirror+'/'+name,'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/'+name];\n+  let lastError;\n+  for(const url of urls){\n+    try{return await dl(url,dest,digest,minBytes);}catch(e){lastError=e;}\n+  }\n+  throw Error('Native download failed: '+lastError.message);\n }\n \n async function install(){\n-  const name=binName(),dest=path.join(BIN_DIR,name);\n-  if(fs.existsSync(dest)){try{fs.chmodSync(dest,0o755)}catch(e){};const st=fs.statSync(dest);if(st.size>=1024*1024){console.error('[fabric] '+name+' installed ('+(st.size/1024/1024).toFixed(1)+' MB)');return;}try{fs.unlinkSync(dest)}catch(e){}}\n-  fs.mkdirSync(BIN_DIR,{recursive:true});\n-  const urls=[MIRROR+'/'+name,'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/refs/heads/master/packages/fabric-cell/bin/'+name];\n-  let lastErr=null;\n-  for(const url of urls){\n-    try{console.error('[fabric] Downloading '+name+'...');await dl(url,dest);try{fs.chmodSync(dest,0o755)}catch(e){};const sz=(fs.statSync(dest).size/1024/1024).toFixed(1);console.error('[fabric] Installed '+name+' ('+sz+' MB)');return;}catch(e){lastErr=e;}\n-  }\n-  console.error('[fabric] Download failed: '+lastErr.message);\n-  console.error('[fabric] Run: fabric (will retry automatically)');\n+  const dest=await ensureBinary('fabric-sentry',1);\n+  console.error('[fabric] Verified '+path.basename(dest)+' installed.');\n }\n-install();\n+\n+module.exports={binName,trustedDigest,validateBinary,dl,ensureBinary,install};\n+if(require.main===module)install().catch(e=>{console.error('[fabric] '+e.message);process.exitCode=1;});\n"
+    },
+    {
+      "path": "scripts/reality/test_cell32.py",
+      "kind": "new_test",
+      "before_sha256": null,
+      "after_sha256": "efe91dc23e3833d51d4e4664bd22d5ee65257f8be6b022abe640f18907f55d5c",
+      "unified_diff": "--- /dev/null\n+++ b/scripts/reality/test_cell32.py\n@@ -0,0 +1,107 @@\n+#!/usr/bin/env python3\n+\"\"\"Isolated real-Node fixtures. Never invoke a native installer or live Core.\n+\n+Run via ms-offload from a small stage; only loopback fixture servers are allowed.\n+--source-root permits a frozen baseline without replacing working-tree sources.\n+--suite causal selects common-API regressions that fail against the R17 source.\n+\"\"\"\n+import argparse\n+import json\n+import os\n+import signal\n+from pathlib import Path\n+import subprocess\n+import tempfile\n+import time\n+\n+CASES = [\n+    'download-success', 'download-relative', 'download-absolute', 'download-concurrent', 'download-loop',\n+    'download-downgrade', 'download-missing-location', 'download-404',\n+    'download-short', 'download-html', 'download-wrong-pin', 'download-truncated',\n+    'download-deadline', 'download-plain-http', 'download-untrusted-tls',\n+    'cache-valid', 'cache-no-pin', 'cache-wrong-pin', 'cache-invalid-preserved',\n+    'cache-symlink', 'cache-repair', 'mirror-runtime', 'mirror-postinstall',\n+    'election-success', 'election-exit', 'election-timeout', 'election-wrong-id',\n+    'election-port-busy', 'election-spawn-error', 'election-opt-out', 'health-valid', 'health-status',\n+    'health-substring', 'health-wrong-id', 'health-untrusted',\n+    'capacity-vps', 'capacity-modal', 'capacity-laptop', 'capacity-tiny',\n+    'proxy-default', 'proxy-remote-no-optin', 'proxy-remote-no-auth',\n+    'proxy-reuse-core-token', 'proxy-remote-auth', 'proxy-bind-failure', 'phone-main-default', 'help',\n+]\n+CAUSAL = [\n+    'download-relative', 'download-absolute', 'download-wrong-pin', 'download-short',\n+    'download-html', 'cache-no-pin', 'cache-wrong-pin', 'cache-invalid-preserved', 'mirror-runtime',\n+    'election-success', 'election-exit', 'election-timeout', 'election-spawn-error', 'election-opt-out',\n+    'health-status', 'health-substring', 'health-wrong-id', 'health-untrusted',\n+    'capacity-vps', 'capacity-modal', 'capacity-laptop', 'capacity-tiny',\n+    'phone-main-default', 'proxy-remote-no-optin', 'proxy-remote-no-auth',\n+    'proxy-reuse-core-token', 'help',\n+]\n+\n+\n+def run(source_root, suite):\n+    fixture = Path(__file__).with_name('test_cell32_fixture.js').resolve()\n+    results = []\n+    started = time.monotonic()\n+    with tempfile.TemporaryDirectory(prefix='cell32-suite-') as temp:\n+        cert, key = Path(temp) / 'cert.pem', Path(temp) / 'key.pem'\n+        subprocess.run([\n+            'openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',\n+            '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',\n+            '-keyout', str(key), '-out', str(cert),\n+        ], check=True, capture_output=True, timeout=20)\n+        for case in CAUSAL if suite == 'causal' else CASES:\n+            env = {k: v for k, v in os.environ.items() if not k.startswith(('FABRIC_', 'NEXUS_', 'NODE_'))}\n+            if case not in ('health-untrusted', 'download-untrusted-tls'):\n+                env['NODE_EXTRA_CA_CERTS'] = str(cert)\n+            try:\n+                proc = subprocess.Popen(['node', str(fixture), str(source_root), case, str(cert), str(key)],\n+                                        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n+                                        text=True, start_new_session=True)\n+                stdout, stderr = proc.communicate(timeout=5)\n+                result = {'case': case, 'passed': proc.returncode == 0, 'exit': proc.returncode,\n+                          'stdout': stdout.strip(), 'stderr': stderr.strip()}\n+            except subprocess.TimeoutExpired as exc:\n+                os.killpg(proc.pid, signal.SIGKILL)\n+                proc.communicate()\n+                result = {'case': case, 'passed': False, 'timeout': 5,\n+                          'stderr': (exc.stderr or b'').decode(errors='replace') if isinstance(exc.stderr, bytes) else exc.stderr}\n+            results.append(result)\n+            print(('PASS ' if result['passed'] else 'FAIL ') + case, flush=True)\n+        # Exercise the actual hook with a test-only transport failure preload.\n+        # This never contacts either mutable CDN, including on the baseline.\n+        isolated = Path(temp) / 'postinstall'\n+        isolated.mkdir()\n+        (isolated / 'install.js').write_bytes((source_root / 'packages/fabric-cell/install.js').read_bytes())\n+        if suite != 'causal':\n+            proc = subprocess.run(['node', str(isolated / 'install.js')], env=env,\n+                                  capture_output=True, text=True, timeout=5)\n+            results.append({'case': 'postinstall-entry-nonzero', 'passed': proc.returncode != 0,\n+                            'exit': proc.returncode, 'stderr': proc.stderr.strip()})\n+        preload = isolated / 'transport-failure.js'\n+        preload.write_text(\"const {EventEmitter}=require('events');\"\n+                           \"require('fs').createWriteStream=()=>Object.assign(new EventEmitter(),{close(){}});\"\n+                           \"require('https').get=()=>{const r=new EventEmitter();r.setTimeout=()=>r;\"\n+                           \"process.nextTick(()=>r.emit('error',Error('fixture transport failure')));return r;};\\n\")\n+        env['FABRIC_SHA256'] = '0' * 64\n+        proc = subprocess.run(['node', '-r', str(preload), str(isolated / 'install.js')], env=env,\n+                              capture_output=True, text=True, timeout=5)\n+        results.append({'case': 'postinstall-transport-nonzero',\n+                        'passed': proc.returncode != 0 and 'fixture transport failure' in proc.stderr,\n+                        'exit': proc.returncode, 'stderr': proc.stderr.strip()})\n+    return {'suite': suite, 'effective_uid': os.geteuid(), 'total': len(results), 'passed': sum(r['passed'] for r in results),\n+            'failed': sum(not r['passed'] for r in results), 'seconds': round(time.monotonic() - started, 3),\n+            'results': results}\n+\n+\n+if __name__ == '__main__':\n+    parser = argparse.ArgumentParser(description=__doc__)\n+    parser.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[2])\n+    parser.add_argument('--suite', choices=['all', 'causal'], default='all')\n+    parser.add_argument('--json-output', type=Path)\n+    args = parser.parse_args()\n+    report = run(args.source_root.resolve(), args.suite)\n+    if args.json_output:\n+        args.json_output.write_text(json.dumps(report, indent=2) + '\\n', encoding='utf-8')\n+    print(json.dumps({k: v for k, v in report.items() if k != 'results'}))\n+    raise SystemExit(bool(report['failed']))\n"
+    },
+    {
+      "path": "scripts/reality/test_cell32_fixture.js",
+      "kind": "new_test",
+      "before_sha256": null,
+      "after_sha256": "470b4cd6231b93e702ca6d2b1083ae758dfa9e03c410045319628da8ca2c4667",
+      "unified_diff": "--- /dev/null\n+++ b/scripts/reality/test_cell32_fixture.js\n@@ -0,0 +1,289 @@\n+#!/usr/bin/env node\n+'use strict';\n+// Test-only VM seams replace native binaries and prohibit non-loopback traffic.\n+// The production downloader still uses real Node streams and local HTTPS.\n+const assert=require('assert').strict,fs=require('fs'),path=require('path'),os=require('os');\n+const vm=require('vm'),crypto=require('crypto'),http=require('http'),https=require('https'),net=require('net');\n+const cp=require('child_process');\n+const [sourceRoot,scenario,cert,key]=process.argv.slice(2);\n+const root=fs.mkdtempSync(path.join(os.tmpdir(),'cell32-fixture-'));\n+const servers=[],sockets=new Set(),children=[],requests=[],binds=[],logs=[];\n+const digest=b=>crypto.createHash('sha256').update(b).digest('hex');\n+const artifact=Buffer.alloc(1024*1024,0x32);artifact.write('\\x7fELF',0,'binary');\n+const pin=digest(artifact),state=path.join(root,'state'),pkg=path.join(root,'package');\n+fs.mkdirSync(state);fs.mkdirSync(path.join(pkg,'bin'),{recursive:true});\n+const env={PATH:process.env.PATH,HOME:root,FABRIC_STATE_DIR:state,FABRIC_SHA256:pin,FABRIC_SERVER_SHA256:pin,\n+  FABRIC_STARTUP_TIMEOUT_MS:'700',NODE_EXTRA_CA_CERTS:cert,CELL32_CERT:cert,CELL32_KEY:key};\n+function track(server){\n+  servers.push(server);server.on('connection',s=>{sockets.add(s);s.on('close',()=>sockets.delete(s));});return server;\n+}\n+async function listen(server){await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res);});return server.address().port;}\n+async function freePort(){const s=net.createServer();const p=await listen(s);await new Promise(r=>s.close(r));return p;}\n+function guardGet(original){return function(url,options,callback){\n+  // Exact synthetic hostname for the legacy health TLS branch. The socket is\n+  // still loopback and normal hostname/certificate checks remain in force.\n+  if(url&&typeof url==='object'&&url.host==='ourproxy.sryze.cc'){\n+    url={...url,host:'127.0.0.1',servername:'ourproxy.sryze.cc'};\n+  }else if(url&&typeof url==='object'&&url.hostname==='ourproxy.sryze.cc'){\n+    url={...url,hostname:'127.0.0.1',servername:'ourproxy.sryze.cc'};\n+  }\n+  const host=typeof url==='object'&&!(url instanceof URL)?(url.hostname||url.host):new URL(url).hostname;\n+  if(!['127.0.0.1','localhost','::1'].includes(host))throw Error('Fixture forbids external network: '+host);\n+  requests.push(String(url));return original(url,options,callback);\n+};}\n+const safeHTTPS={...https,get:guardGet(https.get.bind(https))};\n+const safeHTTP={...http,get:guardGet(http.get.bind(http)),createServer(...args){\n+  const s=track(http.createServer(...args)),original=s.listen;\n+  // Observe requested addresses but never expose even a broken baseline to LAN.\n+  s.listen=function(port,host,cb){binds.push({port,host});return original.call(s,\n+    (port===1080||port===1081)?0:port,['0.0.0.0','::'].includes(host)?'127.0.0.1':host,cb);};\n+  return s;\n+}};\n+const fakeProcess={env,argv:['node','fabric'],pid:process.pid,platform:'linux',arch:'x64',exitCode:0,\n+  stderr:{write:d=>logs.push(String(d))},exit:code=>{throw Error('process.exit('+code+')');}};\n+const output={log:(...a)=>logs.push(a.join(' ')),error:(...a)=>logs.push(a.join(' '))};\n+function loadInstaller(){\n+  const source=fs.readFileSync(path.join(sourceRoot,'packages/fabric-cell/install.js'),'utf8')\n+    .replace(/^install\\(\\);\\s*$/m,''); // Prevent only the legacy unconditional hook in test VM.\n+  const module={exports:{}};\n+  const context=vm.createContext({require:n=>n==='https'?safeHTTPS:n==='http'?safeHTTP:require(n),\n+    module,__dirname:pkg,process:fakeProcess,console:output,Buffer,URL,AbortController,\n+    setTimeout:(f,ms,...a)=>setTimeout(f,scenario==='download-deadline'&&ms===30000?100:ms,...a),clearTimeout});\n+  vm.runInContext(source+'\\nmodule.exports={dl,install,binName,ensureBinary:typeof ensureBinary===\"function\"?ensureBinary:undefined};',context);\n+  return module.exports;\n+}\n+let fixtureBinary;\n+function loadCLI(realInstaller=false){\n+  const module={exports:{}};\n+  const installer=loadInstaller();\n+  const context=vm.createContext({require:n=>{\n+    if(n==='../install')return realInstaller?installer:{...installer,ensureBinary:async()=>fixtureBinary};\n+    if(n==='https')return safeHTTPS;if(n==='http')return safeHTTP;\n+    if(n==='child_process')return{spawn:(file,args,opts)=>{\n+      assert.equal(file,fixtureBinary,'only test-native child may execute');\n+      const c=cp.spawn(file,args,opts);children.push(c);return c;\n+    }};\n+    return require(n);\n+  },module,__dirname:path.join(pkg,'bin'),process:fakeProcess,console:output,Buffer,URL,\n+  setTimeout:(f,ms,...a)=>setTimeout(f,ms===1000?10:ms,...a),clearTimeout,setInterval:()=>0,clearInterval});\n+  let source=fs.readFileSync(path.join(sourceRoot,'packages/fabric-cell/bin/fabric-cell.js'),'utf8');\n+  const legacy=!source.includes(\"require('../install')\");\n+  vm.runInContext(source+'\\nmodule.exports={tryHealth,tryElectMaster,startProxy,resolveCore,main,cWS,ensureBinary};',context);\n+  if(legacy&&!realInstaller)vm.runInContext('ensureBinary=async()=>__fixtureBinary;',Object.assign(context,{__fixtureBinary:fixtureBinary}));\n+  return{api:module.exports,context};\n+}\n+async function cdn(){\n+  let count=0;\n+  const s=track(https.createServer({cert:fs.readFileSync(cert),key:fs.readFileSync(key)},(q,r)=>{\n+    count++;\n+    if(q.url==='/relative'){r.writeHead(302,{location:'./artifact'});r.end();}\n+    else if(q.url==='/absolute'){r.writeHead(307,{location:'https://127.0.0.1:'+s.address().port+'/relative'});r.end();}\n+    else if(q.url==='/loop'){r.writeHead(302,{location:'/loop'});r.end();}\n+    else if(q.url==='/downgrade'){r.writeHead(302,{location:'http://127.0.0.1:1/artifact'});r.end();}\n+    else if(q.url==='/missing'){r.writeHead(302);r.end();}\n+    else if(q.url==='/404'){r.writeHead(404);r.end('not found');}\n+    else if(q.url==='/short'){r.end(artifact.subarray(0,16));}\n+    else if(q.url==='/html'){r.end(Buffer.alloc(artifact.length,0x3c));}\n+    else if(q.url==='/truncated'){r.writeHead(200,{'content-length':artifact.length});r.write(artifact.subarray(0,16));setTimeout(()=>r.destroy(),10);}\n+    else if(q.url==='/slow'){r.writeHead(200);r.write(artifact.subarray(0,16));}\n+    else r.end(artifact);\n+  }));\n+  const port=await listen(s);return{url:'https://127.0.0.1:'+port,count:()=>count};\n+}\n+function noTemps(){assert.deepEqual(fs.readdirSync(path.join(pkg,'bin')).filter(f=>f.includes('.tmp.')),[]);}\n+async function downloadCase(){\n+  const a=loadInstaller(),server=await cdn(),dest=path.join(pkg,'bin','native');\n+  const old=Buffer.from('existing-cache-preserve');fs.writeFileSync(dest,old);\n+  const routes={'download-relative':'relative','download-absolute':'absolute','download-loop':'loop',\n+    'download-downgrade':'downgrade','download-missing-location':'missing','download-404':'404',\n+    'download-short':'short','download-html':'html','download-truncated':'truncated','download-deadline':'slow'};\n+  let url=server.url+'/'+(routes[scenario]||'artifact'),expected=pin;\n+  if(scenario==='download-wrong-pin')expected='0'.repeat(64);\n+  if(scenario==='download-html')expected=digest(Buffer.alloc(artifact.length,0x3c));\n+  if(scenario==='download-plain-http')url=url.replace('https:','http:');\n+  if(scenario==='download-untrusted-tls'){\n+    // This certificate is intentionally not trusted in this child invocation.\n+    assert(!process.env.NODE_EXTRA_CA_CERTS);env.NODE_TLS_REJECT_UNAUTHORIZED='0';\n+  }\n+  if(['download-relative','download-absolute','download-success','download-concurrent'].includes(scenario)){\n+    if(scenario==='download-concurrent')await Promise.all([\n+      a.dl(server.url+'/relative',dest,expected,1024*1024),a.dl(server.url+'/absolute',dest,expected,1024*1024)]);\n+    else await a.dl(url,dest,expected,1024*1024);\n+    assert.equal(digest(fs.readFileSync(dest)),pin);assert.equal(fs.statSync(dest).mode&0o777,0o755);\n+  }else{\n+    await assert.rejects(a.dl(url,dest,expected,1024*1024));\n+    assert.deepEqual(fs.readFileSync(dest),old);\n+    if(scenario==='download-loop')assert(server.count()<=6,'redirects bounded');\n+  }\n+  noTemps();\n+}\n+async function installCase(){\n+  const a=loadInstaller(),name=a.binName('fabric-sentry'),dest=path.join(pkg,'bin',name),server=await cdn();\n+  env.FABRIC_CDN=server.url;\n+  if(scenario==='cache-valid'||scenario==='cache-no-pin'||scenario==='cache-wrong-pin')fs.writeFileSync(dest,artifact);\n+  if(scenario==='cache-invalid-preserved'){\n+    fs.writeFileSync(dest,Buffer.alloc(artifact.length,0x56));env.FABRIC_SHA256='0'.repeat(64);\n+  }\n+  if(scenario==='cache-repair')fs.writeFileSync(dest,Buffer.alloc(artifact.length,0x56));\n+  if(scenario==='cache-no-pin')delete env.FABRIC_SHA256;\n+  if(scenario==='cache-wrong-pin')env.FABRIC_SHA256='0'.repeat(64);\n+  if(scenario==='cache-symlink'){\n+    fs.writeFileSync(path.join(root,'keep'),artifact);fs.symlinkSync(path.join(root,'keep'),dest);\n+  }\n+  const before=fs.existsSync(dest)?fs.readFileSync(dest):null;\n+  if(['cache-valid','cache-repair','mirror-runtime','mirror-postinstall'].includes(scenario)){\n+    if(scenario==='mirror-runtime')await loadCLI(true).api.ensureBinary('fabric-sentry',1);\n+    else if(a.ensureBinary&&scenario!=='mirror-postinstall')await a.ensureBinary('fabric-sentry',1);\n+    else await a.install();\n+    assert.equal(digest(fs.readFileSync(dest)),pin);\n+    assert.equal(server.count(),scenario==='cache-valid'?0:1);\n+  }else{\n+    await assert.rejects(a.ensureBinary?a.ensureBinary('fabric-sentry',1):a.install());\n+    if(before)assert.deepEqual(fs.readFileSync(dest),before);\n+    if(scenario==='cache-no-pin'||scenario==='cache-symlink')assert.equal(server.count(),0);\n+  }\n+  noTemps();\n+}\n+function nativeFixture(){\n+  fixtureBinary=path.join(root,'native-fixture');\n+  fs.writeFileSync(fixtureBinary,'#!'+process.execPath+'\\n'+String.raw`\n+const fs=require('fs'),https=require('https');\n+fs.writeFileSync(process.env.CELL32_ENV,JSON.stringify(process.env));\n+if(process.env.CELL32_MODE==='exit')process.exit(9);\n+if(process.env.CELL32_MODE==='idle')setInterval(()=>{},1000);\n+else https.createServer({cert:fs.readFileSync(process.env.CELL32_CERT),key:fs.readFileSync(process.env.CELL32_KEY)},(q,r)=>{\n+  r.setHeader('content-type','application/json');\n+  r.end(JSON.stringify({status:'ok',nexus_id:process.env.CELL32_MODE==='wrong-id'?'unrelated':process.env.NEXUS_ID}));\n+}).listen(Number(process.env.NEXUS_PORT),'127.0.0.1');\n+`,{mode:0o755});\n+  env.CELL32_ENV=path.join(root,'child-env.json');env.TLS_CERT_PATH=cert;\n+}\n+async function electionCase(){\n+  nativeFixture();\n+  if(scenario==='election-spawn-error')fixtureBinary=path.join(root,'missing-native-fixture');\n+  const {api}=loadCLI(),port=await freePort();\n+  const sentinel=JSON.stringify({note:'existing-state',token:'preserve-private-token'});\n+  const stateFile=path.join(state,'core-state.json');fs.writeFileSync(stateFile,sentinel);\n+  if(scenario==='election-opt-out'){env.NEXUS_DISABLE_TLS='true';env.FABRIC_ALLOW_INSECURE_CORE='true';}\n+  if(scenario==='election-exit')env.CELL32_MODE='exit';\n+  if(scenario==='election-timeout')env.CELL32_MODE='idle';\n+  if(scenario==='election-wrong-id')env.CELL32_MODE='wrong-id';\n+  if(scenario==='election-port-busy'){const s=track(http.createServer((q,r)=>r.end('{\"status\":\"ok\",\"nexus_id\":\"nexus-'+port+'\"}')));await new Promise(r=>s.listen(port,'127.0.0.1',r));}\n+  if(scenario==='election-success'){\n+    const m=await api.tryElectMaster(port,'owner-secret');\n+    assert.equal(m.owned,true);assert(m.child.pid>0);assert.equal(m.child.exitCode,null);\n+    const childEnv=JSON.parse(fs.readFileSync(env.CELL32_ENV));\n+    assert.notEqual(childEnv.NEXUS_DISABLE_TLS,'true');assert.notEqual(childEnv.FABRIC_ALLOW_INSECURE_CORE,'true');\n+    const saved=JSON.parse(fs.readFileSync(stateFile));assert.equal(saved.from,m.child.pid);\n+    assert.equal(saved.token,'preserve-private-token');assert.equal(fs.statSync(stateFile).mode&0o777,0o600);\n+  }else{\n+    await assert.rejects(api.tryElectMaster(port,'owner-secret'));\n+    assert.equal(fs.readFileSync(stateFile,'utf8'),sentinel);\n+    if(scenario==='election-opt-out'||scenario==='election-port-busy')assert.equal(children.length,0);\n+    if(children.length)assert(children[0].exitCode!==null||children[0].signalCode!==null,'failed startup child reaped');\n+  }\n+}\n+async function healthCase(){\n+  const {api}=loadCLI();let status=200,body='{\"status\":\"ok\",\"nexus_id\":\"expected\"}';\n+  if(scenario==='health-status')status=503;\n+  if(scenario==='health-substring')body='not ok';\n+  if(scenario==='health-wrong-id')body='{\"status\":\"ok\",\"nexus_id\":\"other\"}';\n+  const handler=(q,r)=>{r.writeHead(status);r.end(body);};\n+  const untrusted=scenario==='health-untrusted';\n+  const s=track(untrusted?https.createServer({cert:fs.readFileSync(cert),key:fs.readFileSync(key)},handler):http.createServer(handler));\n+  const port=await listen(s);\n+  if(!untrusted)env.FABRIC_TLS='false';\n+  const result=await api.tryHealth((untrusted?'ourproxy.sryze.cc':'127.0.0.1')+':'+port,{expectedId:'expected'});\n+  assert.equal(result,scenario==='health-valid');\n+}\n+async function mainCase(){\n+  const {api,context}=loadCLI();\n+  const device=scenario.replace('capacity-','');\n+  const info={type:device,canMaster:false,desc:'fixture',ramMB:65536,cpuCount:4};\n+  context.__info=info;context.__joined=[];\n+  vm.runInContext('detectPlatform=()=>__info;tryHealth=async()=>true;joinCore=async(...args)=>__joined.push(args);',context);\n+  fakeProcess.argv=['node','fabric','https://localhost:1234','PRIVATE-CORE-CREDENTIAL'];\n+  await api.main();\n+  assert.equal(context.__joined.length,1);\n+  const offer=context.__joined[0][4];\n+  assert(!/(?:^|,)(bw|disk)=/.test(offer.SENTRY_OFFERING),'unmeasured offers omitted');\n+  assert.equal(offer.SENTRY_DISABLE_STORAGE,'true');\n+  assert(offer.SENTRY_CAPACITY_STATUS.includes('disk=unavailable,bw=unavailable'));\n+  assert(!logs.join('\\n').includes('PRIVATE-CORE-CRE'),'credential never logged');\n+}\n+async function phoneMainCase(){\n+  const {api,context}=loadCLI();context.__proxy=[];\n+  vm.runInContext('detectPlatform=()=>({type:\"phone\",canMaster:false,desc:\"fixture\"});startProxy=async(...args)=>__proxy.push(args);',context);\n+  fakeProcess.argv=['node','fabric','https://localhost:1234','PRIVATE-CORE-CREDENTIAL'];\n+  await api.main();assert.equal(context.__proxy.length,1);\n+  const opts=context.__proxy[0][2];\n+  assert.equal(opts.listen||'127.0.0.1:1080','127.0.0.1:1080');\n+  assert.equal(opts.pac||(opts.phone?'0.0.0.0:1081':'127.0.0.1:1081'),'127.0.0.1:1081');\n+  assert(!logs.join('\\n').includes('PRIVATE-CORE-CRE'));\n+}\n+async function proxyCase(){\n+  const {api}=loadCLI();let calls=0;\n+  // Core is a real local HTTP WebSocket-upgrade endpoint; only loopback sockets.\n+  const core=track(http.createServer());core.on('upgrade',(q,s)=>{\n+    calls++;assert.equal(q.headers.authorization,'Bearer CORE-OWNER-SECRET');\n+    s.write('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\n\\r\\n');\n+  });\n+  const corePort=await listen(core);\n+  const opts={};let result;\n+  if(scenario==='proxy-remote-no-optin')opts.listen='0.0.0.0:1080';\n+  if(scenario==='proxy-remote-no-auth'){opts.listen='0.0.0.0:1080';opts.allowRemote=true;}\n+  if(scenario==='proxy-reuse-core-token'){opts.listen='0.0.0.0:1080';opts.allowRemote=true;opts.authToken='CORE-OWNER-SECRET';}\n+  if(['proxy-remote-no-optin','proxy-remote-no-auth','proxy-reuse-core-token'].includes(scenario)){\n+    await assert.rejects(Promise.resolve().then(()=>api.startProxy('http://127.0.0.1:'+corePort,'CORE-OWNER-SECRET',opts)));\n+    assert.equal(binds.length,0);return;\n+  }\n+  if(scenario==='proxy-remote-auth'){opts.listen='0.0.0.0:1080';opts.allowRemote=true;opts.authToken='separate-proxy-secret';}\n+  if(scenario==='proxy-bind-failure'){\n+    const occupied=track(net.createServer()),busyPort=await listen(occupied),unusedPort=await freePort();\n+    opts.listen='127.0.0.1:'+unusedPort;opts.pac='127.0.0.1:'+busyPort;\n+    await assert.rejects(api.startProxy('http://127.0.0.1:'+corePort,'CORE-OWNER-SECRET',opts));\n+    const probe=track(net.createServer());\n+    await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(unusedPort,'127.0.0.1',resolve);});\n+    return;\n+  }\n+  result=await api.startProxy('http://127.0.0.1:'+corePort,'CORE-OWNER-SECRET',opts);\n+  assert(result&&result.server,'listeners returned for lifecycle management');\n+  assert.equal(binds[0].host,opts.listen?'0.0.0.0':'127.0.0.1');assert.equal(binds[1].host,'127.0.0.1');\n+  if(scenario==='proxy-remote-auth'){\n+    const request=auth=>new Promise((resolve,reject)=>{\n+      const s=net.connect(result.server.address().port,'127.0.0.1');s.on('error',reject);\n+      s.on('connect',()=>s.write('CONNECT example.invalid:443 HTTP/1.1\\r\\nHost: example.invalid:443\\r\\n'+(auth?'Proxy-Authorization: Basic '+Buffer.from('fabric:'+auth).toString('base64')+'\\r\\n':'')+'\\r\\n'));\n+      s.once('data',b=>{s.destroy();resolve(b.toString());});\n+    });\n+    assert((await request()).startsWith('HTTP/1.1 407'));assert.equal(calls,0);\n+    assert((await request('wrong-password')).startsWith('HTTP/1.1 407'));assert.equal(calls,0);\n+    assert((await request(opts.authToken)).startsWith('HTTP/1.1 200'));assert.equal(calls,1);\n+  }\n+  assert(!logs.join('\\n').includes('CORE-OWNER-SECRET'));assert(!logs.join('\\n').includes('separate-proxy-secret'));\n+}\n+async function helpCase(){\n+  const {api}=loadCLI();fakeProcess.argv=['node','fabric','--help'];await api.main();\n+  const help=logs.join('\\n');assert(help.includes('npm install -g @fancide/fabric'));\n+  assert(help.includes('FABRIC_SHA256'));assert(help.includes('FABRIC_SERVER_SHA256'));\n+  assert(help.includes('no local proxy'));assert(help.includes('no sentry'));assert(help.includes('unavailable'));\n+  assert.equal(fs.readdirSync(state).length,0,'help does not initialize credentials');\n+}\n+(async()=>{\n+  try{\n+    if(scenario.startsWith('download-'))await downloadCase();\n+    else if(scenario.startsWith('cache-')||scenario.startsWith('mirror-'))await installCase();\n+    else if(scenario.startsWith('election-'))await electionCase();\n+    else if(scenario.startsWith('health-'))await healthCase();\n+    else if(scenario.startsWith('capacity-'))await mainCase();\n+    else if(scenario==='phone-main-default')await phoneMainCase();\n+    else if(scenario.startsWith('proxy-'))await proxyCase();\n+    else if(scenario==='help')await helpCase();\n+    else throw Error('Unknown fixture scenario');\n+    console.log(JSON.stringify({scenario,passed:true}));\n+  }catch(e){process.exitCode=1;console.error(e.stack);}\n+  finally{\n+    for(const c of children)if(c.exitCode===null&&c.signalCode===null)c.kill('SIGKILL');\n+    for(const s of sockets)s.destroy();for(const s of servers)s.close();\n+    fs.rmSync(root,{recursive:true,force:true});\n+  }\n+})().then(()=>process.exit(process.exitCode||0));\n"
+    }
+  ],
+  "verification": {
+    "mode": "Offloaded isolated real Node.js HTTPS/HTTP/socket/stream and child-process fixtures; no actual installer/native Core deployment",
+    "execution_node": "vps-5a8c6940",
+    "node_runtime": "/usr/bin/node",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "max_concurrent_jobs": 2,
+    "max_cpu_per_job": 2,
+    "final_suite_uid": 65534,
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/r32-cell-runtime-20261208",
+    "commands": {
+      "parallel_static_batch": "ms-offload \"msc rs batch --tasks-file tasks-v2.txt --count 2 --per-node 1 --retries 0 --json > batch-v2-output.json\"",
+      "final_runtime": "ms-offload \"msc rs status >/dev/null && python3 head-final.py > head-final-output.jsonl\"",
+      "retrieval": "ms-pull",
+      "fixture": "python3 scripts/reality/test_cell32.py --source-root <isolated-source-root> --suite all --json-output <isolated-report>",
+      "causal": "Same fixture script --suite causal against byte-exact R17 snapshots"
+    },
+    "syntax": [
+      {
+        "file": "packages/fabric-cell/install.js",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "file": "packages/fabric-cell/bin/fabric-cell.js",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "file": "scripts/reality/test_cell32_fixture.js",
+        "exit": 0,
+        "stderr": ""
+      }
+    ],
+    "static_checks": [
+      "Python fixture syntax compiles",
+      "No TLS verification bypass or automatic insecure Core opt-in",
+      "No fabricated disk or bandwidth offers",
+      "Separate trusted sentry/server pins"
+    ],
+    "repaired": {
+      "suite": "all",
+      "effective_uid": 65534,
+      "total": 49,
+      "passed": 49,
+      "failed": 0,
+      "seconds": 33.728,
+      "results": [
+        {
+          "case": "download-success",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-success\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-relative",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-relative\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-absolute",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-absolute\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-concurrent",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-concurrent\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-loop",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-loop\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-downgrade",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-downgrade\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-missing-location",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-missing-location\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-404",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-404\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-short",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-short\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-html",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-html\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-wrong-pin",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-wrong-pin\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-truncated",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-truncated\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-deadline",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-deadline\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-plain-http",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-plain-http\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "download-untrusted-tls",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"download-untrusted-tls\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-valid",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-valid\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-no-pin",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-no-pin\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-wrong-pin",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-wrong-pin\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-invalid-preserved",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-invalid-preserved\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-symlink",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-symlink\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "cache-repair",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"cache-repair\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "mirror-runtime",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"mirror-runtime\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "mirror-postinstall",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"mirror-postinstall\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-success",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-success\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-exit",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-exit\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-timeout",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-timeout\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-wrong-id",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-wrong-id\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-port-busy",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-port-busy\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-spawn-error",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-spawn-error\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "election-opt-out",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"election-opt-out\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "health-valid",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"health-valid\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "health-status",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"health-status\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "health-substring",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"health-substring\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "health-wrong-id",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"health-wrong-id\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "health-untrusted",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"health-untrusted\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "capacity-vps",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"capacity-vps\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "capacity-modal",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"capacity-modal\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "capacity-laptop",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"capacity-laptop\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "capacity-tiny",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"capacity-tiny\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-default",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-default\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-remote-no-optin",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-remote-no-optin\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-remote-no-auth",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-remote-no-auth\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-reuse-core-token",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-reuse-core-token\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-remote-auth",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-remote-auth\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "proxy-bind-failure",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"proxy-bind-failure\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "phone-main-default",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"phone-main-default\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "help",
+          "passed": true,
+          "exit": 0,
+          "stdout": "{\"scenario\":\"help\",\"passed\":true}",
+          "stderr": ""
+        },
+        {
+          "case": "postinstall-entry-nonzero",
+          "passed": true,
+          "exit": 1,
+          "stderr": "[fabric] FABRIC_SHA256 must be an independently trusted 64-hex SHA-256 for fabric-sentry-linux-amd64"
+        },
+        {
+          "case": "postinstall-transport-nonzero",
+          "passed": true,
+          "exit": 1,
+          "stderr": "[fabric] Native download failed: fixture transport failure"
+        }
+      ]
+    },
+    "baseline": {
+      "suite": "causal",
+      "effective_uid": 65534,
+      "total": 28,
+      "passed": 0,
+      "failed": 28,
+      "seconds": 23.623,
+      "results": [
+        {
+          "case": "download-relative",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "node:internal/url:818\n      href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at new URL (node:internal/url:818:25)\n    at Object.get (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:30:84)\n    at go (evalmachine.<anonymous>:21:9)\n    at ClientRequest.<anonymous> (evalmachine.<anonymous>:22:91)\n    at Object.onceWrapper (node:events:634:26)\n    at ClientRequest.emit (node:events:519:28)\n    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n    at TLSSocket.socketOnData (node:_http_client:615:22)\n    at TLSSocket.emit (node:events:519:28) {\n  code: 'ERR_INVALID_URL',\n  input: './artifact'\n}\n\nNode.js v22.22.1"
+        },
+        {
+          "case": "download-absolute",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "evalmachine.<anonymous>:22\n        if(r.statusCode>=300&&r.statusCode<400&&r.headers.location){f.close();cl();return go(r.headers.location).then(res).catch(rej);}\n                                                                                                                ^\n\nTypeError: Cannot read properties of undefined (reading 'then')\n    at ClientRequest.<anonymous> (evalmachine.<anonymous>:22:113)\n    at Object.onceWrapper (node:events:634:26)\n    at ClientRequest.emit (node:events:519:28)\n    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n    at TLSSocket.socketOnData (node:_http_client:615:22)\n    at TLSSocket.emit (node:events:519:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Readable.push (node:internal/streams/readable:392:5)\n\nNode.js v22.22.1"
+        },
+        {
+          "case": "download-wrong-pin",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async downloadCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:114:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:273:41"
+        },
+        {
+          "case": "download-short",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async downloadCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:114:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:273:41"
+        },
+        {
+          "case": "download-html",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async downloadCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:114:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:273:41"
+        },
+        {
+          "case": "cache-no-pin",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async installCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:141:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:274:75"
+        },
+        {
+          "case": "cache-wrong-pin",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async installCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:141:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:274:75"
+        },
+        {
+          "case": "cache-invalid-preserved",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async installCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:141:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:274:75"
+        },
+        {
+          "case": "mirror-runtime",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: process.exit(1)\n    at Object.exit (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:43:60)\n    at Object.ensureBinary (evalmachine.<anonymous>:73:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async installCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:135:36)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:274:75"
+        },
+        {
+          "case": "election-success",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n\n    at electionCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:174:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:275:46"
+        },
+        {
+          "case": "election-exit",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async electionCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:180:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:275:46"
+        },
+        {
+          "case": "election-timeout",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async electionCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:180:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:275:46"
+        },
+        {
+          "case": "election-spawn-error",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "node:events:497\n      throw er; // Unhandled 'error' event\n      ^\n\nError: spawn /tmp/cell32-fixture-nOGYse/missing-native-fixture ENOENT\n    at ChildProcess._handle.onexit (node:internal/child_process:285:19)\n    at onErrorNT (node:internal/child_process:483:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\nEmitted 'error' event on ChildProcess instance at:\n    at ChildProcess._handle.onexit (node:internal/child_process:291:12)\n    at onErrorNT (node:internal/child_process:483:16)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'spawn /tmp/cell32-fixture-nOGYse/missing-native-fixture',\n  path: '/tmp/cell32-fixture-nOGYse/missing-native-fixture',\n  spawnargs: [ '--port', 46011 ]\n}\n\nNode.js v22.22.1"
+        },
+        {
+          "case": "election-opt-out",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async electionCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:180:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:275:46"
+        },
+        {
+          "case": "health-status",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at healthCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:197:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:276:44"
+        },
+        {
+          "case": "health-substring",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at healthCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:197:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:276:44"
+        },
+        {
+          "case": "health-wrong-id",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at healthCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:197:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:276:44"
+        },
+        {
+          "case": "health-untrusted",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at healthCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:197:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:276:44"
+        },
+        {
+          "case": "capacity-vps",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: unmeasured offers omitted\n    at mainCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:209:3)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:277:46"
+        },
+        {
+          "case": "capacity-modal",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: unmeasured offers omitted\n    at mainCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:209:3)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:277:46"
+        },
+        {
+          "case": "capacity-laptop",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: unmeasured offers omitted\n    at mainCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:209:3)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:277:46"
+        },
+        {
+          "case": "capacity-tiny",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: unmeasured offers omitted\n    at mainCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:209:3)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:277:46"
+        },
+        {
+          "case": "phone-main-default",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '0.0.0.0:1080'\n- '127.0.0.1:1080'\n\n    at phoneMainCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:220:10)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:278:45"
+        },
+        {
+          "case": "proxy-remote-no-optin",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async proxyCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:237:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:279:43"
+        },
+        {
+          "case": "proxy-remote-no-auth",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async proxyCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:237:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:279:43"
+        },
+        {
+          "case": "proxy-reuse-core-token",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async proxyCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:237:5)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:279:43"
+        },
+        {
+          "case": "help",
+          "passed": false,
+          "exit": 1,
+          "stdout": "",
+          "stderr": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(help.includes('npm install -g @fancide/fabric'))\n\n    at helpCase (/tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:266:30)\n    at async /tmp/r32-worker-hkb3pa9a/scripts/reality/test_cell32_fixture.js:280:31"
+        },
+        {
+          "case": "postinstall-transport-nonzero",
+          "passed": false,
+          "exit": 0,
+          "stderr": "[fabric] Downloading fabric-sentry-linux-amd64...\n[fabric] Downloading fabric-sentry-linux-amd64...\n[fabric] Download failed: fixture transport failure\n[fabric] Run: fabric (will retry automatically)"
+        }
+      ]
+    },
+    "causality": "All 28 causal checks fail on the exact R17 source snapshots and are included in the 49 passing repaired checks, including the actual postinstall transport-failure exit status.",
+    "source_hashes_rechecked_after_tests": [
+      {
+        "path": "packages/fabric-cell/bin/fabric-cell.js",
+        "verified": true
+      },
+      {
+        "path": "packages/fabric-cell/install.js",
+        "verified": true
+      },
+      {
+        "path": "scripts/reality/test_cell32.py",
+        "verified": true
+      },
+      {
+        "path": "scripts/reality/test_cell32_fixture.js",
+        "verified": true
+      }
+    ],
+    "environment_recovery": {
+      "initial_batch": "One distributed worker lacked Node.js; that attempt produced no repaired runtime result. Subsequent scheduler workers ran Python/static checks. Node runtime suites were routed through the same ms-offload wrapper to the head, which already had Node; nothing was installed on workers.",
+      "early_fixture_recovery": "An early baseline harness timed out and left three mock child processes. They were identified by the test-only native-fixture path and CELL32_ENV marker and reaped. The harness now uses per-case process groups and kills the entire group on timeout.",
+      "reaped_early_mock_pids": [
+        2568991,
+        2569935,
+        2570176
+      ],
+      "final_pre_run_mock_orphans": []
+    },
+    "no_live_installs": true,
+    "no_deployment": true,
+    "no_agents": true,
+    "mocks": "Confined to scripts/reality/test_cell32*. VM native-binary seam launches only a test Node child; network wrapper blocks external hosts and remaps explicit synthetic TLS fixtures to loopback. Actual hook failure subprocesses use an isolated preload. Private fixture certificates/keys live only in temporary directories."
+  },
+  "remaining_findings": [
+    {
+      "id": "R17-01",
+      "title": "Npm runtime and postinstall disagree on root versus bin binary locations",
+      "disposition": "Outside R32 ownership; not inspected or changed here."
+    },
+    {
+      "id": "R17-02",
+      "title": "Compute uses different OS/architecture names and advertised Windows arm64 client is unmapped",
+      "disposition": "Outside R32 ownership; not inspected or changed here."
+    },
+    {
+      "id": "R17-03",
+      "title": "Bridge/transfer SHA verification can be bypassed by cache or missing checksum",
+      "disposition": "Outside R32 ownership; not inspected or changed here."
+    },
+    {
+      "id": "R17-04",
+      "title": "Bridge/transfer downloads directly into a shared unversioned executable path",
+      "disposition": "Outside R32 ownership; not inspected or changed here."
+    },
+    {
+      "id": "R17-11",
+      "title": "Shell installer uses a distinct mutable asset contract and overwrites the executable directly",
+      "disposition": "R28 handled the shell component separately; unchanged by R32. Artifact release/ABI handoff remains outside this source fix."
+    },
+    {
+      "id": "R17-12",
+      "disposition": "Cell component repaired; npm-package cmdDownload/path/platform behavior remains with main and is not claimed fixed."
+    }
+  ],
+  "remaining_unknowns": [
+    "Trusted platform-specific sentry and server digests must be distributed independently by the release owner. No values were invented or derived from the same mutable artifact source. Unpinned npm installation now intentionally fails closed.",
+    "No released native artifact was downloaded, installed, executed or source/version/ABI-certified. Fixture executables are test-only Node programs.",
+    "Native enrollment, real Core credentials, sentry CA configuration/admission behavior and end-to-end distributed joining are not proven by these fixtures.",
+    "Child lifetime, port preflight and expected health identity bind ordinary startup behavior; there is no new cryptographic child-to-health attestation or cross-platform kernel socket-owner proof.",
+    "Real disk quotas and usable network throughput are unmeasured; storage stays disabled and those offers are unavailable.",
+    "No fleet deployment, npm publishing, package manifest/path-map work, bridge/transfer fixes or centralized report updates were performed."
+  ],
+  "master_handoff": {
+    "digest_contract": "Keep FABRIC_SHA256 for the platform sentry across shell/native-cell installers. Supply FABRIC_SERVER_SHA256 separately for a server. Never use a sentry pin for the server or silently bypass missing pins.",
+    "npm_scope": "Main retains npm-package path/platform/download reconciliation; no npm-package files were touched.",
+    "release_gate": "Publish an authenticated artifact/digest cohort and verify native ABI, TLS/certificate and enrollment integration before deployment."
+  }
+}

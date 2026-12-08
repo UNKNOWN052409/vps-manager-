@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "worker_id": "release-repair",
+  "audit": "OMEGAVPS bounded release and browser smoke repair",
+  "audit_local_date": "2026-12-07",
+  "timezone": "Asia/Calcutta",
+  "generated_at_utc": "2026-12-07T08:57:32.867Z",
+  "repository_root": "D:/all project/vps manager-latest",
+  "status": "implemented_pending_master_distributed_validation",
+  "owned_output": "audit/reality/workers/release-repair.json",
+  "owned_paths": [
+    "scripts/release.sh",
+    "browser-test-real.js",
+    "scripts/reality/test_release_contracts.py",
+    "scripts/reality/test_browser_smoke_contracts.py",
+    "audit/reality/workers/release-repair.json"
+  ],
+  "authorization": {
+    "scope": "Apply bounded source and focused behavioral-test changes in the five exclusively owned files; no prior audit restart.",
+    "execution": "No shell, tests, builds, application runs, deployment or network mutation by this worker. Master owns immutable distributed test packets.",
+    "vcs": "No git, reset, commit or push executed. Git publication commands in the edited script are exercised only by offline stubs in the proposed tests."
+  },
+  "method": {
+    "filesystem_access": "Local node:fs reads/writes and apply_patch only; source readback and SHA-256 hashes via node:crypto.",
+    "shell_commands_executed": 0,
+    "test_suites_executed": 0,
+    "application_runtime_executions": 0,
+    "network_requests": 0,
+    "subagents_used": 0,
+    "prior_audit_restarted": false,
+    "unowned_files_written": 0,
+    "verification_claim": "Source-confirmed repair implementation only. No runtime pass, red-green regression, release readiness, publication or live endpoint claim is made."
+  },
+  "api_plan": {
+    "release": {
+      "modes": [
+        "no flag: build and checksum",
+        "--sign: build, checksum and required verified GPG signature",
+        "--publish: sign and publish a verified remote Git tag"
+      ],
+      "outputs": {
+        "canonical_checksum": "dist/SHA256SUMS.txt",
+        "compatibility_checksum": "dist/sha256sums.txt",
+        "signature": "dist/SHA256SUMS.txt.asc"
+      },
+      "failure_contract": "Any missing/invalid required artifact, requested signing error, tag/push failure, or failed remote-tag verification returns nonzero before the corresponding success banner."
+    },
+    "browser": {
+      "entrypoint": "node browser-test-real.js",
+      "export": "runSmokeTests(options = {}) -> Promise<{ passed, results: [{ id, name, passed, details }], cleanupError }>",
+      "options": [
+        "puppeteer",
+        "fs",
+        "http",
+        "https",
+        "baseDir",
+        "logger"
+      ],
+      "required_checks": [
+        "A: browser health navigation and PRIMARY/nonnegative integer node count plus current screenshot",
+        "B: successful browser install-directory navigation plus current screenshot",
+        "C: tarball HTTP 200 and strict size > 6000 bytes",
+        "D: five existing source regression markers, explicitly static inspection",
+        "E: local health HTTP 200 and PRIMARY",
+        "F: Cloudflare health HTTP 200 and PRIMARY"
+      ],
+      "failure_contract": "All six results contribute to the verdict. Per-check exceptions become failed results and remaining checks continue. Cleanup failure also fails the report. CLI sets process.exitCode to 1 for failed reports and fatal runner errors. Import does not launch a browser or write screenshots."
+    }
+  },
+  "source_verified_findings": [
+    {
+      "id": "R05-TEST-001",
+      "title": "The browser smoke script can announce all six tests passed after individual tests fail",
+      "source_verification": "The pre-edit local source hashes exactly matched the corresponding claims-ui.json evidence hashes.",
+      "before_evidence": [
+        {
+          "path": "browser-test-real.js",
+          "line_start": 30,
+          "line_end": 62,
+          "anchor": "PASS (page loaded)",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 64,
+          "line_end": 77,
+          "anchor": "result.size > 6000",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 129,
+          "line_end": 150,
+          "anchor": "ALL 6 TESTS PASSED",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 153,
+          "line_end": 158,
+          "anchor": "await browser.close()",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a"
+        }
+      ],
+      "root_cause": "A/B results and the tarball size assertion were omitted from the final predicate; the normal failure path set no failing process status."
+    },
+    {
+      "id": "R05-RELEASE-001",
+      "title": "Requested signing may be skipped or fail verification while the release script still reports ready",
+      "source_verification": "The pre-edit local source hashes exactly matched the corresponding claims-ui.json evidence hashes.",
+      "before_evidence": [
+        {
+          "path": "scripts/release.sh",
+          "line_start": 102,
+          "line_end": 118,
+          "anchor": "Skipping signing.",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e"
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 133,
+          "line_end": 137,
+          "anchor": "ready in",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e"
+        }
+      ],
+      "root_cause": "Explicit signing tolerated missing key material and failed verification, and its advertised signature filename differed from the output."
+    },
+    {
+      "id": "R05-RELEASE-002",
+      "title": "Publish mode prints Published after tag creation or remote push fails",
+      "source_verification": "The pre-edit local source hashes exactly matched the corresponding claims-ui.json evidence hashes.",
+      "before_evidence": [
+        {
+          "path": "scripts/release.sh",
+          "line_start": 120,
+          "line_end": 137,
+          "anchor": "Published v${VERSION}",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e"
+        }
+      ],
+      "root_cause": "Tag creation/push errors were suppressed and the Published banner was unconditional, including nonrelease versions."
+    }
+  ],
+  "implemented_changes": [
+    {
+      "path": "scripts/release.sh",
+      "details": [
+        "Reject unknown modes and missing requested-signing prerequisites before clearing dist.",
+        "Validate all nine declared build outputs as nonempty regular files, rejecting symlinks.",
+        "Validate each generated checksum and the canonical combined manifest using sha256sum --check --strict; verify the lowercase compatibility copy matches.",
+        "Sign the canonical uppercase manifest; require a nonempty regular detached signature and successful gpg --verify before Signed.",
+        "Reject nonrelease/dirty/describe-distance versions for --publish, normalize one v prefix, and recheck HEAD after the build.",
+        "Accept an existing local tag only at the captured commit; propagate tag lookup/creation/push failures.",
+        "Compare git ls-remote --exit-code --refs output to the exact local tag object/ref before Published.",
+        "Retain the existing unsigned mode. Normalize the shell source to LF."
+      ],
+      "evidence": [
+        {
+          "path": "scripts/release.sh",
+          "line_start": 26,
+          "line_end": 61,
+          "file_sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+          "excerpt_sha256_lf": "57ceedf451ac1bf8f7beae90678af182aa69a6cd966df0e56d10d6511f2cf8d8"
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 75,
+          "line_end": 97,
+          "file_sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+          "excerpt_sha256_lf": "96dfed5bbf2138e40a50273804f7522143c60b82f757ed050c086a1188b56cf9"
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 119,
+          "line_end": 135,
+          "file_sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+          "excerpt_sha256_lf": "db436dfecc33d8f28cdfe6cd9f93c4bf8c3abb3c021403c9cbd1641441364751"
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 143,
+          "line_end": 178,
+          "file_sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+          "excerpt_sha256_lf": "fffcb47c38690ad3da6606aeed1bb4f4661d97fdf50dcb94daa1e3b9be35bdaa"
+        }
+      ]
+    },
+    {
+      "path": "browser-test-real.js",
+      "details": [
+        "Record a structured result for every required A-F check and aggregate complete assertions.",
+        "Require successful navigation HTTP responses, enforce the full tarball predicate, and require successful status for direct health requests.",
+        "Keep JSON parsing inside awaited checks; aggregate malformed bodies, request errors, response errors, aborted or incomplete responses, and timeouts.",
+        "Bound raw HTTP requests by socket and whole-request deadlines; cap collected health bodies at 1 MiB.",
+        "Remove old screenshot paths before capture and require a newly written nonempty regular file.",
+        "Aggregate browser setup/dependency failure into A/B while independent checks continue; close an acquired browser in finally.",
+        "Make cleanup failure part of the verdict; propagate failed verdict/fatal error to CLI exit status.",
+        "Label check D as five static source markers and remove broader installation/connectivity success claims."
+      ],
+      "evidence": [
+        {
+          "path": "browser-test-real.js",
+          "line_start": 14,
+          "line_end": 61,
+          "file_sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+          "excerpt_sha256_lf": "c8b4fae8cc1ec4ccb474e818510a00b8acfdba12569b8fa3701b9ac244055679"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 63,
+          "line_end": 109,
+          "file_sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+          "excerpt_sha256_lf": "033301a2e7cb1b6b9873be8ab26808c21a8d54233fcb457b5d5f501f8124b1ec"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 111,
+          "line_end": 168,
+          "file_sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+          "excerpt_sha256_lf": "18e1bd942ab6bb24db3101306aa9f444c1c57b93773ef93eac9ed9de811610b5"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 169,
+          "line_end": 198,
+          "file_sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+          "excerpt_sha256_lf": "b357b776e44ca970583c8fd894dfc022838af46c9eb5d125e8a9cc6c086e3186"
+        }
+      ]
+    }
+  ],
+  "behavioral_tests": {
+    "execution_status": "not_run_by_worker_per_user_instruction",
+    "methods_declared": 27,
+    "files": [
+      {
+        "path": "scripts/reality/test_release_contracts.py",
+        "methods_declared": 13,
+        "environment": "POSIX Bash, Python and coreutils; Go/GPG/Git are offline fixture executables.",
+        "isolation": "Copied release script runs in a fresh temporary directory. No actual source modules or repository/remote is used. Real sha256sum validates fixture artifact bytes.",
+        "covers": [
+          "unsigned success with exact nine-file manifest and independently computed SHA-256 values",
+          "explicit signing/publishing missing key; unknown mode",
+          "build error and successful builder producing missing/empty/symlink artifacts",
+          "empty and incorrect checksum output",
+          "sign command error, missing/empty signature, failed verification and canonical signature filename",
+          "nonrelease, dirty and describe-distance versions",
+          "tag lookup/creation failure, push failure, remote lookup/mismatch",
+          "existing tag at wrong commit and HEAD changing during the build",
+          "successful normalized tag creation, already-existing annotated tag and exact remote object verification"
+        ],
+        "timeout_per_scenario_seconds": 25
+      },
+      {
+        "path": "scripts/reality/test_browser_smoke_contracts.py",
+        "methods_declared": 14,
+        "environment": "Python and Node with CommonJS and fs.rmSync; no Puppeteer/Chrome installation needed.",
+        "isolation": "Real CLI runs in a fresh temporary directory using a Node preload that injects offline browser and HTTP dependencies. API-driver scenarios inspect the actual returned results. Check D reads copied real packaged source.",
+        "covers": [
+          "CLI success and browser close",
+          "each required A-F check individually fails the CLI",
+          "all six failures retained in the structured report",
+          "HTTP navigation error/null response, malformed JSON and invalid node count",
+          "tarball 6000-byte rejection, 6001-byte success and failed HTTP status",
+          "request/response errors, abort, premature close, socket timeout and whole-request timeout",
+          "malformed/non-200 and oversized health responses",
+          "screenshot exceptions, missing/empty artifacts and stale screenshot rejection",
+          "launch/page/viewport failures, missing browser dependency and continued independent checks",
+          "cleanup failure after otherwise successful checks",
+          "import without browser/request or screenshot side effects"
+        ],
+        "timeout_per_scenario_seconds": 8
+      }
+    ]
+  },
+  "master_handoff": {
+    "state": "ready_for_master_to_schedule; no packets launched by worker",
+    "requirements": [
+      "Create immutable copies containing the four changed source/test files and packages/fabric-cell/bin/fabric-cell.js.",
+      "Verify the input hashes in content_manifest; recreate the packet if any shared-tree source changes.",
+      "Supply the listed runtimes/tools on a POSIX cluster node.",
+      "Treat skipped tests, timeout or missing test output as incomplete validation, not a pass.",
+      "Retain complete stdout/stderr, exit status and test counts."
+    ],
+    "proposed_packets": [
+      {
+        "id": "release-contracts",
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_release_contracts.py",
+          "-v"
+        ],
+        "cwd": "immutable packet repository root",
+        "timeout_seconds": 120
+      },
+      {
+        "id": "browser-smoke-contracts",
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_browser_smoke_contracts.py",
+          "-v"
+        ],
+        "cwd": "immutable packet repository root",
+        "timeout_seconds": 120
+      }
+    ],
+    "additional_optional_validation": "Real Go cross-builds, GPG signing/verification with disposable keys, and any live browser checks remain separate master-authorized packets; none were performed."
+  },
+  "remaining_limitations": [
+    "Neither behavioral suite nor a syntax/build/lint/runtime check was executed by this worker. The edits require master packet results before any verified-fixed or green claim.",
+    "Go/GPG/Git fixtures exercise orchestration and status contracts, not real compilation, cryptographic key provisioning or live Git server behavior.",
+    "The release workflow and its signing-key provisioning were read but not edited. Explicit --sign now fails if required secret key material is unavailable.",
+    "Artifact checks establish expected paths, regular nonempty files and checksum integrity; they do not establish correct platform executable headers, functionality or reproducible provenance.",
+    "Remote-tag verification is a point-in-time observation after a successful push. A subsequent verification failure can follow a successful remote push; no rollback is attempted.",
+    "The release script retains its existing dist cleanup and can leave partial local outputs or a created local tag on a later failure. No success banner is printed for the failed gate.",
+    "Browser C checks HTTP status and byte length, not archive format, checksum authenticity or installability. Check B establishes page load and screenshot only.",
+    "Browser check D intentionally remains static source-marker inspection; it does not prove the packaged fixes work at runtime.",
+    "Existing network endpoints and TLS options were retained. No live availability, dashboard wiring, WSS behavior, deployment or installation was validated.",
+    "Raw HTTP requests have deadlines; browser operations and external commands still rely on their own behavior and the master packet timeout for hangs.",
+    "The shared working tree was not frozen. Hashes identify the reviewed inputs; other workers may change unowned files independently."
+  ],
+  "content_manifest": [
+    {
+      "path": "scripts/release.sh",
+      "sha256": "ab219990d199bcd89f6e703cf5e9d537df495985a7a8244f3b9228a7ce223fe5",
+      "bytes": 8275,
+      "lines": 184,
+      "role": "owned_source",
+      "before_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e"
+    },
+    {
+      "path": "browser-test-real.js",
+      "sha256": "da7a7f1a8d1d309099ede2302f42a4946239ccb5736b8933e0211fff480c3aec",
+      "bytes": 8136,
+      "lines": 198,
+      "role": "owned_source",
+      "before_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a"
+    },
+    {
+      "path": "scripts/reality/test_release_contracts.py",
+      "sha256": "0caf7790d3a59691553a7fec360103698217580c0b1924958a1cc8e618e57039",
+      "bytes": 12699,
+      "lines": 272,
+      "test_methods_declared": 13,
+      "role": "owned_behavioral_test"
+    },
+    {
+      "path": "scripts/reality/test_browser_smoke_contracts.py",
+      "sha256": "cd27ed8aa0cc0b3f1067438727c6c863dd2d798f87a02cec1a99fd37c492ab7b",
+      "bytes": 15094,
+      "lines": 310,
+      "test_methods_declared": 14,
+      "role": "owned_behavioral_test"
+    },
+    {
+      "path": "packages/fabric-cell/bin/fabric-cell.js",
+      "sha256": "e2f9ddb2990cd69da954dddfe192612c795a76db442057db3c0c82d2dce3d6fc",
+      "bytes": 18257,
+      "lines": 365,
+      "role": "read_only_packet_input"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "sha256": "fa1ed1eeab454436d8f915c577c9dcabcc48fc05619506e9ba7aa0d91d387ed2",
+      "bytes": 2568,
+      "lines": 95,
+      "role": "read_only_workflow_context"
+    }
+  ]
+}

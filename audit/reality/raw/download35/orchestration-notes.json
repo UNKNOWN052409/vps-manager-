@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-12-07T20:28:13.052Z",
+  "commandPolicy": "Production/support reads and edits used local Node FS. Test/syntax/driver execution was offloaded. ms-pull was used only to retrieve the isolated small-stage artifacts.",
+  "fleetAttempt": "attempt-1 contains twenty distinct node receipts; nineteen nodes lacked Node; no runtime installation attempted.",
+  "firstFallbackIssue": "attempt-2 preserves one positive-case failure with a 250ms harness watchdog and shared first-two-CPU affinity. Its failure observation was not retained by that harness revision, so its exact cause is not asserted.",
+  "harnessCorrections": [
+    "Assigned at most two explicit CPUs per job; enlarged harness watchdog to 2000ms while keeping simulated launcher deadlines separate.",
+    "Made ENOSPC injection synchronous in a Writable write callback rather than a delayed timer that could fire after successful pipeline completion."
+  ],
+  "retainedIterations": {
+    "attempt-1": "20-node batch, 19 runtime-absent results, 4 fixture expectations passed on one node",
+    "attempt-2": "105 expected outcomes; one unexpected positive-case failure",
+    "attempt-3": "108 expected outcomes, no unexpected results, preceding publication-interrupt guard",
+    "attempt-4": "109 expected outcomes; one delayed disk-error fixture race",
+    "receipts": "Final frozen candidate: 110 expected outcomes, no unexpected results; three syntax checks passed"
+  },
+  "orchestrationInterfaceChange": "Installed ms-offload wrapper changed concurrently to advanced parameter binding. Bare positional command returned usage before execution; explicit -Cmd restored the declared offload route. No wrapper files were edited by R35."
+}

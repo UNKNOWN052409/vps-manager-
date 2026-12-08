@@ -1,0 +1,4062 @@
+{
+  "schema_version": 1,
+  "worker": "R02",
+  "lane": "claim-review-4",
+  "status": "PARTIAL_CHECKPOINT_FROZEN",
+  "freeze_reason": "User requested ShipFirst: stop audit expansion, freeze already established judgments with an honest unreviewed denominator. No further audit is authorized by this checkpoint.",
+  "generated_at": "2026-12-07T14:07:05.422Z",
+  "scope": "Lexical candidate adjudication checkpoint, not exhaustive atomic claims, repository certification or current test validation.",
+  "input": {
+    "path": "audit/reality/claim-review-inputs/partition-4.json",
+    "sha256": "85bd7da6f18e79b15cb25d5171dbc9d43cf50af4e102118cb1c78209c2e493a4",
+    "candidate_count": 213,
+    "first_id": "candidate-000721",
+    "last_id": "candidate-000933",
+    "baseline_snapshot": "C:/Users/Unkno/.codex/worktrees/project-reality-baseline/20261207-reality-01/snapshot"
+  },
+  "ownership": {
+    "only_written_path": "audit/reality/workers/claim-review-4.json",
+    "production_writes": false,
+    "source_test_writes": false,
+    "shell_commands_executed": 0,
+    "tests_executed": 0,
+    "subagents_used": 0,
+    "prior_fixture_independent_review": "Previously frozen; not reopened or modified."
+  },
+  "coverage": {
+    "total_candidates": 213,
+    "candidate_contexts_read_before_stop": 213,
+    "distinct_candidate_documents_read": 64,
+    "finalized_individual_judgments": 70,
+    "not_reviewed_or_not_finalized": 143,
+    "manual_review_complete": false,
+    "all_candidates_adjudicated": false,
+    "counts_by_status": {
+      "NONASSERTIVE": 29,
+      "HISTORICAL_NOT_REPRODUCED": 22,
+      "CONTRADICTED_BY_SOURCE": 8,
+      "TEST_SUPPORTED_WITHIN_SCOPE": 0,
+      "UNKNOWN": 11
+    },
+    "counts_sum": 70,
+    "important": "Reading candidate neighborhoods is not counted as finalized manual review. Only the explicit records below have final judgments. Remaining IDs are NOT_REVIEWED for this handoff; no status was inferred or auto-filled for them."
+  },
+  "method": {
+    "classification": "Each recorded status and rationale was explicitly chosen for the identified candidate after reading its context; no lexical rule assigned verdicts.",
+    "mechanical_operations_only": [
+      "Bind explicit judgments to input IDs, hashes and line anchors.",
+      "Compute evidence range hashes, heading locations and exact set/count differences.",
+      "Serialize and read back this checkpoint."
+    ],
+    "baseline_current": "All 64 candidate documents were read from baseline and working tree and were byte-identical at observation. All partition source hashes matched the baseline files. These observations are not a lock on master’s concurrent 04/05 source snapshots.",
+    "runtime_evidence": "No commands, tests, installs, benchmarks or external experiments were run. Historical PASS text and test-source presence were not promoted to current passing proof. No record is assigned TEST_SUPPORTED_WITHIN_SCOPE without a current applicable execution receipt.",
+    "source_evidence": "Line ranges refer to working-tree bytes captured before the freeze. A separate SHA256 identifies the original snapshot where available. Identical bytes are explicitly indicated.",
+    "secrets": "No credential values or raw source/document bodies are included. Evidence uses paths, line numbers and hashes.",
+    "not_reviewed_definition": "No finalized per-candidate adjudication is claimed for any listed remaining ID, even where its context had already been displayed and read."
+  },
+  "observed_document_inventory": [
+    {
+      "path": "vault/verification/sentry/test_results/2026-07-11_coverage_ceiling.md",
+      "baseline_sha256": "52c9edbb5c45508c4c5e8ea1bce5ffced104635fc545f632c81a869eeb91f8a2",
+      "current_sha256": "52c9edbb5c45508c4c5e8ea1bce5ffced104635fc545f632c81a869eeb91f8a2",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/2026-07-14_ml_inference_serving_gap_analysis.md",
+      "baseline_sha256": "c07d2ba8491578ecadc7219bb95769c5f7cc906b4c7828fd5e7dc02cc9f206b2",
+      "current_sha256": "c07d2ba8491578ecadc7219bb95769c5f7cc906b4c7828fd5e7dc02cc9f206b2",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+      "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+      "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-08_docs_downgrade.md",
+      "baseline_sha256": "a536b8eb53f59d392f13a70074e1de618135e85988b816d7527436cd58f6d12a",
+      "current_sha256": "a536b8eb53f59d392f13a70074e1de618135e85988b816d7527436cd58f6d12a",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-09_evolution_engine_wiring.md",
+      "baseline_sha256": "6f2e9be9ec30710ff1e63641b7c6809fe114aa9e10e37b06bc3697720a6e809b",
+      "current_sha256": "6f2e9be9ec30710ff1e63641b7c6809fe114aa9e10e37b06bc3697720a6e809b",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+      "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+      "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+      "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+      "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+      "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+      "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/audit_reports/2026-07-11_orchestration_product_audit_plan.md",
+      "baseline_sha256": "d35171b93fa2f8e5f47a38c58b38a97669dd4b775dd6e00137ba94c2cd3cdfa1",
+      "current_sha256": "d35171b93fa2f8e5f47a38c58b38a97669dd4b775dd6e00137ba94c2cd3cdfa1",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/ceiling_benchmarks.md",
+      "baseline_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+      "current_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/gap_analysis.md",
+      "baseline_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+      "current_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_bandwidth_share_npm_client.md",
+      "baseline_sha256": "a955cd2f7bdd5280eb3861c4199c580819adfd134bc25da638d420fbf80e2230",
+      "current_sha256": "a955cd2f7bdd5280eb3861c4199c580819adfd134bc25da638d420fbf80e2230",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_chaos_harness_test_results.md",
+      "baseline_sha256": "c7abc8942ef429176fac626a40e25d3254ad259f9fe0f105d13209b18d6032df",
+      "current_sha256": "c7abc8942ef429176fac626a40e25d3254ad259f9fe0f105d13209b18d6032df",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_command_policy_repair.md",
+      "baseline_sha256": "40f9423550166c0793584a7b1a85d1eb8e6e29de9d9431a2e5c022bd7ffd7de0",
+      "current_sha256": "40f9423550166c0793584a7b1a85d1eb8e6e29de9d9431a2e5c022bd7ffd7de0",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_coverage_measurement.md",
+      "baseline_sha256": "915047082f0310f1ea0dea133b9ca7063c1a7bf9f425345fdb3a89ee6f5d31b2",
+      "current_sha256": "915047082f0310f1ea0dea133b9ca7063c1a7bf9f425345fdb3a89ee6f5d31b2",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_download_share_production_gate.md",
+      "baseline_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+      "current_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_file_staging_repair.md",
+      "baseline_sha256": "746d0487a0ea0dfe903dc494294d666c587a291ac0d2fd0eb9788be93750a028",
+      "current_sha256": "746d0487a0ea0dfe903dc494294d666c587a291ac0d2fd0eb9788be93750a028",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_laptop_one_command_mode.md",
+      "baseline_sha256": "0f8945f6b8c2dc4c4dfec917bbe3272679407e35bbe62a56c390994a4c07cf43",
+      "current_sha256": "0f8945f6b8c2dc4c4dfec917bbe3272679407e35bbe62a56c390994a4c07cf43",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_max_bandwidth_scheduler.md",
+      "baseline_sha256": "30490f716eebb0d9352b633684a4172093e2ac90dcc304145dd72a336190ece8",
+      "current_sha256": "30490f716eebb0d9352b633684a4172093e2ac90dcc304145dd72a336190ece8",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_public_edge_cache_mode.md",
+      "baseline_sha256": "3a8ab80d0ce18fe218c40f41bcedbeb36df16f56a1679e32127609c1df65affe",
+      "current_sha256": "3a8ab80d0ce18fe218c40f41bcedbeb36df16f56a1679e32127609c1df65affe",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_remaining_repairs.md",
+      "baseline_sha256": "d7e8e9e5d814e0e99d1b8158c39bcc4b9869fb6e112ba1583d4a6d917cca7380",
+      "current_sha256": "d7e8e9e5d814e0e99d1b8158c39bcc4b9869fb6e112ba1583d4a6d917cca7380",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_security_coverage_improvement.md",
+      "baseline_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+      "current_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_session_summary.md",
+      "baseline_sha256": "89036868757a4aa07f3e8995568c42e8fc40504b08de6865e1a689268957279d",
+      "current_sha256": "89036868757a4aa07f3e8995568c42e8fc40504b08de6865e1a689268957279d",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_signed_download_share.md",
+      "baseline_sha256": "c7006dfd1891ccb656b50dc0f37a4cb27e2bb012d0c6da8f86b37638e2d49e1e",
+      "current_sha256": "c7006dfd1891ccb656b50dc0f37a4cb27e2bb012d0c6da8f86b37638e2d49e1e",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_token_chunk_race_repairs.md",
+      "baseline_sha256": "1d72a493955836066d896c1b12beb281027473d02fb16dbdec68bf5effb3b963",
+      "current_sha256": "1d72a493955836066d896c1b12beb281027473d02fb16dbdec68bf5effb3b963",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-08_ws_bandwidth_tunnel_repair.md",
+      "baseline_sha256": "65a99765e1c967db28460dca0f4f0b0386d1b18eec1f99eaaddc75d30f644210",
+      "current_sha256": "65a99765e1c967db28460dca0f4f0b0386d1b18eec1f99eaaddc75d30f644210",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_boulder_probe_swarm_server.md",
+      "baseline_sha256": "2ca47b381220b31a26119f30661a915ea78149cc53076b710f24c64195eea89d",
+      "current_sha256": "2ca47b381220b31a26119f30661a915ea78149cc53076b710f24c64195eea89d",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_boulder_swarm_dial_review_fix.md",
+      "baseline_sha256": "d381780f2c7bcc8485fecdb96e3dd53aaf5bc17a0174be4c7b503ed764d1d217",
+      "current_sha256": "d381780f2c7bcc8485fecdb96e3dd53aaf5bc17a0174be4c7b503ed764d1d217",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_council_dial_deslop_bench.md",
+      "baseline_sha256": "b4accdc83ca69ab16609b70d7e0972062e5944643b44434c971c7ac43a6b3fec",
+      "current_sha256": "b4accdc83ca69ab16609b70d7e0972062e5944643b44434c971c7ac43a6b3fec",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop0_baseline.md",
+      "baseline_sha256": "ce9167e443668b5b8d764fb86e703abd8958f7aac6d4a0e60141fd354eb8b12d",
+      "current_sha256": "ce9167e443668b5b8d764fb86e703abd8958f7aac6d4a0e60141fd354eb8b12d",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop0_rereverify_session.md",
+      "baseline_sha256": "cb755b34f1abde65a31e2382cffb76a1fc0bd92238cb3579f299e807ea5b03b6",
+      "current_sha256": "cb755b34f1abde65a31e2382cffb76a1fc0bd92238cb3579f299e807ea5b03b6",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop1_dual_core_proof.md",
+      "baseline_sha256": "b9eba9c11d25132109cdb317411cdfb978cfcc8c69a7520aad1a9840cfeba508",
+      "current_sha256": "b9eba9c11d25132109cdb317411cdfb978cfcc8c69a7520aad1a9840cfeba508",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop1_survival.md",
+      "baseline_sha256": "39cd3ff0d7b11406e926e0ac57d31440549fa57b6cf865e4809a1942592946b8",
+      "current_sha256": "39cd3ff0d7b11406e926e0ac57d31440549fa57b6cf865e4809a1942592946b8",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop2_trust_security.md",
+      "baseline_sha256": "912a518ca2e33a84c36df4746145df09d190d5968cdfdec0d4e37fa40eed6fb3",
+      "current_sha256": "912a518ca2e33a84c36df4746145df09d190d5968cdfdec0d4e37fa40eed6fb3",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop3_kernel_os.md",
+      "baseline_sha256": "6d984c55de5e8e9a1f479fad2aadcd10ad8145c4ede8766529718da0bd41b00e",
+      "current_sha256": "6d984c55de5e8e9a1f479fad2aadcd10ad8145c4ede8766529718da0bd41b00e",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop4_intent_only_execution.md",
+      "baseline_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+      "current_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_loop5_auto_heal_crash.md",
+      "baseline_sha256": "338c06dd058b5f99d745e8da58b5429faa2abc669a6220a7758c6bd6f67cd2ea",
+      "current_sha256": "338c06dd058b5f99d745e8da58b5429faa2abc669a6220a7758c6bd6f67cd2ea",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_session_summary.md",
+      "baseline_sha256": "9543ea1e08b8e76c52381c8710eef72853b130999b8e528e713684a144d9d218",
+      "current_sha256": "9543ea1e08b8e76c52381c8710eef72853b130999b8e528e713684a144d9d218",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-11_stability_deslop_loop5_6.md",
+      "baseline_sha256": "ea47e289a825f9d424521a1f8a7fe6e905afe051c68a2d21e0a94ef368bdbf8c",
+      "current_sha256": "ea47e289a825f9d424521a1f8a7fe6e905afe051c68a2d21e0a94ef368bdbf8c",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-12_continuous_boulder_loop.md",
+      "baseline_sha256": "14f7ffb1311efcb25dbc829668a3faae9c54a0a85439dce5214857b354d21afc",
+      "current_sha256": "14f7ffb1311efcb25dbc829668a3faae9c54a0a85439dce5214857b354d21afc",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-12_loop_adaptivetransport_94.md",
+      "baseline_sha256": "34f53fbd5a3dc8fb2dfc1bbd3721a7c01acf292b73422538769f24f93768b404",
+      "current_sha256": "34f53fbd5a3dc8fb2dfc1bbd3721a7c01acf292b73422538769f24f93768b404",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-12_loop_start_fleet_workload.md",
+      "baseline_sha256": "11bca18f7a0bbd81f8fc69b6879b5ce9c2460a27f0fcbecd70a762a778d15d3f",
+      "current_sha256": "11bca18f7a0bbd81f8fc69b6879b5ce9c2460a27f0fcbecd70a762a778d15d3f",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-12_progress_report.md",
+      "baseline_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+      "current_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-12_rule_violation_remediation.md",
+      "baseline_sha256": "6853e498ecf514ad600d5701be276bc9a561f56ff6e03d765ec912df5014b0ee",
+      "current_sha256": "6853e498ecf514ad600d5701be276bc9a561f56ff6e03d765ec912df5014b0ee",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop0_baseline.md",
+      "baseline_sha256": "65edc7d4fa2ae37e64a37d7d025c5b8426a1a69743e20cf898713869919c05f2",
+      "current_sha256": "65edc7d4fa2ae37e64a37d7d025c5b8426a1a69743e20cf898713869919c05f2",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop1_data_dir_production.md",
+      "baseline_sha256": "b0693a763d91c6c1102471bb05e5fc18df31968692635efa1276ea81268820ea",
+      "current_sha256": "b0693a763d91c6c1102471bb05e5fc18df31968692635efa1276ea81268820ea",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop5_mode_a_integration.md",
+      "baseline_sha256": "d898d12bbc1b7babd26900e3ae5acdae27f970a4dc4caeb0b6c41eecdc7880ca",
+      "current_sha256": "d898d12bbc1b7babd26900e3ae5acdae27f970a4dc4caeb0b6c41eecdc7880ca",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop5_pure_disconnect_heal.md",
+      "baseline_sha256": "9c7526667b97cc3892115d251618dccce441baa39510a4e066d4cae4fe46e5ff",
+      "current_sha256": "9c7526667b97cc3892115d251618dccce441baa39510a4e066d4cae4fe46e5ff",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop5_system_process_heal.md",
+      "baseline_sha256": "fa5be157d50445e16ab8d6176f90d5c0f2c8beec5c387cabf377aff13ef56ad5",
+      "current_sha256": "fa5be157d50445e16ab8d6176f90d5c0f2c8beec5c387cabf377aff13ef56ad5",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_adaptive_transport.md",
+      "baseline_sha256": "72536958aef2ecf85718cfcb8f8bcd2102abb9ea6faa9dfea9ccbc7a2542288f",
+      "current_sha256": "72536958aef2ecf85718cfcb8f8bcd2102abb9ea6faa9dfea9ccbc7a2542288f",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_execute_registry_observe.md",
+      "baseline_sha256": "a02657b6ffe79878653e54e269b5c95f423bf11eed1c8d49165d3362925a4f13",
+      "current_sha256": "a02657b6ffe79878653e54e269b5c95f423bf11eed1c8d49165d3362925a4f13",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_failure_deprioritize.md",
+      "baseline_sha256": "592eb2e22f75b7ada87924a1d69f0faf9f2be41b4b8df5e3433ab1ad4748e0bf",
+      "current_sha256": "592eb2e22f75b7ada87924a1d69f0faf9f2be41b4b8df5e3433ab1ad4748e0bf",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_recommend_dial_deterministic.md",
+      "baseline_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+      "current_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_delete_file.md",
+      "baseline_sha256": "12bea76528a5a5c50de5738e9c84c5778d8294473cd564089a5e55be51435dc5",
+      "current_sha256": "12bea76528a5a5c50de5738e9c84c5778d8294473cd564089a5e55be51435dc5",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_real_object_cell.md",
+      "baseline_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+      "current_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_system_object_put_get_delete.md",
+      "baseline_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+      "current_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop8_knowledge_closed_loop.md",
+      "baseline_sha256": "0ac6b56531455b87ec17cfbdb9cf0f9ea9a23ddacf7d2a0e9650422436762277",
+      "current_sha256": "0ac6b56531455b87ec17cfbdb9cf0f9ea9a23ddacf7d2a0e9650422436762277",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop9_evolution_policy_apply_rollback.md",
+      "baseline_sha256": "d6a8b97c3d969b6cd7d956bba869be1f08335ddda09e01e546f03ca661b9e755",
+      "current_sha256": "d6a8b97c3d969b6cd7d956bba869be1f08335ddda09e01e546f03ca661b9e755",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-14_loop9_real_process_evolution.md",
+      "baseline_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+      "current_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-15_loop0_rebaseline.md",
+      "baseline_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+      "current_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_exit.md",
+      "baseline_sha256": "8e1a9b60a4d6e5e763552fd4f4b205da8fb5a24f678f0aaf9d5208c9788c77a1",
+      "current_sha256": "8e1a9b60a4d6e5e763552fd4f4b205da8fb5a24f678f0aaf9d5208c9788c77a1",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_guest_session_exec.md",
+      "baseline_sha256": "d95e4b0f548eaa3d4e496045735963d04bcb2804ededbeea17c8b87cf316ee59",
+      "current_sha256": "d95e4b0f548eaa3d4e496045735963d04bcb2804ededbeea17c8b87cf316ee59",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_security_data_dir.md",
+      "baseline_sha256": "a549d7c6102e42fe2cde7880bba81cd3d181eb71502dc0979a0d65118b99311e",
+      "current_sha256": "a549d7c6102e42fe2cde7880bba81cd3d181eb71502dc0979a0d65118b99311e",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    },
+    {
+      "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_state_guest_residual.md",
+      "baseline_sha256": "ca04108b359681fcfea67b4e8a548364d2c7582ed7d541a2e4ec7e633aa54d44",
+      "current_sha256": "ca04108b359681fcfea67b4e8a548364d2c7582ed7d541a2e4ec7e633aa54d44",
+      "same_bytes": true,
+      "input_hash_matches_baseline": true
+    }
+  ],
+  "records": [
+    {
+      "id": "candidate-000724",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The claimed 2–5x gRPC advantage has no local comparison method, payload definition or measured result in the reviewed context. It is not established for this runtime.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/2026-07-14_ml_inference_serving_gap_analysis.md",
+        "line": 132,
+        "input_text_sha256": "b6a986261200d62972fb98f38dd410411fc4715e099b9e01d4fedc6c572b0e3b",
+        "baseline_sha256": "c07d2ba8491578ecadc7219bb95769c5f7cc906b4c7828fd5e7dc02cc9f206b2",
+        "current_sha256": "c07d2ba8491578ecadc7219bb95769c5f7cc906b4c7828fd5e7dc02cc9f206b2",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 128,
+        "baseline_and_current_line_end": 136,
+        "range_sha256": "73f79fe193695bc4f6ea4616f3c455d8b1be2a1d32b387bf50c1447e0ccbd465",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Gap Analysis — ML Inference Serving (`ml-engine/serve/`)"
+          },
+          {
+            "line": 19,
+            "depth": 2,
+            "text": "Per-Dimension Gap Assessment"
+          },
+          {
+            "line": 130,
+            "depth": 3,
+            "text": "Dimension 9: gRPC Support — GAP SCORE 8/10"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000727",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "The absolute absence claim conflicts with an existing OpenTelemetry SDK/exporter implementation. This does not establish that live exporting or complete application instrumentation is wired.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 93,
+        "input_text_sha256": "f6ad6b627c78e8b2bfb17b41c042d4d191099d820a41e93649dd38e3955ba594",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 89,
+        "baseline_and_current_line_end": 97,
+        "range_sha256": "439251a78487b30a77d6722da1a752d09b8e30d3e781f0a86a99f842041f2bfa",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 34,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 87,
+            "depth": 3,
+            "text": "1.6 Observability"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 26,
+          "line_end": 33,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "0ae2ee042d703001d9ad5b21ca66f2643a9cbd7d625240bd81f42343743c9699",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 124,
+          "line_end": 125,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "897675b468aa9d28c32b2e7a0616dd09f86812adc9882bb115b474482d42997a",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000728",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The July audit reports a middleware repair and curl results. Current main constructs auth middleware, but that is not a fresh endpoint-by-endpoint authorization test or proof of the historical curl result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 132,
+        "input_text_sha256": "87199d25ed7363c9fe9a87cdd0027cc392b6a565cbe6ec5b8f2833d4d98c803b",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 128,
+        "baseline_and_current_line_end": 136,
+        "range_sha256": "d299454e133400218e439ebc89f957c36cab94a33725f1b1114bfe76a9710011",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 34,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 128,
+            "depth": 3,
+            "text": "1.8 Previously Addressed Issues (Audit History Verification)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 444,
+          "line_end": 450,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "f50da8f0a3feaf731ded2ab76673051d3dda9b94d2930c9270509d486cafc7e0",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000729",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The universal statement that every artifact and claim was verified has no claim-to-receipt mapping in the reviewed context. A report self-attestation cannot establish exhaustive coverage.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 149,
+        "input_text_sha256": "6e8e0ce046edcd225b387577ed3d8f4e8aae96a220e5e38be009169924a96bdc",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 145,
+        "baseline_and_current_line_end": 153,
+        "range_sha256": "826f1dad14e3215729785fc92bcc6d8a98eddc52bfdbaec11689b89a8a08e7e6",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 144,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 146,
+            "depth": 3,
+            "text": "RULE 1 — ZERO TRUST"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000730",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The exact environment-call inventory and universal data-provenance assertion were not independently enumerated. Current main also explicitly labels CPU telemetry as a goroutine-count estimate; this is not a measured CPU-usage oracle.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 162,
+        "input_text_sha256": "a57d40a107ab0d1d45b58605e7f1974d51960e90e4d0193c58a890e0b9c3c03c",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 158,
+        "baseline_and_current_line_end": 166,
+        "range_sha256": "067af69e6b066af846ced280bf5c5583f732b2ac958b660853b3bdccba546d6a",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 144,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 159,
+            "depth": 3,
+            "text": "RULE 3 — REAL DATA ONLY"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 3562,
+          "line_end": 3578,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "a7334ccbd09a5fa5fed17e6ec0d38ef0cc3f40771d7be7487b6d86fb776a4028",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000731",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The exhaustive count of one remaining critical gap is not supported by a bounded gap inventory. Its named tracing-absence premise also conflicts with existing tracing code; operational tracing completeness remains unverified.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 170,
+        "input_text_sha256": "6785e7eb0c138a51efa05c9971cdd26e4d046c57c68239272bc0f058c5502a9e",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 166,
+        "baseline_and_current_line_end": 174,
+        "range_sha256": "458dff05f2ef38d5171bd67a268185e71f712e2128e891b1e67c8bc966b6fa88",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 144,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 165,
+            "depth": 3,
+            "text": "RULE 4 — CEILING LEVEL"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 26,
+          "line_end": 33,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "0ae2ee042d703001d9ad5b21ca66f2643a9cbd7d625240bd81f42343743c9699",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000734",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The zero-false-claims self-assessment is not independently demonstrated. Multiple tracing-absence statements in this same report conflict with source already present in the baseline.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 191,
+        "input_text_sha256": "5b53429fbf91281f7770a10a8a1910f980d62327c93d0a4c2d57eba800e19775",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 187,
+        "baseline_and_current_line_end": 195,
+        "range_sha256": "8ba2fb7b81ade0e42b25da3c0f43faa1ae26ea6d7206fb5f32d306648eed5b11",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 144,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 188,
+            "depth": 3,
+            "text": "RULE 7 — NO FALSE CLAIMS"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 26,
+          "line_end": 33,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "0ae2ee042d703001d9ad5b21ca66f2643a9cbd7d625240bd81f42343743c9699",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000736",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "OpenTelemetry is not absent from the reviewed baseline or current source: tracing.go implements provider initialization and span creation. Live deployment/export is a separate unverified question.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 298,
+        "input_text_sha256": "421f3a5f7d1d700fc39960d0ae4e0f8d39329445a9bd3bead01f14b5d695b6f2",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 294,
+        "baseline_and_current_line_end": 302,
+        "range_sha256": "b0b91a4827e31b0ad9d6c64b0d5133d13df6ef422fc025f8e8aa50da32bef767",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 205,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 293,
+            "depth": 3,
+            "text": "TEST 5: PRODUCTION READINESS TEST"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 124,
+          "line_end": 125,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "897675b468aa9d28c32b2e7a0616dd09f86812adc9882bb115b474482d42997a",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000737",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "Adding an SDK from scratch would duplicate the existing OpenTelemetry provider/exporter implementation. The actual remaining wiring or coverage gap cannot be replaced with an absolute implementation-absence claim.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 317,
+        "input_text_sha256": "6a527a607002760bce9c276b7d49add06f298fe583bc7ef1ea42aa09f738c689",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 313,
+        "baseline_and_current_line_end": 321,
+        "range_sha256": "0cf005a4408454872c586ba84fdd665a2a81cc02a281d2ca0d37212d97b0af27",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 311,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 313,
+            "depth": 3,
+            "text": "🔴 CRITICAL (Must Fix)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 26,
+          "line_end": 33,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "0ae2ee042d703001d9ad5b21ca66f2643a9cbd7d625240bd81f42343743c9699",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000738",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The 80% distributed-systems score has no reproducible denominator or scoring procedure in the reviewed context. No leader-election experiment was performed in this lane.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-08_complete_codebase_audit.md",
+        "line": 372,
+        "input_text_sha256": "a53fcf6cff09f22edd61eda9a364d3d1ead710bf5cdd483dd1ce77948a898f09",
+        "baseline_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "current_sha256": "92920c28e2237f77958e4b454694c1d7d97bd8f8b30f405dffbc2dcb2d963686",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 368,
+        "baseline_and_current_line_end": 376,
+        "range_sha256": "c46dc90eb89a6eb6454f7bbbecdcf1d137d43314f831d47aec33fc66216b96d2",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🛡️ Zero Trust Codebase Ceiling Audit — Complete"
+          },
+          {
+            "line": 346,
+            "depth": 2,
+            "text": "═══════════════════════════════════════════════════════════════"
+          },
+          {
+            "line": 367,
+            "depth": 3,
+            "text": "Components Scanned"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000746",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "This is a July report of 30-second aggregation from seven subsystems. Current main has an evolution-engine readiness registration, which alone does not reproduce that telemetry fan-in or its execution.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-09_evolution_engine_wiring.md",
+        "line": 50,
+        "input_text_sha256": "c5305b02b410245b39957f51612c0474d9fa54d76a6db56b042b2d3d85cb8ee5",
+        "baseline_sha256": "6f2e9be9ec30710ff1e63641b7c6809fe114aa9e10e37b06bc3697720a6e809b",
+        "current_sha256": "6f2e9be9ec30710ff1e63641b7c6809fe114aa9e10e37b06bc3697720a6e809b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 46,
+        "baseline_and_current_line_end": 54,
+        "range_sha256": "26123b7f802bc8168eff090b4b8ced668cb9906e2ab64018345f92e8ba9d3d21",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report — Evolution Engine Wiring"
+          },
+          {
+            "line": 31,
+            "depth": 2,
+            "text": "Post-Work Verification (§1.3)"
+          },
+          {
+            "line": 46,
+            "depth": 3,
+            "text": "STEP 2: Ceiling Comparison"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 2450,
+          "line_end": 2454,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "dd162144da3cfa2b09000011dfa8cf4a4d15045036c7089d991cf69a5565f04d",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000747",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "The specifically referenced benchmark document does not say all metrics are Not measured: its target table contains numeric current speeds and gaps. Those numbers also lack measurement provenance here; their presence is not a benchmark validation.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+        "line": 89,
+        "input_text_sha256": "4d6d0c2011f48485efc59837c60eb80e66cdd873e01bc13326794de8f5f85ac0",
+        "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 85,
+        "baseline_and_current_line_end": 93,
+        "range_sha256": "7088aaf1c8787c511c4eda748e2783ecca0341c43f5e1d9ac7f8043b56666576",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report"
+          },
+          {
+            "line": 25,
+            "depth": 2,
+            "text": "Components Scanned"
+          },
+          {
+            "line": 85,
+            "depth": 3,
+            "text": "Tier 6: Vault / Verification Artifacts"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "vault/verification/nexus/ceiling_benchmarks.md",
+          "version": "observed_working_tree",
+          "line_start": 34,
+          "line_end": 43,
+          "sha256": "571c65a310954cb5eed2a50fc66ff7ee5dd99b3d7eac03513900b4cd9f16b4de",
+          "range_sha256": "8965503030773982d23b2cde519bd0d958ff00b1f1a47adbb6e43d9ae3f3262b",
+          "baseline_sha256": "571c65a310954cb5eed2a50fc66ff7ee5dd99b3d7eac03513900b4cd9f16b4de",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000748",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "This is an instruction to run benchmarks and record measurements, rather than a statement that those commands ran or that a performance target was achieved.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+        "line": 151,
+        "input_text_sha256": "d2c7c39999b8f97ac8a37f9033910e0005359ffa035b08cd6b5cb0c8f89167b1",
+        "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 147,
+        "baseline_and_current_line_end": 155,
+        "range_sha256": "d914ddcf0cd4f548d3ae2cb85656e1681eb28aa134f427a923e45ad57d7d196e",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report"
+          },
+          {
+            "line": 97,
+            "depth": 2,
+            "text": "🔴 CRITICAL VIOLATIONS (Fix Immediately)"
+          },
+          {
+            "line": 146,
+            "depth": 3,
+            "text": "C6: Ceiling Benchmarks — Nothing Measured"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000749",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The July report asserts build/vet success for 76 packages. No current hash-bound execution receipt was established or command executed in this review.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+        "line": 199,
+        "input_text_sha256": "e9679b1179edf61f974862ac52446b0bfedf406088b76ff65d24244d414fc792",
+        "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 195,
+        "baseline_and_current_line_end": 203,
+        "range_sha256": "ec38dc680277e0ba0c5109121ccadbd9e766c245b4cd5bfc4c50c10f4f27fb1d",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report"
+          },
+          {
+            "line": 193,
+            "depth": 2,
+            "text": "Self-Punishment Assessment"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000750",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The July report asserts test success for 59 packages. Historical output does not establish the current master validation result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+        "line": 200,
+        "input_text_sha256": "f53b128252b4c16e2cdf515cd109c12f96a166ddb95a5b31f155c55b407d356c",
+        "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 196,
+        "baseline_and_current_line_end": 204,
+        "range_sha256": "cf12258f872c95785cdbef4b65a68a9e6c5d29f849e4289a36a40878e4a0cdae",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report"
+          },
+          {
+            "line": 193,
+            "depth": 2,
+            "text": "Self-Punishment Assessment"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000751",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The table explicitly marks the 100%-complete proposition FALSE and lists remaining gaps. It is a rejection of completion, not a positive completion claim.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-10_codebase_ceiling_audit.md",
+        "line": 206,
+        "input_text_sha256": "cc0c61e3b859a526146381e58e6d4b49a0ae67975ecbb10a57670aa32ad8fd73",
+        "baseline_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "current_sha256": "f846e81d8e5d76525e17816aada57269f5fc0cf236dc2921894401ea21ba910b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 202,
+        "baseline_and_current_line_end": 210,
+        "range_sha256": "c0c9bd2c6c065a3f60650f823b1000f374540c23bf2381e4ca8d2e22737f45b2",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "Codebase Ceiling Audit Report"
+          },
+          {
+            "line": 193,
+            "depth": 2,
+            "text": "Self-Punishment Assessment"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000754",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The sentence appears under the canonical goal/vision, while the same document explicitly marks a completed runtime FALSE today. No first-of-its-kind or completed-system claim is adopted by this review.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 17,
+        "input_text_sha256": "29e1be7332de2b81cbdcf1250dab72c1dd9fcb20da5b641740887a570379360f",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 13,
+        "baseline_and_current_line_end": 21,
+        "range_sha256": "4bd4e15a99ee00109f80e979a39b1822d6b585f83caa872ab45c1cf96aa084da",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 15,
+            "depth": 2,
+            "text": "Goal (canonical)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000755",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The one-computer experience describes the intended product goal in the vision section, not a measured present-day cluster capability.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 30,
+        "input_text_sha256": "f0803bb519045c1f86c8db7cc23869d639d8a43d9b1abe285a2386825bec27a2",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 26,
+        "baseline_and_current_line_end": 34,
+        "range_sha256": "3d7240ed302fa08a9ada13106151bd30332cc3006dedfc091a2ae525ddabdbe2",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 15,
+            "depth": 2,
+            "text": "Goal (canonical)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000758",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Faster/cheaper repetition is listed as a proof criterion for the desired one-computer behavior. No paired execution measurement is supplied on this line.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 184,
+        "input_text_sha256": "712ee476418951ffc245f2cecd8bc02923c7484e852e9ef06fc9fdb120ff5d2a",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 180,
+        "baseline_and_current_line_end": 188,
+        "range_sha256": "a4c5f3a77b3c3b6d300c6752dc306f95fefce02801288f95841b00fd0b45e891",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 158,
+            "depth": 2,
+            "text": "What “done” means for the vision (acceptance, not slogans)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000759",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The row is under next concrete closure criteria, explicitly future closure rather than an assertion that cross-cell object locality is complete.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 233,
+        "input_text_sha256": "e39419fb9901c4b3a262ac64db289f1cf8241b8d61f9d65e10f9bf85018d7b14",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 229,
+        "baseline_and_current_line_end": 237,
+        "range_sha256": "540337577ca863fe4afb76df62ccced618f2f17f8e178ab774fc16d424ffa4fa",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 226,
+            "depth": 2,
+            "text": "Five engines — next concrete closure criteria"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000760",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "This is a next-closure requirement for the knowledge engine. It does not report that every completed intent already changes a subsequent score.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 234,
+        "input_text_sha256": "cf1e4764371d2cec3e48c5580c29e4a3d233be35982c9c77d0c9e2d751751407",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 230,
+        "baseline_and_current_line_end": 238,
+        "range_sha256": "104c45feafe5058683f2c6f44fe8f9da64009be1d6ac8ff467a21c4c4aecaa02",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 226,
+            "depth": 2,
+            "text": "Five engines — next concrete closure criteria"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000761",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The document explicitly marks the completed-runtime proposition FALSE today. The lexical match is a disclaimer, not a positive novelty or completion assertion.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_autonomous_internet_runtime_vision_audit.md",
+        "line": 253,
+        "input_text_sha256": "2601863aeaa6e392855c4fd214f2d2d5fcfb45694afb694b0f22dd261dc42d59",
+        "baseline_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "current_sha256": "49b13fc009b1500a572054a4f0964b08876ca6ee7e023876030c7afcc594537a",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 249,
+        "baseline_and_current_line_end": 257,
+        "range_sha256": "e5cb39af159072e3a0ec8c49b3af430f29d6cc9fa8c3f166214eef570122a8a0",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Vision Alignment Audit — Autonomous Internet Runtime"
+          },
+          {
+            "line": 249,
+            "depth": 2,
+            "text": "Self-check (rule.md)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000763",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The 45% distributed-systems-depth estimate has no operational denominator or reproducible scoring method in the reviewed context.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+        "line": 27,
+        "input_text_sha256": "ac6a6a0a98435d2e82fd690eb9702b696e55089aa89ae77907b9d9ad097616fc",
+        "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 23,
+        "baseline_and_current_line_end": 31,
+        "range_sha256": "e17a64afde91fc1b0affb30bf8ed68fd5462a2984c9e01af0a4e76ab173b6f9f",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Full Codebase Weakness Audit — Fabric / VPS Manager"
+          },
+          {
+            "line": 20,
+            "depth": 2,
+            "text": "Honest Overall Scores (rule.md §1 + §5)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000764",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The approximately 50–55% rule-compliance estimate has no itemized denominator or repeatable scoring method in the reviewed context.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+        "line": 34,
+        "input_text_sha256": "8d4c8086db54c1f06a3dac646a9bbe822615b17f23e0959c856e7165586fd98f",
+        "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 30,
+        "baseline_and_current_line_end": 38,
+        "range_sha256": "f69fbfc0a4142de277e23c931984dc4ed4f0a04526e71afea0343c8976746d27",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Full Codebase Weakness Audit — Fabric / VPS Manager"
+          },
+          {
+            "line": 20,
+            "depth": 2,
+            "text": "Honest Overall Scores (rule.md §1 + §5)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000768",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Production-ready is explicitly marked FALSE. This line does not certify production readiness.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+        "line": 215,
+        "input_text_sha256": "73f4f68bd5a3d682573a270937222d9c7106b7ba7b577e4b5bf6c3181ff7aa05",
+        "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 211,
+        "baseline_and_current_line_end": 219,
+        "range_sha256": "9d7b504713277c6e3f88d9ed5835ea80d06a3723b3c475e794a897989a3d185f",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Full Codebase Weakness Audit — Fabric / VPS Manager"
+          },
+          {
+            "line": 210,
+            "depth": 2,
+            "text": "Self-check (this audit)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000769",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "OWASP complete is explicitly marked FALSE. This line does not certify comprehensive security coverage.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+        "line": 218,
+        "input_text_sha256": "da30f7b47c048d85cfa2e1b18b784f3eaf49278e2781dc6cbb677eccb477e03d",
+        "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 214,
+        "baseline_and_current_line_end": 222,
+        "range_sha256": "ed37aa7a3a711340603e7ddf4f0d3e905664bce2c6fd06a599ebdcffe592e734",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Full Codebase Weakness Audit — Fabric / VPS Manager"
+          },
+          {
+            "line": 210,
+            "depth": 2,
+            "text": "Self-check (this audit)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000770",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The paragraph explicitly declines a new ceiling-complete claim. Its dated source-reading description does not establish a current runtime pass.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/audit_reports/2026-07-11_full_codebase_weakness_audit.md",
+        "line": 221,
+        "input_text_sha256": "ee025e0f3a16cb31fa373932f057da5dd20109c7921b3bac953d0ef035f06a51",
+        "baseline_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "current_sha256": "513f9a7e1ccfd95add063f01e0b996010463c56e1e555da300ae9e2d4ca22492",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 217,
+        "baseline_and_current_line_end": 222,
+        "range_sha256": "5b97340751659eedc780c4909934b6a93f9ced9c6e3c6a6c48111ec3d861b9ed",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Full Codebase Weakness Audit — Fabric / VPS Manager"
+          },
+          {
+            "line": 210,
+            "depth": 2,
+            "text": "Self-check (this audit)"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000774",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The table describes single-primary/follower rather than multi-region deployment, but no deployed topology or failover evidence was established in this lane. Source inventory alone cannot determine the live replication topology.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/ceiling_benchmarks.md",
+        "line": 18,
+        "input_text_sha256": "2c22ee2e1f1280c46c5a8dc14a9d2ba5d2d51106a813b392609442022eb2a203",
+        "baseline_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "current_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 14,
+        "baseline_and_current_line_end": 22,
+        "range_sha256": "78bd70de3669ae58459201d09eeaa1f4e5e7cc9a2344a9bee35bd4b60c0ccf14",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🏗️ Ceiling Benchmarks — VPS Manager / Fabric"
+          },
+          {
+            "line": 8,
+            "depth": 2,
+            "text": "Relevant Domains"
+          },
+          {
+            "line": 12,
+            "depth": 3,
+            "text": "1. Distributed Systems / VPS Orchestration"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000776",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "The absolute OpenTelemetry-not-implemented entry conflicts with the existing tracing package in both baseline and current source. Export configuration and service wiring are not thereby proven.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/ceiling_benchmarks.md",
+        "line": 52,
+        "input_text_sha256": "717c98640fd68019650e3f0f259a9eaad28456e99799b5b64065ea48930c1f2a",
+        "baseline_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "current_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 48,
+        "baseline_and_current_line_end": 56,
+        "range_sha256": "c3d71bb6531c59299c70a6077786e7f21c24b93f47720c4d7843169fa972a991",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🏗️ Ceiling Benchmarks — VPS Manager / Fabric"
+          },
+          {
+            "line": 8,
+            "depth": 2,
+            "text": "Relevant Domains"
+          },
+          {
+            "line": 47,
+            "depth": 3,
+            "text": "5. Observability"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 26,
+          "line_end": 33,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "0ae2ee042d703001d9ad5b21ca66f2643a9cbd7d625240bd81f42343743c9699",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000777",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The benchmark document repeats the dated seven-subsystem polling assertion. A current readiness callback is not evidence that that particular collection loop is executing.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/ceiling_benchmarks.md",
+        "line": 79,
+        "input_text_sha256": "810b13d90c707c6d9c03b1b1a0112444f5c38d5c17dee82d2a04f2d38694fa5d",
+        "baseline_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "current_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 75,
+        "baseline_and_current_line_end": 83,
+        "range_sha256": "7495d9b683201e8e469270c3b16e3c7ff5766921375b7a0b3664903b2c0588d7",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🏗️ Ceiling Benchmarks — VPS Manager / Fabric"
+          },
+          {
+            "line": 65,
+            "depth": 2,
+            "text": "Changes This Session (2026-07-08 Session 4 — Client CLI ceiling fix)"
+          },
+          {
+            "line": 75,
+            "depth": 3,
+            "text": "6. Autonomous Self-Adaptive Systems / Evolution Engine"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 2450,
+          "line_end": 2454,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "dd162144da3cfa2b09000011dfa8cf4a4d15045036c7089d991cf69a5565f04d",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000778",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "OpenTelemetry provider, OTLP exporter configuration and span-start support already exist. A remaining instrumentation/wiring task must be distinguished from missing implementation.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/ceiling_benchmarks.md",
+        "line": 107,
+        "input_text_sha256": "9f42e729b304878fdeb6d8af858307b8445e44a52b35ea9f4611e81c2f960de5",
+        "baseline_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "current_sha256": "12bcb86bf391183faf6de940f2972d9b0f8d63c3afe6cd5b73522f7612845b17",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 103,
+        "baseline_and_current_line_end": 108,
+        "range_sha256": "5889efeb452f28999bfdc1916f7d7f3ca93b713aa452c9d28c80a6621f3f8a79",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🏗️ Ceiling Benchmarks — VPS Manager / Fabric"
+          },
+          {
+            "line": 65,
+            "depth": 2,
+            "text": "Changes This Session (2026-07-08 Session 4 — Client CLI ceiling fix)"
+          },
+          {
+            "line": 105,
+            "depth": 3,
+            "text": "Remaining Critical Gap (unchanged)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 48,
+          "line_end": 97,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "4989579b090744e5e2826fd948804ec8fc6ad4d566a1dce588c3fd043c135a70",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/tracing/tracing.go",
+          "version": "observed_working_tree",
+          "line_start": 124,
+          "line_end": 125,
+          "sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "range_sha256": "897675b468aa9d28c32b2e7a0616dd09f86812adc9882bb115b474482d42997a",
+          "baseline_sha256": "b63814ed8d8705f8896af34f6acfcee80af6f4ab30c58b701859dfbdad224fbb",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000781",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Current Sentry code contains hash checking and temp-file rename, and focused local-filesystem tests exist. The historical all-complete repair statement was not rerun; atomic rename does not by itself prove crash durability or every concurrency case.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/gap_analysis.md",
+        "line": 19,
+        "input_text_sha256": "34e253bee53bcb159e86e7526fa2dea7e0d329d4d44e4d89203f4f54500706e8",
+        "baseline_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "current_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 15,
+        "baseline_and_current_line_end": 23,
+        "range_sha256": "f215beb8b5ca876426cde9c47abaeaae5923d35b158350226f2e9b5913e349a7",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Gap Analysis — Fabric / VPS Manager"
+          },
+          {
+            "line": 16,
+            "depth": 2,
+            "text": "Status After Repair Session"
+          },
+          {
+            "line": 18,
+            "depth": 3,
+            "text": "Core Functionality Repairs (Complete)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "version": "observed_working_tree",
+          "line_start": 775,
+          "line_end": 808,
+          "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+          "range_sha256": "ce4dc3fcbf514928f767fc20c4efc992c30861c4f6671fa955484f8efb0a369a",
+          "baseline_sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "version": "observed_working_tree",
+          "line_start": 869,
+          "line_end": 887,
+          "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+          "range_sha256": "8e0ea961fa75c22f97315aa87ee70b08d15219467911335ccfb6ebf67b44064b",
+          "baseline_sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "sentry/cmd/agent/write_file_test.go",
+          "version": "observed_working_tree",
+          "line_start": 15,
+          "line_end": 45,
+          "sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "range_sha256": "7eb9eeaf1621ee753d4e04927e6faa83555ccc6f4c756cd164689c63c5470e9e",
+          "baseline_sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "sentry/cmd/agent/write_file_test.go",
+          "version": "observed_working_tree",
+          "line_start": 89,
+          "line_end": 101,
+          "sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "range_sha256": "cc9ecb42f6c352bb6dcdd8814e976c28aa0d9b3cae492fb00675c0ffced82b0b",
+          "baseline_sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000782",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Current main wires the fabric wrapper to planner/admission and distributed execution dependencies. Planning alone remains proposed; the old repair report is not a fresh successful remote execution receipt.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/gap_analysis.md",
+        "line": 21,
+        "input_text_sha256": "25ffb06dd5103db2200ad71addd6a7c64920c42d3b901af0bb5ffd86658b8173",
+        "baseline_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "current_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 17,
+        "baseline_and_current_line_end": 25,
+        "range_sha256": "dd09cb96bf4a1029ac76dab8d92cf1983e1965c3aa94d3ae2152c6ba5c637d5a",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Gap Analysis — Fabric / VPS Manager"
+          },
+          {
+            "line": 16,
+            "depth": 2,
+            "text": "Status After Repair Session"
+          },
+          {
+            "line": 18,
+            "depth": 3,
+            "text": "Core Functionality Repairs (Complete)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 6856,
+          "line_end": 6878,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "e89b4d8f4650391e7367e10eedc8dc331770d2b6c36033b41014bc8e76c77978",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "version": "observed_working_tree",
+          "line_start": 155,
+          "line_end": 180,
+          "sha256": "6d2df43f059ca8661b60d36dcbc38fc132bc7df2b0efa4702f434e32440d8a6f",
+          "range_sha256": "e309db1882c8e7b496480c660de76654317ca0d8452421121d4195cb0add0757",
+          "baseline_sha256": null,
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "version": "observed_working_tree",
+          "line_start": 185,
+          "line_end": 210,
+          "sha256": "6d2df43f059ca8661b60d36dcbc38fc132bc7df2b0efa4702f434e32440d8a6f",
+          "range_sha256": "53862be319a55e119f2e444f78d80ae9db667a48bbb4d016a5e22735b8f32b53",
+          "baseline_sha256": null,
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000783",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Role policies and SQLite persistence are implemented, but the July statement that guest semantics and bearer-to-role binding are complete is not a current comprehensive authorization test.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/gap_analysis.md",
+        "line": 22,
+        "input_text_sha256": "24071621923a1ad1ec1e8036bb5b2fdddc94dd659fd7d8a5be9f4328aa706291",
+        "baseline_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "current_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 18,
+        "baseline_and_current_line_end": 26,
+        "range_sha256": "2bf458ce05616384602e2b406002a5e714eb12eff406333a4062112fab2c44ec",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Gap Analysis — Fabric / VPS Manager"
+          },
+          {
+            "line": 16,
+            "depth": 2,
+            "text": "Status After Repair Session"
+          },
+          {
+            "line": 18,
+            "depth": 3,
+            "text": "Core Functionality Repairs (Complete)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/auth/commandpolicy.go",
+          "version": "observed_working_tree",
+          "line_start": 32,
+          "line_end": 73,
+          "sha256": "41de41f416cbb5d6ddc5bbecf3e4a7e311ea64bd2fa682d9295581fd962914b1",
+          "range_sha256": "f445cb31a7f1748a099d6834c15dd46598fbd146a61a38cd878ed585bdcf7757",
+          "baseline_sha256": "41de41f416cbb5d6ddc5bbecf3e4a7e311ea64bd2fa682d9295581fd962914b1",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/auth/commandpolicy.go",
+          "version": "observed_working_tree",
+          "line_start": 107,
+          "line_end": 153,
+          "sha256": "41de41f416cbb5d6ddc5bbecf3e4a7e311ea64bd2fa682d9295581fd962914b1",
+          "range_sha256": "177c222c65448cfa9104ede001d513c019a009fb2f3a5bbea06ce99462f51ad9",
+          "baseline_sha256": "41de41f416cbb5d6ddc5bbecf3e4a7e311ea64bd2fa682d9295581fd962914b1",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/auth/principal.go",
+          "version": "observed_working_tree",
+          "line_start": 10,
+          "line_end": 25,
+          "sha256": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+          "range_sha256": "ae1b44d22043a0a03fc8f06e38b926da4fe412e23ea4d91d948c848dc17cbd79",
+          "baseline_sha256": null,
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000785",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The paragraph refuses a production-ready conclusion at the reported coverage levels. The percentages are historical context, not a newly measured coverage result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/gap_analysis.md",
+        "line": 50,
+        "input_text_sha256": "2165c8d6308bc30f26e5fe7ee2602ea78450aeb4664068674bb8f05a5c6f3fc9",
+        "baseline_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "current_sha256": "c6e5c75af1d0143461de70581cab3e356fb5081069b36643130f2b04ad85c087",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 46,
+        "baseline_and_current_line_end": 54,
+        "range_sha256": "f4f15e08464881a3f070117f1461da37faae7764e829b947dd67aa1b85566ca0",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Gap Analysis — Fabric / VPS Manager"
+          },
+          {
+            "line": 40,
+            "depth": 2,
+            "text": "Coverage Reality Check"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000788",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The reported heartbeat count and 350ms observation window are a dated test result. No present timing or scheduler reliability result was reproduced.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_chaos_harness_test_results.md",
+        "line": 25,
+        "input_text_sha256": "bbffa644d4cf3254f0f6cc541c9291d00dbc96b44d2e5b0d02a07304974f6312",
+        "baseline_sha256": "c7abc8942ef429176fac626a40e25d3254ad259f9fe0f105d13209b18d6032df",
+        "current_sha256": "c7abc8942ef429176fac626a40e25d3254ad259f9fe0f105d13209b18d6032df",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 21,
+        "baseline_and_current_line_end": 29,
+        "range_sha256": "c03afd903e2dbda421b05aa941f06a0be40787c1e922f149590e74d3687ca2b5",
+        "heading_ancestry": [
+          {
+            "line": 1,
+            "depth": 1,
+            "text": "🧪 Chaos Harness — Ceiling-Level Tests"
+          },
+          {
+            "line": 16,
+            "depth": 2,
+            "text": "Test Results"
+          },
+          {
+            "line": 18,
+            "depth": 3,
+            "text": "SentinelSim (`harness/sentinel_test.go`) — 9 tests"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000795",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The report expressly declines a real public 10Gbps claim and states the infrastructure/benchmark dependency. It does not establish 10Gbps performance.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_download_share_production_gate.md",
+        "line": 32,
+        "input_text_sha256": "749195851bbc8fd537d4a8982659f17a83e07cd4ec9d8b18cb48bd719a64d4ef",
+        "baseline_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+        "current_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 28,
+        "baseline_and_current_line_end": 36,
+        "range_sha256": "7369e20d1ccc7a1e749d001fbfef8c04b6fbb31ddc8f2949a0f475e96e4a4e15",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Download Share Production Gate Repair"
+          },
+          {
+            "line": 20,
+            "depth": 2,
+            "text": "Scope of This Repair"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000799",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "This is a prohibition on a 10Gbps claim until explicit verification, rather than a throughput result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_download_share_production_gate.md",
+        "line": 222,
+        "input_text_sha256": "60b36d7e306dd56ed83e1b952df40611808952ff5123a084abbc687b663cf910",
+        "baseline_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+        "current_sha256": "92216132c7ef4a83767bc71fcdce3965cda21368b49fb4d3a027f97b0fe09d15",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 218,
+        "baseline_and_current_line_end": 223,
+        "range_sha256": "008d5807b10bad1cd97c0bd24cf095260c64005ca6f21c69f7ed7e8ebb1849c5",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Download Share Production Gate Repair"
+          },
+          {
+            "line": 212,
+            "depth": 2,
+            "text": "Ceiling Gap Still Open"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000801",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Temp-file write followed by rename is visible in current Sentry source. The old completed-repair report was not executed again and does not establish every failure/concurrency behavior.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_file_staging_repair.md",
+        "line": 27,
+        "input_text_sha256": "d383315f0c98b1d0907128251eb7763df76eeb11d4b280802b24fa203d1ff684",
+        "baseline_sha256": "746d0487a0ea0dfe903dc494294d666c587a291ac0d2fd0eb9788be93750a028",
+        "current_sha256": "746d0487a0ea0dfe903dc494294d666c587a291ac0d2fd0eb9788be93750a028",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 23,
+        "baseline_and_current_line_end": 31,
+        "range_sha256": "1ee7004185cfa98881ed4100a2717deccad1f9dd89dbc5a8100223437c07d582",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Test Results — File Staging Initial Repair"
+          },
+          {
+            "line": 15,
+            "depth": 2,
+            "text": "Implementation Under Test"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "version": "observed_working_tree",
+          "line_start": 795,
+          "line_end": 808,
+          "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+          "range_sha256": "cf5d15180d25c8b91eb3d5f209e257c2b7afd7decaf83902b107ced99988d170",
+          "baseline_sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "sentry/cmd/agent/write_file_test.go",
+          "version": "observed_working_tree",
+          "line_start": 15,
+          "line_end": 43,
+          "sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "range_sha256": "7e1ff4b869b0e64df6fce232930adf2e679e583375a0c88e20f3a596b00d03ef",
+          "baseline_sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000813",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Chunk assembly checks SHA256 before rename in the current implementation; focused chunk/hash tests exist. This is static corroboration of the mechanism, not a reproduced July repair/test pass.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_remaining_repairs.md",
+        "line": 50,
+        "input_text_sha256": "39be33364c34998e950e1357d052596113176df640b854b977ca6582d941ab54",
+        "baseline_sha256": "d7e8e9e5d814e0e99d1b8158c39bcc4b9869fb6e112ba1583d4a6d917cca7380",
+        "current_sha256": "d7e8e9e5d814e0e99d1b8158c39bcc4b9869fb6e112ba1583d4a6d917cca7380",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 46,
+        "baseline_and_current_line_end": 54,
+        "range_sha256": "766c99d0d64c2dd58f888147ca40aea308d2e96f47c46a7af0d6dc14af8d7add",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Test Results — Remaining Repair Batch"
+          },
+          {
+            "line": 43,
+            "depth": 2,
+            "text": "Follow-up Repair Batch"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "version": "observed_working_tree",
+          "line_start": 869,
+          "line_end": 887,
+          "sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+          "range_sha256": "8e0ea961fa75c22f97315aa87ee70b08d15219467911335ccfb6ebf67b44064b",
+          "baseline_sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "sentry/cmd/agent/write_file_test.go",
+          "version": "observed_working_tree",
+          "line_start": 45,
+          "line_end": 72,
+          "sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "range_sha256": "52b7f6c7ec6a80fd7fa7197ac5701f9412b0ab6d1330e06ec93159a760d7971b",
+          "baseline_sha256": "85ed48bbbb3f93a1b133ef2ce10f83f56dc7f76b489082abfd50ef4ddbd41fa6",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000816",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The named test supplies synthetic CPU/network numbers and asserts a resource-category threat. It tests a threshold heuristic; it does not establish crypto-miner/DDoS identification or a measured network-rate oracle.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_security_coverage_improvement.md",
+        "line": 42,
+        "input_text_sha256": "1e2f55cd9ba20f65d9087669045e226378adc502212ab63782dbf6f5037225f5",
+        "baseline_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+        "current_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 38,
+        "baseline_and_current_line_end": 46,
+        "range_sha256": "fda3fb70c60c57b4261eecdc62b37066b90366de2053e1ed3b2bd67f2c7b6078",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Security Package Coverage Improvement"
+          },
+          {
+            "line": 27,
+            "depth": 2,
+            "text": "Work Performed"
+          },
+          {
+            "line": 29,
+            "depth": 3,
+            "text": "Added Tests (14 total, all passing)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/security/quarantine_test.go",
+          "version": "observed_working_tree",
+          "line_start": 158,
+          "line_end": 187,
+          "sha256": "d208f1e969a701ef2b311d098e3abecff68ba68d7b527b3c5eda3f10db53d24c",
+          "range_sha256": "24ba81db3a26c36c89309184bdb0ba22378a2ea6dc8f9f88f9841518057d0e53",
+          "baseline_sha256": "d208f1e969a701ef2b311d098e3abecff68ba68d7b527b3c5eda3f10db53d24c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/security/quarantine.go",
+          "version": "observed_working_tree",
+          "line_start": 232,
+          "line_end": 250,
+          "sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23",
+          "range_sha256": "5bce84c989edab0f192f329484a60f18659aa62c8c2eae4a5c9e3bd457fbeb83",
+          "baseline_sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000817",
+      "reviewed": true,
+      "status": "UNKNOWN",
+      "rationale": "The named test supplies a synthetic NetSent value and asserts a network-category alert. This does not establish actual data-exfiltration detection or confirm that the input is a measured MB/s rate.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-08_security_coverage_improvement.md",
+        "line": 45,
+        "input_text_sha256": "6997e106a406b41d9c1accc74467c70acdfc2bf3864a77f12ae043fc18f1aa59",
+        "baseline_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+        "current_sha256": "98b62170a5dd540c76bdfd9d80e0effed0dfd529cb6e42d795c90d1e575aac36",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 41,
+        "baseline_and_current_line_end": 49,
+        "range_sha256": "84012c0418a20609fb7206d3c1c581b4c8f0ddea1e42c0bb7a5a413071da53b3",
+        "heading_ancestry": [
+          {
+            "line": 11,
+            "depth": 1,
+            "text": "Security Package Coverage Improvement"
+          },
+          {
+            "line": 27,
+            "depth": 2,
+            "text": "Work Performed"
+          },
+          {
+            "line": 29,
+            "depth": 3,
+            "text": "Added Tests (14 total, all passing)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/security/quarantine_test.go",
+          "version": "observed_working_tree",
+          "line_start": 245,
+          "line_end": 270,
+          "sha256": "d208f1e969a701ef2b311d098e3abecff68ba68d7b527b3c5eda3f10db53d24c",
+          "range_sha256": "9308cee5b5601855693f646a7426916ca4c6954b8e0bed13c77ec90b7768b972",
+          "baseline_sha256": "d208f1e969a701ef2b311d098e3abecff68ba68d7b527b3c5eda3f10db53d24c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/security/quarantine.go",
+          "version": "observed_working_tree",
+          "line_start": 279,
+          "line_end": 292,
+          "sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23",
+          "range_sha256": "fab75a86b70c2266a4fb49a15599340a8a09bf3c86f141a0f4049db69b1d8c2a",
+          "baseline_sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000855",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Current main registers distributed-memory/object-fabric readiness callbacks. Registration and nonnil/stat checks are not proof that a distributed memory abstraction executes correctly across live cells.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-11_loop3_kernel_os.md",
+        "line": 28,
+        "input_text_sha256": "d7e1976cc4d472161e3d736e74cc61ee1eba05a5bfcdbb15d0cc653e1c693922",
+        "baseline_sha256": "6d984c55de5e8e9a1f479fad2aadcd10ad8145c4ede8766529718da0bd41b00e",
+        "current_sha256": "6d984c55de5e8e9a1f479fad2aadcd10ad8145c4ede8766529718da0bd41b00e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 24,
+        "baseline_and_current_line_end": 32,
+        "range_sha256": "6ea529429b3ea5046a1953fe428bec2b0fb211a311423112037bb6ccc0928c2a",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 3 — Cognitive Kernel is the OS"
+          },
+          {
+            "line": 20,
+            "depth": 2,
+            "text": "Current state"
+          },
+          {
+            "line": 22,
+            "depth": 3,
+            "text": "What already exists (not built this session)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 2388,
+          "line_end": 2392,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "c7d5e08ec0f4921306c8669a78b74049b0bb684a35b34c0335bc8f1847ac1456",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "version": "observed_working_tree",
+          "line_start": 2408,
+          "line_end": 2412,
+          "sha256": "d42b0decb41fb09114756bf708a7320c78b17c4ac873fa831848887e42e28309",
+          "range_sha256": "efee54b8152f3214ec5275edfdc657f40099224c99a9bf8b68aa1b236e3abf3e",
+          "baseline_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000859",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "The named test uses a real WebSocket but its cell is an httptest responder returning protocol validation results. It calls RunDistributed directly with a hard-coded node; it does not execute the advertised full intent-to-real-Sentry pipeline.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-11_loop4_intent_only_execution.md",
+        "line": 32,
+        "input_text_sha256": "67188cdf7a13c4aae8918dd409440fafec2606cc417c769c3bb84a427fc36bde",
+        "baseline_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+        "current_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 28,
+        "baseline_and_current_line_end": 36,
+        "range_sha256": "1733180796886e85f586c7519a867ec4651088ed53f577053e144ef364806ae5",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 4 — Intent-Only Execution Cognition"
+          },
+          {
+            "line": 20,
+            "depth": 2,
+            "text": "What was done"
+          },
+          {
+            "line": 27,
+            "depth": 3,
+            "text": "2. E2E integration tests written (19 tests, all passing)"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 39,
+          "line_end": 50,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "a86c172c5f45e6670b15b20072c6df987f84b336f58e073f6b1f3ecc54fafb6d",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 78,
+          "line_end": 86,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "1b1fe32a3ca7d5fc35caf3a328bc676449f013b0c9e6917755fc9b1786b68083",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 138,
+          "line_end": 161,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "aaa21c427813ff51f8e8c482a729749f0908751002d8cb27d62480ddc1e22292",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000863",
+      "reviewed": true,
+      "status": "CONTRADICTED_BY_SOURCE",
+      "rationale": "The named E2E fixture simulates the cell with an in-process validation responder. Registry/executor/transport are real, but describing this fixture as execution on real local cells overstates what its assertions establish.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-11_loop4_intent_only_execution.md",
+        "line": 95,
+        "input_text_sha256": "18c291eff609016c7bfba597719b0ef436bfa0cf4e2062d1037b1b3160855d95",
+        "baseline_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+        "current_sha256": "136ab0ce5ea737822125bc91d633b172f2f1c489de0ebdd175d514656589f11b",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 91,
+        "baseline_and_current_line_end": 99,
+        "range_sha256": "9373d1810fd6389a9994de54445b019f1aed9bb3c70aacc0382840dc1aa37fd9",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 4 — Intent-Only Execution Cognition"
+          },
+          {
+            "line": 89,
+            "depth": 2,
+            "text": "LOOP 4 EXIT criteria assessment"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 39,
+          "line_end": 50,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "a86c172c5f45e6670b15b20072c6df987f84b336f58e073f6b1f3ecc54fafb6d",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 78,
+          "line_end": 86,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "1b1fe32a3ca7d5fc35caf3a328bc676449f013b0c9e6917755fc9b1786b68083",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "version": "observed_working_tree",
+          "line_start": 157,
+          "line_end": 161,
+          "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+          "range_sha256": "181c84e60b98f3cb1c9c804873f713a213fc027f0c60434ec8ab48e62f937f41",
+          "baseline_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000879",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The TTL test sets 300ms lifespan, sleeps 350ms, calls Tick, then checks restart and surviving-node workload state. It is an in-process fixture test, not a current real-process or timing-guarantee result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-12_progress_report.md",
+        "line": 19,
+        "input_text_sha256": "e70ce275cfcecc4da2a270e419c160aedd0238a343c4c395bd73c2326fa7c896",
+        "baseline_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "current_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 15,
+        "baseline_and_current_line_end": 23,
+        "range_sha256": "488c8b488221a9f72d541188607814982458ec3b9fa37d8d6614a233695314c2",
+        "heading_ancestry": [
+          {
+            "line": 3,
+            "depth": 2,
+            "text": "Loop Status: LOOP 5 (Active) â€” UCF small Weave = one computer"
+          },
+          {
+            "line": 5,
+            "depth": 3,
+            "text": "Completed This Session"
+          },
+          {
+            "line": 15,
+            "depth": 4,
+            "text": "LOOP 5 â€” UCF small Weave = one computer â³ IN PROGRESS"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+          "version": "observed_working_tree",
+          "line_start": 99,
+          "line_end": 154,
+          "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "range_sha256": "b37f269b2993183674ee2ff115d83ed453273d192e9251099455e9ca6b3409fb",
+          "baseline_sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "version": "observed_working_tree",
+          "line_start": 77,
+          "line_end": 95,
+          "sha256": "2b32f636293f8d64f0dfaf36efe1eaa23639430334a329b36222b9a0661c788d",
+          "range_sha256": "0ba840f034f03918708a7ca186aa9e58f16548603d59b0f97d2dccae11ebc594",
+          "baseline_sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000880",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The concurrent-restart test launches ten RestartNode calls and checks ten statuses and positive restart counts. Source does not establish a current race-detector pass or safety of every interleaving.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-12_progress_report.md",
+        "line": 20,
+        "input_text_sha256": "6dfd62756749be864254f7760f9804d154e2b1e54b450778c1cef327daae92c8",
+        "baseline_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "current_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 16,
+        "baseline_and_current_line_end": 24,
+        "range_sha256": "00dd1c8fadf3424d951dd083bf71ceab9875ba8d28efd7cd8b03928260678c65",
+        "heading_ancestry": [
+          {
+            "line": 3,
+            "depth": 2,
+            "text": "Loop Status: LOOP 5 (Active) â€” UCF small Weave = one computer"
+          },
+          {
+            "line": 5,
+            "depth": 3,
+            "text": "Completed This Session"
+          },
+          {
+            "line": 15,
+            "depth": 4,
+            "text": "LOOP 5 â€” UCF small Weave = one computer â³ IN PROGRESS"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+          "version": "observed_working_tree",
+          "line_start": 378,
+          "line_end": 407,
+          "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "range_sha256": "cd9d11bafe788189646de2df10d538721bc5b6f52a994121fcc79b677823f8a3",
+          "baseline_sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000881",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The named test seeds three workloads and marks one node crashed, then checks workload states after Tick. It does not compile a user intent or prove completion of actual remote processes; the old pass was not rerun.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-12_progress_report.md",
+        "line": 22,
+        "input_text_sha256": "eb4d7b5ab9da7356b83e89aa56b3ba60c3d8fb5a5a331f531cb9041a839e3b37",
+        "baseline_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "current_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 18,
+        "baseline_and_current_line_end": 26,
+        "range_sha256": "e812bcb6ceda254cb17684ce2ee31e47e8b62faed74bee034d9d4d74282144ca",
+        "heading_ancestry": [
+          {
+            "line": 3,
+            "depth": 2,
+            "text": "Loop Status: LOOP 5 (Active) â€” UCF small Weave = one computer"
+          },
+          {
+            "line": 5,
+            "depth": 3,
+            "text": "Completed This Session"
+          },
+          {
+            "line": 15,
+            "depth": 4,
+            "text": "LOOP 5 â€” UCF small Weave = one computer â³ IN PROGRESS"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+          "version": "observed_working_tree",
+          "line_start": 157,
+          "line_end": 205,
+          "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "range_sha256": "b37e96e13c2fbc244a992298fc0fac256d4a0716a68c354a9dd05a69faa1cd6e",
+          "baseline_sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "version": "observed_working_tree",
+          "line_start": 77,
+          "line_end": 95,
+          "sha256": "2b32f636293f8d64f0dfaf36efe1eaa23639430334a329b36222b9a0661c788d",
+          "range_sha256": "0ba840f034f03918708a7ca186aa9e58f16548603d59b0f97d2dccae11ebc594",
+          "baseline_sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000884",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The report explicitly says it is not claiming production-grade, secure, ceiling-level, complete or fully optimized. This is a disclaimer rather than a successful verification result.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-12_progress_report.md",
+        "line": 57,
+        "input_text_sha256": "532ca485034f74dd00dc136644387b7d3b4a45d138d1f360c87d65918230931f",
+        "baseline_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "current_sha256": "78ab4ff5d92ac2c5e0da0c46b18d556d16da8f0706afaa682bb86cc34de78c8e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 53,
+        "baseline_and_current_line_end": 61,
+        "range_sha256": "cab59d005e463f0fbde00a77e55a9a1097e4c40b2375e5699c8b74296dcff594",
+        "heading_ancestry": [
+          {
+            "line": 3,
+            "depth": 2,
+            "text": "Loop Status: LOOP 5 (Active) â€” UCF small Weave = one computer"
+          },
+          {
+            "line": 54,
+            "depth": 3,
+            "text": "Trust Score: **88/100**"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000889",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The approximately 47ms healing result is a dated observation. A system-tagged real-process healing test exists, but its presence does not reproduce that latency or establish a current service-level guarantee.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop1_data_dir_production.md",
+        "line": 58,
+        "input_text_sha256": "451f42b6dc90f0c913fbf9cf457e276cdc424aee294fe2bac5719655f7114fb3",
+        "baseline_sha256": "b0693a763d91c6c1102471bb05e5fc18df31968692635efa1276ea81268820ea",
+        "current_sha256": "b0693a763d91c6c1102471bb05e5fc18df31968692635efa1276ea81268820ea",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 54,
+        "baseline_and_current_line_end": 62,
+        "range_sha256": "f88740285befdd6b3d0fa7b04f7205f49d8c5f90d6f46080d3e93bc589545984",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 1 — Production-grade data directory + flaky test fixes"
+          },
+          {
+            "line": 15,
+            "depth": 2,
+            "text": "What changed"
+          },
+          {
+            "line": 53,
+            "depth": 3,
+            "text": "6. Real-process system tests all PASS"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/system_heal_test.go",
+          "version": "observed_working_tree",
+          "line_start": 1,
+          "line_end": 24,
+          "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "range_sha256": "c59238bd88faa61a1d19b7650eeb1f3ef60504b4b1ec28460c370ed8a275ad8f",
+          "baseline_sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/lifecycle/system_heal_test.go",
+          "version": "observed_working_tree",
+          "line_start": 98,
+          "line_end": 126,
+          "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "range_sha256": "b71f924a69f89094920838d2c001536dd5f7215743c079d84b24b522fd75af8f",
+          "baseline_sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000891",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The old 18ms PASS concerns the in-process crash/migration fixture. Current assertions accept Running or Deploying workload state and the cell responder validates commands; actual remote workload completion is not established.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop5_mode_a_integration.md",
+        "line": 26,
+        "input_text_sha256": "4cfe13e07a161c57dda1ba9256996099dafe77457c692b88709bd07f4d3eff45",
+        "baseline_sha256": "d898d12bbc1b7babd26900e3ae5acdae27f970a4dc4caeb0b6c41eecdc7880ca",
+        "current_sha256": "d898d12bbc1b7babd26900e3ae5acdae27f970a4dc4caeb0b6c41eecdc7880ca",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 22,
+        "baseline_and_current_line_end": 30,
+        "range_sha256": "4f2d67ac5c18bdab618003e408c776aea07f04f2ec951046ee2955195c103d39",
+        "heading_ancestry": [
+          {
+            "line": 12,
+            "depth": 1,
+            "text": "LOOP 5 Mode A - integration heal assertions"
+          },
+          {
+            "line": 23,
+            "depth": 2,
+            "text": "Results"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+          "version": "observed_working_tree",
+          "line_start": 24,
+          "line_end": 76,
+          "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "range_sha256": "2cd0a34a0ed1f670bfedb19c7a662b2ea9603b67641ee4844889e883958077eb",
+          "baseline_sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "version": "observed_working_tree",
+          "line_start": 77,
+          "line_end": 95,
+          "sha256": "2b32f636293f8d64f0dfaf36efe1eaa23639430334a329b36222b9a0661c788d",
+          "range_sha256": "0ba840f034f03918708a7ca186aa9e58f16548603d59b0f97d2dccae11ebc594",
+          "baseline_sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000896",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The recorded 11-second pass and 52ms heal latency are historical process-test output. The test explicitly triggers the crash API and polls workload state; no new run or performance guarantee is established.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop5_system_process_heal.md",
+        "line": 26,
+        "input_text_sha256": "9e852aa75c5b82396d8ee4c41a99d67df8c93ed620e48abd6ea5da5c0b7520ed",
+        "baseline_sha256": "fa5be157d50445e16ab8d6176f90d5c0f2c8beec5c387cabf377aff13ef56ad5",
+        "current_sha256": "fa5be157d50445e16ab8d6176f90d5c0f2c8beec5c387cabf377aff13ef56ad5",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 22,
+        "baseline_and_current_line_end": 30,
+        "range_sha256": "b034dabfaabc3870df7383b76a1f5a3fc7618a2622bf7166cf3828810d433ad5",
+        "heading_ancestry": [
+          {
+            "line": 26,
+            "depth": 1,
+            "text": "PASS ~11s, heal latency ~52ms after crash API"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/lifecycle/system_heal_test.go",
+          "version": "observed_working_tree",
+          "line_start": 98,
+          "line_end": 126,
+          "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "range_sha256": "b71f924a69f89094920838d2c001536dd5f7215743c079d84b24b522fd75af8f",
+          "baseline_sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000900",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "Registry source feeds transfer observations into the configured transport observer, with tests for observation-driven selection. This corroborates an observation path, not current production learning or the old reported PASS.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_execute_registry_observe.md",
+        "line": 56,
+        "input_text_sha256": "590bffa4a223ca14779c1b814da641097230fd20cde150e1661c3302fb59d003",
+        "baseline_sha256": "a02657b6ffe79878653e54e269b5c95f423bf11eed1c8d49165d3362925a4f13",
+        "current_sha256": "a02657b6ffe79878653e54e269b5c95f423bf11eed1c8d49165d3362925a4f13",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 52,
+        "baseline_and_current_line_end": 59,
+        "range_sha256": "7a77c3e492cc838b80ab8c13a244a40f3973eefff4d821c01992b27b0e4ee128",
+        "heading_ancestry": [
+          {
+            "line": 50,
+            "depth": 1,
+            "text": "ok"
+          },
+          {
+            "line": 55,
+            "depth": 2,
+            "text": "Brutal honesty"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "version": "observed_working_tree",
+          "line_start": 64,
+          "line_end": 85,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "32541091a19ffdf144890465830a502377138d495e10db1f849780d09862bb77",
+          "baseline_sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "version": "observed_working_tree",
+          "line_start": 414,
+          "line_end": 425,
+          "sha256": "980ac325a812f4c6d755eebab79dccb520385091b9cc72d7376fe1229dc37a03",
+          "range_sha256": "58a6d4f2f0273dc9d638dfef64ca4f30bb35221ede49a80984b2891bd505e12f",
+          "baseline_sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+          "baseline_same_bytes": false,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/adaptivetransport/observe_test.go",
+          "version": "observed_working_tree",
+          "line_start": 9,
+          "line_end": 21,
+          "sha256": "558316b3f4d93c44e1bcadb401613c8bf14fd2b9529f21869a4cfed5c067c54c",
+          "range_sha256": "2fcd7d427481be5787f1bf06b5411986ebda25bf9e39feabe5ef1d37db190caf",
+          "baseline_sha256": "558316b3f4d93c44e1bcadb401613c8bf14fd2b9529f21869a4cfed5c067c54c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000904",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The failure-deprioritization test explicitly injects recorded paths and twelve failed observations, then checks WebSocket preference. This is scoped adaptive scoring coverage, not a reproduced real network-outage benchmark.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_failure_deprioritize.md",
+        "line": 42,
+        "input_text_sha256": "69931cab20868ca9ae22eb56a3dedc3fe4a29ac50ac8f448e4ee4c37c07cfd6f",
+        "baseline_sha256": "592eb2e22f75b7ada87924a1d69f0faf9f2be41b4b8df5e3433ab1ad4748e0bf",
+        "current_sha256": "592eb2e22f75b7ada87924a1d69f0faf9f2be41b4b8df5e3433ab1ad4748e0bf",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 38,
+        "baseline_and_current_line_end": 45,
+        "range_sha256": "e36a89daf4452068695866579a056c882663b5a2e0ae5d847da3402be8a0ce2f",
+        "heading_ancestry": [
+          {
+            "line": 36,
+            "depth": 1,
+            "text": "PASS"
+          },
+          {
+            "line": 41,
+            "depth": 2,
+            "text": "Brutal honesty"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/adaptivetransport/observe_test.go",
+          "version": "observed_working_tree",
+          "line_start": 44,
+          "line_end": 85,
+          "sha256": "558316b3f4d93c44e1bcadb401613c8bf14fd2b9529f21869a4cfed5c067c54c",
+          "range_sha256": "15acffae17a267e561c54c0ee5ccdee501efbbfd5f41bce5b738b912f1768120",
+          "baseline_sha256": "558316b3f4d93c44e1bcadb401613c8bf14fd2b9529f21869a4cfed5c067c54c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000907",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Multipath distributed transport complete is under the document’s NOT true heading. The context rejects this assertion.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_recommend_dial_deterministic.md",
+        "line": 60,
+        "input_text_sha256": "5ae39715d916c97b7da841c640e02391b0b225ddb671b498149ac92aa10b964d",
+        "baseline_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "current_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 56,
+        "baseline_and_current_line_end": 64,
+        "range_sha256": "8604edee3a3afaa90fdf3f8771e5362edba66e15c730745658cd4079d08c3370",
+        "heading_ancestry": [
+          {
+            "line": 54,
+            "depth": 1,
+            "text": "ok ~23s"
+          },
+          {
+            "line": 57,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000908",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Autonomous distributed transport healer complete is under NOT true. The lexical hit is an explicitly rejected completion statement.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_recommend_dial_deterministic.md",
+        "line": 61,
+        "input_text_sha256": "d0376ca6aad9393344601218668f26b99d24edb12074c0f84934d6d22da7b4da",
+        "baseline_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "current_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 57,
+        "baseline_and_current_line_end": 65,
+        "range_sha256": "d8b8ae09bcd4dc4001b4c06c116c1fb008ebf8d7f3d82aff1310301158517e03",
+        "heading_ancestry": [
+          {
+            "line": 54,
+            "depth": 1,
+            "text": "ok ~23s"
+          },
+          {
+            "line": 57,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000909",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "AIR ceiling-level production-ready complete is under NOT true. This is not a positive readiness claim.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop6_recommend_dial_deterministic.md",
+        "line": 62,
+        "input_text_sha256": "7008f394dcc75c331d150efad00728042b16d14c7abeabc3a2ab8755822ac9b2",
+        "baseline_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "current_sha256": "d34942a22190eb374239afb3100c435a90586d8acbdab6ded3b9b8240bf17d84",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 58,
+        "baseline_and_current_line_end": 66,
+        "range_sha256": "76f257d59c8069b987aa473cb75968dd2645905229a3041b3b2327bb8e68d607",
+        "heading_ancestry": [
+          {
+            "line": 54,
+            "depth": 1,
+            "text": "ok ~23s"
+          },
+          {
+            "line": 57,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000912",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "CellBackend issues file commands and focused tests use a diskCommandSender with a real temporary filesystem. That supports a bounded disk-backed mechanism, not a fresh multi-host or fully distributed-memory proof.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_real_object_cell.md",
+        "line": 54,
+        "input_text_sha256": "d5325c668203f2b3dd486d25c30fe461681f76854b58c9b165aa5608154e4647",
+        "baseline_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+        "current_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 50,
+        "baseline_and_current_line_end": 57,
+        "range_sha256": "08de6abc41fab9cd07ba972ea7be0a932e92cb914219155f98d12af323acbe2c",
+        "heading_ancestry": [
+          {
+            "line": 47,
+            "depth": 1,
+            "text": "PASS (StoreLoad real disk, PutGet after memory removed, fail-closed Put)"
+          },
+          {
+            "line": 53,
+            "depth": 2,
+            "text": "Brutal honesty"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/objectfabric/cell_backend.go",
+          "version": "observed_working_tree",
+          "line_start": 62,
+          "line_end": 104,
+          "sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+          "range_sha256": "23f051c04152ef4f50f52db2d13c44ef7b8223235c71189a3d5e377f90c0c989",
+          "baseline_sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/objectfabric/cell_backend.go",
+          "version": "observed_working_tree",
+          "line_start": 107,
+          "line_end": 130,
+          "sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+          "range_sha256": "96afd7a4884983107245510a30b1447127b12644101bda97930b4d4d73acd2eb",
+          "baseline_sha256": "3b88dfcb37ffe0e51065d8ebb704bffe875962978cf974ab57d5d8c8cdd3000c",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/objectfabric/cell_backend_test.go",
+          "version": "observed_working_tree",
+          "line_start": 135,
+          "line_end": 203,
+          "sha256": "df91e52f9d5d42fe34e3ab42ac2b9f46ceb3392439b71a0600b81a95059b62b4",
+          "range_sha256": "6cc3092d874657731e2affb9fe03d61ce2d52d16604d0877736e0db2e87501ba",
+          "baseline_sha256": "df91e52f9d5d42fe34e3ab42ac2b9f46ceb3392439b71a0600b81a95059b62b4",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000913",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The line explicitly lists full multi-cell memory, second-Core locality and production/world-class claims as Not true. It does not certify those capabilities.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_real_object_cell.md",
+        "line": 55,
+        "input_text_sha256": "9e58277bf99e743e7a070e4eed5bb0043d00c5b8d9fbe9b147eef36d81772eda",
+        "baseline_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+        "current_sha256": "362d0c9c909a0ee0c83f55274e3cb158b304efcdb7c601a7418dd7e1a278c7dc",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 51,
+        "baseline_and_current_line_end": 57,
+        "range_sha256": "5a6a223e00ff3c4d1f1f764ef6623c8b0e0e5363dd73a8704207ab09663c95be",
+        "heading_ancestry": [
+          {
+            "line": 47,
+            "depth": 1,
+            "text": "PASS (StoreLoad real disk, PutGet after memory removed, fail-closed Put)"
+          },
+          {
+            "line": 53,
+            "depth": 2,
+            "text": "Brutal honesty"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000915",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Full distributed-memory implementation, a consistent-hash ring and Reed–Solomon repair are listed under Not true. No completion inference is warranted.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_system_object_put_get_delete.md",
+        "line": 34,
+        "input_text_sha256": "0d0edefbcbc2c2c9a158ec807eb783f9ab06249084c8c107be172d60d385ce1d",
+        "baseline_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+        "current_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 30,
+        "baseline_and_current_line_end": 38,
+        "range_sha256": "dc2e4db4dcbb117692b59d9b5daf3d5810c7ddc572cdd8b1e4690d4e3a15aa6a",
+        "heading_ancestry": [
+          {
+            "line": 31,
+            "depth": 1,
+            "text": "locations=[memory cell:cell-b cell:cell-a]"
+          },
+          {
+            "line": 33,
+            "depth": 2,
+            "text": "Not true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000916",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "AIR ceiling-level completion appears under Not true and is explicitly disclaimed.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop7_system_object_put_get_delete.md",
+        "line": 36,
+        "input_text_sha256": "0eb4ad79a9621e61d0b5439c7a0a951c9fc06676285d1df8fd4c1a9148534bdc",
+        "baseline_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+        "current_sha256": "e9d86e3b5e2cb77e7a8bd2e1e7ff197d184f1a96bc499ce378479359fc4b37e9",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 32,
+        "baseline_and_current_line_end": 38,
+        "range_sha256": "bde21daac5a877ff6c67d09493ad4be4820702c1b975f7014f5bd0a47b7ed181",
+        "heading_ancestry": [
+          {
+            "line": 31,
+            "depth": 1,
+            "text": "locations=[memory cell:cell-b cell:cell-a]"
+          },
+          {
+            "line": 33,
+            "depth": 2,
+            "text": "Not true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000918",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "AIR ceiling-level completion is listed under NOT true. This does not assert that the knowledge-loop work completed the whole runtime.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop8_knowledge_closed_loop.md",
+        "line": 65,
+        "input_text_sha256": "7008f394dcc75c331d150efad00728042b16d14c7abeabc3a2ab8755822ac9b2",
+        "baseline_sha256": "0ac6b56531455b87ec17cfbdb9cf0f9ea9a23ddacf7d2a0e9650422436762277",
+        "current_sha256": "0ac6b56531455b87ec17cfbdb9cf0f9ea9a23ddacf7d2a0e9650422436762277",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 61,
+        "baseline_and_current_line_end": 69,
+        "range_sha256": "aac4e23f3122358c2987b68d923ebe07d110f54e89ff2d8c141beef124ea6855",
+        "heading_ancestry": [
+          {
+            "line": 31,
+            "depth": 1,
+            "text": "PASS TestEngine_RecordOutcome_KnowledgeObserve"
+          },
+          {
+            "line": 59,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000920",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "AIR ceiling-level completion is listed under NOT true. Policy apply/rollback work is not presented as whole-runtime completion on this line.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop9_evolution_policy_apply_rollback.md",
+        "line": 59,
+        "input_text_sha256": "7008f394dcc75c331d150efad00728042b16d14c7abeabc3a2ab8755822ac9b2",
+        "baseline_sha256": "d6a8b97c3d969b6cd7d956bba869be1f08335ddda09e01e546f03ca661b9e755",
+        "current_sha256": "d6a8b97c3d969b6cd7d956bba869be1f08335ddda09e01e546f03ca661b9e755",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 55,
+        "baseline_and_current_line_end": 63,
+        "range_sha256": "441147d7b25a2ba0fb59519746b9d35cd995507f05723b190fcd7700e7af635a",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 9 v1 - Evolution Engine with teeth"
+          },
+          {
+            "line": 54,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000922",
+      "reviewed": true,
+      "status": "HISTORICAL_NOT_REPRODUCED",
+      "rationale": "The weight 0.295, applied-runtime count and two-live-node observation belong to the dated real-process report. The system-tagged policy test exists; no current execution receipt or general improvement result was established.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop9_real_process_evolution.md",
+        "line": 26,
+        "input_text_sha256": "ad8b75337656a80e81d7cb63eb4925bdcd36b557033cf7e78260ebcc4c54bc6c",
+        "baseline_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+        "current_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 22,
+        "baseline_and_current_line_end": 30,
+        "range_sha256": "c5493ba80d3032a40f0cd8a79dd3a05eba3cbc03921a9f4a27b3ae76d3b17cfc",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 9 real - Core + 2 sentry evolution apply"
+          },
+          {
+            "line": 19,
+            "depth": 2,
+            "text": "Real path"
+          }
+        ]
+      },
+      "source_evidence": [
+        {
+          "path": "nexus/internal/evolution/system_evolution_test.go",
+          "version": "observed_working_tree",
+          "line_start": 20,
+          "line_end": 24,
+          "sha256": "c85191ae03ddc86029d6e46a3c9db794786e129a1de989f678c506e8da87deff",
+          "range_sha256": "335b5974c91d6fc99e5e603df80c974c241ed13eb89a8f5aeffeff218f69dc18",
+          "baseline_sha256": "c85191ae03ddc86029d6e46a3c9db794786e129a1de989f678c506e8da87deff",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        },
+        {
+          "path": "nexus/internal/evolution/system_evolution_test.go",
+          "version": "observed_working_tree",
+          "line_start": 134,
+          "line_end": 153,
+          "sha256": "c85191ae03ddc86029d6e46a3c9db794786e129a1de989f678c506e8da87deff",
+          "range_sha256": "eaa30a7dddc31ebf117e06f8591b855fbf145974f371d312cf84fb1cdcbdbc86",
+          "baseline_sha256": "c85191ae03ddc86029d6e46a3c9db794786e129a1de989f678c506e8da87deff",
+          "baseline_same_bytes": true,
+          "meaning": "Static source/test text only; not an executed test receipt."
+        }
+      ],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000923",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "AIR ceiling-level completion is under NOT true. It is an explicit limit on the process-test claim.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-14_loop9_real_process_evolution.md",
+        "line": 40,
+        "input_text_sha256": "7008f394dcc75c331d150efad00728042b16d14c7abeabc3a2ab8755822ac9b2",
+        "baseline_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+        "current_sha256": "a404f4c6f3e88ef9bbab3798fecbfa7d8435b5b4ea5c2569769d2f75b0c2e06c",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 36,
+        "baseline_and_current_line_end": 44,
+        "range_sha256": "5494051bf303383ca1e0e2c895662ab009fb697540c85a85f1f186fc9d060085",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 9 real - Core + 2 sentry evolution apply"
+          },
+          {
+            "line": 36,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000925",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "The context explicitly records that the full all-package test run was not completed in that session. It supplies no positive full-suite PASS.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-15_loop0_rebaseline.md",
+        "line": 33,
+        "input_text_sha256": "cc64fe4d3b2a2fcbce3b5ca81984d24918d05ef63b8123dc3659a7a44c3c766c",
+        "baseline_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+        "current_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 29,
+        "baseline_and_current_line_end": 37,
+        "range_sha256": "5307df8de0029fc42645a9548bf1ee3c7a8ea8afdadb8a533cd6add83827a6a0",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 0 - Rebaseline (FABRIC-STEP-0-1 T0)"
+          },
+          {
+            "line": 31,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000926",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Ceiling-level production-ready is under NOT true. No current readiness certification is asserted.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-15_loop0_rebaseline.md",
+        "line": 36,
+        "input_text_sha256": "6897e365bf3d296f3234278f1097132c7e11caa95bfc85f2af3a66d3dfa94e36",
+        "baseline_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+        "current_sha256": "0ad37fbbd8555455362bdb749f31a094afbba8cabb4e22b88cea0a9d001cd066",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 32,
+        "baseline_and_current_line_end": 40,
+        "range_sha256": "5757e2c943be3c32d017937b678ccd4295fc8c22eb1e0cde52a6f7d641d2e1b3",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 0 - Rebaseline (FABRIC-STEP-0-1 T0)"
+          },
+          {
+            "line": 31,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000928",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Ceiling-level, production-ready and organism-complete are under NOT true. The candidate is a disclaimer.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_exit.md",
+        "line": 63,
+        "input_text_sha256": "abcf8a33d142ade05ed29c9d200811377b41a86695c4e2891ebc02db70cb32cd",
+        "baseline_sha256": "8e1a9b60a4d6e5e763552fd4f4b205da8fb5a24f678f0aaf9d5208c9788c77a1",
+        "current_sha256": "8e1a9b60a4d6e5e763552fd4f4b205da8fb5a24f678f0aaf9d5208c9788c77a1",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 59,
+        "baseline_and_current_line_end": 67,
+        "range_sha256": "a17226d4017b6e10aa6f07fba2d9edd3a95e13b9103e73ce56cc59bb4941bd67",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 1 EXIT — Runtime Survival"
+          },
+          {
+            "line": 58,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000931",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "LOOP 5 kill/migrate reverified this session is listed under NOT true. Reading the bullet alone would reverse the document’s meaning.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_security_data_dir.md",
+        "line": 49,
+        "input_text_sha256": "92b9b4efd14dc0ef5cb8647b4fd68be67884e7a74b2427d38f48363ac5b514e5",
+        "baseline_sha256": "a549d7c6102e42fe2cde7880bba81cd3d181eb71502dc0979a0d65118b99311e",
+        "current_sha256": "a549d7c6102e42fe2cde7880bba81cd3d181eb71502dc0979a0d65118b99311e",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 45,
+        "baseline_and_current_line_end": 53,
+        "range_sha256": "cf3e4b3da5e4cf7bb26069d528db3a9f72aa7d370d488f609928f07d1916afce",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "LOOP 1 - Data dir + WS/client auth + API bearer (real processes)"
+          },
+          {
+            "line": 43,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    },
+    {
+      "id": "candidate-000933",
+      "reviewed": true,
+      "status": "NONASSERTIVE",
+      "rationale": "Ceiling-level production-ready appears under NOT true. The candidate does not claim that the residual repairs establish whole-system readiness.",
+      "candidate": {
+        "path": "vault/verification/vps-manager/test_results/2026-07-15_loop1_state_guest_residual.md",
+        "line": 50,
+        "input_text_sha256": "4c08060e7d7c9534b9906f7c4c96b7e21b7e8c4284d6f461c1820f98654821b2",
+        "baseline_sha256": "ca04108b359681fcfea67b4e8a548364d2c7582ed7d541a2e4ec7e633aa54d44",
+        "current_sha256": "ca04108b359681fcfea67b4e8a548364d2c7582ed7d541a2e4ec7e633aa54d44",
+        "same_bytes": true,
+        "line_matches_input_after_trimming": true,
+        "normalization": "Leading/trailing whitespace only; no semantic normalization."
+      },
+      "context": {
+        "baseline_and_current_line_start": 46,
+        "baseline_and_current_line_end": 51,
+        "range_sha256": "9b9bf81c62816f6f18f514c5857e79538d68c4e6f5312deb82e8cb9bacbf310d",
+        "heading_ancestry": [
+          {
+            "line": 13,
+            "depth": 1,
+            "text": "Residual STEP-0-1 implementation"
+          },
+          {
+            "line": 45,
+            "depth": 2,
+            "text": "NOT true"
+          }
+        ]
+      },
+      "source_evidence": [],
+      "current_execution": "NOT_RUN",
+      "historical_pass_is_current_proof": false
+    }
+  ],
+  "not_reviewed": {
+    "status": "NOT_REVIEWED",
+    "count": 143,
+    "ids": [
+      "candidate-000721",
+      "candidate-000722",
+      "candidate-000723",
+      "candidate-000725",
+      "candidate-000726",
+      "candidate-000732",
+      "candidate-000733",
+      "candidate-000735",
+      "candidate-000739",
+      "candidate-000740",
+      "candidate-000741",
+      "candidate-000742",
+      "candidate-000743",
+      "candidate-000744",
+      "candidate-000745",
+      "candidate-000752",
+      "candidate-000753",
+      "candidate-000756",
+      "candidate-000757",
+      "candidate-000762",
+      "candidate-000765",
+      "candidate-000766",
+      "candidate-000767",
+      "candidate-000771",
+      "candidate-000772",
+      "candidate-000773",
+      "candidate-000775",
+      "candidate-000779",
+      "candidate-000780",
+      "candidate-000784",
+      "candidate-000786",
+      "candidate-000787",
+      "candidate-000789",
+      "candidate-000790",
+      "candidate-000791",
+      "candidate-000792",
+      "candidate-000793",
+      "candidate-000794",
+      "candidate-000796",
+      "candidate-000797",
+      "candidate-000798",
+      "candidate-000800",
+      "candidate-000802",
+      "candidate-000803",
+      "candidate-000804",
+      "candidate-000805",
+      "candidate-000806",
+      "candidate-000807",
+      "candidate-000808",
+      "candidate-000809",
+      "candidate-000810",
+      "candidate-000811",
+      "candidate-000812",
+      "candidate-000814",
+      "candidate-000815",
+      "candidate-000818",
+      "candidate-000819",
+      "candidate-000820",
+      "candidate-000821",
+      "candidate-000822",
+      "candidate-000823",
+      "candidate-000824",
+      "candidate-000825",
+      "candidate-000826",
+      "candidate-000827",
+      "candidate-000828",
+      "candidate-000829",
+      "candidate-000830",
+      "candidate-000831",
+      "candidate-000832",
+      "candidate-000833",
+      "candidate-000834",
+      "candidate-000835",
+      "candidate-000836",
+      "candidate-000837",
+      "candidate-000838",
+      "candidate-000839",
+      "candidate-000840",
+      "candidate-000841",
+      "candidate-000842",
+      "candidate-000843",
+      "candidate-000844",
+      "candidate-000845",
+      "candidate-000846",
+      "candidate-000847",
+      "candidate-000848",
+      "candidate-000849",
+      "candidate-000850",
+      "candidate-000851",
+      "candidate-000852",
+      "candidate-000853",
+      "candidate-000854",
+      "candidate-000856",
+      "candidate-000857",
+      "candidate-000858",
+      "candidate-000860",
+      "candidate-000861",
+      "candidate-000862",
+      "candidate-000864",
+      "candidate-000865",
+      "candidate-000866",
+      "candidate-000867",
+      "candidate-000868",
+      "candidate-000869",
+      "candidate-000870",
+      "candidate-000871",
+      "candidate-000872",
+      "candidate-000873",
+      "candidate-000874",
+      "candidate-000875",
+      "candidate-000876",
+      "candidate-000877",
+      "candidate-000878",
+      "candidate-000882",
+      "candidate-000883",
+      "candidate-000885",
+      "candidate-000886",
+      "candidate-000887",
+      "candidate-000888",
+      "candidate-000890",
+      "candidate-000892",
+      "candidate-000893",
+      "candidate-000894",
+      "candidate-000895",
+      "candidate-000897",
+      "candidate-000898",
+      "candidate-000899",
+      "candidate-000901",
+      "candidate-000902",
+      "candidate-000903",
+      "candidate-000905",
+      "candidate-000906",
+      "candidate-000910",
+      "candidate-000911",
+      "candidate-000914",
+      "candidate-000917",
+      "candidate-000919",
+      "candidate-000921",
+      "candidate-000924",
+      "candidate-000927",
+      "candidate-000929",
+      "candidate-000930",
+      "candidate-000932"
+    ],
+    "reason": "Stopped at user-requested freeze before finalizing these candidate judgments. No continuation or further audit is planned."
+  },
+  "limitations": [
+    "This checkpoint is intentionally partial: denominator 213; only finalized records count as reviewed.",
+    "Static contradictions are limited to the exact documented propositions and cited source; they do not establish runtime failures.",
+    "Existing threshold tests do not establish real malware identification, simulated cell responders do not prove real Sentry command execution, and historic timings are not current service guarantees.",
+    "Master owns immutable-cluster/current validation. Its parallel results are not inferred or incorporated without source-bound evidence.",
+    "No source re-scan or broader audit follows this freeze."
+  ]
+}

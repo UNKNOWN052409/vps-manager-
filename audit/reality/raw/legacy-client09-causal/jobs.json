@@ -1,0 +1,82 @@
+[
+  {
+    "id": "LEGACY-CLIENT09-RED",
+    "go": true,
+    "scope": "Actual legacy CLI credential transport over loopback for 24 generated tokens; compiled source-bound causal red",
+    "cohort_id": "legacy-client09-credential-transport-causal",
+    "attempt_id": "legacy-client09-red-attempt01",
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^TestLegacyClientCredentialTransportProperties$",
+          "./cmd/client"
+        ],
+        "cwd": "sentry",
+        "timeout_seconds": 210,
+        "min_tests": 25,
+        "expected_exit": 1,
+        "required_output": [
+          "\"Action\":\"fail\"[^\\n]*\"Test\":\"TestLegacyClientCredentialTransportProperties\"",
+          "credential was not carried in the authorization header",
+          "credential query parameter reached the peer"
+        ],
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "undefined:",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ]
+      }
+    ],
+    "job_sha256": "f15f87b331be83edde2a1f6914a2506b17fc83989ca1eec46bb2e8ac78e5e962"
+  },
+  {
+    "id": "LEGACY-CLIENT09-GREEN",
+    "go": true,
+    "scope": "Actual legacy CLI credential transport over loopback for 24 generated tokens; compiled source-bound causal green",
+    "cohort_id": "legacy-client09-credential-transport-causal",
+    "attempt_id": "legacy-client09-green-attempt01",
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^TestLegacyClientCredentialTransportProperties$",
+          "./cmd/client"
+        ],
+        "cwd": "sentry",
+        "timeout_seconds": 210,
+        "min_tests": 25,
+        "expected_exit": 0,
+        "required_output": [
+          "\"Action\":\"pass\"[^\\n]*\"Test\":\"TestLegacyClientCredentialTransportProperties\""
+        ],
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "undefined:",
+          "syntax error",
+          "\"Action\":\"skip\""
+        ]
+      }
+    ],
+    "job_sha256": "ed289ee3b9a73eada35a01b46ff4d611182d964e60d448cee4ceab0ba03becef"
+  }
+]

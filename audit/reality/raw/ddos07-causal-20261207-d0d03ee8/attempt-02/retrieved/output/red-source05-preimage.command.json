@@ -1,0 +1,39 @@
+{
+  "label": "red-source05-preimage",
+  "argv": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-json",
+    "-race",
+    "-mod=readonly",
+    "-count=1",
+    "-p=2",
+    "-timeout=90s",
+    "-run=^(TestDDoSSequentialRequestsBeyondConnectionCap|TestDDoSConcurrentRequestsHoldLimitAndDeniedRequestsOwnNothing|TestDDoSDownstreamReturnsAndPanicsReleaseSlot|TestDDoSRequestCancellationKeepsSlotUntilHandlerReturns|TestDDoSHijackedConnectionOwnsSlotUntilClose|TestDDoSHijackedCloseErrorReturnsSlot)$",
+    "./cmd/server/middleware"
+  ],
+  "cwd": "/tmp/mscompute/omegavps-ddos07-causal-20261207-d0d03ee8-attempt02/source/nexus",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "GOWORK": "off",
+    "GOENV": "off",
+    "GOTOOLCHAIN": "local"
+  },
+  "timeout_seconds": 300,
+  "started_unix": 1796664800.9754105,
+  "finished_unix": 1796664804.8339708,
+  "exit_code": 1,
+  "problem": null,
+  "logs": {
+    "stdout": {
+      "file": "red-source05-preimage.stdout.jsonl",
+      "bytes": 21705,
+      "sha256": "01606feccc3cd34a5cf94873149868b1e38b57b1272ae2059e8ef9df018a9399"
+    },
+    "stderr": {
+      "file": "red-source05-preimage.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

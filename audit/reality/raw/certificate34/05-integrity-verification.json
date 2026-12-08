@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "run_id": "source09-certificate34-20261208-be7152e4",
+  "remote_manifest": {
+    "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/remote-artifacts-manifest.json",
+    "sha256": "42162b6a349cdba86d920565324bf15028d605cf5fcbac9bf7f59a7e57c780a9",
+    "files": 79,
+    "mismatches": []
+  },
+  "active_owned_application_processes": [],
+  "log_checks": {
+    "repaired_event_stream_checks": 30,
+    "repaired_mismatches": [],
+    "repaired_before_cleanup_streams": [
+      {
+        "scope": "configured",
+        "name": "nexus",
+        "phase": "before_process_cleanup",
+        "stream": "stderr",
+        "bytes": 7425,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "configured",
+        "name": "nexus",
+        "phase": "before_process_cleanup",
+        "stream": "stdout",
+        "bytes": 75,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "nexus",
+        "phase": "before_process_cleanup",
+        "stream": "stderr",
+        "bytes": 25567,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "nexus",
+        "phase": "before_process_cleanup",
+        "stream": "stdout",
+        "bytes": 75,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "probe-peer-1-c9daf421",
+        "phase": "before_process_cleanup",
+        "stream": "stderr",
+        "bytes": 1925,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "probe-peer-1-c9daf421",
+        "phase": "before_process_cleanup",
+        "stream": "stdout",
+        "bytes": 0,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "probe-peer-2-7b2ce2c0",
+        "phase": "before_process_cleanup",
+        "stream": "stderr",
+        "bytes": 1820,
+        "match": true,
+        "before_first_reap": true
+      },
+      {
+        "scope": "full",
+        "name": "probe-peer-2-7b2ce2c0",
+        "phase": "before_process_cleanup",
+        "stream": "stdout",
+        "bytes": 0,
+        "match": true,
+        "before_first_reap": true
+      }
+    ],
+    "legacy_event_stream_checks": 6,
+    "legacy_mismatches": [
+      {
+        "scope": "legacy",
+        "name": "nexus",
+        "phase": "startup_deadline_before_cleanup",
+        "stream": "stderr",
+        "bytes": 9818,
+        "match": false,
+        "before_first_reap": true
+      },
+      {
+        "scope": "legacy",
+        "name": "nexus",
+        "phase": "before_process_cleanup",
+        "stream": "stderr",
+        "bytes": 9818,
+        "match": false,
+        "before_first_reap": true
+      }
+    ],
+    "legacy_gap": "First diagnostic logging overlay reused a stream pathname across phases. Its final stderr bytes are retained, but two earlier stderr snapshot hashes no longer match that path. This failed attempt was retained. The repaired helper uses per-phase paths and both subsequent real runs have zero retained-log hash mismatches."
+  },
+  "source_binding": {
+    "oracle_files": 766,
+    "manifest_subset_files": 703,
+    "subset_mismatches": 0
+  },
+  "sentry": {
+    "local_path": "D:/all project/vps manager-latest/audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4/source09-compiled-sentry",
+    "bytes": 12455305,
+    "sha256": "23851882881b5b827774bd702f5d4b9bbe3cff5fa92e4b124b2fecf76a3bc4f4",
+    "elf_magic": "7f454c46"
+  },
+  "tested_files_match_current": {
+    "probe": true,
+    "tests": true
+  },
+  "frozen_packet_sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+  "original_driver_sha256": "9beef05a48e9428dedd1e4c5f08a7774ec1b6116f359d7ab248bda386c01a8c3",
+  "prior_r26_worker_sha256": "51e21482594e6b731677055fe8b7b09340ef4f293852385eda26438be921fa47",
+  "full_required_checks": {
+    "passed": 21,
+    "denominator": 21,
+    "exit_code": 0
+  },
+  "all_process_groups_gone": true,
+  "temporary_state_removed": true,
+  "supervisor": {
+    "deadline_or_output_bound_hit": false,
+    "output_overflow": false,
+    "pid": 2602841,
+    "pid_scope": "host namespace supervisor",
+    "reaped": true,
+    "returncode": 0,
+    "stderr_preview": "",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

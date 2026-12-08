@@ -1,0 +1,164 @@
+[
+  {
+    "id": "R17-REDIRECT-RED-01",
+    "cohort_id": "R17-DOWNLOAD-REDIRECT-20261208",
+    "attempt_id": "RED-01",
+    "scope": "R17-05 exact two fabric-cell download helpers, unique loopback-only properties; no CLI/installer/deployment acceptance",
+    "go": false,
+    "node": false,
+    "commands": [
+      {
+        "argv": [
+          "node",
+          "--version"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15,
+        "required_output": [
+          "v[0-9]+\\.[0-9]+\\.[0-9]+"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "--version"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "packages/fabric-cell/bin/fabric-cell.js"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "packages/fabric-cell/install.js"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "tests/r17_download_redirect_probe.cjs"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "r17_download_redirect_property.py",
+          "-v"
+        ],
+        "expected_exit": 1,
+        "timeout_seconds": 240,
+        "min_tests": 24,
+        "required_output": [
+          "R17_HELPER_READY",
+          "Cannot read properties of undefined|Invalid URL",
+          "Ran 24 tests"
+        ]
+      }
+    ],
+    "return_files": [
+      "results/r17-download-properties.json"
+    ],
+    "job_sha256": "eecd4168b3e4a310d52ea97ddca4874ff2c68237d257120167277e1b3af5bd1b"
+  },
+  {
+    "id": "R17-REDIRECT-GREEN-01",
+    "cohort_id": "R17-DOWNLOAD-REDIRECT-20261208",
+    "attempt_id": "GREEN-01",
+    "scope": "R17-05 exact two fabric-cell download helpers, unique loopback-only properties; no CLI/installer/deployment acceptance",
+    "go": false,
+    "node": false,
+    "commands": [
+      {
+        "argv": [
+          "node",
+          "--version"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15,
+        "required_output": [
+          "v[0-9]+\\.[0-9]+\\.[0-9]+"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "--version"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "packages/fabric-cell/bin/fabric-cell.js"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "packages/fabric-cell/install.js"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "node",
+          "--check",
+          "tests/r17_download_redirect_probe.cjs"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 15
+      },
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "r17_download_redirect_property.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 240,
+        "min_tests": 24,
+        "required_output": [
+          "R17_PROPERTY_PASS",
+          "Ran 24 tests",
+          "(?m)^OK$"
+        ]
+      }
+    ],
+    "return_files": [
+      "results/r17-download-properties.json"
+    ],
+    "job_sha256": "8c32e8b7019168e2a7b7946774a5b8d6ab6cb53545d1402c4809841b7f41799c"
+  }
+]

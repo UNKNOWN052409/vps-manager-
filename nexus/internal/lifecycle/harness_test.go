@@ -89,11 +89,13 @@ func (s *lifecycleStackFixture) registerCellWS(t *testing.T, nodeID string) {
 	}
 	t.Cleanup(func() { conn.Close() })
 
-	s.Reg.Register(nodeID, conn)
-	go pumpCellResults(conn, s.Reg)
+	if !s.Reg.Register(nodeID, conn) {
+		t.Fatalf("register cell %s", nodeID)
+	}
+	go pumpCellResults(nodeID, conn, s.Reg)
 }
 
-func pumpCellResults(conn *websocket.Conn, reg *fleet.ConnRegistry) {
+func pumpCellResults(nodeID string, conn *websocket.Conn, reg *fleet.ConnRegistry) {
 	for {
 		_, data, err := conn.ReadMessage()
 		if err != nil {
@@ -110,7 +112,8 @@ func pumpCellResults(conn *websocket.Conn, reg *fleet.ConnRegistry) {
 		if json.Unmarshal(env.Data, &res) != nil {
 			continue
 		}
-		reg.DeliverResult(res)
+		// Bind replies to the registered node and the socket that read them.
+		reg.DeliverResultFrom(nodeID, conn, res)
 	}
 }
 

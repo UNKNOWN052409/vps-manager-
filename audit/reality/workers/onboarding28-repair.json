@@ -1,0 +1,619 @@
+{
+  "schema": 1,
+  "worker_id": "onboarding28-repair",
+  "task_id": "R28-INSTALLER-REPAIR",
+  "recorded_at_utc": "2026-12-07T19:47:14Z",
+  "status": "BOUNDED_CODE_REPAIR_VERIFIED_R17_11_PARTIALLY_RESOLVED",
+  "output": "audit/reality/workers/onboarding28-repair.json",
+  "selected_finding_ids": [
+    "R17-11"
+  ],
+  "source_audit": {
+    "path": "audit/reality/workers/source-audit-r17.json",
+    "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42",
+    "original_installer_sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+    "matches_r17_installer": true
+  },
+  "scope": {
+    "source_files_read": [
+      "install-fabric-cell.sh",
+      "install.sh",
+      "connect.sh"
+    ],
+    "production_files_changed": [
+      "install-fabric-cell.sh"
+    ],
+    "test_file": "scripts/reality/test_onboarding28.py",
+    "shell_findings_in_r17": [
+      "R17-11"
+    ],
+    "excluded_context_files": [
+      "install.sh",
+      "connect.sh"
+    ],
+    "go_files_changed": [],
+    "centralized_reports_changed": [],
+    "plans_or_tasks_in_repository_changed": [],
+    "agents_spawned": 0,
+    "deployment_actions": 0,
+    "live_installs": 0,
+    "credential_or_user_state_migrations": 0
+  },
+  "selected_findings": [
+    {
+      "id": "R17-11",
+      "priority": "P1",
+      "status": "PARTIALLY_RESOLVED_CODE_PATH_VERIFIED",
+      "root_cause": "Mutable branch/release responses were written directly to the installed executable without a trusted digest; existing files bypassed verification. Partial or corrupt transfers could destroy the previous executable or be reported as installed.",
+      "implemented_fixes": [
+        "Require FABRIC_SHA256 to be exactly 64 hexadecimal characters before installation or cache reuse; do not fetch a trust value from the same mutable download source.",
+        "Verify nonempty existing executables and staged downloads with sha256sum, shasum -a 256 or openssl; reject invalid or nonexecutable cache without mutation.",
+        "Create the temporary file inside the install directory; publish only after digest verification and chmod 755 through one rename; remove staging files on failures and handled signals.",
+        "Keep primary and fallback asset names/URLs, but require both to match the same trusted platform digest.",
+        "Require HTTPS including curl redirects and wget HTTPS-only mode; bound network waits and retries.",
+        "Propagate network, mkdir, mktemp, chmod, rename and agent exit codes; print verified installation success only after publication.",
+        "Validate connect core/token before any installer mutation; preserve argument boundaries, enrollment and TLS environment.",
+        "Retain writable custom install directory support without sudo or automatic privilege escalation; correct help to document the checksum requirement and existing positional forwarding."
+      ],
+      "remaining": [
+        "Asset publishing and distribution of independently trusted platform digests are not supplied by this bounded repair. Callers must set FABRIC_SHA256; missing pins intentionally fail before network or mutation.",
+        "The sentry-agent-* shell asset names still differ from fabric-sentry-* npm names; actual endpoint availability, release/native versions and mapping remain unverified.",
+        "The source URLs retain a configurable branch and v3.0.0 fallback. Byte identity is enforced by the caller-supplied digest, not claimed as a source08 or final release provenance certification.",
+        "Real native enrollment, Core connectivity and the three positional argument ABI are preserved but were not exercised against a real binary or live Core."
+      ]
+    }
+  ],
+  "behavior_notes": {
+    "trusted_digest": "FABRIC_SHA256 is required for installs and existing-binary connect; it must come from an independently trusted release source.",
+    "credentials": "Only synthetic fixture credentials were used. Existing state files and home identity sentinels were checked after every fixture invocation. Enrollment and CA variables were forwarded unchanged; no insecure TLS opt-in was added.",
+    "nonroot": "Existing FABRIC_INSTALL_DIR override retained and all 24 runtime tests also passed as an unprivileged user.",
+    "line_endings": "Touched POSIX shell script normalized from CRLF to LF; original bytes retained for source binding."
+  },
+  "changes": [
+    {
+      "path": "install-fabric-cell.sh",
+      "absolute_path": "D:/all project/vps manager-latest/install-fabric-cell.sh",
+      "change": "modified",
+      "before_sha256": "12ac3dd9b9250410d0cf892eb07e75f7f26408b0e909cf1959df4c69bb335b49",
+      "after_sha256": "324430cac1707a2f51b2a05c23100b7bc0caf6e420a203886c4bf93f10a6b51e",
+      "before_bytes": 3887,
+      "after_bytes": 6165,
+      "before_crlf_lines": 106,
+      "after_crlf_lines": 0,
+      "unified_diff": "--- a/install-fabric-cell.sh\n+++ b/install-fabric-cell.sh\n@@ -1,19 +1,82 @@\n #!/usr/bin/env sh\n set -e\n # Fabric Cell \u2014 single-file binary installer.\n-# Downloads just the sentry agent binary (no source code) and connects to Core.\n+# Downloads a checksum-pinned sentry agent binary and connects to Core.\n+# Set FABRIC_SHA256 to the trusted SHA-256 for this platform's binary.\n #\n # Usage:\n-#   curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/install-fabric-cell.sh | sh -s connect <core-host:443> <token> [node-id]\n+#   FABRIC_SHA256=<trusted-sha256> sh install-fabric-cell.sh connect <core-host:443> <token> [node-id]\n #\n # Or to install only (no connect):\n-#   curl -fsSL https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/install-fabric-cell.sh | sh -s install\n+#   FABRIC_SHA256=<trusted-sha256> sh install-fabric-cell.sh install\n \n set -u\n \n REPO=\"UNKNOWN052409/vps-manager-\"\n BRANCH=\"${FABRIC_BRANCH:-master}\"\n INSTALL_DIR=\"${FABRIC_INSTALL_DIR:-/usr/local/bin}\"\n+DOWNLOAD_FILE=\"\"\n+\n+fail() {\n+  printf '%s\\n' \"$1\" >&2\n+  exit 1\n+}\n+\n+cleanup() {\n+  if [ -n \"$DOWNLOAD_FILE\" ]; then\n+    rm -f \"$DOWNLOAD_FILE\" || :\n+  fi\n+}\n+\n+prepare_checksum() {\n+  EXPECTED_SHA256=\"${FABRIC_SHA256:-}\"\n+  case \"$EXPECTED_SHA256\" in\n+    ''|*[!0-9a-fA-F]*) fail \"FABRIC_SHA256 must be a trusted 64-character SHA-256 for this platform's binary\" ;;\n+  esac\n+  [ \"${#EXPECTED_SHA256}\" -eq 64 ] || fail \"FABRIC_SHA256 must contain exactly 64 hexadecimal characters\"\n+  EXPECTED_SHA256=\"$(printf '%s' \"$EXPECTED_SHA256\" | tr '[:upper:]' '[:lower:]')\"\n+\n+  if command -v sha256sum >/dev/null 2>&1; then\n+    HASH_TOOL=\"sha256sum\"\n+  elif command -v shasum >/dev/null 2>&1; then\n+    HASH_TOOL=\"shasum\"\n+  elif command -v openssl >/dev/null 2>&1; then\n+    HASH_TOOL=\"openssl\"\n+  else\n+    fail \"Need sha256sum, shasum or openssl to verify Fabric Cell\"\n+  fi\n+}\n+\n+verify_binary() {\n+  [ -f \"$1\" ] && [ -s \"$1\" ] || return 1\n+  case \"$HASH_TOOL\" in\n+    sha256sum)\n+      ACTUAL_SHA256=\"$(sha256sum \"$1\")\" || return 1\n+      ACTUAL_SHA256=\"${ACTUAL_SHA256%% *}\"\n+      ;;\n+    shasum)\n+      ACTUAL_SHA256=\"$(shasum -a 256 \"$1\")\" || return 1\n+      ACTUAL_SHA256=\"${ACTUAL_SHA256%% *}\"\n+      ;;\n+    openssl)\n+      ACTUAL_SHA256=\"$(openssl dgst -sha256 \"$1\")\" || return 1\n+      ACTUAL_SHA256=\"${ACTUAL_SHA256##* }\"\n+      ;;\n+  esac\n+  [ \"$ACTUAL_SHA256\" = \"$EXPECTED_SHA256\" ]\n+}\n+\n+download_binary() {\n+  if command -v curl >/dev/null 2>&1; then\n+    curl -fsSL --proto '=https' --proto-redir '=https' \\\n+      --connect-timeout 15 --max-time 180 \"$1\" -o \"$DOWNLOAD_FILE\"\n+  elif command -v wget >/dev/null 2>&1; then\n+    wget -q --https-only --timeout=30 --tries=2 \"$1\" -O \"$DOWNLOAD_FILE\"\n+  else\n+    printf '%s\\n' \"Need curl or wget\" >&2\n+    return 1\n+  fi\n+}\n \n # Map platform to binary name\n detect_binary() {\n@@ -36,36 +99,39 @@\n   echo \"sentry-agent-${BIN_OS}-${BIN_ARCH}${EXT:-}\"\n }\n \n-BINARY=\"$(detect_binary)\"\n-URL=\"https://raw.githubusercontent.com/${REPO}/${BRANCH}/packages/fabric-cell/bin/${BINARY}\"\n-\n install_binary() {\n-  if [ -f \"${INSTALL_DIR}/fabric-cell\" ] && [ \"${FABRIC_FORCE_INSTALL:-0}\" != \"1\" ]; then\n-    echo \"fabric-cell already installed at ${INSTALL_DIR}/fabric-cell\"\n-    echo \"Set FABRIC_FORCE_INSTALL=1 to reinstall\"\n+  prepare_checksum\n+  if { [ -e \"${INSTALL_DIR}/fabric-cell\" ] || [ -L \"${INSTALL_DIR}/fabric-cell\" ]; } && [ \"${FABRIC_FORCE_INSTALL:-0}\" != \"1\" ]; then\n+    verify_binary \"${INSTALL_DIR}/fabric-cell\" || fail \"Existing fabric-cell failed checksum verification; preserved. Use FABRIC_FORCE_INSTALL=1 with a trusted FABRIC_SHA256 to replace it\"\n+    [ -x \"${INSTALL_DIR}/fabric-cell\" ] || fail \"Existing fabric-cell is not executable; preserved. Use FABRIC_FORCE_INSTALL=1 to reinstall\"\n+    printf 'Verified existing fabric-cell at %s/fabric-cell\\n' \"$INSTALL_DIR\"\n     return 0\n   fi\n-  \n+\n+  [ ! -d \"${INSTALL_DIR}/fabric-cell\" ] || fail \"Install target is a directory; preserved\"\n+  BINARY=\"$(detect_binary)\"\n+  URL=\"https://raw.githubusercontent.com/${REPO}/${BRANCH}/packages/fabric-cell/bin/${BINARY}\"\n   echo \"Downloading Fabric Cell sentry agent...\"\n-  mkdir -p \"$INSTALL_DIR\" 2>/dev/null || true\n-  \n-  if command -v curl >/dev/null 2>&1; then\n-    curl -fsSL \"$URL\" -o \"${INSTALL_DIR}/fabric-cell\" || {\n-      echo \"Download failed. Trying GitHub release fallback...\"\n-      curl -fsSL \"https://github.com/${REPO}/releases/download/v3.0.0/${BINARY}\" -o \"${INSTALL_DIR}/fabric-cell\"\n-    }\n-  elif command -v wget >/dev/null 2>&1; then\n-    wget -q \"$URL\" -O \"${INSTALL_DIR}/fabric-cell\" || {\n-      echo \"Download failed. Trying GitHub release fallback...\"\n-      wget -q \"https://github.com/${REPO}/releases/download/v3.0.0/${BINARY}\" -O \"${INSTALL_DIR}/fabric-cell\"\n-    }\n-  else\n-    echo \"Need curl or wget\"\n-    exit 1\n+  mkdir -p \"$INSTALL_DIR\" || return $?\n+  DOWNLOAD_FILE=\"$(mktemp \"${INSTALL_DIR}/.fabric-cell.XXXXXX\")\" || return $?\n+  trap cleanup 0\n+  trap 'exit 129' HUP\n+  trap 'exit 130' INT\n+  trap 'exit 143' TERM\n+\n+  if ! download_binary \"$URL\"; then\n+    echo \"Download failed. Trying GitHub release fallback...\" >&2\n+    download_binary \"https://github.com/${REPO}/releases/download/v3.0.0/${BINARY}\" || return $?\n   fi\n-  \n-  chmod +x \"${INSTALL_DIR}/fabric-cell\"\n-  echo \"Installed to ${INSTALL_DIR}/fabric-cell ($(ls -lh \"${INSTALL_DIR}/fabric-cell\" | awk '{print $5}'))\"\n+\n+  # Both sources must match the same operator-trusted digest. Never execute a\n+  # response or replace an installed binary until verification has succeeded.\n+  verify_binary \"$DOWNLOAD_FILE\" || fail \"Downloaded fabric-cell failed checksum verification; existing installation preserved\"\n+  chmod 755 \"$DOWNLOAD_FILE\" || return $?\n+  [ ! -d \"${INSTALL_DIR}/fabric-cell\" ] || fail \"Install target is a directory; preserved\"\n+  mv -f \"$DOWNLOAD_FILE\" \"${INSTALL_DIR}/fabric-cell\" || return $?\n+  DOWNLOAD_FILE=\"\"\n+  printf 'Installed verified fabric-cell to %s/fabric-cell\\n' \"$INSTALL_DIR\"\n }\n \n CMD=\"${1:-help}\"\n@@ -74,12 +140,12 @@\n     install_binary\n     ;;\n   connect)\n-    install_binary\n     CORE=\"${2:-${FABRIC_CORE:-}}\"\n     TOKEN=\"${3:-${FABRIC_TOKEN:-}}\"\n-    NODE=\"${4:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}\"\n     [ -n \"$CORE\" ] || { echo \"Usage: install-fabric-cell.sh connect <core-host:443> <token> [node-id]\"; exit 1; }\n     [ -n \"$TOKEN\" ] || { echo \"Token required\"; exit 1; }\n+    NODE=\"${4:-${FABRIC_NODE_ID:-cell-$(hostname 2>/dev/null || echo node)-$(date +%s)}}\"\n+    install_binary\n     echo \"Connecting as $NODE \u2192 $CORE ...\"\n     export NEXUS_AUTH_TOKEN=\"$TOKEN\"\n     export FABRIC_NODE_ID=\"$NODE\"\n@@ -90,15 +156,16 @@\n     echo \"\"\n     echo \"Usage:\"\n     echo \"  Install + Connect:\"\n-    echo \"    curl -fsSL https://raw.githubusercontent.com/${REPO}/${BRANCH}/install-fabric-cell.sh | sh -s connect <core:443> <token> [node-id]\"\n+    echo \"    FABRIC_SHA256=<trusted-sha256> sh install-fabric-cell.sh connect <core:443> <token> [node-id]\"\n     echo \"\"\n     echo \"  Install only:\"\n-    echo \"    curl -fsSL https://raw.githubusercontent.com/${REPO}/${BRANCH}/install-fabric-cell.sh | sh -s install\"\n+    echo \"    FABRIC_SHA256=<trusted-sha256> sh install-fabric-cell.sh install\"\n     echo \"\"\n-    echo \"  After install, run:\"\n-    echo \"    fabric-cell connect <core:443> <token> [node-id]\"\n+    echo \"  Reconnect through this installer with the same trusted checksum.\"\n     echo \"\"\n     echo \"Env:\"\n+    echo \"  FABRIC_SHA256=<64 hex characters>    Required trusted digest for this platform\"\n+    echo \"  FABRIC_BRANCH=master                Primary download ref (digest still required)\"\n     echo \"  FABRIC_INSTALL_DIR=/usr/local/bin    Install location\"\n     echo \"  FABRIC_FORCE_INSTALL=1               Force reinstall\"\n     echo \"  FABRIC_NODE_ID=my-cell               Node identifier\"\n"
+    },
+    {
+      "path": "scripts/reality/test_onboarding28.py",
+      "absolute_path": "D:/all project/vps manager-latest/scripts/reality/test_onboarding28.py",
+      "change": "added",
+      "before_sha256": null,
+      "after_sha256": "809d882cfd34aee9cb31cd568dec3e27f2f7635e6e01aa3c3e5254c7a8ddb087",
+      "before_bytes": 0,
+      "after_bytes": 22365,
+      "before_crlf_lines": 0,
+      "after_crlf_lines": 0,
+      "unified_diff": "--- /dev/null\n+++ b/scripts/reality/test_onboarding28.py\n@@ -0,0 +1,476 @@\n+#!/usr/bin/env python3\n+\"\"\"R28 isolated installer regressions; no network, services or live installation.\n+\n+Every installer invocation receives a private PATH containing fixture downloaders\n+and guarded filesystem commands. Only temporary fixture directories are writable\n+by those commands. --source permits causal checks against a staged preimage.\n+\"\"\"\n+\n+import argparse\n+import hashlib\n+import json\n+import os\n+from pathlib import Path\n+import shutil\n+import subprocess\n+import sys\n+import tempfile\n+import time\n+import unittest\n+\n+\n+ROOT = Path(__file__).resolve().parents[2]\n+SOURCE = ROOT / \"install-fabric-cell.sh\"\n+REAL_TOOLS = {\n+    name: shutil.which(name)\n+    for name in (\n+        \"sh\", \"bash\", \"dash\", \"tr\", \"rm\", \"hostname\", \"date\", \"ls\", \"awk\",\n+        \"mkdir\", \"mktemp\", \"chmod\", \"mv\", \"sha256sum\", \"shasum\", \"openssl\",\n+    )\n+}\n+\n+MOCK = r'''\n+import hashlib, json, os, pathlib, signal, subprocess, sys\n+root = pathlib.Path(os.environ[\"FIXTURE_ROOT\"]).resolve()\n+name, args = pathlib.Path(sys.argv[0]).name, sys.argv[1:]\n+tools = json.loads(os.environ[\"FIXTURE_REAL_TOOLS\"])\n+target = root / \"install dir\" / \"fabric-cell\"\n+event = {\"tool\": name, \"args\": args}\n+if target.is_file():\n+    event[\"installed_sha256\"] = hashlib.sha256(target.read_bytes()).hexdigest()\n+with (root / \"events.jsonl\").open(\"a\") as stream:\n+    stream.write(json.dumps(event) + \"\\n\")\n+\n+def guarded(value):\n+    candidate = pathlib.Path(value).resolve()\n+    if candidate == root or root not in candidate.parents:\n+        raise SystemExit(\"fixture blocked path outside isolated tree: \" + value)\n+    return candidate\n+\n+if os.environ.get(\"FIXTURE_FAIL_TOOL\") == name:\n+    raise SystemExit(73)\n+if name == \"uname\":\n+    print(os.environ.get(\"FIXTURE_OS\", \"Linux\") if args == [\"-s\"] else\n+          os.environ.get(\"FIXTURE_ARCH\", \"x86_64\"))\n+    raise SystemExit(0)\n+if name in (\"curl\", \"wget\"):\n+    flag = \"-o\" if name == \"curl\" else \"-O\"\n+    output = guarded(args[args.index(flag) + 1])\n+    url = next(arg for arg in args if arg.startswith(\"https://\"))\n+    primary = \"raw.githubusercontent.com\" in url\n+    mode = os.environ.get(\"FIXTURE_DOWNLOAD\", \"success\")\n+    if mode == \"fail\" or (mode.startswith(\"primary-fail\") and primary):\n+        output.write_bytes(b\"partial fixture download\")\n+        raise SystemExit(28)\n+    if mode == \"signal\":\n+        output.write_bytes(b\"interrupted fixture download\")\n+        os.kill(os.getppid(), signal.SIGTERM)\n+        raise SystemExit(143)\n+    if mode in (\"corrupt\", \"primary-fail-corrupt\"):\n+        output.write_bytes(b\"fixture content with the wrong digest\")\n+    elif mode == \"empty\":\n+        output.write_bytes(b\"\")\n+    else:\n+        output.write_bytes((root / \"payload\").read_bytes())\n+    raise SystemExit(0)\n+if name == \"mkdir\":\n+    for arg in args:\n+        if not arg.startswith(\"-\"):\n+            guarded(arg)\n+elif name in (\"chmod\", \"mv\"):\n+    for arg in args[1:] if name == \"chmod\" else args:\n+        if not arg.startswith(\"-\"):\n+            guarded(arg)\n+elif name == \"mktemp\":\n+    guarded(args[-1])\n+elif name in (\"sha256sum\", \"shasum\", \"openssl\"):\n+    guarded(args[-1])\n+else:\n+    raise SystemExit(\"unexpected fixture command \" + name)\n+raise SystemExit(subprocess.run([tools[name], *args], check=False).returncode)\n+'''\n+\n+NATIVE = r'''\n+import json, os, pathlib, sys\n+keys = (\"NEXUS_AUTH_TOKEN\", \"FABRIC_NODE_ID\", \"SENTRY_ENROLLMENT_TOKEN\",\n+        \"NEXUS_CA_CERT\", \"NEXUS_DISABLE_TLS\", \"FABRIC_ALLOW_INSECURE_CORE\")\n+pathlib.Path(os.environ[\"FIXTURE_NATIVE_LOG\"]).write_text(json.dumps({\n+    \"args\": sys.argv[1:], \"env\": {key: os.environ.get(key) for key in keys}\n+}))\n+raise SystemExit(int(os.environ.get(\"FIXTURE_NATIVE_EXIT\", \"0\")))\n+'''\n+\n+\n+class Fixture:\n+    def __init__(self, case, downloader=\"curl\", hasher=\"sha256sum\"):\n+        self.case = case\n+        self.temp = tempfile.TemporaryDirectory(prefix=\"onboarding28-\")\n+        case.addCleanup(self.temp.cleanup)\n+        self.root = Path(self.temp.name)\n+        self.bin = self.root / \"fixture-bin\"\n+        self.bin.mkdir()\n+        self.install = self.root / \"install dir\"\n+        self.install.mkdir()\n+        self.target = self.install / \"fabric-cell\"\n+        self.home = self.root / \"home\"\n+        self.home.mkdir()\n+        self.native_log = self.root / \"native.json\"\n+        self.payload = (\"#!\" + sys.executable + \"\\n\" + NATIVE).encode()\n+        (self.root / \"payload\").write_bytes(self.payload)\n+        self.digest = hashlib.sha256(self.payload).hexdigest()\n+        self.state = {\n+            self.install / \"sentry.env\": b\"EXISTING_TOKEN=fixture-owned-token\\n\",\n+            self.home / \"identity\": b\"fixture-existing-enrollment-state\\n\",\n+        }\n+        for file, content in self.state.items():\n+            file.write_bytes(content)\n+        for name in (\"sh\", \"tr\", \"rm\", \"hostname\", \"date\", \"ls\", \"awk\"):\n+            if REAL_TOOLS[name]:\n+                (self.bin / name).symlink_to(REAL_TOOLS[name])\n+        for name in (\"uname\", \"mkdir\", \"mktemp\", \"chmod\", \"mv\", downloader, hasher):\n+            if name:\n+                tool = self.bin / name\n+                tool.write_text(\"#!\" + sys.executable + \"\\n\" + MOCK)\n+                tool.chmod(0o755)\n+        self.env = {\n+            \"PATH\": str(self.bin), \"HOME\": str(self.home), \"LC_ALL\": \"C\",\n+            \"TMPDIR\": str(self.root), \"FIXTURE_ROOT\": str(self.root),\n+            \"FIXTURE_REAL_TOOLS\": json.dumps(REAL_TOOLS),\n+            \"FIXTURE_NATIVE_LOG\": str(self.native_log),\n+            \"FABRIC_INSTALL_DIR\": str(self.install), \"FABRIC_SHA256\": self.digest,\n+        }\n+\n+    def existing(self, content=None, mode=0o755):\n+        self.target.write_bytes(self.payload if content is None else content)\n+        self.target.chmod(mode)\n+        return self.target.read_bytes()\n+\n+    def run(self, *args, **env):\n+        result = subprocess.run(\n+            [REAL_TOOLS[\"sh\"], str(SOURCE), *args],\n+            cwd=self.root, env={**self.env, **env}, text=True,\n+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15,\n+        )\n+        for file, content in self.state.items():\n+            self.case.assertEqual(file.read_bytes(), content, \"user state changed\")\n+        return result\n+\n+    @property\n+    def events(self):\n+        file = self.root / \"events.jsonl\"\n+        return [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []\n+\n+    @property\n+    def downloads(self):\n+        return [event for event in self.events if event[\"tool\"] in (\"curl\", \"wget\")]\n+\n+    def assert_no_success(self, result):\n+        self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n+        self.case.assertNotIn(\"Installed\", result.stdout)\n+        self.case.assertNotIn(\"already installed\", result.stdout)\n+        self.case.assertFalse(self.native_log.exists(), \"unverified binary executed\")\n+        self.case.assertEqual(list(self.install.glob(\".fabric-cell.*\")), [], \"staging file leaked\")\n+\n+\n+class InstallerRuntime(unittest.TestCase):\n+    def test_missing_or_malformed_digest_fails_before_mutation(self):\n+        for digest in (\"\", \"a\" * 63, \"g\" * 64):\n+            with self.subTest(digest=digest):\n+                fixture = Fixture(self)\n+                old = fixture.existing(b\"existing fixture binary\")\n+                result = fixture.run(\"install\", FABRIC_SHA256=digest, FABRIC_FORCE_INSTALL=\"1\")\n+                fixture.assert_no_success(result)\n+                self.assertEqual(fixture.target.read_bytes(), old)\n+                self.assertEqual(fixture.downloads, [])\n+\n+    def test_mismatching_cache_is_preserved_and_rejected(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        result = fixture.run(\"install\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+        self.assertEqual(fixture.downloads, [])\n+\n+    def test_nonexecutable_cache_is_preserved_and_rejected(self):\n+        fixture = Fixture(self)\n+        fixture.existing(mode=0o640)\n+        result = fixture.run(\"install\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.target.stat().st_mode & 0o777, 0o640)\n+        self.assertEqual(fixture.downloads, [])\n+\n+    def test_verified_cache_is_reused_without_network_or_chmod(self):\n+        fixture = Fixture(self)\n+        fixture.existing(mode=0o750)\n+        result = fixture.run(\"install\", FABRIC_SHA256=fixture.digest.upper())\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertEqual(fixture.downloads, [])\n+        self.assertEqual(fixture.target.stat().st_mode & 0o777, 0o750)\n+        self.assertFalse(any(event[\"tool\"] == \"chmod\" for event in fixture.events))\n+\n+    def test_missing_checksum_tool_fails_closed(self):\n+        fixture = Fixture(self, hasher=None)\n+        result = fixture.run(\"install\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.downloads, [])\n+        self.assertFalse(fixture.target.exists())\n+\n+    def test_checksum_tool_failure_cannot_publish(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_FAIL_TOOL=\"sha256sum\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+\n+    def test_failed_downloads_preserve_executable_and_exit_status(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\", mode=0o750)\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_DOWNLOAD=\"fail\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(result.returncode, 28)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+        self.assertEqual(fixture.target.stat().st_mode & 0o777, 0o750)\n+        self.assertEqual(len(fixture.downloads), 2)\n+\n+    def test_wrong_digest_preserves_existing_binary(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_DOWNLOAD=\"corrupt\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+\n+    def test_empty_download_is_not_an_install(self):\n+        fixture = Fixture(self)\n+        result = fixture.run(\"install\", FIXTURE_DOWNLOAD=\"empty\")\n+        fixture.assert_no_success(result)\n+        self.assertFalse(fixture.target.exists())\n+\n+    def test_verified_staging_is_published_atomically(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        old_digest = hashlib.sha256(old).hexdigest()\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertEqual(fixture.target.read_bytes(), fixture.payload)\n+        self.assertEqual(fixture.target.stat().st_mode & 0o777, 0o755)\n+        download = fixture.downloads[0]\n+        output = Path(download[\"args\"][download[\"args\"].index(\"-o\") + 1])\n+        self.assertNotEqual(output, fixture.target)\n+        self.assertEqual(output.parent, fixture.install)\n+        self.assertEqual(download[\"installed_sha256\"], old_digest)\n+        tools = [event[\"tool\"] for event in fixture.events]\n+        self.assertLess(tools.index(\"sha256sum\"), tools.index(\"chmod\"))\n+        self.assertLess(tools.index(\"chmod\"), tools.index(\"mv\"))\n+        self.assertEqual(tools.count(\"mv\"), 1)\n+        self.assertFalse(fixture.native_log.exists(), \"install unexpectedly executed the agent\")\n+        self.assertEqual(list(fixture.install.glob(\".fabric-cell.*\")), [])\n+\n+    def test_fallback_keeps_digest_platform_and_staging(self):\n+        fixture = Fixture(self)\n+        result = fixture.run(\"install\", FIXTURE_DOWNLOAD=\"primary-fail\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertEqual(fixture.target.read_bytes(), fixture.payload)\n+        self.assertEqual(len(fixture.downloads), 2)\n+        outputs, urls = [], []\n+        for event in fixture.downloads:\n+            args = event[\"args\"]\n+            outputs.append(args[args.index(\"-o\") + 1])\n+            urls.append(next(arg for arg in args if arg.startswith(\"https://\")))\n+        self.assertEqual(outputs[0], outputs[1])\n+        self.assertNotEqual(outputs[0], str(fixture.target))\n+        self.assertEqual(urls[0].split(\"/\")[-1], urls[1].split(\"/\")[-1])\n+        self.assertIn(\"/releases/download/v3.0.0/\", urls[1])\n+\n+    def test_fallback_with_another_digest_is_rejected(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_DOWNLOAD=\"primary-fail-corrupt\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+\n+    def test_curl_requires_https_redirects_and_timeouts(self):\n+        fixture = Fixture(self)\n+        result = fixture.run(\"install\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        args = fixture.downloads[0][\"args\"]\n+        for flag in (\"--proto\", \"--proto-redir\"):\n+            self.assertIn(flag, args)\n+            self.assertEqual(args[args.index(flag) + 1], \"=https\")\n+        for flag in (\"--connect-timeout\", \"--max-time\"):\n+            self.assertGreater(int(args[args.index(flag) + 1]), 0)\n+        self.assertNotIn(\"--insecure\", args)\n+        self.assertNotIn(\"-k\", args)\n+\n+    def test_wget_fallback_requires_https_and_timeouts(self):\n+        fixture = Fixture(self, downloader=\"wget\")\n+        result = fixture.run(\"install\", FIXTURE_DOWNLOAD=\"primary-fail\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertEqual(fixture.target.read_bytes(), fixture.payload)\n+        self.assertEqual(len(fixture.downloads), 2)\n+        for event in fixture.downloads:\n+            args = event[\"args\"]\n+            self.assertIn(\"--https-only\", args)\n+            self.assertIn(\"--timeout=30\", args)\n+            self.assertIn(\"--tries=2\", args)\n+            self.assertNotIn(\"--no-check-certificate\", args)\n+\n+    def test_filesystem_failures_preserve_existing_and_propagate(self):\n+        for tool in (\"mkdir\", \"mktemp\", \"chmod\", \"mv\"):\n+            with self.subTest(tool=tool):\n+                fixture = Fixture(self)\n+                old = fixture.existing(b\"existing fixture binary\")\n+                result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_FAIL_TOOL=tool)\n+                fixture.assert_no_success(result)\n+                self.assertEqual(result.returncode, 73)\n+                self.assertEqual(fixture.target.read_bytes(), old)\n+\n+    def test_interrupted_download_preserves_existing_and_cleans_staging(self):\n+        fixture = Fixture(self)\n+        old = fixture.existing(b\"existing fixture binary\")\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\", FIXTURE_DOWNLOAD=\"signal\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(result.returncode, 143)\n+        self.assertEqual(fixture.target.read_bytes(), old)\n+\n+    def test_missing_connect_inputs_fail_before_network_or_install(self):\n+        for args in ((\"connect\",), (\"connect\", \"core.invalid:443\"), (\"connect\", \"\", \"fixture-token\")):\n+            with self.subTest(args=args):\n+                fixture = Fixture(self)\n+                result = fixture.run(*args)\n+                fixture.assert_no_success(result)\n+                self.assertEqual(fixture.downloads, [])\n+                self.assertFalse(fixture.target.exists())\n+\n+    def test_connect_preserves_credentials_security_environment_and_exit(self):\n+        fixture = Fixture(self)\n+        token = 'fixture token \"$HOME\";$(never-execute-this)'\n+        node = \"fixture node with spaces\"\n+        result = fixture.run(\n+            \"connect\", \"core.invalid:443\", token, node,\n+            FABRIC_TOKEN=\"unused-fixture-token\", FIXTURE_NATIVE_EXIT=\"37\",\n+            SENTRY_ENROLLMENT_TOKEN=\"fixture-enrollment\", NEXUS_CA_CERT=\"fixture-ca.pem\",\n+        )\n+        self.assertEqual(result.returncode, 37, result.stdout + result.stderr)\n+        native = json.loads(fixture.native_log.read_text())\n+        self.assertEqual(native[\"args\"], [\"core.invalid:443\", token, node])\n+        self.assertEqual(native[\"env\"][\"NEXUS_AUTH_TOKEN\"], token)\n+        self.assertEqual(native[\"env\"][\"FABRIC_NODE_ID\"], node)\n+        self.assertEqual(native[\"env\"][\"SENTRY_ENROLLMENT_TOKEN\"], \"fixture-enrollment\")\n+        self.assertEqual(native[\"env\"][\"NEXUS_CA_CERT\"], \"fixture-ca.pem\")\n+        self.assertIsNone(native[\"env\"][\"NEXUS_DISABLE_TLS\"])\n+        self.assertIsNone(native[\"env\"][\"FABRIC_ALLOW_INSECURE_CORE\"])\n+        self.assertNotIn(token, result.stdout + result.stderr)\n+\n+    def test_connect_environment_inputs_and_verified_cache(self):\n+        fixture = Fixture(self)\n+        fixture.existing()\n+        result = fixture.run(\"connect\", FABRIC_CORE=\"core.invalid:443\", FABRIC_TOKEN=\"fixture-token\", FABRIC_NODE_ID=\"fixture-node\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertEqual(json.loads(fixture.native_log.read_text())[\"args\"], [\"core.invalid:443\", \"fixture-token\", \"fixture-node\"])\n+        self.assertEqual(fixture.downloads, [])\n+\n+    def test_connect_never_executes_unverified_cache(self):\n+        fixture = Fixture(self)\n+        fixture.existing(fixture.payload + b\"\\n# different artifact\\n\")\n+        result = fixture.run(\"connect\", \"core.invalid:443\", \"fixture-token\", \"fixture-node\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(fixture.downloads, [])\n+\n+    def test_checksum_tool_alternatives(self):\n+        for tool in (\"shasum\", \"openssl\"):\n+            with self.subTest(tool=tool):\n+                if not REAL_TOOLS[tool]:\n+                    self.skipTest(tool + \" is unavailable on this fixture worker\")\n+                fixture = Fixture(self, hasher=tool)\n+                result = fixture.run(\"install\")\n+                self.assertEqual(result.returncode, 0, result.stderr)\n+                self.assertEqual(fixture.target.read_bytes(), fixture.payload)\n+                self.assertTrue(any(event[\"tool\"] == tool for event in fixture.events))\n+\n+    def test_supported_platform_asset_names(self):\n+        for os_name, arch, asset in (\n+            (\"Linux\", \"x86_64\", \"sentry-agent-linux-amd64\"),\n+            (\"Linux\", \"aarch64\", \"sentry-agent-linux-arm64\"),\n+            (\"Darwin\", \"arm64\", \"sentry-agent-darwin-arm64\"),\n+            (\"MSYS_NT\", \"x86_64\", \"sentry-agent-windows-amd64.exe\"),\n+        ):\n+            with self.subTest(os=os_name, arch=arch):\n+                fixture = Fixture(self)\n+                result = fixture.run(\"install\", FIXTURE_OS=os_name, FIXTURE_ARCH=arch)\n+                self.assertEqual(result.returncode, 0, result.stderr)\n+                url = next(arg for arg in fixture.downloads[0][\"args\"] if arg.startswith(\"https://\"))\n+                self.assertTrue(url.endswith(\"/\" + asset), url)\n+\n+    def test_directory_install_target_is_preserved_before_download(self):\n+        fixture = Fixture(self)\n+        fixture.target.mkdir()\n+        sentinel = fixture.target / \"user-data\"\n+        sentinel.write_bytes(b\"preserve directory\")\n+        result = fixture.run(\"install\", FABRIC_FORCE_INSTALL=\"1\")\n+        fixture.assert_no_success(result)\n+        self.assertEqual(sentinel.read_bytes(), b\"preserve directory\")\n+        self.assertEqual(fixture.downloads, [])\n+\n+    def test_help_does_not_require_download_platform_or_digest(self):\n+        fixture = Fixture(self, hasher=None)\n+        result = fixture.run(\"help\", FABRIC_SHA256=\"\", FIXTURE_OS=\"unsupported-fixture-os\")\n+        self.assertEqual(result.returncode, 0, result.stderr)\n+        self.assertIn(\"FABRIC_SHA256\", result.stdout)\n+        self.assertEqual(fixture.downloads, [])\n+\n+\n+class InstallerStatic(unittest.TestCase):\n+    def test_posix_and_bash_syntax(self):\n+        for shell in (\"sh\", \"dash\", \"bash\"):\n+            if REAL_TOOLS[shell]:\n+                with self.subTest(shell=shell):\n+                    result = subprocess.run([REAL_TOOLS[shell], \"-n\", str(SOURCE)], capture_output=True, text=True, timeout=10)\n+                    self.assertEqual(result.returncode, 0, result.stderr)\n+\n+    def test_no_tls_bypass_or_privilege_escalation(self):\n+        text = SOURCE.read_text()\n+        for forbidden in (\"--insecure\", \"--no-check-certificate\", \"NEXUS_DISABLE_TLS=\", \"FABRIC_ALLOW_INSECURE_CORE=\", \"sudo \"):\n+            self.assertNotIn(forbidden, text)\n+\n+\n+class RecordingResult(unittest.TextTestResult):\n+    def startTest(self, test):\n+        super().startTest(test)\n+        self.completed.append(test.id())\n+\n+\n+def main():\n+    global SOURCE\n+    parser = argparse.ArgumentParser(description=__doc__)\n+    parser.add_argument(\"--source\", type=Path, default=SOURCE)\n+    parser.add_argument(\"--group\", choices=(\"all\", \"runtime\", \"static\"), default=\"all\")\n+    parser.add_argument(\"--json-report\", type=Path)\n+    args = parser.parse_args()\n+    SOURCE = args.source.resolve(strict=True)\n+    suite = unittest.TestSuite()\n+    for group, case in ((\"runtime\", InstallerRuntime), (\"static\", InstallerStatic)):\n+        if args.group in (\"all\", group):\n+            suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))\n+    runner = unittest.TextTestRunner(verbosity=2, resultclass=RecordingResult)\n+    RecordingResult.completed = []\n+    start = time.time()\n+    result = runner.run(suite)\n+    if args.json_report:\n+        args.json_report.parent.mkdir(parents=True, exist_ok=True)\n+        args.json_report.write_text(json.dumps({\n+            \"schema\": 1, \"source\": str(SOURCE),\n+            \"source_sha256\": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),\n+            \"group\": args.group, \"tests_run\": result.testsRun,\n+            \"successful\": result.wasSuccessful(), \"test_ids\": result.completed,\n+            \"failures\": [{\"test\": test.id(), \"traceback\": trace} for test, trace in result.failures],\n+            \"errors\": [{\"test\": test.id(), \"traceback\": trace} for test, trace in result.errors],\n+            \"skipped\": [{\"test\": test.id(), \"reason\": reason} for test, reason in result.skipped],\n+            \"elapsed_seconds\": round(time.time() - start, 3),\n+            \"execution\": {\"euid\": os.geteuid(), \"cpu_affinity\": sorted(os.sched_getaffinity(0))},\n+            \"isolation\": \"temporary fixture tree; guarded PATH; mocked curl/wget; no live install or network\",\n+        }, indent=2) + \"\\n\")\n+    return 0 if result.wasSuccessful() else 1\n+\n+\n+if __name__ == \"__main__\":\n+    raise SystemExit(main())\n"
+    }
+  ],
+  "verification": {
+    "execution": "All shell/Python execution invoked via ms-offload from the small staging workspace. Files read/edited locally through filesystem tools. Generated receipts retrieved with ms-pull.",
+    "staging_workspace": "C:/Users/Unkno/.codex/worktrees/project-reality/r28-onboarding-20261208",
+    "commands": {
+      "verification": "ms-offload \"msc rs batch --tasks-file tasks.txt --count 2 --per-node 1 --retries 0 --json > batch-output.json\"",
+      "pull": "ms-pull"
+    },
+    "resource_limits": {
+      "max_concurrent_jobs": 2,
+      "max_cpus_per_job": 2,
+      "enforcement": "Each worker pins os.sched_setaffinity to at most two allowed CPUs before starting subprocesses; two batch task lines and --count 2 --per-node 1 limit concurrent initial jobs. Final unprivileged test/report job ran alone.",
+      "verified_worker_cpu_affinities": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "batch_summary": {
+      "total": 2,
+      "ok": 2,
+      "failed": 0,
+      "containers_used": 2
+    },
+    "summary": {
+      "repaired_runtime_tests": 24,
+      "static_tests": 2,
+      "unprivileged_runtime_tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "baseline_runtime_tests": 24,
+      "baseline_failure_assertions": 28,
+      "baseline_failed_test_methods": 20,
+      "baseline_errors": 0
+    },
+    "causal_test_ids": [
+      "__main__.InstallerRuntime.test_checksum_tool_alternatives",
+      "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+      "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+      "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+      "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+      "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+      "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+      "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+      "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+      "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate",
+      "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+      "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+      "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+      "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+      "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install",
+      "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation",
+      "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+      "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+      "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+      "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary"
+    ],
+    "remote_receipts": [
+      {
+        "transport": {
+          "id": "job-000",
+          "node": "vps-head",
+          "exit": 0,
+          "attempts": 1
+        },
+        "result": {
+          "schema": 1,
+          "job": "runtime",
+          "hostname": "vps-5a8c6940",
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "euid": 0,
+          "started_unix": 1796672518.4829102,
+          "runs": [
+            {
+              "variant": "baseline",
+              "exit_code": 1,
+              "report": {
+                "schema": 1,
+                "source": "/tmp/r28-worker-jaoop5bq/baseline/install-fabric-cell.sh",
+                "source_sha256": "80539904138fcb8a5b39c84f59bf0798faae19bd452cdbead6dabd55b1cbf695",
+                "group": "runtime",
+                "tests_run": 24,
+                "successful": false,
+                "test_ids": [
+                  "__main__.InstallerRuntime.test_checksum_tool_alternatives",
+                  "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+                  "__main__.InstallerRuntime.test_connect_environment_inputs_and_verified_cache",
+                  "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+                  "__main__.InstallerRuntime.test_connect_preserves_credentials_security_environment_and_exit",
+                  "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+                  "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+                  "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+                  "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+                  "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+                  "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+                  "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate",
+                  "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+                  "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+                  "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+                  "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+                  "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install",
+                  "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation",
+                  "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+                  "__main__.InstallerRuntime.test_supported_platform_asset_names",
+                  "__main__.InstallerRuntime.test_verified_cache_is_reused_without_network_or_chmod",
+                  "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+                  "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+                  "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary"
+                ],
+                "failures": [
+                  {
+                    "test": "__main__.InstallerRuntime.test_checksum_tool_alternatives (tool='shasum')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 388, in test_checksum_tool_alternatives\n    self.assertTrue(any(event[\"tool\"] == tool for event in fixture.events))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_checksum_tool_alternatives (tool='openssl')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 388, in test_checksum_tool_alternatives\n    self.assertTrue(any(event[\"tool\"] == tool for event in fixture.events))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 222, in test_checksum_tool_failure_cannot_publish\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-hz_8rszy/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 376, in test_connect_never_executes_unverified_cache\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : fabric-cell already installed at /tmp/onboarding28-uurjpk2d/install dir/fabric-cell\nSet FABRIC_FORCE_INSTALL=1 to reinstall\nConnecting as fixture-node \u2192 core.invalid:443 ...\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 297, in test_curl_requires_https_redirects_and_timeouts\n    self.assertIn(flag, args)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: '--proto' not found in ['-fsSL', 'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/sentry-agent-linux-amd64', '-o', '/tmp/onboarding28-opy6bx2_/install dir/fabric-cell']\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+                    "traceback": "rved_before_download\n    self.assertEqual(fixture.downloads, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'tool': 'curl', 'args': ['-fsSL', 'https[367 chars]l']}] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n{'tool': 'curl', 'args': ['-fsSL', 'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/sentry-agent-linux-amd64', '-o', '/tmp/onboarding28-i5me6kr1/install dir/fabric-cell']}\n\n+ []\n- [{'args': ['-fsSL',\n-            'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/sentry-agent-linux-amd64',\n-            '-o',\n-            '/tmp/onboarding28-i5me6kr1/install dir/fabric-cell'],\n-   'tool': 'curl'},\n-  {'args': ['-fsSL',\n-            'https://github.com/UNKNOWN052409/vps-manager-/releases/download/v3.0.0/sentry-agent-linux-amd64',\n-            '-o',\n-            '/tmp/onboarding28-i5me6kr1/install dir/fabric-cell'],\n-   'tool': 'curl'}]\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 245, in test_empty_download_is_not_an_install\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-opxtesrc/install dir/fabric-cell (0)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 231, in test_failed_downloads_preserve_executable_and_exit_status\n    self.assertEqual(fixture.target.read_bytes(), old)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: b'partial fixture download' != b'existing fixture binary'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 280, in test_fallback_keeps_digest_platform_and_staging\n    self.assertNotEqual(outputs[0], str(fixture.target))\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/tmp/onboarding28-geguld45/install dir/fabric-cell' == '/tmp/onboarding28-geguld45/install dir/fabric-cell'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 288, in test_fallback_with_another_digest_is_rejected\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nDownload failed. Trying GitHub release fallback...\nInstalled to /tmp/onboarding28-guu9d5c0/install dir/fabric-cell (37)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mkdir')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 323, in test_filesystem_failures_preserve_existing_and_propagate\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-166out3o/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mktemp')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 323, in test_filesystem_failures_preserve_existing_and_propagate\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-9gocyp7q/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='chmod')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 325, in test_filesystem_failures_preserve_existing_and_propagate\n    self.assertEqual(fixture.target.read_bytes(), old)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: b'#!/usr/bin/python3\\n\\nimport json, os, pa[380 chars]))\\n' != b'existing fixture binary'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mv')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 323, in test_filesystem_failures_preserve_existing_and_propagate\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-xrm0746u/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 417, in test_help_does_not_require_download_platform_or_digest\n    self.assertEqual(result.returncode, 0, result.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : \n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 332, in test_interrupted_download_preserves_existing_and_cleans_staging\n    self.assertEqual(result.returncode, 143)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -15 != 143\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 190, in test_mismatching_cache_is_preserved_and_rejected\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : fabric-cell already installed at /tmp/onboarding28-pyquro_w/install dir/fabric-cell\nSet FABRIC_FORCE_INSTALL=1 to reinstall\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 214, in test_missing_checksum_tool_fails_closed\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-hw3wzjap/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect',))",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 340, in test_missing_connect_inputs_fail_before_network_or_install\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 169, in assert_no_success\n    self.case.assertNotIn(\"Installed\", result.stdout)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Installed' unexpectedly found in 'Downloading Fabric Cell sentry agent...\\nInstalled to /tmp/onboarding28-2kkl6g88/install dir/fabric-cell (416)\\nUsage: install-fabric-cell.sh connect <core-host:443> <token> [node-id]\\n'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect', 'core.invalid:443'))",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 340, in test_missing_connect_inputs_fail_before_network_or_install\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 169, in assert_no_success\n    self.case.assertNotIn(\"Installed\", result.stdout)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Installed' unexpectedly found in 'Downloading Fabric Cell sentry agent...\\nInstalled to /tmp/onboarding28-7mwu2r30/install dir/fabric-cell (416)\\nToken required\\n'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect', '', 'fixture-token'))",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 340, in test_missing_connect_inputs_fail_before_network_or_install\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 169, in assert_no_success\n    self.case.assertNotIn(\"Installed\", result.stdout)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Installed' unexpectedly found in 'Downloading Fabric Cell sentry agent...\\nInstalled to /tmp/onboarding28-8x4cwxes/install dir/fabric-cell (416)\\nUsage: install-fabric-cell.sh connect <core-host:443> <token> [node-id]\\n'\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 182, in test_missing_or_malformed_digest_fails_before_mutation\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-ffupmqda/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 182, in test_missing_or_malformed_digest_fails_before_mutation\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-3vbe2dmp/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg')",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 182, in test_missing_or_malformed_digest_fails_before_mutation\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-4u6ndfoi/install dir/fabric-cell (416)\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 198, in test_nonexecutable_cache_is_preserved_and_rejected\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : fabric-cell already installed at /tmp/onboarding28-f5rcgh5s/install dir/fabric-cell\nSet FABRIC_FORCE_INSTALL=1 to reinstall\n\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 258, in test_verified_staging_is_published_atomically\n    self.assertNotEqual(output, fixture.target)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: PosixPath('/tmp/onboarding28-aclohdop/install dir/fabric-cell') == PosixPath('/tmp/onboarding28-aclohdop/install dir/fabric-cell')\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 312, in test_wget_fallback_requires_https_and_timeouts\n    self.assertIn(\"--https-only\", args)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--https-only' not found in ['-q', 'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/sentry-agent-linux-amd64', '-O', '/tmp/onboarding28-frscyvm_/install dir/fabric-cell']\n"
+                  },
+                  {
+                    "test": "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary",
+                    "traceback": "Traceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 239, in test_wrong_digest_preserves_existing_binary\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-v7xv_8s2/install dir/fabric-cell (37)\n\n"
+                  }
+                ],
+                "errors": [],
+                "skipped": [],
+                "elapsed_seconds": 15.595,
+                "execution": {
+                  "euid": 0,
+                  "cpu_affinity": [
+                    0,
+                    1
+                  ]
+                },
+                "isolation": "temporary fixture tree; guarded PATH; mocked curl/wget; no live install or network"
+              },
+              "stderr_tail": "-cell\nSet FABRIC_FORCE_INSTALL=1 to reinstall\n\n\n======================================================================\nFAIL: test_verified_staging_is_published_atomically (__main__.InstallerRuntime.test_verified_staging_is_published_atomically)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 258, in test_verified_staging_is_published_atomically\n    self.assertNotEqual(output, fixture.target)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: PosixPath('/tmp/onboarding28-aclohdop/install dir/fabric-cell') == PosixPath('/tmp/onboarding28-aclohdop/install dir/fabric-cell')\n\n======================================================================\nFAIL: test_wget_fallback_requires_https_and_timeouts (__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 312, in test_wget_fallback_requires_https_and_timeouts\n    self.assertIn(\"--https-only\", args)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--https-only' not found in ['-q', 'https://raw.githubusercontent.com/UNKNOWN052409/vps-manager-/master/packages/fabric-cell/bin/sentry-agent-linux-amd64', '-O', '/tmp/onboarding28-frscyvm_/install dir/fabric-cell']\n\n======================================================================\nFAIL: test_wrong_digest_preserves_existing_binary (__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 239, in test_wrong_digest_preserves_existing_binary\n    fixture.assert_no_success(result)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tmp/r28-worker-jaoop5bq/scripts/reality/test_onboarding28.py\", line 168, in assert_no_success\n    self.case.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : Downloading Fabric Cell sentry agent...\nInstalled to /tmp/onboarding28-v7xv_8s2/install dir/fabric-cell (37)\n\n\n----------------------------------------------------------------------\nRan 24 tests in 15.594s\n\nFAILED (failures=28)\n"
+            },
+            {
+              "variant": "repaired",
+              "exit_code": 0,
+              "report": {
+                "schema": 1,
+                "source": "/tmp/r28-worker-jaoop5bq/install-fabric-cell.sh",
+                "source_sha256": "324430cac1707a2f51b2a05c23100b7bc0caf6e420a203886c4bf93f10a6b51e",
+                "group": "runtime",
+                "tests_run": 24,
+                "successful": true,
+                "test_ids": [
+                  "__main__.InstallerRuntime.test_checksum_tool_alternatives",
+                  "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+                  "__main__.InstallerRuntime.test_connect_environment_inputs_and_verified_cache",
+                  "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+                  "__main__.InstallerRuntime.test_connect_preserves_credentials_security_environment_and_exit",
+                  "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+                  "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+                  "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+                  "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+                  "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+                  "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+                  "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate",
+                  "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+                  "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+                  "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+                  "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+                  "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install",
+                  "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation",
+                  "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+                  "__main__.InstallerRuntime.test_supported_platform_asset_names",
+                  "__main__.InstallerRuntime.test_verified_cache_is_reused_without_network_or_chmod",
+                  "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+                  "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+                  "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary"
+                ],
+                "failures": [],
+                "errors": [],
+                "skipped": [],
+                "elapsed_seconds": 14.398,
+                "execution": {
+                  "euid": 0,
+                  "cpu_affinity": [
+                    0,
+                    1
+                  ]
+                },
+                "isolation": "temporary fixture tree; guarded PATH; mocked curl/wget; no live install or network"
+              },
+              "stderr_tail": "efore_download (__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download) ... ok\ntest_empty_download_is_not_an_install (__main__.InstallerRuntime.test_empty_download_is_not_an_install) ... ok\ntest_failed_downloads_preserve_executable_and_exit_status (__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status) ... ok\ntest_fallback_keeps_digest_platform_and_staging (__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging) ... ok\ntest_fallback_with_another_digest_is_rejected (__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected) ... ok\ntest_filesystem_failures_preserve_existing_and_propagate (__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate) ... ok\ntest_help_does_not_require_download_platform_or_digest (__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest) ... ok\ntest_interrupted_download_preserves_existing_and_cleans_staging (__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging) ... ok\ntest_mismatching_cache_is_preserved_and_rejected (__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected) ... ok\ntest_missing_checksum_tool_fails_closed (__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed) ... ok\ntest_missing_connect_inputs_fail_before_network_or_install (__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install) ... ok\ntest_missing_or_malformed_digest_fails_before_mutation (__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation) ... ok\ntest_nonexecutable_cache_is_preserved_and_rejected (__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected) ... ok\ntest_supported_platform_asset_names (__main__.InstallerRuntime.test_supported_platform_asset_names) ... ok\ntest_verified_cache_is_reused_without_network_or_chmod (__main__.InstallerRuntime.test_verified_cache_is_reused_without_network_or_chmod) ... ok\ntest_verified_staging_is_published_atomically (__main__.InstallerRuntime.test_verified_staging_is_published_atomically) ... ok\ntest_wget_fallback_requires_https_and_timeouts (__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts) ... ok\ntest_wrong_digest_preserves_existing_binary (__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 14.397s\n\nOK\n"
+            }
+          ],
+          "successful": true,
+          "causal_regressions": [
+            "__main__.InstallerRuntime.test_checksum_tool_alternatives (tool='shasum')",
+            "__main__.InstallerRuntime.test_checksum_tool_alternatives (tool='openssl')",
+            "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+            "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+            "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+            "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+            "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+            "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+            "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+            "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+            "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mkdir')",
+            "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mktemp')",
+            "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='chmod')",
+            "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate (tool='mv')",
+            "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+            "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+            "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+            "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+            "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect',))",
+            "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect', 'core.invalid:443'))",
+            "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install (args=('connect', '', 'fixture-token'))",
+            "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='')",
+            "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')",
+            "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation (digest='gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg')",
+            "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+            "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+            "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+            "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary"
+          ],
+          "finished_unix": 1796672548.8176365
+        }
+      },
+      {
+        "transport": {
+          "id": "job-001",
+          "node": "node-17",
+          "exit": 0,
+          "attempts": 1
+        },
+        "result": {
+          "schema": 1,
+          "job": "static",
+          "hostname": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+          "cpu_affinity": [
+            0,
+            1
+          ],
+          "euid": 1000,
+          "started_unix": 1796672521.1656375,
+          "runs": [
+            {
+              "variant": "repaired",
+              "exit_code": 0,
+              "report": {
+                "schema": 1,
+                "source": "/tmp/r28-worker-j3uokie6/install-fabric-cell.sh",
+                "source_sha256": "324430cac1707a2f51b2a05c23100b7bc0caf6e420a203886c4bf93f10a6b51e",
+                "group": "static",
+                "tests_run": 2,
+                "successful": true,
+                "test_ids": [
+                  "__main__.InstallerStatic.test_no_tls_bypass_or_privilege_escalation",
+                  "__main__.InstallerStatic.test_posix_and_bash_syntax"
+                ],
+                "failures": [],
+                "errors": [],
+                "skipped": [],
+                "elapsed_seconds": 0.007,
+                "execution": {
+                  "euid": 1000,
+                  "cpu_affinity": [
+                    0,
+                    1
+                  ]
+                },
+                "isolation": "temporary fixture tree; guarded PATH; mocked curl/wget; no live install or network"
+              },
+              "stderr_tail": "test_no_tls_bypass_or_privilege_escalation (__main__.InstallerStatic.test_no_tls_bypass_or_privilege_escalation) ... ok\ntest_posix_and_bash_syntax (__main__.InstallerStatic.test_posix_and_bash_syntax) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.006s\n\nOK\n"
+            }
+          ],
+          "successful": true,
+          "finished_unix": 1796672521.359121
+        }
+      }
+    ],
+    "unprivileged_receipt": {
+      "job": "unprivileged-runtime",
+      "hostname": "vps-5a8c6940",
+      "exit_code": 0,
+      "report": {
+        "schema": 1,
+        "source": "/tmp/r28-unprivileged-7xn25go4/install-fabric-cell.sh",
+        "source_sha256": "324430cac1707a2f51b2a05c23100b7bc0caf6e420a203886c4bf93f10a6b51e",
+        "group": "runtime",
+        "tests_run": 24,
+        "successful": true,
+        "test_ids": [
+          "__main__.InstallerRuntime.test_checksum_tool_alternatives",
+          "__main__.InstallerRuntime.test_checksum_tool_failure_cannot_publish",
+          "__main__.InstallerRuntime.test_connect_environment_inputs_and_verified_cache",
+          "__main__.InstallerRuntime.test_connect_never_executes_unverified_cache",
+          "__main__.InstallerRuntime.test_connect_preserves_credentials_security_environment_and_exit",
+          "__main__.InstallerRuntime.test_curl_requires_https_redirects_and_timeouts",
+          "__main__.InstallerRuntime.test_directory_install_target_is_preserved_before_download",
+          "__main__.InstallerRuntime.test_empty_download_is_not_an_install",
+          "__main__.InstallerRuntime.test_failed_downloads_preserve_executable_and_exit_status",
+          "__main__.InstallerRuntime.test_fallback_keeps_digest_platform_and_staging",
+          "__main__.InstallerRuntime.test_fallback_with_another_digest_is_rejected",
+          "__main__.InstallerRuntime.test_filesystem_failures_preserve_existing_and_propagate",
+          "__main__.InstallerRuntime.test_help_does_not_require_download_platform_or_digest",
+          "__main__.InstallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging",
+          "__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected",
+          "__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed",
+          "__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install",
+          "__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation",
+          "__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected",
+          "__main__.InstallerRuntime.test_supported_platform_asset_names",
+          "__main__.InstallerRuntime.test_verified_cache_is_reused_without_network_or_chmod",
+          "__main__.InstallerRuntime.test_verified_staging_is_published_atomically",
+          "__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts",
+          "__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary"
+        ],
+        "failures": [],
+        "errors": [],
+        "skipped": [],
+        "elapsed_seconds": 17.39,
+        "execution": {
+          "euid": 65534,
+          "cpu_affinity": [
+            0,
+            1
+          ]
+        },
+        "isolation": "temporary fixture tree; guarded PATH; mocked curl/wget; no live install or network"
+      },
+      "stderr_tail": "tallerRuntime.test_interrupted_download_preserves_existing_and_cleans_staging) ... ok\ntest_mismatching_cache_is_preserved_and_rejected (__main__.InstallerRuntime.test_mismatching_cache_is_preserved_and_rejected) ... ok\ntest_missing_checksum_tool_fails_closed (__main__.InstallerRuntime.test_missing_checksum_tool_fails_closed) ... ok\ntest_missing_connect_inputs_fail_before_network_or_install (__main__.InstallerRuntime.test_missing_connect_inputs_fail_before_network_or_install) ... ok\ntest_missing_or_malformed_digest_fails_before_mutation (__main__.InstallerRuntime.test_missing_or_malformed_digest_fails_before_mutation) ... ok\ntest_nonexecutable_cache_is_preserved_and_rejected (__main__.InstallerRuntime.test_nonexecutable_cache_is_preserved_and_rejected) ... ok\ntest_supported_platform_asset_names (__main__.InstallerRuntime.test_supported_platform_asset_names) ... ok\ntest_verified_cache_is_reused_without_network_or_chmod (__main__.InstallerRuntime.test_verified_cache_is_reused_without_network_or_chmod) ... ok\ntest_verified_staging_is_published_atomically (__main__.InstallerRuntime.test_verified_staging_is_published_atomically) ... ok\ntest_wget_fallback_requires_https_and_timeouts (__main__.InstallerRuntime.test_wget_fallback_requires_https_and_timeouts) ... ok\ntest_wrong_digest_preserves_existing_binary (__main__.InstallerRuntime.test_wrong_digest_preserves_existing_binary) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 17.390s\n\nOK\n"
+    },
+    "evidence_paths": {
+      "batch": "C:/Users/Unkno/.codex/worktrees/project-reality/r28-onboarding-20261208/batch-output.json",
+      "receipts": "C:/Users/Unkno/.codex/worktrees/project-reality/r28-onboarding-20261208/verification-receipts.json"
+    },
+    "fixture_boundaries": [
+      "Only install-fabric-cell.sh is executed, in a temporary fixture tree with a private PATH.",
+      "curl and wget are fixture implementations; no external downloads or network requests occur.",
+      "Filesystem mutation tools validate targets remain strictly inside the fixture directory; no service/package-manager commands are present.",
+      "The executable launched by connect is a synthetic fixture that records arguments/security environment and returns a configured status.",
+      "Both original and repaired source snapshots run with the same isolated fixtures; the baseline must fail and the repair must pass."
+    ]
+  },
+  "remaining_r17_findings": [
+    {
+      "id": "R17-01",
+      "priority": "P1",
+      "title": "Npm runtime and postinstall disagree on root versus bin binary locations",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-02",
+      "priority": "P1",
+      "title": "Compute uses different OS/architecture names and advertised Windows arm64 client is unmapped",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-03",
+      "priority": "P1",
+      "title": "Bridge/transfer SHA verification can be bypassed by cache or missing checksum",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-04",
+      "priority": "P2",
+      "title": "Bridge/transfer downloads directly into a shared unversioned executable path",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-05",
+      "priority": "P1",
+      "title": "Both fabric-cell download helpers call .then on an undefined recursive result",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-06",
+      "priority": "P1",
+      "title": "Fabric-cell accepts unverified native downloads and ordinary install failure does not fail the hook",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-07",
+      "priority": "P1",
+      "title": "Phone CONNECT listener is reachable on all interfaces and forwards the configured Core token",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-08",
+      "priority": "P1",
+      "title": "Auto-election forces insecure Core mode without the frozen server required explicit opt-in",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-09",
+      "priority": "P2",
+      "title": "Master election returns a loopback master result even after health polling fails",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-10",
+      "priority": "P2",
+      "title": "VPS disk offering is derived from RAM MB rather than disk capacity",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    },
+    {
+      "id": "R17-12",
+      "priority": "P2",
+      "title": "Download repair and mirror/package help claims exceed the selected implementations",
+      "status": "NOT_CHANGED_OUTSIDE_SHELL_SCOPE"
+    }
+  ],
+  "handoff": "Review the bounded installer diff and provide a trusted platform artifact digest before use. No deployment, release closure, full source audit, Go change or centralized audit update is claimed."
+}

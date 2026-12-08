@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:50:51.532Z",
+  "task": "R20-AUDIT-SCANNER-REPAIR",
+  "status": "DELEGATION_REJECTED_NO_REPAIR_COMPLETION",
+  "service_result": {
+    "type": "invalid_request_error",
+    "classification": "cyber_policy",
+    "message": "Agent service flagged the delegated content for possible cybersecurity risk and refused the request.",
+    "request_id": "d787756f0ca0b4d02b3f0588136bb684"
+  },
+  "last_completed_artifacts": [
+    {
+      "path": "audit/reality/workers/source-audit-r18.json",
+      "bytes": 58806,
+      "sha256": "f3eaa7481a55072564291717246c1f0322c4cc2aefa898aac717b29997e55e62"
+    },
+    {
+      "path": "audit/reality/workers/legacy-client09-independent-review.json",
+      "bytes": 63773,
+      "sha256": "a6bd309e8712b6ce67d983de3fbe867452631d883e0473ec210f9f3e6063fe90"
+    }
+  ],
+  "source_readback": [
+    {
+      "path": "vault/audit/scanner.go",
+      "baseline_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "current_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "unchanged": true
+    },
+    {
+      "path": "vault/audit/scanner_v2.go",
+      "baseline_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "current_sha256": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+      "unchanged": true
+    },
+    {
+      "path": "vault/audit/scanner_v3.go",
+      "baseline_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "current_sha256": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+      "unchanged": true
+    }
+  ],
+  "retry_of_rejected_delegation": false,
+  "limits": [
+    "Six R18 findings retain their original static-only scope.",
+    "The bounded legacy09 independent review completed before the service rejection and remains retained.",
+    "No user confirmation, production action or wider claim inferred."
+  ]
+}

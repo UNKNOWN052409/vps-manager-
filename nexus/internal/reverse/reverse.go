@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gorilla/websocket"
 	"github.com/omega-vps/nexus/internal/fleet"
 	"github.com/omega-vps/nexus/internal/optimizer"
 	"github.com/omega-vps/protocol"
@@ -22,10 +23,12 @@ import (
 
 const maxFrameBytes = 64 * 1024
 
+var errReceiveOverflow = errors.New("reverse stream receive buffer full")
+
 // Hub multiplexes TCP streams over existing Cell WebSocket connections.
 type Hub struct {
-	reg  *fleet.ConnRegistry
-	mu   sync.Mutex
+	reg    *fleet.ConnRegistry
+	mu     sync.Mutex
 	byID   map[string]*Conn
 	coreID string // core identity set by SetTransport
 }
@@ -54,71 +57,127 @@ func (h *Hub) Dial(ctx context.Context, nodeID, address string) (net.Conn, error
 	if address == "" {
 		return nil, errors.New("address required")
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	binding, err := h.reg.BindStream(nodeID)
+	if err != nil {
+		if h.reg != nil {
+			h.reg.ObserveTransfer(h.coreID, nodeID, "websocket", 0, 0, false)
+		}
+		return nil, err
+	}
 	streamID := fmt.Sprintf("rs-%s-%d", nodeID, time.Now().UnixNano())
 	c := &Conn{
-		hub: h, nodeID: nodeID, streamID: streamID, remote: address,
+		hub: h, binding: binding, nodeID: nodeID, streamID: streamID, remote: address,
 		readCh: make(chan []byte, 256), errCh: make(chan error, 1), closed: make(chan struct{}),
 	}
 	h.mu.Lock()
 	h.byID[streamID] = c
 	h.mu.Unlock()
 	frame := protocol.StreamFrame{StreamID: streamID, Op: "open", Network: "tcp", Address: address}
-	if err := h.send(nodeID, frame); err != nil {
-		h.unregister(streamID)
-		// Record the failed dial attempt in the transport observer
+	if err := binding.SendFrame(frame); err != nil {
+		h.mu.Lock()
+		c.closeLocalLocked(err)
+		h.mu.Unlock()
 		h.reg.ObserveTransfer(h.coreID, nodeID, "websocket", 0, 0, false)
 		return nil, err
 	}
 	return c, nil
 }
 
-func (h *Hub) Deliver(frame protocol.StreamFrame) bool {
-	h.mu.Lock()
-	c := h.byID[frame.StreamID]
-	h.mu.Unlock()
-	if c == nil {
+// Deliver is retained only for source compatibility. Stream IDs are not bearer
+// capabilities; origin-free ingress is always rejected without effects.
+func (h *Hub) Deliver(protocol.StreamFrame) bool { return false }
+
+// DeliverData is retained only for source compatibility and rejects all ingress.
+func (h *Hub) DeliverData(string, []byte) bool { return false }
+
+// DeliverFrom accepts only the authenticated node/socket captured at open,
+// while that exact registry entry is still current. Decoding happens outside
+// the bounded registry guard. Peer close/error only retires local state.
+func (h *Hub) DeliverFrom(nodeID string, source *websocket.Conn, frame protocol.StreamFrame) bool {
+	switch frame.Op {
+	case "data":
+		payload, err := base64.StdEncoding.DecodeString(frame.DataB64)
+		if err != nil {
+			return false
+		}
+		return h.deliverDataFrom(nodeID, source, frame.StreamID, payload)
+	case "close":
+		return h.finishFrom(nodeID, source, frame.StreamID, io.EOF)
+	case "error":
+		return h.finishFrom(nodeID, source, frame.StreamID, errors.New(frame.Error))
+	default:
 		return false
 	}
-	c.deliver(frame)
-	return true
 }
 
-func (h *Hub) DeliverData(streamID string, payload []byte) bool {
+// DeliverDataFrom owns the bytes before publishing them. Caller mutations after
+// return cannot change queued stream data. The registry guard never blocks on a
+// full read queue: a valid owner's overflowing stream is failed locally rather
+// than silently corrupting its byte stream or holding up registry replacement.
+func (h *Hub) DeliverDataFrom(nodeID string, source *websocket.Conn, streamID string, payload []byte) bool {
+	owned := append([]byte(nil), payload...)
+	return h.deliverDataFrom(nodeID, source, streamID, owned)
+}
+
+func (h *Hub) deliverDataFrom(nodeID string, source *websocket.Conn, streamID string, payload []byte) bool {
+	// Lock order is hub.mu -> registry.mu. Guard callbacks acquire no locks and
+	// perform only nonblocking channel operations and local map/state changes.
 	h.mu.Lock()
+	defer h.mu.Unlock()
 	c := h.byID[streamID]
-	h.mu.Unlock()
 	if c == nil {
 		return false
 	}
-	c.deliverData(payload)
-	return true
+	return c.binding.GuardFrom(nodeID, source, func() bool {
+		select {
+		case <-c.closed:
+			return false
+		default:
+		}
+		select {
+		case c.readCh <- payload:
+			return true
+		default:
+			c.closeLocalLocked(errReceiveOverflow)
+			return false
+		}
+	})
 }
 
-func (h *Hub) send(nodeID string, frame protocol.StreamFrame) error {
-	return h.reg.SendEnvelope(nodeID, protocol.NewEnvelope(protocol.TypeStreamFrame, frame))
-}
-
-func (h *Hub) unregister(streamID string) {
+func (h *Hub) finishFrom(nodeID string, source *websocket.Conn, streamID string, cause error) bool {
 	h.mu.Lock()
-	delete(h.byID, streamID)
-	h.mu.Unlock()
+	defer h.mu.Unlock()
+	c := h.byID[streamID]
+	if c == nil {
+		return false
+	}
+	return c.binding.GuardFrom(nodeID, source, func() bool {
+		// Do not call Close here: it sends a frame and re-enters transport locks.
+		return c.closeLocalLocked(cause)
+	})
 }
 
-// Conn is a net.Conn backed by a reverse WebSocket stream.
+// Conn is a net.Conn backed by one reverse stream and one registry generation.
 type Conn struct {
-	hub       *Hub
-	nodeID    string
-	streamID  string
-	remote    string
-	readCh    chan []byte
-	errCh     chan error
-	closed    chan struct{}
-	closeOnce sync.Once
-	readBuf   []byte
-	writeMu   sync.Mutex
+	hub      *Hub
+	binding  *fleet.StreamBinding
+	nodeID   string
+	streamID string
+	remote   string
+	readCh   chan []byte
+	errCh    chan error
+	closed   chan struct{}
+	readBuf  []byte
+	readMu   sync.Mutex
+	writeMu  sync.Mutex
 }
 
 func (c *Conn) Read(p []byte) (int, error) {
+	c.readMu.Lock()
+	defer c.readMu.Unlock()
 	if len(c.readBuf) == 0 {
 		select {
 		case b := <-c.readCh:
@@ -141,23 +200,53 @@ func (c *Conn) Write(p []byte) (int, error) {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
 	for off := 0; off < len(p); off += maxFrameBytes {
+		select {
+		case <-c.closed:
+			return off, net.ErrClosed
+		default:
+		}
 		end := off + maxFrameBytes
 		if end > len(p) {
 			end = len(p)
 		}
-		if err := c.hub.reg.SendStreamData(c.nodeID, c.streamID, p[off:end]); err != nil {
+		if err := c.binding.SendData(c.streamID, p[off:end]); err != nil {
 			return off, err
 		}
 	}
 	return len(p), nil
 }
 
+// closeLocalLocked requires hub.mu. All callers use this same lock, so closure
+// is idempotent without another mutex/Once inside the registry guard. It must
+// remain bounded: no network calls, callbacks, or registry re-entry.
+func (c *Conn) closeLocalLocked(cause error) bool {
+	select {
+	case <-c.closed:
+		return false
+	default:
+	}
+	if cause != nil {
+		select {
+		case c.errCh <- cause:
+		default:
+		}
+	}
+	if c.hub.byID[c.streamID] == c {
+		delete(c.hub.byID, c.streamID)
+	}
+	close(c.closed)
+	return true
+}
+
 func (c *Conn) Close() error {
-	c.closeOnce.Do(func() {
-		_ = c.hub.send(c.nodeID, protocol.StreamFrame{StreamID: c.streamID, Op: "close"})
-		c.hub.unregister(c.streamID)
-		close(c.closed)
-	})
+	c.hub.mu.Lock()
+	closed := c.closeLocalLocked(nil)
+	c.hub.mu.Unlock()
+	if closed {
+		// Local closure precedes best-effort peer notification. A retired binding
+		// rejects this send instead of closing a replacement's stream.
+		_ = c.binding.SendFrame(protocol.StreamFrame{StreamID: c.streamID, Op: "close"})
+	}
 	return nil
 }
 
@@ -168,7 +257,7 @@ func (c *Conn) RemoteAddr() net.Addr {
 	return &reverseAddr{network: "fabric-reverse", addr: c.remote}
 }
 func (c *Conn) SetDeadline(t time.Time) error {
-	// Reverse stream has no deadline support; no-op is acceptable.
+	// Reverse stream deadlines are not implemented by this origin repair.
 	return nil
 }
 func (c *Conn) SetReadDeadline(time.Time) error  { return nil }
@@ -183,36 +272,6 @@ type reverseAddr struct {
 
 func (a *reverseAddr) Network() string { return a.network }
 func (a *reverseAddr) String() string  { return a.addr }
-
-func (c *Conn) deliver(frame protocol.StreamFrame) {
-	switch frame.Op {
-	case "data":
-		b, err := base64.StdEncoding.DecodeString(frame.DataB64)
-		if err != nil {
-			return
-		}
-		c.deliverData(b)
-	case "close":
-		select {
-		case c.errCh <- io.EOF:
-		default:
-		}
-		_ = c.Close()
-	case "error":
-		select {
-		case c.errCh <- errors.New(frame.Error):
-		default:
-		}
-		_ = c.Close()
-	}
-}
-
-func (c *Conn) deliverData(b []byte) {
-	select {
-	case c.readCh <- b:
-	case <-c.closed:
-	}
-}
 
 func PickEgressNode(mgr *fleet.Manager, preferred string) string {
 	return PickEgressNodeWithScorer(mgr, preferred, nil)

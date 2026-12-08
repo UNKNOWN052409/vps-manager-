@@ -1,0 +1,790 @@
+{
+  "schema_version": 1,
+  "report": "elastic-ssh-capacity-independent-review",
+  "reviewed_at_utc": "2026-12-07T16:27:45.042Z",
+  "scope": {
+    "mode": "READ_ONLY_SOURCE_REVIEW_WITH_NEW_REPORT_ONLY",
+    "input_limit": 3,
+    "input_files_read": 3,
+    "input_files_reviewed": 3,
+    "unreviewed_in_scope": 0,
+    "production_files_modified": 0,
+    "tests_executed": 0,
+    "shell_commands_executed": 0,
+    "remote_operations_executed": 0,
+    "output": "audit/reality/workers/elastic-ssh-capacity-review.json",
+    "excluded": [
+      "Scheduler core concurrency, owned by James",
+      "Imported distribute_snapshot.py registry selector and INSTALL implementation",
+      "Imported run_source_job.py, packet_worker.py and elastic_scheduler.py implementation",
+      "Other production modules and existing audit reports",
+      "Live SSH, physical-host ownership or independence, application integration, capacity and cleanup execution proofs"
+    ],
+    "coverage_statement": "Three named source files reviewed; this is not a repository audit, a live acceptance run or an assertion that every semantic claim is covered."
+  },
+  "frozen_source_manifest": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+      "bytes": 37213,
+      "reviewed_source_lines": {
+        "first": 1,
+        "last": 679
+      },
+      "role": "SSH admission/staging/execution/collection adapter and bounded driver"
+    },
+    {
+      "path": "scripts/reality/resource_probe.py",
+      "sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+      "bytes": 3855,
+      "reviewed_source_lines": {
+        "first": 1,
+        "last": 58
+      },
+      "role": "Standalone raw procfs/cgroup evidence probe"
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+      "bytes": 21972,
+      "reviewed_source_lines": {
+        "first": 1,
+        "last": 453
+      },
+      "role": "Injected transport fixture tests"
+    }
+  ],
+  "supplied_freeze_references": {
+    "elastic_ssh_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+    "elastic_ssh_matches_read_bytes": true,
+    "second_reference_verbatim": "teste80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+    "second_reference_interpretation": "UNKNOWN: no path/algorithm mapping supplied and not a 64-character hexadecimal SHA256; preserved verbatim, not used as a digest."
+  },
+  "method": {
+    "source_read_once": true,
+    "followup_inspection": "Cached source text only; anchors refer to the frozen read bytes.",
+    "hash_algorithm": "SHA256",
+    "excerpt_hash_convention": "UTF-8 text joined with LF between the stated inclusive lines, without an added trailing newline.",
+    "execution_status": "NOT_RUN",
+    "adversarial_probes_status": "PROPOSED_NOT_EXECUTED",
+    "dependency_semantics": "UNKNOWN where establishing behavior requires an excluded implementation."
+  },
+  "master_context_not_independently_rechecked": [
+    {
+      "fact": "Independent bandwidth/build correction reported PASS",
+      "reference": "audit/reality/workers/integration-05-independent-build-correction-review.json",
+      "basis": "Latest master message; report not opened in this three-file lane."
+    },
+    {
+      "fact": "Head bubblewrap prerequisite reported PASS",
+      "reference": "audit/reality/workers/head-isolation-result.json",
+      "basis": "Latest master message; prerequisite receipt not opened and no connection to SSH cleanup/admission enforcement inferred."
+    },
+    {
+      "fact": "Real application integration remains pending Cicero",
+      "basis": "Latest master message; no application-completion claim made."
+    },
+    {
+      "fact": "Earlier master evidence reported v1 Kubernetes membership, co-mounted cpu,cpuacct at the exact membership mount root, a 200000/100000 CPU quota and 17179869184-byte memory limit",
+      "references": [
+        "audit/reality/resources.json",
+        "audit/reality/raw/capacity-probes.json"
+      ],
+      "basis": "Earlier messages only; files not opened or revalidated here. Fleet-wide current liveness and counts remain UNKNOWN in this lane."
+    }
+  ],
+  "verdict": {
+    "status": "TARGETED_REPAIRS_AND_ADVERSARIAL_VALIDATION_NEEDED",
+    "basis": "Static source counterexamples and explicit contract limitations; no live failure was executed.",
+    "priority_findings": 3,
+    "other_findings": 2,
+    "physical_independence": "UNKNOWN",
+    "live_ssh_acceptance": "NOT_VERIFIED",
+    "application_integration": "PENDING_MASTER_LANE",
+    "dedicated_capacity": "NOT_ESTABLISHED; the adapter already disclaims physical entitlement."
+  },
+  "findings": [
+    {
+      "id": "ESC-01",
+      "priority": "P1",
+      "category": "CAPACITY_DISCOVERY_COMPATIBILITY",
+      "title": "Known v1 Kubernetes namespace layouts never produce an eligible admission sample",
+      "status": "SOURCE_SUPPORTED_COUNTEREXAMPLE_NOT_EXECUTED",
+      "failure": "INSPECT rejects every non-root membership before trying a mount lookup. Its v1 fallback then assumes /sys/fs/cgroup/cpu rather than a cpu,cpuacct mountpoint. These branches cannot consume the earlier reported exact membership-root v1 mounts. On parse failure cpu_ids remains empty, so inspect fails its structural check and discovery drops the cached capacity; the useful measured bound is unavailable.",
+      "source_evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 164,
+            "last": 187
+          },
+          "excerpt": "row={'node':identity(),'on_head':pathlib.Path('/root/mscompute/gradio-terminal/studios.json').exists(),'cpu_millis':0,'memory_bytes':0,'cpu_ids':[],'tools':{},'source_ok':False,'reason':'unknown limits'}\ntry:\n cpus=sorted(os.sched_getaffinity(0)); quota=[]; memory=[]\n # Only explicit root-cgroup layouts are accepted; nested/hidden layouts block.\n groups=pathlib.Path('/proc/self/cgroup').read_text().splitlines()\n if any(line.split(':',2)[-1]!='/' for line in groups):raise ValueError('nested cgroup layout requires explicit probe support')\n cg=pathlib.Path('/sys/fs/cgroup'); cpu_file=cg/'cpu.max'; mem_file=cg/'memory.max'\n if cpu_file.is_file() and mem_file.is_file():\n  q,p=cpu_file.read_text().split(); m=mem_file.read_text().strip()\n  quota.append(len(cpus)*1000 if q=='max' else int(Fraction(int(q)*1000,int(p))))\n  if m=='max':raise ValueError('unbounded memory is not an explicit entitlement')\n  memory.append(int(m)-int((cg/'memory.current').read_text()))\n else:\n  q=int((cg/'cpu/cpu.cfs_quota_us').read_text()); p=int((cg/'cpu/cpu.cfs_period_us').read_text())\n  quota.append(len(cpus)*1000 if q==-1 else int(Fraction(q*1000,p)))\n  cap=int((cg/'memory/memory.limit_in_bytes').read_text()); used=int((cg/'memory/memory.usage_in_bytes').read_text())\n  if cap>=1<<60:raise ValueError('unknown v1 memory entitlement')\n  memory.append(cap-used)\n available=None\n for line in pathlib.Path('/proc/meminfo').read_text().splitlines():\n  if line.startswith('MemAvailable:'):available=int(line.split()[1])*1024\n if available is None:raise ValueError('memory availability unknown')\n row.update(cpu_millis=max(0,min(2000,len(cpus)*1000,*quota)),memory_bytes=max(0,min(memory_cap,available,*memory)),cpu_ids=cpus[:2],reason='')\nexcept (OSError,ValueError,ZeroDivisionError) as error:row['reason']=str(error)[:160]",
+          "excerpt_sha256": "ef59445281cb692f5dbc79f1a0d7535cbdcbc8444ccd84f1533680b0c1b3b791",
+          "note": "Non-root membership rejection, hardcoded v1 paths, and all-or-nothing row update."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 359,
+            "last": 369
+          },
+          "excerpt": "        self.observed[target.name] = copy.deepcopy(row)\n        require(isinstance(row.get(\"node\"), str) and row[\"node\"] and not row.get(\"on_head\"),\n                \"head/implicit relay is not an execution peer\")\n        cpu, memory = row.get(\"cpu_millis\"), row.get(\"memory_bytes\")\n        require(type(cpu) is int and 0 <= cpu <= 2000 and type(memory) is int and\n                0 <= memory <= self.memory_cap and isinstance(row.get(\"cpu_ids\"), list) and\n                0 < len(row[\"cpu_ids\"]) <= 2 and all(type(x) is int and x >= 0 for x in row['cpu_ids']),\n                \"unknown CPU/memory/affinity\")\n        if cpu == 0 or memory == 0:\n            return Capacity(cpu, memory, 0, row[\"node\"], eligible=False,\n                            reason=row.get('reason') or \"zero observed budget\")",
+          "excerpt_sha256": "78e7f5a19c0221f51eb928e0814e0a397789b1f4c55454bde05175f079ce2e08",
+          "note": "Empty cpu_ids causes rejection before the zero-budget Capacity branch."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 512,
+            "last": 517
+          },
+          "excerpt": "            try:\n                capacity = self.adapter.inspect(Target(**row))\n            except Exception:\n                self.seen.pop(row['name'], None)\n            else:\n                self.seen[row['name']] = (row['host'], time.monotonic(), capacity)",
+          "excerpt_sha256": "9080bf92536ed6478d49ee61ce983c78b733033431b4fdf99787887b97f8c2da",
+          "note": "An inspection exception removes that peer from the discovery cache."
+        }
+      ],
+      "counterexample": {
+        "membership": "2:cpu,cpuacct:/kubepods/burstable/pod-A/container-A\n3:memory:/kubepods/burstable/pod-A/container-A",
+        "mounts": [
+          {
+            "type": "cgroup",
+            "root": "/kubepods/burstable/pod-A/container-A",
+            "mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+            "superopts": "rw,cpu,cpuacct"
+          },
+          {
+            "type": "cgroup",
+            "root": "/kubepods/burstable/pod-A/container-A",
+            "mountpoint": "/sys/fs/cgroup/memory",
+            "superopts": "rw,memory"
+          }
+        ],
+        "readable_files": {
+          "cpu.cfs_quota_us": "200000",
+          "cpu.cfs_period_us": "100000",
+          "memory.limit_in_bytes": "17179869184",
+          "memory.usage_in_bytes": "1073741824"
+        },
+        "affinity_cpus": 12,
+        "mem_available_bytes": 8589934592,
+        "worker_cap_bytes": 1073741824,
+        "source_predicted_result": "ValueError nested cgroup layout; no positive CPU/memory/cpu_ids row and no eligible discovery result.",
+        "conservative_visible_result": "2000 CPU millis and 1073741824 memory bytes as policy-capped visible observations for this fixture; hidden ancestor ceilings, dedicated ownership and guaranteed availability remain UNKNOWN."
+      },
+      "minimum_repair": "Use the controller mount root/mountpoint and membership to locate each visible hierarchy, walk readable ancestors, and take the minimum known CPU/memory bound with affinity, host observations and pilot caps. Keep hidden/unreadable ancestor state explicit. Do not make positive best-effort bounds imply dedicated or guaranteed capacity, and do not blanket-zero all useful visible observations solely because hidden ancestors are unknown.",
+      "proposed_adversarial_probe": {
+        "kind": "HERMETIC_EMBEDDED_INSPECT_PROGRAM_FIXTURE_THEN_MASTER_LIVE_ACCEPTANCE",
+        "steps": [
+          "Execute the actual embedded INSPECT through a controlled filesystem/affinity fixture for the exact co-mounted v1 layout above; the current fake_ssh path must not substitute its reply.",
+          "Add a lower visible parent quota and lower visible parent memory headroom; assert the minimum is respected in finite CPU millis and bytes.",
+          "Vary missing quota/period, unreadable memory usage and zero remaining memory; assert unknown and zero stay distinct from measured positive values.",
+          "After a fix, compare a source-bound master live inspection with contemporaneous read-only membership, mountinfo and visible ancestor files; do not infer physical independence."
+        ],
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "ESC-02",
+      "priority": "P2",
+      "category": "CAPACITY_PROVENANCE",
+      "title": "Membership slash does not establish full ancestor visibility, but positive samples omit that uncertainty",
+      "status": "SOURCE_SUPPORTED_CONTRACT_GAP_NOT_EXECUTED",
+      "failure": "The comment says hidden layouts block, yet INSPECT never reads mountinfo and only checks the membership suffix. A cgroup namespace may report / with a non-root cgroup mount root and hidden ancestors. Positive replies erase reason to an empty string and carry only numeric limits; inspect admits them as observed namespace budgets without recording hidden-ancestor visibility. Positive visible best-effort use is reasonable, but coverage of all limits is not established.",
+      "source_evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 164,
+            "last": 187
+          },
+          "excerpt": "row={'node':identity(),'on_head':pathlib.Path('/root/mscompute/gradio-terminal/studios.json').exists(),'cpu_millis':0,'memory_bytes':0,'cpu_ids':[],'tools':{},'source_ok':False,'reason':'unknown limits'}\ntry:\n cpus=sorted(os.sched_getaffinity(0)); quota=[]; memory=[]\n # Only explicit root-cgroup layouts are accepted; nested/hidden layouts block.\n groups=pathlib.Path('/proc/self/cgroup').read_text().splitlines()\n if any(line.split(':',2)[-1]!='/' for line in groups):raise ValueError('nested cgroup layout requires explicit probe support')\n cg=pathlib.Path('/sys/fs/cgroup'); cpu_file=cg/'cpu.max'; mem_file=cg/'memory.max'\n if cpu_file.is_file() and mem_file.is_file():\n  q,p=cpu_file.read_text().split(); m=mem_file.read_text().strip()\n  quota.append(len(cpus)*1000 if q=='max' else int(Fraction(int(q)*1000,int(p))))\n  if m=='max':raise ValueError('unbounded memory is not an explicit entitlement')\n  memory.append(int(m)-int((cg/'memory.current').read_text()))\n else:\n  q=int((cg/'cpu/cpu.cfs_quota_us').read_text()); p=int((cg/'cpu/cpu.cfs_period_us').read_text())\n  quota.append(len(cpus)*1000 if q==-1 else int(Fraction(q*1000,p)))\n  cap=int((cg/'memory/memory.limit_in_bytes').read_text()); used=int((cg/'memory/memory.usage_in_bytes').read_text())\n  if cap>=1<<60:raise ValueError('unknown v1 memory entitlement')\n  memory.append(cap-used)\n available=None\n for line in pathlib.Path('/proc/meminfo').read_text().splitlines():\n  if line.startswith('MemAvailable:'):available=int(line.split()[1])*1024\n if available is None:raise ValueError('memory availability unknown')\n row.update(cpu_millis=max(0,min(2000,len(cpus)*1000,*quota)),memory_bytes=max(0,min(memory_cap,available,*memory)),cpu_ids=cpus[:2],reason='')\nexcept (OSError,ValueError,ZeroDivisionError) as error:row['reason']=str(error)[:160]",
+          "excerpt_sha256": "ef59445281cb692f5dbc79f1a0d7535cbdcbc8444ccd84f1533680b0c1b3b791",
+          "note": "No mountinfo or ancestor-visibility state exists in the positive remote row."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 374,
+            "last": 381
+          },
+          "excerpt": "            require(staged.get(\"node\") == row[\"node\"] and staged.get(\"source_ok\") is True and\n                    staged.get(\"archive_sha256\") == self.archive.sha256, \"staging identity/source mismatch\")\n            row['staging'] = staged\n            row['source_ok'] = True\n        row['archive_sha256'] = self.archive.sha256\n        self.observed[target.name] = copy.deepcopy(row)\n        return Capacity(cpu, memory, 1, row[\"node\"], {self.archive.sha256: self.archive.files},\n                        eligible=True, reason=\"observed namespace budget; not physical entitlement\")",
+          "excerpt_sha256": "b674126fb8e392337afc27408469669026e980d1e9fe4f0f2834ef4121f79401",
+          "note": "Positive samples become eligible with a namespace-budget, not-physical-entitlement reason."
+        },
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "source_sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+          "lines": {
+            "first": 55,
+            "last": 55
+          },
+          "excerpt": "    result={'schema':1,'node':platform.node(),'timestamp_unix':now,'method':'read-only procfs/cgroup/rlimit/statvfs','scope':'this process namespace; shared vCPU ownership UNKNOWN','os':platform.platform(),'architecture':platform.machine(),'python':platform.python_version(),'visible_cpus':os.cpu_count(),'affinity_cpus':len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,'loadavg':os.getloadavg(),'memory':mem,'disk':{'total_bytes':d.total,'free_bytes':d.free},'limits':limits,'cgroup_membership':cgroup,'cgroup_mounts':mounts,'hidden_ancestors':'UNKNOWN outside visible cgroup mounts','cgroup_measurements':cg,'cpu_ticks':(cpu.splitlines()[0] if cpu else None),'pressure':{n:read('/proc/pressure/'+n) for n in ('cpu','memory','io')},'tools':{n:bool(shutil.which(n)) for n in ('go','gcc','git','gh','node','python3','msc','ms-offload','agent-reach','codex','mcporter','docker','systemd-run')},'dedicated_physical_cores':None,'provider_billing_limits':'UNKNOWN'}",
+          "excerpt_sha256": "e73e039893e56a40f43847ca9ba9ae3e6170305b1cb955c61104027e8956d441",
+          "note": "Standalone probe already records hidden ancestors UNKNOWN and dedicated_physical_cores null."
+        }
+      ],
+      "counterexample": {
+        "membership": "0::/",
+        "mount_root": "/kubepods/pod-A/container-A",
+        "mountpoint": "/sys/fs/cgroup",
+        "visible_cpu_max": "200000 100000",
+        "visible_memory_max_bytes": 17179869184,
+        "hidden_parent_limits": "UNKNOWN to this process; a stricter parent is possible",
+        "source_predicted_result": "If the other numeric reads succeed, INSPECT reports a positive policy-capped sample with reason empty; no field says ancestor coverage is incomplete.",
+        "not_claimed": "The positive visible ceiling is not itself a dedicated-core claim, and this review does not require rejecting all hidden-ancestor peers."
+      },
+      "minimum_repair": "Add explicit visible-bound provenance and ancestor-visibility/uncertainty state to the inspection/evidence contract, preserve the not-physical-entitlement wording, and describe max/unlimited and unresolvable layouts honestly. Do not assert that a slash membership proves a host-root hierarchy.",
+      "proposed_adversarial_probe": {
+        "kind": "HERMETIC_EMBEDDED_INSPECT_NAMESPACE_FIXTURES",
+        "steps": [
+          "Supply slash membership with a non-root mount root and finite visible limits; require positive visible best-effort bounds plus hidden-ancestor UNKNOWN.",
+          "Supply all-visible-unlimited values; require no dedicated ownership or guaranteed effective capacity to be manufactured from affinity.",
+          "Supply an unreadable visible ancestor; require that incompleteness to survive serialization instead of an empty reason."
+        ],
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "ESC-03",
+      "priority": "P1",
+      "category": "STAGING_IDENTITY_AND_HEAD_EXCLUSION",
+      "title": "Staging can write to a changed authenticated endpoint before identity/head rejection",
+      "status": "SOURCE_SUPPORTED_ORDERING_FAILURE_NOT_EXECUTED",
+      "failure": "The controller checks the STAGE reply against the inspected node only after STAGE runs INSTALL. STAGE receives the archive digest and installer but no expected node or head-exclusion contract, and it has no identity/head guard before installation. If the authenticated runtime endpoint changes between INSPECT and STAGE, the archive can be installed on the wrong runtime, including a head relay, before the controller rejects its response. Per-connection registry authorization and strict host-key checking are present; neither is a pre-write check of the remote runtime identity.",
+      "source_evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 199,
+            "last": 212
+          },
+          "excerpt": "STAGE = REMOTE_COMMON + r'''\nblob=sys.stdin.buffer.read(16*1024*1024+1)\nif len(blob)>16*1024*1024 or sha(blob)!=sys.argv[1]:raise ValueError('archive mismatch')\nroot=pathlib.Path('/tmp/omegavps-reality-'+sys.argv[1][:20]); packet=json.loads(unpack(blob,64*1024*1024)); expected={'archive_sha256':sys.argv[1],'files':packet['sha256']}\nif root.exists():verify(root,expected)\nelse:\n import io\n previous=sys.stdin\n try:\n  sys.stdin=io.TextIOWrapper(io.BytesIO(blob))\n  exec(base64.b64decode(sys.argv[2]).decode(),{'__name__':'__stage__'})\n finally:sys.stdin=previous\n verify(root,expected)\noutput({'node':identity(),'archive_sha256':sys.argv[1],'source_ok':True})",
+          "excerpt_sha256": "eaae2531b84f106f36aaccb9b091392baa90b1f5601a5d8d8658585ed2c24cc2",
+          "note": "STAGE executes the installer before emitting its runtime identity, without a head or expected-node check."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 350,
+            "last": 375
+          },
+          "excerpt": "    def call(self, target, program, args=(), **kwargs):\n        self.authorize(target)  # Recheck before every connection, not just discovery.\n        return self.ssh(target, program, args, **kwargs)\n\n    def inspect(self, target):\n        manifest = {\"archive_sha256\": self.archive.sha256, \"files_sha256\": digest(canonical(self.archive.files))}\n        row = self.call(target, INSPECT, [self.archive.remote_root,\n                        base64.b64encode(canonical(manifest)).decode(), self.memory_cap])\n        require(isinstance(row, dict), 'inspection must be an object')\n        self.observed[target.name] = copy.deepcopy(row)\n        require(isinstance(row.get(\"node\"), str) and row[\"node\"] and not row.get(\"on_head\"),\n                \"head/implicit relay is not an execution peer\")\n        cpu, memory = row.get(\"cpu_millis\"), row.get(\"memory_bytes\")\n        require(type(cpu) is int and 0 <= cpu <= 2000 and type(memory) is int and\n                0 <= memory <= self.memory_cap and isinstance(row.get(\"cpu_ids\"), list) and\n                0 < len(row[\"cpu_ids\"]) <= 2 and all(type(x) is int and x >= 0 for x in row['cpu_ids']),\n                \"unknown CPU/memory/affinity\")\n        if cpu == 0 or memory == 0:\n            return Capacity(cpu, memory, 0, row[\"node\"], eligible=False,\n                            reason=row.get('reason') or \"zero observed budget\")\n        if not row.get(\"source_ok\"):\n            staged = self.call(target, STAGE, [self.archive.sha256,\n                               base64.b64encode(distribution.INSTALL.encode()).decode()],\n                               data=self.archive.blob, timeout=90)\n            require(staged.get(\"node\") == row[\"node\"] and staged.get(\"source_ok\") is True and\n                    staged.get(\"archive_sha256\") == self.archive.sha256, \"staging identity/source mismatch\")",
+          "excerpt_sha256": "e2ca414dc21a0651a08e7ae50b6707ed5d8dd9b26ea0d0971fb76ce9d339bebb",
+          "note": "Registry recheck precedes the connection; returned stage identity is compared after the remote call."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 218,
+            "last": 219
+          },
+          "excerpt": "expected=json.loads(base64.b64decode(sys.argv[8])); verify(root,expected)\nif identity()!=host or pathlib.Path('/root/mscompute/gradio-terminal/studios.json').exists():raise ValueError('head/changed identity forbidden')",
+          "excerpt_sha256": "8c716f921f98a07c26bdfc776ec7fb4fc7f38ca3562e1b2611b3fb7c37c2fc6d",
+          "note": "EXECUTE does have a runtime identity/head guard, demonstrating that the stage path lacks the corresponding ordering."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 247,
+            "last": 251
+          },
+          "excerpt": "    def test_head_is_not_eligible_or_implicit_relay(self):\n        self.inspection_overrides = {'on_head': True}\n        with self.assertRaises(ValueError):\n            self.adapter.inspect(Target(**peer('node-01')))\n        self.assertFalse(any(p == adapter_module.STAGE for _, p, _, _ in self.calls))",
+          "excerpt_sha256": "2d19d7858d39613dcb6db1ca58234eb4f4ba589c15a6089d9f74379de26f9c7f",
+          "note": "Existing head test injects an INSPECT head flag, not a changed STAGE endpoint."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 273,
+            "last": 283
+          },
+          "excerpt": "    def test_stage_digest_mismatch_cannot_admit_worker(self):\n        original = self.adapter.ssh\n        def corrupt(target, program, *args, **kwargs):\n            value = original(target, program, *args, **kwargs)\n            if program == adapter_module.STAGE:\n                value['archive_sha256'] = '0' * 64\n            return value\n        self.adapter.ssh = corrupt\n        scheduler = self.scheduler()\n        scheduler.rediscover()\n        self.assertIsNone(scheduler.snapshot()['workers']['node-01']['capacity'])",
+          "excerpt_sha256": "9226411fb42fbdf4f9a7b8490ebb217e35ae5b987cdc167dbab56bfd2ccb382e",
+          "note": "Existing stage test checks a returned archive digest, after the fake stage operation."
+        }
+      ],
+      "counterexample": {
+        "precondition": "INSPECT is authenticated to runtime A and reports on_head false; the next authenticated connection reaches runtime B. This assumes a trusted relay/endpoint mapping or host-key reuse permits the connection; arbitrary untrusted DNS alone is not claimed to defeat strict host-key checking.",
+        "stage_effect": "A valid archive at an absent snapshot directory reaches INSTALL on B before the node mismatch is returned.",
+        "source_predicted_result": "Controller ultimately rejects capacity, but installation has already happened on B.",
+        "head_guard_limit": "INSPECT and EXECUTE identify a head through one marker path. Whether the default authoritative registry independently excludes every head identity is UNKNOWN because its implementation is outside this review."
+      },
+      "minimum_repair": "Pass the expected inspected runtime identity to STAGE and check it, plus the established head-exclusion identity/marker policy, before any installer or source-directory mutation. Keep the post-reply identity/hash check. A positive head-isolation prerequisite receipt is not proof this SSH staging path enforces that policy.",
+      "proposed_adversarial_probe": {
+        "kind": "INSTRUMENTED_REMOTE_STAGE_FIXTURE_NO_REAL_INSTALL",
+        "steps": [
+          "Run the actual STAGE program with identity B, expected identity A, and an installer sentinel that would record invocation. Assert rejection and zero installer calls or snapshot writes.",
+          "Repeat with identity A and the head condition present; assert the same pre-write rejection.",
+          "Retain the legitimate A/archive success case and the post-reply wrong-node/digest rejection cases."
+        ],
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "ESC-04",
+      "priority": "P1",
+      "category": "CLEANUP_CAPABILITY",
+      "title": "cleanup_confirmed proves one process group vanished, not that all job descendants stopped",
+      "status": "SOURCE_SUPPORTED_CAPABILITY_LIMIT_WITH_CONDITIONAL_COUNTEREXAMPLE",
+      "failure": "EXECUTE sends SIGKILL to the runner process group and sets stopped true when killpg(original_pgid, 0) returns ProcessLookupError. It then serializes that value as cleanup_confirmed, which the controller accepts. A surviving descendant in a different session/process group is outside that check. The wrapper itself therefore does not prove full job cleanup; whether an excluded runner implementation adds an independent guarantee is UNKNOWN.",
+      "source_evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 239,
+            "last": 252
+          },
+          "excerpt": " proc=subprocess.Popen(args,stdout=output_stream,stderr=subprocess.STDOUT,start_new_session=True,env=env,pass_fds=(slot,))\n try:code=proc.wait(timeout=deadline)\n except subprocess.TimeoutExpired:code=None\n # Kill any descendants remaining in this process group even on apparent success.\n try:os.killpg(proc.pid,signal.SIGKILL)\n except ProcessLookupError:pass\n try:proc.wait(timeout=5)\n except subprocess.TimeoutExpired:pass\nstopped=False; cleanup_until=time.monotonic()+2\nwhile time.monotonic()<cleanup_until:\n try:os.killpg(proc.pid,0)\n except ProcessLookupError:stopped=True; break\n time.sleep(0.02)\nif code is not None and stopped:",
+          "excerpt_sha256": "176beaa1e2e96e77a48f4805521dbe6d6883041f3d11e553ec2476b3e19b3057",
+          "note": "Cleanup addresses only proc.pid as the original process-group ID."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 269,
+            "last": 281
+          },
+          "excerpt": "   if row.get('event')=='head_job_relay':raise ValueError('implicit relay forbidden')\n   if row.get('event')=='validation_finished':events.append(row)\n if len(events)!=1:raise ValueError('missing/ambiguous validation event')\n event=events[0]\n if event.get('node')!=host or any(event.get(k)!=job[k] for k in ('cohort_id','attempt_id','job_sha256')):raise ValueError('event identity/binding mismatch')\n terminal={'node':host,'wrapper_pid':os.getpid(),'runner_pid':proc.pid,'runner_exit':code,'cleanup_confirmed':stopped,'event':event,'receipt_name':p.name,'receipt_sha256':sha(data),'receipt_bytes':len(data)}\n temporary=evidence/('elastic-'+job['id']+'.terminal.tmp'); final=evidence/('elastic-'+job['id']+'.terminal.json')\n with temporary.open('xb') as stream:stream.write(json.dumps(terminal).encode()); stream.flush(); os.fsync(stream.fileno())\n if final.exists():raise ValueError('terminal already exists')\n os.replace(temporary,final)\n fd=os.open(evidence,os.O_RDONLY); os.fsync(fd); os.close(fd)\n output({'node':host,'terminal':final.name})\nelse:output({'node':host,'uncertain':True,'cleanup_confirmed':stopped})",
+          "excerpt_sha256": "b08d7aa48bbe194185e065ed5349b880ad522441fe94b19aa37a8d3672e27d4d",
+          "note": "stopped is persisted as cleanup_confirmed on the accepted terminal path."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 439,
+            "last": 447
+          },
+          "excerpt": "        require(result.get('node') == row['node'] and not result.get('uncertain'),\n                \"runner timeout/cleanup uncertain\")\n        collected = self.call(target, COLLECT, [self.archive.remote_root, job['id'], row['node']], timeout=15)\n        require(collected.get('node') == row['node'], \"receipt collected from wrong node\")\n        terminal = collected['terminal']\n        require(terminal.get('node') == row['node'] and terminal.get('runner_exit') == 0 and\n                terminal.get('cleanup_confirmed') is True, \"runner/cleanup not confirmed\")\n        require(all(type(terminal.get(key)) is int and terminal[key] > 0\n                    for key in ('wrapper_pid', 'runner_pid')), 'runner process evidence missing')",
+          "excerpt_sha256": "dfbb80809003366b5ad8270b3462b2babd8215a5149f1f7f0104c836027c15b2",
+          "note": "Controller requires the boolean and positive PIDs, without a separate descendant-cleanup capability proof."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 102,
+            "last": 120
+          },
+          "excerpt": "    def fake_ssh(self, target, program, args=(), **kwargs):\n        self.calls.append((target, program, args, kwargs))\n        if program == adapter_module.INSPECT:\n            return dict({'node': target.name, 'on_head': False, 'cpu_millis': self.cpu,\n                         'memory_bytes': self.memory, 'cpu_ids': [0, 1], 'tools': {'python': '3.12'},\n                         'source_ok': False}, **self.inspection_overrides)\n        if program == adapter_module.STAGE:\n            self.assertEqual(kwargs['data'], self.archive.blob)\n            return {'node': target.name, 'source_ok': True, 'archive_sha256': self.archive.sha256}\n        if program == adapter_module.EXECUTE:\n            return {'node': target.name, 'terminal': 'terminal.json'}\n        if program == adapter_module.COLLECT:\n            receipt = self.reply_transform(self.receipt(node=target.name))\n            packed = zlib.compress(canonical(receipt['packet']))\n            return {'node': target.name, 'receipt_b64': base64.b64encode(packed).decode(),\n                    'terminal': {'node': target.name, 'wrapper_pid': 1234, 'runner_pid': 1235,\n                                 'runner_exit': 0, 'cleanup_confirmed': True,\n                                 'receipt_bytes': len(packed), 'receipt_sha256': digest(packed),\n                                 'event': receipt['validation_finished']}}",
+          "excerpt_sha256": "edf72aaf780c78492d0db961e39b0dafc047280f610632698bd3855f6ce07cde",
+          "note": "Fixture transport fabricates cleanup_confirmed true and positive PIDs; no descendant lifecycle occurs."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 285,
+            "last": 297
+          },
+          "excerpt": "    def test_missing_cleanup_confirmation_cannot_complete(self):\n        original = self.adapter.ssh\n        def uncertain(target, program, *args, **kwargs):\n            value = original(target, program, *args, **kwargs)\n            if program == adapter_module.COLLECT:\n                value['terminal']['cleanup_confirmed'] = False\n            return value\n        self.adapter.ssh = uncertain\n        scheduler = self.scheduler()\n        lease = self.start(scheduler)\n        with self.assertRaises(ValueError):\n            self.adapter.execute(Target(**peer('node-01')), lease)\n        self.assertEqual(list((self.root / 'receipts').glob('*.json.z')), [])",
+          "excerpt_sha256": "846c6ca8d20f0dc9ee07dec80515937f8f0ec04da82b06dc7914627a62d01c39",
+          "note": "Existing regression rejects a false cleanup boolean, but does not establish how a true value is measured."
+        }
+      ],
+      "counterexample": {
+        "conditional_trigger": "A trusted validation command leaves a child that changes session/process group and closes inherited slot descriptors, and no excluded runner-layer cleanup mechanism removes it.",
+        "source_predicted_wrapper_result": "The original group can disappear and the wrapper can report cleanup_confirmed true while the escaped child survives.",
+        "certainty_boundary": "This is a proved limitation of the wrapper measurement and a proposed end-to-end counterexample, not an observed surviving process or a completed review of runner cleanup.",
+        "related_memory_boundary": "RLIMIT_AS is explicitly per process, not aggregate; the source already says so. This report does not label that documented limitation as an aggregate memory guarantee."
+      },
+      "minimum_repair": "State the measured cleanup scope explicitly. Require a verified descendant-containment/cleanup capability before upgrading the result to full cleanup; when unavailable or unresolved, keep the terminal state uncertain or restrict the accepted command contract to a separately verified lifecycle. Do not equate an absent original PGID with a complete tree kill.",
+      "proposed_adversarial_probe": {
+        "kind": "MASTER_AUTHORIZED_BOUNDED_REMOTE_LIFECYCLE_ACCEPTANCE",
+        "steps": [
+          "On an explicitly authorized disposable validation context, use a controlled command that records a descendant PID, enters a separate session, and closes inherited lock descriptors. Arrange independent harness cleanup with a strict deadline before running it.",
+          "Have the command produce the normal bound validation receipt, then compare the wrapper cleanup result with independent read-only observation of that PID and its start identity.",
+          "The accepted full-cleanup outcome must require the descendant to be absent; otherwise retain uncertainty and refuse new work on an unresolved reservation.",
+          "Include the ordinary no-descendant success and timeout cases. Do not run this probe as part of this source-review lane."
+        ],
+        "status": "NOT_RUN"
+      }
+    },
+    {
+      "id": "ESC-05",
+      "priority": "P2",
+      "category": "RAW_PROBE_MAPPING_PROVENANCE",
+      "title": "Unresolved membership-to-mount mappings silently fall back to sampling the mount root",
+      "status": "SOURCE_SUPPORTED_RAW_EVIDENCE_AMBIGUITY_NOT_EXECUTED",
+      "failure": "resource_probe.py chooses suffix empty whenever a matching-controller membership is neither equal to nor below a non-root mount root. It then reads that mount root without distinguishing an established namespace-relative mapping from an unrelated or unresolved mount. This is raw evidence, not an effective-capacity calculation, but the output labels the scope as this process namespace without a per-mapping unresolved state. Mountinfo escape sequences are also used literally, so legal escaped mountpoints can silently yield no measurements.",
+      "source_evidence": [
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "source_sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+          "lines": {
+            "first": 21,
+            "last": 47
+          },
+          "excerpt": "    for entry in (mountinfo or '').splitlines():\n        before, sep, after=entry.partition(' - ')\n        fields, extra=before.split(),after.split()\n        if sep and len(fields)>4 and len(extra)>2 and extra[0] in ('cgroup','cgroup2'):\n            mounts.append({'root':fields[3],'mountpoint':fields[4],'type':extra[0],'controllers':extra[2].split(',')})\n    if cgroup:\n        for row in cgroup.splitlines():\n            hierarchy, controllers, relative=row.split(':',2)\n            for mount in mounts:\n                matching=(hierarchy=='0' and not controllers and mount['type']=='cgroup2') or (mount['type']=='cgroup' and bool(set(controllers.split(',')) & set(mount['controllers'])))\n                if not matching: continue\n                mount_root=mount['root'].rstrip('/') or '/'\n                if mount_root=='/': suffix=relative.lstrip('/')\n                elif relative==mount_root: suffix=''\n                elif relative.startswith(mount_root+'/'): suffix=relative[len(mount_root)+1:]\n                else: suffix=''\n                boundary=Path(mount['mountpoint'])\n                candidate=boundary/suffix\n                roots=[]\n                while candidate.is_relative_to(boundary):\n                    roots.append(candidate)\n                    if candidate==boundary: break\n                    candidate=candidate.parent\n                for root in roots:\n                    for name in ('cpu.max','cpu.cfs_quota_us','cpu.cfs_period_us','cpu.stat','cpuset.cpus','cpuset.cpus.effective','memory.max','memory.current','memory.limit_in_bytes','memory.usage_in_bytes','memory.events','memory.pressure','cpu.pressure','io.pressure','pids.max','pids.current'):\n                        value=read(root/name)\n                        if value is not None: cg[str(root/name)]=value",
+          "excerpt_sha256": "f34a3a21394c4c51a2a680852a0cd0e705ad4dac7a3be0a8c2a3bcbcd005509e",
+          "note": "Mount root/mountpoint are not decoded; the unmatched branch assigns the same suffix as an exact mount-root match."
+        },
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "source_sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+          "lines": {
+            "first": 55,
+            "last": 55
+          },
+          "excerpt": "    result={'schema':1,'node':platform.node(),'timestamp_unix':now,'method':'read-only procfs/cgroup/rlimit/statvfs','scope':'this process namespace; shared vCPU ownership UNKNOWN','os':platform.platform(),'architecture':platform.machine(),'python':platform.python_version(),'visible_cpus':os.cpu_count(),'affinity_cpus':len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,'loadavg':os.getloadavg(),'memory':mem,'disk':{'total_bytes':d.total,'free_bytes':d.free},'limits':limits,'cgroup_membership':cgroup,'cgroup_mounts':mounts,'hidden_ancestors':'UNKNOWN outside visible cgroup mounts','cgroup_measurements':cg,'cpu_ticks':(cpu.splitlines()[0] if cpu else None),'pressure':{n:read('/proc/pressure/'+n) for n in ('cpu','memory','io')},'tools':{n:bool(shutil.which(n)) for n in ('go','gcc','git','gh','node','python3','msc','ms-offload','agent-reach','codex','mcporter','docker','systemd-run')},'dedicated_physical_cores':None,'provider_billing_limits':'UNKNOWN'}",
+          "excerpt_sha256": "e73e039893e56a40f43847ca9ba9ae3e6170305b1cb955c61104027e8956d441",
+          "note": "Raw paths and hidden-ancestor UNKNOWN are retained, but no mapping-resolution status accompanies measurements."
+        }
+      ],
+      "counterexample": {
+        "membership": "/kubepods/pod-A/container-A",
+        "matching_controller_mount_root": "/kubepods/pod-B/container-B",
+        "matching_controller_mountpoint": "/sys/fs/cgroup/cpu,cpuacct",
+        "assumption": "Fixture specifies that these are full paths in the same hierarchy, with no established namespace-relative rebase.",
+        "source_predicted_result": "The branch reads /sys/fs/cgroup/cpu,cpuacct files as a root sample instead of explicitly reporting unresolved membership mapping.",
+        "namespace_caveat": "A slash membership can legitimately be relative to a cgroup namespace. Do not simply reject all mismatches: establish the mapping convention or report UNKNOWN rather than assuming equality.",
+        "escaped_mountpoint_case": "A mountinfo mountpoint containing a literal \\040 token is treated as a path containing backslash characters rather than decoding it to the actual space-containing path."
+      },
+      "minimum_repair": "Represent each controller mapping as resolved, namespace-relative-established, or unknown; do not attach an unestablished root sample to the process as resolved capacity. Decode mountinfo path escapes before path operations. Preserve raw membership, roots and hidden-ancestor uncertainty for audit.",
+      "proposed_adversarial_probe": {
+        "kind": "HERMETIC_RAW_PROBE_FILESYSTEM_FIXTURE",
+        "steps": [
+          "Exercise exact non-root v1 root equality and a child of a visible root; assert the expected visible ancestor paths are read.",
+          "Exercise full-path membership outside a matching-controller mount root; require explicit unresolved state and no attributed effective bound from that mount.",
+          "Exercise an explicitly established namespace-relative slash layout and a mountpoint with an escaped space; assert correct resolution or explicit unknown.",
+          "Keep this probe separate from SSH admission until the actual shared parsing path, if any, is source-bound and tested."
+        ],
+        "status": "NOT_RUN"
+      }
+    }
+  ],
+  "observed_controls": [
+    {
+      "topic": "Registry authorization",
+      "status": "PRESENT_IN_SOURCE_NOT_EXECUTED",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 340,
+            "last": 352
+          },
+          "excerpt": "    def authorize(self, target):\n        require(isinstance(target, Target), \"target object required\")\n        rows = self.registry()\n        require(isinstance(rows, list) and len(rows) <= 256 and\n                len({r['name'] for r in rows}) == len(rows) and\n                len({r['host'] for r in rows}) == len(rows), \"invalid authoritative registry\")\n        require({\"name\": target.name, \"host\": target.host} in rows, \"target is not registered\")\n        require(re.fullmatch(r\"[A-Za-z0-9][A-Za-z0-9-]{0,62}\" + re.escape(distribution.SUFFIX), target.host),\n                \"unsafe peer hostname\")\n\n    def call(self, target, program, args=(), **kwargs):\n        self.authorize(target)  # Recheck before every connection, not just discovery.\n        return self.ssh(target, program, args, **kwargs)",
+          "excerpt_sha256": "6f067a2ff570a2280f0dc625a502b2f2dc5e04527044682807cd23392ce4e4a1",
+          "note": "Targets must match the current registry name/host pair; rows have unique names/hosts, and authorization is rechecked before every SSH call."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 231,
+            "last": 245
+          },
+          "excerpt": "    def test_unregistered_target_is_never_connected(self):\n        with self.assertRaises(ValueError):\n            self.adapter.inspect(Target('other', 'other' + SUFFIX))\n        self.assertEqual(self.calls, [])\n\n    def test_authorization_revoked_between_inspection_and_stage(self):\n        original = self.adapter.ssh\n        def revoke(target, program, *args, **kwargs):\n            result = original(target, program, *args, **kwargs)\n            self.rows = []\n            return result\n        self.adapter.ssh = revoke\n        with self.assertRaises(ValueError):\n            self.adapter.inspect(Target(**peer('node-01')))\n        self.assertEqual(len(self.calls), 1)",
+          "excerpt_sha256": "c07ecf6840108cd1d1d43b9f26e6f55e4b8ca520c2bb668f1edaaf4283034588",
+          "note": "Fixtures assert no connection for an unregistered target and revocation before staging."
+        }
+      ],
+      "limit": "The trust, integrity and head-exclusion behavior of distribution.registered_targets itself are UNKNOWN outside the allowed source scope."
+    },
+    {
+      "topic": "Transport authentication",
+      "status": "PRESENT_IN_SOURCE_NOT_EXECUTED",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 306,
+            "last": 318
+          },
+          "excerpt": "    def __call__(self, target, program, args=(), *, data=b\"\", timeout=30):\n        command = shlex.join([\"python3\", \"-c\", program, *map(str, args)])\n        argv = [\"ssh\", \"-T\", \"-p\", \"2222\", \"-o\", \"BatchMode=yes\", \"-o\", \"ConnectTimeout=8\",\n                \"-o\", \"StrictHostKeyChecking=yes\", \"-o\", \"ServerAliveInterval=5\",\n                \"-o\", \"ServerAliveCountMax=2\", self.user + \"@\" + target.host, command]\n        process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,\n                                   stderr=subprocess.DEVNULL, start_new_session=True)\n        try:\n            # Remote programs emit small bounded records; runner output stays remote.\n            output, _ = process.communicate(data, timeout=timeout)\n            require(process.returncode == 0 and len(output) <= MAX_WIRE, \"SSH operation failed/oversized\")\n            # INSTALL emits its own receipt before our final record.\n            return bounded_json(output.splitlines()[-1], MAX_WIRE)",
+          "excerpt_sha256": "58495b005bb62263fd651d1c73a3250f71037eae583ca8527f365ef35939c5fb",
+          "note": "SSH uses StrictHostKeyChecking=yes, BatchMode and finite connection/communication timeouts."
+        }
+      ],
+      "limit": "No connection or host-key identity was independently exercised in this lane."
+    },
+    {
+      "topic": "Finite CPU and memory units / pilot cap",
+      "status": "PRESENT_FOR_SUPPORTED_ROOT_LAYOUT_NOT_EXECUTED",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 172,
+            "last": 186
+          },
+          "excerpt": "  q,p=cpu_file.read_text().split(); m=mem_file.read_text().strip()\n  quota.append(len(cpus)*1000 if q=='max' else int(Fraction(int(q)*1000,int(p))))\n  if m=='max':raise ValueError('unbounded memory is not an explicit entitlement')\n  memory.append(int(m)-int((cg/'memory.current').read_text()))\n else:\n  q=int((cg/'cpu/cpu.cfs_quota_us').read_text()); p=int((cg/'cpu/cpu.cfs_period_us').read_text())\n  quota.append(len(cpus)*1000 if q==-1 else int(Fraction(q*1000,p)))\n  cap=int((cg/'memory/memory.limit_in_bytes').read_text()); used=int((cg/'memory/memory.usage_in_bytes').read_text())\n  if cap>=1<<60:raise ValueError('unknown v1 memory entitlement')\n  memory.append(cap-used)\n available=None\n for line in pathlib.Path('/proc/meminfo').read_text().splitlines():\n  if line.startswith('MemAvailable:'):available=int(line.split()[1])*1024\n if available is None:raise ValueError('memory availability unknown')\n row.update(cpu_millis=max(0,min(2000,len(cpus)*1000,*quota)),memory_bytes=max(0,min(memory_cap,available,*memory)),cpu_ids=cpus[:2],reason='')",
+          "excerpt_sha256": "e32d0cc01a89330402510037c0ddde3bb851face328569f1a8af7a43f1bd49b2",
+          "note": "CPU is floored to integer millis and capped by affinity and 2000; memory is capped by worker policy, MemAvailable and the observed cgroup limit minus current usage."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 362,
+            "last": 381
+          },
+          "excerpt": "        cpu, memory = row.get(\"cpu_millis\"), row.get(\"memory_bytes\")\n        require(type(cpu) is int and 0 <= cpu <= 2000 and type(memory) is int and\n                0 <= memory <= self.memory_cap and isinstance(row.get(\"cpu_ids\"), list) and\n                0 < len(row[\"cpu_ids\"]) <= 2 and all(type(x) is int and x >= 0 for x in row['cpu_ids']),\n                \"unknown CPU/memory/affinity\")\n        if cpu == 0 or memory == 0:\n            return Capacity(cpu, memory, 0, row[\"node\"], eligible=False,\n                            reason=row.get('reason') or \"zero observed budget\")\n        if not row.get(\"source_ok\"):\n            staged = self.call(target, STAGE, [self.archive.sha256,\n                               base64.b64encode(distribution.INSTALL.encode()).decode()],\n                               data=self.archive.blob, timeout=90)\n            require(staged.get(\"node\") == row[\"node\"] and staged.get(\"source_ok\") is True and\n                    staged.get(\"archive_sha256\") == self.archive.sha256, \"staging identity/source mismatch\")\n            row['staging'] = staged\n            row['source_ok'] = True\n        row['archive_sha256'] = self.archive.sha256\n        self.observed[target.name] = copy.deepcopy(row)\n        return Capacity(cpu, memory, 1, row[\"node\"], {self.archive.sha256: self.archive.files},\n                        eligible=True, reason=\"observed namespace budget; not physical entitlement\")",
+          "excerpt_sha256": "3c42afa49c532da5fccb189395e87fabcfc3e1b688e5890142d92b272bf38bbd",
+          "note": "Adapter requires integer finite bounded budgets and at most two numeric affinity IDs; zero does not become eligible."
+        }
+      ],
+      "limit": "This does not repair unsupported mount layouts, hidden-ancestor uncertainty, live availability races, ownership or per-process versus aggregate enforcement."
+    },
+    {
+      "topic": "Archive/source consistency",
+      "status": "PRESENT_IN_SOURCE_NOT_EXECUTED",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 92,
+            "last": 105
+          },
+          "excerpt": "        for relative, encoded in packet[\"files\"].items():\n            p = Path(relative)\n            require(not p.is_absolute() and \"..\" not in p.parts and \"\\\\\" not in relative and\n                    str(p.as_posix()) == relative and relative != \".\" and \"\\x00\" not in relative,\n                    \"unsafe archive path\")\n            data = base64.b64decode(encoded, validate=True)\n            require(digest(data) == self.files[relative], \"archive source digest mismatch\")\n            self.contents[relative] = data\n        require(RUNNER in self.contents and WORKER in self.contents, \"archive lacks source runner\")\n        # The head's canonical validator must be identical to the executed one.\n        for relative in (RUNNER, WORKER):\n            require(self.contents[relative] == Path(distribution.__file__).with_name(Path(relative).name).read_bytes(),\n                    \"canonical source runner/validator differs from archive\")\n        self.remote_root = \"/tmp/omegavps-reality-\" + self.sha256[:20]",
+          "excerpt_sha256": "68bcb160fd8db8ef33d5717e4c49a297207c7a58061e404e7834a384f970098b",
+          "note": "Archive paths and contents are checked against digests; canonical runner/worker bytes must match."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 145,
+            "last": 155
+          },
+          "excerpt": "def verify(root,expected):\n if root.is_symlink():raise ValueError('snapshot symlink')\n m=root/'snapshot-manifest.json'\n if m.is_symlink():raise ValueError('manifest symlink')\n value=json.loads(m.read_text())\n contract={'archive_sha256':value['archive_sha256'],'files_sha256':sha(json.dumps(value['files'],sort_keys=True,separators=(',',':')).encode())}\n if (value if 'files' in expected else contract)!=expected:raise ValueError('snapshot manifest conflict')\n for name,want in value['files'].items():\n  p=root/name\n  if not p.resolve().is_relative_to(root.resolve()) or any(x.is_symlink() for x in [p,*p.parents] if x!=root.parent):raise ValueError('source symlink/path')\n  if not p.is_file() or sha(p.read_bytes())!=want:raise ValueError('snapshot source mismatch')",
+          "excerpt_sha256": "d95e0b51f20e1a782df67e1d1a611606cb44fbbf66e6d2eacaa9bf665f47dde5",
+          "note": "Remote manifest verification checks expected digests and rejects source symlinks/path escapes."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 371,
+            "last": 375
+          },
+          "excerpt": "            staged = self.call(target, STAGE, [self.archive.sha256,\n                               base64.b64encode(distribution.INSTALL.encode()).decode()],\n                               data=self.archive.blob, timeout=90)\n            require(staged.get(\"node\") == row[\"node\"] and staged.get(\"source_ok\") is True and\n                    staged.get(\"archive_sha256\") == self.archive.sha256, \"staging identity/source mismatch\")",
+          "excerpt_sha256": "ed706fe3245c1ab38060ce8b93055424cde324cd78dc4b0fac9cfd21be8630a3",
+          "note": "Returned staging identity and archive digest are checked before eligibility."
+        }
+      ],
+      "limit": "The imported INSTALL implementation was not inspected; the stage pre-write identity gap remains ESC-03."
+    },
+    {
+      "topic": "Wrong-node/relay receipt rejection",
+      "status": "PRESENT_IN_SOURCE_NOT_EXECUTED",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 269,
+            "last": 274
+          },
+          "excerpt": "   if row.get('event')=='head_job_relay':raise ValueError('implicit relay forbidden')\n   if row.get('event')=='validation_finished':events.append(row)\n if len(events)!=1:raise ValueError('missing/ambiguous validation event')\n event=events[0]\n if event.get('node')!=host or any(event.get(k)!=job[k] for k in ('cohort_id','attempt_id','job_sha256')):raise ValueError('event identity/binding mismatch')\n terminal={'node':host,'wrapper_pid':os.getpid(),'runner_pid':proc.pid,'runner_exit':code,'cleanup_confirmed':stopped,'event':event,'receipt_name':p.name,'receipt_sha256':sha(data),'receipt_bytes':len(data)}",
+          "excerpt_sha256": "b8ec180d830584538636ad761633f4ff2cd9623122a30cde4383c5f7fc5484e1",
+          "note": "Remote log checks reject a head relay event and wrong node/job binding."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 439,
+            "last": 452
+          },
+          "excerpt": "        require(result.get('node') == row['node'] and not result.get('uncertain'),\n                \"runner timeout/cleanup uncertain\")\n        collected = self.call(target, COLLECT, [self.archive.remote_root, job['id'], row['node']], timeout=15)\n        require(collected.get('node') == row['node'], \"receipt collected from wrong node\")\n        terminal = collected['terminal']\n        require(terminal.get('node') == row['node'] and terminal.get('runner_exit') == 0 and\n                terminal.get('cleanup_confirmed') is True, \"runner/cleanup not confirmed\")\n        require(all(type(terminal.get(key)) is int and terminal[key] > 0\n                    for key in ('wrapper_pid', 'runner_pid')), 'runner process evidence missing')\n        packed = base64.b64decode(collected['receipt_b64'], validate=True)\n        require(len(packed) == terminal['receipt_bytes'] and digest(packed) == terminal['receipt_sha256'],\n                \"receipt transport digest differs\")\n        packet = bounded_json(inflate(packed, MAX_RECEIPT), MAX_RECEIPT)\n        require(packet.get('node') == row['node'], \"implicit relay/wrong packet node\")",
+          "excerpt_sha256": "53bce561c2c6abe0b263c898fc058cfeb748127dbeef07fb189e53be626cf597",
+          "note": "Controller checks result/collection/terminal/packet nodes, runner exit, cleanup boolean and transport digest."
+        },
+        {
+          "path": "scripts/reality/test_elastic_ssh.py",
+          "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+          "lines": {
+            "first": 299,
+            "last": 307
+          },
+          "excerpt": "    def test_wrong_node_receipt_is_rejected(self):\n        def wrong(receipt):\n            receipt['packet']['node'] = 'node-17'\n            return receipt\n        self.reply_transform = wrong\n        scheduler = self.scheduler()\n        lease = self.start(scheduler)\n        with self.assertRaises(ValueError):\n            self.adapter.execute(Target(**peer('node-01')), lease)",
+          "excerpt_sha256": "006c77008a3583f19cb839076fd932a3e2884f8f905a13f159b491ca4e425a5f",
+          "note": "Fixture changes packet node and asserts controller rejection."
+        }
+      ],
+      "limit": "These are late execution/receipt checks; they do not establish STAGE pre-write identity, live transport liveness, or physical independence."
+    },
+    {
+      "topic": "Existing honesty about guarantees",
+      "status": "PRESENT_IN_SOURCE",
+      "evidence": [
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 3,
+            "last": 9
+          },
+          "excerpt": "Run only on the authorized offload head. No arbitrary host argument, implicit\nhead execution, automatic started-job retry, production deployment or benchmark\nis provided. One slot/peer, <=2 affinity CPUs, per-process address-space limits\nand head admission budgets are enforced. These are not dedicated CPU/RAM claims;\nRLIMIT_AS is per process, not an aggregate cgroup memory limit. Jobs must be\ntrusted validation commands. A lost runner/cleanup is UNCERTAIN and stops new\ndispatch. Source must remain byte-identical (no implicit gofmt exception).",
+          "excerpt_sha256": "a00ecbdd1ef636a440268fa5353ae0fbab142f2f4e907728922bcababeacb168",
+          "note": "Module disclaims dedicated CPU/RAM and aggregate RLIMIT_AS enforcement; commands must be trusted."
+        },
+        {
+          "path": "scripts/reality/elastic_ssh.py",
+          "source_sha256": "167ca403bcb8c89fbc5bf5c8ff2233f017ffd4c8f05f40972e2a22e1b0b080ba",
+          "lines": {
+            "first": 651,
+            "last": 664
+          },
+          "excerpt": "        summary = {'schema': 1, 'archive_sha256': archive.sha256,\n                   'all_succeeded': all(r['state'] == 'SUCCEEDED' for r in snapshot['tasks'].values()),\n                   'tasks': {k: {'state': r['state'], 'attempts': r['attempts'],\n                                 'completion': r.get('completion')} for k, r in snapshot['tasks'].items()},\n                   'physical_independence_verified': False, 'exactly_once_external': False,\n                   'source_policy': 'unchanged source only; no format exception',\n                   'resource_policy': 'one slot/peer; <=2 affinity CPUs; observed quota admission; per-process RLIMIT_AS',\n                   'head': {'pid': os.getpid(), 'hostname': os.uname().nodename},\n                   'controller_source_sha256': {name: digest(Path(__file__).with_name(name).read_bytes())\n                        for name in ('elastic_ssh.py', 'elastic_scheduler.py', 'distribute_snapshot.py',\n                                     'run_source_job.py', 'packet_worker.py')},\n                   'workers': snapshot['workers'], 'inspections': adapter.observed,\n                   'discovery_error': driver.discovery_error,\n                   'application_integration_claim': False}",
+          "excerpt_sha256": "8254ec03abb4f78e6970bd1af4658c0494f18c4e9fd8716e952cbba55ca90d6d",
+          "note": "Summary declares physical_independence_verified false, exactly_once_external false, and application_integration_claim false."
+        },
+        {
+          "path": "scripts/reality/resource_probe.py",
+          "source_sha256": "4a4e672ac571ff4931adb20d7f301b65db3b30ea8ab88fb1124676a9d40f4e61",
+          "lines": {
+            "first": 55,
+            "last": 55
+          },
+          "excerpt": "    result={'schema':1,'node':platform.node(),'timestamp_unix':now,'method':'read-only procfs/cgroup/rlimit/statvfs','scope':'this process namespace; shared vCPU ownership UNKNOWN','os':platform.platform(),'architecture':platform.machine(),'python':platform.python_version(),'visible_cpus':os.cpu_count(),'affinity_cpus':len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,'loadavg':os.getloadavg(),'memory':mem,'disk':{'total_bytes':d.total,'free_bytes':d.free},'limits':limits,'cgroup_membership':cgroup,'cgroup_mounts':mounts,'hidden_ancestors':'UNKNOWN outside visible cgroup mounts','cgroup_measurements':cg,'cpu_ticks':(cpu.splitlines()[0] if cpu else None),'pressure':{n:read('/proc/pressure/'+n) for n in ('cpu','memory','io')},'tools':{n:bool(shutil.which(n)) for n in ('go','gcc','git','gh','node','python3','msc','ms-offload','agent-reach','codex','mcporter','docker','systemd-run')},'dedicated_physical_cores':None,'provider_billing_limits':'UNKNOWN'}",
+          "excerpt_sha256": "e73e039893e56a40f43847ca9ba9ae3e6170305b1cb955c61104027e8956d441",
+          "note": "Raw probe explicitly marks hidden ancestors/provider billing limits unknown and dedicated physical cores null."
+        }
+      ],
+      "limit": "Retain these limitations. Neither bounded capacity nor successful fixture receipts prove dedicated capacity or a working application."
+    }
+  ],
+  "topic_disposition": [
+    {
+      "topic": "CPU quota / memory",
+      "findings": [
+        "ESC-01",
+        "ESC-02"
+      ],
+      "assessment": "Root-layout finite min/cap arithmetic is present; reported non-root v1 admission is unsupported and ancestor coverage remains unrepresented in positive INSPECT samples."
+    },
+    {
+      "topic": "Head exclusion",
+      "findings": [
+        "ESC-03"
+      ],
+      "assessment": "Initial inspect and execution marker checks exist; staging has no pre-write equivalent. Independent authoritative head identity exclusion is UNKNOWN outside this scope."
+    },
+    {
+      "topic": "Authoritative registry",
+      "findings": [],
+      "assessment": "Current name/host membership is checked before every connection; no new direct adapter bypass found within the reviewed call boundary. Registry-provider integrity is UNKNOWN, not proven by fixtures."
+    },
+    {
+      "topic": "Staging identity",
+      "findings": [
+        "ESC-03"
+      ],
+      "assessment": "Returned identity/source mismatch prevents admission after the call, but cannot undo staging writes already performed on a changed runtime."
+    },
+    {
+      "topic": "Wrong relay",
+      "findings": [
+        "ESC-03"
+      ],
+      "assessment": "Receipt and execution guards are present; staging identity is checked too late. Shared authenticated host/runtime identities and physical host independence remain unproved."
+    },
+    {
+      "topic": "Cleanup capabilities",
+      "findings": [
+        "ESC-04"
+      ],
+      "assessment": "Original-PGID disappearance is measured; containment of all descendants is not established by this wrapper or fixture booleans. New head-isolation prerequisite receipt is not treated as proof of use here."
+    },
+    {
+      "topic": "Standalone proc evidence",
+      "findings": [
+        "ESC-05"
+      ],
+      "assessment": "Raw observations preserve hidden-ancestor unknown, but unresolved mount membership and escaped mountpoints need explicit handling before relying on them as attributed process capacity."
+    }
+  ],
+  "test_evidence_limits": [
+    {
+      "source": "scripts/reality/test_elastic_ssh.py",
+      "source_sha256": "e80ff887db016d6834960239f68c1d993ef1f06809904c90344e77817596c76a",
+      "anchors": [
+        {
+          "first": 1,
+          "last": 4
+        },
+        {
+          "first": 102,
+          "last": 120
+        },
+        {
+          "first": 446,
+          "last": 449
+        }
+      ],
+      "fact": "The test file explicitly disclaims live SSH, physical machines and application integration. fake_ssh returns prepared INSPECT/STAGE/EXECUTE/COLLECT objects; the remote-program test only compiles Python syntax.",
+      "implication": "These fixtures cannot establish the real proc parser, remote installation identity ordering, descendant cleanup, current liveness or physical independence."
+    },
+    {
+      "anchors": [
+        {
+          "first": 198,
+          "last": 229
+        }
+      ],
+      "fact": "Concrete unknown CPU/memory, zero memory and too-small memory assertions are present in injected-transport tests.",
+      "implication": "Preserve these assertions; they support the intended numeric admission contract when actually run, but do not validate where numbers came from."
+    },
+    {
+      "anchors": [
+        {
+          "first": 236,
+          "last": 251
+        },
+        {
+          "first": 273,
+          "last": 307
+        }
+      ],
+      "fact": "Revoked registry, reported head, wrong digest, false cleanup and wrong packet node have negative fixture assertions.",
+      "implication": "Retain these controls and add actual-program adversarial probes for ESC-01/03/04; do not substitute new fake replies for the boundary under test."
+    },
+    {
+      "execution_status": "NOT_RUN",
+      "independent_existing_test_result": "UNKNOWN in this lane",
+      "current_frozen_source_validation": "NOT_PERFORMED",
+      "fact": "No builds, shell commands, test runners, subprocesses, remote connections, host-limit changes, process launches or test assertions were executed in this lane."
+    }
+  ],
+  "bounded_handoff": {
+    "owner": "Master/Tesla for any source repair and immutable 06 validation; this lane writes only this report.",
+    "source_patch_applied": false,
+    "core_concurrency_review": "Left to James; no additional concurrency audit or proposed scheduler-core patch.",
+    "next_step": "Repair or explicitly narrow the findings below, then run a new immutable source-bound packet containing the actual embedded remote programs, not only injected JSON replies.",
+    "no_new_validation_claim": true
+  },
+  "review_denominators": {
+    "allowed_source_files": 3,
+    "source_files_read": 3,
+    "source_files_reviewed": 3,
+    "unreviewed_allowed_source_files": 0,
+    "findings": 5,
+    "priority_p1": 3,
+    "priority_p2": 2,
+    "proposed_adversarial_probe_groups": 5,
+    "executed_probe_groups": 0,
+    "executed_test_cases": 0,
+    "live_hosts_probed": 0,
+    "imported_dependency_files_reviewed": 0,
+    "denominator_limit": "File-scope denominator only; not lexical or semantic claim coverage, test coverage, fleet coverage or component completeness."
+  }
+}

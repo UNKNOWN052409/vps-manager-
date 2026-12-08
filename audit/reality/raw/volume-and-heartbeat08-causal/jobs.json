@@ -1,0 +1,284 @@
+[
+  {
+    "id": "VOLUME08-RED-DETECTOR",
+    "go": true,
+    "scope": "Compiled failing directional flood properties on exact application07 preimage, with unchanged upward-spike guard",
+    "cohort_id": "volume08-directional-causal",
+    "attempt_id": "volume08-red-internal-ddos-attempt01",
+    "selected_root_tests": [
+      "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+      "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+      "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=120s",
+          "-run",
+          "^(TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty|TestVolumeDecreaseDoesNotBlacklistFollowingRequests|TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP)$",
+          "./internal/ddos"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 180,
+        "min_tests": 3,
+        "expected_exit": 1,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ],
+        "required_output": [
+          "\"Action\":\"fail\"[^\n]*\"Test\":\"TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty\"",
+          "\"Action\":\"fail\"[^\n]*\"Test\":\"TestVolumeDecreaseDoesNotBlacklistFollowingRequests\""
+        ]
+      }
+    ],
+    "job_sha256": "999b76677a8bda2ea96c4faf432edbbc1879e120dcdb9b0bafc6e57844f42ef8"
+  },
+  {
+    "id": "VOLUME08-RED-HTTP",
+    "go": true,
+    "scope": "Compiled failing directional flood properties on exact application07 preimage, with unchanged upward-spike guard",
+    "cohort_id": "volume08-directional-causal",
+    "attempt_id": "volume08-red-cmd-server-middleware-attempt01",
+    "selected_root_tests": [
+      "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=120s",
+          "-run",
+          "^(TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient)$",
+          "./cmd/server/middleware"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 180,
+        "min_tests": 1,
+        "expected_exit": 1,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ],
+        "required_output": [
+          "\"Action\":\"fail\"[^\n]*\"Test\":\"TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient\""
+        ]
+      }
+    ],
+    "job_sha256": "c6026152581867aa1bdec46ffd04c8954ed59dbe6dc8d38989c1954bed0894f5"
+  },
+  {
+    "id": "VOLUME08-GREEN-DETECTOR",
+    "go": true,
+    "scope": "Full affected DDoS or HTTP middleware suite on candidate one-sided deviation; all source bytes immutable",
+    "cohort_id": "volume08-directional-causal",
+    "attempt_id": "volume08-green-internal-ddos-attempt01",
+    "selected_root_tests": [
+      "TestVolumeDecreasesCannotBecomeFloodAnomaliesProperty",
+      "TestVolumeDecreaseDoesNotBlacklistFollowingRequests",
+      "TestExtremeVolumeIncreaseStillBlacklistsOnlyOffendingIP"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=120s",
+          "./internal/ddos"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 180,
+        "min_tests": 3,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ]
+      }
+    ],
+    "job_sha256": "c3ab5b8035ffc16e0a597afee9e6802abf379be9fc23d6055adbfa05dbb97321"
+  },
+  {
+    "id": "VOLUME08-GREEN-HTTP",
+    "go": true,
+    "scope": "Full affected DDoS or HTTP middleware suite on candidate one-sided deviation; all source bytes immutable",
+    "cohort_id": "volume08-directional-causal",
+    "attempt_id": "volume08-green-cmd-server-middleware-attempt01",
+    "selected_root_tests": [
+      "TestDDoSEnrollmentToSmallerCommandsDoesNotBlacklistClient"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=120s",
+          "./cmd/server/middleware"
+        ],
+        "cwd": "nexus",
+        "timeout_seconds": 180,
+        "min_tests": 1,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ]
+      }
+    ],
+    "job_sha256": "0af8f31209b620a3c0f8f1ce278deeb42cbace393bb24d7ce921acf3df6cb2ea"
+  },
+  {
+    "id": "HEARTBEAT08-RED-TELEMETRY",
+    "go": true,
+    "scope": "Compile old sendHeartbeatTo with unavailable-telemetry guard property; recover panic to retain terminal Go event",
+    "cohort_id": "heartbeat08-unavailable-telemetry-causal",
+    "attempt_id": "hb-red-attempt01",
+    "selected_root_tests": [
+      "TestInitialHeartbeatUnavailableTelemetryFailsClosed"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^(TestInitialHeartbeatUnavailableTelemetryFailsClosed)$",
+          "./cmd/agent"
+        ],
+        "cwd": "sentry",
+        "timeout_seconds": 240,
+        "min_tests": 1,
+        "expected_exit": 1,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ],
+        "required_output": [
+          "\"Action\":\"fail\"[^\n]*\"Test\":\"TestInitialHeartbeatUnavailableTelemetryFailsClosed\"",
+          "initial heartbeat panicked instead"
+        ]
+      }
+    ],
+    "job_sha256": "5677ef6a5fb9b152ce8685b5521852714b609acc71639555fb231ae3451deef8"
+  },
+  {
+    "id": "HEARTBEAT08-GREEN-TELEMETRY",
+    "go": true,
+    "scope": "Recover all roots of source07 crashed shard and heartbeat properties with explicit nil-telemetry error",
+    "cohort_id": "heartbeat08-unavailable-telemetry-causal",
+    "attempt_id": "hb-green-attempt01",
+    "selected_root_tests": [
+      "TestAddServiceAdvertMultiple",
+      "TestAgentSendStateEventNoConn",
+      "TestBuildCustomSetupBasic",
+      "TestConnectLoopConnectsDirectly",
+      "TestDeployWorkloadValidationErrors",
+      "TestDoDeployWorkloadMissingType",
+      "TestDoOpenDataChannelInvalidPort",
+      "TestDoQuarantinePeerInvalidIP",
+      "TestDoReadFileRejectsRelative",
+      "TestDoSelfUpdate404Response",
+      "TestDoUpdateConfig",
+      "TestEdgeParseSingleRangeInvalid",
+      "TestEdgeValidateOriginEmptyHost",
+      "TestExecCancellationAfterStartProperty",
+      "TestExecuteEdgeCacheStartWithHook",
+      "TestExecuteRoutesOptimize",
+      "TestFirstParam",
+      "TestHandleDownloadRangeRequest",
+      "TestHandleProxyClientHTTPForward",
+      "TestHandleStorageDirectoryTraversalPrevention",
+      "TestHandleStorageRequestDirectoryListing",
+      "TestHandleStreamDataWithExistingConn",
+      "TestNewAgentEmptyServices",
+      "TestOriginMeta_HEAD_Success",
+      "TestParseBytes",
+      "TestParseOfferingCPUGHz",
+      "TestParseOfferingGPUWithRealValues",
+      "TestPruneOverLimit",
+      "TestReadLoopProcessesCommand",
+      "TestRuntimeExecPropertyHelper",
+      "TestSendLoopKeepalive",
+      "TestServeRangeFullMiss",
+      "TestStartEdgeCacheFromCommandStartsAndStops",
+      "TestStreamFull_OriginFetchesWithMultiWriter",
+      "TestTransportManagerIsConnected",
+      "TestUnmarshalDataChannelOffer",
+      "TestWSTransportDialWithTLSConfig",
+      "TestInitialHeartbeatUnavailableTelemetryFailsClosed",
+      "TestAgentSendHeartbeatNoConn",
+      "TestAgentSendHeartbeatWithStats",
+      "TestSendHeartbeatSendsToConn",
+      "TestSendHeartbeatWithOffering",
+      "TestAgentHeartbeatSampleEnvelope",
+      "TestHeartbeatOfferingCapacityProperty",
+      "TestHeartbeatOfferingDiscoveryFailureClearsCapacity",
+      "TestSendLoopHeartbeat",
+      "TestSendHeartbeatWithNoConnection",
+      "TestSendHeartbeatWithNilStats",
+      "TestConnectLoopInitialHeartbeatOrderProperty",
+      "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^(TestAddServiceAdvertMultiple|TestAgentSendStateEventNoConn|TestBuildCustomSetupBasic|TestConnectLoopConnectsDirectly|TestDeployWorkloadValidationErrors|TestDoDeployWorkloadMissingType|TestDoOpenDataChannelInvalidPort|TestDoQuarantinePeerInvalidIP|TestDoReadFileRejectsRelative|TestDoSelfUpdate404Response|TestDoUpdateConfig|TestEdgeParseSingleRangeInvalid|TestEdgeValidateOriginEmptyHost|TestExecCancellationAfterStartProperty|TestExecuteEdgeCacheStartWithHook|TestExecuteRoutesOptimize|TestFirstParam|TestHandleDownloadRangeRequest|TestHandleProxyClientHTTPForward|TestHandleStorageDirectoryTraversalPrevention|TestHandleStorageRequestDirectoryListing|TestHandleStreamDataWithExistingConn|TestNewAgentEmptyServices|TestOriginMeta_HEAD_Success|TestParseBytes|TestParseOfferingCPUGHz|TestParseOfferingGPUWithRealValues|TestPruneOverLimit|TestReadLoopProcessesCommand|TestRuntimeExecPropertyHelper|TestSendLoopKeepalive|TestServeRangeFullMiss|TestStartEdgeCacheFromCommandStartsAndStops|TestStreamFull_OriginFetchesWithMultiWriter|TestTransportManagerIsConnected|TestUnmarshalDataChannelOffer|TestWSTransportDialWithTLSConfig|TestInitialHeartbeatUnavailableTelemetryFailsClosed|TestAgentSendHeartbeatNoConn|TestAgentSendHeartbeatWithStats|TestSendHeartbeatSendsToConn|TestSendHeartbeatWithOffering|TestAgentHeartbeatSampleEnvelope|TestHeartbeatOfferingCapacityProperty|TestHeartbeatOfferingDiscoveryFailureClearsCapacity|TestSendLoopHeartbeat|TestSendHeartbeatWithNoConnection|TestSendHeartbeatWithNilStats|TestConnectLoopInitialHeartbeatOrderProperty|TestConnectLoopRejectsFailedInitialHeartbeatProperty)$",
+          "./cmd/agent"
+        ],
+        "cwd": "sentry",
+        "timeout_seconds": 240,
+        "min_tests": 50,
+        "expected_exit": 0,
+        "forbidden_output": [
+          "WARNING: DATA RACE",
+          "build failed",
+          "syntax error"
+        ]
+      }
+    ],
+    "job_sha256": "cb15cafc4d3d028e199f53e6ef169e8b2bf121cdb52aa223a83f619fc052ddbb"
+  }
+]

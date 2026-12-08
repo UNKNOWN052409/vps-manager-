@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-07T18:59:00.025Z",
+  "state": "PASS_PINNED_REMOTE_GO_FORMAT",
+  "attempt": 3,
+  "command": "ms-offload -NoSync \"msc status >/dev/null; python3 run_format09.py\"",
+  "command_session": 25988,
+  "transport_exit_code": 0,
+  "input_sha256": "79597bce316f57aa1e4318393e9d2906471cea080db8d5d3d0be1dc7b24aa094",
+  "output_sha256": "740f47437d69d61bb56a11ea56eeb163db4ff9b733996f21bb6a604648200f7f",
+  "tool_provenance": {
+    "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "format_paths": [
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/statepath08_independent_property_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "sentry/cmd/client/main.go",
+      "sentry/cmd/client/credential_transport_property_test.go"
+    ],
+    "go_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "gofmt_path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt"
+  },
+  "changed_paths": [
+    "nexus/cmd/server/main.go",
+    "nexus/cmd/server/statepath08_independent_property_test.go"
+  ],
+  "checked_source_files": 6,
+  "raw_files": [
+    {
+      "path": "format-input.json",
+      "bytes": 550737,
+      "sha256": "79597bce316f57aa1e4318393e9d2906471cea080db8d5d3d0be1dc7b24aa094"
+    },
+    {
+      "path": "format-output.json",
+      "bytes": 551742,
+      "sha256": "740f47437d69d61bb56a11ea56eeb163db4ff9b733996f21bb6a604648200f7f"
+    },
+    {
+      "path": "format-transport.json",
+      "bytes": 352,
+      "sha256": "4762c2e5886598b323d50d4ea049ff2798558d52534d36edbc2d44a88828bfac"
+    },
+    {
+      "path": "format-transport.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run_format09.py",
+      "bytes": 3050,
+      "sha256": "7bf72762a7823162ea7212a3e4ab5881497c106974a92262ba10f67ae19bdc27"
+    },
+    {
+      "path": "distribute_snapshot.py",
+      "bytes": 4901,
+      "sha256": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68"
+    },
+    {
+      "path": "format-attempt01-failure.json",
+      "bytes": 445,
+      "sha256": "0e0c1365d01e98440fb8a32d20ff7d4ed02cb4ec427a539e1f6d81e0a748f77c"
+    }
+  ],
+  "limits": [
+    "Formatting verifies the six exact inputs; it is not source09 build, semantic correctness or live acceptance.",
+    "Prior head-routing failures retained; registry permissions unchanged."
+  ]
+}

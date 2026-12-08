@@ -1,0 +1,29 @@
+{
+  "test_file": "scripts/tests/test_inventory.py",
+  "test_count": 5,
+  "execution_status": "Executed on cluster: all five inventory tests pass within the 17-test Python contract suite.",
+  "discovery_command": "ms-offload \"python3 -m unittest discover -s scripts/tests -p test_inventory.py -v\"",
+  "source_inspection_findings": [
+    {
+      "test": "InventoryContracts.test_nonempty_lines_and_assertive_headings_are_retained",
+      "input": "### All checks PASS",
+      "promised_contract": "Asserted numeric/completion/mandatory headings are retained as claims (build_claims uncertainties).",
+      "source_derived_behavior": {
+        "kind": "heading",
+        "category": null,
+        "is_claim": false,
+        "classification_rule": "structural-heading"
+      },
+      "comparison": "## All checks passed is retained as a claim.",
+      "reason": "The heading assertion filter matches passed but not PASS, returning before the finite-check PASS heuristic.",
+      "expected_cluster_result": "This assertion should fail with the inspected implementation. It remains active, without skip or expectedFailure."
+    }
+  ],
+  "review_contract": "Reviews are preserved only for an identical document digest and block ID; unrelated surrounding text changes invalidate the review. No preservation across changed document digests is promised.",
+  "scope_contract": "Nested checkouts remain inventoried and segmented but are excluded from active checkout instruction totals.",
+  "implementation_modified": true,
+  "resolution": {
+    "change": "Retain PASS, FAIL, passed, failed, complete and completed headings as candidate claims before structural-heading fallback.",
+    "verification": "PASS in audit/context/results/final-contracts-initial.json and subsequent repairs run; original source-derived counterexample preserved."
+  }
+}

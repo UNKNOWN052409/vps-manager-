@@ -1,0 +1,148 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "controls"
+  ],
+  "cpusAllowed": [
+    0,
+    1
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796674840.8435175,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "0,1",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "4a52c04afa4ecbf5dc7dd36a55d9568e8e5150f7862cb383578183ecde6e5f2f",
+    "mode": "controls",
+    "output": "audit/reality/raw/download35/results/controls-both-shard0.json",
+    "passedExpectations": 6,
+    "results": [
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-cache-verification-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-pin-verification-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-https-policy-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "http://fixture.invalid/unsafe"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-cache-verification-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-pin-verification-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "error": "AssertionError [ERR_ASSERTION]: untrusted bytes must never spawn\n\n1 !== 0\n\n    at refused (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:136:30)\n    at check (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:130:44)\n    at async controls (/tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:214:20)\n    at async /tmp/download35-job-bsevw2sw/scripts/reality/test_download35.cjs:227:48",
+        "expectedPass": false,
+        "name": "control-https-policy-bypassed",
+        "observation": {
+          "exitCode": null,
+          "logs": [],
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "http://fixture.invalid/unsafe"
+          ],
+          "spawned": 1
+        },
+        "pass": false,
+        "revision": "negative-control",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 0,
+    "shardCount": 1,
+    "sourceBinding": [
+      {
+        "sha256": "222451b70c231ab2e971fe94dee0db1d3302c897791b7c255a0a06505916677b",
+        "target": "bridge-pkg/bin/download-and-run.js"
+      },
+      {
+        "sha256": "222451b70c231ab2e971fe94dee0db1d3302c897791b7c255a0a06505916677b",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": null,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 18,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796674839.2459843,
+  "stderr": ""
+}

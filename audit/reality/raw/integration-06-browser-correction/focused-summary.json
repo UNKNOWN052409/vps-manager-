@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+  "runner_exit_code": 0,
+  "receipt": "INTEGRATION-06MC-BROWSER-SMOKE-2284162-1796664813179877401.json.z",
+  "receipt_sha256": "de035f242db949d75b3ee7df4fce7e04534cc32e7938a3d18b6f7f827eb777e5",
+  "all_expected": true,
+  "source_same": null,
+  "command_results": [
+    {
+      "exit_code": 0,
+      "process_returncode": 0,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "output_limit_bytes": 4194304,
+      "captured_output_bytes": 2465,
+      "observed_output_bytes": {
+        "stdout": 0,
+        "stderr": 2465
+      },
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_browser_smoke_contracts.py",
+        "-v"
+      ],
+      "cwd": ".",
+      "seconds": 5.134851248003542,
+      "test_counts": {
+        "format": "python-unittest",
+        "valid": true,
+        "tests_run": 14,
+        "skipped": 0,
+        "tests_executed": 14
+      },
+      "matches_expectation": true
+    }
+  ]
+}

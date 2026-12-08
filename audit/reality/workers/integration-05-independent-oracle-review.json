@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "ORACLE_READY_RECONCILIATION_PENDING",
+  "role": "independent sidecar oracle; not a permission gate",
+  "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "source_manifest": {
+    "stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-integration-20261207-reality-05\\source-manifest.json",
+    "repo_path": "D:\\all project\\vps manager-latest\\audit\\reality\\integration-source-05.json",
+    "sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "source_files_verified": 752,
+    "format_path_count": 108,
+    "configured_job_count": 22
+  },
+  "formatting": {
+    "exit_code": 0,
+    "go_version": "go version go1.26.3 linux/amd64",
+    "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+    "changed_path_count": 9,
+    "changed_paths": [
+      "nexus/cmd/server/cap_scorer_test.go",
+      "nexus/cmd/server/deployment_admission_test.go",
+      "nexus/cmd/server/main.go",
+      "nexus/cmd/server/planner_admission.go",
+      "nexus/cmd/server/planner_admission_test.go",
+      "nexus/internal/fleet/queued_cancel_property_test.go",
+      "nexus/internal/fleet/registry.go",
+      "nexus/internal/intent/e2e_pipeline_test.go",
+      "nexus/internal/lifecycle/harness_test.go"
+    ],
+    "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+    "scope": "Full final-source map derived from independently hash-verified sealed bytes and reproduced gofmt; changes restricted to declared formatting paths."
+  },
+  "artifacts": [
+    {
+      "file": "audit/reality/workers/integration-05-independent-format-oracle.json",
+      "sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292"
+    },
+    {
+      "file": "audit/reality/workers/integration-05-independent-oracle-execution.json",
+      "sha256": "f46c0c0484d32e495e0f5e7be5879b41fa7e0a52819bfc1a484ba159b163a1f3"
+    }
+  ],
+  "frozen_sources": [
+    {
+      "file": "scripts/reality/reconcile_source_results.py",
+      "sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+      "bytes": 28997
+    },
+    {
+      "file": "scripts/reality/test_reconcile_source_results.py",
+      "sha256": "fc1f285a50cee4d3309b13379f0c7d472228d7933162027f18e8df8ca321298d",
+      "bytes": 26757
+    }
+  ],
+  "reconciliation": {
+    "verdict": null,
+    "status": "pending master pull of remote-sealed jobs.json/tasks.txt and complete receipt collection",
+    "jobs_or_tasks_replaced": false,
+    "component_jobs_rerun": false,
+    "policy": "Reconcile exact sealed source/cohort/attempt/job digest with complete retained receipt set. Duplicate or missing planned attempts reject; no any-success acceptance."
+  },
+  "limitations": [
+    "No cohort PASS/REJECT verdict is issued before sealed jobs and receipts arrive.",
+    "No component tests, production integration, physical-host independence, or exactly-once execution are established by this formatting oracle.",
+    "Any change to the pinned archive, source manifest, formatting contract, or reviewer source requires a new binding; this oracle applies only to these bytes."
+  ],
+  "preservation": {
+    "production_source_unchanged": true,
+    "tests_unchanged": true,
+    "frozen_reconciler_unchanged": true,
+    "master_jobs_and_tasks_untouched": true,
+    "prior_archives_and_reports_untouched": true
+  }
+}

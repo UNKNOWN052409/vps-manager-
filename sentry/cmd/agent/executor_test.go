@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -128,31 +129,73 @@ func TestDoUpdateConfig(t *testing.T) {
 
 // ── doRestartVPS tests ──
 
-func TestDoRestartVPSReturnsResult(t *testing.T) {
-	// On non-Linux, doRestartVPS spawns a goroutine that calls os.Exit(0) after 2s.
-	// Under the race detector, this is caught and panics.
-	if runtime.GOOS != "linux" {
-		t.Skip("linux-only (non-Linux triggers os.Exit goroutine)")
+type rebootInvocation struct {
+	args []string
+	at   time.Time
+}
+
+func recordRebootInvocations(e *Executor) <-chan rebootInvocation {
+	calls := make(chan rebootInvocation, 1)
+	e.rebootFn = func(cmd *exec.Cmd) error {
+		calls <- rebootInvocation{args: append([]string(nil), cmd.Args...), at: time.Now()}
+		return nil
 	}
-	e := &Executor{}
+	return calls
+}
+
+func assertLinuxRebootInvocation(t *testing.T, calls <-chan rebootInvocation, exitCodes <-chan int, started time.Time) {
+	t.Helper()
+	select {
+	case call := <-calls:
+		if len(call.args) != 2 || call.args[0] != "sudo" || call.args[1] != "reboot" {
+			t.Fatalf("reboot command = %q, want [sudo reboot]", call.args)
+		}
+		if elapsed := call.at.Sub(started); elapsed < 2*time.Second {
+			t.Fatalf("reboot action called after %s, want at least 2s", elapsed)
+		}
+	case code := <-exitCodes:
+		t.Fatalf("Linux restart called exitFn(%d) instead of the reboot action", code)
+	case <-time.After(5 * time.Second):
+		t.Fatal("reboot action was not called — Linux restart should invoke sudo reboot after 2s")
+	}
+}
+
+func TestDoRestartVPSReturnsResult(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("linux-only")
+	}
+	// GOOS in the environment and an exit hook must not bypass Linux reboot.
+	t.Setenv("GOOS", "windows")
+	exitCodes := make(chan int, 1)
+	e := &Executor{exitFn: func(code int) { exitCodes <- code }}
+	rebootCalls := recordRebootInvocations(e)
+	started := time.Now()
 	res := e.doRestartVPS(map[string]string{"reason": "testing"})
 	if !res.Success {
 		t.Fatalf("restart vps failed: %s", res.Output)
 	}
-	if !strings.Contains(res.Output, "restart") {
-		t.Fatalf("output missing 'restart': %s", res.Output)
+	if res.Output != "restart initiated (sudo reboot)" {
+		t.Fatalf("expected Linux reboot, got: %s", res.Output)
 	}
+	assertLinuxRebootInvocation(t, rebootCalls, exitCodes, started)
 }
 
 func TestDoRestartVPSMissingReason(t *testing.T) {
 	if runtime.GOOS != "linux" {
-		t.Skip("linux-only (non-Linux triggers os.Exit goroutine)")
+		t.Skip("linux-only")
 	}
-	e := &Executor{}
+	exitCodes := make(chan int, 1)
+	e := &Executor{exitFn: func(code int) { exitCodes <- code }}
+	rebootCalls := recordRebootInvocations(e)
+	started := time.Now()
 	res := e.doRestartVPS(map[string]string{})
 	if !res.Success {
 		t.Fatalf("restart without reason should still succeed: %s", res.Output)
 	}
+	if res.Output != "restart initiated (sudo reboot)" {
+		t.Fatalf("expected Linux reboot without a reason, got: %s", res.Output)
+	}
+	assertLinuxRebootInvocation(t, rebootCalls, exitCodes, started)
 }
 
 // ── doDeployWatchdog tests (real httptest.Server) ──
@@ -223,10 +266,10 @@ func TestDoExecWithStateEvent(t *testing.T) {
 		mu.Unlock()
 	}
 	e := &Executor{
-		nodeID:       "test-node-exec",
+		nodeID:        "test-node-exec",
 		execWhitelist: nil, // allow all
-		distro:       getTestDistro(),
-		stateEventFn: stateEventFn,
+		distro:        getTestDistro(),
+		stateEventFn:  stateEventFn,
 	}
 	res := e.doExec(map[string]string{"cmd": "echo event-test-ok"})
 	if !res.Success {

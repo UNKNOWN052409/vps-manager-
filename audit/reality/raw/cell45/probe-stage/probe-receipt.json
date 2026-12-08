@@ -1,0 +1,25 @@
+{
+  "schema": "cell45.offload-receipt.v1",
+  "node": "vps-5a8c6940",
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "/root/projects/probe-stage/probe.cjs"
+  ],
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "max_jobs": 1,
+  "max_cpu_per_job": 2,
+  "exit": 0,
+  "timeout": false,
+  "seconds": 4.318,
+  "stdout": "{\n  \"schema\": \"cell45.lifecycle-probe.v1\",\n  \"ok\": true,\n  \"outcomes\": [\n    {\n      \"case\": \"normal-health\",\n      \"configuredDeadlineMs\": 800,\n      \"elapsedMs\": 656,\n      \"owned\": true,\n      \"stateExists\": true,\n      \"childExitCode\": null,\n      \"childSignalCode\": \"SIGKILL\",\n      \"childReaped\": true,\n      \"logs\": [\n        \"[fabric] Master ready at https://localhost:45009\",\n        \"[fabric] Owned Core exited (SIGKILL).\"\n      ]\n    },\n    {\n      \"case\": \"late-health\",\n      \"configuredDeadlineMs\": 800,\n      \"elapsedMs\": 1468,\n      \"owned\": true,\n      \"stateExists\": true,\n      \"childExitCode\": null,\n      \"childSignalCode\": \"SIGKILL\",\n      \"childReaped\": true,\n      \"logs\": [\n        \"[fabric] Master ready at https://localhost:41667\",\n        \"[fabric] Owned Core exited (SIGKILL).\"\n      ]\n    },\n    {\n      \"case\": \"child-exits\",\n      \"configuredDeadlineMs\": 800,\n      \"elapsedMs\": 520,\n      \"owned\": false,\n      \"error\": \"Core exited before readiness\",\n      \"stateExists\": false,\n      \"childExitCode\": 9,\n      \"childSignalCode\": null,\n      \"childReaped\": true,\n      \"logs\": []\n    },\n    {\n      \"case\": \"ws-upgrade-control\",\n      \"observationWindowMs\": 350,\n      \"peerClosed\": false,\n      \"outcome\": \"resolved\",\n      \"promiseSettled\": true\n    },\n    {\n      \"case\": \"ws-early-close\",\n      \"observationWindowMs\": 350,\n      \"peerClosed\": true,\n      \"outcome\": \"pending\",\n      \"promiseSettled\": false\n    }\n  ],\n  \"cleanup\": {\n    \"children\": [\n      {\n        \"pid\": 2635863,\n        \"exitCode\": null,\n        \"signalCode\": \"SIGKILL\"\n      },\n      {\n        \"pid\": 2635963,\n        \"exitCode\": null,\n        \"signalCode\": \"SIGKILL\"\n      },\n      {\n        \"pid\": 2636043,\n        \"exitCode\": 9,\n        \"signalCode\": null\n      }\n    ],\n    \"allChildrenReaped\": true,\n    \"openFixtureSockets\": 0,\n    \"scratchRemoved\": true\n  },\n  \"limits\": {\n    \"jobs\": 1,\n    \"cpuAffinity\": \"driver-enforced two CPUs\",\n    \"publicNetwork\": false,\n    \"nativeRelease\": false,\n    \"syntheticChild\": true\n  }\n}\n",
+  "stderr": "",
+  "inputs": {
+    "fabric-cell.js": "49d094419f9aa6cbd4abb9e5ac100d91d76366234114c1d3642d8892d36a6689",
+    "probe.cjs": "7158e3e5685027460c503f756cbb23d15062b7bda03c90b55d2a3309ac6708b4",
+    "driver.py": "11c856a086dba54e367672409477db09deea80206a8a88c03f5052a34701a243"
+  }
+}

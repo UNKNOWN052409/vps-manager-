@@ -1,0 +1,948 @@
+{
+  "schema": 1,
+  "verdict": "REJECT",
+  "all_expected": false,
+  "archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+  "expected_attempts": 20,
+  "final_oracle": "independently-supplied",
+  "errors": [],
+  "missing_attempts": [],
+  "conflicts": [],
+  "receipts": [
+    {
+      "file": "node-01--INTEGRATION-03-NEXUS-OTHER-0-101896-1796645344287596295.json.z",
+      "sha256": "92c426d58c3fd92fcf251e8c85081032becf889db744c9c2479b6ae6842db10c",
+      "claimed_all_expected": false,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "c9ace93071788820b70abdf9f484cc54efc096cbbc2872dfbd39791d8a65efe0",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-NEXUS-OTHER-0",
+      "attempt_id": "integration-03-nexus-other-0-attempt-01",
+      "classification": "planned",
+      "verdict": "REJECT",
+      "errors": [
+        "COMMAND_EXPECTATION_FAILED"
+      ],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 1,
+          "verdict": "REJECT",
+          "errors": [
+            "EXIT_MISMATCH",
+            "TEST_EXECUTION_EVIDENCE_INVALID"
+          ]
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-02--INTEGRATION-03-SCALE_TEST-911027-1796645342482473159.json.z",
+      "sha256": "620b8f791839169328e43c641ae4b4c9ab78141b22b1d390512da8abcf168fd2",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "b1bbaca7171d7c5648349be80d3fa86b67d2541dedf698e426095b194ed221ce",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SCALE_TEST",
+      "attempt_id": "integration-03-scale_test-attempt-01",
+      "classification": "planned",
+      "verdict": "REJECT",
+      "errors": [
+        "COMMAND_EXPECTATION_FAILED",
+        "RECORDED_RECEIPT_VERDICT_MISMATCH"
+      ],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 0,
+            "skipped": 0,
+            "tests_executed": 0,
+            "packages_completed": [
+              "scale_test"
+            ]
+          },
+          "verdict": "REJECT",
+          "errors": [
+            "EXECUTED_TEST_MINIMUM_NOT_MET",
+            "RECORDED_COMMAND_VERDICT_MISMATCH"
+          ]
+        },
+        {
+          "index": 2,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "python-unittest",
+            "valid": true,
+            "tests_run": 183,
+            "skipped": 0,
+            "tests_executed": 183
+          },
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 3,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "node-tap",
+            "valid": true,
+            "tests_run": 10,
+            "skipped": 0,
+            "tests_executed": 10
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-03--INTEGRATION-03-CLIENT-113378-1796645272783914717.json.z",
+      "sha256": "973f210f4c1ac17a92ebdd2cd750aa28b9262c4912d67b51ae1c15fe8e44db6f",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "be55ff57c1acfafaa344d22a96205745e69d712c4b8089b25622cf3fcdabf912",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-CLIENT",
+      "attempt_id": "integration-03-client-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 22,
+            "skipped": 0,
+            "tests_executed": 22,
+            "packages_completed": [
+              "github.com/omega-vps/client/cmd/omegavps"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-04--INTEGRATION-03-PROTOCOL-515197-1796645270563107545.json.z",
+      "sha256": "0768e47a9d340e13ad700f5f5b6af0cc2bc7d1dfdb30a646b88feba9babbb305",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "876b0fb0195783a6f7cdf55e21d0c57e215c51ab7927414166a7d023261ee0b2",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-PROTOCOL",
+      "attempt_id": "integration-03-protocol-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 118,
+            "skipped": 0,
+            "tests_executed": 118,
+            "packages_completed": [
+              "github.com/omega-vps/protocol"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-05--INTEGRATION-03-NEXUS-OTHER-3-434157-1796645368400923148.json.z",
+      "sha256": "15e502c60d60e8c836f2dbd17b26eb28be4a50724a4e5da9001ff883ccd191c8",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "4c9f09369df845a8e2c6203269a12f5fa305bfe54a9e2ecd0197005e7a4fbd0e",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-NEXUS-OTHER-3",
+      "attempt_id": "integration-03-nexus-other-3-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 594,
+            "skipped": 0,
+            "tests_executed": 594,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/fabric-bridge",
+              "github.com/omega-vps/nexus/cmd/server/config",
+              "github.com/omega-vps/nexus/cmd/studio-recovery",
+              "github.com/omega-vps/nexus/cmd/vps-relay",
+              "github.com/omega-vps/nexus/internal/audit",
+              "github.com/omega-vps/nexus/internal/backup",
+              "github.com/omega-vps/nexus/internal/blueprint",
+              "github.com/omega-vps/nexus/internal/consensus",
+              "github.com/omega-vps/nexus/internal/deca",
+              "github.com/omega-vps/nexus/internal/evolution",
+              "github.com/omega-vps/nexus/internal/fabrickernel",
+              "github.com/omega-vps/nexus/internal/gpumanager",
+              "github.com/omega-vps/nexus/internal/inference",
+              "github.com/omega-vps/nexus/internal/knowledgefabric",
+              "github.com/omega-vps/nexus/internal/livingcap",
+              "github.com/omega-vps/nexus/internal/monitor",
+              "github.com/omega-vps/nexus/internal/notebook",
+              "github.com/omega-vps/nexus/internal/output",
+              "github.com/omega-vps/nexus/internal/policy",
+              "github.com/omega-vps/nexus/internal/scheduler",
+              "github.com/omega-vps/nexus/internal/storage",
+              "github.com/omega-vps/nexus/internal/tunnel",
+              "github.com/omega-vps/nexus/internal/waf"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-06--INTEGRATION-03-EXEC-OLD-RED-457767-1796645281295451470.json.z",
+      "sha256": "d89f2e10eea868ee33ecfa6166eb2550470c01093540f7c60610e479b404e96b",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "adb9b21261f54031c76991938a5aa06adf5790a1df947f8ce06ae7d5dbbf2d9e",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-EXEC-OLD-RED",
+      "attempt_id": "integration-03-exec-old-red-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 1,
+          "observed_exit": 1,
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "negative-control"
+    },
+    {
+      "file": "node-07--INTEGRATION-03-OWNERSHIP-430297-1796645277171302003.json.z",
+      "sha256": "5aa50200494c05c7ec6daa396bd058c7f97494b2ce7086f8b9a08e3311b0fc9b",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "73ea1e21711636b8d4d989b21dba2d1b2c68ffd71b961404ce4eca74885e3fc6",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-OWNERSHIP",
+      "attempt_id": "integration-03-ownership-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 238,
+            "skipped": 0,
+            "tests_executed": 238,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/internal/digitaltwin",
+              "github.com/omega-vps/nexus/internal/hypervisor",
+              "github.com/omega-vps/nexus/internal/virtual"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-08--INTEGRATION-03-SENTRY-OTHER-0-424474-1796645284255789475.json.z",
+      "sha256": "e0d0c95da5e6e38f71fb3f34f8035929d90c9f12651c03f4ff5eb0a36c1c79da",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "a355e1f3885ff896b5a2b81349cd598f0b7893201011528021213ac3376d8bd1",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-OTHER-0",
+      "attempt_id": "integration-03-sentry-other-0-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 133,
+            "skipped": 0,
+            "tests_executed": 133,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/client",
+              "github.com/omega-vps/sentry/internal/api/config",
+              "github.com/omega-vps/sentry/internal/auth",
+              "github.com/omega-vps/sentry/internal/cli",
+              "github.com/omega-vps/sentry/internal/di",
+              "github.com/omega-vps/sentry/internal/ext",
+              "github.com/omega-vps/sentry/internal/health",
+              "github.com/omega-vps/sentry/internal/logging",
+              "github.com/omega-vps/sentry/internal/rpc",
+              "github.com/omega-vps/sentry/internal/secrets",
+              "github.com/omega-vps/sentry/internal/task",
+              "github.com/omega-vps/sentry/internal/watchdog"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-09--INTEGRATION-03-SENTRY-PRODUCERS-432855-1796645281722707486.json.z",
+      "sha256": "66db56deacff306cdb23c77c983d657a09c3c32f436280bf153cdf9c1e730542",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "350f357d78753e7e1facc7ba601d772e140218bcf2967b246ea0e739e627db22",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-PRODUCERS",
+      "attempt_id": "integration-03-sentry-producers-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 149,
+            "skipped": 2,
+            "tests_executed": 147,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/internal/bootstrap",
+              "github.com/omega-vps/sentry/internal/platform",
+              "github.com/omega-vps/sentry/internal/resource"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-10--INTEGRATION-03-SENTRY-OTHER-1-416406-1796645285032863849.json.z",
+      "sha256": "ec0f859cee84c6f2a029825d8f564534e10a3a240059afc888e094aaede88beb",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "753d1bc812384509a22941d5aa7414208e4d846b07ea6b6540debae3fb9bf725",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-OTHER-1",
+      "attempt_id": "integration-03-sentry-other-1-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 100,
+            "skipped": 0,
+            "tests_executed": 100,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/fabric-agent",
+              "github.com/omega-vps/sentry/internal/api/rest",
+              "github.com/omega-vps/sentry/internal/authz",
+              "github.com/omega-vps/sentry/internal/command",
+              "github.com/omega-vps/sentry/internal/env",
+              "github.com/omega-vps/sentry/internal/fabric",
+              "github.com/omega-vps/sentry/internal/identity",
+              "github.com/omega-vps/sentry/internal/metrics",
+              "github.com/omega-vps/sentry/internal/rpc/ipc",
+              "github.com/omega-vps/sentry/internal/session",
+              "github.com/omega-vps/sentry/internal/terminal",
+              "github.com/omega-vps/sentry/internal/workload"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-11--INTEGRATION-03-NEXUS-OTHER-2-407728-1796645416255702455.json.z",
+      "sha256": "c3b746ab1d5179ed2ef72f1392d72c3248fa3efcafe481ae813b58db812cd324",
+      "claimed_all_expected": false,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "77970ad36c146da2835b332a7131313ce154d7b3dc05602c783f7dd3549b05a0",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-NEXUS-OTHER-2",
+      "attempt_id": "integration-03-nexus-other-2-attempt-01",
+      "classification": "planned",
+      "verdict": "REJECT",
+      "errors": [
+        "COMMAND_EXPECTATION_FAILED"
+      ],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 1,
+          "verdict": "REJECT",
+          "errors": [
+            "EXIT_MISMATCH",
+            "TEST_EXECUTION_EVIDENCE_INVALID"
+          ]
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-12--INTEGRATION-03-CHAOS-HARNESS-424484-1796645272108098039.json.z",
+      "sha256": "1b3200652ada36d9956d1eb2b37ddc0b3d529262d0406deab5de9abc4187b2d6",
+      "claimed_all_expected": false,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "bc6691776a40082881808cce014ce43dcc8fe59cb3041663c58791d3432720c7",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-CHAOS-HARNESS",
+      "attempt_id": "integration-03-chaos-harness-attempt-01",
+      "classification": "planned",
+      "verdict": "REJECT",
+      "errors": [
+        "COMMAND_EXPECTATION_FAILED"
+      ],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 24,
+            "skipped": 0,
+            "tests_executed": 24,
+            "packages_completed": [
+              "github.com/omega-vps/chaos/harness",
+              "github.com/omega-vps/chaos/harness/harness"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 2,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 0,
+            "skipped": 0,
+            "tests_executed": 0,
+            "packages_completed": [
+              "bandwidth-test/client",
+              "bandwidth-test/server"
+            ]
+          },
+          "verdict": "REJECT",
+          "errors": [
+            "EXECUTED_TEST_MINIMUM_NOT_MET"
+          ]
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-13--INTEGRATION-03-FLEET-EXEC-408760-1796645274714543638.json.z",
+      "sha256": "a23a25aa86c5dffb7b4b3bdd93b92bdbec0b512c5d2e96f7ec3de71a22e05fb3",
+      "claimed_all_expected": false,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "6de477fe687acc04e58df7ec3c2d55a6a44f8f580670bf749c6547b44a002c03",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-FLEET-EXEC",
+      "attempt_id": "integration-03-fleet-exec-attempt-01",
+      "classification": "planned",
+      "verdict": "REJECT",
+      "errors": [
+        "COMMAND_EXPECTATION_FAILED"
+      ],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 1,
+          "verdict": "REJECT",
+          "errors": [
+            "EXIT_MISMATCH",
+            "TEST_EXECUTION_EVIDENCE_INVALID"
+          ]
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-14--INTEGRATION-03-SENTRY-OTHER-2-430298-1796645281238225437.json.z",
+      "sha256": "213a101c4a76d2f55fc538047cd449975c9a441513f817657fb996984ba2481b",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "54546dd0a16bb32b3996221d23ef2f8438ea05c167d1f190cd39140b624f19c6",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-OTHER-2",
+      "attempt_id": "integration-03-sentry-other-2-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 103,
+            "skipped": 0,
+            "tests_executed": 103,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/watchdog",
+              "github.com/omega-vps/sentry/internal/api/ws",
+              "github.com/omega-vps/sentry/internal/capability",
+              "github.com/omega-vps/sentry/internal/compat",
+              "github.com/omega-vps/sentry/internal/events",
+              "github.com/omega-vps/sentry/internal/fflag",
+              "github.com/omega-vps/sentry/internal/lifecycle",
+              "github.com/omega-vps/sentry/internal/plugin",
+              "github.com/omega-vps/sentry/internal/runtime",
+              "github.com/omega-vps/sentry/internal/state",
+              "github.com/omega-vps/sentry/internal/transport"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-15--INTEGRATION-03-SENTRY-AGENT-99482-1796645373775532496.json.z",
+      "sha256": "9dfe0e84243421e0da313e527398f68063090defa5901e89a08afbd8effb34e9",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "69dbd3bde46091196a25f6de05ce7dee03157a8b845d8b0badc3f7258559e49a",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-AGENT",
+      "attempt_id": "integration-03-sentry-agent-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 432,
+            "skipped": 9,
+            "tests_executed": 423,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/cmd/agent"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-16--INTEGRATION-03-AUTH-114236-1796645275174831808.json.z",
+      "sha256": "e4b1dd3c8a03bf348ba48a9de78b9612c96bf58c9d276b39611e5b172045912d",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "07e25ad44368bf5b873b0826d9b39d15b2c5753664cf4d7de19064c745624dcf",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-AUTH",
+      "attempt_id": "integration-03-auth-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 142,
+            "skipped": 0,
+            "tests_executed": 142,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/server/middleware",
+              "github.com/omega-vps/nexus/internal/auth"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-17--INTEGRATION-03-NEXUS-OTHER-1-100821-1796645357647145228.json.z",
+      "sha256": "afcb4c6a9b71c44091b66d8cf8f7bb1d1f6519acf911af204ed15286d15310d9",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "50989ff01948c865ea52d8113519a9a9bd1cd8325f8664d88d22ee1d482e2d55",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-NEXUS-OTHER-1",
+      "attempt_id": "integration-03-nexus-other-1-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 385,
+            "skipped": 3,
+            "tests_executed": 382,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/cmd/gateway-proxy",
+              "github.com/omega-vps/nexus/cmd/server/server",
+              "github.com/omega-vps/nexus/cmd/tunnel-client",
+              "github.com/omega-vps/nexus/internal/adaptivetransport",
+              "github.com/omega-vps/nexus/internal/autoscaler",
+              "github.com/omega-vps/nexus/internal/bandwidth_merger/gpb",
+              "github.com/omega-vps/nexus/internal/capability",
+              "github.com/omega-vps/nexus/internal/datalocality",
+              "github.com/omega-vps/nexus/internal/dkm",
+              "github.com/omega-vps/nexus/internal/execintelligence",
+              "github.com/omega-vps/nexus/internal/genome",
+              "github.com/omega-vps/nexus/internal/healing",
+              "github.com/omega-vps/nexus/internal/kernelbridge",
+              "github.com/omega-vps/nexus/internal/learnsched",
+              "github.com/omega-vps/nexus/internal/metrics",
+              "github.com/omega-vps/nexus/internal/multiagent",
+              "github.com/omega-vps/nexus/internal/optimization",
+              "github.com/omega-vps/nexus/internal/passive",
+              "github.com/omega-vps/nexus/internal/provider",
+              "github.com/omega-vps/nexus/internal/security",
+              "github.com/omega-vps/nexus/internal/tracing",
+              "github.com/omega-vps/nexus/internal/validate",
+              "github.com/omega-vps/nexus/internal/workload"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-17--INTEGRATION-03-UI-100839-1796645283536782157.json.z",
+      "sha256": "2078cef72f9d33ae247e4314092379dc3e382d80a216992a4b9a2ad8a3914e2c",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "6eca75d977adac4603e42bf4724e67e0378f1e9b04d0002be6e86fa7e8fe6297",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-UI",
+      "attempt_id": "integration-03-ui-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 79,
+            "skipped": 0,
+            "tests_executed": 79,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/internal/dashboard",
+              "github.com/omega-vps/nexus/internal/traceui"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-18--INTEGRATION-03-SENTRY-OTHER-3-101981-1796645281886924084.json.z",
+      "sha256": "fd443b45dbcefb6c249ceabb130b59d2bb8e1dc16d775d3a05b6af217d8b6aac",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "3bf852381a5e7bac4802998a7978d61cb60786eaf459580e5359b7186d5a67ce",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-SENTRY-OTHER-3",
+      "attempt_id": "integration-03-sentry-other-3-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 177,
+            "skipped": 1,
+            "tests_executed": 176,
+            "packages_completed": [
+              "github.com/omega-vps/sentry/internal/api",
+              "github.com/omega-vps/sentry/internal/audit",
+              "github.com/omega-vps/sentry/internal/certs",
+              "github.com/omega-vps/sentry/internal/config",
+              "github.com/omega-vps/sentry/internal/executor",
+              "github.com/omega-vps/sentry/internal/filesystem",
+              "github.com/omega-vps/sentry/internal/linux",
+              "github.com/omega-vps/sentry/internal/recovery",
+              "github.com/omega-vps/sentry/internal/sdk",
+              "github.com/omega-vps/sentry/internal/storage",
+              "github.com/omega-vps/sentry/internal/transport/connmgr"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    },
+    {
+      "file": "node-19--INTEGRATION-03-FABRIC-98759-1796645282740785251.json.z",
+      "sha256": "3f5761bc6f7cb0f54c6f01887d04fc55cdd91ed9f7515339b2b99d16ab44ae8f",
+      "claimed_all_expected": true,
+      "claimed_archive_sha256": "54db1a34a1e83686a3a9eb5cd0c069c00478cccb949943cde834bfa5604c1678",
+      "claimed_job_sha256": "525cbec4486ffa837f4bbd1ff54362a7ad37b351585709f158bea5c0219ba7ef",
+      "cohort_id": "reality-final03",
+      "job": "INTEGRATION-03-FABRIC",
+      "attempt_id": "integration-03-fabric-attempt-01",
+      "classification": "planned",
+      "verdict": "PASS",
+      "errors": [],
+      "commands": [
+        {
+          "index": 0,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "verdict": "PASS",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "expected_exit": 0,
+          "observed_exit": 0,
+          "test_counts": {
+            "format": "go-json",
+            "valid": true,
+            "tests_run": 174,
+            "skipped": 0,
+            "tests_executed": 174,
+            "packages_completed": [
+              "github.com/omega-vps/nexus/internal/cognitive",
+              "github.com/omega-vps/nexus/internal/distributedfabric",
+              "github.com/omega-vps/nexus/internal/universalcomputefabric"
+            ]
+          },
+          "verdict": "PASS",
+          "errors": []
+        }
+      ],
+      "expectation_kind": "positive"
+    }
+  ],
+  "limitations": [
+    "Receipt/log integrity is not authenticated by these comparisons.",
+    "Named tests/subtests are execution counts, not intended suite membership.",
+    "Foreign receipts remain visible and never satisfy a planned attempt.",
+    "Master must issue unique invocation IDs; timestamps do not prove freshness.",
+    "Collection completeness is relative to the supplied index, not a target-roster proof.",
+    "No physical-host, production-integration, or exactly-once claim."
+  ],
+  "inputs": {
+    "source_manifest_sha256": "3a9090e700f61120f6360d51ac3688e544c7cd9a841d9843531d90fdbc1686cb",
+    "jobs_manifest_sha256": "960d486905ab143559ff4646649dcee274b6f711f1aadc3cddd270df65411fc7",
+    "final_manifest_sha256": "ed8ec7b67062c81a1a54f3d03053259c1923cf5af01f370616fae0a0086851e4",
+    "reconciler_sha256": "f96de2ddf23a16a590fb0f591f93497e458fb8bb19428d8128d386eea6ce0f64",
+    "source_files": 741,
+    "collection_manifest_sha256": "0cec76f7896d6808d5bc0a38307e38fbbdbc7c379ad7eccbf8ab39e0975ebf4b"
+  }
+}

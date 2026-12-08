@@ -1,0 +1,1168 @@
+{
+  "schema": 1,
+  "scope": "Explicit source-evidenced false success/metric and missing evidence findings; not intent attribution or a full repository denominator.",
+  "findings": [
+    {
+      "id": "R05-UI-002",
+      "title": "Polling failures leave previously successful headline values visible without a stale-state indicator",
+      "severity": "medium",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "Visible fleet and trace headline statistics reflect the latest successful poll and indicate when fresh data is unavailable.",
+      "observed_behavior": "Fleet polling only replaces the node table on failure; the previous Alive/CPU/traffic cards and Updated label remain. Trace polling catches errors only in the console and retains previous totals and list items. Neither page tracks an explicit freshness or error state for its headline values.",
+      "reachability": "After any successful poll, a network failure, invalid JSON or failed render enters these catch blocks. A functioning authenticated browser/proxy is required to get past R05-UI-001 first.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/dashboard.html",
+          "line_start": 62,
+          "line_end": 81,
+          "support": "Only nodes.innerHTML changes in catch; the last successful timestamp and cards remain.",
+          "anchor": "Updated: ",
+          "file_sha256": "996422a8733fff02a76084d4ae12d4269c692f6909f359095b50807c5b593fc3",
+          "line_range_sha256": "2e6d92356b00a36d5e7490985205aca31a43df6000de431b69718eb7364193a3"
+        },
+        {
+          "path": "nexus/internal/traceui/static/index.html",
+          "line_start": 128,
+          "line_end": 167,
+          "support": "Both async fetch handlers suppress failures into console output.",
+          "anchor": "console.error",
+          "file_sha256": "b37abfa4fa3d61bc771d08c382196998c97a3525e3883b1528dee884f8221e9d",
+          "line_range_sha256": "d1c8fd6ff78718afffb3e795bbc39cc8a1f0a8881dc30f7fcbfe3b70775e396c"
+        },
+        {
+          "path": "nexus/internal/traceui/static/index.html",
+          "line_start": 269,
+          "line_end": 275,
+          "support": "Polling continues periodically.",
+          "anchor": "setInterval",
+          "file_sha256": "b37abfa4fa3d61bc771d08c382196998c97a3525e3883b1528dee884f8221e9d",
+          "line_range_sha256": "cebe7a28c715b494d9e4fc8865c649820397a0b0735527fb3e58bbd9404734d2"
+        }
+      ],
+      "impact": "A fleet or execution view can retain healthy-looking numbers after its data source stops responding. The old timestamp is visible on the fleet page, but there is no prominent stale/error state.",
+      "limits": "This is stale-state presentation, not evidence that the last successful values were fabricated. No outage was induced.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "First obtain a successful authenticated poll with nonzero statistics.",
+        "steps": [
+          "Make the API return malformed JSON or stop responding.",
+          "Wait for the next refresh interval."
+        ],
+        "expected_from_source": "Old headline values remain; the fleet table shows an error, while trace errors are console-only.",
+        "future_assertion": "A failed poll marks every retained value as stale with its age and an error state; later recovery clears that state."
+      },
+      "fix_now": [
+        "Store last successful fetch time and current error state for each dashboard.",
+        "Render retained values with a visible stale badge and avoid showing a success freshness message after a failed refresh."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-TRACE-001",
+      "title": "Creating a placement plan records a completed execution and promotes estimated cost and time into actual-looking totals",
+      "severity": "high",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "The trace UI Completed count, Total Cost and duration describe completed workload executions.",
+      "observed_behavior": "Planner.Plan records a trace while returning a solved placement plan. Its production adapter marks any nonempty plan completed and passes plan.TotalCost and estimated plan.TotalTime into Complete. A plan without explicit steps receives a default $1 and five minutes. Store.Stats counts that trace as completed and sums the cost; the UI labels the aggregate Total Executions and Total Cost.",
+      "reachability": "The server installs traceRecorderAdapter on the live planner; a placement callback calls plannerEngine.Plan. No workload completion is required for this adapter to write its completed trace.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2616,
+          "line_end": 2622,
+          "support": "The planner trace recorder is attached to the live store.",
+          "anchor": "plannerEngine.SetTraceRecorder",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "dec78aaa4017b4b83a018a0156c05dd59f9cc8e7c7bde0ee711f8f37972809a7"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2953,
+          "line_end": 2966,
+          "support": "The live scoring/placement callback invokes Plan.",
+          "anchor": "plannerEngine.Plan",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "b203d6906fd2b66b56273da7e3eab9aef470adc45b64fe25d61a1babe17c3124"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "line_start": 389,
+          "line_end": 409,
+          "support": "The result identifies time as estimated and records before returning the plan.",
+          "anchor": "TotalTimeEst:",
+          "file_sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0",
+          "line_range_sha256": "db000105c91638d7d878cd409c6db1f143f12d691c5b1b93f53dd96df54e463c"
+        },
+        {
+          "path": "nexus/internal/planner/planner.go",
+          "line_start": 697,
+          "line_end": 714,
+          "support": "The fallback plan assigns a fixed cost and duration.",
+          "anchor": "EstimatedCost: 1.00",
+          "file_sha256": "e6b3553bfe1f9a71b9d80ba0b1e75f650be810f6a29b5c67c9ccb38ee01f2af0",
+          "line_range_sha256": "b0f2ea864b890ac141b3f9a1740792b0ea2dc711c8a67fbcd8013990e653ee91"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 274,
+          "line_end": 289,
+          "support": "The adapter sets completed and records estimate totals as trace totals.",
+          "anchor": "status := \"completed\"",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "4a4ad9668dc806bd4d35d61d9ecfc00799549c8c2d22edea8add30762a214fed"
+        },
+        {
+          "path": "nexus/internal/traceui/traceui.go",
+          "line_start": 136,
+          "line_end": 156,
+          "support": "Completed strings and total costs feed aggregate execution counters.",
+          "anchor": "totalCost += t.TotalCost",
+          "file_sha256": "1b31605ce254a95cd26a6fdb9ba1f34a8a0881599bc38c6097ffd2ed7937c9b1",
+          "line_range_sha256": "366fcea8e80f1fe83d0c02f7ba0ef001682580c309af3a93720c3fe9c24a4a50"
+        },
+        {
+          "path": "nexus/internal/traceui/static/index.html",
+          "line_start": 101,
+          "line_end": 105,
+          "support": "The user-facing labels imply actual executions and cost.",
+          "anchor": "Total Executions",
+          "file_sha256": "b37abfa4fa3d61bc771d08c382196998c97a3525e3883b1528dee884f8221e9d",
+          "line_range_sha256": "e100db7bae11a625972b02c7daf80b6a7984fa199ce828dfe262e2be8416b46b"
+        }
+      ],
+      "impact": "A plan that is only proposed, rejected later or never executed can increase completed execution and cost statistics. Predicted five-minute duration can be displayed as an execution duration.",
+      "limits": "The separate executor callback really invokes RunDistributed and records failures; this finding concerns the earlier planner record. The store is keyed by intent ID, so a later executor trace may overwrite it rather than always adding another row. Historical source revisions were not checked.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Attach the production trace adapter to a planner and provide one eligible Cell and an intent without an explicit plan.",
+        "steps": [
+          "Call Plan without running the workload.",
+          "Read Store.Stats and the corresponding trace through the authenticated API."
+        ],
+        "expected_from_source": "The nonempty plan appears completed with a $1 total and 300000 ms despite no executed workload.",
+        "future_assertion": "Planning creates a planned state with separately named estimated fields; completed counts and actual totals change only after runner completion."
+      },
+      "fix_now": [
+        "Record planned or placement_solved separately from executed/completed.",
+        "Keep estimated and measured time/cost in distinct fields, including an explicit cost provenance; do not aggregate estimates as actual spend."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-TRACE-002",
+      "title": "Successful execution traces record half the measured elapsed duration",
+      "severity": "high",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "The duration displayed for a successful execution is its measured elapsed execution time.",
+      "observed_behavior": "The live executor measures durationMs from execStart around RunDistributed. Failure traces and execution intelligence use that value. The success trace instead calls Complete with durationMs/2, and the UI displays total_time_ms as duration.",
+      "reachability": "A real successful intent execution through the registered execute callback reaches the division immediately before traceStore.Record.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3182,
+          "line_end": 3205,
+          "support": "Elapsed milliseconds are measured around the real distributed execution.",
+          "anchor": "durationMs := time.Since(execStart).Milliseconds()",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "32ccf643efa53663e2393526c946ceff086d87bb141d4a7265f4a504fcb38ea8"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3217,
+          "line_end": 3225,
+          "support": "The real elapsed duration is preserved in another outcome record.",
+          "anchor": "Duration:    time.Duration(durationMs)",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "2dc65d69bb3d7a66c45d14597d76ce6f49ebbbac5c62f8200b1c9570898f31a8"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3241,
+          "line_end": 3244,
+          "support": "Only the successful trace divides the duration by two.",
+          "anchor": "durationMs/2",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "b3a1ef264cc548ef5e803a046b0f2f6fb9eb53f6231bad3ba8175a18314bcc2b"
+        },
+        {
+          "path": "nexus/internal/traceui/traceui.go",
+          "line_start": 229,
+          "line_end": 235,
+          "support": "Complete directly stores the supplied totalTimeMs.",
+          "anchor": "b.trace.TotalTimeMs = totalTimeMs",
+          "file_sha256": "1b31605ce254a95cd26a6fdb9ba1f34a8a0881599bc38c6097ffd2ed7937c9b1",
+          "line_range_sha256": "4bd6381609b07e854fd9363513f4dc41ba419d5132a7ddc936896203b54e2139"
+        },
+        {
+          "path": "nexus/internal/traceui/static/index.html",
+          "line_start": 154,
+          "line_end": 158,
+          "support": "The list renders this value in seconds.",
+          "anchor": "t.total_time_ms/1000",
+          "file_sha256": "b37abfa4fa3d61bc771d08c382196998c97a3525e3883b1528dee884f8221e9d",
+          "line_range_sha256": "ce2f3a33556162a9aa88dd1e45f95e615242cbd01bee2463daf145f22583fd18"
+        }
+      ],
+      "impact": "The success UI systematically understates the measured duration by approximately 50%, with integer truncation for odd millisecond values.",
+      "limits": "The command is genuinely executed and another outcome retains the real duration; this is not evidence that execution itself is simulated. No timing test was run.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Run an authorized harmless intent with a controlled delay on one real Cell.",
+        "steps": [
+          "Compare measured elapsed time and the execution-intelligence outcome with the stored successful trace total_time_ms."
+        ],
+        "expected_from_source": "The successful trace contains integer(durationMs/2); failure traces use durationMs.",
+        "future_assertion": "Successful and failed traces both retain the measured duration without arbitrary scaling."
+      },
+      "fix_now": [
+        "Pass durationMs unchanged to Complete.",
+        "Check the trace API and displayed duration against a controlled delayed execution."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-METRIC-001",
+      "title": "Successful command execution manufactures bandwidth observations from elapsed time",
+      "severity": "high",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "Passive bandwidth statistics and scores are learned from measured transferred bytes and elapsed transfer time.",
+      "observed_behavior": "After successful RunDistributed, each selected node is observed with bytes=durationMs*100 and duration=durationMs milliseconds, without using output size or transport counters. For any positive duration this contributes exactly 100000 bytes/s, approximately 0.095367 MiB/s. ObserveBandwidth treats it as a real sample, updates throughput EWMA and increments successes. The profile is exposed by /api/passive/snapshot and used in bandwidth scoring.",
+      "reachability": "This is the same live success callback as R05-TRACE-002. Other real proxy observations may coexist; this particular execution path adds invented byte counts.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3228,
+          "line_end": 3231,
+          "support": "The byte argument is derived solely from elapsed milliseconds.",
+          "anchor": "int64(durationMs*100)",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "4cf9deb7276298b18410f3c1b77e24d0547a0e014ca04f0b198cd576b0467a10"
+        },
+        {
+          "path": "nexus/internal/passive/engine.go",
+          "line_start": 102,
+          "line_end": 129,
+          "support": "The supplied bytes/time become latest and EWMA throughput samples.",
+          "anchor": "st.LastThroughputMB = mbps",
+          "file_sha256": "58b7736187d5d784a675e3adc2bc18301a807e20045052bf0f5e40759274037c",
+          "line_range_sha256": "a3f96d1c94676c8a2fcfd424040b2a3dfb4d3e5582cf6ed5be098214b88fcf5c"
+        },
+        {
+          "path": "nexus/internal/passive/engine.go",
+          "line_start": 159,
+          "line_end": 178,
+          "support": "Scoring uses the resulting throughput history.",
+          "anchor": "st.EWMAThroughputMB * 8",
+          "file_sha256": "58b7736187d5d784a675e3adc2bc18301a807e20045052bf0f5e40759274037c",
+          "line_range_sha256": "f7e04dfa69bcad3b2cfc56c212022f7c5438a90fc085fc0597e65d633caf8f1f"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4582,
+          "line_end": 4586,
+          "support": "Learned state is directly exposed as an authenticated API snapshot.",
+          "anchor": "/api/passive/snapshot",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "4faf7b2d5828186ccd424125982d9ab888aa53c3ee3c3a1e78955c4019e77f33"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3102,
+          "line_end": 3109,
+          "support": "Bandwidth scores also appear in execution trace decisions.",
+          "anchor": "passiveEngine.ScoreBandwidth",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "b5f837c1e638290a530ed3a9476229e459c4694fdba88dc5dbe9bf3ebfb71549"
+        }
+      ],
+      "impact": "Command duration can overwrite measured network history with a fixed artificial throughput, affecting exposed metrics and decisions based on the same profile.",
+      "limits": "This does not establish that every passive observation is false. The exact EWMA result depends on prior and concurrent genuine traffic samples. The constant above is algebra from source, not a runtime benchmark.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Use one node with no concurrent proxy traffic and retain its passive snapshot.",
+        "steps": [
+          "Execute two successful low-output commands with different nonzero durations.",
+          "Compare latest throughput, sample count and EWMA in the snapshots."
+        ],
+        "expected_from_source": "Both commands contribute the same latest throughput despite no measured transfer volume.",
+        "future_assertion": "A command only contributes bandwidth observations when real transferred-byte and elapsed-transfer measurements are available."
+      },
+      "fix_now": [
+        "Remove this derived byte count from command execution telemetry.",
+        "Record measured transport bytes separately from command duration and tag provenance for any estimates."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-METRIC-002",
+      "title": "Traffic/min is a sum of stored byte counters without a minute window",
+      "severity": "medium",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "The fleet dashboard Traffic/min card reports bytes transferred per minute.",
+      "observed_behavior": "The dashboard formats stats.traffic_total directly as bytes and labels it Traffic/min. The stats handler sums each local and peer node NetSent+NetRecv without a time difference or a minute window. The manager separately calculates traffic rates for the node-detail API, but the card does not use those rates.",
+      "reachability": "Every successful /api/stats response feeding the root dashboard uses this calculation.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/dashboard.html",
+          "line_start": 80,
+          "line_end": 81,
+          "support": "A raw byte total is labeled Traffic/min.",
+          "anchor": "Traffic/min",
+          "file_sha256": "996422a8733fff02a76084d4ae12d4269c692f6909f359095b50807c5b593fc3",
+          "line_range_sha256": "8247da925a9636b1388bdbe43dadcb0f64b40d3db3f423c365f49a58d7fc4820"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 280,
+          "line_end": 305,
+          "support": "Local counters are summed without elapsed-time normalization.",
+          "anchor": "s.TrafficTotal += n.NetSent + n.NetRecv",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "6fc984f5a25e98ba37e50ea669a25f34faafbf30d09349f5caf89450fd54e587"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 327,
+          "line_end": 331,
+          "support": "Peer counters are added the same way.",
+          "anchor": "s.TrafficTotal += p.NetSent + p.NetRecv",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "a550305048e5e55f6f61156e355264303d576ec86141e713bd8fb37ed7de85ae"
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 526,
+          "line_end": 543,
+          "support": "A separate rate tracker exists; this is not what the card consumes.",
+          "anchor": "SentRate",
+          "file_sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a",
+          "line_range_sha256": "8a87d86c6695ae6a643573e7c49e005ea745f44afdc016eb41227d3be5da30d4"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 242,
+          "line_end": 245,
+          "support": "Node details do expose the separate rates.",
+          "anchor": "d.TrafficSent = uint64(traffic.SentRate)",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "c9bc0b1da62188de6d837604837d86c6b32d547c048d42bf3ab4eccc0fb010d4"
+        }
+      ],
+      "impact": "The displayed time unit is unsupported by its calculation; different heartbeat intervals or cumulative counter values cannot be interpreted as a one-minute transfer amount.",
+      "limits": "This proves a unit/window mismatch, not invented byte counters. Counter provenance may differ across agent paths, and this audit did not measure live traffic.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Serve authenticated stats for a controlled node with known counter samples and sample intervals.",
+        "steps": [
+          "Hold the stored counters constant over several dashboard polls.",
+          "Repeat with the same byte delta over different elapsed times."
+        ],
+        "expected_from_source": "The card always shows the raw stored sum, independent of the length of the observation window.",
+        "future_assertion": "If labeled per minute, the metric uses explicit rates multiplied by 60 or an actual rolling 60-second window, with documented reset behavior."
+      },
+      "fix_now": [
+        "Rename the current value to identify its actual counter semantics.",
+        "Alternatively expose a timestamped, normalized per-minute metric and use it consistently in the UI."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-METRIC-003",
+      "title": "Peer fleet aggregation mixes incompatible CPU denominators and omits peer RAM and quarantine state",
+      "severity": "medium",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "Primary fleet statistics combine peer and local nodes using the same CPU, RAM and status definitions.",
+      "observed_behavior": "Local CPU/RAM sums include only ALIVE nodes. The peer branch adds CPU for every peer, then divides by only the combined ALIVE count. It never adds peer RAM or recomputes RAMAvg after peers. QUARANTINED is recognized for local nodes but falls into unknown for peers.",
+      "reachability": "A primary Handler with nonempty peer snapshots reaches this branch. The root dashboard consumes CPUAvg; RAMAvg and quarantine counters are API-visible.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 280,
+          "line_end": 305,
+          "support": "Local averages and quarantine handling are based on a specific local ALIVE population.",
+          "anchor": "ramSum += n.RAMUsage",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "6fc984f5a25e98ba37e50ea669a25f34faafbf30d09349f5caf89450fd54e587"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 308,
+          "line_end": 334,
+          "support": "Peer CPU is unconditional and peer RAM/quarantine handling is absent.",
+          "anchor": "cpuSum += p.CPUUsage",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "e5f8515d4377c0d51a968892fcfc2cd3c4ff0bcbd29194bf3059de99e2296665"
+        },
+        {
+          "path": "nexus/internal/dashboard/dashboard.html",
+          "line_start": 80,
+          "line_end": 80,
+          "support": "The malformed aggregate feeds the Avg CPU card.",
+          "anchor": "stats.cpu_avg",
+          "file_sha256": "996422a8733fff02a76084d4ae12d4269c692f6909f359095b50807c5b593fc3",
+          "line_range_sha256": "3aff44a94ec7ada56d8fe0cf83039fa362527d37cc3cbfce5d9277fb6ba2e218"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler_test.go",
+          "line_start": 329,
+          "line_end": 358,
+          "support": "The examined peer integration test checks counts but neither CPU/RAM calculations nor a quarantined peer.",
+          "anchor": "TestStatsPeerIntegration",
+          "file_sha256": "0c501a3cb253bff2dd0b498541419846b5305f94d53d4781be11c3f500850621",
+          "line_range_sha256": "f5464b18ab31f4fec7a37783b5dbf938e2245992cfb032704f6e7858f05df155"
+        }
+      ],
+      "impact": "A primary can report CPU above 100%, RAM average zero for a peer-only fleet, and an unknown peer where quarantine was explicitly reported.",
+      "limits": "These are deterministic arithmetic/status counterexamples from source, not observed production measurements. The one examined peer test is not a denominator for all repository tests.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Use no local nodes and peer snapshots ALIVE(cpu=50,ram=200), CRASHED(cpu=90), plus a QUARANTINED peer.",
+        "steps": [
+          "Request /api/stats and inspect cpu_avg, ram_avg, quarantined and unknown."
+        ],
+        "expected_from_source": "CPU is at least 140 with one alive denominator; RAMAvg stays zero; the quarantined peer increments unknown.",
+        "future_assertion": "The chosen averaging population is consistent for local and peer nodes, and every supported status has identical classification."
+      },
+      "fix_now": [
+        "Factor one shared node aggregation function for local and peer records.",
+        "Add mixed-status, nonzero stale-CPU, peer-RAM and quarantined-peer assertions to the existing test."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-METRIC-004",
+      "title": "The combined mesh API serializes unmeasured connection/queue zeros and a local-only fleet summary",
+      "severity": "medium",
+      "user_status": "misleading_metrics",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "/api/mesh provides a combined mesh overview, including connected_ws, pending_commands and fleet statistics.",
+      "observed_behavior": "meshJSON declares connected_ws and pending_commands as nonoptional integers, but serveMesh never assigns them, so they always encode as zero. Its stats loop only uses Manager.ListNodes and omits the peer merge performed by /api/stats and /api/nodes.",
+      "reachability": "RegisterAPI mounts /api/mesh on the production dashboard handler. The zero fields are API output even when a deployment has live WebSocket connections or pending work.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 54,
+          "line_end": 61,
+          "support": "The endpoint is registered.",
+          "anchor": "/api/mesh",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "aa1bbc043115a36bcdcb0c10e682b2a3e8df15a42e583f40398497cfe989cc66"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 400,
+          "line_end": 440,
+          "support": "The response declares counters but collects only local fleet records.",
+          "anchor": "ConnectedWS int",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "6d968166e4648f606923684ca50a8ae1ea2e78cbcb200b05975586acbbdf5c9f"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 461,
+          "line_end": 470,
+          "support": "The response literal leaves both numeric counters unassigned.",
+          "anchor": "m := meshJSON{",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "ebc6cfd04404548ce447db49e36368233ee78977a4b149613d1ab811b005f382"
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 308,
+          "line_end": 334,
+          "support": "A separate stats route merges peer data, demonstrating inconsistent scope.",
+          "anchor": "Merge peer stats if primary",
+          "file_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+          "line_range_sha256": "e5f8515d4377c0d51a968892fcfc2cd3c4ff0bcbd29194bf3059de99e2296665"
+        }
+      ],
+      "impact": "API consumers receive a measured-looking zero instead of unknown for connectivity/queue depth, and different endpoints disagree on fleet size in a primary with peers.",
+      "limits": "No live WS/queue state was created. The exact production WS and command-queue providers were outside this trace; their absence from this complete handler is sufficient to establish these fields are not measured here.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Have a primary with a nonempty peer snapshot; also retain at least one live WS connection or queued command.",
+        "steps": [
+          "Compare authenticated /api/mesh, /api/stats and /api/nodes against the actual WS/queue state."
+        ],
+        "expected_from_source": "Mesh ignores peer nodes and still emits connected_ws=0 and pending_commands=0.",
+        "future_assertion": "Counters come from real providers, unknown values are explicit, and fleet scope is consistent across endpoints."
+      },
+      "fix_now": [
+        "Inject actual WS and queue counters or omit/mark their values unavailable.",
+        "Reuse the same scoped fleet aggregation for /api/mesh and /api/stats."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-DECA-001",
+      "title": "Browser-launch and done endpoints acknowledge work they do not perform or validate",
+      "severity": "high",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "/api/nexus/start has launched a Nexus Browser; /api/nexus/done has accepted a valid session completion signal.",
+      "observed_behavior": "Start only increments an ID and inserts an empty in-memory CapturedSession, then returns success=true and Nexus Browser launched. It has no browser process/agent call or launch acknowledgement. Done ignores the JSON decoder error, never looks up the supplied session ID and returns success=true even for malformed or unknown sessions.",
+      "reachability": "Both endpoints are mounted by RegisterDecaAPI in the production server and reachable with bearer authentication. Start also has no method check.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 66,
+          "line_end": 73,
+          "support": "The browser endpoints are registered.",
+          "anchor": "/api/nexus/start",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "d957b3babe87a904ba214ef7fd949e0c1ea6d21ab0ce8b0afa0ea6c2a07fa4ed"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 293,
+          "line_end": 313,
+          "support": "The entire start handler creates state and emits a launch claim without launching.",
+          "anchor": "Nexus Browser launched. Log into any service.",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "2844b2ae7b291fefe9d0e0ab43c9facd2d3f953110c6683bb842af2dee846d47"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 368,
+          "line_end": 384,
+          "support": "Done discards parse errors and does not consume req.SessionID.",
+          "anchor": "json.NewDecoder(r.Body).Decode(&req)",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "cac97761395900f143227cff44d77995dbd11622c82ea33f175d8aa010444feb"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4006,
+          "line_end": 4009,
+          "support": "These handlers are mounted on the live server mux.",
+          "anchor": "decaHandler.RegisterDecaAPI(mux)",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "f397a9cdc227521f787c6f67b6adce96805bea9eb6ea00ab6d3989b9da18ba21"
+        }
+      ],
+      "impact": "An authenticated user receives an apparent completed browser action with no browser, and invalid completion submissions appear accepted.",
+      "limits": "A pending session is genuinely allocated. The unsupported part is the launch statement and unvalidated session acknowledgement, not the existence of this in-memory record. No browser or endpoint was run.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Use valid API authentication on a host without a running browser integration.",
+        "steps": [
+          "Call /api/nexus/start and check for an actual browser/agent launch acknowledgement.",
+          "POST malformed JSON and then an unknown session_id to /api/nexus/done."
+        ],
+        "expected_from_source": "Start claims launched without a launch call; both done requests receive success=true.",
+        "future_assertion": "Return pending/manual-action-required until a real integration confirms launch; reject malformed and missing sessions with appropriate status and success=false."
+      },
+      "fix_now": [
+        "Rename the response to session_created unless a real browser launcher/extension handshake is wired.",
+        "Validate request method, JSON and session existence before accepting done, and return truthful action states."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-DECA-002",
+      "title": "An arbitrary Colab runtime ID becomes a connected GPU node with invented hardware inventory",
+      "severity": "high",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "A successful Colab connect response describes a verified connected runtime and its actual GPU, CPU and memory resources.",
+      "observed_behavior": "When creds.ColabRuntimeID is nonempty, Connect skips both discovery and direct runtime connection. It constructs StatusConnected with a current LastHeartbeat and fixed values: one T4, 16 GB VRAM, two CPU cores and 12 GB RAM, then returns success through the dashboard API. ListNodes copies cached info without probing, and Status returns the cached connected state even when its optional liveness request fails.",
+      "reachability": "The server registers ColabEngine; /api/deca/connect accepts engine=colab and passes the credentials directly to it. An available Colab slot and a nonempty arbitrary runtime ID are enough to reach the unconditional inventory construction.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1538,
+          "line_end": 1548,
+          "support": "Colab is among the ten registered engines.",
+          "anchor": "deca.NewColabEngine()",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "dd3a0255f54e6cb2997f0a23435c1df74c80268361f22ff7ceff59a88f712de4"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 115,
+          "line_end": 152,
+          "support": "The connect handler delegates and emits success on nil error.",
+          "anchor": "Success: true, Node: node",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "ad3472e538c45ba9126487d2378e0b203557b2e7af00d5afec4b41990c1878ca"
+        },
+        {
+          "path": "nexus/internal/deca/colab.go",
+          "line_start": 80,
+          "line_end": 114,
+          "support": "Supplying a runtime ID bypasses both network discovery/connect branches.",
+          "anchor": "runtimeID := creds.ColabRuntimeID",
+          "file_sha256": "0cb7510b7e3aba2a0ad94843e86a4942e88303a6fa54d94801269dcfa85ed2f5",
+          "line_range_sha256": "cc3644f69b1e08cb53744c40d4fa3adc4f1ef9bae15586c9bb687456b61d80bf"
+        },
+        {
+          "path": "nexus/internal/deca/colab.go",
+          "line_start": 121,
+          "line_end": 149,
+          "support": "Connected state, heartbeat and hardware are literal values.",
+          "anchor": "GPUModel:       \"T4\"",
+          "file_sha256": "0cb7510b7e3aba2a0ad94843e86a4942e88303a6fa54d94801269dcfa85ed2f5",
+          "line_range_sha256": "7e70015e0b56f1c4dd88153210c3305df6077424f1a6aac3775d1bce91d949b5"
+        },
+        {
+          "path": "nexus/internal/deca/colab.go",
+          "line_start": 419,
+          "line_end": 452,
+          "support": "Failed liveness falls back to cached status and ListNodes returns cached inventory.",
+          "anchor": "return n.status, nil",
+          "file_sha256": "0cb7510b7e3aba2a0ad94843e86a4942e88303a6fa54d94801269dcfa85ed2f5",
+          "line_range_sha256": "1b0bda5e800893caae79e2d905587f6f8b7b8290344b0eb3e88ef255493b0012"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 262,
+          "line_end": 276,
+          "support": "These resources and connected state feed aggregate capacity.",
+          "anchor": "totalGPU += n.GPUs",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "08af011fba038b83c0ac764fe5ff2542dabcaea79f0d20c6ae3121d438f55913"
+        }
+      ],
+      "impact": "A nonexistent or disconnected runtime can inflate connected node and GPU counts, with fabricated hardware presented as inventory.",
+      "limits": "This does not show the cookie-discovery branch always fails, or that every Colab connection is unreal. It proves a specific unverified-ID success path. No real provider credentials or network requests were used.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "setup": "Use valid server API authentication and a free Colab slot; no real provider credentials are needed for this counterexample.",
+        "steps": [
+          "POST /api/deca/connect with {\"engine\":\"colab\",\"creds\":{\"colab_runtime_id\":\"does-not-exist\"}}.",
+          "Inspect the response and authenticated /api/deca/status; then deny/fail the liveness request."
+        ],
+        "expected_from_source": "The API accepts a connected node with fixed GPU/CPU/RAM details; failed liveness does not replace the cached connected status.",
+        "future_assertion": "Unverified IDs remain pending/disconnected, liveness failure changes health, and hardware is discovered or explicitly unknown."
+      },
+      "fix_now": [
+        "Verify runtime access and connectivity before setting connected or a heartbeat timestamp.",
+        "Discover hardware or represent it as unknown/advertised with provenance; invalidate cached health on failed probes."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-DECA-003",
+      "title": "Deca status hides enumeration failures and reports catalog size as an engine count",
+      "severity": "medium",
+      "user_status": "partial",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "/api/deca/status conveys usable engine and resource availability.",
+      "observed_behavior": "ListAllNodes silently discards engine ListNodes errors. The status handler cannot distinguish a partial/failed enumeration from an empty fleet, always returns status=ok, sums GPU/BW for all returned statuses, and reports len(AllEngines)=11. The production constructor registers ten engines and the connect handler only accepts those ten, excluding vps_bridge.",
+      "reachability": "This is the registered authenticated /api/deca/status endpoint. A normal empty instance already exhibits the catalog/registered-count mismatch; provider enumeration errors are an additional conditional loss of health information.",
+      "evidence": [
+        {
+          "path": "nexus/internal/deca/engine.go",
+          "line_start": 23,
+          "line_end": 41,
+          "support": "Eleven types are in AllEngines, including VPSBridge.",
+          "anchor": "EngineVPSBridge",
+          "file_sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e",
+          "line_range_sha256": "b7b3d6f46188ccea86b29a5b52c802a28ea51d286b86cf66773980aeab397034"
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1538,
+          "line_end": 1548,
+          "support": "The actual server registers ten engines.",
+          "anchor": "deca.NewTunnelEngine()",
+          "file_sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+          "line_range_sha256": "dd3a0255f54e6cb2997f0a23435c1df74c80268361f22ff7ceff59a88f712de4"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 123,
+          "line_end": 133,
+          "support": "The connect allowlist excludes vps_bridge.",
+          "anchor": "unknown engine:",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "d53d5a09916cd8fd3f9119d7ccd3ff744e0093e51d66926f49cd0ddc496fe5c6"
+        },
+        {
+          "path": "nexus/internal/deca/engine.go",
+          "line_start": 264,
+          "line_end": 274,
+          "support": "Errors are dropped from enumeration.",
+          "anchor": "continue",
+          "file_sha256": "5161a551fe187d0593615a448055457b5208eed0d5d480062beab62e450b0c4e",
+          "line_range_sha256": "996f9dafc6608172f5c3bef1ace4e7c36dccb2d057593b77f38a13534d350498"
+        },
+        {
+          "path": "nexus/internal/dashboard/deca.go",
+          "line_start": 254,
+          "line_end": 277,
+          "support": "The status response uses catalog length, an unconditional ok and unfiltered capacity sums.",
+          "anchor": "\"engines\":     len(deca.AllEngines)",
+          "file_sha256": "e2600eff436d4af66d4d03b6cb999a689c4abaf4fd64d040bc160a5a02900284",
+          "line_range_sha256": "a226e1223abd79ba0c8c0e27062d9536e4971851ada54547b35fa7e107504d14"
+        }
+      ],
+      "impact": "Clients cannot infer healthy/registered engines or currently connected capacity from these fields; a partial discovery can look like a successful empty result.",
+      "limits": "status=ok could be intended as handler liveness and engines as catalog size; neither field states that distinction. This is an ambiguous/partial availability contract, not proof every provider is broken. No provider outage was executed.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "Read status on a freshly configured server and try vps_bridge through connect.",
+          "In an isolated handler test, make one registered engine return an enumeration error."
+        ],
+        "expected_from_source": "Status reports 11 engines, connect rejects vps_bridge, and the enumeration error is absent while status stays ok.",
+        "future_assertion": "Expose catalog, registered, configured and healthy counts separately; report partial failures and connected-only versus advertised capacity."
+      },
+      "fix_now": [
+        "Return per-engine enumeration errors and a partial/unknown availability state.",
+        "Derive operational counts from the actual executor registry and clarify the scope of GPU/BW totals."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "partial",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-TEST-001",
+      "title": "The browser smoke script can announce all six tests passed after individual tests fail",
+      "severity": "high",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "browser-test-real.js ALL 6 TESTS PASSED means each of its six checks passed, and failures produce a failing process result.",
+      "observed_behavior": "Tests A and B only print success/failure, and their results are not retained. Test C prints failure when its tarball is <=6000 bytes, but the final predicate checks only its HTTP code. The final predicate uses E, F, source substring checks and C.code, so A/B failure or a too-small 200 response can coexist with ALL 6 TESTS PASSED. The ordinary failure branch only prints SOME TESTS FAILED and sets no nonzero exit status.",
+      "reachability": "A run of this script in its documented browser/network environment reaches this aggregate decision; no dashboard authentication/data interaction is tested by the inspected script.",
+      "evidence": [
+        {
+          "path": "browser-test-real.js",
+          "line_start": 30,
+          "line_end": 62,
+          "support": "A/B results are logged inside try/catch and are not aggregate inputs.",
+          "anchor": "PASS (page loaded)",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a",
+          "line_range_sha256": "84532d8db4d3f21a4917713866aacdda8434f1938ae9fea3d2ca97a02f4437b5"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 64,
+          "line_end": 77,
+          "support": "The individual tarball condition includes a size threshold.",
+          "anchor": "result.size > 6000",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a",
+          "line_range_sha256": "b372fd730ca6a09560ffaa40517b2bd1d46014e5f9ef69adf1bc2881cf84bcfa"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 129,
+          "line_end": 150,
+          "support": "The aggregate omits A/B and the size threshold, and the false branch does not set exitCode.",
+          "anchor": "ALL 6 TESTS PASSED",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a",
+          "line_range_sha256": "fc50d5191824073dc91984d4812f306fee1e83019111a1de79807644e9014649"
+        },
+        {
+          "path": "browser-test-real.js",
+          "line_start": 153,
+          "line_end": 158,
+          "support": "Normal execution closes the browser and returns.",
+          "anchor": "await browser.close()",
+          "file_sha256": "90c881f260ad64d0c898dc7ca6b9ec26ea78242294eeb7030aa2b7bf58a79f3a",
+          "line_range_sha256": "cfff8f6ed439b57c8a2b8fa4ebf71dbdcd5fc68de14f11f6338e0997d3933117"
+        }
+      ],
+      "impact": "This script cannot substantiate an all-six green acceptance claim, and a caller relying on its ordinary exit code can miss reported failures.",
+      "limits": "No execution or historical failure is alleged. Uncaught errors can still produce a nonzero exit. This is one inspected smoke script, not the entire repository test suite.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "Stub the first health navigation or install-directory navigation to fail while later health probes pass.",
+          "Return HTTP 200 with a tiny tarball, retaining successful E/F and source checks."
+        ],
+        "expected_from_source": "The final all-six message can still print; an ordinary failed predicate only prints failure.",
+        "future_assertion": "All six explicit result booleans participate in the aggregate, each includes its full assertion, and any failure sets a nonzero exit code."
+      },
+      "fix_now": [
+        "Store six structured check results and compute the verdict from all of them.",
+        "Check navigation HTTP status, enforce the tarball threshold and fail the process on any failed required check."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-RELEASE-001",
+      "title": "Requested signing may be skipped or fail verification while the release script still reports ready",
+      "severity": "high",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "scripts/release.sh --sign creates and verifies the promised signed release checksums.",
+      "observed_behavior": "After successful builds, an unset GPG_KEY_ID only prints Skipping signing and execution continues to Release ready. When gpg --verify fails, the &&/|| echo chain prints a warning and continues to Signed. The actual detached signature is sha256sums.txt.asc, while the success message and workflow signature-note check expect SHA256SUMS.txt.asc; only the unsigned text file is copied to the uppercase name.",
+      "reachability": "The release workflow invokes scripts/release.sh --sign and later publishes dist/*. This finding is conditional on earlier build/workflow steps succeeding; no hosted release run was performed.",
+      "evidence": [
+        {
+          "path": "scripts/release.sh",
+          "line_start": 102,
+          "line_end": 118,
+          "support": "Missing keys do not fail a requested sign; verification failure is converted into a successful echo; filenames differ.",
+          "anchor": "Skipping signing.",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e",
+          "line_range_sha256": "055f97cef457c92c8d2604f1baa6e6d506348dfb310a3e83633d1d97b00c04fe"
+        },
+        {
+          "path": "scripts/release.sh",
+          "line_start": 133,
+          "line_end": 137,
+          "support": "The unconditional final output declares readiness.",
+          "anchor": "ready in",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e",
+          "line_range_sha256": "fba178d34b7d505631ab4f2fb30d72458adf369a0f9ec984bbd87ffdba603173"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "line_start": 44,
+          "line_end": 47,
+          "support": "The release workflow explicitly requests signing.",
+          "anchor": "scripts/release.sh --sign",
+          "file_sha256": "fa1ed1eeab454436d8f915c577c9dcabcc48fc05619506e9ba7aa0d91d387ed2",
+          "line_range_sha256": "bb950b4bea0a82bc2bb4e37451939df0a5d579efb005a715481c5632949d753b"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "line_start": 68,
+          "line_end": 73,
+          "support": "The workflow checks a different signature filename.",
+          "anchor": "dist/SHA256SUMS.txt.asc",
+          "file_sha256": "fa1ed1eeab454436d8f915c577c9dcabcc48fc05619506e9ba7aa0d91d387ed2",
+          "line_range_sha256": "2592b90d0b6fcdaec697be709afeea43f3f8d78231b1c2fb1938438868794dfc"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "line_start": 86,
+          "line_end": 95,
+          "support": "Built assets proceed to the release action if preceding steps succeed.",
+          "anchor": "dist/*",
+          "file_sha256": "fa1ed1eeab454436d8f915c577c9dcabcc48fc05619506e9ba7aa0d91d387ed2",
+          "line_range_sha256": "4076fa6d3c9ffe5259569c43e24def58b07e47aac1d7a248b2c71b24ebd6c8ba"
+        }
+      ],
+      "impact": "A requested signed-release gate can complete without a signature or despite a failed verification, and valid lowercase signatures can be omitted from release-note signature display.",
+      "limits": "Signing is legitimately optional in the no-flag script mode. The finding concerns explicit --sign/--publish. It does not establish an actual unsigned public release or compromise.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "In an isolated build fixture, invoke --sign with GPG_KEY_ID absent.",
+          "Separately make signature verification fail after a successful signing command."
+        ],
+        "expected_from_source": "Both paths can continue to a ready/Signed message; no uppercase .asc file is created by the shown signing block.",
+        "future_assertion": "Explicit signing fails closed on missing key or failed verification, and artifact names match the workflow."
+      },
+      "fix_now": [
+        "Fail explicit signing modes when key material or verification is unavailable.",
+        "Use one canonical checksum/signature filename and verify its existence and validity before declaring release readiness."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-RELEASE-002",
+      "title": "Publish mode prints Published after tag creation or remote push fails",
+      "severity": "medium",
+      "user_status": "misleading_success",
+      "evidence_status": "source_confirmed_conditional",
+      "claim": "scripts/release.sh --publish Published means the release tag was successfully created and pushed.",
+      "observed_behavior": "Tag creation is followed by || true; a failed git push is replaced by an echo warning. The script prints Published unconditionally afterward, including when VERSION is empty/dev and no tag command is attempted.",
+      "reachability": "The CLI --publish branch follows a successful build/checksum phase. This is a release-script acknowledgement, not a claim that the server has been deployed.",
+      "evidence": [
+        {
+          "path": "scripts/release.sh",
+          "line_start": 120,
+          "line_end": 137,
+          "support": "The complete publish branch suppresses failures and announces publication and readiness.",
+          "anchor": "Published v${VERSION}",
+          "file_sha256": "85f0c0d8531c0ed30d573f98db87bbaebb1be7c277164b6287d4a1657c6cc16e",
+          "line_range_sha256": "4370a57d7b4a5d23ebe9b6a7203fbcb447bc442e47b9c760da5d624c8ad9bd6f"
+        }
+      ],
+      "impact": "Automation or a human reading the success banner can conclude a tag was published when no remote state changed.",
+      "limits": "No git, tag, push or release action was executed. Existing remote tags are not inspected, and a push failure does not prove the desired tag is absent; the script never verifies that condition.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "In a disposable fixture with successful build outputs, reject tag pushes or use a nonpublishing dev version.",
+          "Invoke --publish and inspect exit status and final banners."
+        ],
+        "expected_from_source": "The script still prints Published after suppressed tag/push failure or skipped publication.",
+        "future_assertion": "Publication success requires a verified remote tag; actual failure returns nonzero and never prints Published."
+      },
+      "fix_now": [
+        "Propagate publication errors or explicitly verify the already-existing remote tag matches the intended commit.",
+        "Emit success only after the publication condition is met."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_success",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-CLAIM-001",
+      "title": "The ceiling memory benchmark passes a copied report value without measuring memory",
+      "severity": "high",
+      "user_status": "misleading_metrics",
+      "evidence_status": "measurement_not_performed",
+      "claim": "The advertised measured 0.4 MB memory and <512 MB pass are supported by bench_ceiling.",
+      "observed_behavior": "CEILING_REPORT lists 0.4MB as a measured metric with bench_ceiling evidence. The cited harness instead calls check(adapter_memory_mb, True, <512MB, 0.4MB (known), from CEILING_REPORT). The condition is unconditionally true and the number is sourced back to the report.",
+      "reachability": "The harness entrypoint always runs run_baseline, which includes this check. The historical report now has an explicit 2026-09-13 warning; that warning is preserved as counterevidence against treating it as a current verified claim.",
+      "evidence": [
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 1,
+          "line_end": 7,
+          "support": "The document already warns readers not to trust historical numbers without re-verification.",
+          "anchor": "HISTORICAL DOCUMENT",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "52844127a22a3124feaba6ebdbb7198c03905b6c83ec3bbfaf715f0a026b150f"
+        },
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 27,
+          "line_end": 33,
+          "support": "The table presents the number under measured metrics and cites the harness.",
+          "anchor": "0.4MB",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "b37f77d2f7f5abbf814c174bb871bde7e3e9901e99f62940e9320bcbb558d127"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 77,
+          "line_end": 85,
+          "support": "The exact memory assertion is a constant pass with a copied reported number.",
+          "anchor": "check(\"adapter_memory_mb\", True",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "1beac3aef5e8cc3ce6ea8f6f53952014b37a636be27f5be5c2d22ca76e1b0b09"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 371,
+          "line_end": 379,
+          "support": "The baseline is run by the entrypoint.",
+          "anchor": "run_baseline()",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "184a4f55cfdc57a808d71540be331d0039f2c556d1858fd03e1c04a68f5cf2f3"
+        }
+      ],
+      "impact": "A PASS here cannot establish a process memory bound, and the evidence citation is circular.",
+      "limits": "This proves the claimed measurement is not performed by this check. It does not prove actual memory exceeds 512MB or that 0.4MB is numerically impossible. Other memory/object checks do not repair this specific measurement.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "In a controlled harness fixture, add an unrelated retained allocation large enough to exceed the memory target.",
+          "Observe this named check independently of other gates."
+        ],
+        "expected_from_source": "adapter_memory_mb remains PASS and prints the same known number.",
+        "future_assertion": "Measure model/process memory with a stated definition and peak sampling; the named check must fail when its measured bound is exceeded."
+      },
+      "fix_now": [
+        "Replace the constant check with a real measurement and publish its scope, units and peak/steady-state method.",
+        "Mark 0.4MB unverified until a retained run supports it; retain the historical warning."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-CLAIM-002",
+      "title": "The advertised measured 0.01-core token latency is extrapolated from simple expert calls",
+      "severity": "high",
+      "user_status": "misleading_metrics",
+      "evidence_status": "extrapolation_presented_as_measurement",
+      "claim": "bench_ceiling measures 20-token inference at 0.01 CPU core in 0.13 seconds, giving 38x headroom.",
+      "observed_behavior": "The timing function registers small mean/conditional/linear arithmetic experts and times 100 arch.infer calls. It then calculates _01core_20tok=20*mean_lat*100/1000 under an explicit full-core-times-100 scaling comment. This is neither a timed 20-token generation loop nor a measurement under an enforced 1% CPU quota in the shown experiment.",
+      "reachability": "run_inference_benchmark is run by the benchmark entrypoint, and the report cites it as measured evidence.",
+      "evidence": [
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 13,
+          "line_end": 15,
+          "support": "The report describes a constraint-class framework and explicitly says the micro model is a test harness, not a code-generating product.",
+          "anchor": "test harness",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "b3852fe396f4b073988f712e65bd2a1b68c3712fb05ac0f62c6cf4d086c43775"
+        },
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 27,
+          "line_end": 33,
+          "support": "The measured metrics table advertises 0.13s, 20 tok and 38x headroom.",
+          "anchor": "38x",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "b37f77d2f7f5abbf814c174bb871bde7e3e9901e99f62940e9320bcbb558d127"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 240,
+          "line_end": 264,
+          "support": "The timed experts are simple arithmetic functions.",
+          "anchor": "return float(np.mean(x))",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "1c24531fb6ab6394e8fd30654a52ff147ef691a31deb1a2835bcd1c52db68407"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 271,
+          "line_end": 298,
+          "support": "The quota/token figure is a scaled calculation from ordinary infer call latency.",
+          "anchor": "_01core_20tok = 20 * mean_lat * 100 / 1000",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "d1e4b4afd6238ddfca36e50666c4ab81dd67e7d19cd3a74f6ee24843e53ea9f5"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 376,
+          "line_end": 379,
+          "support": "The entrypoint runs this experiment.",
+          "anchor": "run_inference_benchmark()",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "e5dd689bfe5f282a8c9fd67052d2311360a2e490e75ff3c1fd8f040b74e99feb"
+        }
+      ],
+      "impact": "A derived projection is presented as a constrained-resource measurement; it cannot establish latency distribution or headroom under actual CPU scheduling/throttling or token-generation workloads.",
+      "limits": "The unthrottled arithmetic timings may be real, and a framework routing benchmark can be useful on its own. The source does not establish that actual constrained latency is slower or faster than the advertised value. This finding does not accuse the framework of falsely being a full AI model.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "Measure the intended routing workload and, separately, any actual token-generation workload under a real 1% CPU allocation.",
+          "Retain quota configuration, hardware, repeated wall-clock samples and output correctness checks."
+        ],
+        "expected_from_source": "The present named 20-token figure is computed without performing that constrained token workload.",
+        "future_assertion": "Label the existing result as an extrapolation or replace it with measured quota-limited results, with workload and uncertainty stated."
+      },
+      "fix_now": [
+        "Rename the current metric as a modeled projection of routing-call latency.",
+        "Remove measured/headroom wording until a real constrained workload is run and archived."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "misleading_metrics",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    },
+    {
+      "id": "R05-CLAIM-003",
+      "title": "Historical perfect-score benchmark artifacts are absent at both the documented and generated locations",
+      "severity": "medium",
+      "user_status": "unverified",
+      "evidence_status": "artifact_unavailable_not_fabrication",
+      "claim": "The historical ceiling 100/100, 21/21 PASS and real-world 100/100 verdicts are independently reviewable from their saved result artifacts.",
+      "observed_behavior": "CEILING_REPORT names a verdict under root vault/verification/vps-manager/test_results. Both benchmark scripts construct an output directory under ml-engine/vault/verification/vps-manager/test_results. Exact stat checks found neither named verdict in either location. The filename census also found no active-path copy with either verdict basename.",
+      "reachability": "These are retained evidence references, not live endpoints. Current source inspection found concrete benchmark weaknesses separately in R05-CLAIM-001/002; absence of logs alone is not used as proof of fabrication.",
+      "evidence": [
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 79,
+          "line_end": 100,
+          "support": "Perfect-score and saved-result claims, including the exact documented directory and filename.",
+          "anchor": "2026-07-19_ceiling_verdict.json",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "f366bf2b3c58afbe0569e80560906c1530b52a6d82beea153c4b2d1fbc79a94d"
+        },
+        {
+          "path": "ml-engine/test/bench_ceiling.py",
+          "line_start": 382,
+          "line_end": 391,
+          "support": "The generator resolves its output under ml-engine/vault and exits successfully at score >=80, not only at 100.",
+          "anchor": "verdict[\"score\"] >= 80",
+          "file_sha256": "aeb97ea6e7053763af01791b9b4ca23831b313f04cea50ecf92fb76901913356",
+          "line_range_sha256": "c4dcc65cca9de376e4a6c0c9acf594cf3f8f0ffb214b02f6e9612802a2ffad7b"
+        },
+        {
+          "path": "ml-engine/test/real_world_bench.py",
+          "line_start": 658,
+          "line_end": 668,
+          "support": "The real-world generator uses the same nested output structure and >=80 exit threshold.",
+          "anchor": "2026-07-19_real_world_verdict.json",
+          "file_sha256": "f4287e46f3cd8aa6ffeacc4eb0053df10740278ac3dc34d679e892056591eb01",
+          "line_range_sha256": "58413a7a13b4b7501c6ae285da75269337fc221ac3b12188bb3aa7f1ea3a602b"
+        },
+        {
+          "path": "CEILING_REPORT.md",
+          "line_start": 1,
+          "line_end": 7,
+          "support": "The later warning already labels missing evidence as an issue.",
+          "anchor": "cited evidence files",
+          "file_sha256": "3d383931a47fb4f174635124ae5fcc02bd1d5b956acec14a6461a9d0947ccea7",
+          "line_range_sha256": "52844127a22a3124feaba6ebdbb7198c03905b6c83ec3bbfaf715f0a026b150f"
+        }
+      ],
+      "filesystem_observations": [
+        {
+          "path": "vault/verification/vps-manager/test_results/2026-07-19_ceiling_verdict.json",
+          "exists": false,
+          "code": "ENOENT"
+        },
+        {
+          "path": "ml-engine/vault/verification/vps-manager/test_results/2026-07-19_ceiling_verdict.json",
+          "exists": false,
+          "code": "ENOENT"
+        },
+        {
+          "path": "vault/verification/vps-manager/test_results/2026-07-19_real_world_verdict.json",
+          "exists": false,
+          "code": "ENOENT"
+        },
+        {
+          "path": "ml-engine/vault/verification/vps-manager/test_results/2026-07-19_real_world_verdict.json",
+          "exists": false,
+          "code": "ENOENT"
+        }
+      ],
+      "impact": "The referenced verdict artifacts are unavailable locally, so the claimed historical exact pass counts and numeric results cannot be reconstructed independently.",
+      "limits": "Files can have existed elsewhere or in a historical revision. No git history, remote artifact store or old execution environment was inspected. A zero exit from the current harness would also not prove a perfect score because its threshold is 80.",
+      "failure_reproducer_idea": {
+        "executed": false,
+        "steps": [
+          "Resolve the report reference and each script output path from its source directory.",
+          "Attempt to open both exact verdict basenames in both locations."
+        ],
+        "expected_from_source_and_local_checks": "All four exact paths returned ENOENT during this local audit; no replacement result was generated.",
+        "future_assertion": "Archive new raw per-check outputs, configuration and source identity at a stable referenced path after correcting the benchmark assertions."
+      },
+      "fix_now": [
+        "Label unavailable historical verdict artifacts explicitly and correct path references.",
+        "Retain reproducible raw evidence for future runs rather than converting missing historical logs into a fabricated-results accusation."
+      ],
+      "review_source": "audit/reality/workers/claims-ui.json",
+      "status_at_finding": "unverified",
+      "current_validation": "Consult version-bound integration evidence; source repairs are not deployment verification."
+    }
+  ],
+  "additional_validation_failures": [
+    {
+      "id": "VH01-04",
+      "evidence": "audit/reality/workers/validation-harness-review.json",
+      "repair": "scripts/reality/packet_worker.py and collection helpers",
+      "actual_quick_check": "64 selected Python tests passed remote node03 in 1.818s; full durable03 pending."
+    },
+    {
+      "id": "ARCH-SSH02-H2-REJECT",
+      "evidence": "audit/reality/workers/architecture-ssh02-diagnosis.json",
+      "status": "REJECTED_NOT_RELABELED",
+      "reason": "One H2 sample ProtocolError; remote cleanup unconfirmed. Failed record excluded from condition eligibility."
+    }
+  ],
+  "fabrication_assessment": "Concrete unsupported success and generated metrics were identified. Missing historical artifacts do not establish fabrication or intent. No person intent finding is made."
+}

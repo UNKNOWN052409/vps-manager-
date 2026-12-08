@@ -5,8 +5,10 @@
 package metrics
 
 import (
+	"math"
 	"os"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 
@@ -31,28 +33,28 @@ const (
 	MetricCPULoad15        = "agent_cpu_load_15"
 
 	// Memory
-	MetricMemoryUsedBytes    = "agent_memory_used_bytes"
-	MetricMemoryAvailBytes   = "agent_memory_avail_bytes"
-	MetricMemoryTotalBytes   = "agent_memory_total_bytes"
-	MetricMemoryUsedPercent  = "agent_memory_used_percent"
-	MetricSwapUsedBytes      = "agent_swap_used_bytes"
+	MetricMemoryUsedBytes   = "agent_memory_used_bytes"
+	MetricMemoryAvailBytes  = "agent_memory_avail_bytes"
+	MetricMemoryTotalBytes  = "agent_memory_total_bytes"
+	MetricMemoryUsedPercent = "agent_memory_used_percent"
+	MetricSwapUsedBytes     = "agent_swap_used_bytes"
 
 	// Disk
-	MetricDiskReadBytes     = "agent_disk_read_bytes_total"
-	MetricDiskWriteBytes    = "agent_disk_write_bytes_total"
-	MetricDiskReadIOPS      = "agent_disk_read_iops"
-	MetricDiskWriteIOPS     = "agent_disk_write_iops"
-	MetricDiskUsedPercent   = "agent_disk_used_percent"
+	MetricDiskReadBytes   = "agent_disk_read_bytes_total"
+	MetricDiskWriteBytes  = "agent_disk_write_bytes_total"
+	MetricDiskReadIOPS    = "agent_disk_read_iops"
+	MetricDiskWriteIOPS   = "agent_disk_write_iops"
+	MetricDiskUsedPercent = "agent_disk_used_percent"
 
 	// Network
-	MetricNetBytesSent      = "agent_net_bytes_sent_total"
-	MetricNetBytesRecv      = "agent_net_bytes_recv_total"
-	MetricNetPacketsSent    = "agent_net_packets_sent_total"
-	MetricNetPacketsRecv    = "agent_net_packets_recv_total"
-	MetricNetErrorsIn       = "agent_net_errors_in_total"
-	MetricNetErrorsOut      = "agent_net_errors_out_total"
-	MetricNetDropsIn        = "agent_net_drops_in_total"
-	MetricNetDropsOut       = "agent_net_drops_out_total"
+	MetricNetBytesSent   = "agent_net_bytes_sent_total"
+	MetricNetBytesRecv   = "agent_net_bytes_recv_total"
+	MetricNetPacketsSent = "agent_net_packets_sent_total"
+	MetricNetPacketsRecv = "agent_net_packets_recv_total"
+	MetricNetErrorsIn    = "agent_net_errors_in_total"
+	MetricNetErrorsOut   = "agent_net_errors_out_total"
+	MetricNetDropsIn     = "agent_net_drops_in_total"
+	MetricNetDropsOut    = "agent_net_drops_out_total"
 
 	// Runtime
 	MetricRuntimeGoroutines = "agent_runtime_goroutines"
@@ -73,9 +75,9 @@ const (
 	MetricSchedulerWorkers = "agent_scheduler_workers"
 
 	// File descriptors / threads / processes
-	MetricFDCount    = "agent_fd_count"
-	MetricThreads    = "agent_thread_count"
-	MetricProcesses  = "agent_process_count"
+	MetricFDCount   = "agent_fd_count"
+	MetricThreads   = "agent_thread_count"
+	MetricProcesses = "agent_process_count"
 )
 
 // ─────────────────────────────────────────────────────────────────────
@@ -112,7 +114,7 @@ func NewSystemMonitor(registry Registry, interval time.Duration) *SystemMonitor 
 		interval = 15 * time.Second
 	}
 	return &SystemMonitor{
-		registry: registry,
+		registry: observedRegistry{Registry: registry, maxAge: 3 * interval},
 		interval: interval,
 		stopCh:   make(chan struct{}),
 	}
@@ -121,46 +123,89 @@ func NewSystemMonitor(registry Registry, interval time.Duration) *SystemMonitor 
 // Start begins periodic metric collection.
 func (sm *SystemMonitor) Start() {
 	sm.mu.Lock()
+	defer sm.mu.Unlock()
 	if sm.running {
-		sm.mu.Unlock()
 		return
 	}
+	sm.stopCh = make(chan struct{})
+	stop := sm.stopCh
 	sm.running = true
-	sm.mu.Unlock()
-
 	sm.wg.Add(1)
-	go sm.collectLoop()
+	go sm.collectLoop(stop)
 }
 
-// Stop terminates metric collection.
+// Stop waits for the owned collector and is safe before Start or after Stop.
 func (sm *SystemMonitor) Stop() {
 	sm.mu.Lock()
 	defer sm.mu.Unlock()
 	if !sm.running {
 		return
 	}
-	sm.running = false
 	close(sm.stopCh)
 	sm.wg.Wait()
+	sm.running = false
 }
 
-func (sm *SystemMonitor) collectLoop() {
+func (sm *SystemMonitor) collectLoop(stop <-chan struct{}) {
 	defer sm.wg.Done()
-
-	// Initial snapshot
 	sm.collectAll()
-
 	ticker := time.NewTicker(sm.interval)
 	defer ticker.Stop()
-
 	for {
 		select {
-		case <-sm.stopCh:
+		case <-stop:
 			return
 		case <-ticker.C:
 			sm.collectAll()
 		}
 	}
+}
+
+// observedRegistry preserves each successful sample's time and finite lifetime.
+// Consumers of the concrete registry see stale/unavailable status in Snapshot
+// and NaN in Prometheus rather than an indefinitely live last value.
+type observedRegistry struct {
+	Registry
+	maxAge time.Duration
+}
+
+type observedGauge struct {
+	Gauge
+	maxAge              time.Duration
+	source, unit, scope string
+}
+
+func (r observedRegistry) Gauge(name, help string, labels map[string]string) Gauge {
+	unit, source, scope := "count", "Go runtime / procfs", "agent process"
+	switch {
+	case strings.HasPrefix(name, "agent_cpu_"):
+		source, scope = "gopsutil CPU/load", "OS-visible CPU; not dedicated entitlement"
+	case strings.HasPrefix(name, "agent_memory_") || strings.HasPrefix(name, "agent_swap_"):
+		source, scope = "gopsutil memory", "OS-visible memory; cgroup capacity is reported separately"
+	case strings.HasPrefix(name, "agent_disk_"):
+		source, scope = "gopsutil disk usage", "OS-visible mount"
+	case strings.HasPrefix(name, "agent_net_"):
+		source, scope = "gopsutil network counters", "OS-visible network interface; not link goodput"
+	}
+	switch {
+	case strings.Contains(name, "_bytes"):
+		unit = "bytes"
+	case strings.HasSuffix(name, "_percent"):
+		unit = "percent"
+	case strings.Contains(name, "_load_"):
+		unit = "runnable tasks"
+	}
+	return observedGauge{Gauge: r.Registry.Gauge(name, help, labels), maxAge: r.maxAge, source: source, unit: unit, scope: scope}
+}
+
+func (g observedGauge) Set(value float64) {
+	if measured, ok := g.Gauge.(interface {
+		SetSample(float64, time.Time, time.Duration, string, string, string)
+	}); ok {
+		measured.SetSample(value, time.Now(), g.maxAge, g.source, g.unit, g.scope)
+		return
+	}
+	g.Gauge.Set(value)
 }
 
 func (sm *SystemMonitor) collectAll() {
@@ -228,7 +273,9 @@ func (sm *SystemMonitor) collectNetwork() {
 		return
 	}
 
+	currentInterfaces := make(map[string]bool, len(counters))
 	for _, c := range counters {
+		currentInterfaces[c.Name] = true
 		if sm.lastNetCounters == nil {
 			sm.lastNetCounters = make(map[string]netCounters)
 		}
@@ -249,13 +296,13 @@ func (sm *SystemMonitor) collectNetwork() {
 
 		if had {
 			rg.Counter(MetricNetErrorsIn, "Network receive errors", labels).
-				Add(float64(c.Errin - last.ErrorsIn))
+				Add(float64(counterDelta(c.Errin, last.ErrorsIn)))
 			rg.Counter(MetricNetErrorsOut, "Network transmit errors", labels).
-				Add(float64(c.Errout - last.ErrorsOut))
+				Add(float64(counterDelta(c.Errout, last.ErrorsOut)))
 			rg.Counter(MetricNetDropsIn, "Network receive drops", labels).
-				Add(float64(c.Dropin - last.DropsIn))
+				Add(float64(counterDelta(c.Dropin, last.DropsIn)))
 			rg.Counter(MetricNetDropsOut, "Network transmit drops", labels).
-				Add(float64(c.Dropout - last.DropsOut))
+				Add(float64(counterDelta(c.Dropout, last.DropsOut)))
 		}
 
 		sm.lastNetCounters[c.Name] = netCounters{
@@ -269,6 +316,20 @@ func (sm *SystemMonitor) collectNetwork() {
 			DropsOut:    c.Dropout,
 		}
 	}
+	for name := range sm.lastNetCounters {
+		if !currentInterfaces[name] {
+			delete(sm.lastNetCounters, name)
+		}
+	}
+}
+
+// A reset starts a new cumulative observation; unsigned subtraction must not
+// turn interface replacement into approximately 2^64 errors or dropped packets.
+func counterDelta(current, previous uint64) uint64 {
+	if current < previous {
+		return current
+	}
+	return current - previous
 }
 
 func (sm *SystemMonitor) collectRuntime() {
@@ -289,19 +350,29 @@ func (sm *SystemMonitor) collectRuntime() {
 		Set(float64(m.TotalAlloc))
 
 	rg.Gauge(MetricFDCount, "File descriptor count", nil).
-		Set(float64(numFD()))
+		Set(procCount("/proc/self/fd"))
 	rg.Gauge(MetricThreads, "Thread count", nil).
-		Set(float64(runtime.NumCPU()))
+		Set(procCount("/proc/self/task"))
 }
 
-// numFD returns the approximate number of open file descriptors.
-// On Linux it reads /proc/self/fd; on other platforms returns 0.
-func numFD() int {
-	entries, err := os.ReadDir("/proc/self/fd")
+// procCount returns an actual process observation or unavailable on platforms
+// where the procfs interface cannot be read. CPU count is never thread count.
+func procCount(path string) float64 {
+	entries, err := os.ReadDir(path)
 	if err != nil {
-		return 0
+		return math.NaN()
 	}
-	return len(entries)
+	return float64(len(entries))
+}
+
+// numFD is retained for callers that need the legacy integer helper. -1 denotes
+// unavailable, rather than falsely reporting a successful zero observation.
+func numFD() int {
+	value := procCount("/proc/self/fd")
+	if math.IsNaN(value) {
+		return -1
+	}
+	return int(value)
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -384,5 +455,3 @@ func Phase2MetricNames() []string {
 // ─────────────────────────────────────────────────────────────────────
 // Phase2MetricNames helper end
 // ─────────────────────────────────────────────────────────────────────
-
-

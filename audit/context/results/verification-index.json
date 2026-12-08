@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-07",
+  "base_commit": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "manifests": {
+    "initial": {
+      "file": "final-acceptance-source-manifest.json",
+      "sha256": "cc25f5ac62f71395bb953d9cabe1e9701476f5691d28b45d6f6c098de36d64ac"
+    },
+    "repairs": {
+      "file": "final-acceptance-repairs-source-manifest.json",
+      "sha256": "3b2f67b8ef40579f909d5bd0e77852bfd9af0f6eb50ce32e0d344bfd86f60073"
+    },
+    "delta": {
+      "file": "final-delta-source-manifest.json",
+      "sha256": "0a59ce0d9d4c4dcf5dab24abe1d4631cb84c092981d952c42c5b6ff680d30dda"
+    }
+  },
+  "module_source_equivalence": [
+    {
+      "module": "client",
+      "verification_source": "initial",
+      "files_compared": 20,
+      "changed": [],
+      "removed": []
+    },
+    {
+      "module": "chaos/harness",
+      "verification_source": "initial",
+      "files_compared": 15,
+      "changed": [],
+      "removed": []
+    },
+    {
+      "module": "protocol",
+      "verification_source": "initial",
+      "files_compared": 9,
+      "changed": [],
+      "removed": []
+    },
+    {
+      "module": "scale_test",
+      "verification_source": "initial",
+      "files_compared": 12,
+      "changed": [],
+      "removed": []
+    },
+    {
+      "module": "nexus",
+      "verification_source": "repairs",
+      "files_compared": 466,
+      "changed": [],
+      "removed": []
+    },
+    {
+      "module": "sentry",
+      "verification_source": "delta",
+      "files_compared": 226,
+      "changed": [],
+      "removed": []
+    }
+  ],
+  "scope": "All manifest-selected inputs under each module, plus shared protocol and go.work/go.work.sum, compared to the final frozen snapshot; zero changed/missing files in these selected sets. Generated executables, test databases and excluded artifact directories are outside this comparison. Recorded build/vet/race scopes all passed; scale_test has no tests.",
+  "unexecuted_snapshots": [
+    "final-acceptance-sentry-source-manifest.json"
+  ],
+  "notes": [
+    "Initial failing runs are retained. The final source is assembled from passing scopes only when their compared inputs match the final frozen snapshot.",
+    "No production build/test source was edited after the delta snapshot was frozen. Documentation/result reconciliation is outside its source selection."
+  ],
+  "cross_workspace_import_candidates": {
+    "protocol": [],
+    "nexus": [
+      "protocol"
+    ],
+    "sentry": [
+      "protocol"
+    ],
+    "client": [
+      "protocol"
+    ],
+    "chaos/harness": [
+      "protocol"
+    ],
+    "scale_test": [
+      "protocol"
+    ]
+  },
+  "module_results": {
+    "client": {
+      "file": "final-acceptance-initial.json",
+      "checks": "build/vet/race pass"
+    },
+    "chaos/harness": {
+      "file": "final-acceptance-initial.json",
+      "checks": "build/vet/race pass"
+    },
+    "protocol": {
+      "file": "final-acceptance-initial.json",
+      "checks": "build/vet/race pass"
+    },
+    "scale_test": {
+      "file": "final-acceptance-initial.json",
+      "checks": "build/vet pass; no test files"
+    },
+    "nexus": {
+      "file": "final-acceptance-repairs.json",
+      "checks": "build/vet/race pass"
+    },
+    "sentry": {
+      "file": "final-delta.json",
+      "checks": "build/vet/race pass"
+    }
+  },
+  "check_results": {
+    "python": {
+      "tests": 21,
+      "result": "PASS",
+      "file": "final-delta.json"
+    },
+    "policy": {
+      "result": "PASS",
+      "file": "final-delta.json"
+    },
+    "changed_go_format": {
+      "files": 36,
+      "result": "PASS",
+      "file": "final-delta.json"
+    },
+    "workflow_lint": {
+      "result": "PASS",
+      "file": "final-acceptance-repairs.json"
+    },
+    "lint": {
+      "result": "FAIL",
+      "diagnostics": 196,
+      "counts": {
+        "ineffassign": 9,
+        "staticcheck": 136,
+        "unused": 51
+      },
+      "file": "lint.json",
+      "source_hash_mismatches": []
+    }
+  },
+  "unique_manifest_selected_module_inputs": 703
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "started_utc": "2026-12-07T18:31:15.503266+00:00",
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "exclusive_candidate_sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "source_count": 761,
+  "controller": {
+    "hostname": "vps-5a8c6940",
+    "pid": 2376991,
+    "runtime_identity": {
+      "schema": 1,
+      "boot_id": "6996b601-fac9-437e-ad54-542e98612dca",
+      "namespaces": {
+        "mnt": 4026531832,
+        "pid": 4026531836,
+        "uts": 4026531838,
+        "net": 4026531833,
+        "ipc": 4026531839,
+        "user": 4026531837,
+        "cgroup": 4026531835
+      },
+      "sha256": "bfa63d7a47ff00715bbf7013fda979e163d18ac4be0efa30e7cc41ff17c6a234"
+    }
+  },
+  "tasks": [
+    "ELASTIC08-P01-SOURCE-AND-KERNEL",
+    "ELASTIC08-P01-SOURCE-AND-CGROUP"
+  ],
+  "completed71_or82_suite_rerun": false,
+  "bounds": {
+    "registered_peers": 20,
+    "preflight_parallel": 4,
+    "preflight_ssh_seconds": 12,
+    "preexecution_wall_seconds": 240,
+    "actual_peer_negative_contracts": 9,
+    "actual_controller_local_denials": 3,
+    "task_count": 2,
+    "max_attempts_per_task": 1,
+    "positive_driver_deadline_seconds": 120,
+    "task_timeout_seconds": 90,
+    "command_timeout_seconds": 20,
+    "max_parallel": 2,
+    "global_cpu_millis": 2000,
+    "global_memory_bytes": 536870912,
+    "task_cpu_millis": 1000,
+    "task_memory_bytes": 268435456,
+    "worker_memory_cap_bytes": 536870912
+  },
+  "original_pipe_sha256": "a582c290a8139882caa9aac3652cf9fbb4b108307fccb99fb9cfb9e9d54a977e",
+  "observed_pipe_sha256": "66f5b31426cfe37d88c92ac83a4ef14f9c800ff2dde9227783c8d7994fd243c2",
+  "transport_instrumentation": "Only retain actual stdout/stderr in the existing finally block."
+}

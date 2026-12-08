@@ -14,6 +14,8 @@ jobs:
   build:
     name: Build Release
     runs-on: ubuntu-22.04
+    env:
+      NPM_PUBLISH_ENABLED: ${{ secrets.NPM_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version-file: go.work
           cache: true
 
       - name: Go Vet
@@ -73,16 +75,16 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish to npm
-        if: secrets.NPM_TOKEN != ''
+        if: env.NPM_PUBLISH_ENABLED == 'true'
         working-directory: packages/fabric-cell
         run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
           npm publish --access public
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           name: "Fabric by Fancide v${{ github.ref_name }}"
           body: ${{ steps.release_notes.outputs.NOTES }}

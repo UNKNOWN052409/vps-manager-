@@ -1,0 +1,14 @@
+{
+  "family": "SQLite pooled-connection initialization",
+  "cause": "The workload manager supplied mattn-style DSN query names to modernc.org/sqlite; plain file connections retained busy_timeout=0 and rollback journaling, producing intermittent SQLITE_BUSY during lifecycle redistribution.",
+  "production": "nexus/internal/workload/manager.go",
+  "property": "nexus/internal/workload/sqlite_pragma_property_test.go",
+  "property_name": "TestWorkloadSQLiteConnectionPragmasProperty",
+  "scope": "Two file-DSN shapes, four simultaneously held connections each; busy_timeout=5000 and journal_mode=wal, with preexisting foreign_keys pragma preserved.",
+  "evidence": {
+    "original_failure": "results/lifecycle-red.json",
+    "exact_pre_fix_fixture": "../fixtures/pre-workload-pragmas.json",
+    "acceptance": "results/final-acceptance-repairs.json"
+  },
+  "limits": "This checks initialization, not freedom from every SQLite lock or every concurrent DB error."
+}

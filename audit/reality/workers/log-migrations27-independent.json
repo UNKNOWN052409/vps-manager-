@@ -1,0 +1,840 @@
+{
+  "schema": 1,
+  "worker_id": "R27",
+  "task": "R27-MIGRATION-INDEPENDENT",
+  "id": "log-migrations27-independent",
+  "status": "ACCEPTED_R22_DISCOVERY_REPAIR_SCOPED",
+  "decision": "ACCEPT",
+  "completed_utc": "2026-12-07T19:47:21.317Z",
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Calcutta",
+  "repo": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/log-migrations27-independent.json",
+  "verdict": "ACCEPT R22 discovery repair for the exact frozen 44-file packet and current matching migration test/helpers. Independently reproduced 365 passes + ten initialization errors before and 375 passes after with zero skips. Current whole-tree/source09/hosted-CI acceptance is not asserted.",
+  "scope": {
+    "accepted": "The R22 module-fixture repair in scripts/reality/test_log_migrations.py and its existing nine disposable compiler/runtime fixtures, under native standard unittest discovery on the R22 44-file packet.",
+    "source_packet_sha256": "063f0419b82586dae26ab2bab7e52113c5e8975960cb488ddea03c1667ab6f30",
+    "all_44_current_members_match_candidate_at_final_check": true,
+    "current_whole_tree_status": "PARTIAL_NOT_CERTIFIED_NEW_TEST_FILES",
+    "new_test_files_outside_packet": [
+      {
+        "path": "scripts/reality/test_audit_scanners.py",
+        "bytes": 7026,
+        "sha256": "5f8a215494b06133c5a97f54f111f02f6bb6f3171c2e5cdb01d33907757ed6b9",
+        "included_in_r22_snapshot": false
+      },
+      {
+        "path": "scripts/reality/test_onboarding28.py",
+        "bytes": 22365,
+        "sha256": "809d882cfd34aee9cb31cd568dec3e27f2f7635e6e01aa3c3e5254c7a8ddb087",
+        "included_in_r22_snapshot": false
+      }
+    ],
+    "implementation_changes": 0,
+    "shared_task_or_evidence_index_changes": 0,
+    "old_report_changes": 0,
+    "recursive_agents": 0,
+    "missing_required_r22_receipts": [],
+    "excluded": [
+      "Current full-tree discovery beyond frozen 44 members",
+      "Hosted GitHub Actions execution",
+      "New explicit CLI invocation for repaired property file",
+      "Source08 infrastructure execution or standalone localhost integration CLI",
+      "Combined source09 certification, R24 application failure acceptance, arbitrary Go syntax or mass production migration"
+    ]
+  },
+  "source_identities": {
+    "property_preimage": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/before/test_log_migrations.py",
+      "bytes": 11372,
+      "sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648"
+    },
+    "property_postimage": {
+      "path": "audit/reality/raw/log-migrations22-discovery09-20261208/after/test_log_migrations.py",
+      "bytes": 12990,
+      "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+    },
+    "current_property": {
+      "path": "scripts/reality/test_log_migrations.py",
+      "bytes": 12990,
+      "sha256": "bf2c089310a7f2d481f6b04acadce90881e9d9fb67d0d6daf1cf909a88e6d734"
+    },
+    "helpers": [
+      {
+        "path": "_migrate_internal_log.py",
+        "historical_original_sha256": "be6a67257679113c22ae9082b2f6ad37c7f2e0832cbf37a7a439dd3ec4221f59",
+        "repaired_sha256": "759ed32629c9d85e7f88c58f6c785175377549f1ed682fca37d6f58d629d1204",
+        "discovery_red_green_and_current_identical": true
+      },
+      {
+        "path": "_migrate_log_srv.py",
+        "historical_original_sha256": "e4bee48c94104535b5914d636856643bd2042604caf589369745426e2d746655",
+        "repaired_sha256": "fff24b2070f33f5b7f2322febf4ae65de63516943e8da7344473e0adb55e6da1",
+        "discovery_red_green_and_current_identical": true
+      }
+    ],
+    "ci": {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 5351,
+      "sha256": "13780eec4dff90cd3b1fc739945464fc5e30eedf4988f8f1ab208c2f9e0cd9cf",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_*.py",
+        "-v"
+      ]
+    },
+    "test_class": {
+      "byte_identical": true,
+      "ast_identical": true,
+      "bytes": 6023,
+      "sha256": "d58d7cd78a521fdbd27cb2565a26a97bbeaa888ed26e206cec761aecc8858dcb",
+      "test_methods": [
+        "test_internal_ignores_slog_and_literal_comment_lookalikes",
+        "test_internal_import_is_inert",
+        "test_internal_keeps_real_log_type",
+        "test_internal_removes_unused_log_import",
+        "test_internal_supports_single_import",
+        "test_server_fatalf_balance_only_control_still_requires_exit",
+        "test_server_fatalf_compiles_and_exits_without_running_defers",
+        "test_server_import_is_inert",
+        "test_server_multiline_fatalf_preserves_nested_arguments",
+        "test_server_nonfatal_and_fatal_literal_paths"
+      ],
+      "skip_decorators": []
+    },
+    "only_discovery_source_difference": "scripts/reality/test_log_migrations.py"
+  },
+  "independence": {
+    "author": "R27 independent reviewer; R22 implementation unchanged",
+    "method": "Read local retained bytes, independently hash/decompress/parse every source member and root outcome. New native Python unittest subprocess observer does not invoke R22 packet_worker or R22 runner. Reparse returned raw streams locally.",
+    "retained_r22_report": {
+      "path": "audit/reality/workers/log-migrations22-repair09.json",
+      "bytes": 22416,
+      "sha256": "45686defaf34f6625e3cb29770f287a3dca30073c437345b4e6a26099dce820f"
+    },
+    "retained_artifacts_verified_and_unchanged": 49,
+    "original_25_file_manifest_all_hashes_match": true,
+    "job_contract_sha256_recomputed": {
+      "red": {
+        "recomputed": "444365c14f872d327329dd20ff25ac6a8403ecca29244e883b61c6a1194adb1c",
+        "recorded": "444365c14f872d327329dd20ff25ac6a8403ecca29244e883b61c6a1194adb1c",
+        "source_unique": 44,
+        "final_unique": 44,
+        "matches": true
+      },
+      "green": {
+        "recomputed": "effdb4ef1c8ecae6ac32321cdc7969008756055db65a3c8fbf245df1837d522f",
+        "recorded": "effdb4ef1c8ecae6ac32321cdc7969008756055db65a3c8fbf245df1837d522f",
+        "source_unique": 44,
+        "final_unique": 44,
+        "matches": true
+      }
+    },
+    "discovery_worker": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+    "original_r22_worker": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+    "different_worker": true,
+    "control_worker": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "transport": "Only ms-offload from small local staging. Structured compressed receipts returned in stdout and saved locally; all disposable remote runtime files were removed.",
+    "staging": {
+      "discovery": "C:/Users/Unkno/.codex/worktrees/project-reality/log-migrations27-independent",
+      "control": "C:/Users/Unkno/.codex/worktrees/project-reality/log-migrations27-independent-controls",
+      "initial_discovery_bytes": 356676,
+      "control_bytes": 342999,
+      "full_repo_transferred": false
+    }
+  },
+  "execution": {
+    "commands": [
+      {
+        "command": "ms-offload \"python3 independent_check.py\"",
+        "local_wrapper_exit_code": 1,
+        "observer_script_exit_intended": 2,
+        "detail": "Both full-discovery conditions accepted. Observer aggregate false solely because supplemental zero-test controls incorrectly required exit 1 instead of Python unittest exit 5; raw receipt retained unmodified."
+      },
+      {
+        "command": "ms-offload \"python3 control_check.py\"",
+        "local_wrapper_exit_code": 0,
+        "observer_script_exit_code": 0,
+        "detail": "Corrected supplemental observer only. Fresh controls accepted against native unittest no-tests exit semantics. Full discovery was not repeated."
+      }
+    ],
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "max_cpus_per_job": 2,
+    "max_concurrent_jobs": 1,
+    "discovery_deadline_seconds": 330,
+    "control_deadline_seconds": 30,
+    "output_limit_bytes_per_discovery": 4194304,
+    "go": {
+      "path": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+      "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "stdout": "go version go1.26.3 linux/amd64\n",
+      "stderr": "",
+      "exit_code": 0,
+      "unchanged_after": true
+    },
+    "node": {
+      "path": "/home/ms-terminal/.cache/codex-reality-node-v22.16.0-linux-x64/node-v22.16.0-linux-x64/bin/node",
+      "sha256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+      "stdout": "v22.16.0\n",
+      "stderr": "",
+      "exit_code": 0,
+      "unchanged_after": true
+    },
+    "no_timeouts_or_output_truncation": true
+  },
+  "denominators": {
+    "distinct_discovery_roots": 375,
+    "migration_roots": 10,
+    "unrelated_roots": 365,
+    "test_files_in_frozen_packet": 16,
+    "test_modules_contributing_roots": 15,
+    "zero_root_module": {
+      "path": "scripts/reality/test_infrastructure_localhost.py",
+      "roots": 0,
+      "reason": "Standalone integration CLI; no unittest TestCase or load_tests. Its CLI was not executed by discovery."
+    },
+    "retained": {
+      "red": {
+        "run": 375,
+        "passed": 365,
+        "failures": 0,
+        "errors": 10,
+        "skips": 0,
+        "exit_code": 1
+      },
+      "green": {
+        "run": 375,
+        "passed": 375,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "exit_code": 0
+      }
+    },
+    "independent": {
+      "red": {
+        "root_count": 375,
+        "unique": 375,
+        "pass": 365,
+        "error": 10,
+        "fail": 0,
+        "skip": 0,
+        "unknown": 0,
+        "remote_observer_matches": true,
+        "retained_exact_order_matches": true,
+        "stdout_hash_matches": true,
+        "stderr_hash_matches": true,
+        "initial_map_matches": true,
+        "final_map_matches": true,
+        "exit_code": 1,
+        "seconds": 67.93922480102628
+      },
+      "green": {
+        "root_count": 375,
+        "unique": 375,
+        "pass": 375,
+        "error": 0,
+        "fail": 0,
+        "skip": 0,
+        "unknown": 0,
+        "remote_observer_matches": true,
+        "retained_exact_order_matches": true,
+        "stdout_hash_matches": true,
+        "stderr_hash_matches": true,
+        "initial_map_matches": true,
+        "final_map_matches": true,
+        "exit_code": 0,
+        "seconds": 74.85329389502294
+      }
+    },
+    "pair_comparison": {
+      "same_root_ids_and_order": true,
+      "only_ten_migration_outcomes_changed": true,
+      "other_365_pass_in_both": true
+    },
+    "supplementary_controls": {
+      "missing-go": {
+        "exit_code": 5,
+        "tests_run": 0,
+        "test_roots_executed": 0,
+        "module_setup_errors": 1,
+        "skips": 0,
+        "accepted": true
+      },
+      "missing-helper": {
+        "exit_code": 5,
+        "tests_run": 0,
+        "test_roots_executed": 0,
+        "module_setup_errors": 1,
+        "skips": 0,
+        "accepted": true
+      }
+    }
+  },
+  "root_outcomes_artifact": "audit/reality/raw/log-migrations27-independent/retained-evidence-review.json",
+  "migration_root_ledger": [
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_internal_ignores_slog_and_literal_comment_lookalikes",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_internal_import_is_inert",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_internal_keeps_real_log_type",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_internal_removes_unused_log_import",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_internal_supports_single_import",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_server_fatalf_balance_only_control_still_requires_exit",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_server_fatalf_compiles_and_exits_without_running_defers",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_server_import_is_inert",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_server_multiline_fatalf_preserves_nested_arguments",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    },
+    {
+      "id": "test_log_migrations.LogMigrationProperties.test_server_nonfatal_and_fatal_literal_paths",
+      "retained_red": "ERROR",
+      "retained_green": "ok",
+      "independent_red": "ERROR",
+      "independent_green": "ok"
+    }
+  ],
+  "compiler_fatal_and_import_receipts": {
+    "retained_and_independent_green_consistent": true,
+    "fixtures_per_green": 9,
+    "input_compilation_successes_per_green": 9,
+    "transformed_compilation_successes_per_green": 9,
+    "total_compilation_successes_per_green": 18,
+    "transformed_binaries_executed_per_green": 9,
+    "fatal_runtime_checks_per_green": 4,
+    "fatal_exit_codes": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "fatal_argument_once": true,
+    "fatal_no_defer_or_later_statement": true,
+    "nonfatal_runtime_checks_per_green": 5,
+    "nonfatal_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "inert_import_roots_per_green": 2,
+    "all_fixture_source_hashes_recomputed": true,
+    "no_legacy_adapter_or_control_edit_on_green": true,
+    "compiler_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "artifact": "audit/reality/raw/log-migrations27-independent/green-property-evidence.json"
+  },
+  "cleanup": {
+    "historical_r22_marker": true,
+    "historical_limit": "R22 marker follows cleanup call but no external temp path inventory was retained. R27 external observations independently supply this evidence.",
+    "independent_discovery_and_fixture_directories_observed_live": 10,
+    "observed_paths": [
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-discovery-ewgdsz_l",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5qk6077w",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5sg0_qvd",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-_yw9ib37",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-a8r1hi56",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-crhssv0z",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-heikyzig",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-msnoqcae",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-r5zrrjx_",
+        "exists_after": false
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-ti5bpnnv",
+        "exists_after": false
+      }
+    ],
+    "nine_fixture_paths": [
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-crhssv0z",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5qk6077w",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-ti5bpnnv",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5sg0_qvd",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-heikyzig",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-r5zrrjx_",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-msnoqcae",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-_yw9ib37",
+        "exists_after": false,
+        "seen_live": true
+      },
+      {
+        "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-a8r1hi56",
+        "exists_after": false,
+        "seen_live": true
+      }
+    ],
+    "all_absent_after": true,
+    "no_r22_temp_leftovers": true,
+    "temporary_outer_root_removed": true,
+    "supplementary_temporary_outer_root_removed": true,
+    "process_groups_gone": true,
+    "remaining_owned_children": 0,
+    "adopted_children_note": "One child adopted from an unrelated test fixture per full-discovery condition was killed/reaped by R27 supervisor; no remaining children. Native discovery process groups were already gone.",
+    "per_condition": {
+      "red": {
+        "leader_reaped": true,
+        "process_group_gone": true,
+        "lingering_group_after_exit": false,
+        "adopted_children": [
+          147020
+        ],
+        "adopted_reaped": [
+          {
+            "pid": 147020,
+            "status": 9
+          }
+        ],
+        "remaining_children": [],
+        "private_tmpdir": "/tmp/r27-independent-1afkal7_/red/tmp",
+        "observed_r22_directories": [],
+        "fixture_directories": [],
+        "r22_leftovers_after": []
+      },
+      "green": {
+        "leader_reaped": true,
+        "process_group_gone": true,
+        "lingering_group_after_exit": false,
+        "adopted_children": [
+          148832
+        ],
+        "adopted_reaped": [
+          {
+            "pid": 148832,
+            "status": 9
+          }
+        ],
+        "remaining_children": [],
+        "private_tmpdir": "/tmp/r27-independent-1afkal7_/green/tmp",
+        "observed_r22_directories": [
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-discovery-ewgdsz_l",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5qk6077w",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5sg0_qvd",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-_yw9ib37",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-a8r1hi56",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-crhssv0z",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-heikyzig",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-msnoqcae",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-r5zrrjx_",
+            "exists_after": false
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-ti5bpnnv",
+            "exists_after": false
+          }
+        ],
+        "fixture_directories": [
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-crhssv0z",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5qk6077w",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-ti5bpnnv",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-5sg0_qvd",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-heikyzig",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-r5zrrjx_",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-msnoqcae",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-_yw9ib37",
+            "exists_after": false,
+            "seen_live": true
+          },
+          {
+            "path": "/tmp/r27-independent-1afkal7_/green/tmp/r22-log-fixture-a8r1hi56",
+            "exists_after": false,
+            "seen_live": true
+          }
+        ],
+        "r22_leftovers_after": []
+      }
+    }
+  },
+  "observer_correction": {
+    "initial_aggregate_all_expected": false,
+    "reason": "R27 initially assumed missing-prerequisite CLI exit code 1. Installed Python 3.12 unittest exits 5 whenever zero tests run and zero skips; module setup error is still real.",
+    "initial_controls_not_counted_as_passed_tests": true,
+    "supplementary_controls_rerun": true,
+    "standard_library_semantics_receipt": "audit/reality/raw/log-migrations27-independent/controls-receipt.json",
+    "no_product_changes_for_correction": true
+  },
+  "historical_cli_certificate": {
+    "old_property_sha256": "1c15ac85d65eac2726ae904c5a1f9fe1fead69e9afd78abd62f6b08f92db9648",
+    "red": {
+      "run": 10,
+      "passed": 1,
+      "failures": 9,
+      "errors": 0,
+      "skips": 0
+    },
+    "green": {
+      "run": 10,
+      "passed": 10,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "binds_repaired_property": false,
+    "discovery_evidence_kept_separate": true
+  },
+  "claim_checks": [
+    {
+      "claim": "Exact test pre/post bytes and helpers/CI source bindings",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/retained-evidence-review.json"
+    },
+    {
+      "claim": "Only test_log_migrations.py differs between 44-member red/green packets",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/final-verification.json"
+    },
+    {
+      "claim": "LogMigrationProperties class and assertions preserved byte-for-byte and AST-identical",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/discovery-receipt.json"
+    },
+    {
+      "claim": "All actual 375 discovery root outcomes are individually reconciled; no duplicate or unparsed roots",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/retained-evidence-review.json"
+    },
+    {
+      "claim": "Standard discovery independently reproduces ten preimage initialization errors then 375 candidate passes",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/discovery-receipt.json"
+    },
+    {
+      "claim": "Nine exact source fixtures compiled before and after; four fatal and five nonfatal runtime receipts valid",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/green-property-evidence.json"
+    },
+    {
+      "claim": "Discovery temporary evidence plus all nine fixture directories observed live then absent",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/discovery-receipt.json"
+    },
+    {
+      "claim": "Missing compiler/helper raises one module setup error and no skips",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/controls-receipt.json"
+    },
+    {
+      "claim": "At most two CPUs and one sequential job, bounded commands and no recursive agents",
+      "verdict": "PASS",
+      "evidence": "audit/reality/raw/log-migrations27-independent/discovery-receipt.json"
+    },
+    {
+      "claim": "Current whole-tree discovery remains exactly the frozen 375 roots",
+      "verdict": "NOT_ACCEPTED_OUT_OF_SCOPE",
+      "evidence": "audit/reality/raw/log-migrations27-independent/final-verification.json",
+      "reason": "Two concurrent test files are now present outside the frozen packet. Their discovery outcomes were not run or counted."
+    }
+  ],
+  "final_verification": {
+    "path": "audit/reality/raw/log-migrations27-independent/final-verification.json",
+    "checked_utc": "2026-12-07T19:46:26.814Z",
+    "all_44_candidate_sources_match": true,
+    "all_49_prior_artifacts_unchanged": true
+  },
+  "artifacts": [
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/control_check.py",
+      "bytes": 5473,
+      "sha256": "3d7db769da403aeaa3270cf3c3c2a4a6cef077014e2e7536bd50599467d48e69"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/controls-offload.log",
+      "bytes": 2896,
+      "sha256": "15df3592f5a7ad9e8d52c4773adef1a68de45419e86d56ca54b9499a8cce3438"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/controls-receipt.json",
+      "bytes": 8012,
+      "sha256": "08cf53e6dcef5f248d2df3408306ecd6ef03d7d5bd9e016669d00aa494f12cd7"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/controls-result.json.z",
+      "bytes": 1948,
+      "sha256": "d10b843ea882170390de3c38fd9a69aaf03ca5219a12fdac444fee82074dde8d"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/discovery-offload.log",
+      "bytes": 70388,
+      "sha256": "97e3b3561989833c558d0fb4f31e2738cb705a55cca108338e2017601ee949b2"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/discovery-receipt.json",
+      "bytes": 367058,
+      "sha256": "de0931bb12f5a5c9d8dca05cf5ad3fd8b2688ad8db93c5c45e68bbedc5c50d10"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/discovery-result.json.z",
+      "bytes": 51264,
+      "sha256": "6d91aa177cbca288d511b0b5cd5218a25f3771bb13c229cce4c47d852d9bfc15"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/final-verification.json",
+      "bytes": 27258,
+      "sha256": "7ced5d2dbf3bad410a96f3d202fe2c25be0afa1c4f0990d1e851134215c83b62"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/green-property-evidence.json",
+      "bytes": 22714,
+      "sha256": "1dfba924f3655540feba4f275ccf20a545c559240b55d2ca7697ee05135c8b0b"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/green-stderr.txt",
+      "bytes": 60665,
+      "sha256": "0d18d374a438112d9df684b8f93c695da52b04489aefc21c1b49b7319a5238b6"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/green-stdout.txt",
+      "bytes": 18562,
+      "sha256": "3dec2729b8bac6c0e98f2b70db51a4905276e0160932178d82b3835d6dcb946a"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/independent_check.py",
+      "bytes": 19150,
+      "sha256": "0c0e94fdd883e605a8836d7ea1b5fe77ca286b9c5691ec8db31f20a2aa15b9e9"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/migration-root-ledger.json",
+      "bytes": 11066,
+      "sha256": "8a0a94220f016dcc26a2fc8413645296dbdff3f4d13f284a43ad5dee5eb153c7"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/missing-go-stderr.txt",
+      "bytes": 673,
+      "sha256": "c1df46f989e11d90f394ae37923aafaca87a5dc3260d2db79c68ce5ae6461a63"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/missing-go-stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/missing-helper-stderr.txt",
+      "bytes": 722,
+      "sha256": "1d05cdb807461e0d5969dac3c41ddbcb4f554b7376c5a81a0c34e1fe0a2745a2"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/missing-helper-stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/plan.json",
+      "bytes": 54158,
+      "sha256": "b9232ba3f97f4b8df770984a8c875cbeeb0e67889f454f2ea1ec94d0251e4232"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/red-stderr.txt",
+      "bytes": 74973,
+      "sha256": "6e6eb466b3a47fef455cbb26e59045773106cb53a08c317a9ee5d6fcc8c4e536"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/red-stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/retained-evidence-review.json",
+      "bytes": 225043,
+      "sha256": "5adceee2d6c016427862360926082bf045c8223f25f252b2dcfca39734a4adc6"
+    },
+    {
+      "path": "audit/reality/raw/log-migrations27-independent/source-packet.json.z",
+      "bytes": 283368,
+      "sha256": "063f0419b82586dae26ab2bab7e52113c5e8975960cb488ddea03c1667ab6f30"
+    }
+  ],
+  "artifact_manifest": "audit/reality/raw/log-migrations27-independent/sha256-manifest.json",
+  "changed_repository_paths": [
+    "audit/reality/workers/log-migrations27-independent.json",
+    "audit/reality/raw/log-migrations27-independent/control_check.py",
+    "audit/reality/raw/log-migrations27-independent/controls-offload.log",
+    "audit/reality/raw/log-migrations27-independent/controls-receipt.json",
+    "audit/reality/raw/log-migrations27-independent/controls-result.json.z",
+    "audit/reality/raw/log-migrations27-independent/discovery-offload.log",
+    "audit/reality/raw/log-migrations27-independent/discovery-receipt.json",
+    "audit/reality/raw/log-migrations27-independent/discovery-result.json.z",
+    "audit/reality/raw/log-migrations27-independent/final-verification.json",
+    "audit/reality/raw/log-migrations27-independent/green-property-evidence.json",
+    "audit/reality/raw/log-migrations27-independent/green-stderr.txt",
+    "audit/reality/raw/log-migrations27-independent/green-stdout.txt",
+    "audit/reality/raw/log-migrations27-independent/independent_check.py",
+    "audit/reality/raw/log-migrations27-independent/migration-root-ledger.json",
+    "audit/reality/raw/log-migrations27-independent/missing-go-stderr.txt",
+    "audit/reality/raw/log-migrations27-independent/missing-go-stdout.txt",
+    "audit/reality/raw/log-migrations27-independent/missing-helper-stderr.txt",
+    "audit/reality/raw/log-migrations27-independent/missing-helper-stdout.txt",
+    "audit/reality/raw/log-migrations27-independent/plan.json",
+    "audit/reality/raw/log-migrations27-independent/red-stderr.txt",
+    "audit/reality/raw/log-migrations27-independent/red-stdout.txt",
+    "audit/reality/raw/log-migrations27-independent/retained-evidence-review.json",
+    "audit/reality/raw/log-migrations27-independent/source-packet.json.z",
+    "audit/reality/raw/log-migrations27-independent/sha256-manifest.json"
+  ],
+  "changed_paths_scope": "Only the listed R27 report/raw repository artifacts were written by this validation. Two explicitly authorized external staging directories contain copied inputs, observer scripts, and offload logs. Concurrent new repository tests were not written by R27."
+}

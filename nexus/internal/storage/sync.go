@@ -1,11 +1,5 @@
-// Package storage provides circuit-aware file replication across the mesh.
-//
-// Key design decisions:
-//   - Files are only synced within the same circuit (no cross-circuit leak)
-//   - Replication factor controls how many copies exist (default: 2)
-//   - Content-addressed deduplication (same file hash = one copy per circuit)
-//   - Files from quarantined nodes are automatically rolled back
-//   - No central file server — nodes transfer directly via SSH/rsync
+// Package storage tracks circuit-scoped content registrations and sync candidates.
+// It does not transfer bytes or acknowledge completed network replication.
 package storage
 
 import (
@@ -13,7 +7,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
-	"path/filepath"
+	pathpkg "path"
 	"sort"
 	"strings"
 	"sync"
@@ -25,14 +19,14 @@ import (
 // ── File Manifest ──
 
 // FileEntry tracks a single file in the mesh storage.
-// Each file is content-addressed by its hash.
+// Entries are keyed by circuit and content hash; registration is not a transfer ACK.
 type FileEntry struct {
 	Path       string    `json:"path"`        // original path on source node
 	Hash       string    `json:"hash"`        // SHA-256 of content
 	Size       uint64    `json:"size"`        // bytes
 	Circuit    string    `json:"circuit"`     // only synced within this circuit
 	SourceNode string    `json:"source_node"` // original node that has this file
-	Nodes      []string  `json:"nodes"`       // all nodes currently holding this file
+	Nodes      []string  `json:"nodes"`       // nodes that registered matching content; not transfer receipts
 	Version    int       `json:"version"`     // increment on each change
 	UpdatedAt  time.Time `json:"updated_at"`
 }
@@ -57,19 +51,16 @@ var DefaultSyncConfig = SyncConfig{
 
 // ── Storage Controller ──
 
-// StorageController manages file replication across circuits.
-// It ensures:
-//   - Files only sync within the same circuit
-//   - Replication factor is maintained
-//   - Quarantined nodes are removed as sync targets
-//   - Files from quarantined nodes are rolled back
+// StorageController tracks registrations within each circuit and proposes sync peers.
+// Quarantine removes holder registrations, not files on the remote filesystem.
 type StorageController struct {
 	manager     *fleet.Manager
 	config      SyncConfig
-	files       map[string]*FileEntry // hash → FileEntry (content-addressed)
-	filesByNode map[string][]string   // nodeID → list of file hashes
+	files       map[string]*FileEntry // circuit + NUL + hash → registration
+	filesByNode map[string][]string   // nodeID → list of circuit-scoped file keys
 	mu          sync.RWMutex
 	stopCh      chan struct{}
+	stopOnce    sync.Once
 }
 
 // NewStorageController creates a storage controller.
@@ -101,13 +92,21 @@ func (sc *StorageController) Start() {
 
 // Stop stops the controller.
 func (sc *StorageController) Stop() {
-	close(sc.stopCh)
+	sc.stopOnce.Do(func() { close(sc.stopCh) })
 }
 
-// RegisterFile registers a file for mesh replication.
-// The file is hashed and added to the content-addressed store.
-// It will be replicated to other nodes in the same circuit.
+// RegisterFile validates a caller-supplied content registration.
+// A registration is not proof of a transfer or of durable remote storage.
 func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, content []byte) (*FileEntry, error) {
+	if sc.manager == nil {
+		return nil, fmt.Errorf("storage: fleet manager unavailable")
+	}
+	if strings.TrimSpace(path) == "" || strings.ContainsRune(path, 0) {
+		return nil, fmt.Errorf("storage: invalid file path")
+	}
+	if size != uint64(len(content)) {
+		return nil, fmt.Errorf("storage: content length %d does not match declared size %d", len(content), size)
+	}
 	// Compute SHA-256 hash
 	hasher := sha256.New()
 	if content != nil {
@@ -118,6 +117,9 @@ func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, cont
 	n := sc.manager.GetNode(nodeID)
 	if n == nil {
 		return nil, fmt.Errorf("node %s not found", nodeID)
+	}
+	if n.Status == fleet.StatusQuarantined {
+		return nil, fmt.Errorf("storage: node %s is quarantined", nodeID)
 	}
 	circuit := n.Group
 	if circuit == "" {
@@ -139,12 +141,13 @@ func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, cont
 	defer sc.mu.Unlock()
 
 	// Check if we already have this exact file (dedup)
-	if existing, ok := sc.files[hash]; ok {
+	key := circuit + "\x00" + hash
+	if existing, ok := sc.files[key]; ok {
 		// Same content, just add this node to the node list
 		sc.addNodeToFileLocked(existing, nodeID)
 		// Register sync target between nodes in same circuit
 		sc.registerSyncTargetsLocked(nodeID, circuit)
-		return existing, nil
+		return cloneFileEntry(existing), nil
 	}
 
 	// New file entry
@@ -158,24 +161,27 @@ func (sc *StorageController) RegisterFile(nodeID, path string, size uint64, cont
 		Version:    1,
 		UpdatedAt:  time.Now(),
 	}
-	sc.files[hash] = entry
+	sc.files[key] = entry
 
 	// Track by node
-	sc.filesByNode[nodeID] = append(sc.filesByNode[nodeID], hash)
+	sc.filesByNode[nodeID] = append(sc.filesByNode[nodeID], key)
 
 	// Register sync targets
 	sc.registerSyncTargetsLocked(nodeID, circuit)
 
 	slog.Info("File registered", "path", path, "hash", hash[:12], "size", size, "circuit", circuit)
-	return entry, nil
+	return cloneFileEntry(entry), nil
 }
 
-// Reconcile ensures the replication factor is met for all files.
-// It also removes quarantined nodes from sync targets and rolls back their files.
+// reconcile removes quarantined registrations and selects candidate sync peers.
+// Only RegisterFile adds holders; selecting a target does not acknowledge a copy.
 func (sc *StorageController) reconcile() {
 	sc.mu.Lock()
 	defer sc.mu.Unlock()
 
+	if sc.manager == nil {
+		return
+	}
 	quarantined := sc.manager.GetQuarantinedNodes()
 	quarantineMap := make(map[string]bool)
 	for _, q := range quarantined {
@@ -188,7 +194,7 @@ func (sc *StorageController) reconcile() {
 		filtered := make([]string, 0, len(entry.Nodes))
 		for _, nodeID := range entry.Nodes {
 			if quarantineMap[nodeID] {
-				slog.Warn("Rolling back file from quarantined node", "path", entry.Path, "node", nodeID)
+				slog.Warn("Removing quarantined file registration", "path", entry.Path, "node", nodeID)
 				changed = true
 				// Remove from node's file list
 				sc.removeFileFromNodeLocked(nodeID, hash)
@@ -201,16 +207,15 @@ func (sc *StorageController) reconcile() {
 		}
 
 		// ── Ensure replication factor ──
-		if len(entry.Nodes) < sc.config.ReplicationFactor {
+		if len(entry.Nodes) > 0 && len(entry.Nodes) < sc.config.ReplicationFactor {
 			// Find more nodes in the same circuit to replicate to
 			available := sc.findAvailableNodesLocked(entry.Circuit, entry.Nodes)
 			needed := sc.config.ReplicationFactor - len(entry.Nodes)
 			for i := 0; i < needed && i < len(available); i++ {
 				target := available[i]
-				entry.Nodes = append(entry.Nodes, target)
-				sc.filesByNode[target] = append(sc.filesByNode[target], hash)
-				sc.manager.AddSyncTarget(entry.SourceNode, target)
-				slog.Info("Replicating file", "source", entry.SourceNode, "target", target, "hash", hash[:12], "circuit", entry.Circuit)
+				source := entry.Nodes[0]
+				sc.manager.AddSyncTarget(source, target)
+				slog.Info("Storage sync candidate selected; transfer unacknowledged", "source", source, "target", target, "hash", entry.Hash[:12], "circuit", entry.Circuit)
 			}
 		}
 	}
@@ -264,7 +269,7 @@ func (sc *StorageController) addNodeToFileLocked(entry *FileEntry, nodeID string
 		}
 	}
 	entry.Nodes = append(entry.Nodes, nodeID)
-	sc.filesByNode[nodeID] = append(sc.filesByNode[nodeID], entry.Hash)
+	sc.filesByNode[nodeID] = append(sc.filesByNode[nodeID], entry.Circuit+"\x00"+entry.Hash)
 }
 
 // removeFileFromNodeLocked removes a file hash from a node's file list.
@@ -281,15 +286,25 @@ func (sc *StorageController) removeFileFromNodeLocked(nodeID, hash string) {
 
 // isExcluded checks if a path matches any exclude pattern.
 func (sc *StorageController) isExcluded(path string) bool {
-	for _, pattern := range sc.config.ExcludePatterns {
-		if matched, _ := filepath.Match(pattern, filepath.Base(path)); matched {
-			return true
-		}
-		if strings.HasPrefix(path, pattern) {
-			return true
-		}
-	}
-	return false
+ normalized := pathpkg.Clean(strings.ReplaceAll(path, "\\", "/"))
+ parts := strings.Split(normalized,"/")
+ for _, pattern := range sc.config.ExcludePatterns {
+  pattern = strings.ReplaceAll(pattern,"\\","/")
+  for i := range parts {
+   if matched,_:=pathpkg.Match(pattern,strings.Join(parts[i:],"/"));matched{return true}
+   if strings.HasSuffix(pattern,"/*") {
+    directory:=strings.TrimSuffix(pattern,"/*");count:=len(strings.Split(directory,"/"))
+    if i+count<len(parts) {if matched,_:=pathpkg.Match(directory,strings.Join(parts[i:i+count],"/"));matched{return true}}
+   }
+  }
+ }
+ return false
+}
+
+func cloneFileEntry(entry *FileEntry) *FileEntry {
+	cp := *entry
+	cp.Nodes = append([]string(nil), entry.Nodes...)
+	return &cp
 }
 
 // GetFilesInCircuit returns all files registered in a circuit.
@@ -310,7 +325,7 @@ func (sc *StorageController) GetFilesInCircuit(circuit string) []*FileEntry {
 	return out
 }
 
-// GetNodeFileCount returns how many files a node is storing.
+// GetNodeFileCount returns content registrations, not verified durable copies.
 func (sc *StorageController) GetNodeFileCount(nodeID string) int {
 	sc.mu.RLock()
 	defer sc.mu.RUnlock()
@@ -332,11 +347,18 @@ func (sc *StorageController) GetCircuitStorageSummary() map[string]struct {
 		Nodes     int    `json:"nodes"`
 	})
 
+	holders := make(map[string]map[string]bool)
 	for _, entry := range sc.files {
 		s := summary[entry.Circuit]
 		s.Files++
 		s.TotalSize += entry.Size
-		s.Nodes = len(entry.Nodes)
+		if holders[entry.Circuit] == nil {
+			holders[entry.Circuit] = make(map[string]bool)
+		}
+		for _, node := range entry.Nodes {
+			holders[entry.Circuit][node] = true
+		}
+		s.Nodes = len(holders[entry.Circuit])
 		summary[entry.Circuit] = s
 	}
 

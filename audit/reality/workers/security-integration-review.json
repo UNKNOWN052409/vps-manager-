@@ -1,0 +1,777 @@
+{
+  "schema": "omegavps.security-integration-review.v1",
+  "worker_id": "R04",
+  "review_date_local": "2026-12-07",
+  "status": "READ_ONLY_SOURCE_REVIEW_COMPLETE_WITH_FINDINGS",
+  "source_root": "D:/all project/vps manager-latest",
+  "output": "audit/reality/workers/security-integration-review.json",
+  "execution": {
+    "production_or_test_source_writes": 0,
+    "shell_commands": 0,
+    "tests_executed": false,
+    "network_or_live_probes": false,
+    "method": "Local Node filesystem reads, bounded source tracing, and writing this JSON only. All compilation, execution and source-bound acceptance remain master-owned."
+  },
+  "scope": {
+    "requested": [
+      "nexus/cmd/server/ws.go",
+      "nexus/cmd/server/heartbeat_ingest.go",
+      "nexus/internal/fleet/registry.go result ownership",
+      "Current fabric HTTP authentication and production handler composition"
+    ],
+    "supporting_trace": [
+      "Device credential binding and current principal resolution",
+      "HTTP micro result ingress",
+      "Terminal, proxy and reverse-stream return paths",
+      "Superseded connection cleanup",
+      "Focused existing regression source and remaining legacy result test pumps"
+    ],
+    "call_site_scan": {
+      "go_files": 402,
+      "roots": [
+        "nexus/internal",
+        "nexus/cmd/server (direct Go files)"
+      ],
+      "meaning": "Targeted call-site search, not a complete security review of all scanned files."
+    }
+  },
+  "verdict": {
+    "command_results": "Authenticated WS TypeResult supplies the latched node and actual socket to DeliverResultFrom. Pending target, dispatch socket, and current registry socket are checked together before consuming the waiter. The origin-free compatibility API rejects completion.",
+    "all_result_paths_current_connection_bound": false,
+    "other_results": "Reverse-stream return frames still lack even a target-node check. Terminal/proxy output checks target node but not dispatch/current socket. HTTP micro completion is credential/node-bound and intentionally has no persistent socket identity.",
+    "fabric_http": "No new anonymous, ordinary-session, or device-credential execute bypass found in the inspected production composition. POST /api/compute-fabric/execute is behind typed-principal administrative middleware; the handler factory alone is not a role boundary.",
+    "heartbeat": "Current WS adapter forwards Sample and clones Capacity into fleet/twin after device authentication and node latch validation. These are authenticated producer claims, not independent hardware attestation.",
+    "finding_count": 3,
+    "priority": "Close the reverse-stream origin gap and reciprocal credential/node binding before claiming all device results are source-bound. Review reconnect teardown as a separate lifetime defect."
+  },
+  "findings": [
+    {
+      "id": "R04-INT-001",
+      "severity": "high",
+      "confidence": "high-source",
+      "title": "Registered devices can inject or terminate another node reverse stream by stream ID",
+      "classification": "Missing object and connection origin authorization",
+      "introduction": "Present in current source. No historical baseline comparison was performed to attribute introduction; not caused by forwarding Sample/Capacity.",
+      "reachability": {
+        "entrypoint": "/ws, after a valid device heartbeat",
+        "anonymous": false,
+        "prerequisites": [
+          "A valid enrolled device credential and registered WS connection.",
+          "Knowledge or a successful guess of another node live stream ID. The reviewed code does not establish an attacker-visible disclosure or practical guessing rate."
+        ],
+        "user_enumeration": "Not applicable; no account enumeration claim."
+      },
+      "entrypoint_to_sink": [
+        "serveWS validates the source device credential for its latched node at ws.go:183-186.",
+        "TypeStreamFrame forwards only the frame at ws.go:402-407; TypeStreamData forwards only supplied stream ID and bytes at ws.go:409-415.",
+        "reverse.Hub resolves byID using that ID without comparing the stored Conn.nodeID or a dispatch/current socket.",
+        "Conn.deliverData publishes bytes to the target read channel; close/error operations invoke Close and unregister the target stream."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 183,
+          "line_end": 186,
+          "claim": "Authentication gates device frames, but does not authorize the selected stream."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 402,
+          "line_end": 415,
+          "claim": "Neither JSON/control nor binary data forwarding supplies source node or socket."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 50,
+          "line_end": 66,
+          "claim": "A stream stores its target node; its ID is composed from target node and current UnixNano, not an independent authorization check."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 75,
+          "line_end": 94,
+          "claim": "Both ingress APIs dispatch solely by stream ID."
+        },
+        {
+          "path": "nexus/internal/reverse/reverse.go",
+          "line_start": 187,
+          "line_end": 214,
+          "claim": "Accepted payload reaches readCh; accepted close/error closes the stream."
+        }
+      ],
+      "failure_modes": [
+        "Cross-node response-byte injection into an existing reverse TCP stream.",
+        "Cross-node termination of a known live stream.",
+        "A stale connection for the same node also lacks explicit stream generation rejection."
+      ],
+      "smallest_concrete_repair": [
+        "Add source-aware reverse delivery APIs taking authenticated node and socket/generation; compare against the target and the connection used to open the stream, and ensure it remains current.",
+        "Bind the source identity at open/dispatch rather than treating the stream ID as a bearer capability. Reject mismatches before writing, closing or deleting anything.",
+        "Coordinate registry/hub locking explicitly; avoid adding reciprocal hub-to-registry and registry-to-hub lock acquisition."
+      ],
+      "proposed_failing_regression": [
+        "Create a stream for node A with a deterministic test transport and preserve its actual stream ID. Deliver data, close and error from authenticated B using that ID; assert rejection, no readable bytes, no close and the original mapping remains.",
+        "Repeat the binary data ingress and stale-A-socket cases. Then accept legitimate A data/close exactly according to existing stream semantics.",
+        "Exercise serveWS ingress as well as direct hub methods so authenticated node/socket propagation cannot be omitted."
+      ],
+      "live_requirements": [
+        "Master-run isolated loopback WS/hub tests suffice to prove the ownership boundary; no production node enrollment or real target is needed.",
+        "Optional deployment probe uses two isolated test devices and a disposable echo endpoint; practical stream-ID discovery has not been demonstrated."
+      ],
+      "validation": "SOURCE_EVIDENCE_ONLY; no exploit or regression was executed."
+    },
+    {
+      "id": "R04-INT-002",
+      "severity": "high",
+      "confidence": "high-source; race schedule not executed",
+      "title": "First enrollment permits multiple active credentials to own the same global node ID",
+      "classification": "Reciprocal identity uniqueness missing; check/use race",
+      "introduction": "Current security credential path; not an observed regression caused by telemetry forwarding.",
+      "reachability": {
+        "entrypoint": "First authenticated /ws heartbeat, also shared deviceAuth used by micro heartbeat",
+        "anonymous": false,
+        "prerequisites": [
+          "Two active enrollment credentials, with the requesting credential authorized for its own enrollment group.",
+          "Both initial admission checks observe the target node as absent before fleet publication, or a credential already acquired a duplicate binding.",
+          "Sequential attempts to claim an already published node with an unbound credential are blocked by the current app check."
+        ],
+        "user_enumeration": "No account enumeration claim."
+      },
+      "entrypoint_to_sink": [
+        "main deviceAuth reads a credential binding and checks manager.GetNode only if it is still unbound.",
+        "The absence check is not atomic with AuthorizeDevice, registry Register or fleet UpdateHeartbeat.",
+        "AuthorizeDevice UPDATE protects one credential from moving to a second node, but does not exclude a different credential row already using the chosen node ID.",
+        "ConnRegistry globally replaces by node ID; both persisted credentials can later pass the token-to-node test. Fleet updates also key globally by node ID and set the supplied, credential-validated group."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1826,
+          "line_end": 1833,
+          "claim": "Separate DB identity read, fleet existence check and binding call; no shared reservation."
+        },
+        {
+          "path": "nexus/internal/auth/auth.go",
+          "line_start": 233,
+          "line_end": 240,
+          "claim": "Schema has credential-hash and invite uniqueness, but no active nonempty node-ID uniqueness."
+        },
+        {
+          "path": "nexus/internal/auth/device_credentials.go",
+          "line_start": 29,
+          "line_end": 47,
+          "claim": "Binding predicate is per credential; reconnect authorization accepts each stored matching node ID."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 194,
+          "line_end": 220,
+          "claim": "Binding precedes registry insertion and the heartbeat fleet publication."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 88,
+          "line_end": 105,
+          "claim": "A new socket using an existing node ID replaces the global registry owner."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 496,
+          "line_end": 512,
+          "claim": "Fleet insertion is separate from credential authorization."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 521,
+          "line_end": 531,
+          "claim": "A heartbeat for the shared global ID updates that node and its group."
+        },
+        {
+          "path": "nexus/internal/auth/security_repair_property_test.go",
+          "line_start": 118,
+          "line_end": 144,
+          "claim": "Existing test proves one credential cannot bind many node IDs, not that many credentials cannot bind one node."
+        }
+      ],
+      "failure_modes": [
+        "Two credential principals can reconnect as the same global node and replace each other current socket.",
+        "For credentials in different enrollment groups, the shared global node can alternate group as each valid credential sends its own group heartbeat.",
+        "Result source checks remain correct for the registry tuple but do not recover the lost uniqueness of the credential-to-node principal."
+      ],
+      "smallest_concrete_repair": [
+        "Enforce unique ownership of each active, nonempty global node ID transactionally in the credential store, and make initial node admission honor that reservation.",
+        "Preserve legacy shared-bearer registrations explicitly. Inspect and report pre-existing conflicting bindings before any uniqueness migration; do not silently delete state, revoke unrelated credentials or rotate secrets.",
+        "Keep same-credential reconnect valid while rejecting a second credential claim before registry replacement."
+      ],
+      "proposed_failing_regression": [
+        "With a temporary file auth DB, issue two credentials and attempt to bind the same new node. Assert exactly one credential can own it; repeat for same and different groups and after DB reopen. Current AuthorizeDevice permits both updates even sequentially at the DB boundary.",
+        "For the production deviceAuth composition, coordinate both initial absence checks before either fleet publication using channels/test seams. Assert only one authenticated node publication and that the losing credential cannot poll or complete results as that node.",
+        "Retain the existing one-credential-to-one-node and legacy registered-node compatibility cases."
+      ],
+      "live_requirements": [
+        "Master-run temporary DB/loopback regression; no production credentials, registration or secret rotation required."
+      ],
+      "validation": "SOURCE_EVIDENCE_ONLY; no race schedule or migration was executed."
+    },
+    {
+      "id": "R04-INT-003",
+      "severity": "medium",
+      "confidence": "high-source; schedule not executed",
+      "title": "Superseded WS cleanup can tear down the replacement node state",
+      "classification": "Connection-generation lifetime and availability defect",
+      "introduction": "Current integration defect outside the protected pending-result removal itself; no historical attribution.",
+      "reachability": {
+        "entrypoint": "Reconnect or same-node WS replacement",
+        "anonymous": false,
+        "prerequisites": [
+          "A current registered node reconnects with a valid identity.",
+          "The old handler deferred cleanup runs after replacement registration/heartbeat. This is an ordinary concurrent reconnect schedule, not proof of an unauthorized identity takeover."
+        ]
+      },
+      "entrypoint_to_sink": [
+        "ConnRegistry.Register publishes the replacement mapping, releases its lock and closes the old socket.",
+        "The old serveWS handler exits and calls registry Unregister; that operation correctly ignores the retired socket.",
+        "The same defer nevertheless calls manager.HandleDisconnect, lifecycle UnregisterNode and storage RemoveNode solely by node ID.",
+        "Those downstream operations do not carry or verify the retired connection generation."
+      ],
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 98,
+          "line_end": 105,
+          "claim": "Replacement publishes new mapping then closes the old connection outside the registry lock."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 119,
+          "line_end": 127,
+          "claim": "Registry unregister itself preserves the replacement."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 137,
+          "line_end": 149,
+          "claim": "Downstream disconnect/lifecycle/storage cleanup is unconditional for the old registered handler."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 469,
+          "line_end": 483,
+          "claim": "Disconnect can mark the current node Recovering and asynchronously persist that status."
+        },
+        {
+          "path": "nexus/internal/lifecycle/manager.go",
+          "line_start": 163,
+          "line_end": 168,
+          "claim": "Lifecycle tracking is deleted by node ID only."
+        },
+        {
+          "path": "nexus/internal/mount/manager.go",
+          "line_start": 246,
+          "line_end": 256,
+          "claim": "Storage cleanup removes and closes the current node backend by node ID only."
+        }
+      ],
+      "failure_modes": [
+        "A live replacement can be marked Recovering after its heartbeat.",
+        "Replacement lifecycle tracking or storage backend can be removed by an old socket exit.",
+        "This does not allow the retired socket to complete a new registry command result: DeliverResultFrom separately rejects it."
+      ],
+      "smallest_concrete_repair": [
+        "Associate downstream registration and cleanup with a connection generation/ownership token, so an old handler only retires its own generation.",
+        "An atomic registry unregister ownership result is useful but is not alone sufficient if downstream cleanup occurs after a later generation publishes; coordinate publication and teardown or make downstream generation checks atomic.",
+        "Avoid a check-then-cleanup IsCurrent test that leaves the same race window."
+      ],
+      "proposed_failing_regression": [
+        "Use channels to hold old-handler cleanup until a replacement has registered, published a fresh heartbeat and installed lifecycle/storage state. Release old cleanup and assert all new state survives.",
+        "Preserve pending-result replacement cancellation, capacity count and old-Unregister idempotence assertions."
+      ],
+      "live_requirements": [
+        "Master-run isolated loopback/fake-backend lifecycle test; no OS processes, sleeps, production DB or real enrollment required."
+      ],
+      "validation": "SOURCE_EVIDENCE_ONLY; no liveness or reconnect test was executed."
+    }
+  ],
+  "result_path_matrix": [
+    {
+      "path": "WS TypeResult -> deliverWSResult -> ConnRegistry.DeliverResultFrom",
+      "principal": "Device credential revalidated per frame; no browser-session device privilege. Production callbacks are supplied by main.",
+      "node": "Latched by first valid heartbeat; pending target must match.",
+      "connection": "Actual WS pointer must equal pending dispatch socket and both current registry indexes.",
+      "assessment": "ENFORCED_AT_RESULT_SINK, conditional on unique credential/node identity (R04-INT-002).",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 58,
+          "line_end": 63,
+          "claim": "Fail-closed source-aware API adapter."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 183,
+          "line_end": 208,
+          "claim": "Per-frame device gate and node latch."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 279,
+          "line_end": 286,
+          "claim": "Actual source socket and latched node forwarded."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 290,
+          "line_end": 311,
+          "claim": "All bindings checked before removal; origin-free API false."
+        }
+      ]
+    },
+    {
+      "path": "HTTP /api/micro/result -> microHub.deliver",
+      "principal": "Body credential authorized by deviceAuth on every request; legacy shared cluster bearer remains trusted compatibility authority.",
+      "node": "Credential binding plus inflight cmd.NodeID equality under microHub mutex.",
+      "connection": "Not a socket-bound protocol; independent authenticated HTTP requests are expected.",
+      "assessment": "CREDENTIAL_AND_NODE_BOUND, subject to R04-INT-002; do not claim a WS dispatch-socket guarantee here.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 625,
+          "line_end": 636,
+          "claim": "Wrong-node result is rejected without consuming the inflight command."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 5075,
+          "line_end": 5102,
+          "claim": "POST/body bound/authentication before result delivery."
+        }
+      ]
+    },
+    {
+      "path": "WS TypeTerminalOut and TypeProxyOut -> terminalSessions.deliverFromNode",
+      "principal": "Registered device credential validated by the common per-frame gate.",
+      "node": "Session targetOf must equal latched authenticated node.",
+      "connection": "No source-socket or dispatch-generation field in session binding or delivery API.",
+      "assessment": "NODE_BOUND_ONLY. A claim that all output rejects retired sockets is unsupported. Same-node stale socket interleavings require a regression and chosen reconnect semantics; no separate cross-node bypass found here.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/terminal_relay.go",
+          "line_start": 24,
+          "line_end": 46,
+          "claim": "Session binding records client socket and target node, not source device socket."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 66,
+          "line_end": 76,
+          "claim": "Target comparison and forwarding/removal share session lock."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 265,
+          "line_end": 277,
+          "claim": "Ingress supplies node but no source socket."
+        }
+      ]
+    },
+    {
+      "path": "WS TypeStreamFrame and TypeStreamData -> reverse.Hub",
+      "principal": "Registered device gate only.",
+      "node": "Target not checked.",
+      "connection": "Dispatch/current source socket not checked.",
+      "assessment": "NOT_ENFORCED; R04-INT-001."
+    },
+    {
+      "path": "Fabric HTTP execute response / distributed collector",
+      "principal": "POST requires typed administrative principal in production middleware before handler dispatch.",
+      "node": "Execution target selection is trusted administrator/fabric orchestration; not taken from a remote result as authority.",
+      "connection": "Remote command results use the same fleet registry result sink traced above, or the separately authenticated micro transport.",
+      "assessment": "No new fabric HTTP authentication bypass found in the reviewed composition; this is not a complete distributed-executor audit."
+    }
+  ],
+  "verified_boundaries": [
+    {
+      "id": "R04-INT-P01",
+      "claim": "Registry result locking has consistent registry.mu -> pendingMu order in registration/cancellation, dispatch setup and authenticated delivery; finishPending uses only pendingMu. Observer callbacks run after delivery unlocks. No new lock-order cycle found in these methods.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 108,
+          "line_end": 126,
+          "claim": "Registry cancellation holds registry before pending lock."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 234,
+          "line_end": 258,
+          "claim": "Pending dispatch captures target/socket under registry then pending lock."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 264,
+          "line_end": 305,
+          "claim": "Dispatch socket validity check; timer identity guard; authenticated delivery releases locks before observer."
+        }
+      ]
+    },
+    {
+      "id": "R04-INT-P02",
+      "claim": "Heartbeat Sample is now passed to fleet and cloned there; capacity is copied at adapter and fleet/twin ownership boundaries. Absent Offering clears stored offering. Freshness/validity exclude unknown measurements; no invented one-core/host-RAM fallback in the inspected adapter.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "line_start": 194,
+          "line_end": 220,
+          "claim": "Device/node authentication occurs before metric ingestion."
+        },
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "line_start": 14,
+          "line_end": 58,
+          "claim": "Sample forwarding, cloned offering/twin capacity and explicit unavailable defaults."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 488,
+          "line_end": 494,
+          "claim": "Sample clone on ingress."
+        },
+        {
+          "path": "nexus/cmd/server/heartbeat_ingest.go",
+          "line_start": 65,
+          "line_end": 69,
+          "claim": "Routing requires fresh explicit valid CPU/RAM/load."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 1255,
+          "line_end": 1264,
+          "claim": "Fleet offering setter clones capacity before publication."
+        },
+        {
+          "path": "nexus/internal/digitaltwin/twin.go",
+          "line_start": 470,
+          "line_end": 485,
+          "claim": "Twin normalization clones the capacity envelope and derives only typed measured resources."
+        }
+      ],
+      "limit": "Producer claims can still be dishonest for its own node. No independent attestation claim. Current socket freshness is not rechecked by the helper; see reconnect/source-lifetime limits."
+    },
+    {
+      "id": "R04-INT-P03",
+      "claim": "Actual production POST /api/compute-fabric/execute remains behind typed principal administrative middleware. Device tokens are not browser sessions; ordinary sessions cannot execute. GET/HEAD cannot reach fabric dispatch because the handler only accepts POST.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 1810,
+          "line_end": 1818,
+          "claim": "Production typed principal lookup validates session and active user role."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 6915,
+          "line_end": 6923,
+          "claim": "Single reviewed production registration uses the factory and distributed executor."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 7083,
+          "line_end": 7092,
+          "claim": "Listener handler wraps the mux with Auth."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "line_start": 124,
+          "line_end": 165,
+          "claim": "Fabric is not a public exception; typed lookup and role check precede mux."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/authorization.go",
+          "line_start": 10,
+          "line_end": 15,
+          "claim": "Mutating fabric request requires administrator."
+        },
+        {
+          "path": "nexus/cmd/server/fabric_workload.go",
+          "line_start": 96,
+          "line_end": 120,
+          "claim": "Handler documents outer authorization requirement and enforces POST and body bound."
+        }
+      ],
+      "limit": "Factory deps.Verify checks only token validity, not role; exposing it elsewhere without the outer role middleware would reopen privilege. This review found no such production registration in the call-site scan."
+    }
+  ],
+  "test_coverage": {
+    "execution_status": "NOT_RUN_BY_R04",
+    "existing_source_reviewed": [
+      {
+        "path": "nexus/internal/fleet/result_origin_test.go",
+        "tests": [
+          "TestResultOriginProductionDispatchRejectsCrossNodeAndAnonymous",
+          "TestResultOriginReplacementAtCapacityCancelsOnlyOldSocket",
+          "TestResultOriginDuplicateIDCannotStealWaiter",
+          "TestResultOriginDisconnectedWaiterGetsFailure",
+          "TestResultOriginPropertyRequiresAllBindings",
+          "TestPendingIdentityGuardPreservesNewDispatch"
+        ],
+        "coverage": "Production WS dispatch and wrong node/socket/origin-free/stale/duplicate waiter boundaries; generated property uses 300 checks. Registry-only reconnect test does not cover serveWS downstream cleanup."
+      },
+      {
+        "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+        "tests": [
+          "TestAuthenticatedHeartbeatIngestPreservesEvidenceOwnership",
+          "TestHeartbeatTwinBoundaryRejectsUnknownStaleAndInvalidMetrics",
+          "TestHeartbeatRoutingRequiresAllFreshNumericMetrics"
+        ],
+        "coverage": "Helper directly tested for clone/withdrawal/numeric validity/freshness. Despite its name the ownership test does not exercise an authenticated WS handshake."
+      },
+      {
+        "path": "nexus/cmd/server/fabric_workload_test.go",
+        "tests": [
+          "TestFabricWorkloadHTTPPreservesOuterAuthorization"
+        ],
+        "evidence": {
+          "path": "nexus/cmd/server/fabric_workload_test.go",
+          "line_start": 436,
+          "line_end": 461,
+          "claim": "Composes middleware, rejects anonymous/guest before side effects and permits admin; inspects legacy context label."
+        },
+        "coverage": "Useful composed authorization source test, but does not explicitly use production typed session lookup/member/device/deleted-user matrix or full listener."
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "tests": [
+          "TestDeviceCredentialScopeAndPersistenceProperty"
+        ],
+        "coverage": "One credential versus many nodes; does not prove reciprocal uniqueness."
+      }
+    ],
+    "concrete_missing_regressions": [
+      "R04-INT-001 source-aware reverse JSON/control and binary delivery rejection.",
+      "R04-INT-002 many credentials versus one node, DB reopen and composed first-admission race.",
+      "R04-INT-003 old serveWS cleanup after replacement publication.",
+      "Terminal/proxy stale dispatch/current socket policy, not just target-node binding.",
+      "Fabric production-style typed-principal matrix: anonymous, guest, member, device, deleted/inactive user rejected before Admit/RunDistributed, valid admin allowed with typed principal preserved."
+    ],
+    "integration_test_migrations": [
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "lines": [
+          269
+        ],
+        "old_call": "ConnRegistry.DeliverResult",
+        "required": "Migrate fixture pump to DeliverResultFrom with the actual registered node and dispatch socket; preserve all existing behavioral assertions.",
+        "risk": "Code still compiles because compatibility method remains, but result is rejected; waiter-dependent tests can fail or await timeout.",
+        "classification": "Integration fixture migration, not a production origin bypass."
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "lines": [
+          131
+        ],
+        "old_call": "ConnRegistry.DeliverResult",
+        "required": "Migrate fixture pump to DeliverResultFrom with the actual registered node and dispatch socket; preserve all existing behavioral assertions.",
+        "risk": "Code still compiles because compatibility method remains, but result is rejected; waiter-dependent tests can fail or await timeout.",
+        "classification": "Integration fixture migration, not a production origin bypass."
+      },
+      {
+        "path": "nexus/internal/lifecycle/harness_test.go",
+        "lines": [
+          113
+        ],
+        "old_call": "ConnRegistry.DeliverResult",
+        "required": "Migrate fixture pump to DeliverResultFrom with the actual registered node and dispatch socket; preserve all existing behavioral assertions.",
+        "risk": "Code still compiles because compatibility method remains, but result is rejected; waiter-dependent tests can fail or await timeout.",
+        "classification": "Integration fixture migration, not a production origin bypass."
+      }
+    ],
+    "master_validation": "Compile/test/race and immutable source snapshot acceptance remain master-owned; no pass status inferred from test source."
+  },
+  "source_snapshot": {
+    "hash_kind": "SHA-256 over raw local file bytes",
+    "line_numbering": "1-based, line-separated by LF; CRLF terminators do not alter line numbering.",
+    "files": [
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "9577dda617aa6ccb5cc1d163a273e8aead495255d1d9a5728eb752e1e56425c9",
+        "byte_count": 20176,
+        "line_count": 587
+      },
+      {
+        "path": "nexus/cmd/server/heartbeat_ingest.go",
+        "sha256": "eeb57557995b7b5c74b6a35a5073b102e88f1b214b35e3fb9f010f456cc448ce",
+        "byte_count": 3368,
+        "line_count": 71
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3",
+        "byte_count": 13162,
+        "line_count": 426
+      },
+      {
+        "path": "nexus/cmd/server/main.go",
+        "sha256": "4cbf79a44d5cedbabc3095fed296b88b17c39cd773648f9122f2ac66fb1ff361",
+        "byte_count": 264484,
+        "line_count": 7167
+      },
+      {
+        "path": "nexus/cmd/server/fabric_workload.go",
+        "sha256": "5d7c01d3bca782762221d6c9f1f7d1e1346d0b34c60f4fc7fa3d4d948b5ee01a",
+        "byte_count": 12440,
+        "line_count": 317
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "sha256": "ba926fb57cc1277d614065eadb50d45c88e10690a5828aef85380ffbb8088e33",
+        "byte_count": 11293,
+        "line_count": 346
+      },
+      {
+        "path": "nexus/cmd/server/middleware/authorization.go",
+        "sha256": "9885365e6c2ecc2976a9eb4bc57794e9b188bd04a89a757ca7dbbbead2035e92",
+        "byte_count": 700,
+        "line_count": 17
+      },
+      {
+        "path": "nexus/internal/auth/device_credentials.go",
+        "sha256": "d1b8d9760c8451e665f49ef92d86e04a1f6571688525e20182de52e98a6369ad",
+        "byte_count": 2174,
+        "line_count": 49
+      },
+      {
+        "path": "nexus/internal/auth/auth.go",
+        "sha256": "c41d4e5edcbdb5b445afc578f459f47f4686a3521a5fe99dfdc1c8df2f909be2",
+        "byte_count": 28122,
+        "line_count": 847
+      },
+      {
+        "path": "nexus/internal/reverse/reverse.go",
+        "sha256": "f30e0a5ef6489fbee025146923d191214e74be3b499ea86f6afd82ace36634a7",
+        "byte_count": 11481,
+        "line_count": 423
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+        "byte_count": 55343,
+        "line_count": 1724
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager.go",
+        "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+        "byte_count": 17400,
+        "line_count": 555
+      },
+      {
+        "path": "nexus/internal/auth/principal.go",
+        "sha256": "fde9685c45f3116f63141ee4559143c381740fb40f69868ef6b916ef35582c6a",
+        "byte_count": 1108,
+        "line_count": 41
+      },
+      {
+        "path": "nexus/internal/auth/permissions.go",
+        "sha256": "0dbdd3d8dda0ae33d87331ff137446018adbf9cf6fb6c516a51750a1200b002f",
+        "byte_count": 21111,
+        "line_count": 720
+      },
+      {
+        "path": "nexus/internal/mount/manager.go",
+        "sha256": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+        "byte_count": 7818,
+        "line_count": 274
+      },
+      {
+        "path": "nexus/cmd/server/terminal_relay.go",
+        "sha256": "e29e1cd9902d753ed06b1299a84b31c1fb50d4366dd9f787623b5bdc71c8eb25",
+        "byte_count": 4061,
+        "line_count": 127
+      },
+      {
+        "path": "nexus/cmd/server/proxy_relay.go",
+        "sha256": "e56bb69da3e2f18fa5e5d359c49b85c2d50c9db02d2ec1f0060181b9fb07f565",
+        "byte_count": 2262,
+        "line_count": 68
+      },
+      {
+        "path": "nexus/internal/digitaltwin/twin.go",
+        "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc",
+        "byte_count": 17132,
+        "line_count": 542
+      },
+      {
+        "path": "protocol/capacity.go",
+        "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035",
+        "byte_count": 4400,
+        "line_count": 138
+      },
+      {
+        "path": "nexus/internal/fleet/result_origin_test.go",
+        "sha256": "fa9aac0e0ac946ff8e739a2294d7b858c7cfc36866466afd92e749cd97ba9753",
+        "byte_count": 6240,
+        "line_count": 114
+      },
+      {
+        "path": "nexus/internal/fleet/transport_observe_test.go",
+        "sha256": "850f464853a2ae2a0d5798bda63a5ea9e0212f057b4ddb51a9ab7b546ed48f09",
+        "byte_count": 5637,
+        "line_count": 191
+      },
+      {
+        "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+        "sha256": "13fed33fee33d3fa65d669a783580822924e3ce3ce2e265c22c9b095bdccc957",
+        "byte_count": 4617,
+        "line_count": 99
+      },
+      {
+        "path": "nexus/cmd/server/fabric_workload_test.go",
+        "sha256": "2c6045f0028711d588b42aa8cba3c8ba83b4d674abf4de0c49d6a8ec9dad41c3",
+        "byte_count": 31570,
+        "line_count": 514
+      },
+      {
+        "path": "nexus/cmd/server/security_repair_property_test.go",
+        "sha256": "f96537428098fc2f887720349fc13a4b9554bba57263557dd816e82f077ce2c0",
+        "byte_count": 10539,
+        "line_count": 187
+      },
+      {
+        "path": "nexus/internal/auth/security_repair_property_test.go",
+        "sha256": "bcea292e986b7d195d600f454bb472831e6a503da6aa1fe42be0441635eaccdd",
+        "byte_count": 8601,
+        "line_count": 168
+      },
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "sha256": "0222359aba38818139519c52c4ee917a94f47f80670b30f422176f7d32b40f02",
+        "byte_count": 11602,
+        "line_count": 388
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+        "byte_count": 15627,
+        "line_count": 529
+      },
+      {
+        "path": "nexus/internal/lifecycle/harness_test.go",
+        "sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+        "byte_count": 3587,
+        "line_count": 134
+      }
+    ],
+    "rechecked_files": 28,
+    "files_changed_since_review": [],
+    "atomic_repository_snapshot": false,
+    "note": "All pinned files matched their reviewed bytes on final read. Reads were per file, not an atomic repository freeze; master may change sources after this review. Bind acceptance to these hashes or recheck updated source."
+  },
+  "limits": [
+    "No shell, compilation, tests, network or live infrastructure probes were run. Findings are source-supported failure paths, not observed exploit/test outputs.",
+    "Only this findings JSON is written. No production source, test, configuration, registration, persistent DB or credentials were modified.",
+    "No credential values or secret material are included.",
+    "No historical preimage replay or baseline diff was performed in this integration review; introduction attribution is intentionally limited.",
+    "Command-result source checks do not prove all returned stream/session data are current-connection-bound. The matrix separates these protocols explicitly.",
+    "The legacy shared cluster bearer retains broad trusted administration/device compatibility; this review does not treat possession of that bearer as an unprivileged adversary.",
+    "The call-site scan is bounded to Nexus server/internal Go files and is not a full protocol parser, dependency, transport cryptography, fabric resource-isolation, rate-limit or deployment configuration audit."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "architecture-01",
+  "registered_utc": "2026-12-07T08:27:21.885Z",
+  "source_baseline": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f plus preserved working tree",
+  "question": "Which bounded execution/data placement architecture improves useful verified throughput on the authorized WAN workers?",
+  "conditions": [
+    {
+      "id": "H1",
+      "name": "central per-task RPC",
+      "prediction": "Small stateless tasks favor the simplest dispatch path; per-task WAN latency limits throughput."
+    },
+    {
+      "id": "H2",
+      "name": "central leased task chunks",
+      "prediction": "Bounded chunk amortization improves many-small-task throughput while preserving retry/idempotency."
+    },
+    {
+      "id": "H3",
+      "name": "data-local chunks with work stealing",
+      "prediction": "Repeated-input work reduces transferred bytes; skew may hurt unless eligible tasks can migrate."
+    }
+  ],
+  "workloads": [
+    {
+      "id": "cpu",
+      "description": "Fixed seeded SHA-256 loop tasks, independent oracle digests; no shared mutable inputs."
+    },
+    {
+      "id": "rpc",
+      "description": "Many small deterministic tasks with fixed payloads, measuring actual SSH/pipe round trips."
+    },
+    {
+      "id": "locality",
+      "description": "Seeded repeated input partitions with skew, recording payload bytes and CPU work."
+    }
+  ],
+  "replicates": 3,
+  "order": "rotate H1/H2/H3 by replicate with identical task sets and fixed worker set; fresh worker processes per condition",
+  "eligibility": "registered authorized SSH workers with measured quota and head controller; no credential material in outputs",
+  "budget": {
+    "initial_workers": 4,
+    "max_processes_per_worker": 2,
+    "max_inflight_tasks": 64,
+    "timeout_seconds_per_condition": 90,
+    "input_bytes_per_task_max": 1048576
+  },
+  "measurements": [
+    "host identities",
+    "source hashes",
+    "wall seconds",
+    "completed unique task count",
+    "independent oracle mismatch count",
+    "input/output bytes",
+    "retries",
+    "duplicates suppressed",
+    "child exit codes",
+    "per-worker work count"
+  ],
+  "prune_rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+  "stress_tests": [
+    "Worker interruption during a leased chunk; bound recovery and suppress duplicate effects.",
+    "Reject excessive payload/invalid task and finite retries.",
+    "No over-capacity in-flight tasks and child cleanup on cancellation."
+  ],
+  "scope_limitations": [
+    "A four-worker prototype cannot prove whole-product correctness or transparent SMP.",
+    "SHA workloads are idempotent; non-idempotent remote side effects need application-level commit protocols.",
+    "No production deployment is authorized by a benchmark result alone."
+  ],
+  "status": "PRE_REGISTERED_NOT_RUN"
+}

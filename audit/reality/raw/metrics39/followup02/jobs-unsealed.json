@@ -1,0 +1,280 @@
+[
+  {
+    "id": "METRICS39-FINAL",
+    "go": true,
+    "scope": "Current source bounded agent metrics regression fixtures, no deployed telemetry claim",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "formatted-final-01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "./internal/metrics"
+        ],
+        "cwd": "sentry",
+        "expected_exit": 0,
+        "min_tests": 25,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "DATA RACE",
+          "panic:"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "METRICS39-RACE",
+    "go": true,
+    "scope": "Current source bounded agent metrics regression fixtures, no deployed telemetry claim",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "formatted-race-01",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "GOPROXY=off",
+          "GOSUMDB=off",
+          "GOTOOLCHAIN=local",
+          "CGO_ENABLED=1",
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-p=2",
+          "-parallel=2",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "./internal/metrics"
+        ],
+        "cwd": "sentry",
+        "expected_exit": 0,
+        "min_tests": 25,
+        "timeout_seconds": 240,
+        "forbidden_output": [
+          "DATA RACE",
+          "panic:"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-CURRENT-0",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-0",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=0",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-0",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-0",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=0",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-CURRENT-1",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-1",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-1",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-1",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=1",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-CURRENT-2",
+    "go": true,
+    "scope": "Current scanner expanded regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "current-2",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=2",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 0,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-ATTEMPT03-2",
+    "go": true,
+    "scope": "Rejected attempt03 scanner with expanded filename/link regression cases",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "negative-2",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "GOWORK=off",
+          "SCANNER_VARIANT=2",
+          "SCANNER_ATTEMPT03=1",
+          "python3",
+          "-m",
+          "unittest",
+          "-v",
+          "scripts.reality.test_audit_scanners"
+        ],
+        "expected_exit": 1,
+        "min_tests": 11,
+        "timeout_seconds": 180,
+        "forbidden_output": [
+          "panic:",
+          "FAILED (errors="
+        ],
+        "required_output": [
+          "FAIL: test_directory_symlink_is_reported_incomplete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCANNER29-FORMAT",
+    "go": true,
+    "scope": "Format scanner source only, not final semantic verification",
+    "cohort_id": "metrics39-scanner29-followup-20261208",
+    "attempt_id": "format-followup",
+    "return_files": [
+      "vault/audit/scanner.go",
+      "vault/audit/scanner_v2.go",
+      "vault/audit/scanner_v3.go"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "gofmt",
+          "-w",
+          "vault/audit/scanner.go",
+          "vault/audit/scanner_v2.go",
+          "vault/audit/scanner_v3.go"
+        ],
+        "expected_exit": 0,
+        "timeout_seconds": 30
+      }
+    ]
+  }
+]

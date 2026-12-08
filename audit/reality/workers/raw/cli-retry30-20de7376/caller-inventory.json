@@ -1,0 +1,387 @@
+{
+  "sourceRevision": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "mainPreimageSHA256": "4c737d4653eefb6945a94adaacb8b90e3b60fc4bc7d25bbaa84df6b0cf57fb76",
+  "calls": [
+    {
+      "line": 107,
+      "owner": "func doRequest(cfg Config, method, path string, body interface{}) (*http.Response, error) {",
+      "source": "}\n\nfunc doRequest(cfg Config, method, path string, body interface{}) (*http.Response, error) {\n\treturn doRequestWithRetry(cfg, method, path, body, 0)\n}"
+    },
+    {
+      "line": 108,
+      "owner": "func doRequest(cfg Config, method, path string, body interface{}) (*http.Response, error) {",
+      "source": "\nfunc doRequest(cfg Config, method, path string, body interface{}) (*http.Response, error) {\n\treturn doRequestWithRetry(cfg, method, path, body, 0)\n}\n"
+    },
+    {
+      "line": 111,
+      "owner": "func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {",
+      "source": "}\n\nfunc doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {\n\tclient := httpClient()\n\tvar reqBody io.Reader"
+    },
+    {
+      "line": 154,
+      "owner": "func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {",
+      "source": "\t\t\tslog.Warn(\"rate limited, retrying\", \"path\", path, \"retry_after\", retryAfter)\n\t\t\ttime.Sleep(retryAfter)\n\t\t\treturn doRequestWithRetry(cfg, method, path, body, depth+1)\n\t\t}\n\t\tsnippet := redactSensitive(string(bodyBytes))"
+    },
+    {
+      "line": 169,
+      "owner": "func doRequestWithRetry(cfg Config, method, path string, body interface{}, depth int) (*http.Response, error) {",
+      "source": "\t\t\tslog.Warn(\"server error, retrying\", \"path\", path, \"status\", resp.StatusCode)\n\t\t\ttime.Sleep(1 * time.Second)\n\t\t\treturn doRequestWithRetry(cfg, method, path, body, depth+1)\n\t\t}\n\t\tsnippet := redactSensitive(string(bodyBytes))"
+    },
+    {
+      "line": 528,
+      "owner": "func cmdStatus(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/features/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 716,
+      "owner": "func getAPIJSON(cfg Config, path string) (map[string]interface{}, error) {",
+      "source": "\nfunc getAPIJSON(cfg Config, path string) (map[string]interface{}, error) {\n\tresp, err := doRequest(cfg, \"GET\", path, nil)\n\tif err != nil {\n\t\treturn map[string]interface{}{}, err"
+    },
+    {
+      "line": 759,
+      "owner": "func cmdKernel(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/kernel/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 824,
+      "owner": "func cmdIntelligence(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/inference/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 873,
+      "owner": "func cmdAutonomy(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/autonomy/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 925,
+      "owner": "func cmdPolicy(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/kernel/policy/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 968,
+      "owner": "func cmdOptimize(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/optimizer/status\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1022,
+      "owner": "func cmdContext(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"GET\", \"/api/kernel/context\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1091,
+      "owner": "func cmdEdge(cfg Config, args []string) {",
+      "source": "\t\tcmdEdgeDeploy(cfg, args[1:])\n\tcase \"capacity\", \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/download/capacity\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1174,
+      "owner": "func cmdEdgeDeploy(cfg Config, args []string) {",
+      "source": "\t\tbody[\"nodes\"] = nodes\n\t}\n\tresp, err := doRequest(cfg, \"POST\", \"/api/fleet/upgrade\", body)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1227,
+      "owner": "func cmdShareDownload(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"POST\", \"/api/share/download\", map[string]string{\"url\": origin, \"name\": name, \"ttl\": ttl})\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1289,
+      "owner": "func cmdShare(cfg Config, args []string) {",
+      "source": "\t\t}\n\t}\n\tresp, err := doRequest(cfg, \"POST\", \"/api/share/bandwidth\", map[string]string{\"name\": name, \"ttl\": ttl})\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 1596,
+      "owner": "func (p *bandwidthProxy) refreshBackends(verbose bool) error {",
+      "source": "\nfunc (p *bandwidthProxy) refreshBackends(verbose bool) error {\n\tresp, err := doRequest(p.cfg, \"GET\", \"/api/fleet/tunnel\", nil)\n\tif err != nil {\n\t\treturn err"
+    },
+    {
+      "line": 2301,
+      "owner": "func fetchNodes(cfg Config) ([]map[string]interface{}, error) {",
+      "source": "\nfunc fetchNodes(cfg Config) ([]map[string]interface{}, error) {\n\tresp, err := doRequest(cfg, \"GET\", \"/api/nodes\", nil)\n\tif err != nil {\n\t\treturn nil, err"
+    },
+    {
+      "line": 2380,
+      "owner": "func cmdVPN(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/tunnel/direct/status\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2487,
+      "owner": "func cmdVPNWireGuard(cfg Config, args []string) {",
+      "source": "\t\tendpoint = \"/api/tunnel/wireguard/start\"\n\t}\n\tresp, err := doRequest(cfg, \"POST\", endpoint, req)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2548,
+      "owner": "func cmdRun(cfg Config, args []string) {",
+      "source": "\tif strings.HasPrefix(args[0], \"bp-\") {\n\t\t// Run a blueprint\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/blueprints/\"+args[0]+\"/execute\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2685,
+      "owner": "func cmdRun(cfg Config, args []string) {",
+      "source": "\t}\n\n\tresp, err := doRequest(cfg, \"POST\", \"/api/intents\", intent)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2705,
+      "owner": "func cmdRun(cfg Config, args []string) {",
+      "source": "\t\tfor time.Now().Before(deadline) {\n\t\t\ttime.Sleep(1 * time.Second)\n\t\t\tgetResp, err := doRequest(cfg, \"GET\", \"/api/intents/\"+id, nil)\n\t\t\tif err != nil {\n\t\t\t\tcontinue"
+    },
+    {
+      "line": 2746,
+      "owner": "func cmdBlueprint(cfg Config, args []string) {",
+      "source": "\t\t}\n\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/blueprints\", map[string]interface{}{\n\t\t\t\"yaml\": string(data),\n\t\t})"
+    },
+    {
+      "line": 2763,
+      "owner": "func cmdBlueprint(cfg Config, args []string) {",
+      "source": "\n\tcase \"list\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/blueprints\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2794,
+      "owner": "func cmdBlueprint(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/blueprints/\"+args[1], nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2813,
+      "owner": "func cmdBlueprint(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/blueprints/\"+args[1]+\"/execute\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2832,
+      "owner": "func cmdBlueprint(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"DELETE\", \"/api/blueprints/\"+args[1], nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2856,
+      "owner": "func cmdIntent(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"list\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/intents\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2898,
+      "owner": "func cmdIntent(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/intents/\"+args[1], nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2924,
+      "owner": "func cmdTrace(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"list\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/trace\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 2962,
+      "owner": "func cmdTrace(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/trace?id=\"+args[1], nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3056,
+      "owner": "func cmdFleetUpgrade(cfg Config, args []string) {",
+      "source": "\n\tbodyJSON, _ := json.Marshal(body)\n\tresp, err := doRequest(cfg, \"POST\", \"/api/fleet/upgrade\", bytes.NewReader(bodyJSON))\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3135,
+      "owner": "func cmdFleetTunnel(cfg Config) {",
+      "source": "\nfunc cmdFleetTunnel(cfg Config) {\n\tresp, err := doRequest(cfg, \"GET\", \"/api/fleet/tunnel\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3170,
+      "owner": "func cmdFleetStatus(cfg Config) {",
+      "source": "\nfunc cmdFleetStatus(cfg Config) {\n\tresp, err := doRequest(cfg, \"GET\", \"/api/nodes\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3233,
+      "owner": "func cmdFleetWatchdog(cfg Config, args []string) {",
+      "source": "\t}\n\n\tresp, err := doRequest(cfg, \"GET\", \"/api/nodes\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3269,
+      "owner": "func cmdFleetWatchdog(cfg Config, args []string) {",
+      "source": "\n\tbodyJSON, _ := json.Marshal(body)\n\tresp, err = doRequest(cfg, \"POST\", \"/api/fleet/upgrade\", bytes.NewReader(bodyJSON))\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3290,
+      "owner": "func cmdList(cfg Config) {",
+      "source": "\nfunc cmdList(cfg Config) {\n\tresp, err := doRequest(cfg, \"GET\", \"/api/nodes\", nil)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3342,
+      "owner": "func cmdInspect(cfg Config, args []string) {",
+      "source": "\tcase \"reservoir\":\n\t\t// Live resource pool visualization — Reservoir View\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/reservoir\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3448,
+      "owner": "func cmdInspect(cfg Config, args []string) {",
+      "source": "\tcase \"knowledge\":\n\t\t// Query Knowledge Fabric stats\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/knowledgefabric/stats\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3476,
+      "owner": "func cmdInspect(cfg Config, args []string) {",
+      "source": "\n\tcase \"capability\", \"graph\", \"cells\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/livingcap/cells\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3498,
+      "owner": "func cmdInspect(cfg Config, args []string) {",
+      "source": "\n\tcase \"genome\", \"genomes\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/genomes/stats\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3528,
+      "owner": "func cmdInspect(cfg Config, args []string) {",
+      "source": "\n\tcase \"health\", \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/health\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3579,
+      "owner": "func cmdOpen(cfg Config, args []string) {",
+      "source": "\n\t// Request a notebook cell\n\tresp, err := doRequest(cfg, \"POST\", \"/api/notebooks\", body)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3632,
+      "owner": "func cmdPublish(cfg Config, args []string) {",
+      "source": "\t}\n\n\tresp, err := doRequest(cfg, \"POST\", \"/api/endpoints\", map[string]interface{}{\n\t\t\"name\":   name,\n\t\t\"port\":   port,"
+    },
+    {
+      "line": 3702,
+      "owner": "func cmdBackup(cfg Config, args []string) {",
+      "source": "\t}\n\n\tresp, err := doRequest(cfg, \"POST\", \"/api/backup\", body)\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3765,
+      "owner": "func cmdStage(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/datalocality/record\", map[string]interface{}{\n\t\t\t\"dataset_id\": datasetID,\n\t\t\t\"cell_id\":    cellID,"
+    },
+    {
+      "line": 3806,
+      "owner": "func cmdStage(cfg Config, args []string) {",
+      "source": "\t}\n\n\tresp, err := doRequest(cfg, \"POST\", \"/api/stage\", map[string]string{\n\t\t\"source\":  source,\n\t\t\"target\":  target,"
+    },
+    {
+      "line": 3850,
+      "owner": "func cmdCognition(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/execution/cognition/status\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3885,
+      "owner": "func cmdCognition(cfg Config, args []string) {",
+      "source": "\t\tbody := map[string]string{\"intent_id\": args[1], \"label\": args[2], \"goal\": args[3], \"payload\": payload}\n\t\tb := mustMarshal(body)\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/execution/cognition/compile\", bytes.NewReader(b))\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3917,
+      "owner": "func cmdCognition(cfg Config, args []string) {",
+      "source": "\t\tbody := map[string]string{\"intent_id\": args[1], \"goal\": args[2]}\n\t\tb := mustMarshal(body)\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/execution/cognition/plan\", bytes.NewReader(b))\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 3962,
+      "owner": "func cmdTransport(cfg Config, args []string) {",
+      "source": "\tjsonOut := hasFlag(args, \"--json\")\n\tapiCall := func(method, path string, body io.Reader) map[string]interface{} {\n\t\tresp, err := doRequest(cfg, method, path, body)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4003,
+      "owner": "func cmdTransport(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/transport/paths?from=\"+from+\"&to=\"+to, nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4095,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/semantic-memory/status\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4119,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\t\tbody := map[string]interface{}{\"id\": args[1], \"kind\": args[2], \"tags\": args[3:]}\n\t\tb := mustMarshal(body)\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/semantic-memory/store\", bytes.NewReader(b))\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4143,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\t\t\tpath = \"/api/semantic-memory/get?tag=\" + tag\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", path, nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4161,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\t\tbody := map[string]interface{}{\"from_id\": args[1], \"to_id\": args[2], \"kind\": args[3], \"weight\": weight}\n\t\tb := mustMarshal(body)\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/semantic-memory/associate\", bytes.NewReader(b))\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4175,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/semantic-memory/related?id=\"+args[1], nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4189,
+      "owner": "func cmdSemantic(cfg Config, args []string) {",
+      "source": "\t\t\tpath += \"&type=\" + filter\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", path, nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4212,
+      "owner": "func cmdDistribute(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/distributed-fabric/status\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4220,
+      "owner": "func cmdDistribute(cfg Config, args []string) {",
+      "source": "\t\tjsonOutput(resp, jsonOut)\n\tcase \"ring\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/distributed-fabric/ring\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4244,
+      "owner": "func cmdDistribute(cfg Config, args []string) {",
+      "source": "\t\t\tos.Exit(1)\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/distributed-fabric/locate?key=\"+key, nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4253,
+      "owner": "func cmdDistribute(cfg Config, args []string) {",
+      "source": "\tcase \"gc\":\n\t\tif len(args) > 1 && args[1] == \"run\" {\n\t\t\tresp, err := doRequest(cfg, \"POST\", \"/api/distributed-fabric/gc\", nil)\n\t\t\tif err != nil {\n\t\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4264,
+      "owner": "func cmdDistribute(cfg Config, args []string) {",
+      "source": "\t\t\t}\n\t\t} else {\n\t\t\tresp, err := doRequest(cfg, \"GET\", \"/api/distributed-fabric/gc\", nil)\n\t\t\tif err != nil {\n\t\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4288,
+      "owner": "func cmdComputeFabric(cfg Config, args []string) {",
+      "source": "\tswitch args[0] {\n\tcase \"status\":\n\t\tresp, err := doRequest(cfg, \"GET\", \"/api/compute-fabric/status\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4318,
+      "owner": "func cmdComputeFabric(cfg Config, args []string) {",
+      "source": "\t\t\tpath += \"region=\" + region + \"&\"\n\t\t}\n\t\tresp, err := doRequest(cfg, \"GET\", path, nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4341,
+      "owner": "func cmdComputeFabric(cfg Config, args []string) {",
+      "source": "\t\t\tbody[\"command\"] = cmd\n\t\t}\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/compute-fabric/execute\", body)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    },
+    {
+      "line": 4362,
+      "owner": "func cmdComputeFabric(cfg Config, args []string) {",
+      "source": "\t\t}\n\tcase \"health\":\n\t\tresp, err := doRequest(cfg, \"POST\", \"/api/compute-fabric/health\", nil)\n\t\tif err != nil {\n\t\t\tfmt.Fprintf(os.Stderr, \"Error: %v\\n\", err)"
+    }
+  ],
+  "bandwidthCallers": [
+    {
+      "line": 20,
+      "source": "\t\tresp, err := doRequest(cfg, \"GET\", \"/api/bandwidth/stats\", nil)"
+    },
+    {
+      "line": 52,
+      "source": "\t\tresp, err := doRequest(cfg, \"GET\", \"/api/bandwidth/routes\", nil)"
+    },
+    {
+      "line": 89,
+      "source": "\t\t\tresp, err := doRequest(cfg, \"POST\", \"/api/bandwidth/proxy/start\", map[string]int{\"port\": port})"
+    },
+    {
+      "line": 97,
+      "source": "\t\t\tresp, err := doRequest(cfg, \"POST\", \"/api/bandwidth/proxy/stop\", nil)"
+    },
+    {
+      "line": 105,
+      "source": "\t\t\tresp, err := doRequest(cfg, \"GET\", \"/api/bandwidth/proxy/status\", nil)"
+    }
+  ],
+  "transportWrapperCalls": [
+    {
+      "line": 3974,
+      "source": "\t\tresult := apiCall(\"GET\", \"/api/transport/status\", nil)"
+    },
+    {
+      "line": 4035,
+      "source": "\t\tresult := apiCall(\"GET\", \"/api/transport/best-path?from=\"+from+\"&to=\"+to, nil)"
+    },
+    {
+      "line": 4066,
+      "source": "\t\tapiCall(\"POST\", \"/api/transport/record\", bytes.NewReader(b))"
+    }
+  ]
+}

@@ -33,30 +33,27 @@ func addAliveNode(mgr *fleet.Manager, id, group string, cpus int, ramGB float64,
 	mgr.UpdateHeartbeat(
 		id, group, "linux", "ubuntu 22.04", "amd64",
 		float64(cpus)/2.0, // cpu usage (half)
-		0,                  // ram usage
+		0,                 // ram usage
 		ramGB,
 		100*1024*1024, // disk free 100MB
 		200*1024*1024, // disk total 200MB
 		0, 0,          // net sent/recv
-		0.5, 0.3,      // load1, load5
-		3600,          // uptime
-		"10.0.0.1",    // ip
+		0.5, 0.3, // load1, load5
+		3600,       // uptime
+		"10.0.0.1", // ip
 	)
 
-	// Set GPU offering manually (UpdateHeartbeat doesn't set Offering fields)
-	node := mgr.GetNode(id)
-	if node != nil {
-		node.Offering.GPUModel = gpuModel
-		node.Offering.GPUs = gpus
+	// Update the manager through its mutation API; GetNode returns a snapshot.
+	if offering := mgr.GetOffering(id); offering != nil {
+		offering.GPUModel = gpuModel
+		offering.GPUs = gpus
+		mgr.SetOffering(id, *offering)
 	}
 }
 
 func addDeadNode(mgr *fleet.Manager, id, group string) {
 	addAliveNode(mgr, id, group, 1, 1, "", 0)
-	node := mgr.GetNode(id)
-	if node != nil {
-		node.Status = fleet.StatusCrashed
-	}
+	mgr.MarkCrashed(id)
 }
 
 // ---------------------------------------------------------------------------

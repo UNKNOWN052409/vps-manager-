@@ -1,0 +1,427 @@
+{
+  "schema": "fixture-independent-review/v1",
+  "worker": "R02",
+  "date": "2026-12-07",
+  "snapshot_target": "integration04",
+  "status": "PARTIALLY_VERIFIED",
+  "static_verdict": "NO_BLOCKING_FIXTURE_DEFECT_FOUND",
+  "runtime_status": "IMPLEMENTED_UNVERIFIED",
+  "scope": {
+    "reviewed_fixture_files": [
+      "nexus/internal/executor/distributed_test.go",
+      "nexus/internal/intent/e2e_pipeline_test.go",
+      "nexus/internal/lifecycle/harness_test.go",
+      "nexus/internal/lifecycle/result_fixture_test.go"
+    ],
+    "production_source_read_for_contract_only": [
+      "nexus/internal/fleet/registry.go",
+      "protocol/validation.go"
+    ],
+    "authorized_output": "audit/reality/workers/fixture-independent-review.json",
+    "source_files_written": [],
+    "commands_run": 0,
+    "tests_run": 0,
+    "race_runs": 0,
+    "gofmt_runs": 0
+  },
+  "handoffs": [
+    {
+      "path": "audit/reality/workers/execution-fixture-repair.json",
+      "sha256": "2b30d5ec9027c5a835615015ea9750c649e61d4635f5cfbc95cd2fff0b9e2170"
+    },
+    {
+      "path": "audit/reality/workers/lifecycle-fixture-repair.json",
+      "sha256": "fabbca0aec51d6f7b5fc346f062eded336820567abced11dfd1c15d6a86bf2a3"
+    }
+  ],
+  "source_binding": {
+    "inputs_rehashed_immediately_before_report": true,
+    "reviewed_files": [
+      {
+        "path": "audit/reality/workers/execution-fixture-repair.json",
+        "sha256": "2b30d5ec9027c5a835615015ea9750c649e61d4635f5cfbc95cd2fff0b9e2170",
+        "bytes": 15568
+      },
+      {
+        "path": "audit/reality/workers/lifecycle-fixture-repair.json",
+        "sha256": "fabbca0aec51d6f7b5fc346f062eded336820567abced11dfd1c15d6a86bf2a3",
+        "bytes": 12773
+      },
+      {
+        "path": "nexus/internal/lifecycle/result_fixture_test.go",
+        "sha256": "ef684dd46bf2b3c8f11effd322f22925e9d9b99794bdcd03eb805e323e58c486",
+        "bytes": 3418
+      },
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "sha256": "28d0d7543b9274500b76fbd7a6c63ea763d96edb348d5ee72d44ced1f6570e88",
+        "bytes": 11240
+      },
+      {
+        "path": "nexus/internal/lifecycle/harness_test.go",
+        "sha256": "2b32f636293f8d64f0dfaf36efe1eaa23639430334a329b36222b9a0661c788d",
+        "bytes": 3751
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+        "bytes": 13956
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "sha256": "cd3699c26205572b259bed6bc4211f965feedd9e848ed9cd947d69b08ea4bb26",
+        "bytes": 15695
+      },
+      {
+        "path": "protocol/validation.go",
+        "sha256": "fe76f156c4ece00622f76b915915b8dd3aff0507fba809cbce46ddc0fc5bdf9c",
+        "bytes": 4914
+      },
+      {
+        "path": "nexus/internal/fleet/result_origin_test.go",
+        "sha256": "7b70fa76e27ad0add90d32bffc923a259fcfe758fc2636e01537b40ffbff154f",
+        "bytes": 6680
+      },
+      {
+        "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+        "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+        "bytes": 12455
+      },
+      {
+        "path": "nexus/internal/lifecycle/disconnect_heal_test.go",
+        "sha256": "d2abe1872c60254842d7411167bfc92fce6d1aea42af827d133292f19b6ec3cc",
+        "bytes": 4794
+      },
+      {
+        "path": "nexus/internal/lifecycle/lifecycle_test.go",
+        "sha256": "3f5aa25c267689e8cde577a8e97fbe32be264e0695429a338fced85fe946e65f",
+        "bytes": 336
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager_test.go",
+        "sha256": "ca7fb15a640c1bf2263b1f274e99d349a7e67d69b2c9f71005a4a51087bd1c98",
+        "bytes": 17785
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_heal_test.go",
+        "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+        "bytes": 7310
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_pure_disconnect_test.go",
+        "sha256": "d6a763197808519788f2ecec53a92d2b9a96b44741bc2b109dd4851cde619b7d",
+        "bytes": 4966
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "bytes": 20732
+      },
+      {
+        "path": "nexus/internal/workload/manager.go",
+        "sha256": "72348e2f1295cfffa5043b3500d8529ee046e9597a8c442990df322ec650749d",
+        "bytes": 28436
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager.go",
+        "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+        "bytes": 17400
+      }
+    ],
+    "execution_patch_inverse_checks": [
+      {
+        "path": "nexus/internal/executor/distributed_test.go",
+        "current_matches_handoff": true,
+        "inverse_counts": [
+          1
+        ],
+        "inverse_sha256": "d165293ccf148996e05f99851750df755a77a6bc587520ccb97a823b43882b58",
+        "preimage_matches": true
+      },
+      {
+        "path": "nexus/internal/intent/e2e_pipeline_test.go",
+        "current_matches_handoff": true,
+        "inverse_counts": [
+          1,
+          1
+        ],
+        "inverse_sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+        "preimage_matches": true
+      }
+    ],
+    "lifecycle_patch_inverse_check": {
+      "path": "nexus/internal/lifecycle/harness_test.go",
+      "inverse_replacement_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "reconstructed_before_sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+      "matches_handoff_before": true
+    },
+    "lifecycle_unchanged_test_and_contract_hash_checks": [
+      {
+        "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+        "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/disconnect_heal_test.go",
+        "sha256": "d2abe1872c60254842d7411167bfc92fce6d1aea42af827d133292f19b6ec3cc",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/lifecycle_test.go",
+        "sha256": "3f5aa25c267689e8cde577a8e97fbe32be264e0695429a338fced85fe946e65f",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager_test.go",
+        "sha256": "ca7fb15a640c1bf2263b1f274e99d349a7e67d69b2c9f71005a4a51087bd1c98",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_heal_test.go",
+        "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_pure_disconnect_test.go",
+        "sha256": "d6a763197808519788f2ecec53a92d2b9a96b44741bc2b109dd4851cde619b7d",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/workload/manager.go",
+        "sha256": "72348e2f1295cfffa5043b3500d8529ee046e9597a8c442990df322ec650749d",
+        "matches_handoff": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager.go",
+        "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+        "matches_handoff": true
+      },
+      {
+        "path": "protocol/validation.go",
+        "sha256": "fe76f156c4ece00622f76b915915b8dd3aff0507fba809cbce46ddc0fc5bdf9c",
+        "matches_handoff": true
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "R02-FIX-001",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "classification": "FIXTURE_ORIGIN_BINDING",
+      "finding": "Executor and intent result readers submit the fixture-assigned node ID and the exact socket that received each result. Successful registration precedes reader startup. Neither fixture derives identity from the result nor looks up a replacement socket to authorize a reply.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 244,
+          "line_end": 269
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 94,
+          "line_end": 104
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 116,
+          "line_end": 136
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 286,
+          "line_end": 295
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 349,
+          "line_end": 388
+        }
+      ],
+      "verified_failure": false
+    },
+    {
+      "id": "R02-FIX-002",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "classification": "LIFECYCLE_BOUND_DELIVERY",
+      "finding": "Lifecycle captures nodeID, conn and registry as evaluated goroutine arguments. pumpCellResults reads that same conn and calls DeliverResultFrom(nodeID, conn, res); registration failure is fatal. The only pump caller and definition in the three inspected package directories use the new signature. No origin-free DeliverResult call remains in those package Go files.",
+      "evidence": [
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "line_start": 85,
+          "line_end": 116
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 349,
+          "line_end": 388
+        }
+      ],
+      "scan_scope": [
+        "nexus/internal/executor/*.go",
+        "nexus/internal/intent/*.go",
+        "nexus/internal/lifecycle/*.go"
+      ],
+      "scan_method": "Local filesystem directory reads; direct files only, no shell or recursive traversal.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-FIX-003",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "classification": "READER_IDENTITY_OWNERSHIP",
+      "finding": "No introduced mutable reader-identity capture was found. Executor and intent use local wsConn/reg values initialized before reader launch with no later reassignment, plus literal node IDs. Lifecycle passes the string and connection pointer by value at goroutine launch. Each registered socket has one result-pump read loop; the peer handler reads a different socket endpoint. New lifecycle subtests do not call Parallel, and each multiplexed command has a distinct ID and result channel.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 244,
+          "line_end": 283
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 94,
+          "line_end": 136
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "line_start": 85,
+          "line_end": 116
+        },
+        {
+          "path": "nexus/internal/lifecycle/result_fixture_test.go",
+          "line_start": 60,
+          "line_end": 74
+        },
+        {
+          "path": "nexus/internal/lifecycle/result_fixture_test.go",
+          "line_start": 78,
+          "line_end": 123
+        }
+      ],
+      "claim_boundary": "Static ownership analysis supports absence of an introduced identity-variable race; it is not proof of whole-fixture race freedom and is not a race-detector result.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-FIX-004",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "classification": "NO_ASSERTION_OR_DEADLINE_WEAKENING",
+      "finding": "Applying only the exact inverse API/setup changes in memory reproduces the handoff before-hash of each modified existing file byte for byte. Executor changes one result-delivery call. Intent changes its delivery call and adds a registration-failure assertion. Lifecycle changes registration checking, reader arguments/signature and bound delivery. Consequently no existing assertion, timeout, cleanup, validation logic or parallelism was changed by these patches. All six lifecycle caller-test hashes also match the lifecycle handoff.",
+      "evidence": [
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 249,
+          "line_end": 269
+        },
+        {
+          "path": "nexus/internal/executor/distributed_test.go",
+          "line_start": 286,
+          "line_end": 297
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 102,
+          "line_end": 104
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 133,
+          "line_end": 162
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "line_start": 92,
+          "line_end": 116
+        }
+      ],
+      "proof": "See source_binding inverse checks and unchanged-file checks; all reconstructed preimages match.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-FIX-005",
+      "status": "VERIFIED_LOCAL_ONLY",
+      "classification": "ADDED_REGRESSION_STRENGTH",
+      "finding": "New lifecycle tests assert independently written exact CmdID/Success/Output for valid and invalid deploy/remove requests, plus mixed valid/invalid exec replies over two cells and twelve distinct pending commands. They require zero pending waiters. Validation failures remain failures. Registry delivery removes a pending waiter under pendingMu before publishing its result, and PendingCount acquires that same mutex, so the post-receive zero-pending check is ordered for these tests.",
+      "evidence": [
+        {
+          "path": "nexus/internal/lifecycle/result_fixture_test.go",
+          "line_start": 11,
+          "line_end": 75
+        },
+        {
+          "path": "nexus/internal/lifecycle/result_fixture_test.go",
+          "line_start": 78,
+          "line_end": 123
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 360,
+          "line_end": 379
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 390,
+          "line_end": 395
+        },
+        {
+          "path": "protocol/validation.go",
+          "line_start": 54,
+          "line_end": 82
+        }
+      ],
+      "claim_boundary": "The new two-second guards bound result collection only. The multiplex batch guard starts after requests are submitted; these tests do not cancel the registry 60-second pending timer on guard expiry. These are validation/transport fixtures, not execution of a sentry binary.",
+      "verified_failure": false
+    },
+    {
+      "id": "R02-FIX-006",
+      "status": "PARTIALLY_VERIFIED",
+      "classification": "REMAINING_COVERAGE_LIMITS",
+      "finding": "The reviewed fixture patches preserve the existing registry origin gate. Wrong-node, wrong-socket, retired-socket and duplicate-result rejection have separate source-level regression coverage in result_origin_test.go; these repaired positive-path fixtures do not themselves add adversarial result injection. Fixtures register trusted test identities directly and do not exercise authenticated serveWS enrollment. Intent and lifecycle result readers are closed during cleanup without an explicit join, an inherited lifecycle limitation unchanged by these patches. Runtime/race verification remains master-owned.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/result_origin_test.go",
+          "line_start": 53,
+          "line_end": 74
+        },
+        {
+          "path": "nexus/internal/fleet/result_origin_test.go",
+          "line_start": 77,
+          "line_end": 110
+        },
+        {
+          "path": "nexus/internal/intent/e2e_pipeline_test.go",
+          "line_start": 90,
+          "line_end": 136
+        },
+        {
+          "path": "nexus/internal/lifecycle/harness_test.go",
+          "line_start": 83,
+          "line_end": 116
+        }
+      ],
+      "verified_failure": false,
+      "blocking": false
+    }
+  ],
+  "verified_failures": [],
+  "blocking_findings": [],
+  "runtime_claims": {
+    "repaired_tests_passed": false,
+    "compiler_verified": false,
+    "race_free_verified": false,
+    "raw03_failure_root_cause": "Current source corroborates that legacy DeliverResult always rejects; this independent review did not re-decode or independently bind the compressed raw03 receipts.",
+    "master_next": "Use the immutable integration04 snapshot for compilation, named fixture regressions, original executor/intent/lifecycle suites and race validation; record formatter-normalized source hashes separately."
+  },
+  "conclusion": "Fixture-only ownership repairs are statically acceptable for the master integration04 snapshot. No fixture assertion weakening or introduced mutable reader-identity capture found; no runtime pass or global race-freedom claimed."
+}

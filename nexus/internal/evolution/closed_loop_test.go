@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/omega-vps/nexus/internal/cognitive"
+	"github.com/omega-vps/nexus/internal/digitaltwin"
 )
 
 // cogReliabilityApplier adapts cognitive.Scheduler to PolicyApplier.
@@ -152,6 +153,19 @@ func TestEvolvePolicies_TwinBlocksNoApply(t *testing.T) {
 	if !twin.OverloadDetected() {
 		t.Fatal("twin should have detected overload from placement simulations")
 	}
+	// Rejected placements are hypothetical and must leave live utilization healthy.
+	if feasible, _, issues, err := twin.SimulateChange("policy_evolution", nil); err != nil || !feasible {
+		t.Fatalf("placement simulations changed live utilization: feasible=%t issues=%v err=%v", feasible, issues, err)
+	}
+	// The policy gate uses measured load, so mirror an actually overloaded node.
+	twin.UpdateNodeFromReal(digitaltwin.TwinNode{
+		ID:       "node-1",
+		CPUCores: 16,
+		RAMMB:    64000,
+		DiskMB:   1000000,
+		CPULoad:  0.9,
+		RAMUsed:  0.9,
+	})
 	e := New("test-twin-block", twin, newKernelBridge())
 	e.registerDefaultGenomes()
 	e.SetMinObservations(1)
@@ -165,6 +179,9 @@ func TestEvolvePolicies_TwinBlocksNoApply(t *testing.T) {
 	}
 	if sched.ReliabilityWeight() != before {
 		t.Fatalf("weight changed under twin block: %.4f", sched.ReliabilityWeight())
+	}
+	if st := e.Status(); st["skipped_twin"].(int64) != 1 {
+		t.Fatalf("skipped_twin=%v want 1", st["skipped_twin"])
 	}
 }
 
@@ -247,4 +264,3 @@ func TestClosedLoop_EvolutionChangesNextPlan(t *testing.T) {
 		t.Fatalf("expected larger score gap after raising reliability weight: before=%.4f after=%.4f", gap1, gap2)
 	}
 }
-

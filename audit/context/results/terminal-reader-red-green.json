@@ -1,0 +1,24 @@
+{
+  "case": "terminal_reader",
+  "regression_sensitive": true,
+  "pre_fix_source_sha256": "afb93530c2e71a2540cd940baa8bfb6a131388098eeec92704f0a414e2eaff4b",
+  "command": [
+    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+    "test",
+    "-count=1",
+    "-run",
+    "^(TestSessionReadPartitionProperty|TestAttachInputFinalBytesBeforeErrorProperty)$",
+    "./internal/terminal"
+  ],
+  "results": {
+    "fixed": {
+      "exit_code": 0,
+      "output": "ok  \tgithub.com/omega-vps/sentry/internal/terminal\t0.033s\n"
+    },
+    "pre_fix": {
+      "exit_code": 1,
+      "output": "--- FAIL: TestSessionReadPartitionProperty (0.01s)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[1] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[2_3_7] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[4096] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[1]/buffers=[0_1_0_257] (0.00s)\n        read_property_test.go:80: partition changed stream: got 4097 bytes, want 8193\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[1] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[2_3_7] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[4096] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[2_7_31]/buffers=[0_1_0_257] (0.00s)\n        read_property_test.go:80: partition changed stream: got 2218 bytes, want 8193\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[1] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[2_3_7] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[4096] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[4097]/buffers=[0_1_0_257] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[1] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[2_3_7] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[4096] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n    --- FAIL: TestSessionReadPartitionProperty/chunks=[0_17_0_509]/buffers=[0_1_0_257] (0.00s)\n        read_property_test.go:88: nonempty Read made no progress: got (0, <nil>)\n--- FAIL: TestAttachInputFinalBytesBeforeErrorProperty (10.01s)\n    read_property_test.go:268: size=1, error=EOF: final bytes discarded; got 0 bytes, want 1\nFAIL\nFAIL\tgithub.com/omega-vps/sentry/internal/terminal\t10.020s\nFAIL\n"
+    }
+  },
+  "fixed_source_manifest_sha256": "cc25f5ac62f71395bb953d9cabe1e9701476f5691d28b45d6f6c098de36d64ac"
+}

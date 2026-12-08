@@ -1,0 +1,146 @@
+{
+  "command": [
+    "/usr/bin/node",
+    "--v8-pool-size=1",
+    "scripts/reality/test_download35.cjs",
+    "robustness",
+    "1",
+    "5",
+    "8"
+  ],
+  "cpusAllowed": [
+    2,
+    3
+  ],
+  "exitCode": 0,
+  "finishedAt": 1796675113.6372864,
+  "fixtureReceipt": {
+    "environment": {
+      "arch": "x64",
+      "cpusAllowed": "2,3",
+      "node": "v22.22.1",
+      "platform": "linux"
+    },
+    "fixture": {
+      "knownSha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "publicNetwork": false,
+      "realBinaryExec": false
+    },
+    "fixtureSha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30",
+    "mode": "robustness",
+    "output": "audit/reality/raw/download35/results/robustness-1-shard5.json",
+    "passedExpectations": 5,
+    "results": [
+      {
+        "expectedPass": true,
+        "name": "trailing-newline-pin",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Set FABRIC_BRIDGE_SHA256 to an independently trusted 64-hex SHA-256 for v1.0.0 and this platform; refusing unverified execution."
+          ],
+          "published": false,
+          "requests": [],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "http-downgrade-refused",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: Download and redirect URLs must use HTTPS without credentials"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "concurrent-downloads",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64",
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 2
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "disk-error",
+        "observation": {
+          "directFinalWrite": false,
+          "error": "exit 1",
+          "exitCode": 1,
+          "logs": [
+            "@fabric/bridge: fixture disk full"
+          ],
+          "published": false,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 0
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      },
+      {
+        "expectedPass": true,
+        "name": "no-partial-observer",
+        "observation": {
+          "directFinalWrite": false,
+          "exitCode": null,
+          "logs": [],
+          "published": true,
+          "requests": [
+            "https://ourproxy.sryze.cc/install/fabric-bridge/linux-amd64"
+          ],
+          "spawned": 1
+        },
+        "pass": true,
+        "revision": "candidate",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "schema": 1,
+    "shard": 5,
+    "shardCount": 8,
+    "sourceBinding": [
+      {
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "target": "transfer/bin/download-and-run.js"
+      }
+    ],
+    "targetIndex": 1,
+    "unexpected": 0
+  },
+  "host": "vps-5a8c6940",
+  "job": 13,
+  "returncode": 0,
+  "scratchRemoved": true,
+  "startedAt": 1796675113.0878313,
+  "stderr": ""
+}

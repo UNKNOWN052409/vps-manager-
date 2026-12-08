@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-07T17:05:26.835Z",
+  "status": "MISSION_INCOMPLETE",
+  "scope": "Evidence map of bounded executed work and actual blockers; whole-product acceptance remains incomplete.",
+  "rows": [
+    {
+      "id": "preservation-baseline",
+      "status": "PASS_CHECKPOINT_03",
+      "result": "All 6375 backup files intact; no missing/read errors; Git metadata unchanged. Later source edits require final preservation.",
+      "evidence": [
+        {
+          "path": "audit/reality/preservation-checkpoint-03.json",
+          "sha256": "bed38c5cf8e5c31299572f3fc9bea7642be7b7e2eecc867844e608e49c509a77",
+          "bytes": 21178
+        }
+      ]
+    },
+    {
+      "id": "context-ablation",
+      "status": "DESCRIPTIVE_MINIMAL_WINS",
+      "result": "A and B each had a median of 19.75; C had 19.5. Neither larger condition met the preregistered 2-point gain. Retry/setup deviations are recorded. Most available extra files were never opened, so this does not establish a causal context cost.",
+      "evidence": [
+        {
+          "path": "audit/context/report.md",
+          "sha256": "ac7c01f49f25e67a5b9f635e513e174e57c737889807fad79420fcf198e723dd",
+          "bytes": 18977
+        },
+        {
+          "path": "audit/context/results/scorecard.json",
+          "sha256": "e317cb566090c07cb8376e248f8d4260cb496cea4e920c1b959390e6c7a40d4c",
+          "bytes": 4173
+        },
+        {
+          "path": "audit/context/exposure-audit.json",
+          "sha256": "41032ec10b0c7996d9bcdad6500c0097c35583ca53eae44d355c2e4c282ca7f3",
+          "bytes": 797613
+        }
+      ]
+    },
+    {
+      "id": "selected-go-regression-race-builds05",
+      "status": "PARTITIONED_RESULT",
+      "result": "The original 22-job cohort accepted 21 receipts and rejected one workspace build command. A separate corrected compile passed independent review. There were 4,294 executed Go named test/subtest events and 15 skips, for source05 only.",
+      "evidence": [
+        {
+          "path": "audit/reality/integration-verification-05.json",
+          "sha256": "6e68615c8a68d753cb1933c824a03fac66deb0a2dac570f8706796f892bab0c7",
+          "bytes": 34486
+        },
+        {
+          "path": "audit/reality/workers/integration-05-independent-review.json",
+          "sha256": "db685d354adfb567839071407c1141aa16a283922451596e1a2797bfbce47a7e",
+          "bytes": 6144
+        },
+        {
+          "path": "audit/reality/workers/integration-05-independent-build-correction-review.json",
+          "sha256": "8e6f7d1f4790549572147e95d7e05909d9f62f6bfa954c1adbe06f9cb035720c",
+          "bytes": 4021
+        }
+      ]
+    },
+    {
+      "id": "executor-causal-preimage05",
+      "status": "CONTENT_SUPPORTED_FORMAL_INPUT_REJECTED",
+      "result": "Four leaf assertions and two parent tests fail on the old executor; restoration is independently verified. The frozen reconciler rejects seven generated return paths outside the source map before receipt classification. Formal acceptance remains rejected.",
+      "evidence": [
+        {
+          "path": "audit/reality/workers/integration-05-independent-negative-control-review.json",
+          "sha256": "a0d6b4b714de9059772d7ece942a0c2a3106e7d067ceb440fcedc5a11c1ec1fc",
+          "bytes": 33684
+        }
+      ]
+    },
+    {
+      "id": "architecture-h1-h2-h3",
+      "status": "H3_PROTOTYPE_PREFERRED",
+      "result": "H1 and H3 each had nine valid samples. H2 had eight of nine, with unresolved cleanup in its failed sample. The preregistered criteria prefer H3 within the synthetic SSH prototype; production integration remains unproven.",
+      "evidence": [
+        {
+          "path": "audit/reality/architecture-verification-02.json",
+          "sha256": "f9e086eaaff5f9a338d22f010010c0e197c97666de37fe450e058b3eb7912e46",
+          "bytes": 3897
+        },
+        {
+          "path": "audit/reality/workers/architecture-evidence-independent-review-02.json",
+          "sha256": "24f1bb27637edc79f68f3c5de1243031557b0eb36c901e54589d4b10afcebcf0",
+          "bytes": 20517
+        }
+      ]
+    },
+    {
+      "id": "head-isolation",
+      "status": "PASS_PREREQUISITE_ONLY",
+      "result": "The head passed the rootless bubblewrap prerequisite. This capability observation is separate from application acceptance.",
+      "evidence": [
+        {
+          "path": "audit/reality/workers/head-isolation-result.json",
+          "sha256": "4843307ec205c61b891bdd5e18fbe324b939bb0a93bf2547e6f51fcc769ccc76",
+          "bytes": 9062
+        }
+      ]
+    },
+    {
+      "id": "real-nexus-two-sentry04",
+      "status": "FAIL_PRODUCT_DEFECTS",
+      "result": "The resolver and HTTP error harness repairs passed red/green checks. Actual source05 agents cannot register before startup frames, and DDoS accounting leaks. Seven protocol checks remain blocked; process-group and temporary-state cleanup were confirmed.",
+      "evidence": [
+        {
+          "path": "audit/reality/workers/infrastructure-04-result.json",
+          "sha256": "688df70ed6c2d66890141b28d0236156928f718ccffc38dd075b7953c7eca3a5",
+          "bytes": 28349
+        }
+      ]
+    },
+    {
+      "id": "packet-worker06",
+      "status": "PASS_FOCUSED_29",
+      "result": "29 focused tests passed with zero skips. The old worker fails the new minimum-test regressions. The combined suite and live adapter remain pending.",
+      "evidence": [
+        {
+          "path": "audit/reality/workers/packet-worker-06-repair-review.json",
+          "sha256": "42035ab2e882a6e95960017f563fbb3ea7a6b5065a01c2f985c5f45a8bca0926",
+          "bytes": 7664
+        }
+      ]
+    },
+    {
+      "id": "elastic-core06",
+      "status": "PASS_FOCUSED_46_WITH_CAUSAL_PREIMAGE",
+      "result": "46 focused tests pass with zero skips. Four selected regressions fail by assertion against the exact preimage. The first incomplete fixture attempt is preserved as a harness failure; the corrected run binds source and tests. Live adapter acceptance remains separate.",
+      "evidence": [
+        {
+          "path": "audit/reality/workers/elastic-scheduler-core-repair.json",
+          "sha256": "6d4cd3d3e5c75d149b42f2ad134201bdefca5e0f924a2db6d553d9ce996fa40d",
+          "bytes": 114183
+        }
+      ]
+    },
+    {
+      "id": "distributed-execution05",
+      "status": "OBSERVED_RECEIPTS_NOT_CPU_UTILIZATION",
+      "result": "22 original jobs produced receipts from 19 execution labels. Cross-host wall clocks were not verified as synchronized. Physical ownership and CPU utilization remain unknown.",
+      "evidence": [
+        {
+          "path": "audit/reality/swarm-execution-05.json",
+          "sha256": "4f5940d67a35de2a2640326fb156e3ec7fb3e0de06a8d6b585551d7a5d445d49",
+          "bytes": 7802
+        }
+      ]
+    },
+    {
+      "id": "offload-current",
+      "status": "RECOVERED_AFTER_TWO_FAILURES",
+      "result": "The main VPS sync and fallback attempts failed without running tests. A subsequent source06-stage status command passed and reported15HTTP-serving endpoints,4provider-auth failures and one local head entry. SSH/capacity eligibility is checked separately.",
+      "evidence": [
+        {
+          "path": "audit/reality/offload-transport-20261207-01.json",
+          "sha256": "41682d1cc14ee56e04a4c494136a579a18c9583a448da703d7a65edbee4c03a3",
+          "bytes": 1204
+        },
+        {
+          "path": "audit/reality/offload-recovery-20261207-01.json",
+          "sha256": "b05484444cb76c5a8334fcfbea0e03e14e5add4624e216341e9fe0aee48cb3d3",
+          "bytes": 1035
+        }
+      ]
+    },
+    {
+      "id": "elastic-adapter-fixtures06",
+      "status": "PASS_FOCUSED_71_AWAITING_INDEPENDENT_REVIEW",
+      "result": "Actual frozen source06 SSH adapter suite executed71 tests with no skips, exit0. Source/receipt acceptance awaits independent review. This is not a live distributed execution result.",
+      "evidence": [
+        {
+          "path": "audit/reality/raw/integration-06/focused-summary.json",
+          "sha256": "d68e78a2761bb944207db7f2e68620fbdb56ed68501b7207cf86d4907280a2a5",
+          "bytes": 1315
+        },
+        {
+          "path": "audit/reality/raw/integration-06/INTEGRATION-06-SSH-ADAPTER-2246385-1796663732459403433.json.z",
+          "sha256": "8b68cf99747cde987251f445cf6a7402e5556fbf0a0df0452268e9c7474eda70",
+          "bytes": 81627
+        },
+        {
+          "path": "audit/reality/integration-source-06.json",
+          "sha256": "d24a94fc0591f64bbd7b2acd2ebf9d6f0e11d3025b9102ca694bb3462fa57ff3",
+          "bytes": 89087
+        }
+      ]
+    },
+    {
+      "id": "elastic-live06",
+      "status": "FAILED_NO_TASK_ADMISSION",
+      "result": "Actual300-second controller run exited2. Nineteen registered peers all had capacity unavailable: ValueError; zero successful inspections, ten pending tasks, zero attempts and zero receipts. Diagnosis is in progress; no live worker execution or utilization is established.",
+      "evidence": [
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/execution.json",
+          "sha256": "8ebc4772d6d442b401dd6f1e1090b52fb676a6aefda39c750b26251b605f20eb",
+          "bytes": 1115
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/result.json",
+          "sha256": "8fe5da175df73a04d29ccd11bd36bcda71677415dd4430dc944da1bdb63be51f",
+          "bytes": 6444
+        },
+        {
+          "path": "audit/reality/raw/integration-06/elastic-live-attempt-01/checkpoint.json",
+          "sha256": "c07fa87ca20656cc7df719e73814b61e008943397ce832ee89a5c47516ef7831",
+          "bytes": 824090
+        }
+      ]
+    },
+    {
+      "id": "bounded-lexical-claims02",
+      "status": "ALL_REPORTED_DISPOSITIONS_WITH_82_PROVENANCE_REJECTIONS",
+      "result": "All933 lexical candidate IDs have reported finalized dispositions, with851 strictly accepted provenance and82 rejected provenance retained as authored data. There are no unreviewed lexical IDs; this does not establish exhaustive semantic or source review.",
+      "evidence": [
+        {
+          "path": "audit/reality/claim-adjudication-02.json",
+          "sha256": "03f117c6f80e38b5d485712d1589c9ce2c88202565b9c107add4823744f92250",
+          "bytes": 6298051
+        }
+      ]
+    }
+  ],
+  "pending": [
+    "Diagnose actual source06 capacity ValueError, repair causally if confirmed, validate new live cohort and the unexecuted ten suites",
+    "Rebind82 exact claim provenance failures without erasing retained rejection evidence",
+    "Actual nine-artifact unsigned release build review",
+    "Source07 Sentry startup and Nexus DDoS repairs, causal regressions and real infrastructure rerun",
+    "Whole-source and atomic semantic claim coverage",
+    "Current source/evidence index, final preservation, release, rollback and soak validation"
+  ],
+  "production_deployment_performed": false,
+  "updated_utc": "2026-12-07T17:27:40.079Z"
+}

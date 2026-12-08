@@ -400,7 +400,11 @@ func (pm *PermissionManager) CreateUser(label, role string) (*User, error) {
 func (pm *PermissionManager) GetUser(id string) *User {
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()
-	return pm.users[id]
+	if u := pm.users[id]; u != nil {
+		snapshot := *u
+		return &snapshot
+	}
+	return nil
 }
 
 // GetUserByLabel returns a user by label.
@@ -409,7 +413,8 @@ func (pm *PermissionManager) GetUserByLabel(label string) *User {
 	defer pm.mu.RUnlock()
 	for _, u := range pm.users {
 		if u.Label == label {
-			return u
+			snapshot := *u
+			return &snapshot
 		}
 	}
 	return nil
@@ -422,7 +427,8 @@ func (pm *PermissionManager) ListUsers() []*User {
 	out := make([]*User, 0, len(pm.users))
 	for _, u := range pm.users {
 		if u.Active {
-			out = append(out, u)
+			snapshot := *u
+			out = append(out, &snapshot)
 		}
 	}
 	return out
@@ -438,15 +444,25 @@ func (pm *PermissionManager) DeleteUser(id string) error {
 		return fmt.Errorf("user not found: %s", id)
 	}
 
-	// Soft delete
-	_, err := pm.db.Exec("UPDATE users SET active=0 WHERE id=?", id)
+	// Revoke persisted sessions in the same transaction as the soft delete.
+	tx, err := pm.db.Begin()
 	if err != nil {
 		return fmt.Errorf("delete user: %w", err)
 	}
+	defer tx.Rollback()
+	if _, err := tx.Exec("UPDATE users SET active=0 WHERE id=?", id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM sessions WHERE user_label=?", user.Label); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM device_permissions WHERE user_id=?", id); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
 	user.Active = false
-
-	// Remove all device permissions for this user
-	_, _ = pm.db.Exec("DELETE FROM device_permissions WHERE user_id=?", id)
 	delete(pm.perms, id)
 
 	slog.Info("Deleted user", "id", id, "label", user.Label)
@@ -527,8 +543,12 @@ func (pm *PermissionManager) GetDevicePermission(userID, deviceID string) Permis
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()
 
+	if u := pm.users[userID]; u == nil || !u.Active {
+		return NewPermissionSet(false)
+	}
+
 	// Admin role has full access to everything
-	if u, ok := pm.users[userID]; ok && u.Role == RoleAdmin {
+	if u, ok := pm.users[userID]; ok && u.Active && u.Role == RoleAdmin {
 		return TemplateFullControl.Clone()
 	}
 
@@ -601,9 +621,12 @@ func (pm *PermissionManager) CanUserAccessDevice(userID, deviceID string) bool {
 func (pm *PermissionManager) ListAccessibleDevices(userID string) []string {
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()
+	if u := pm.users[userID]; u == nil || !u.Active {
+		return []string{}
+	}
 
 	// Admin can access everything (returned as nil → caller treats as "all")
-	if u, ok := pm.users[userID]; ok && u.Role == RoleAdmin {
+	if u, ok := pm.users[userID]; ok && u.Active && u.Role == RoleAdmin {
 		return nil // nil means "all devices"
 	}
 

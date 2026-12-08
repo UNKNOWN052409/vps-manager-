@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+  "runner_exit_code": 0,
+  "receipt": "INTEGRATION-06-SSH-ADAPTER-2246385-1796663732459403433.json.z",
+  "receipt_sha256": "8b68cf99747cde987251f445cf6a7402e5556fbf0a0df0452268e9c7474eda70",
+  "all_expected": true,
+  "source_same": null,
+  "command_results": [
+    {
+      "exit_code": 0,
+      "process_returncode": 0,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "output_limit_bytes": 4194304,
+      "captured_output_bytes": 10629,
+      "observed_output_bytes": {
+        "stdout": 0,
+        "stderr": 10629
+      },
+      "output_complete": true,
+      "process_cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_elastic_ssh.py",
+        "-v"
+      ],
+      "cwd": ".",
+      "seconds": 4.893801975995302,
+      "test_counts": {
+        "format": "python-unittest",
+        "valid": true,
+        "tests_run": 71,
+        "skipped": 0,
+        "tests_executed": 71
+      },
+      "matches_expectation": true
+    }
+  ]
+}

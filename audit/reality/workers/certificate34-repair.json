@@ -1,0 +1,778 @@
+{
+  "schema": 1,
+  "task": "R34",
+  "run_id": "source09-certificate34-20261208-be7152e4",
+  "status": "HARNESS_CERTIFICATE_TIMEOUT_REPAIRED_FROZEN_SOURCE09_APPLICATION_PASS",
+  "recorded_at": "2026-12-07T20:28:42.169Z",
+  "scope": {
+    "repository": "D:/all project/vps manager-latest",
+    "production_source_edits": 0,
+    "package_edits": 0,
+    "new_builds": 0,
+    "deployments": 0,
+    "root_application_launches": 0,
+    "central_index_edits": 0,
+    "production_main_go_owner": "agent25",
+    "r39_review_started": false,
+    "ownership_retained": "SOURCE09 application probe/harness and R34 audit evidence"
+  },
+  "changed_files": [
+    {
+      "path": "scripts/reality/infrastructure_probe.py",
+      "before_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+      "after_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+      "changes": [
+        "Resolve certificate path from explicit state base plus data/nexus-id/nexus-cert.pem, honoring FABRIC_STATE_DIR precedence over NEXUS_DATA_DIR.",
+        "Retain separate bounded sanitized stdout/stderr with stream hashes and raw byte counts.",
+        "Persist phase-specific snapshots before process cleanup and export them before temporary directory removal; preserve reaping even if capture fails."
+      ]
+    },
+    {
+      "path": "scripts/reality/test_infrastructure_certificate34.py",
+      "before": null,
+      "after_sha256": "35792129a1806c4f483be8e88d3188df7e8b12260df70cb3411774cfd95291c0",
+      "tests_added": 20
+    }
+  ],
+  "root_cause": {
+    "classification": "HARNESS_STALE_CERTIFICATE_PATH",
+    "production_startup_failure": false,
+    "old_wait_template": "/work/nexus/data_<nexus_id>/nexus-cert.pem",
+    "actual_source09_template": "<FABRIC_STATE_DIR or NEXUS_DATA_DIR>/data/<nexus_id>/nexus-cert.pem",
+    "configured_environment": {
+      "FABRIC_STATE_DIR": "/work/nexus/state",
+      "NEXUS_DATA_DIR": "/work/nexus/data"
+    },
+    "frozen_source_rule": "filepath.Join(fabricStateBase(), \"data\", nexusID, \"nexus-cert.pem\")",
+    "baseline": {
+      "expected_legacy_path": "/work/nexus/data_probe-17f1b23ad195/nexus-cert.pem",
+      "legacy_exists": false,
+      "actual_path": "/work/nexus/state/data/probe-17f1b23ad195/nexus-cert.pem",
+      "actual_exists": true,
+      "legacy_deadline_seconds": 20.0753,
+      "probe_exit": 1,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 5
+      },
+      "denominator": 6,
+      "nexus_alive_before_cleanup": true,
+      "verified_tls_health": {
+        "observed": {
+          "certificate_sha256": "396cbc7caeab9c322e2b50ca0c5733467ffb7f4c5934a5f8bcbf6b517488e3b7",
+          "hostname_verification": true,
+          "http_status": 200,
+          "nexus_id": "probe-17f1b23ad195",
+          "verify_mode": 2
+        },
+        "status": "PASS"
+      },
+      "untrusted_tls_rejected": {
+        "observed": {
+          "untrusted_certificate_rejected": true
+        },
+        "status": "PASS"
+      }
+    },
+    "repair": "Use the actual configured SOURCE09 state directory rule. No certificate copy, TLS verification bypass, rootless relaxation or production code change."
+  },
+  "source_binding": {
+    "schema": 1,
+    "run_id": "source09-certificate34-20261208-be7152e4",
+    "frozen_run_id": "application09-20261208-0302e2af",
+    "archive": {
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af/source09-packet.json.z",
+      "sha256": "0302e2af3eb7bf61b339c97f5449fcffb2f717c853ad60a121e6bc8bc3c64200",
+      "bytes": 2708201
+    },
+    "oracle": {
+      "path": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application09-20261208-0302e2af/format-oracle-09.json",
+      "sha256": "2057cb8d5168c5dc61bdb1f5e8590384f14f99e0c5250426ecf46854fe8196cf",
+      "formatted_closure_file_count": 766
+    },
+    "compiled_bundle": {
+      "origin_path": "/root/projects/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-compiled-bundle.tar.gz",
+      "sha256": "37e8e19d004e502fb25d9c5e997567897473e986d87a9a76ad3f22ef58431b0f",
+      "bytes": 26894091
+    },
+    "compiled_manifest": {
+      "sha256": "7c1c28809acda04e3d67bcf1a7090560b18852a50e20f7cdc0cc1680392d68bc",
+      "source_file_count": 703,
+      "all_manifest_files_match_formatted_oracle": true
+    },
+    "binding_explanation": "The source archive identifies the sealed packet. The compile receipt binds its accepted gofmt result to all 766 oracle files. The embedded infrastructure manifest covers a 703-file subset, all matching that oracle. Every R34 application driver verified all 766 accepted source hashes and both compiled binary hashes before and after execution. The repaired harness is an explicitly separate overlay; no frozen source was rewritten.",
+    "critical_frozen_sources": {
+      "nexus/cmd/server/main.go": "d66844361c4bb3bf1f730b6a7f35a9e6cdc5afdd63660517b431219be3b68b31",
+      "sentry/cmd/agent/main.go": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "sentry/cmd/client/main.go": "c66c13da2a1296a0e54a889adeea3be9af8db38dec9ea9768a32425c3fe8578d"
+    },
+    "binaries": {
+      "nexus": "96161ed77c30a357c6f7d515bf53a1a7c961162e0bf9f457162861b97b5c548d",
+      "sentry": "23851882881b5b827774bd702f5d4b9bbe3cff5fa92e4b124b2fecf76a3bc4f4"
+    },
+    "frozen_probe_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+    "repaired_probe_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+    "new_test_sha256": "35792129a1806c4f483be8e88d3188df7e8b12260df70cb3411774cfd95291c0",
+    "original_driver_sha256": "9beef05a48e9428dedd1e4c5f08a7774ec1b6116f359d7ab248bda386c01a8c3",
+    "original_build_receipt": {
+      "path": "audit/reality/raw/source09-resume-20261208/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-build-receipt.json",
+      "sha256": "91283c66e67010b3bc8fa2ad168acd5f5340c85937d975910aa2175f6efcf13e",
+      "status": "BUILD_PASS_SOURCE_BOUND",
+      "node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "go_version": "go version go1.26.3 linux/amd64",
+      "commands": [
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-o",
+            "/tmp/application09-20261208-0302e2af-n01zyjec/source/bin/nexus",
+            "./cmd/server"
+          ],
+          "exit_code": 0,
+          "label": "nexus-build",
+          "seconds": 5.625695296912454,
+          "stderr": "nexus-build.stderr.log",
+          "stderr_bytes": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "nexus-build.stdout.log",
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-o",
+            "/tmp/application09-20261208-0302e2af-n01zyjec/source/bin/sentry",
+            "./cmd/agent"
+          ],
+          "exit_code": 0,
+          "label": "sentry-build",
+          "seconds": 2.1639972570119426,
+          "stderr": "sentry-build.stderr.log",
+          "stderr_bytes": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "sentry-build.stdout.log",
+          "stdout_bytes": 0,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ]
+    },
+    "new_builds": 0,
+    "expected_authenticated_head": "vps-5a8c6940",
+    "head_gate": "Existing authenticated ms-offload route; head orchestration requires hostname vps-5a8c6940 and effective UID 0 before accessing inventory. Application processes drop groups and run UID/GID 65534 with zero effective/permitted capabilities, private PID/network namespaces and a read-only packet.",
+    "current_or_release09_equivalence_claimed": false
+  },
+  "validation": {
+    "compile": {
+      "new_builds": 0,
+      "original_nexus_compile_exit": 0,
+      "original_sentry_compile_exit": 0
+    },
+    "red_contracts": {
+      "name": "frozen_probe_red_contract_batch",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch-receipt.json",
+      "exit_code": 1,
+      "tasks": 20,
+      "distinct_nodes": 20,
+      "tests": 20,
+      "passed": 0,
+      "failures": 1,
+      "errors": 19,
+      "skipped": 0,
+      "all_attempts": [
+        {
+          "job": "job-000",
+          "node": "node-16",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-001",
+          "node": "node-10",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-002",
+          "node": "node-20",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-003",
+          "node": "node-13",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-004",
+          "node": "node-12",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-005",
+          "node": "node-01",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-006",
+          "node": "node-09",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-007",
+          "node": "node-19",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-008",
+          "node": "node-15",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-009",
+          "node": "node-14",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-010",
+          "node": "node-03",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-011",
+          "node": "node-05",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-012",
+          "node": "node-08",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-013",
+          "node": "node-07",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-014",
+          "node": "node-18",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-015",
+          "node": "node-06",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-016",
+          "node": "node-17",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-017",
+          "node": "node-11",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-018",
+          "node": "node-02",
+          "exit": 1,
+          "attempts": 1
+        },
+        {
+          "job": "job-019",
+          "node": "node-04",
+          "exit": 1,
+          "attempts": 1
+        }
+      ],
+      "stdout": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch.stdout.log",
+      "stderr": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch.stderr.log"
+    },
+    "repaired_contracts": {
+      "name": "repaired_probe_contract_batch",
+      "receipt": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch-receipt.json",
+      "exit_code": 0,
+      "tasks": 20,
+      "distinct_nodes": 20,
+      "tests": 32,
+      "passed": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "all_attempts": [
+        {
+          "job": "job-000",
+          "node": "node-19",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-001",
+          "node": "node-01",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-002",
+          "node": "node-13",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-003",
+          "node": "node-15",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-004",
+          "node": "node-20",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-005",
+          "node": "node-07",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-006",
+          "node": "node-05",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-007",
+          "node": "node-10",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-008",
+          "node": "node-14",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-009",
+          "node": "node-17",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-010",
+          "node": "node-16",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-011",
+          "node": "node-09",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-012",
+          "node": "node-06",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-013",
+          "node": "node-18",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-014",
+          "node": "node-02",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-015",
+          "node": "node-03",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-016",
+          "node": "node-11",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-017",
+          "node": "node-12",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-018",
+          "node": "node-08",
+          "exit": 0,
+          "attempts": 1
+        },
+        {
+          "job": "job-019",
+          "node": "node-04",
+          "exit": 0,
+          "attempts": 1
+        }
+      ],
+      "stdout": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch.stdout.log",
+      "stderr": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch.stderr.log"
+    },
+    "minimal_startup": {
+      "passed": 6,
+      "failed": 0,
+      "denominator": 6,
+      "probe_exit": 0,
+      "certificate_wait_seconds": 0.0002,
+      "actual_certificate_path": "/work/nexus/state/data/probe-c356b84f9fc2/nexus-cert.pem",
+      "legacy_path_present": false,
+      "sentry_started": false,
+      "rootless": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "euid": 65534,
+        "gid": 65534,
+        "groups": [],
+        "uid": 65534
+      }
+    },
+    "full_application": {
+      "passed": 21,
+      "failed": 0,
+      "denominator": 21,
+      "probe_exit": 0,
+      "status": "PASS",
+      "required_checks_passed": true,
+      "nexus_processes": 1,
+      "sentry_processes": 2,
+      "checks": {
+        "cleanup": "PASS",
+        "device_admin_denied": "PASS",
+        "disconnect": "PASS",
+        "disconnect_process_stopped": "PASS",
+        "enrollment": "PASS",
+        "enrollment_replay": "PASS",
+        "exec_false": "PASS",
+        "exec_timeout": "PASS",
+        "exec_true": "PASS",
+        "health": "PASS",
+        "heartbeats": "PASS",
+        "http_admin_auth": "PASS",
+        "http_no_auth": "PASS",
+        "http_wrong_auth": "PASS",
+        "isolation": "PASS",
+        "manifest": "PASS",
+        "multi_peer_exec": "PASS",
+        "nexus_process": "PASS",
+        "sentry_processes": "PASS",
+        "timeout_process_stopped": "PASS",
+        "tls_verification": "PASS"
+      },
+      "scope": "One physical host; two real Sentry processes; exact accepted frozen binaries and source closure with explicit repaired-harness overlay.",
+      "capabilities": {
+        "mtls": {
+          "reason": "client certificate path not exercised",
+          "status": "BLOCKED"
+        },
+        "physical_multi_host": {
+          "reason": "master must orchestrate separate hosts; this runner uses one host",
+          "status": "BLOCKED"
+        },
+        "privileged_lxc_storage": {
+          "reason": "intentionally outside authorized probe scope",
+          "status": "BLOCKED"
+        }
+      },
+      "cleanup": {
+        "elapsed_seconds": 3.067,
+        "observed": {
+          "all_groups_gone": true,
+          "count": 3
+        },
+        "status": "PASS"
+      },
+      "supervisor": {
+        "deadline_or_output_bound_hit": false,
+        "output_overflow": false,
+        "pid": 2602841,
+        "pid_scope": "host namespace supervisor",
+        "reaped": true,
+        "returncode": 0,
+        "stderr_preview": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "temporary_state_removed": true,
+      "process_exits": [
+        {
+          "name": "nexus",
+          "returncode": -9,
+          "group_gone": true,
+          "log_overflow": false
+        },
+        {
+          "name": "probe-peer-1-c9daf421",
+          "returncode": 0,
+          "group_gone": true,
+          "log_overflow": false
+        },
+        {
+          "name": "probe-peer-2-7b2ce2c0",
+          "returncode": 0,
+          "group_gone": true,
+          "log_overflow": false
+        }
+      ],
+      "nexus_cleanup_note": "SIGKILL (-9) after the bounded 3-second shutdown grace; process group confirmed gone. Both Sentries exited 0. Supervisor reaped with exit 0."
+    }
+  },
+  "logging": {
+    "sanitized_stdout_stderr_retained": true,
+    "before_process_cleanup_verified": true,
+    "exported_before_temporary_cleanup": true,
+    "repaired_log_event_stream_hash_checks": 30,
+    "repaired_log_hash_mismatches": 0,
+    "full_before_cleanup_directory": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/result-full/evidence.json.logs/before_process_cleanup",
+    "full_after_reap_directory": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/result-full/evidence.json.logs/after_process_reap",
+    "minimal_before_cleanup_directory": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/result-configured/artifacts/startup_deadline_before_cleanup",
+    "first_r34_diagnostic_stderr_snapshot_mismatches": 2,
+    "first_r34_diagnostic_gap": "First diagnostic logging overlay reused a stream pathname across phases. Its final stderr bytes are retained, but two earlier stderr snapshot hashes no longer match that path. This failed attempt was retained. The repaired helper uses per-phase paths and both subsequent real runs have zero retained-log hash mismatches.",
+    "historical_r26_gap": "Original failed application receipt retained log digests only. Its original stdout/stderr bytes cannot be reconstructed. Fresh R34 runtime logs are distinct evidence, not replacement bytes for the original run."
+  },
+  "persisted_sentry": {
+    "available": true,
+    "local_path": "D:/all project/vps manager-latest/audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4/source09-compiled-sentry",
+    "head_path": "/root/projects/source09-certificate34-20261208-be7152e4/source09-compiled-sentry",
+    "head": "vps-5a8c6940",
+    "bytes": 12455305,
+    "sha256": "23851882881b5b827774bd702f5d4b9bbe3cff5fa92e4b124b2fecf76a3bc4f4",
+    "elf_magic": "7f454c46",
+    "origin_bundle": "/root/projects/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-compiled-bundle.tar.gz",
+    "origin_bundle_sha256": "37e8e19d004e502fb25d9c5e997567897473e986d87a9a76ad3f22ef58431b0f",
+    "origin_member": "source/bin/sentry",
+    "original_compile_receipt": "audit/reality/raw/source09-resume-20261208/source09-r26-recovery-20261208-a550ca72/application/application09-20261208-0302e2af-build-receipt.json",
+    "original_compile_receipt_sha256": "91283c66e67010b3bc8fa2ad168acd5f5340c85937d975910aa2175f6efcf13e",
+    "original_compile": {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/tmp/application09-20261208-0302e2af-n01zyjec/source/bin/sentry",
+        "./cmd/agent"
+      ],
+      "exit_code": 0,
+      "label": "sentry-build",
+      "seconds": 2.1639972570119426,
+      "stderr": "sentry-build.stderr.log",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "sentry-build.stdout.log",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false
+    },
+    "original_compile_node": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+    "go_version": "go version go1.26.3 linux/amd64",
+    "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "original_temporary_output_path_persists": false,
+    "retained_copy_hash_verified": true,
+    "rebuild_performed": false,
+    "copied_into_npm_package": false,
+    "current_transitive_closure_or_release09_equivalence_verified": false
+  },
+  "historical_partition": {
+    "immutable_r26_worker": {
+      "path": "audit/reality/workers/source09-resume26.json",
+      "sha256": "51e21482594e6b731677055fe8b7b09340ef4f293852385eda26438be921fa47",
+      "unchanged": true
+    },
+    "original_application": {
+      "required_checks_passed": false,
+      "sentry_started": 0,
+      "observations": {
+        "PASS": 4,
+        "FAIL": 1,
+        "BLOCKED": 17,
+        "total": 22
+      },
+      "note": "21 required checks plus one outer-execution-failure observation. The original failed receipt is unchanged."
+    },
+    "fresh_r34_application": {
+      "required_checks_passed": true,
+      "sentry_started": 2,
+      "passed": 21,
+      "denominator": 21
+    },
+    "prior_regressions": {
+      "rerun_in_r34": false,
+      "jobs": 27,
+      "passed_jobs": 24,
+      "failed_jobs": 3,
+      "distinct_go": {
+        "total": 588,
+        "PASS": 576,
+        "FAIL": 3,
+        "SKIP": 9
+      },
+      "all_named_go": {
+        "total": 863,
+        "PASS": 851,
+        "FAIL": 3,
+        "SKIP": 9
+      },
+      "selected_denominator": 599,
+      "selected_missing_untagged": 11,
+      "python_passed": 32,
+      "failing_cases": [
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_MemberSessionMatrix"
+      ],
+      "failure": "POST /api/auth/session returned 404 in the prior immutable run.",
+      "production_fix_owner": "agent25",
+      "note": "The R34 full application pass does not exercise these session-route regression cases and does not reclassify their old failures."
+    }
+  },
+  "integrity": {
+    "remote_files_verified": 79,
+    "remote_file_hash_mismatches": 0,
+    "active_owned_application_processes": [],
+    "source_oracle_files_verified_before_after_each_application_run": 766,
+    "manifest_subset_files": 703,
+    "manifest_subset_mismatches": 0,
+    "all_repaired_log_stream_hashes_verified": true,
+    "current_edited_files_match_tested_copies": true,
+    "original_packet_driver_and_r26_worker_hashes_preserved": true
+  },
+  "attempt_ledger": "audit/reality/raw/certificate34/07-attempts.json",
+  "evidence": [
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4/legacy-receipt.json",
+      "bytes": 1121,
+      "sha256": "4f14d0756ff6cbc7f140258c200b0036f6176220fa7e5b86969bb666fe2d7a8f"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4/result-legacy/artifacts/startup-result.json",
+      "bytes": 7420,
+      "sha256": "91bf2b591c771eccc13a1cfe278ebbdc12dea59c9152b59668d95659ef8544d2"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/legacy-batch-receipt.json",
+      "bytes": 658,
+      "sha256": "25eba885d32afbf289881f1595b4d529c619693e0e533491ddbad1bcf9dae5e7"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/fixed-batch-receipt.json",
+      "bytes": 656,
+      "sha256": "5a9b66c2878bf71123cb6c673b39b7a3b407dd0bfe18bb27191bb51f728f9f22"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/configured-receipt.json",
+      "bytes": 1124,
+      "sha256": "cd9b5e0a65eecd08676d72477584032fcb9c00a2cbed31c3e0eadcb78ab0a131"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-verify/result-configured/artifacts/startup-result.json",
+      "bytes": 7539,
+      "sha256": "2606c0ac9c17b539d1645879dee0ae6a04ecc4e5029c62ffa75b2b5bfe2f28af"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/full-receipt.json",
+      "bytes": 1118,
+      "sha256": "72ccf810d92a1fd23b617a4838dd5e7f109f3bbc537abf962343c07db616dcae"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/result-full/evidence.json",
+      "bytes": 117105,
+      "sha256": "001daccfbc80d73ca2e0f8defbecceed42fab8085f9704c7ccd5181ea28ca446"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/source09-certificate34-20261208-be7152e4-application/remote-artifacts-manifest.json",
+      "bytes": 17406,
+      "sha256": "42162b6a349cdba86d920565324bf15028d605cf5fcbac9bf7f59a7e57c780a9"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/05-integrity-verification.json",
+      "bytes": 4472,
+      "sha256": "2d907c27879d8e2399e88eec1742132d215439ae4436f0d4e54c08263156eb6c"
+    },
+    {
+      "path": "audit/reality/raw/certificate34/06-source-binding.json",
+      "bytes": 4864,
+      "sha256": "e9c306709aa817182f5208bcb54f5f2ad60ee3e23131711fd88026778ce92544"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "PHYSICAL_MULTI_HOST",
+      "status": "UNVERIFIED",
+      "detail": "master must orchestrate separate hosts; this runner uses one host"
+    },
+    {
+      "id": "MTLS",
+      "status": "UNVERIFIED",
+      "detail": "client certificate path not exercised"
+    },
+    {
+      "id": "PRIVILEGED_LXC_STORAGE",
+      "status": "OUT_OF_SCOPE",
+      "detail": "intentionally outside authorized probe scope"
+    },
+    {
+      "id": "SESSION_REGRESSIONS",
+      "status": "PRIOR_FAILURES_RETAINED",
+      "detail": "Three prior session-route failures remain separate; agent25 owns production main.go; no R34 production edit or regression rerun."
+    },
+    {
+      "id": "CURRENT_SENTRY_CLOSURE_AND_RELEASE09",
+      "status": "MAIN_COMPARISON_PENDING",
+      "detail": "Accepted SOURCE09 binary byte origin is proven. Current transitive closure and old release09 artifact equivalence require main to compare independently before copying; npm artifact remains untouched."
+    },
+    {
+      "id": "ORIGINAL_R26_RUNTIME_LOG_BYTES",
+      "status": "IRRECOVERABLE_HISTORICAL_GAP",
+      "detail": "Original digest-only log receipt cannot supply original raw bytes. Fresh sanitized real process streams are retained for R34."
+    },
+    {
+      "id": "FIRST_R34_PRE_CLEANUP_STDERR_SNAPSHOTS",
+      "status": "RETAINED_FAILED_LOGGING_ATTEMPT",
+      "detail": "Two event snapshot hashes refer to an overwritten shared stderr pathname. Final bytes remain intact; repaired phase-separated minimal and full runs verified 30/30 stream-event hashes."
+    },
+    {
+      "id": "MSC_STATUS_INVENTORY",
+      "status": "NONBLOCKING_TOOL_DEFECT_RETAINED",
+      "detail": "msc status emitted KeyError: 'studio'. Drivers executed on the authenticated expected head and receipts were recovered; no duplicate active application run."
+    }
+  ]
+}

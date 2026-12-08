@@ -24,6 +24,67 @@ import os
 
 ROOT = r'C:\Users\Unkno\Videos\New folder\vps manager'
 
+# These maintenance transforms support default standard-library imports.
+# Mask Go literals/comments before looking for package selectors or call bounds.
+_GO_NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\[\s\S]|[^"\\])*"|\x27(?:\\[\s\S]|[^\x27\\])*\x27|`[^`]*`')
+
+
+def _go_code(source):
+    return _GO_NON_CODE.sub(
+        lambda m: ''.join('\n' if c == '\n' else ' ' for c in m.group()), source)
+
+
+def _sync_imports(source, required):
+    """Reconcile default imports; reject conflicting aliases before any file write."""
+    code = _go_code(source)
+    log_used = re.search(r'(?<![\w.])log\s*\.', code) is not None
+    present = {}
+    edits = []
+    for declaration in re.finditer(r'(?m)^[ \t]*import\b', code):
+        start = declaration.end()
+        while start < len(code) and source[start].isspace():
+            start += 1
+        block = start < len(code) and code[start] == '('
+        if block:
+            end = code.find(')', start)
+            if end < 0:
+                raise ValueError('unclosed Go import block')
+            body_start, body_end = start + 1, end
+        else:
+            end = source.find('\n', start)
+            if end < 0:
+                end = len(source)
+            body_start, body_end = start, end
+        body = source[body_start:body_end]
+        entries = list(re.finditer(
+            r'(?m)^[ \t]*(?:(?P<alias>[A-Za-z_]\w*|\.)[ \t]+)?"(?P<path>[^"\n]+)"[ \t]*;?', body))
+        for entry in reversed(entries):
+            package = entry.group('path')
+            alias = entry.group('alias')
+            if package == 'log' and alias is None and not log_used:
+                if block:
+                    body = body[:entry.start()] + body[entry.end():]
+                else:
+                    edits.append((declaration.start(), end, ''))
+                continue
+            present.setdefault(package, set()).add(alias)
+        if block and body != source[body_start:body_end]:
+            edits.append((body_start, body_end, body))
+    for package in required:
+        if package in present and present[package] != {None}:
+            raise ValueError('migration requires the default import name for ' + package)
+    for start, end, replacement in sorted(edits, reverse=True):
+        source = source[:start] + replacement + source[end:]
+    missing = sorted(set(required) - set(present))
+    if missing:
+        package = re.search(r'(?m)^[ \t]*package[ \t]+[A-Za-z_]\w*[^\n]*(?:\n|$)', _go_code(source))
+        if package is None:
+            raise ValueError('missing Go package declaration')
+        imports = '\nimport (\n' + ''.join('\t"' + p + '"\n' for p in missing) + ')\n'
+        source = source[:package.end()] + imports + source[package.end():]
+    return source
+
+
 def arg_key(a):
     a = a.strip()
     if a in ('err', 'e'): return 'err'
@@ -129,14 +190,8 @@ def convert_simple(path):
     
     result = '\n'.join(out)
     
-    # Add log/slog import if not present
-    if 'log/slog' not in result and old != result:
-        result = result.replace('"log/slog"\n', '')  # Remove if accidentally added
-        result = re.sub(r'("log"\n)', '"log"\n\t"log/slog"\n', result)
-    
-    # Remove unused "log" import if no more log.* calls
-    if 'log/slog' in result and 'log.' not in result:
-        result = re.sub(r'\t"log"\n', '', result)
+    if old != result:
+        result = _sync_imports(result, {'log/slog'})
     
     with open(path, 'w', encoding='utf-8') as f:
         f.write(result)
@@ -144,89 +199,94 @@ def convert_simple(path):
     print(f"  {os.path.relpath(path, ROOT)}: {total} calls converted")
     return old != result
 
-# ===== t2: bond.go (custom logger) =====
-bond_path = os.path.join(ROOT, 'nexus/internal/bandwidth_merger/bond/bond.go')
-print("=== t2: bond.go ===")
-with open(bond_path, 'r', encoding='utf-8') as f:
-    bond_content = f.read()
+def main(root=ROOT):
+    # ===== t2: bond.go (custom logger) =====
+    bond_path = os.path.join(root, 'nexus/internal/bandwidth_merger/bond/bond.go')
+    print("=== t2: bond.go ===")
+    with open(bond_path, 'r', encoding='utf-8') as f:
+        bond_content = f.read()
 
-# Replace imports: add log/slog
-bond_content = bond_content.replace('"log"', '"log/slog"')
+    # Replace imports: add log/slog
+    bond_content = bond_content.replace('"log"', '"log/slog"')
 
-# Replace log.Logger field declarations
-bond_content = bond_content.replace('log *log.Logger', 'slog *slog.Logger')
+    # Replace log.Logger field declarations
+    bond_content = bond_content.replace('log *log.Logger', 'slog *slog.Logger')
 
-# Replace init: log.New(...) → slog.New(slog.NewTextHandler(...))
-bond_content = bond_content.replace(
-    'log:       log.New(log.Writer(), "[Bond] ", log.LstdFlags|log.Lmicroseconds),',
-    'slog:      slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'
-)
-bond_content = bond_content.replace(
-    'log:     log.New(log.Writer(), "[BondSrv] ", log.LstdFlags|log.Lmicroseconds),',
-    'slog:    slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'
-)
+    # Replace init: log.New(...) → slog.New(slog.NewTextHandler(...))
+    bond_content = bond_content.replace(
+        'log:       log.New(log.Writer(), "[Bond] ", log.LstdFlags|log.Lmicroseconds),',
+        'slog:      slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'
+    )
+    bond_content = bond_content.replace(
+        'log:     log.New(log.Writer(), "[BondSrv] ", log.LstdFlags|log.Lmicroseconds),',
+        'slog:    slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})),'
+    )
 
-# Replace b.log.Printf → b.slog.Warn (structured), b.log.Print → b.slog.Info
-bond_content = bond_content.replace(
-    'b.log.Printf("Started on UDP :%d", b.port)',
-    'b.slog.Info("Started on UDP", "port", b.port)'
-)
-bond_content = bond_content.replace(
-    'b.log.Print("Stopped")',
-    'b.slog.Info("Stopped")'
-)
-bond_content = bond_content.replace(
-    'bs.log.Printf("Listening on UDP :%d", bs.port)',
-    'bs.slog.Info("Listening on UDP", "port", bs.port)'
-)
-bond_content = bond_content.replace(
-    'bs.log.Printf("read error: %v", err)',
-    'bs.slog.Warn("read error", "err", err)'
-)
-bond_content = bond_content.replace(
-    'bs.log.Printf("probe response to %s: %v", remote.String(), err)',
-    'bs.slog.Warn("probe response failed", "remote", remote.String(), "err", err)'
-)
+    # Replace b.log.Printf → b.slog.Warn (structured), b.log.Print → b.slog.Info
+    bond_content = bond_content.replace(
+        'b.log.Printf("Started on UDP :%d", b.port)',
+        'b.slog.Info("Started on UDP", "port", b.port)'
+    )
+    bond_content = bond_content.replace(
+        'b.log.Print("Stopped")',
+        'b.slog.Info("Stopped")'
+    )
+    bond_content = bond_content.replace(
+        'bs.log.Printf("Listening on UDP :%d", bs.port)',
+        'bs.slog.Info("Listening on UDP", "port", bs.port)'
+    )
+    bond_content = bond_content.replace(
+        'bs.log.Printf("read error: %v", err)',
+        'bs.slog.Warn("read error", "err", err)'
+    )
+    bond_content = bond_content.replace(
+        'bs.log.Printf("probe response to %s: %v", remote.String(), err)',
+        'bs.slog.Warn("probe response failed", "remote", remote.String(), "err", err)'
+    )
 
-# Replace package-level log.Printf calls
-bond_content = bond_content.replace(
-    'log.Printf("[Bond] init from env: %v", err)',
-    'slog.Warn("[Bond] init from env", "err", err)'
-)
-bond_content = bond_content.replace(
-    'log.Printf("[Bond] add peer %s: %v", server, err)',
-    'slog.Warn("[Bond] add peer failed", "server", server, "err", err)'
-)
-bond_content = bond_content.replace(
-    'log.Printf("[Bond] Connected to %s on :%d", server, port)',
-    'slog.Info("[Bond] Connected", "server", server, "port", port)'
-)
+    # Replace package-level log.Printf calls
+    bond_content = bond_content.replace(
+        'log.Printf("[Bond] init from env: %v", err)',
+        'slog.Warn("[Bond] init from env", "err", err)'
+    )
+    bond_content = bond_content.replace(
+        'log.Printf("[Bond] add peer %s: %v", server, err)',
+        'slog.Warn("[Bond] add peer failed", "server", server, "err", err)'
+    )
+    bond_content = bond_content.replace(
+        'log.Printf("[Bond] Connected to %s on :%d", server, port)',
+        'slog.Info("[Bond] Connected", "server", server, "port", port)'
+    )
 
-# Add os import (used in slog init handlers)
-if '"os"\n' not in bond_content:
-    bond_content = re.sub(r'("strconv"\n)', '"os"\n\t"strconv"\n', bond_content)
+    # Add os import (used in slog init handlers)
+    if '"os"\n' not in bond_content:
+        bond_content = re.sub(r'("strconv"\n)', '"os"\n\t"strconv"\n', bond_content)
 
-with open(bond_path, 'w', encoding='utf-8') as f:
-    f.write(bond_content)
+    with open(bond_path, 'w', encoding='utf-8') as f:
+        f.write(bond_content)
 
-print(f"  bond/bond.go: 8 calls converted")
+    print(f"  bond/bond.go: 8 calls converted")
 
-# ===== t3: remaining 9 files =====
-print("=== t3: remaining 9 files ===")
+    # ===== t3: remaining 9 files =====
+    print("=== t3: remaining 9 files ===")
 
-files = [
-    os.path.join(ROOT, 'nexus/internal/gpumanager/allocator.go'),
-    os.path.join(ROOT, 'nexus/internal/auth/auth.go'),
-    os.path.join(ROOT, 'nexus/internal/controller/reconciler.go'),
-    os.path.join(ROOT, 'nexus/internal/consensus/raft.go'),
-    os.path.join(ROOT, 'nexus/internal/cognitive/scheduler.go'),
-    os.path.join(ROOT, 'nexus/internal/bot/bot.go'),
-    os.path.join(ROOT, 'nexus/internal/capsule/capsule.go'),
-    os.path.join(ROOT, 'nexus/internal/deca/master.go'),
-    os.path.join(ROOT, 'nexus/internal/dkm/fabric.go'),
-]
+    files = [
+        os.path.join(root, 'nexus/internal/gpumanager/allocator.go'),
+        os.path.join(root, 'nexus/internal/auth/auth.go'),
+        os.path.join(root, 'nexus/internal/controller/reconciler.go'),
+        os.path.join(root, 'nexus/internal/consensus/raft.go'),
+        os.path.join(root, 'nexus/internal/cognitive/scheduler.go'),
+        os.path.join(root, 'nexus/internal/bot/bot.go'),
+        os.path.join(root, 'nexus/internal/capsule/capsule.go'),
+        os.path.join(root, 'nexus/internal/deca/master.go'),
+        os.path.join(root, 'nexus/internal/dkm/fabric.go'),
+    ]
 
-for f in files:
-    convert_simple(f)
+    for f in files:
+        convert_simple(f)
 
-print("Done")
+    print("Done")
+
+
+if __name__ == "__main__":
+    main()

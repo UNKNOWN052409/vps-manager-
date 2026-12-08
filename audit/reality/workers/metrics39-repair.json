@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "R39-TELEMETRY-CONTRACTS",
+  "recorded_at_utc": "2026-12-07T20:36:04.830Z",
+  "status": "BOUNDED_CURRENT_AND_RACE_PASS_INDEPENDENT_REVIEW_PENDING",
+  "reviewer_pending": "R43-METRICS-INDEPENDENT",
+  "production_files": [
+    {
+      "path": "sentry/internal/metrics/registry.go",
+      "before_sha256": "69f0fb9f6ae5a8ee97d6cefdb8b4ffe79b1fd26bef8f23f1018c03eefb97ef8f",
+      "after_sha256": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf"
+    },
+    {
+      "path": "sentry/internal/metrics/monitoring.go",
+      "before_sha256": "5fb2b38d87e4fb534d4d8c0639f4ef80a0d55ffd369630933ca5f85beae77898",
+      "after_sha256": "b50fb9acbee506b10283f9dbc08542f0d51792943ea53c0f661b27c28b040a3d"
+    }
+  ],
+  "test_files": [
+    {
+      "path": "sentry/internal/metrics/reality39_test.go",
+      "before_sha256": "4db3a6e499436893623e9fa568a87b6a83cdbb9d6a789b41ab2f8267a77bbdb8",
+      "after_sha256": "fc7269b61dd52f8ca3018ba809744be8a7364dfcf433736bf05b1d958044af91"
+    },
+    {
+      "path": "sentry/internal/metrics/reality39_candidate_test.go",
+      "before_sha256": "63db2cd675928271a6fcfcd0fbd64accc49a8c9380860efcd29dbde05724a437",
+      "after_sha256": "49e6e5d462e65beddfbdbe2a9fed3a30482ffdc03afe1903d4a21217aaa2fb9f"
+    }
+  ],
+  "defects_addressed": [
+    "Metric identity includes sorted labels and cloned caller-owned maps",
+    "Fractional monotonic counter rejects negative/nonfinite input",
+    "Histogram exports cumulative buckets, +Inf=count and valid le labels",
+    "Monitor gauge samples expose source,unit,scope,observed_at,stale_at,status with expired/unavailable values as null in JSON",
+    "Network counter resets avoid uint64 underflow",
+    "Process thread count uses proc task count, unavailable proc observations remain unavailable",
+    "Reporter and system monitor Start/Stop become idempotent and restartable"
+  ],
+  "source_bound_runs": {
+    "attempt01": {
+      "archive_sha256": "ab1ab8454c188439f03fea49b62f45d6002b199e1c2734f1e2b12463db362c8a",
+      "raw": "audit/reality/raw/metrics39/attempt01",
+      "current": {
+        "roots_run": 25,
+        "pass": 25,
+        "fail": 0,
+        "skip": 0,
+        "exit": 0
+      },
+      "original": {
+        "compatible_new_roots": 11,
+        "pass": 1,
+        "fail": 10,
+        "skip": 0,
+        "exit": 1
+      },
+      "format_changes_expected": true
+    },
+    "formatted_followup": {
+      "archive_sha256": "c367780ea0da3333892171040a56e6066509a5ec5dedc79cae2a8a4b82834ef1",
+      "raw": "audit/reality/raw/metrics39/followup02",
+      "accepted_jobs": [
+        "METRICS39-FINAL",
+        "METRICS39-RACE"
+      ],
+      "each": {
+        "roots_run": 25,
+        "pass": 25,
+        "fail": 0,
+        "skip": 0,
+        "exit": 0
+      },
+      "other_jobs": "Scanner jobs in the same cohort are rejected and not part of metrics acceptance."
+    }
+  },
+  "causality": "Original uses identical11compatible new tests;3candidateonly helper tests cannot compile against old private helpers and are not included in the original denominator.",
+  "limitations": [
+    "Actual production cmd reachability is under independent trace; package repairs do not prove deployed telemetry usage.",
+    "Measured OS-visible quantities are not dedicated host capacity or cgroup entitlement.",
+    "No network goodput or physical host independence established.",
+    "Freshness currently uses local observation timestamps; no distributed clock or cryptographic source authentication claim.",
+    "No live deployment, frontend telemetry consumption or full fabric acceptance."
+  ]
+}

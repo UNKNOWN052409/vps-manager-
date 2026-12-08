@@ -1,0 +1,128 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "calls": [
+    {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-o",
+        "/tmp/scanner31-default-s6thmrvg/original-scanner",
+        "/tmp/scanner31-default-s6thmrvg/audit/reality/raw/scanner29/preimage/scanner.go"
+      ],
+      "binary_sha256": "e6732d1526fe48e97ea5d3258994e3f7c421eb080a4f601cdc00d40c15cf35f3",
+      "cwd": "/tmp/scanner31-default-s6thmrvg",
+      "exit_code": 0,
+      "source_sha256": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/scanner31-default-s6thmrvg/original-scanner"
+      ],
+      "case": "no_argument_default_root",
+      "cwd": "/tmp/scanner31-default-s6thmrvg/fixture",
+      "exit_code": 0,
+      "kind": "original",
+      "stderr": "",
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning .\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-B: 1\n  CAT-E: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] finding.go:2\n  Pattern: global func var\n  Snippet: var callback = func() {}\n\n[CAT-E] finding.go:2\n  Pattern: no-op func() {}\n  Snippet: var callback = func() {}\n\n"
+    },
+    {
+      "argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-o",
+        "/tmp/scanner31-default-s6thmrvg/current-scanner",
+        "/tmp/scanner31-default-s6thmrvg/vault/audit/scanner.go"
+      ],
+      "binary_sha256": "4ca29db770545c252d9f0ed16afede5f4b6bd5292e80c060a0a4105dd31aa6a4",
+      "cwd": "/tmp/scanner31-default-s6thmrvg",
+      "exit_code": 0,
+      "source_sha256": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/scanner31-default-s6thmrvg/current-scanner"
+      ],
+      "case": "no_argument_default_root",
+      "cwd": "/tmp/scanner31-default-s6thmrvg/fixture",
+      "exit_code": 0,
+      "kind": "current",
+      "stderr": "",
+      "stdout": "🔍 Zero-Trust Mock Scanner — scanning /tmp/scanner31-default-s6thmrvg/fixture\n\n\n📋 REPORT\nTotal findings: 2\n\n  CAT-B: 1\n  CAT-E: 1\n\n=== DETAILED FINDINGS ===\n\n[CAT-B] :2\n  Pattern: global func var\n  Snippet: var callback = func() {}\n\n[CAT-E] :2\n  Pattern: no-op func() {}\n  Snippet: var callback = func() {}\n\n\nSCAN_STATUS=COMPLETE candidates=1 scanned=1 failed=0 excluded_dirs=0\nFindings are review candidates; counts do not establish production behavior.\n"
+    }
+  ],
+  "final_sources": {
+    "audit/reality/raw/scanner29/preimage/scanner.go": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+    "audit/reality/raw/scanner29/preimage/scanner_v2.go": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+    "audit/reality/raw/scanner29/preimage/scanner_v3.go": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+    "scripts/reality/test_audit_scanners.py": "674659027d0068c0187e899767f8025da1f6b0306963653882f81952f148b899",
+    "vault/audit/scanner.go": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+    "vault/audit/scanner_v2.go": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+    "vault/audit/scanner_v3.go": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9"
+  },
+  "finished_unix": 1796674006.5181503,
+  "input_packet_sha256": "145c722eb85d0ca02bc4ba81436a960bc97f4772bf2729aa8ff81d373faeb391",
+  "invalid_binary_setup": {
+    "errors": 1,
+    "failures": 0,
+    "output": "setUpClass (scanner31_setup_contract.ScannerContracts) ... ERROR\n\n======================================================================\nERROR: setUpClass (scanner31_setup_contract.ScannerContracts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/scanner31-default-s6thmrvg/scripts/reality/test_audit_scanners.py\", line 24, in setUpClass\n    cls.binaries = [Path(selected).resolve(strict=True)]\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1240, in resolve\n    s = self._flavour.realpath(self, strict=strict)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 424, in realpath\n  File \"<frozen posixpath>\", line 468, in _joinrealpath\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/scanner31-default-s6thmrvg/missing-binary'\n\n----------------------------------------------------------------------\nRan 0 tests in 0.002s\n\nFAILED (errors=1)\n",
+    "skips": 0,
+    "temp_after_explicit_cleanup": [
+      {
+        "exists": false,
+        "path": "/tmp/scanner-contracts-w04dp8d3"
+      }
+    ],
+    "temp_before_explicit_cleanup": [
+      {
+        "exists": true,
+        "path": "/tmp/scanner-contracts-w04dp8d3"
+      }
+    ],
+    "tests_run": 0
+  },
+  "node": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+  "observer_completed": true,
+  "processes": [
+    {
+      "group_gone": true,
+      "leader_reaped": true,
+      "pid": 458409
+    },
+    {
+      "group_gone": true,
+      "leader_reaped": true,
+      "pid": 458434
+    },
+    {
+      "group_gone": true,
+      "leader_reaped": true,
+      "pid": 458438
+    },
+    {
+      "group_gone": true,
+      "leader_reaped": true,
+      "pid": 458467
+    }
+  ],
+  "schema": 1,
+  "sources": {
+    "audit/reality/raw/scanner29/preimage/scanner.go": "bd82c653da3a24c030030c67f2f87eacbcb2b8f437101b17abe794b7e3d1123e",
+    "audit/reality/raw/scanner29/preimage/scanner_v2.go": "fad0ce4a21a73222bf615ca829f22130c1b9bfc5277504ca5249557d2c586b38",
+    "audit/reality/raw/scanner29/preimage/scanner_v3.go": "46fd88d174ef679b345ac59d8ca59e1f4f8d2590bfc4630976aae69e14efed5f",
+    "scripts/reality/test_audit_scanners.py": "674659027d0068c0187e899767f8025da1f6b0306963653882f81952f148b899",
+    "vault/audit/scanner.go": "acfbe7e802bd88140cfac8f7075d27787ee77206302b1564af8f2647a14f3c81",
+    "vault/audit/scanner_v2.go": "bf28e2828b781f2c920609b892efe9d4339f39cd4d11d359a8e5279c2eac98b7",
+    "vault/audit/scanner_v3.go": "171f13c4c4c503d72f93dab1d14dc96ad042e1801b0ef51dedcbde29aba2fdc9"
+  },
+  "started_unix": 1796674005.7371297,
+  "task": "R31-default-root-and-setup-cleanup",
+  "temporary_root": "/tmp/scanner31-default-s6thmrvg",
+  "temporary_root_absent": true
+}

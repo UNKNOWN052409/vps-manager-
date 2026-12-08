@@ -1,0 +1,48 @@
+diff --git a/npm-package/bin/fabric.js b/npm-package/bin/fabric.js
+index 9d494f1..c39e670 100644
+--- a/npm-package/bin/fabric.js
++++ b/npm-package/bin/fabric.js
+@@ -133,7 +133,20 @@ function cmdConnectComputer(args) {
+     stdio: 'inherit',
+     env: Object.assign({}, process.env, {
+       SENTRY_NODE_ID: name,
+-      SENTRY_CORE_URL: url,
++      ...(() => {
++        // Native Sentry takes host:port and always dials /ws, not a base URL.
++        const endpoint = /^(?:([a-zA-Z]+):\/\/)?(\[[0-9A-Za-z:.%_-]+\]|[^\s:/?#@\\\[\]]+)(?::(\d+))?(\/(?:ws\/?)?)?$/.exec(url);
++        const scheme = endpoint && endpoint[1] && endpoint[1].toLowerCase();
++        const port = endpoint && Number(endpoint[3] || (scheme ? (scheme === 'https' || scheme === 'wss' ? 443 : 80) : 9090));
++        if (!endpoint || /\s/.test(url) || (scheme && !['http', 'https', 'ws', 'wss'].includes(scheme)) ||
++            !Number.isInteger(port) || port < 1 || port > 65535) {
++          console.error('Invalid agent destination: use host[:port] or an http(s)/ws(s) URL with / or /ws and no credentials, query or fragment.');
++          process.exit(1);
++        }
++        const destination = { SENTRY_CORE_URL: url, NEXUS_ADDR: endpoint[2] + ':' + port };
++        if (scheme) destination.SENTRY_WS_SCHEME = scheme === 'https' || scheme === 'wss' ? 'wss' : 'ws';
++        return destination;
++      })(),
+       NEXUS_AUTH_TOKEN: token,
+       SENTRY_GROUP: group,
+       SENTRY_OFFERING: offering,
+@@ -194,7 +207,20 @@ function cmdAgent(args) {
+     env: {
+       ...process.env,
+       SENTRY_NODE_ID: name,
+-      SENTRY_CORE_URL: server,
++      ...(() => {
++        // Native Sentry takes host:port and always dials /ws, not a base URL.
++        const endpoint = /^(?:([a-zA-Z]+):\/\/)?(\[[0-9A-Za-z:.%_-]+\]|[^\s:/?#@\\\[\]]+)(?::(\d+))?(\/(?:ws\/?)?)?$/.exec(server);
++        const scheme = endpoint && endpoint[1] && endpoint[1].toLowerCase();
++        const port = endpoint && Number(endpoint[3] || (scheme ? (scheme === 'https' || scheme === 'wss' ? 443 : 80) : 9090));
++        if (!endpoint || /\s/.test(server) || (scheme && !['http', 'https', 'ws', 'wss'].includes(scheme)) ||
++            !Number.isInteger(port) || port < 1 || port > 65535) {
++          console.error('Invalid agent destination: use host[:port] or an http(s)/ws(s) URL with / or /ws and no credentials, query or fragment.');
++          process.exit(1);
++        }
++        const destination = { SENTRY_CORE_URL: server, NEXUS_ADDR: endpoint[2] + ':' + port };
++        if (scheme) destination.SENTRY_WS_SCHEME = scheme === 'https' || scheme === 'wss' ? 'wss' : 'ws';
++        return destination;
++      })(),
+       NEXUS_AUTH_TOKEN: token
+     }
+   });

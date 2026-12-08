@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "worker": "R04",
+  "recorded_date": "2026-12-07",
+  "timezone": "Asia/Calcutta",
+  "run_id": "head-isolation-20261207-612cb99a42",
+  "status": "HEAD_BWRAP_PREREQUISITES_OBSERVED",
+  "application_probe_status": "NOT_RUN_NOT_AUTHORIZED_BY_THIS_CAPABILITY_RESULT",
+  "summary": "The existing listener-free helper passed its rootless bubblewrap prerequisite trial on the authoritative ms-offload head after root dropped to the existing nobody account. A diagnostic unshare trial on this same head returned EPERM. The two outcomes are distinct; the actual application isolation gate remains mandatory.",
+  "actual_execution": {
+    "role": "authoritative head",
+    "hostname": "vps-5a8c6940",
+    "operating_system": "Linux",
+    "architecture": "x86_64",
+    "selection": "ms-offload from the dedicated staging directory; remote command gated by msc status >/dev/null &&",
+    "command": "ms-offload \"msc status >/dev/null && python3 head-isolation-driver.py\"",
+    "transport_exit_code": 0,
+    "inner_helper_exit_code": 0,
+    "helper_elapsed_seconds": 0.31786600896157324,
+    "helper_runs": 1,
+    "started_unix": 1796656445.877893,
+    "finished_unix": 1796656446.198672,
+    "pull_command": "ms-pull",
+    "pull_exit_code": 0,
+    "remote_identity_attestation_limit": "Execution target is established by this offload command and observed process hostname, not a cryptographically attested physical-machine identity."
+  },
+  "target_label_correction": {
+    "raw_helper_label": "node-04",
+    "actual_target": "head",
+    "actual_hostname": "vps-5a8c6940",
+    "raw_target_label_is_not_remote_attestation": true,
+    "raw_report_preserved": true,
+    "explanation": "The existing source hardcodes node-04. It was left unchanged; this result and execution sidecar bind the run to the observed authoritative head instead. These are head measurements, not new node04 measurements."
+  },
+  "source_integrity": {
+    "repository_source": "scripts/reality/probe_isolation_capabilities.py",
+    "repository_helper_bytes": 18506,
+    "repository_helper_sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+    "staged_helper_sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+    "child_report_source_sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+    "source_changed": false,
+    "source_input_reads": 3,
+    "source_read_explanation": "Exact repository helper read once; preexisting dedicated-stage helper read once to compare; owned wrapper read once after pull for hash verification. No unrelated repository source or runtime source was read.",
+    "driver_sha256": "f9dd00969f7e1d68302737578114ead3b9c2c9652fbf0a8393ccbd92437b12b4"
+  },
+  "privilege_drop": {
+    "parent_uid": 0,
+    "parent_euid": 0,
+    "existing_account": "nobody",
+    "uid": 65534,
+    "gid": 65534,
+    "mechanism": "Single-threaded Popen preexec_fn: umask 077, setgroups([]), setresgid(gid,gid,gid), setresuid(uid,uid,uid); verifies UID/GID and supplementary groups before exec.",
+    "observed": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "euid": 65534,
+      "uid": 65534
+    },
+    "nonprivileged_gate_preserved": true,
+    "nonprivileged_gate_satisfied": true,
+    "root_direct_probe_attempted": false,
+    "policy_changes": false
+  },
+  "private_staging": {
+    "local_offload_stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-head-isolation-20261207-01",
+    "remote_parent": "/tmp",
+    "remote_name_prefix": "head-isolation-20261207-612cb99a42-",
+    "directory_mode": "0o700",
+    "helper": {
+      "bytes": 18506,
+      "gid": 65534,
+      "mode": "0o400",
+      "regular_file": true,
+      "sha256": "c488d2661d7c5bb74d7112e7b59706613a836f68ff3ff2e678e0cb311ddafedc",
+      "uid": 65534
+    },
+    "construction": "Random tempfile.mkdtemp directory; regular helper copied with O_EXCL and O_NOFOLLOW, exact hash match, mode 0400, nobody owner; containing directory mode 0700 and nobody owner. Child environment cleared to the fixed probe runtime values, HOME/TMPDIR set to the disposable staging directory.",
+    "cleanup": "Checks exact /tmp path prefix plus original device/inode and uses symlink-resistant shutil.rmtree after child reaping. Existing probe removes its own temporary packet state.",
+    "wrapper_temporary_state_removed": true,
+    "probe_temporary_state_removed": true
+  },
+  "observations": {
+    "helper_status": "BWRAP_PREREQUISITES_OBSERVED",
+    "bwrap": {
+      "status": "BWRAP_PREREQUISITES_OBSERVED",
+      "tool": {
+        "available": true,
+        "file_capabilities": false,
+        "mode": 493,
+        "path": "/usr/bin/bwrap",
+        "sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6"
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 0.11376458802260458,
+      "namespace_changed": {
+        "ipc": true,
+        "mnt": true,
+        "net": true,
+        "pid": true,
+        "user": true,
+        "uts": true
+      },
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 65534,
+      "euid": 65534,
+      "process_status": {
+        "CapEff": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "Seccomp": 0
+      },
+      "readonly_packet_observed": true,
+      "direct_child_reaped": true,
+      "timeout": false,
+      "output_bound_hit": false,
+      "forced_group_kill": false
+    },
+    "unshare": {
+      "status": "BLOCKED",
+      "tool": {
+        "available": true,
+        "file_capabilities": false,
+        "mode": 493,
+        "path": "/usr/bin/unshare",
+        "sha256": "b175973fb545446c02d7d9cbb776ebed5b599f4ee69aaa25dc7bf6906c25530d"
+      },
+      "exit_code": 1,
+      "stderr_reason": "EPERM",
+      "direct_child_reaped": true,
+      "timeout": false,
+      "output_bound_hit": false
+    },
+    "interpretation": "Rootless bwrap succeeded despite the diagnostic unshare EPERM on the same head. No cause for that executable-specific difference is asserted; no policy adjustment was made. Node04 EPERM must not be generalized to every peer or to head bwrap."
+  },
+  "safety": {
+    "application_launches": 0,
+    "listener_or_socket_binds": 0,
+    "application_listener_authorized": false,
+    "namespace_probe_only": true,
+    "existing_probe_gate_unchanged": true,
+    "tools_installed": false,
+    "sudo_used": false,
+    "sysctls_or_security_policy_changed": false,
+    "credentials_or_production_state_used": false,
+    "head_probe_repeated": false,
+    "other_peers_contacted": false,
+    "full_cluster_benchmarks_run": false,
+    "outer_helper_deadline_seconds": 25,
+    "outer_stdout_bound_bytes": 131072,
+    "outer_stderr_bound_bytes": 16384,
+    "existing_trial_bounds": {
+      "bytes_per_output_stream": 16384,
+      "kill_reap_seconds": 1,
+      "trial_seconds": 6,
+      "trials": 2
+    },
+    "deadline_or_output_bound_hit": false,
+    "direct_child_reaped": true
+  },
+  "artifacts": [
+    {
+      "path": "audit/reality/raw/head-isolation-20261207-612cb99a42-probe.json",
+      "bytes": 4249,
+      "sha256": "f9600497f573314fbb956a61665632568f8ea7f5b202cf123441d48c89749274",
+      "role": "Unmodified existing helper stdout"
+    },
+    {
+      "path": "audit/reality/raw/head-isolation-20261207-612cb99a42-execution.json",
+      "bytes": 2224,
+      "sha256": "30b2ae8548057f59df02abcb2f40fdeac9c97a45dec13a2eebba8a85f4b42d49",
+      "role": "Actual head/identity/cleanup sidecar"
+    },
+    {
+      "path": "audit/reality/raw/head-isolation-20261207-612cb99a42-driver.py",
+      "bytes": 9384,
+      "sha256": "f9dd00969f7e1d68302737578114ead3b9c2c9652fbf0a8393ccbd92437b12b4",
+      "role": "Exact bounded privilege-drop wrapper used remotely"
+    }
+  ],
+  "supported_next_step": {
+    "target": "same authoritative head",
+    "identity": "same existing nobody account (UID/GID 65534), with zero effective/permitted capabilities",
+    "helper_option": "infrastructure_probe.py --bwrap /usr/bin/bwrap",
+    "helper_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "status": "PREREQUISITES_NOW_OBSERVED_ONLY; NO_APPLICATION_LAUNCH_PERFORMED",
+    "requirements": [
+      "Master authorizes and executes the actual probe through the required offload path.",
+      "Supply immutable compiled Nexus/Sentry binaries plus matching build manifest/source root and a fresh evidence path.",
+      "Run the existing infrastructure probe unchanged under the same unprivileged identity and helper digest; its independent loopback, mount, namespace, capability and cleanup gate must pass before applications start.",
+      "Continue disposable configuration/state and generated test credentials only; no production registration or state."
+    ],
+    "known_limits": [
+      "No application startup, API, enrollment, heartbeat, execution, cancellation or cleanup behavior has been exercised by this capability run.",
+      "No physical multi-host, mTLS, privileged storage/LXC, resource reservation or dedicated-core claim.",
+      "No new statement about other peers; node04 remains a separate observation."
+    ]
+  }
+}

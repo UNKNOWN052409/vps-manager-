@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "command": "ms-offload \"python3 independent05_peer_oracle.py\"",
+  "working_directory": "C:/Users/Unkno/AppData/Local/Temp/omegavps-independent-review-20261207-05",
+  "command_exit_code": 0,
+  "observed_scheduler_target": "node-12",
+  "component_jobs_rerun": false,
+  "helper_sha256": "aa239ff0f08fc2479ff5d8058437fa5b6951bf5b7f08f7ad30354c8fa9a2e6aa",
+  "helper_source": "import base64,hashlib,json,os,pathlib,platform,subprocess,tempfile,time,zlib\nstarted=time.time()\narchive='bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362'\nmanifest_sha='6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83'\nblob=pathlib.Path('source-packet.json.z').read_bytes()\nmanifest_bytes=pathlib.Path('source-manifest.json').read_bytes()\nif len(blob)>16*1024*1024 or hashlib.sha256(blob).hexdigest()!=archive:raise ValueError('archive mismatch')\nif hashlib.sha256(manifest_bytes).hexdigest()!=manifest_sha:raise ValueError('manifest mismatch')\nmanifest=json.loads(manifest_bytes)\npacket=json.loads(zlib.decompress(blob))\nformats=manifest['format_paths']\nif manifest['archive_sha256']!=archive or manifest['files']!=752 or len(formats)!=108:raise ValueError('sealed scope mismatch')\nif set(packet['files'])!=set(packet['sha256']) or set(packet['files'])!=set(manifest['source_sha256']):raise ValueError('source key mismatch')\ngo=pathlib.Path.home()/'.cache/codex-go-1.26.3/go/bin/go'\ngofmt=go.with_name('gofmt')\ngo_sha=hashlib.sha256(go.read_bytes()).hexdigest()\ngofmt_sha=hashlib.sha256(gofmt.read_bytes()).hexdigest()\nif go_sha!='d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65' or gofmt_sha!='f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545':raise ValueError('toolchain binary mismatch')\nversion=subprocess.run([str(go),'version'],capture_output=True,text=True,timeout=10,check=True).stdout.strip()\nif version!='go version go1.26.3 linux/amd64':raise ValueError('toolchain version mismatch')\nenv=dict(os.environ,GOFLAGS='-p=2',GOMAXPROCS='2')\nwith tempfile.TemporaryDirectory(prefix='independent-sealed05-gofmt-') as d:\n root=pathlib.Path(d).resolve()\n initial={}\n for relative,encoded in packet['files'].items():\n  pure=pathlib.PurePosixPath(relative)\n  if pure.is_absolute() or '..' in pure.parts or str(pure)!=relative:raise ValueError('noncanonical source path')\n  p=(root/relative).resolve()\n  if not p.is_relative_to(root) or p==root:raise ValueError('source path escapes')\n  data=base64.b64decode(encoded,validate=True)\n  initial[relative]=hashlib.sha256(data).hexdigest()\n  if initial[relative]!=packet['sha256'][relative] or initial[relative]!=manifest['source_sha256'][relative]:raise ValueError('source bytes mismatch')\n  p.parent.mkdir(parents=True,exist_ok=True)\n  p.write_bytes(data)\n if len(initial)!=752 or len(formats)!=len(set(formats)) or not set(formats)<=initial.keys():raise ValueError('invalid format paths')\n process=subprocess.run([str(gofmt),'-w',*formats],cwd=root,env=env,capture_output=True,timeout=90,check=True)\n final={relative:hashlib.sha256((root/relative).read_bytes()).hexdigest() for relative in initial}\n changed=[p for p in initial if final[p]!=initial[p]]\n if not set(changed)<=set(formats):raise ValueError('format changed unapproved file')\n result={'archive_sha256':archive,'source_manifest_sha256':manifest_sha,'changed_source_sha256':{p:final[p] for p in changed},'final_source_map_sha256':hashlib.sha256(json.dumps(final,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'provenance':{'method':'independent gofmt reproduction from hash-verified sealed source archive and manifest, fresh scratch directory','source_files':len(initial),'format_path_count':len(formats),'format_paths_sha256':hashlib.sha256(json.dumps(formats,separators=(',',':')).encode()).hexdigest(),'changed_paths':changed,'environment':{'GOFLAGS':'-p=2','GOMAXPROCS':'2'},'go_version':version,'go_binary_sha256':go_sha,'gofmt_binary_sha256':gofmt_sha,'gofmt_exit_code':process.returncode,'gofmt_stdout_bytes':len(process.stdout),'gofmt_stderr_bytes':len(process.stderr),'reported_hostname':platform.node(),'started_unix':started,'finished_unix':time.time(),'scope':'formatting oracle only; no component test execution or physical-host proof'}}\n print('INDEPENDENT_ORACLE_Z '+base64.b64encode(zlib.compress(json.dumps(result,separators=(',',':')).encode())).decode())\n",
+  "compact_output_sha256": "5b4b2044655e3ce85d39ea63c606add8ef6fb8dbe0b806509266cac57c4a2817",
+  "compact_output": {
+    "archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+    "changed_source_sha256": {
+      "nexus/cmd/server/cap_scorer_test.go": "de62717a05a59b67f1f2c4a1af96673c3ab99250676c7686905504e5a39064d5",
+      "nexus/cmd/server/deployment_admission_test.go": "e50c1380046ffa472d0110e2f3f4477e70e097ed8f0cba352e99c3ff5077f8d1",
+      "nexus/cmd/server/main.go": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+      "nexus/cmd/server/planner_admission.go": "f875e3f737923f4551d469704f559f1a40f1f06fbb372187de884b3f8054c3ea",
+      "nexus/cmd/server/planner_admission_test.go": "fc02d3aa53616a7a6722592bdac902a8e46ab92c334324e3448d8b71836b0a05",
+      "nexus/internal/fleet/queued_cancel_property_test.go": "0e5fb67449078a94306cd12debf3cb2728b7f511dcb1e83185b48f7fb63b6a3f",
+      "nexus/internal/fleet/registry.go": "b0f5a8a56aa9e9fafb5213b5086b5a1334c15623438f38af7c6d58b3e66e0692",
+      "nexus/internal/intent/e2e_pipeline_test.go": "329ddc866e1861404c944cd32d895b0d3bf8c4633c84b5500ec150fa8c784114",
+      "nexus/internal/lifecycle/harness_test.go": "b2e6d236f0f66f4c1ed6c7b518302283cf68eea04a7241a7de4e3eed3aed1334"
+    },
+    "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+    "provenance": {
+      "method": "independent gofmt reproduction from hash-verified sealed source archive and manifest, fresh scratch directory",
+      "source_files": 752,
+      "format_path_count": 108,
+      "format_paths_sha256": "73822c9d3aa156a2cde415a90b67f6befad77e0c6507fc4cd3d1acf30fbacb55",
+      "changed_paths": [
+        "nexus/cmd/server/cap_scorer_test.go",
+        "nexus/cmd/server/deployment_admission_test.go",
+        "nexus/cmd/server/main.go",
+        "nexus/cmd/server/planner_admission.go",
+        "nexus/cmd/server/planner_admission_test.go",
+        "nexus/internal/fleet/queued_cancel_property_test.go",
+        "nexus/internal/fleet/registry.go",
+        "nexus/internal/intent/e2e_pipeline_test.go",
+        "nexus/internal/lifecycle/harness_test.go"
+      ],
+      "environment": {
+        "GOFLAGS": "-p=2",
+        "GOMAXPROCS": "2"
+      },
+      "go_version": "go version go1.26.3 linux/amd64",
+      "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "gofmt_binary_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+      "gofmt_exit_code": 0,
+      "gofmt_stdout_bytes": 0,
+      "gofmt_stderr_bytes": 0,
+      "reported_hostname": "studio-yooounknown-node-03-281380-460d-69dd7cb69d-j56dv",
+      "started_unix": 1796653220.810062,
+      "finished_unix": 1796653221.562058,
+      "scope": "formatting oracle only; no component test execution or physical-host proof"
+    }
+  }
+}

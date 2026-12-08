@@ -8,11 +8,11 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
-	"syscall"
 	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/omega-vps/sentry/internal/audit"
@@ -133,6 +133,7 @@ const maxProcessOutput = 64 * 1024
 
 // ExecuteAsync starts a process in the background and captures its combined
 // output into a bounded 64KiB ring retained for later inspection.
+// The returned launch snapshot is independent of subsequent process updates.
 func (m *ManagerImpl) ExecuteAsync(ctx context.Context, command string, args []string) (*Process, error) {
 	pid := int(m.nextPID.Add(1))
 	m.logAudit(ctx, "start", command+" "+strings.Join(args, " "), "success", nil,
@@ -163,6 +164,8 @@ func (m *ManagerImpl) ExecuteAsync(ctx context.Context, command string, args []s
 		State:     ProcessRunning,
 	}
 
+	// Copy before publishing proc: the monitor may update it as soon as it starts.
+	launch := snapshotProcess(proc)
 	ring := &outputRing{max: maxProcessOutput}
 	m.mu.Lock()
 	m.processes[pid] = proc
@@ -220,7 +223,7 @@ func (m *ManagerImpl) ExecuteAsync(ctx context.Context, command string, args []s
 		State: ProcessRunning,
 	})
 
-	return proc, nil
+	return launch, nil
 }
 
 // GetOutput returns the retained combined output of an async process.
@@ -333,24 +336,33 @@ func (m *ManagerImpl) Kill(pid int) error {
 	return proc.Kill()
 }
 
-// List returns all tracked processes.
+// snapshotProcess copies a process while its owner is locked, or before publication.
+func snapshotProcess(p *Process) *Process {
+	if p == nil {
+		return nil
+	}
+	snapshot := *p
+	return &snapshot
+}
+
+// List returns independent snapshots of all tracked processes.
 func (m *ManagerImpl) List() []*Process {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
 	out := make([]*Process, 0, len(m.processes))
 	for _, p := range m.processes {
-		out = append(out, p)
+		out = append(out, snapshotProcess(p))
 	}
 	return out
 }
 
-// GetProcess returns a process by ID.
+// GetProcess returns an independent process snapshot by ID.
 func (m *ManagerImpl) GetProcess(id int) (*Process, bool) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	p, ok := m.processes[id]
-	return p, ok
+	return snapshotProcess(p), ok
 }
 
 // SetAuditLogger sets the audit logger for this executor.
@@ -413,8 +425,8 @@ func (d *OSShellDetector) IsWindows() bool {
 
 // SimplePtyHandler implements minimal PTY support.
 type SimplePtyHandler struct {
-	mu    sync.RWMutex
-	ptys  map[int]*simplePty
+	mu   sync.RWMutex
+	ptys map[int]*simplePty
 }
 
 type simplePty struct {

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "cohort_id": "ELASTIC08-PILOT-01-79E85FF1-STAGE-CONTROL",
+  "parent_cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+  "parent_exclusive_candidate_sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+  "parent_remote_stage": "/root/projects/elastic08-pilot-01-stage",
+  "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "source_count": 761,
+  "targets": [
+    "node-19",
+    "node-15"
+  ],
+  "max_ssh_calls": 4,
+  "timeout_seconds_per_call": 15,
+  "positive_task_executions": 0,
+  "controller_source_hashes": {
+    "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+    "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+    "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18"
+  },
+  "purpose": "Two real frozen STAGE programs against the already verified complete source08 snapshot; cached-root branch only. No source replacement or new task execution."
+}

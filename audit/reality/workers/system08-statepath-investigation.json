@@ -1,0 +1,508 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-07T18:49:59.578Z",
+  "state": "BOUNDED_STAGED_REPAIR_CAUSALLY_VERIFIED_READY_FOR_MASTER_SOURCE09_COMPOSITION",
+  "worker": "independent-system08-statepath-investigation",
+  "ownership": {
+    "report": "audit/reality/workers/system08-statepath-investigation.json",
+    "raw": "audit/reality/raw/system08-statepath-investigation",
+    "production_edits": 0,
+    "master_test_edits": 0,
+    "auth_edits": 0
+  },
+  "source08": {
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "manifest_sha256": "db93634072f5a3b054025cabc292f16fcc39e93b5f688f84231de39c93142ff2",
+    "source_files": 761,
+    "all_packet_file_hashes_verified": true,
+    "master_reconciliation_sha256": "c5f61c433664d4ba22eb33e07c89d08b3e163a65d8b3d08cfd0dee645c194420",
+    "master_unique_root_counts": {
+      "selected": 11,
+      "pass": 3,
+      "fail": 8,
+      "skip": 0,
+      "missing": 0
+    }
+  },
+  "classifications": [
+    {
+      "id": "STATEPATH08-01",
+      "classification": "VERIFIED_PRODUCT_DEFECT",
+      "roots": [
+        "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+        "TestRealProcess_StatePathsUnderDataDir",
+        "TestRealProcess_DefaultDataRootNotCWD",
+        "TestRealProcess_TwoCoresIsolatedDataDirs"
+      ],
+      "source": {
+        "path": "nexus/cmd/server/main.go",
+        "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "lines": [
+          1374,
+          1454,
+          1458,
+          1464,
+          1750,
+          1839,
+          1840,
+          1841,
+          1869
+        ]
+      },
+      "reason": "Database and TLS/share/enrollment paths are relative to process CWD. NEXUS_DATA_DIR affects separate fabricStateBase consumers but not the dbPath closure or data_<id>. Audit.NewLogger opens the supplied relative path as SQLite. Actual retained failures agree."
+    },
+    {
+      "id": "SESSION08-01",
+      "classification": "VERIFIED_UNIMPLEMENTED_TESTED_SESSION_MINT_CONTRACT",
+      "roots": [
+        "TestRealProcess_GuestSessionExecDenied",
+        "TestRealProcess_GuestSessionExecAllowWhoami",
+        "TestRealProcess_MemberSessionMatrix"
+      ],
+      "reason": "POST /api/auth/session appears only in the frozen system test file; main registers /login, /setup, /logout, /qr, /auth/status and /invite/. Login uses a TOTP code and creates an admin session; browser invite redemption creates a label-bound session. None implements JSON label/role/ttl minting. The 404s stop setup before guest/member authorization assertions; these receipts do not prove exec policy is broken or correct.",
+      "unknowns": [
+        "Whether admin bearer JSON session minting is the intended product contract or a stale test fixture requirement requires master product-contract adjudication. No equivalent route was found; simply renaming the test route to /login would not implement the same contract."
+      ]
+    },
+    {
+      "id": "CLIENT08-01",
+      "classification": "VERIFIED_PRODUCT_QUERY_TOKEN_DEFECT_NOT_PACKET_OMISSION",
+      "root": "TestClientSource_NoAuthTokenInQuery",
+      "source": {
+        "path": "sentry/cmd/client/main.go",
+        "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+        "lines": [
+          262,
+          268,
+          269,
+          270,
+          271,
+          275
+        ]
+      },
+      "reason": "The exact file is present in source08 and writes the supplied auth token into URL query. The retained failure at system_step01_test.go:212 directly matches current packet source. No client repair is staged within main state-path ownership."
+    }
+  ],
+  "staged_repair": {
+    "classification": "BOUNDED_STAGED_ONLY",
+    "source08_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "baseline_main_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+    "candidate_main_sha256": "0b3adba6d5511798b15a969dfd5c736e655c2ab0a9d647d5401592cc53fad2a3",
+    "changes": [
+      "Database files now share fabricStateBase()/data/<NEXUS_ID> with TLS, replay ledger and share JSON; existing DB basenames and memory database URIs preserved.",
+      "Fresh-state check uses the relocated paths before creating the per-Core directory.",
+      "Old CWD state is refused explicitly before any new DB opens; no copying, resetting or implicit migration.",
+      "Directory creation errors fail startup."
+    ],
+    "limits": [
+      "No production application or test source is changed.",
+      "Kernel/passive/optimizer helper semantics and environment precedence are retained.",
+      "Existing memory-only mode still has TLS/share/replay disk behavior outside the DB URI guarantee.",
+      "External explicit state overrides and legacy migration need operator validation before promotion."
+    ],
+    "candidate_path": "audit/reality/raw/system08-statepath-investigation/candidate/nexus/cmd/server/main.go",
+    "candidate_bytes": 264704,
+    "property_path": "audit/reality/raw/system08-statepath-investigation/properties/nexus/cmd/server/statepath08_independent_property_test.go",
+    "property_sha256": "1475e83afc3ae1a286b44c186dfc26d4ba35a0d91c8ca95c2b8dd4d3f409c432",
+    "formatting": "Exact tested staged bytes retained; candidate/property not subsequently reformatted. Master source09 format/source closure remains required.",
+    "memory_db_branch": {
+      "source_comparison": "The if memoryOnly branch still returns file:mem-<nexusID>-<name>?mode=memory&cache=shared. The persistent branch now joins dataDir. Legacy refusal only runs outside memoryOnly.",
+      "runtime_exercised": false
+    }
+  },
+  "causal_execution": {
+    "state": "TERMINAL_VERIFIED_RED_GREEN",
+    "offload_handle": 48700,
+    "offload_terminal_exit_code": 0,
+    "operations": "Existing registered 20-node distribution, ms-offload msc rs batch, bounded existing receipt collector; no release rebuild or completed system test restart.",
+    "receipts": [
+      {
+        "variant": "red",
+        "id": "SYSTEM08-STATEPATH-RED-01",
+        "cohort_id": "system08-statepath-investigation",
+        "attempt_id": "red-attempt01",
+        "job_sha256": "4736ae8f0f20987afa02782428756ae2d69a1037b79f41825d1961232282b712",
+        "archive_sha256": "dfece3ecea05ecf9bc4bcdad26adbff04fd51fbadb39341947ea954f081c2243",
+        "receipt_path": "audit/reality/raw/system08-statepath-investigation/red/receipts/node-17--SYSTEM08-STATEPATH-RED-01-139992-1796669249083449799.json.z",
+        "receipt_bytes": 82617,
+        "receipt_sha256": "2d293ede23ca1a0e5b7d7e6c58802391b6690a88fe8a43e7c03224e0f7b0f32c",
+        "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+        "started_utc": "2026-12-07T18:46:53.167Z",
+        "finished_utc": "2026-12-07T18:47:29.083Z",
+        "source_files_verified_initial": 762,
+        "source_files_verified_final": 762,
+        "source_changes_from_frozen08": [
+          "nexus/cmd/server/statepath08_independent_property_test.go"
+        ],
+        "source_deletions": [],
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "go": "go version go1.26.3 linux/amd64",
+        "environment": {
+          "GOFLAGS": "-p=2",
+          "GOMAXPROCS": "2"
+        },
+        "exit_code": 1,
+        "seconds": 35.54361857601907,
+        "root_counts": {
+          "selected": 4,
+          "pass": 0,
+          "fail": 4,
+          "skip": 0,
+          "missing": 0
+        },
+        "subtest_counts": {
+          "selected": 6,
+          "pass": 0,
+          "fail": 6,
+          "skip": 0
+        },
+        "root_results": [
+          {
+            "name": "TestStatePath08ExplicitRootOwnsAudit",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08DefaultRootOwnsAudit",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08SameIDSeparateRoots",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced",
+            "status": "fail"
+          }
+        ],
+        "legacy_subtest_results": [
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/audit_migrate-core.db",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/auth_migrate-core.db",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/fleet_migrate-core.db",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/workloads_migrate-core.db",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/ddos_blacklist_migrate-core.db",
+            "status": "fail"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/data_migrate-core",
+            "status": "fail"
+          }
+        ],
+        "compiled": true,
+        "setup_failure": false,
+        "timeout": false,
+        "output_limit": false,
+        "race_detected": false,
+        "output_complete": true,
+        "process_cleanup": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        },
+        "transport_exit": 0,
+        "actual_matches_expected": true,
+        "diagnostic_markers": [
+          "STATEPATH08_CWD_LEAK",
+          "STATEPATH08_AUDIT_NOT_UNDER_ROOT",
+          "STATEPATH08_LEGACY_SILENT_REPLACEMENT"
+        ],
+        "duplicates": 0
+      },
+      {
+        "variant": "green",
+        "id": "SYSTEM08-STATEPATH-GREEN-01",
+        "cohort_id": "system08-statepath-investigation",
+        "attempt_id": "green-attempt01",
+        "job_sha256": "df55d1dd1992e70e01f5464f5b7b53d02f47563f14c720c65c480dd93c5f27d7",
+        "archive_sha256": "1dece41a966e5687ee73fb646cf19483f897a5e3e980ed4281110cf0521c718f",
+        "receipt_path": "audit/reality/raw/system08-statepath-investigation/green/receipts/node-10--SYSTEM08-STATEPATH-GREEN-01-450787-1796669247381476175.json.z",
+        "receipt_bytes": 81467,
+        "receipt_sha256": "76f607efd7955b142d77cf66e6f6741fc3dd93fcb5a6179defbc36bc0601797a",
+        "node": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+        "started_utc": "2026-12-07T18:46:50.993Z",
+        "finished_utc": "2026-12-07T18:47:27.381Z",
+        "source_files_verified_initial": 762,
+        "source_files_verified_final": 762,
+        "source_changes_from_frozen08": [
+          "nexus/cmd/server/main.go",
+          "nexus/cmd/server/statepath08_independent_property_test.go"
+        ],
+        "source_deletions": [],
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-p=2",
+          "-parallel=2",
+          "-timeout=180s",
+          "-run",
+          "^(TestStatePath08ExplicitRootOwnsAudit|TestStatePath08DefaultRootOwnsAudit|TestStatePath08SameIDSeparateRoots|TestStatePath08LegacyStateCannotBeSilentlyReplaced)$",
+          "./cmd/server"
+        ],
+        "cwd": "nexus",
+        "go": "go version go1.26.3 linux/amd64",
+        "environment": {
+          "GOFLAGS": "-p=2",
+          "GOMAXPROCS": "2"
+        },
+        "exit_code": 0,
+        "seconds": 36.03619647002779,
+        "root_counts": {
+          "selected": 4,
+          "pass": 4,
+          "fail": 0,
+          "skip": 0,
+          "missing": 0
+        },
+        "subtest_counts": {
+          "selected": 6,
+          "pass": 6,
+          "fail": 0,
+          "skip": 0
+        },
+        "root_results": [
+          {
+            "name": "TestStatePath08ExplicitRootOwnsAudit",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08DefaultRootOwnsAudit",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08SameIDSeparateRoots",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced",
+            "status": "pass"
+          }
+        ],
+        "legacy_subtest_results": [
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/audit_migrate-core.db",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/auth_migrate-core.db",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/fleet_migrate-core.db",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/workloads_migrate-core.db",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/ddos_blacklist_migrate-core.db",
+            "status": "pass"
+          },
+          {
+            "name": "TestStatePath08LegacyStateCannotBeSilentlyReplaced/data_migrate-core",
+            "status": "pass"
+          }
+        ],
+        "compiled": true,
+        "setup_failure": false,
+        "timeout": false,
+        "output_limit": false,
+        "race_detected": false,
+        "output_complete": true,
+        "process_cleanup": {
+          "scope": "linux-owned-process-group",
+          "leader_reaped": true,
+          "group_gone": true,
+          "adopted_reaped": 0
+        },
+        "transport_exit": 0,
+        "actual_matches_expected": true,
+        "diagnostic_markers": [],
+        "duplicates": 0
+      }
+    ],
+    "reconciliation_path": "audit/reality/raw/system08-statepath-investigation/causal-reconciliation.json",
+    "reconciliation_sha256": "2aa0ba96ef7c768002cb72dbfc4a018907f37df99f9749134e324ed302a3f281",
+    "sealed_jobs_path": "audit/reality/raw/system08-statepath-investigation/jobs.json",
+    "sealed_jobs_sha256": "a0fb2a46deabc7fe993138d1d119ee1752f1074c5a4f3f2e98f77c0f89a7dcf5",
+    "property_path": "audit/reality/raw/system08-statepath-investigation/properties/nexus/cmd/server/statepath08_independent_property_test.go",
+    "property_bytes": 7586,
+    "property_sha256": "1475e83afc3ae1a286b44c186dfc26d4ba35a0d91c8ca95c2b8dd4d3f409c432",
+    "original_master_roots_rerun": 0,
+    "selected_new_property_roots": [
+      "TestStatePath08ExplicitRootOwnsAudit",
+      "TestStatePath08DefaultRootOwnsAudit",
+      "TestStatePath08SameIDSeparateRoots",
+      "TestStatePath08LegacyStateCannotBeSilentlyReplaced"
+    ],
+    "total_actual_receipts": 2,
+    "duplicate_receipts": 0,
+    "missing_receipts": 0,
+    "collection_transport_errors": 0,
+    "all_failures_preserved": true,
+    "memory_mode": "Persistent mode only in actual causal runs. Memory DB URI branch is byte-identical to baseline; legacy refusal remains gated by !memoryOnly. Existing TLS/share/replay disk behavior remains, relocated with per-Core data directory; full memory-mode runtime parity is not claimed.",
+    "original_four_roots": "Original four failing system roots are retained input evidence only. They were not rerun or marked green by this new-property cohort.",
+    "test_limits": [
+      "Same-ID isolation property uses distinct CWDs and distinct state roots; it does not exercise equal CWD with divergent roots.",
+      "Six legacy sentinels prove diagnostic, retained old bytes, and no new-root files; child exit code is not asserted directly. The exact source refuses with os.Exit(1) before any new store opens.",
+      "No Windows runtime or migration operation was executed."
+    ],
+    "application08_acceptance": "NOT_CLAIMED",
+    "source09_acceptance": "NOT_CLAIMED"
+  },
+  "pending": [
+    "Master source09 composition, formatting, source binding and master-owned full acceptance remain separate.",
+    "The /api/auth/session contract and client token-in-query defect remain unresolved outside state-path repair scope.",
+    "Independent R17 source audit report follows; no production edits or test reruns."
+  ],
+  "evidence_sources": [
+    {
+      "path": "D:\\all project\\vps manager-latest\\nexus\\cmd\\server\\main.go",
+      "bytes": 263476,
+      "sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+      "semantic_scope": "PARTIAL_RELEVANT_STATE_OR_AUTH_OR_CLIENT_QUERY_SECTIONS_ONLY"
+    },
+    {
+      "path": "D:\\all project\\vps manager-latest\\nexus\\internal\\audit\\audit.go",
+      "bytes": 6717,
+      "sha256": "6846df2adb743e6cbd98603e7d80a0d96c2a4b6dd61ced02ffec44ca75b4fb4a",
+      "semantic_scope": "FULL"
+    },
+    {
+      "path": "D:\\all project\\vps manager-latest\\nexus\\cmd\\server\\system_step01_test.go",
+      "bytes": 35259,
+      "sha256": "fb4260692159f398732aaf2e5630dc49e48d5bb3fbf4698275909588da223eee",
+      "semantic_scope": "PARTIAL_RELEVANT_STATE_OR_AUTH_OR_CLIENT_QUERY_SECTIONS_ONLY"
+    },
+    {
+      "path": "D:\\all project\\vps manager-latest\\nexus\\internal\\auth\\auth.go",
+      "bytes": 28179,
+      "sha256": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+      "semantic_scope": "PARTIAL_RELEVANT_STATE_OR_AUTH_OR_CLIENT_QUERY_SECTIONS_ONLY"
+    },
+    {
+      "path": "D:\\all project\\vps manager-latest\\sentry\\cmd\\client\\main.go",
+      "bytes": 33688,
+      "sha256": "5e93d09354c380629cd9ce71f8e21a074d84d15ac1b6ed16a2cc0148cb33243a",
+      "semantic_scope": "PARTIAL_RELEVANT_STATE_OR_AUTH_OR_CLIENT_QUERY_SECTIONS_ONLY"
+    }
+  ],
+  "retained_original_receipts": [
+    {
+      "original_stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-application08-system-tagged\\receipts\\node-03--APPLICATION08-SYSTEM-TAGGED-02-139417-1796667940777183401.json.z",
+      "retained_path": "audit/reality/raw/system08-statepath-investigation/inputs/original-system-receipts/node-03--APPLICATION08-SYSTEM-TAGGED-02-139417-1796667940777183401.json.z",
+      "bytes": 80981,
+      "sha256": "ef693c71e58c9d53bb476426b80d53216acf26e9a6de6e9a609fc5ef5cf162be",
+      "exit_code": [
+        1
+      ],
+      "note": "Original source08 system evidence; not rerun."
+    },
+    {
+      "original_stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-application08-system-tagged\\receipts\\node-14--APPLICATION08-SYSTEM-TAGGED-01-457943-1796667781332068698.json.z",
+      "retained_path": "audit/reality/raw/system08-statepath-investigation/inputs/original-system-receipts/node-14--APPLICATION08-SYSTEM-TAGGED-01-457943-1796667781332068698.json.z",
+      "bytes": 83852,
+      "sha256": "90507fb2edc79d6dc2c503972cc2c1a1ad65915cd9712eccf3967ed664e8a4e3",
+      "exit_code": [
+        1
+      ],
+      "note": "Original source08 system evidence; not rerun."
+    },
+    {
+      "original_stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-application08-system-tagged\\receipts\\node-15--APPLICATION08-SYSTEM-TAGGED-03-123239-1796667831080591665.json.z",
+      "retained_path": "audit/reality/raw/system08-statepath-investigation/inputs/original-system-receipts/node-15--APPLICATION08-SYSTEM-TAGGED-03-123239-1796667831080591665.json.z",
+      "bytes": 83233,
+      "sha256": "20311cd7caab8f50001641c6141f0842f90582c86f59f06f1971eca83799e4ee",
+      "exit_code": [
+        1
+      ],
+      "note": "Original source08 system evidence; not rerun."
+    },
+    {
+      "original_stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-application08-system-tagged\\receipts\\node-17--APPLICATION08-SYSTEM-TAGGED-02-134916-1796667888484488555.json.z",
+      "retained_path": "audit/reality/raw/system08-statepath-investigation/inputs/original-system-receipts/node-17--APPLICATION08-SYSTEM-TAGGED-02-134916-1796667888484488555.json.z",
+      "bytes": 80972,
+      "sha256": "0578051ff2469239ed8c30984650adfaea948df03bc6b1a2e3781236ffd9adbf",
+      "exit_code": [
+        1
+      ],
+      "note": "Original source08 system evidence; not rerun."
+    },
+    {
+      "original_stage_path": "C:\\Users\\Unkno\\.codex\\worktrees\\project-reality\\reality-application08-system-tagged\\receipts\\node-17--APPLICATION08-SYSTEM-TAGGED-04-134860-1796667869683473582.json.z",
+      "retained_path": "audit/reality/raw/system08-statepath-investigation/inputs/original-system-receipts/node-17--APPLICATION08-SYSTEM-TAGGED-04-134860-1796667869683473582.json.z",
+      "bytes": 80840,
+      "sha256": "ed9f7cbed93a50ec1803cc628cfae2a26e5f311686dd47667434cf4af92fc5bf",
+      "exit_code": [
+        1
+      ],
+      "note": "Original source08 system evidence; not rerun."
+    }
+  ],
+  "session_contract_proposal": {
+    "state": "REPORT_ONLY_UNRESOLVED_NO_ROUTE_OR_TEST_PATCH",
+    "actual_routes": [
+      "/login",
+      "/setup",
+      "/logout",
+      "/qr",
+      "/auth/status",
+      "/invite/"
+    ],
+    "api_users": "POST /api/users creates a permission-managed user; it is not a session-mint route.",
+    "actual_login": "TOTP form login creates an admin session; invite redemption creates a label-bound session; neither is JSON label/role/ttl minting.",
+    "authorization": "Existing principal lookup validates the stored session label and active permission-managed user role before command-policy enforcement.",
+    "proposed_adjudication": [
+      "Decide whether explicit admin-authorized JSON session minting is a supported product contract or the test fixture must provision sessions through the existing enrollment/login/invite flow.",
+      "If session minting is intended, require an authenticated active administrator, existing-user/role validation without caller-chosen privilege escalation, bounded TTL, persisted revocable sessions, token redaction, audit evidence and an explicit route/auth middleware contract. This is design only.",
+      "If existing provisioning is the contract, retain guest/member policy assertions and use legitimately provisioned sessions; do not map JSON minting to the TOTP /login handler or weaken expected denial behavior."
+    ],
+    "not_proven": "These three 404 receipts stop at session setup and establish no guest/member exec-policy pass or failure."
+  },
+  "master_handoff": {
+    "candidate_source08_base_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+    "candidate_main_path": "audit/reality/raw/system08-statepath-investigation/candidate/nexus/cmd/server/main.go",
+    "candidate_main_sha256": "0b3adba6d5511798b15a969dfd5c736e655c2ab0a9d647d5401592cc53fad2a3",
+    "property_path": "audit/reality/raw/system08-statepath-investigation/properties/nexus/cmd/server/statepath08_independent_property_test.go",
+    "property_sha256": "1475e83afc3ae1a286b44c186dfc26d4ba35a0d91c8ca95c2b8dd4d3f409c432",
+    "composition": "Apply only the bounded state-path hunks to the master-owned candidate, preserve the complete current main changes, then bind formatted source09 to its own manifest and validation. Do not substitute the entire frozen source08 main over a later source cohort.",
+    "legacy_policy": "Explicit refusal of legacy CWD fleet/auth/audit/workloads/ddos blacklist/data state. No automatic copying, reset or partial migration. An operator migration must retain the entire state cohort including replay ledger and SQLite sidecars; no migration was implemented or executed.",
+    "acceptance": "This handoff certifies only the two exact staged property invocations. It does not certify original system roots, memory-only runtime parity, full source09, replacement application build, deployment or release."
+  },
+  "raw_manifest": {
+    "path": "audit/reality/raw/system08-statepath-investigation/raw-manifest.json",
+    "sha256": "0b1610688601624c71fb890d102e03df04e948b1cdff239340ed95578375401c",
+    "file_count": 33,
+    "total_bytes": 9351508,
+    "self_excluded": true
+  }
+}

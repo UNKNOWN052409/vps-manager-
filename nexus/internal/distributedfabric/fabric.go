@@ -11,6 +11,7 @@ import (
 	"math"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -48,7 +49,7 @@ type ConsistentHashRing struct {
 	replicas int        // desired replica count
 
 	// Statistics
-	totalKeys       int64
+	totalKeys       atomic.Int64
 	totalRebalances int
 	lastRebalance   time.Time
 }
@@ -142,18 +143,20 @@ func (r *ConsistentHashRing) GetOwners(key string) []string {
 		idx = 0
 	}
 
-	// Collect replica owners, skipping duplicates and offline nodes
+	// Visit every distinct owner before using an offline fallback.
 	owners := make([]string, 0, r.replicas)
+	offline := make([]string, 0, r.replicas)
 	seen := make(map[string]bool)
 	start := idx
 
 	for len(owners) < r.replicas {
 		owner := r.slots[idx].Owner
 		if !seen[owner] && r.nodes[owner] != nil {
-			// Prefer online nodes; include offline only if unavoidable
-			if r.nodes[owner].Online || len(owners) == r.replicas-1 {
+			seen[owner] = true
+			if r.nodes[owner].Online {
 				owners = append(owners, owner)
-				seen[owner] = true
+			} else {
+				offline = append(offline, owner)
 			}
 		}
 		idx = (idx + 1) % len(r.slots)
@@ -162,7 +165,13 @@ func (r *ConsistentHashRing) GetOwners(key string) []string {
 		}
 	}
 
-	r.totalKeys++
+	for _, owner := range offline {
+		if len(owners) == r.replicas {
+			break
+		}
+		owners = append(owners, owner)
+	}
+	r.totalKeys.Add(1)
 	return owners
 }
 
@@ -190,13 +199,19 @@ func (r *ConsistentHashRing) OnlineCount() int {
 func (r *ConsistentHashRing) Stats() map[string]interface{} {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+	online := 0
+	for _, node := range r.nodes {
+		if node.Online {
+			online++
+		}
+	}
 
 	return map[string]interface{}{
 		"nodes":             len(r.nodes),
-		"online":            r.OnlineCount(),
+		"online":            online,
 		"virtual_slots":     len(r.slots),
 		"replication":       r.replicas,
-		"total_keys_placed": r.totalKeys,
+		"total_keys_placed": r.totalKeys.Load(),
 		"total_rebalances":  r.totalRebalances,
 		"last_rebalance":    r.lastRebalance.Format(time.RFC3339),
 	}
@@ -225,6 +240,9 @@ func (r *ConsistentHashRing) rebuildRing() {
 	}
 
 	sort.Slice(newSlots, func(i, j int) bool {
+		if newSlots[i].Hash == newSlots[j].Hash {
+			return newSlots[i].Owner < newSlots[j].Owner
+		}
 		return newSlots[i].Hash < newSlots[j].Hash
 	})
 
@@ -317,12 +335,16 @@ func (g *GC) Release(key string) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	g.refCounts[key]--
-	if g.refCounts[key] <= 0 {
+	count := g.refCounts[key]
+	if count <= 0 {
+		return false
+	}
+	if count == 1 {
 		g.marked[key] = true
 		delete(g.refCounts, key)
 		return true
 	}
+	g.refCounts[key] = count - 1
 	return false
 }
 
@@ -343,11 +365,12 @@ func (g *GC) Collect() int {
 		keys = append(keys, key)
 	}
 	g.marked = make(map[string]bool)
+	collectors := append([]func(){}, g.collectors...)
 	g.mu.Unlock()
 
 	// Actually collect (call registered collectors)
 	for range keys {
-		for _, collector := range g.collectors {
+		for _, collector := range collectors {
 			collector()
 		}
 	}
@@ -366,6 +389,11 @@ func (g *GC) Collect() int {
 
 // RegisterCollector adds a collector function called for each collected object.
 func (g *GC) RegisterCollector(fn func()) {
+	if fn == nil {
+		return
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	g.collectors = append(g.collectors, fn)
 }
 

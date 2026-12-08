@@ -1,0 +1,1949 @@
+{
+  "schema_version": 2,
+  "worker_id": "R05",
+  "lane": "dashboard_traceui_fleet_telemetry_registry_and_targeted_VNC_fixture",
+  "local_date": "2026-12-07",
+  "repository_root": "D:/all project/vps manager-latest",
+  "status": "SOURCE_FROZEN_FOR_INTEGRATION_02_NOT_COMPILE_OR_RUNTIME_VERIFIED",
+  "source_frozen": true,
+  "write_scope": [
+    "nexus/internal/dashboard/*",
+    "nexus/internal/traceui/*",
+    "nexus/internal/fleet/manager.go",
+    "nexus/internal/fleet/registry.go",
+    "focused fleet test files in source_manifest",
+    "nexus/internal/vnc/vnc_test.go targeted fixture helpers only",
+    "audit/reality/workers/ui-repair.json"
+  ],
+  "main_write_count": 0,
+  "ws_write_count": 0,
+  "shell_commands_run": 0,
+  "browser_tests_run": 0,
+  "subagents_used": 0,
+  "api_plan": {
+    "heartbeat_signature": "func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string, cpu, ram, ramTotal float64, diskFree, diskTotal uint64, netSent, netRecv uint64, load1, load5 float64, uptime uint64, ip string, samples ...*protocol.HeartbeatSample)",
+    "source_delivery_signature": "func (r *ConnRegistry) DeliverResultFrom(nodeID string, conn *websocket.Conn, result protocol.CommandResult) bool",
+    "metric_signature": "func (n *Node) MetricAvailable(key string, now time.Time) bool",
+    "sample_signature": "func SampleMetricAvailable(sample *protocol.HeartbeatSample, key string, now time.Time) bool",
+    "network_signature": "func (n *Node) NetworkRates(now time.Time) (sent, recv float64, available bool)",
+    "group_signature": "func (m *Manager) GroupMetricsSnapshot(group string, now time.Time) GroupMetricSnapshot",
+    "group_shape": {
+      "AliveCount": "int; liveness denominator",
+      "CPUSamples": "int; fresh valid measured CPU denominator",
+      "RAMSamples": "int; fresh valid measured RAM denominator",
+      "CPUAvg": "*float64 percent; nil unknown",
+      "RAMAvg": "*float64 MiB used; nil unknown"
+    },
+    "offering_capacity": "fleet.Offering.Capacity *protocol.CapacityEnvelope; SetOffering(id string, o Offering) deep-clones it; GetOffering(id string) *Offering and node/list snapshots return independent clones.",
+    "snapshot_getters": [
+      "GetNode(id string) *Node",
+      "ListNodes() []*Node",
+      "ListNodesInGroup(group string) []*Node",
+      "GetOffering(id string) *Offering"
+    ],
+    "legacy_behavior": {
+      "UpdateHeartbeat": "Existing positional callers compile through optional variadic suffix; omitted/nil/more-than-one samples are unknown.",
+      "DeliverResult": "Signature retained but always returns false; migrate all remote completions to source-aware API.",
+      "GetGroupMetrics": "Signature retained; incomplete CPU/RAM coverage yields NaN for both averages with correct alive count. JSON consumers must use nullable GroupMetricsSnapshot."
+    },
+    "telemetry_policy": {
+      "maximum_age_seconds": 120,
+      "maximum_future_skew_seconds": 5,
+      "keys": [
+        "cpu",
+        "ram",
+        "disk",
+        "network",
+        "load",
+        "uptime"
+      ],
+      "sample_time": "Original AtUnixMS retained; LastSeen is transport receipt only.",
+      "network_units": "NetSent/NetRecv are delta bytes; divide by NetworkWindowMS/1000 once to obtain bytes/second.",
+      "numeric_zero": "Valid zero remains measured; absent or invalid metadata never inferred as measured zero.",
+      "protocol_clone": "protocol.CloneHeartbeatSample at ingress and snapshot boundaries.",
+      "capacity_units": "CPUMillicores millicores; memory bytes. Keep original collection timestamp; typed visible best effort is not dedicated capacity."
+    }
+  },
+  "coverage": {
+    "scoped_source_test_files_read_back": 19,
+    "scoped_full_authored_or_revised_review_files": 17,
+    "scoped_targeted_existing_test_fixture_files": 2,
+    "context_files_examined_in_this_integration_extension": 12,
+    "unique_files_in_current_manifests": 31,
+    "current_repair_contract_records": 12,
+    "main_validity_replacements_proposed": 6,
+    "external_test_pump_replacements_proposed": 5,
+    "focused_go_test_functions_authored_or_revised": 29,
+    "all_go_test_functions_present_in_scoped_files": 59,
+    "property_test_functions_authored_or_revised": 5,
+    "javascript_test_cases_present": 10,
+    "test_cases_executed_here": 0,
+    "denominator_rule": "Counts cover the explicit current manifests and 12 repair records only. 59 functions present includes untouched VNC/manager/transport tests; it is not 59 newly authored tests and not 59 executed tests. Context is targeted excerpt review, not full-file audit. Historical audit denominator remains separate and is not added.",
+    "prior_audit_report": {
+      "path": "audit/reality/workers/claims-ui.json",
+      "status": "unchanged",
+      "content_files_examined": 47,
+      "full_text": 17,
+      "excerpt": 22,
+      "selected_json": 8,
+      "claim_or_contract_groups": 26,
+      "findings": 17,
+      "evidence_ranges": 115,
+      "note": "These are the prior report denominators, not additive to this repair manifest."
+    }
+  },
+  "records": [
+    {
+      "id": "R05-REPAIR-001",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "startup_blocker_source_repaired",
+      "claim": "Dashboard leaves /api/reservoir registration to the authenticated main handler.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 68,
+          "line_end": 77,
+          "file_sha256": "12abcc055f4f5863d8d512f5db34793296148282f5c84c8bbf156cc2b8c97307",
+          "support": "Only dashboard-owned API paths are registered."
+        },
+        {
+          "path": "nexus/internal/dashboard/registration_contract_test.go",
+          "line_start": 20,
+          "line_end": 26,
+          "file_sha256": "8ecc6a01cb614569f1c3be4aff42485c050913581fd3643524019225c1661439",
+          "support": "Authored contract checks source registration and both composition orders."
+        }
+      ],
+      "failure_reproducer": "Master: run dashboard registration tests, then start the real server in isolation; require listener startup and authenticated/unauthenticated reservoir behavior.",
+      "fixed_now": "Removed only the duplicate dashboard registration; other API paths remain.",
+      "limits": "Registration composition test is not a real server startup or security implementation test."
+    },
+    {
+      "id": "R05-REPAIR-002",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "auth_http_failure_visible",
+      "claim": "Served browser requests use an ephemeral in-memory bearer session and reject HTTP/body-shape failures.",
+      "evidence": [
+        {
+          "path": "nexus/internal/traceui/static/api-client.js",
+          "line_start": 21,
+          "line_end": 87,
+          "file_sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a",
+          "support": "HTTP/body validation and retained-value state machine."
+        },
+        {
+          "path": "nexus/internal/traceui/api_client_test.cjs",
+          "line_start": 66,
+          "line_end": 85,
+          "file_sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0",
+          "support": "Regression source for unauthorized/network/HTTP/malformed failures."
+        }
+      ],
+      "failure_reproducer": "Master browser/API isolation: load without token, reject 401/403 and malformed 200; reconnect with a valid bearer; revoke it after a successful refresh.",
+      "fixed_now": "Shared same-origin request client, memory token, explicit errors/stale/last-success state; no credential logging added.",
+      "limits": "JavaScript syntax parsed only; browser flow not executed here."
+    },
+    {
+      "id": "R05-REPAIR-003",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "unknown_metrics_preserved",
+      "claim": "Dashboard local and peer rows share provenance/freshness checks, units and measured denominators; peer flags cannot invent provenance.",
+      "evidence": [
+        {
+          "path": "nexus/internal/dashboard/metrics.go",
+          "line_start": 98,
+          "line_end": 128,
+          "file_sha256": "e628e0e2b8d355deb4b8ff84a4ccb6f932e33b4c9cfd53cf3872ef9b2feb42c6",
+          "support": "Peer metadata is cloned, load values forwarded, explicit false validity only restricts."
+        },
+        {
+          "path": "nexus/internal/dashboard/metrics.go",
+          "line_start": 132,
+          "line_end": 197,
+          "file_sha256": "e628e0e2b8d355deb4b8ff84a4ccb6f932e33b4c9cfd53cf3872ef9b2feb42c6",
+          "support": "One aggregation population and per-metric sample counts."
+        },
+        {
+          "path": "nexus/internal/dashboard/metrics_contract_test.go",
+          "line_start": 167,
+          "line_end": 174,
+          "file_sha256": "bc915b68b4429818bde62658b54a4d7324fa878312ead1d641f87d4be5022cf2",
+          "support": "True peer flags with absent original metadata remain unknown."
+        }
+      ],
+      "failure_reproducer": "Partition identical rows between local and peer populations; compare stats. Feed fresh LastSeen plus stale/missing original Sample, and explicit false peer load/uptime flags.",
+      "fixed_now": "Local/peer adapters use original sample time, MiB RAM/disk, explicit load/uptime validity and separate status/sample counts.",
+      "limits": "Peer collector failure coverage is not reported by its owner yet; this adapter cannot prove every remote peer was fetched."
+    },
+    {
+      "id": "R05-REPAIR-004",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "byte_delta_rate_units_corrected",
+      "claim": "Network rates divide already-differenced bytes by the original measured window once.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 101,
+          "line_end": 107,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Node.NetworkRates yields bytes per second using original window."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 595,
+          "line_end": 612,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Traffic history keeps original sample endpoint/window and ages availability."
+        },
+        {
+          "path": "nexus/internal/dashboard/handler.go",
+          "line_start": 212,
+          "line_end": 216,
+          "file_sha256": "12abcc055f4f5863d8d512f5db34793296148282f5c84c8bbf156cc2b8c97307",
+          "support": "Node-detail rates are assigned only when measured rates are available."
+        },
+        {
+          "path": "nexus/internal/dashboard/metrics_contract_test.go",
+          "line_start": 153,
+          "line_end": 166,
+          "file_sha256": "bc915b68b4429818bde62658b54a4d7324fa878312ead1d641f87d4be5022cf2",
+          "support": "100/200 delta bytes over 2500ms expects 40/80 bytes per second."
+        }
+      ],
+      "failure_reproducer": "Feed two consecutive equal nonzero deltas with different windows; each must use delta/window, not delta-minus-previous or fixed ten seconds.",
+      "fixed_now": "Rate consumer and history corrected; fleet UI labels latest reported byte-sample sums rather than a common-window fleet rate.",
+      "limits": "Raw legacy overload NetThreshold remains a byte-delta threshold, not a bandwidth-capacity or common-duration rate threshold."
+    },
+    {
+      "id": "R05-REPAIR-005",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "planned_estimate_separate_from_actual",
+      "claim": "Trace planned estimates and measured terminal outcomes have separate types and aggregate eligibility.",
+      "evidence": [
+        {
+          "path": "nexus/internal/traceui/outcome.go",
+          "line_start": 11,
+          "line_end": 36,
+          "file_sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d",
+          "support": "Distinct estimate/outcome domain fields."
+        },
+        {
+          "path": "nexus/internal/traceui/outcome.go",
+          "line_start": 108,
+          "line_end": 133,
+          "file_sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d",
+          "support": "Typed completed outcomes validate full elapsed duration."
+        },
+        {
+          "path": "nexus/internal/traceui/traceui.go",
+          "line_start": 162,
+          "line_end": 219,
+          "file_sha256": "2a9528a4e96bd181a585221def06a8bc82e4025cde038b4ca0cd42c9797f10fb",
+          "support": "Actual aggregates exclude planned and unverified values."
+        }
+      ],
+      "failure_reproducer": "Record arbitrary plans and legacy completions; actual success count/cost/duration must remain unchanged. Complete typed outcomes and require full observed elapsed time.",
+      "fixed_now": "Typed Plan/CompleteOutcome and validity-aware trace totals with focused regression/property test source.",
+      "limits": "Eleven historical main adapter proposals are master-reported applied; this worker did not edit main or run those adapters."
+    },
+    {
+      "id": "R05-REPAIR-006",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "telemetry_unknown_not_optimizer_evidence",
+      "claim": "Fleet sample validity requires producer metadata, numeric validity and an explicit original-time freshness policy.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 67,
+          "line_end": 98,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Two minute age and five second future skew policy; no receipt-time substitution."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 488,
+          "line_end": 495,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Optional trailing sample is cloned at ingress; omitted/ambiguous metadata stays unknown."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 548,
+          "line_end": 553,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Overload evidence uses fresh valid CPU plus RAM or network."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 1337,
+          "line_end": 1376,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Nullable group averages expose sample counts; incomplete legacy averages are NaN and cannot be recorded for training."
+        }
+      ],
+      "failure_reproducer": "Fresh receipt with absent/stale/future/error sample must not provide optimizer/overload evidence. Known valid numeric zero remains available.",
+      "fixed_now": "Sample/metric guards, separate LastSeen versus AtUnixMS, nullable group snapshot, nonfinite RecordMetrics guard.",
+      "limits": "Main direct numeric consumers and the JSON exporter require owner adapter changes described below. No claim that every optimizer consumer is already repaired."
+    },
+    {
+      "id": "R05-REPAIR-007",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "remote_result_source_bound",
+      "claim": "Remote completion is bound to pending target node and its actual currently registered WebSocket connection.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 234,
+          "line_end": 277,
+          "file_sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3",
+          "support": "Dispatch captures pending node/connection; duplicates cannot replace an existing waiter."
+        },
+        {
+          "path": "nexus/internal/fleet/registry.go",
+          "line_start": 288,
+          "line_end": 311,
+          "file_sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3",
+          "support": "Delivery verifies node, actual current socket and pending identity; origin-free API fails closed."
+        },
+        {
+          "path": "nexus/internal/fleet/result_origin_test.go",
+          "line_start": 85,
+          "line_end": 108,
+          "file_sha256": "fa9aac0e0ac946ff8e739a2294d7b858c7cfc36866466afd92e749cd97ba9753",
+          "support": "Property source varies node, connection and current ownership."
+        }
+      ],
+      "failure_reproducer": "Dispatch to A/current; attempt B socket, A retired socket, empty identity and duplicate result. Only exact current A/socket may complete once.",
+      "fixed_now": "DeliverResultFrom API, replacement/disconnect cancellation, pending identity guards, registration replacement at capacity, source-aware fleet test pump.",
+      "limits": "Three out-of-scope external test pumps still call disabled DeliverResult; apply the five exact edits below before full integration tests."
+    },
+    {
+      "id": "R05-REPAIR-008",
+      "status": "source_frozen_pending_master_verification",
+      "user_status_category": "snapshots_independent_capacity_preserved",
+      "claim": "Fleet ingress and node/offering snapshots independently clone sample maps and capacity envelopes.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 110,
+          "line_end": 126,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Manual node clone preserves data without copying mutex; nested maps/pointers/slices copied."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 278,
+          "line_end": 290,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Offering includes Capacity pointer."
+        },
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 1254,
+          "line_end": 1278,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "SetOffering and GetOffering clone capacity at both boundaries."
+        }
+      ],
+      "failure_reproducer": "Mutate input Sample/Capacity after setting, then mutate returned GetNode/GetOffering/ListNodes/ListNodesInGroup snapshots; stored source values must be unchanged.",
+      "fixed_now": "Capacity field and clones at ingress/snapshot boundaries; protocol dependency hashes match exact frozen handoffs.",
+      "limits": "SetOffering must be called with an empty Offering when a later producer omits offering; ws owner is responsible for clearing stale values. Capacity getter acceptance does not itself impose freshness."
+    },
+    {
+      "id": "R05-REPAIR-009",
+      "status": "fixture_source_corrected_pending_master_rerun",
+      "user_status_category": "prune_fixture_snapshot_contract",
+      "claim": "Integration01 prune=0 came from aging a GetNode snapshot rather than the stored node; prune policy was not weakened.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 957,
+          "line_end": 1024,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Snapshot getter and existing prune status/age boundary."
+        },
+        {
+          "path": "nexus/internal/fleet/telemetry_contract_test.go",
+          "line_start": 122,
+          "line_end": 129,
+          "file_sha256": "82da2636904d7bc161a91275443b16df7b288841ae5f27f12a76e2547ffadeeb",
+          "support": "Internal fixture ages stored node under locks; requires exactly one old crashed node pruned and live node retained."
+        }
+      ],
+      "failure_reproducer": "Old external fixture mutates detached GetNode.LastSeen; stored timestamp remains recent. Re-run migrated package-internal test against source snapshot02.",
+      "fixed_now": "Moved only the age-sensitive regression to package fleet; kept MarkCrashed transition and exact prune/retention assertions.",
+      "limits": "Raw integration01 failure is historical evidence; new fixture has not been executed here."
+    },
+    {
+      "id": "R05-REPAIR-010",
+      "status": "fixture_source_corrected_pending_master_rerun",
+      "user_status_category": "vnc_fixture_snapshot_contract",
+      "claim": "VNC dead-node/GPU helpers now use manager mutation APIs instead of mutating snapshots.",
+      "evidence": [
+        {
+          "path": "nexus/internal/vnc/vnc_test.go",
+          "line_start": 46,
+          "line_end": 57,
+          "file_sha256": "bede6b6cad768543c453a8ff903845f6d73507c7d175518c051288cec9521aae",
+          "support": "Offering updates use GetOffering+SetOffering; dead fixture calls MarkCrashed."
+        },
+        {
+          "path": "nexus/internal/vnc/vnc_test.go",
+          "line_start": 165,
+          "line_end": 175,
+          "file_sha256": "bede6b6cad768543c453a8ff903845f6d73507c7d175518c051288cec9521aae",
+          "support": "Dead explicit-target assertion remains an empty target requirement."
+        }
+      ],
+      "failure_reproducer": "Old helper sets GetNode(...).Status=CRASHED on detached copy, leaving the live manager node alive. Run dead-target and GPU selection tests after fixture migration.",
+      "fixed_now": "Targeted fixture corrections only; no VNC production change and no weakened assertions.",
+      "limits": "No local VNC package tests run."
+    },
+    {
+      "id": "R05-REPAIR-011",
+      "status": "proposal_only_owner_action_required",
+      "user_status_category": "main_validity_adapter_pending",
+      "claim": "Six exact main validity/unit proposals prevent unknown fields from becoming usable numeric measurements.",
+      "evidence": [
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2297,
+          "line_end": 2303,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Remove the unit-invalid join-time registration; a join callback executes before the incoming heartbeat sample is installed."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2527,
+          "line_end": 2529,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Do not feed unknown, stale, numerically invalid CPU/RAM/disk into resource decisions."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2556,
+          "line_end": 2582,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Skip optimizer evaluation unless every alive/overloaded member has fresh valid CPU/RAM/disk; preserve the full-population denominator."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 2630,
+          "line_end": 2630,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Prevent stale or invalid CPU from selecting a supposedly least-loaded remediation target."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 3041,
+          "line_end": 3054,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Display an explicit measured CPU denominator and unknown when no valid samples exist; liveness count remains separate."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "line_start": 4696,
+          "line_end": 4698,
+          "file_sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+          "support": "Do not convert missing resource samples to apparently free scheduler capacity."
+        }
+      ],
+      "failure_reproducer": "Feed alive nodes with stale/missing metadata through optimizer, autonomy, monitor and scheduler endpoints. Require explicit unknown/skip rather than idle/free evidence.",
+      "fixed_now": "Proposals contain exact unique preimages, replacement text, line positions and normalized preimage hashes.",
+      "limits": "No main.go writes by this worker; main source may move as the owner integrates."
+    },
+    {
+      "id": "R05-REPAIR-012",
+      "status": "owner_action_required",
+      "user_status_category": "exporter_json_nonfinite_integration_risk",
+      "claim": "Legacy group metrics returning NaN require a nullable metrics-exporter adapter.",
+      "evidence": [
+        {
+          "path": "nexus/internal/fleet/manager.go",
+          "line_start": 1364,
+          "line_end": 1371,
+          "file_sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+          "support": "Incomplete group coverage returns NaN instead of a fabricated idle average."
+        },
+        {
+          "path": "nexus/internal/metrics/exporter.go",
+          "line_start": 310,
+          "line_end": 322,
+          "file_sha256": "0b53673cd8a13e2d9c01ac82485c5c14b800bc6ef8330f692b3dd60b00f4e04b",
+          "support": "Exporter still stores those legacy numeric values in GroupSnapshot."
+        }
+      ],
+      "failure_reproducer": "Create an alive group with absent Sample and request its JSON snapshot; Go encoding/json rejects NaN. Add owner-side nullable fields/availability counts and assert valid JSON.",
+      "fixed_now": "Dashboard uses nullable GroupMetricsSnapshot already. Exporter repair is explicitly assigned to owner; do not weaken unknown handling.",
+      "limits": "Outside authorized file scope. Compile remains unverified; this is a concrete JSON-runtime integration risk."
+    }
+  ],
+  "source_manifest": [
+    {
+      "path": "nexus/internal/dashboard/handler.go",
+      "bytes": 11024,
+      "sha256": "12abcc055f4f5863d8d512f5db34793296148282f5c84c8bbf156cc2b8c97307",
+      "lines": 344,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/dashboard/metrics.go",
+      "bytes": 7554,
+      "sha256": "e628e0e2b8d355deb4b8ff84a4ccb6f932e33b4c9cfd53cf3872ef9b2feb42c6",
+      "lines": 219,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/static/api-client.js",
+      "bytes": 9589,
+      "sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a",
+      "lines": 137,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/browser.go",
+      "bytes": 678,
+      "sha256": "4c6e3070f89a9b2620e345e59cc2f3ac2007049e74e2b9b54a08cf0dd05a6d8a",
+      "lines": 22,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/outcome.go",
+      "bytes": 4584,
+      "sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d",
+      "lines": 161,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/traceui.go",
+      "bytes": 11424,
+      "sha256": "2a9528a4e96bd181a585221def06a8bc82e4025cde038b4ca0cd42c9797f10fb",
+      "lines": 370,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/dashboard/dashboard.html",
+      "bytes": 10395,
+      "sha256": "ad9630216e7aa95d2dc9a72697bd0f29494508eb105053d17941f5f24bc51c10",
+      "lines": 134,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/static/index.html",
+      "bytes": 16053,
+      "sha256": "c6424f1120149cc96e7c661bbb94bba006a789d2a75b3b9f10326339429a1841",
+      "lines": 197,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/dashboard/registration_contract_test.go",
+      "bytes": 4514,
+      "sha256": "8ecc6a01cb614569f1c3be4aff42485c050913581fd3643524019225c1661439",
+      "lines": 150,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestRegisterAPIWithMainReservoirContract",
+        "TestRegisterAPIReservesReservoirForServer"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/dashboard/metrics_contract_test.go",
+      "bytes": 9998,
+      "sha256": "bc915b68b4429818bde62658b54a4d7324fa878312ead1d641f87d4be5022cf2",
+      "lines": 175,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestMetricUnknownIsNotKnownZero",
+        "TestLocalPeerAggregationUsesOnePopulationAndUnits",
+        "TestAggregationInvariantUnderLocalPeerPartition",
+        "TestReportedByteOverflowAndUnknownDetailRate",
+        "TestPeerExplicitUnknownAndLocalExportIsolation",
+        "TestNodeDetailUsesMeasuredDeltaWindow",
+        "TestPeerTrueFlagsCannotInventSampleProvenance"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/outcome_test.go",
+      "bytes": 8033,
+      "sha256": "c2c07338f9a6d0077cfabb2c25525ec9d96c381f34e8d17ce5edfe70c3e4480a",
+      "lines": 153,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestPlanAndLegacyReportsNeverCountAsActual",
+        "TestFullMeasuredDurationWithUnknownCost",
+        "TestKnownZeroAndPartialActualCostDenominator",
+        "TestInvalidOutcomeDoesNotCompleteOrRewind",
+        "TestStoreCopiesAndLatePlansCannotEraseOutcomes",
+        "TestEstimatesNeverAffectActualTotalsProperty",
+        "TestTraceAssetAndStatsWireContract"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/traceui/api_client_test.cjs",
+      "bytes": 8987,
+      "sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0",
+      "lines": 154,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 10,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "bytes": 55343,
+      "sha256": "2f201e4b2574fed119c1ed43b0d0587631d0d1a8773e4510f2c8b422ae328bc1",
+      "lines": 1724,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "bytes": 13162,
+      "sha256": "72e932ce397e45e778acb3f480a989e234a34f67f3e61a2fe9310afe0ec933e3",
+      "lines": 426,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/fleet/manager_test.go",
+      "bytes": 2395,
+      "sha256": "d465e36582661b5bf5d7a6690ec68f2f69c5f02446ab333ab991e5727419bca7",
+      "lines": 115,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestManagerConcurrentHeartbeats",
+        "TestRegistryConcurrentAccess"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "targeted_removed_snapshot_mutation_fixture"
+    },
+    {
+      "path": "nexus/internal/fleet/telemetry_contract_test.go",
+      "bytes": 6885,
+      "sha256": "82da2636904d7bc161a91275443b16df7b288841ae5f27f12a76e2547ffadeeb",
+      "lines": 131,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestHeartbeatDeltaWindowAndOriginalTime",
+        "TestHeartbeatUnknownInvalidStaleCannotOverloadOrTrain",
+        "TestHeartbeatAndCapacitySnapshotsAreIndependent",
+        "TestKnownZeroAndLegacyUnknownKeepSeparateDenominators",
+        "TestNetworkRatesPropertyUsesDeltaOnce",
+        "TestInvalidMetadataPropertyNeverBecomesMetric",
+        "TestPruneHistoricalCrashedKeepsActiveNodes"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/fleet/result_origin_test.go",
+      "bytes": 6240,
+      "sha256": "fa9aac0e0ac946ff8e739a2294d7b858c7cfc36866466afd92e749cd97ba9753",
+      "lines": 114,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestResultOriginProductionDispatchRejectsCrossNodeAndAnonymous",
+        "TestResultOriginReplacementAtCapacityCancelsOnlyOldSocket",
+        "TestResultOriginDuplicateIDCannotStealWaiter",
+        "TestResultOriginDisconnectedWaiterGetsFailure",
+        "TestResultOriginPropertyRequiresAllBindings",
+        "TestPendingIdentityGuardPreservesNewDispatch"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/fleet/transport_observe_test.go",
+      "bytes": 5637,
+      "sha256": "850f464853a2ae2a0d5798bda63a5ea9e0212f057b4ddb51a9ab7b546ed48f09",
+      "lines": 191,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestSendCommandMultiplexed_ObservesWSSuccess",
+        "TestSendCommandMultiplexed_ObservesOfflineFailure",
+        "TestSendCommandMultiplexed_SkipsTurboFetchDoubleCount"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "authored_or_revised_source_readback"
+    },
+    {
+      "path": "nexus/internal/vnc/vnc_test.go",
+      "bytes": 12494,
+      "sha256": "bede6b6cad768543c453a8ff903845f6d73507c7d175518c051288cec9521aae",
+      "lines": 435,
+      "readback_matches_intended_or_prior_review": true,
+      "go_test_functions": [
+        "TestNewProxy_NilManager",
+        "TestNewProxy_CustomPermissionChecker",
+        "TestRegisterVNCServer",
+        "TestRegisterVNCServer_Overwrite",
+        "TestUnregisterVNCServer",
+        "TestUnregisterVNCServer_NoOp",
+        "TestResolveTarget_ExplicitNode",
+        "TestResolveTarget_ExplicitNode_Dead",
+        "TestResolveTarget_ExplicitNode_Missing",
+        "TestResolveTarget_Group",
+        "TestResolveTarget_Group_AllDead",
+        "TestResolveTarget_BestOverall",
+        "TestGetActiveSessions_Empty",
+        "TestGetActiveSessions_AfterSession",
+        "TestHandleNoVNC",
+        "TestCheckOrigin_NoOrigin",
+        "TestCheckOrigin_SameOrigin",
+        "TestCheckOrigin_CrossOriginDenied",
+        "TestCheckOrigin_WildcardEnv",
+        "TestCheckOrigin_ExplicitAllowlist",
+        "TestCheckOrigin_OriginMismatch",
+        "TestSetDialer",
+        "TestConcurrentRegisterUnregister",
+        "TestResolveTarget_EmptyManager",
+        "TestHandleWebSocket_NoNodeParam"
+      ],
+      "javascript_test_cases": 0,
+      "review_scope": "targeted_fixture_helpers_and_dead_node_assertion"
+    }
+  ],
+  "context_review_manifest": [
+    {
+      "path": "nexus/cmd/server/main.go",
+      "bytes": 263578,
+      "sha256": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "bytes": 21991,
+      "sha256": "e54feded5f1650d692252c66ff213e2157b1e81851fc27f2fdcc3fb4da665b26",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/cmd/server/peers.go",
+      "bytes": 4467,
+      "sha256": "24e377178d56e9d09debf6ab6026812c6309b3c0a63f08dc673091142749d7ac",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "protocol/message.go",
+      "bytes": 32483,
+      "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "protocol/capacity.go",
+      "bytes": 4400,
+      "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/digitaltwin/twin.go",
+      "bytes": 17132,
+      "sha256": "01ea0988a7e1420e5b334b255e23964d329a500c7c409f457189941ca06a40cc",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/virtual/bandwidth.go",
+      "bytes": 32767,
+      "sha256": "71b19d989ecd21b077be7bac36c4c29c05a8332c586af715cfe412245a163f76",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/metrics/exporter.go",
+      "bytes": 11155,
+      "sha256": "0b53673cd8a13e2d9c01ac82485c5c14b800bc6ef8330f692b3dd60b00f4e04b",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/executor/distributed_test.go",
+      "bytes": 11602,
+      "sha256": "0222359aba38818139519c52c4ee917a94f47f80670b30f422176f7d32b40f02",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/intent/e2e_pipeline_test.go",
+      "bytes": 15627,
+      "sha256": "d169488ef5e0b90255c635ef8c861ad9314243a2205221a566acaef5dbb44db9",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "nexus/internal/lifecycle/harness_test.go",
+      "bytes": 3587,
+      "sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+      "review_scope": "targeted_API_or_consumer_excerpts",
+      "written_by_R05": false
+    },
+    {
+      "path": "audit/reality/integration-verification-01.json",
+      "bytes": 6580895,
+      "sha256": "72834b49545da1cb4d672e5bc3d320a650593f5a7c7bbe0f5cd16922ea5a5d73",
+      "review_scope": "selected_integration_records_and_stdout",
+      "written_by_R05": false
+    }
+  ],
+  "frozen_protocol_dependencies": [
+    {
+      "path": "protocol/message.go",
+      "bytes": 32483,
+      "sha256": "2735f50cf0f984586a7dc66001fff56dce79b9d9e3ab61b73e736ad39817fb6e"
+    },
+    {
+      "path": "protocol/capacity.go",
+      "bytes": 4400,
+      "sha256": "6ae565175d772e6f4a526c18e7e36f85ba5262b4bb8706a7d915614edc632035"
+    }
+  ],
+  "main_validity_proposals": [
+    {
+      "id": "R05-VALID-001",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 2297,
+      "line_end": 2303,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "5da2878eca76376ed0743475a8a6271345ca6980727b96251b7f719c8b85330a",
+      "purpose": "Remove the unit-invalid join-time registration; a join callback executes before the incoming heartbeat sample is installed.",
+      "before": "\t// Wire data locality tracking into cell join events (after dataLocPlanner is initialized).\n\tmanager.RegisterOnNodeJoin(func(nodeID string) {\n\t\tnode := manager.GetNode(nodeID)\n\t\tif node != nil {\n\t\t\tdataLocPlanner.SetBandwidth(nodeID, float64(node.NetSent+node.NetRecv)/1024.0/1024.0)\n\t\t}\n\t})\t",
+      "after": "\t// Heartbeat byte deltas describe observed traffic, not bandwidth capacity.\n\t// Leave data-locality bandwidth unknown until independent capacity evidence exists.",
+      "limits": [
+        "No replacement measured bandwidth producer is invented. If the planner treats absent bandwidth as available/default capacity, its owner must add an explicit unknown policy."
+      ]
+    },
+    {
+      "id": "R05-VALID-002",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 2527,
+      "line_end": 2529,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "ee0da8db59630624e7adf6f88c51f6770fe0ac9992c9b54377c1ce0eb918fbbb",
+      "purpose": "Do not feed unknown, stale, numerically invalid CPU/RAM/disk into resource decisions.",
+      "before": "\t\t\tsignals := make([]autonomy.NodeSignal, 0)\n\t\t\tfor _, n := range manager.ListNodes() {\n\t\t\t\tramPct := n.RAMUsage",
+      "after": "\t\t\tsignals := make([]autonomy.NodeSignal, 0)\n\t\t\tsampleNow := time.Now()\n\t\t\tfor _, n := range manager.ListNodes() {\n\t\t\t\tif !n.MetricAvailable(\"cpu\", sampleNow) || !n.MetricAvailable(\"ram\", sampleNow) || !n.MetricAvailable(\"disk\", sampleNow) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tramPct := n.RAMUsage",
+      "limits": [
+        "Conservative adapter omits incomplete resource signals; preserve liveness via the separate health loop or add explicit validity to the autonomy domain before combining health and measurement signals."
+      ]
+    },
+    {
+      "id": "R05-VALID-003",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 2556,
+      "line_end": 2582,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "9066078d84832862110b1c19b85e0349bc932d86a1de13526a27295dd6564118",
+      "purpose": "Skip optimizer evaluation unless every alive/overloaded member has fresh valid CPU/RAM/disk; preserve the full-population denominator.",
+      "before": "\t\t\tnodes := manager.ListNodes()\n\t\t\talive, recovering, crashedRecent := 0, 0, 0\n\t\t\tvar cpuSum, ramSum, diskSum float64\n\t\t\tfor _, n := range nodes {\n\t\t\t\tswitch n.Status {\n\t\t\t\tcase fleet.StatusAlive, fleet.StatusOverloaded:\n\t\t\t\t\talive++\n\t\t\t\t\tcpuSum += n.CPUUsage\n\t\t\t\t\tramPct := n.RAMUsage\n\t\t\t\t\tif n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {\n\t\t\t\t\t\tramPct = n.RAMUsage / n.RAMTotal * 100\n\t\t\t\t\t}\n\t\t\t\t\tramSum += ramPct\n\t\t\t\t\tdiskPct := 0.0\n\t\t\t\t\tif n.DiskTotal > 0 {\n\t\t\t\t\t\tdiskPct = float64(n.DiskTotal-n.DiskFree) / float64(n.DiskTotal) * 100\n\t\t\t\t\t}\n\t\t\t\t\tdiskSum += diskPct\n\t\t\t\tcase fleet.StatusRecovering:\n\t\t\t\t\trecovering++\n\t\t\t\tcase fleet.StatusCrashed:\n\t\t\t\t\tif !n.LastSeen.IsZero() && time.Since(n.LastSeen) <= time.Hour {\n\t\t\t\t\t\tcrashedRecent++\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\taliveF := float64(alive)",
+      "after": "\t\t\tnodes := manager.ListNodes()\n\t\t\talive, recovering, crashedRecent := 0, 0, 0\n\t\t\tvar cpuSum, ramSum, diskSum float64\n\t\t\tmetricsComplete := true\n\t\t\tsampleNow := time.Now()\n\t\t\tfor _, n := range nodes {\n\t\t\t\tswitch n.Status {\n\t\t\t\tcase fleet.StatusAlive, fleet.StatusOverloaded:\n\t\t\t\t\talive++\n\t\t\t\t\tif !n.MetricAvailable(\"cpu\", sampleNow) || !n.MetricAvailable(\"ram\", sampleNow) || !n.MetricAvailable(\"disk\", sampleNow) {\n\t\t\t\t\t\tmetricsComplete = false\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tcpuSum += n.CPUUsage\n\t\t\t\t\tramPct := n.RAMUsage\n\t\t\t\t\tif n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal {\n\t\t\t\t\t\tramPct = n.RAMUsage / n.RAMTotal * 100\n\t\t\t\t\t}\n\t\t\t\t\tramSum += ramPct\n\t\t\t\t\tdiskPct := 0.0\n\t\t\t\t\tif n.DiskTotal > 0 {\n\t\t\t\t\t\tdiskPct = float64(n.DiskTotal-n.DiskFree) / float64(n.DiskTotal) * 100\n\t\t\t\t\t}\n\t\t\t\t\tdiskSum += diskPct\n\t\t\t\tcase fleet.StatusRecovering:\n\t\t\t\t\trecovering++\n\t\t\t\tcase fleet.StatusCrashed:\n\t\t\t\t\tif !n.LastSeen.IsZero() && time.Since(n.LastSeen) <= time.Hour {\n\t\t\t\t\t\tcrashedRecent++\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tif alive == 0 || !metricsComplete {\n\t\t\t\tcontinue // No optimizer evaluation from missing or mixed-coverage metrics.\n\t\t\t}\n\t\t\taliveF := float64(alive)",
+      "limits": []
+    },
+    {
+      "id": "R05-VALID-004",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 2630,
+      "line_end": 2630,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "28903c2d03a2a1161022176e24e72b9fcaadb33d720bc0d9aecd70f6e1d24c16",
+      "purpose": "Prevent stale or invalid CPU from selecting a supposedly least-loaded remediation target.",
+      "before": "\t\t\tif bestSrc == nil || n.CPUUsage > bestSrc.CPUUsage {",
+      "after": "\t\t\tif !n.MetricAvailable(\"cpu\", time.Now()) {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif bestSrc == nil || n.CPUUsage > bestSrc.CPUUsage {",
+      "limits": []
+    },
+    {
+      "id": "R05-VALID-005",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 3041,
+      "line_end": 3054,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "ef1fe951b7db40789d4a507e10e14569988ccb1fbc33a53b49bcdf54ef1ccf8c",
+      "purpose": "Display an explicit measured CPU denominator and unknown when no valid samples exist; liveness count remains separate.",
+      "before": "\t\talive := 0\n\t\tvar cpuSum float64\n\t\tfor _, n := range nodes {\n\t\t\tif n.Status == fleet.StatusAlive {\n\t\t\t\talive++\n\t\t\t\tcpuSum += n.CPUUsage\n\t\t\t}\n\t\t}\n\t\tcpuAvg := safeDiv(cpuSum, float64(alive))\n\t\ttraceBuilder.AddDecision(\"monitor\", \"Fleet health\", it.Label,\n\t\t\tfmt.Sprintf(\"%d/%d cells alive, avg CPU %.1f%%\", alive, len(nodes), cpuAvg), 1.0, 0, nil)\n\t\ttraceStore.Record(traceBuilder.Build())\n\t\tstep.Result = fmt.Sprintf(\"monitoring for %s: %d/%d alive, avg CPU %.1f%%\",\n\t\t\tit.Label, alive, len(nodes), cpuAvg)",
+      "after": "\t\talive, cpuSamples := 0, 0\n\t\tvar cpuSum float64\n\t\tsampleNow := time.Now()\n\t\tfor _, n := range nodes {\n\t\t\tif n.Status == fleet.StatusAlive {\n\t\t\t\talive++\n\t\t\t\tif n.MetricAvailable(\"cpu\", sampleNow) {\n\t\t\t\t\tcpuSamples++\n\t\t\t\t\tcpuSum += n.CPUUsage\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tcpuText := \"unknown (0 measured)\"\n\t\tif cpuSamples > 0 {\n\t\t\tcpuText = fmt.Sprintf(\"%.1f%% (%d/%d alive measured)\", cpuSum/float64(cpuSamples), cpuSamples, alive)\n\t\t}\n\t\ttraceBuilder.AddDecision(\"monitor\", \"Fleet health\", it.Label,\n\t\t\tfmt.Sprintf(\"%d/%d cells alive, avg CPU %s\", alive, len(nodes), cpuText), 1.0, 0, nil)\n\t\ttraceStore.Record(traceBuilder.Build())\n\t\tstep.Result = fmt.Sprintf(\"monitoring for %s: %d/%d alive, avg CPU %s\",\n\t\t\tit.Label, alive, len(nodes), cpuText)",
+      "limits": []
+    },
+    {
+      "id": "R05-VALID-006",
+      "path": "nexus/cmd/server/main.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 4696,
+      "line_end": 4698,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "90f45bd4625418db66eabcb7f510a2bb5b0f039d541e95fc7e12e4f08a0a944b",
+      "purpose": "Do not convert missing resource samples to apparently free scheduler capacity.",
+      "before": "\t\tsnapshots := make([]scheduler.NodeSnapshot, 0, len(nodes))\n\t\tfor _, n := range nodes {\n\t\t\tsnapshots = append(snapshots, scheduler.NodeSnapshot{",
+      "after": "\t\tsnapshots := make([]scheduler.NodeSnapshot, 0, len(nodes))\n\t\tsampleNow := time.Now()\n\t\tfor _, n := range nodes {\n\t\t\tif !n.MetricAvailable(\"cpu\", sampleNow) || !n.MetricAvailable(\"ram\", sampleNow) || !n.MetricAvailable(\"disk\", sampleNow) || !n.MetricAvailable(\"uptime\", sampleNow) {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tsnapshots = append(snapshots, scheduler.NodeSnapshot{",
+      "limits": [
+        "LatencyMs and BandwidthMbps remain pre-existing zero placeholders in the scheduler domain; that domain needs separate availability/provenance support. This proposal does not certify those inputs."
+      ]
+    }
+  ],
+  "main_adapter_proposals": [
+    {
+      "id": "R05-ADAPT-001",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 284,
+      "line_end": 288,
+      "normalized_preimage_sha256": "595047f14abb4cfa48329bc475587354f9f01ca2d67ecb6a4de7a0c4b71387a4",
+      "expected_occurrences": 1,
+      "purpose": "A placement plan, including an empty plan, is planned; its estimated USD and milliseconds do not create a completed execution.",
+      "dependencies": [],
+      "before": "\tstatus := \"completed\"\n\tif len(plan.Steps) == 0 {\n\t\tstatus = \"empty\"\n\t}\n\ttraceBuilder.Complete(status, plan.TotalCost, int64(plan.TotalTime.Milliseconds()))",
+      "after": "\testimatedCost := plan.TotalCost\n\testimatedDurationMs := plan.TotalTime.Milliseconds()\n\tif err := traceBuilder.Plan(traceui.Estimate{CostUSD: &estimatedCost, DurationMs: &estimatedDurationMs}); err != nil {\n\t\tslog.Warn(\"[TraceUI] invalid planner estimate\", \"error\", err)\n\t\treturn\n\t}"
+    },
+    {
+      "id": "R05-ADAPT-002",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3124,
+      "line_end": 3124,
+      "normalized_preimage_sha256": "fe050af5ef129c0d59ca55ce0124ab867d90801997e6855d271a2852be7a8bbd",
+      "expected_occurrences": 1,
+      "purpose": "Planning rejection before execution is planning_failed with no measured duration or actual cost.",
+      "dependencies": [],
+      "before": "\t\t\t\ttraceBuilder.Complete(\"failed\", 0, 0)",
+      "after": "\t\t\t\tif traceErr := traceBuilder.FailPlanning(); traceErr != nil {\n\t\t\t\t\treturn traceErr\n\t\t\t\t}"
+    },
+    {
+      "id": "R05-ADAPT-003",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3107,
+      "line_end": 3114,
+      "normalized_preimage_sha256": "8db81d52252947e2d108dcc2e05b28d9eb973b5bf8af1dae8dd99775ddf1c578",
+      "expected_occurrences": 1,
+      "purpose": "Track whether a real planner estimate exists; fallback literals of zero and unknown duration must remain unknown.",
+      "dependencies": [],
+      "before": "\t\tplan, err := eiEngine.Execute(execintelligence.Request{\n\t\t\tWorkloadID:   it.ID,\n\t\t\tWorkloadType: it.Goal,\n\t\t\tLabel:        it.Label,\n\t\t\tCommand:      it.Payload,\n\t\t\tBudgetUSD:    budgetUSD,\n\t\t\tDeadline:     deadlineStr,\n\t\t})",
+      "after": "\t\tplan, err := eiEngine.Execute(execintelligence.Request{\n\t\t\tWorkloadID:   it.ID,\n\t\t\tWorkloadType: it.Goal,\n\t\t\tLabel:        it.Label,\n\t\t\tCommand:      it.Payload,\n\t\t\tBudgetUSD:    budgetUSD,\n\t\t\tDeadline:     deadlineStr,\n\t\t})\n\t\ttraceEstimateAvailable := err == nil"
+    },
+    {
+      "id": "R05-ADAPT-004",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3155,
+      "line_end": 3155,
+      "normalized_preimage_sha256": "b2176c078bef9dc01f0c27c2e96f21814bc620502648a3115470077952cd281e",
+      "expected_occurrences": 1,
+      "purpose": "Attach planner USD and parseable duration as estimates only. Keep fallback prices and unparseable durations null.",
+      "dependencies": [
+        "R05-ADAPT-003"
+      ],
+      "before": "\t\t// Record plan decisions in trace",
+      "after": "\t\ttraceEstimate := traceui.Estimate{}\n\t\tif traceEstimateAvailable {\n\t\t\testimatedCost := plan.EstimatedCost\n\t\t\ttraceEstimate.CostUSD = &estimatedCost\n\t\t\tif estimatedDuration, durationErr := time.ParseDuration(plan.EstimatedDuration); durationErr == nil && estimatedDuration >= 0 {\n\t\t\t\testimatedDurationMs := estimatedDuration.Milliseconds()\n\t\t\t\ttraceEstimate.DurationMs = &estimatedDurationMs\n\t\t\t}\n\t\t}\n\t\tif traceErr := traceBuilder.SetEstimate(traceEstimate); traceErr != nil {\n\t\t\treturn traceErr\n\t\t}\n\n\t\t// Record plan decisions in trace"
+    },
+    {
+      "id": "R05-ADAPT-005",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3189,
+      "line_end": 3189,
+      "normalized_preimage_sha256": "2b8996d4674ff28bd701178614f129bb8a7f77547031ad83cb8dfc14c5077623",
+      "expected_occurrences": 1,
+      "purpose": "Use the full observed failed-attempt duration and unknown actual cost; distinguish explicit cancellation.",
+      "dependencies": [
+        "R05-ADAPT-004"
+      ],
+      "before": "\t\t\ttraceBuilder.Complete(\"failed\", plan.EstimatedCost, durationMs)",
+      "after": "\t\t\toutcomeStatus := traceui.OutcomeFailed\n\t\t\tif ctx.Err() == context.Canceled {\n\t\t\t\toutcomeStatus = traceui.OutcomeCancelled\n\t\t\t}\n\t\t\tif traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{\n\t\t\t\tStatus: outcomeStatus, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),\n\t\t\t}); traceErr != nil {\n\t\t\t\treturn traceErr\n\t\t\t}"
+    },
+    {
+      "id": "R05-ADAPT-006",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3227,
+      "line_end": 3227,
+      "normalized_preimage_sha256": "a9b555416828306b51f10c8e790f3b24813eb9a4dbf2416f3c850c548f9469cb",
+      "expected_occurrences": 1,
+      "purpose": "Record the successful execution full elapsed milliseconds exactly, never divide by two. No measured actual cost source exists at this call site.",
+      "dependencies": [
+        "R05-ADAPT-004",
+        "source-bound RunDistributed nil-error means all chunks succeeded"
+      ],
+      "before": "\t\ttraceBuilder.Complete(\"completed\", plan.EstimatedCost, durationMs/2)",
+      "after": "\t\tif traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{\n\t\t\tStatus: traceui.OutcomeCompleted, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),\n\t\t}); traceErr != nil {\n\t\t\treturn traceErr\n\t\t}"
+    },
+    {
+      "id": "R05-ADAPT-007",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3212,
+      "line_end": 3216,
+      "normalized_preimage_sha256": "49b75266f29e8c276c17636497eca298cee731e686e3bbe44a1049a99a6d14f7",
+      "expected_occurrences": 1,
+      "purpose": "Remove fabricated byte observations derived only from elapsed command time. Do not replace them with successful zero-byte bandwidth observations.",
+      "dependencies": [],
+      "before": "\t\t// Update passive engine with successful outcome\n\t\tfor _, nid := range nodeIDs {\n\t\t\tpassiveEngine.ObserveBandwidth(nid, int64(durationMs*100), time.Duration(durationMs)*time.Millisecond, true, \"\")\n\t\t}\n",
+      "after": "\t\t// Execution duration does not measure transferred bytes. Add bandwidth\n\t\t// observations only when transport supplies byte counts and elapsed time.\n"
+    },
+    {
+      "id": "R05-ADAPT-008",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3230,
+      "line_end": 3230,
+      "normalized_preimage_sha256": "8ef3970254fd2898fe88c7a2c6aac30a5c648dfa7e89245b2ceea641960b9e8a",
+      "expected_occurrences": 1,
+      "purpose": "Make the existing noncredential log label agree with estimate provenance.",
+      "dependencies": [],
+      "before": "\t\tslog.Info(\"[Intent] executed via passive execution planner\", \"intent\", it.ID[:8], \"cell\", plan.SelectedCellID, \"cost\", plan.EstimatedCost, \"exec_count\", g.ExecCount)",
+      "after": "\t\tslog.Info(\"[Intent] executed via passive execution planner\", \"intent\", it.ID[:8], \"cell\", plan.SelectedCellID, \"estimated_cost\", plan.EstimatedCost, \"exec_count\", g.ExecCount)"
+    },
+    {
+      "id": "R05-ADAPT-009",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 3180,
+      "line_end": 3182,
+      "normalized_preimage_sha256": "380cfa6a42eb54365f1bfebd35ddd0d8c729b231e428eee36279b684d204c512",
+      "expected_occurrences": 1,
+      "purpose": "A vanished execution target is a recorded pre-dispatch planning failure, not a measured completed or failed execution.",
+      "dependencies": [],
+      "before": "\t\tif len(nodeIDs) == 0 {\n\t\t\treturn fmt.Errorf(\"no alive Cells available for intent execution\")\n\t\t}",
+      "after": "\t\tif len(nodeIDs) == 0 {\n\t\t\ttraceBuilder.AddDecision(\"planning\", \"Execution not dispatched\", \"\", \"No alive Cells available for intent execution\", 0, 0, nil)\n\t\t\tif traceErr := traceBuilder.FailPlanning(); traceErr != nil {\n\t\t\t\treturn traceErr\n\t\t\t}\n\t\t\ttraceStore.Record(traceBuilder.Build())\n\t\t\treturn fmt.Errorf(\"no alive Cells available for intent execution\")\n\t\t}"
+    },
+    {
+      "id": "R05-ADAPT-010",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 4740,
+      "line_end": 4770,
+      "normalized_preimage_sha256": "9ff92fd1d1478c95ddb1d6334b2391c89aba1d6959c550609ae4007e10797beb",
+      "expected_occurrences": 1,
+      "purpose": "Preserve the existing authenticated /internal/nodes handler guard and publish the same local-only units, validity and denominator contract as dashboard. Exclude already merged peer rows to prevent recursion.",
+      "dependencies": [],
+      "before": "\t\tlocal := manager.ListNodes()\n\t\ttype nodeOut struct {\n\t\t\tID        string  `json:\"id\"`\n\t\t\tGroup     string  `json:\"group\"`\n\t\t\tStatus    string  `json:\"status\"`\n\t\t\tPlatform  string  `json:\"platform\"`\n\t\t\tArch      string  `json:\"arch\"`\n\t\t\tCPUUsage  float64 `json:\"cpu_usage\"`\n\t\t\tRAMUsage  float64 `json:\"ram_usage\"`\n\t\t\tRAMTotal  float64 `json:\"ram_total\"`\n\t\t\tDiskFree  uint64  `json:\"disk_free\"`\n\t\t\tDiskTotal uint64  `json:\"disk_total\"`\n\t\t\tNetSent   uint64  `json:\"net_sent\"`\n\t\t\tNetRecv   uint64  `json:\"net_recv\"`\n\t\t\tUptime    uint64  `json:\"uptime\"`\n\t\t\tLastSeen  string  `json:\"last_seen\"`\n\t\t\tPeerID    string  `json:\"peer_id\"`\n\t\t}\n\t\tout := make([]nodeOut, 0, len(local))\n\t\tfor _, n := range local {\n\t\t\tout = append(out, nodeOut{\n\t\t\t\tID: n.ID, Group: n.Group, Status: string(n.Status),\n\t\t\t\tPlatform: n.Platform, Arch: n.Arch,\n\t\t\t\tCPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal,\n\t\t\t\tDiskFree: n.DiskFree, DiskTotal: n.DiskTotal,\n\t\t\t\tNetSent: n.NetSent, NetRecv: n.NetRecv, Uptime: n.Uptime,\n\t\t\t\tLastSeen: n.LastSeen.Format(time.RFC3339),\n\t\t\t\tPeerID:   nexusID,\n\t\t\t})\n\t\t}\n\t\tjson.NewEncoder(w).Encode(out)",
+      "after": "\t\tjson.NewEncoder(w).Encode(hdl.LocalNodesSnapshot(time.Now()))"
+    },
+    {
+      "id": "R05-ADAPT-011",
+      "path": "nexus/cmd/server/main.go",
+      "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+      "line_start": 4781,
+      "line_end": 4804,
+      "normalized_preimage_sha256": "72a3055ee13ce7a6e4c27cfada806bbeeef7f912308d2aebab00d4ccf41e7fde",
+      "expected_occurrences": 1,
+      "purpose": "Preserve the existing authenticated /internal/stats handler guard and publish the same local-only units, validity and denominator contract as dashboard. Exclude already merged peer rows to prevent recursion.",
+      "dependencies": [],
+      "before": "\t\tnodes := manager.ListNodes()\n\t\tvar s peerStatsData\n\t\tvar cpuSum float64\n\t\tfor _, n := range nodes {\n\t\t\ts.Total++\n\t\t\tswitch n.Status {\n\t\t\tcase fleet.StatusAlive:\n\t\t\t\ts.Alive++\n\t\t\tcase fleet.StatusCrashed:\n\t\t\t\ts.Crashed++\n\t\t\tcase fleet.StatusOverloaded:\n\t\t\t\ts.Overloaded++\n\t\t\tcase fleet.StatusUserShutdown:\n\t\t\t\ts.UserShutdown++\n\t\t\tdefault:\n\t\t\t\ts.Unknown++\n\t\t\t}\n\t\t\tcpuSum += n.CPUUsage\n\t\t\ts.TrafficTotal += n.NetSent + n.NetRecv\n\t\t}\n\t\tif s.Total > 0 {\n\t\t\ts.CPUAvg = cpuSum / float64(s.Total)\n\t\t}\n\t\tjson.NewEncoder(w).Encode(s)",
+      "after": "\t\tjson.NewEncoder(w).Encode(hdl.LocalStatsSnapshot(time.Now()))"
+    }
+  ],
+  "main_adapter_status": "The prior 11 UI/trace proposals are user-reported applied by master; current six validity proposals are not applied by R05.",
+  "external_test_pump_proposals": [
+    {
+      "id": "R05-HARNESS-001",
+      "path": "nexus/internal/executor/distributed_test.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 269,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "bb85693db3924d9075f3c7feb8fd97c0f5546c685c9c36a18a43d832a667c21c",
+      "before": "reg.DeliverResult(result)",
+      "after": "reg.DeliverResultFrom(\"test-node\", wsConn, result)",
+      "purpose": "Use the same node and socket that this fixture registers."
+    },
+    {
+      "id": "R05-HARNESS-002",
+      "path": "nexus/internal/intent/e2e_pipeline_test.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 131,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "bb85693db3924d9075f3c7feb8fd97c0f5546c685c9c36a18a43d832a667c21c",
+      "before": "reg.DeliverResult(result)",
+      "after": "reg.DeliverResultFrom(\"cell-test\", wsConn, result)",
+      "purpose": "Use the same node and socket that this fixture registers."
+    },
+    {
+      "id": "R05-HARNESS-003",
+      "path": "nexus/internal/lifecycle/harness_test.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 93,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "6ba680ff59b58f12b0c286c1e255de2597c6d66a27202903683f63af9ea818d9",
+      "before": "go pumpCellResults(conn, s.Reg)",
+      "after": "go pumpCellResults(nodeID, conn, s.Reg)",
+      "purpose": "Carry authenticated registered fixture identity into the result pump."
+    },
+    {
+      "id": "R05-HARNESS-004",
+      "path": "nexus/internal/lifecycle/harness_test.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 96,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "36c24e0eaa1ddca78974fa9b4e6dbf1d6b3f08b3876dadf433305260215e5c83",
+      "before": "func pumpCellResults(conn *websocket.Conn, reg *fleet.ConnRegistry) {",
+      "after": "func pumpCellResults(nodeID string, conn *websocket.Conn, reg *fleet.ConnRegistry) {",
+      "purpose": "Add the identity parameter; apply with HARNESS-003 and HARNESS-005."
+    },
+    {
+      "id": "R05-HARNESS-005",
+      "path": "nexus/internal/lifecycle/harness_test.go",
+      "status": "proposal_only_not_applied_by_R05",
+      "line_start": 113,
+      "expected_occurrences": 1,
+      "normalized_preimage_sha256": "7cca98768a48456238bb6d5af0f3cf34f9b0af99af2763b3aae4185abe17978b",
+      "before": "reg.DeliverResult(res)",
+      "after": "reg.DeliverResultFrom(nodeID, conn, res)",
+      "purpose": "Deliver using both fixture node identity and its actual registered connection."
+    }
+  ],
+  "ws_owner_handoff": {
+    "owner": "Master; explicitly taking ws.go adapter lane",
+    "R05_write_count": 0,
+    "required_changes": [
+      "Pass msg.Sample as the one trailing UpdateHeartbeat argument; manager performs bounded ingress cloning.",
+      "Forward protocol.CloneCapacityEnvelope(msg.Offering.Capacity) into fleet.Offering.Capacity and digitaltwin.TwinNode.Capacity.",
+      "Call SetOffering with empty Offering when producer offering is absent/fails so stale Capacity clears.",
+      "Remove invented one-core and host-RAM fallback; leave legacy CPU/RAM zero when evidence is absent; preserve typed capacity and its timestamp.",
+      "Use current authenticated node and actual socket for DeliverResultFrom; current deliverWSResult interface is compatible."
+    ],
+    "remaining_consumer_policy": "Twin CPU/RAM/disk loads and capacity age require explicit validity/freshness policy by their owner; forwarding a pointer alone does not certify freshness."
+  },
+  "coordination": {
+    "exact_sample_API": "James/R03 handoff matched by source and protocol hash; consumer uses optional trailing Sample and explicit 120s/5s policy.",
+    "capacity_API": "Erdos handoff matched by source and protocol hash; cloneCapacity boundaries in fleet complete.",
+    "messages_sent_to": [
+      "Cicero: API availability and observed Sample/capacity ws omissions; no ws writes",
+      "James/R03: exact consumer signature, original timestamp/window rules and fleet snapshot contract"
+    ],
+    "parent_delivery": "Direct native ancestor messaging was rejected by app tool; this file and final response are the master handoff.",
+    "master_latest_direction": "Master owns ws adapter; R05 source frozen and provides main validity proposals."
+  },
+  "integration01_evidence": {
+    "path": "audit/reality/integration-verification-01.json",
+    "sha256": "72834b49545da1cb4d672e5bc3d320a650593f5a7c7bbe0f5cd16922ea5a5d73",
+    "reviewed_records": [
+      "fleet prune stdout at array[1].commands[1]",
+      "server source-ownership stdout at array[5].commands[1]",
+      "NEXUS-OTHER-2 VNC stdout at array[10].commands[1]"
+    ],
+    "root_cause": "Snapshot getters intentionally detach returned values. Old fixture mutation cannot change the stored node; production pruning and VNC target logic need no assertion weakening.",
+    "status": "Historical integration01 output; no rerun performed by this worker."
+  },
+  "verification": {
+    "source_readback": "All 19 scoped source/test files freshly re-read; any previously cached expected content matched. SHA256 covers raw file bytes.",
+    "javascript_syntax": [
+      {
+        "path": "nexus/internal/traceui/static/api-client.js",
+        "script_blocks": 1,
+        "result": "syntax parsed; not executed"
+      },
+      {
+        "path": "nexus/internal/traceui/api_client_test.cjs",
+        "script_blocks": 1,
+        "result": "syntax parsed; not executed"
+      },
+      {
+        "path": "nexus/internal/dashboard/dashboard.html",
+        "script_blocks": 1,
+        "result": "syntax parsed; not executed"
+      },
+      {
+        "path": "nexus/internal/traceui/static/index.html",
+        "script_blocks": 1,
+        "result": "syntax parsed; not executed"
+      }
+    ],
+    "go_format_compile_tests": "Not run; no shell or runtime commands authorized in this lane.",
+    "runtime_browser_api": "Not run; master owns source-bound isolated checks.",
+    "startup": "Not run; master must boot real source-bound server and verify listener/authenticated reservoir behavior.",
+    "main_preimage_validation": [
+      {
+        "id": "R05-VALID-001",
+        "occurrences": 1,
+        "hash_valid": true
+      },
+      {
+        "id": "R05-VALID-002",
+        "occurrences": 1,
+        "hash_valid": true
+      },
+      {
+        "id": "R05-VALID-003",
+        "occurrences": 1,
+        "hash_valid": true
+      },
+      {
+        "id": "R05-VALID-004",
+        "occurrences": 1,
+        "hash_valid": true
+      },
+      {
+        "id": "R05-VALID-005",
+        "occurrences": 1,
+        "hash_valid": true
+      },
+      {
+        "id": "R05-VALID-006",
+        "occurrences": 1,
+        "hash_valid": true
+      }
+    ],
+    "main_raw_sha256_at_proposal_capture": "7da720f361487ebaf1ddcfcfe9642e707dc55e91dd8b01a64823b4851040cf86",
+    "main_and_ws_context_note": "Owner may edit these concurrently after proposal capture; validate exact before-text before applying. No R05 writes to either file."
+  },
+  "master_required_validation": [
+    "Apply/review six main validity proposals and nullable exporter adaptation within owner scope.",
+    "Migrate three external harness result pumps using the five exact edits; otherwise pending results time out by design.",
+    "Run source-bound fleet, VNC, dashboard, traceui and server ownership property tests; fleet source/API was absent from the old snapshot.",
+    "Run focused property tests for origin binding, snapshot independence, unknown versus valid zero, original timestamps and delta/window units.",
+    "Run source-bound real browser/API auth, HTTP/malformed-body, stale/error/last-success tests.",
+    "Run live isolated startup smoke beyond route composition tests; verify /api/reservoir belongs to authenticated main handler.",
+    "Format/compile changed Go source via master-authorized isolated/offloaded workflow; this lane has run neither."
+  ],
+  "remaining_limits": [
+    "No compile/test pass is claimed for this frozen snapshot.",
+    "Main direct consumers remain pending owner adapter changes; exporter JSON cannot encode NaN until its nullable adapter is repaired.",
+    "GetGroupMetrics RAM average remains MiB used for signature compatibility; callers expecting a percent must explicitly convert valid RAMUsage/RAMTotal rather than relabel it.",
+    "Sample metadata is not persisted in the existing node database; restored legacy rows remain unknown until a valid heartbeat arrives.",
+    "Peer fetch failure/coverage policy remains outside dashboard scope.",
+    "Typed capacity best-effort getters validate evidence but impose no age policy; stale capacity needs owner policy.",
+    "Reservoir still aggregates legacy offerings with legacy scope; the dashboard ownership fix does not make it a measured typed capacity inventory.",
+    "Origin-free DeliverResult is intentionally disabled; all legitimate remote adapters must provide current connection identity.",
+    "Legacy network overload threshold is delta bytes; changing its policy to rate/capacity requires an explicit owner decision.",
+    "Planner EmptyPlan stale fixture is master-owned."
+  ],
+  "prohibited_write_targets": [
+    "nexus/cmd/server/main.go",
+    "nexus/cmd/server/ws.go",
+    "middleware/auth",
+    "sentry metrics/bootstrap",
+    "protocol/*",
+    "other production packages"
+  ],
+  "previous_ui_checkpoint": {
+    "status": "historical_UI_only_checkpoint_superseded_by_current_manifest",
+    "coverage": {
+      "repair_source_test_files_authored_and_reviewed": 12,
+      "other_content_files_examined": 11,
+      "unique_content_files_in_repair_manifest": 23,
+      "repair_contract_groups_reviewed": 7,
+      "go_test_functions_authored": 14,
+      "javascript_test_cases_authored": 10,
+      "property_test_functions_authored": 2,
+      "main_replacements_proposed": 11,
+      "main_replacements_applied": 0,
+      "test_cases_executed_here": 0,
+      "denominator_rule": "Counts cover only the explicit manifests and seven repair contract records. Authored tests are not executed tests. Context excerpts are not full-file review; no repository-wide percentage or extrapolation.",
+      "prior_audit_report": {
+        "path": "audit/reality/workers/claims-ui.json",
+        "status": "unchanged",
+        "content_files_examined": 47,
+        "full_text": 17,
+        "excerpt": 22,
+        "selected_json": 8,
+        "claim_or_contract_groups": 26,
+        "findings": 17,
+        "evidence_ranges": 115,
+        "note": "These are the prior report denominators, not additive to this repair manifest."
+      }
+    },
+    "records": [
+      {
+        "id": "R05-REPAIR-001",
+        "finding_ids": [
+          "R03-F001"
+        ],
+        "status": "implemented_pending_master_tests",
+        "claim": "Dashboard no longer claims /api/reservoir; main keeps its authenticated ownership.",
+        "evidence": [
+          {
+            "path": "nexus/internal/dashboard/handler.go",
+            "line_start": 64,
+            "line_end": 71,
+            "anchor": "func (h *Handler) RegisterAPI",
+            "support": "The dashboard registers its other APIs and client asset but leaves reservoir to the server.",
+            "file_sha256": "946868670751a31abab3bfcd605c494eb26e3709288d66ab836c4df9e3cae176"
+          },
+          {
+            "path": "nexus/internal/dashboard/registration_contract_test.go",
+            "line_start": 20,
+            "line_end": 26,
+            "anchor": "func TestRegisterAPIWithMainReservoirContract",
+            "support": "Source-pinned main registration and both production dashboard composition orders are covered.",
+            "file_sha256": "8ecc6a01cb614569f1c3be4aff42485c050913581fd3643524019225c1661439"
+          }
+        ],
+        "reproducer": "Run the source-bound dashboard registration regression, then boot the real server in isolation and request /api/reservoir without and with an authorized token. A successful registration-only test does not prove startup or auth behavior.",
+        "fixed_now": "Removed the duplicate registration only. Existing main handleReservoir call and other dashboard paths are preserved.",
+        "remaining": "Master must run an actual server startup smoke and reservoir authorization tests; the package contract test uses a protected ownership probe, not the main security implementation."
+      },
+      {
+        "id": "R05-REPAIR-002",
+        "finding_ids": [
+          "R05-UI-001",
+          "R05-UI-002"
+        ],
+        "status": "implemented_pending_master_browser_api_tests",
+        "claim": "Both served browser pages use an explicit in-memory bearer session and validate HTTP status, JSON and body shape before committing data.",
+        "evidence": [
+          {
+            "path": "nexus/internal/traceui/static/api-client.js",
+            "line_start": 21,
+            "line_end": 40,
+            "anchor": "async requestJSON",
+            "support": "Same-origin path, Authorization header, no cookies/cache/redirects, status and body validation.",
+            "file_sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a"
+          },
+          {
+            "path": "nexus/internal/dashboard/dashboard.html",
+            "line_start": 118,
+            "line_end": 127,
+            "anchor": "const session = UI.createSession",
+            "support": "The served fleet page routes both API requests through the shared session.",
+            "file_sha256": "bd746433f212ea2ff7521d475bcc15aef5797a8a8a54f72274f2e18e16b18b46"
+          },
+          {
+            "path": "nexus/internal/traceui/static/index.html",
+            "line_start": 172,
+            "line_end": 189,
+            "anchor": "const session = UI.createSession",
+            "support": "The served trace list, stats and detail use the shared session.",
+            "file_sha256": "c6424f1120149cc96e7c661bbb94bba006a789d2a75b3b9f10326339429a1841"
+          }
+        ],
+        "reproducer": "Load / and /trace/ without a token: unknown placeholders and last-success never. Enter a token; then inject 401, 403, 500, HTML login content, invalid JSON and malformed 200 bodies. Never report zero or empty success for failed requests.",
+        "fixed_now": "Password input is cleared after submission; token lives only in a page closure, is sent only in a bearer header, and is cleared on disconnect/pagehide. Safe fixed error messages do not include server bodies, transport diagnostics or credentials.",
+        "remaining": "Master must verify the real middleware accepts the deliberate bearer flow and that both public static script paths load under the final security stack."
+      },
+      {
+        "id": "R05-REPAIR-003",
+        "finding_ids": [
+          "R05-UI-002"
+        ],
+        "status": "implemented_pending_master_browser_api_tests",
+        "claim": "Refresh failure preserves last successful values with visible stale/auth/error state and the last-success time.",
+        "evidence": [
+          {
+            "path": "nexus/internal/traceui/static/api-client.js",
+            "line_start": 41,
+            "line_end": 87,
+            "anchor": "function createResource",
+            "support": "State commits atomically on successful validated loading; failures preserve value and lastSuccess; reset invalidates in-flight requests.",
+            "file_sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a"
+          },
+          {
+            "path": "nexus/internal/traceui/api_client_test.cjs",
+            "line_start": 66,
+            "line_end": 85,
+            "anchor": "test('failed or unauthorized refresh",
+            "support": "Auth, HTTP, network and malformed-body regressions assert retained values and last-success.",
+            "file_sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0"
+          }
+        ],
+        "reproducer": "After one valid refresh, revoke the token or stop the API. The previous cards and rows should remain visibly stale with the original successful timestamp. Disconnect and replace credentials while a response is in flight; old data must not reappear after reset.",
+        "fixed_now": "A shared resource state machine serves both pages. List/stats overview commits require both requests to succeed; detail has its own visible status.",
+        "remaining": "State and real fetch/DOM behavior have not been executed here."
+      },
+      {
+        "id": "R05-REPAIR-004",
+        "finding_ids": [
+          "R05-METRIC-002",
+          "R05-METRIC-003"
+        ],
+        "status": "implemented_pending_master_tests_and_peer_handoff",
+        "claim": "Local and peer CPU/RAM use one recent-ALIVE sample population; no-sample values are null with explicit sample/unknown denominators. RAM and disk are MiB.",
+        "evidence": [
+          {
+            "path": "nexus/internal/dashboard/metrics.go",
+            "line_start": 141,
+            "line_end": 203,
+            "anchor": "func aggregateNodes",
+            "support": "Status and measurement denominators use the same snapshot for both local and peer rows.",
+            "file_sha256": "e5b9543f51496714a9d0f6855709d9ae27670c4a118b6861ec03d1a3166dea51"
+          },
+          {
+            "path": "nexus/internal/dashboard/metrics.go",
+            "line_start": 123,
+            "line_end": 137,
+            "anchor": "if (p.CPUAvailable",
+            "support": "Explicit peer invalidity and incompatible reported units cannot become known zero samples.",
+            "file_sha256": "e5b9543f51496714a9d0f6855709d9ae27670c4a118b6861ec03d1a3166dea51"
+          },
+          {
+            "path": "sentry/internal/platform/stats.go",
+            "line_start": 349,
+            "line_end": 372,
+            "anchor": "s.RAMUsedMB =",
+            "support": "Observed source converts memory and disk bytes by 1024 twice; it computes network deltas.",
+            "file_sha256": "b31fc1112eb321a298cb7db863c9ceae721fd56e8bd1e8adad1b5f410d27296b"
+          }
+        ],
+        "reproducer": "Mix recent ALIVE local CPU20/RAM100 with peer ALIVE CPU60/RAM300, a crashed CPU100 peer, a quarantined peer and a stale ALIVE peer. Expect CPU40/RAM200 MiB with 2/3 ALIVE samples, one unknown, and quarantine counted.",
+        "fixed_now": "Shared nodeSnapshot/aggregateNodes/currentStats adapter; known recent zero retained, stale/non-finite/invalid values unavailable, CPU/RAM sample counts explicit. LocalNodesSnapshot/LocalStatsSnapshot prepare authenticated local-only peer export without recursive aggregation.",
+        "remaining": "Current upstream snapshots lack independent per-metric collection validity. A recent zero can be a valid reading or an upstream failure default; this lane cannot recover that provenance. Peer polling transport/failure state remains outside scope."
+      },
+      {
+        "id": "R05-REPAIR-005",
+        "finding_ids": [
+          "R05-METRIC-002",
+          "R05-METRIC-004"
+        ],
+        "status": "implemented_pending_master_tests",
+        "claim": "The UI labels raw traffic as reported bytes with no implied minute window; unknown rate/mesh observations remain null.",
+        "evidence": [
+          {
+            "path": "nexus/internal/dashboard/dashboard.html",
+            "line_start": 99,
+            "line_end": 99,
+            "anchor": "Network values are the sum",
+            "support": "The visible note explicitly discloses byte sample scope and absence of a rate/window.",
+            "file_sha256": "bd746433f212ea2ff7521d475bcc15aef5797a8a8a54f72274f2e18e16b18b46"
+          },
+          {
+            "path": "nexus/internal/dashboard/handler.go",
+            "line_start": 167,
+            "line_end": 171,
+            "anchor": "TrafficSent  *float64",
+            "support": "Node-detail rates have null-capable values and an explicit availability/unit contract.",
+            "file_sha256": "946868670751a31abab3bfcd605c494eb26e3709288d66ab836c4df9e3cae176"
+          },
+          {
+            "path": "nexus/internal/dashboard/handler.go",
+            "line_start": 292,
+            "line_end": 296,
+            "anchor": "ConnectedWS *int",
+            "support": "Unmeasured mesh counters are nullable, while groups/reservoir declare local scope.",
+            "file_sha256": "946868670751a31abab3bfcd605c494eb26e3709288d66ab836c4df9e3cae176"
+          },
+          {
+            "path": "nexus/internal/fleet/manager.go",
+            "line_start": 539,
+            "line_end": 541,
+            "anchor": "SentRate:",
+            "support": "The legacy rate assumes ten seconds after subtracting reported samples again.",
+            "file_sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a"
+          }
+        ],
+        "reproducer": "Send raw byte samples at irregular intervals and check that the card never says Traffic/min. For detail without measured interval/counter-kind metadata, expect null rates and traffic_rate_available=false. Empty mesh connected_ws/pending_commands must be null.",
+        "fixed_now": "Reported byte sum carries traffic_kind=reported_bytes, recent sample count and overflow handling. Removed exposure of fixed-interval derived node rates as measured rates. Mesh fleet stats share the current local+peer aggregation.",
+        "remaining": "This is not a repaired rate estimator. Current collector deltas and fleet counter assumptions disagree. James/upstream must define counter kind, validity, sample boundaries and reset semantics before any true rate is shown."
+      },
+      {
+        "id": "R05-REPAIR-006",
+        "finding_ids": [
+          "R05-TRACE-001",
+          "R05-TRACE-002"
+        ],
+        "status": "domain_implemented_main_adapters_proposed",
+        "claim": "Planned estimates and legacy reports cannot enter measured outcome counts/cost/time totals; measured elapsed time is preserved in full and missing actual cost is null.",
+        "evidence": [
+          {
+            "path": "nexus/internal/traceui/outcome.go",
+            "line_start": 11,
+            "line_end": 14,
+            "anchor": "type Estimate struct",
+            "support": "Estimate USD and duration are nullable planning fields.",
+            "file_sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d"
+          },
+          {
+            "path": "nexus/internal/traceui/outcome.go",
+            "line_start": 108,
+            "line_end": 133,
+            "anchor": "func (b *Builder) CompleteOutcome",
+            "support": "Typed terminal outcomes validate elapsed/cost and store full observed milliseconds.",
+            "file_sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d"
+          },
+          {
+            "path": "nexus/internal/traceui/traceui.go",
+            "line_start": 162,
+            "line_end": 219,
+            "anchor": "func (s *Store) Stats",
+            "support": "Only valid typed outcomes contribute to terminal counts and actual aggregate values.",
+            "file_sha256": "2a9528a4e96bd181a585221def06a8bc82e4025cde038b4ca0cd42c9797f10fb"
+          },
+          {
+            "path": "nexus/internal/traceui/traceui.go",
+            "line_start": 287,
+            "line_end": 296,
+            "anchor": "func (b *Builder) Complete(",
+            "support": "Legacy source-compatible callers produce unverified reports, not measured results.",
+            "file_sha256": "2a9528a4e96bd181a585221def06a8bc82e4025cde038b4ca0cd42c9797f10fb"
+          }
+        ],
+        "reproducer": "Record only plans/empty plans and a legacy completed report with large prices/durations: completed=0, cost_samples=0, total_cost_usd=null. Record an actual 8765 ms outcome with a 99 USD estimate and unknown actual cost: completed=1, elapsed_ms=8765, unpriced_outcomes=1, actual aggregate cost remains null.",
+        "fixed_now": "Estimate, MeasuredOutcome, OutcomeStatus, Plan, SetEstimate, FailPlanning and CompleteOutcome contracts; cloned snapshots; late planning callbacks cannot erase retained measured outcomes. Separate estimated and measured UI sections, partial actual cost denominators, explicit unverified status.",
+        "remaining": "Until main proposals are applied, existing main Complete calls intentionally remain unverified. Main cannot produce typed completed traces through those calls yet. Main adapter changes are proposal-only after Cicero handoff."
+      },
+      {
+        "id": "R05-REPAIR-007",
+        "finding_ids": [
+          "R05-METRIC-001",
+          "R05-TRACE-002"
+        ],
+        "status": "proposal_only_owner_handoff_required",
+        "claim": "Exact main replacements keep planner data planned, use full elapsed duration, leave actual price unknown and remove time-derived fabricated byte observations.",
+        "evidence": [
+          {
+            "path": "nexus/cmd/server/main.go",
+            "line_start": 3227,
+            "line_end": 3228,
+            "anchor": "traceBuilder.Complete(\"completed\", plan.EstimatedCost, durationMs/2)",
+            "support": "The current success adapter still supplies a model price and half the observed duration.",
+            "file_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d"
+          },
+          {
+            "path": "nexus/cmd/server/main.go",
+            "line_start": 3214,
+            "line_end": 3214,
+            "anchor": "int64(durationMs*100)",
+            "support": "The current success path still derives bytes solely from elapsed command time.",
+            "file_sha256": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d"
+          }
+        ],
+        "reproducer": "After main handoff, run a source-bound real command with controlled duration and a failing remote command. Assert full duration equality, outcome status, unknown actual cost, and absence of synthetic passive bandwidth records. Planning alone must never increment completed.",
+        "fixed_now": "Eleven exact, occurrence-checked main replacement proposals are attached in main_adapter_proposals with normalized preimage hashes and current line evidence. No main file writes.",
+        "remaining": "The independent execintelligence.Outcome.CostUSD call still accepts plan.EstimatedCost. This trace lane does not repair that other package contract or mislabel it as an actual-cost measurement."
+      }
+    ],
+    "source_manifest": [
+      {
+        "path": "nexus/internal/dashboard/handler.go",
+        "sha256": "946868670751a31abab3bfcd605c494eb26e3709288d66ab836c4df9e3cae176",
+        "lines": 329,
+        "bytes": 10348,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d"
+      },
+      {
+        "path": "nexus/internal/dashboard/metrics.go",
+        "sha256": "e5b9543f51496714a9d0f6855709d9ae27670c4a118b6861ec03d1a3166dea51",
+        "lines": 228,
+        "bytes": 7357,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/static/api-client.js",
+        "sha256": "cb2b33e2b2d35e0f9d48c2fa2c897d78b75de6276745081b2197f9be20e1ba1a",
+        "lines": 137,
+        "bytes": 9589,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/browser.go",
+        "sha256": "4c6e3070f89a9b2620e345e59cc2f3ac2007049e74e2b9b54a08cf0dd05a6d8a",
+        "lines": 22,
+        "bytes": 678,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/outcome.go",
+        "sha256": "e380bfcdbaac6167ee5b6b5594964e61f5fac2ce2f0c84584ba03edb61f5a51d",
+        "lines": 161,
+        "bytes": 4584,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/traceui.go",
+        "sha256": "2a9528a4e96bd181a585221def06a8bc82e4025cde038b4ca0cd42c9797f10fb",
+        "lines": 370,
+        "bytes": 11424,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": "1b31605ce254a95cd26a6fdb9ba1f34a8a0881599bc38c6097ffd2ed7937c9b1"
+      },
+      {
+        "path": "nexus/internal/dashboard/dashboard.html",
+        "sha256": "bd746433f212ea2ff7521d475bcc15aef5797a8a8a54f72274f2e18e16b18b46",
+        "lines": 134,
+        "bytes": 10083,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": "996422a8733fff02a76084d4ae12d4269c692f6909f359095b50807c5b593fc3"
+      },
+      {
+        "path": "nexus/internal/traceui/static/index.html",
+        "sha256": "c6424f1120149cc96e7c661bbb94bba006a789d2a75b3b9f10326339429a1841",
+        "lines": 197,
+        "bytes": 16053,
+        "go_tests": 0,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": "b37abfa4fa3d61bc771d08c382196998c97a3525e3883b1528dee884f8221e9d"
+      },
+      {
+        "path": "nexus/internal/dashboard/registration_contract_test.go",
+        "sha256": "8ecc6a01cb614569f1c3be4aff42485c050913581fd3643524019225c1661439",
+        "lines": 150,
+        "bytes": 4514,
+        "go_tests": 2,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/dashboard/metrics_contract_test.go",
+        "sha256": "3599b7baa7efc9d09e33962062f5c95219acf963d486365d49be7fba28025f0c",
+        "lines": 143,
+        "bytes": 7417,
+        "go_tests": 5,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/outcome_test.go",
+        "sha256": "c2c07338f9a6d0077cfabb2c25525ec9d96c381f34e8d17ce5edfe70c3e4480a",
+        "lines": 153,
+        "bytes": 8033,
+        "go_tests": 7,
+        "js_tests": 0,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      },
+      {
+        "path": "nexus/internal/traceui/api_client_test.cjs",
+        "sha256": "9a12d4786d74e2086fe4e038a7cc261dee0041e87ce03faf085fecf8f477b1b0",
+        "lines": 154,
+        "bytes": 8987,
+        "go_tests": 0,
+        "js_tests": 10,
+        "review_scope": "authored_source_review_and_readback",
+        "before_sha256": null
+      }
+    ],
+    "context_review_manifest": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "review_scope": "selected_adapter_auth_registration_and_peer_export_excerpts"
+      },
+      {
+        "path": "nexus/cmd/server/peers.go",
+        "review_scope": "selected_poll_and_merge_excerpts"
+      },
+      {
+        "path": "nexus/internal/fleet/manager.go",
+        "review_scope": "selected_heartbeat_metric_traffic_and_fixture_contract_excerpts"
+      },
+      {
+        "path": "nexus/internal/fleet/manager_test.go",
+        "review_scope": "selected_fixture_call_examples"
+      },
+      {
+        "path": "nexus/internal/executor/distributed.go",
+        "review_scope": "selected_execution_error_and_duration_contract"
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "review_scope": "selected_sendHeartbeat_unit_mapping"
+      },
+      {
+        "path": "sentry/internal/platform/stats.go",
+        "review_scope": "selected_collection_and_conversion_excerpts"
+      },
+      {
+        "path": "nexus/internal/dashboard/handler_test.go",
+        "review_scope": "existing_handler_and_registration_contracts"
+      },
+      {
+        "path": "nexus/internal/dashboard/dashboard_test.go",
+        "review_scope": "complete_text_constructor_tests"
+      },
+      {
+        "path": "nexus/internal/traceui/store_test.go",
+        "review_scope": "complete_text_constructor_and_type_tests"
+      },
+      {
+        "path": "audit/reality/workers/claims-ui.json",
+        "review_scope": "selected_findings_and_coverage_fields_only"
+      }
+    ],
+    "main_adapter_proposals": [
+      {
+        "id": "R05-ADAPT-001",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 284,
+        "line_end": 288,
+        "normalized_preimage_sha256": "595047f14abb4cfa48329bc475587354f9f01ca2d67ecb6a4de7a0c4b71387a4",
+        "expected_occurrences": 1,
+        "purpose": "A placement plan, including an empty plan, is planned; its estimated USD and milliseconds do not create a completed execution.",
+        "dependencies": [],
+        "before": "\tstatus := \"completed\"\n\tif len(plan.Steps) == 0 {\n\t\tstatus = \"empty\"\n\t}\n\ttraceBuilder.Complete(status, plan.TotalCost, int64(plan.TotalTime.Milliseconds()))",
+        "after": "\testimatedCost := plan.TotalCost\n\testimatedDurationMs := plan.TotalTime.Milliseconds()\n\tif err := traceBuilder.Plan(traceui.Estimate{CostUSD: &estimatedCost, DurationMs: &estimatedDurationMs}); err != nil {\n\t\tslog.Warn(\"[TraceUI] invalid planner estimate\", \"error\", err)\n\t\treturn\n\t}"
+      },
+      {
+        "id": "R05-ADAPT-002",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3124,
+        "line_end": 3124,
+        "normalized_preimage_sha256": "fe050af5ef129c0d59ca55ce0124ab867d90801997e6855d271a2852be7a8bbd",
+        "expected_occurrences": 1,
+        "purpose": "Planning rejection before execution is planning_failed with no measured duration or actual cost.",
+        "dependencies": [],
+        "before": "\t\t\t\ttraceBuilder.Complete(\"failed\", 0, 0)",
+        "after": "\t\t\t\tif traceErr := traceBuilder.FailPlanning(); traceErr != nil {\n\t\t\t\t\treturn traceErr\n\t\t\t\t}"
+      },
+      {
+        "id": "R05-ADAPT-003",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3107,
+        "line_end": 3114,
+        "normalized_preimage_sha256": "8db81d52252947e2d108dcc2e05b28d9eb973b5bf8af1dae8dd99775ddf1c578",
+        "expected_occurrences": 1,
+        "purpose": "Track whether a real planner estimate exists; fallback literals of zero and unknown duration must remain unknown.",
+        "dependencies": [],
+        "before": "\t\tplan, err := eiEngine.Execute(execintelligence.Request{\n\t\t\tWorkloadID:   it.ID,\n\t\t\tWorkloadType: it.Goal,\n\t\t\tLabel:        it.Label,\n\t\t\tCommand:      it.Payload,\n\t\t\tBudgetUSD:    budgetUSD,\n\t\t\tDeadline:     deadlineStr,\n\t\t})",
+        "after": "\t\tplan, err := eiEngine.Execute(execintelligence.Request{\n\t\t\tWorkloadID:   it.ID,\n\t\t\tWorkloadType: it.Goal,\n\t\t\tLabel:        it.Label,\n\t\t\tCommand:      it.Payload,\n\t\t\tBudgetUSD:    budgetUSD,\n\t\t\tDeadline:     deadlineStr,\n\t\t})\n\t\ttraceEstimateAvailable := err == nil"
+      },
+      {
+        "id": "R05-ADAPT-004",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3155,
+        "line_end": 3155,
+        "normalized_preimage_sha256": "b2176c078bef9dc01f0c27c2e96f21814bc620502648a3115470077952cd281e",
+        "expected_occurrences": 1,
+        "purpose": "Attach planner USD and parseable duration as estimates only. Keep fallback prices and unparseable durations null.",
+        "dependencies": [
+          "R05-ADAPT-003"
+        ],
+        "before": "\t\t// Record plan decisions in trace",
+        "after": "\t\ttraceEstimate := traceui.Estimate{}\n\t\tif traceEstimateAvailable {\n\t\t\testimatedCost := plan.EstimatedCost\n\t\t\ttraceEstimate.CostUSD = &estimatedCost\n\t\t\tif estimatedDuration, durationErr := time.ParseDuration(plan.EstimatedDuration); durationErr == nil && estimatedDuration >= 0 {\n\t\t\t\testimatedDurationMs := estimatedDuration.Milliseconds()\n\t\t\t\ttraceEstimate.DurationMs = &estimatedDurationMs\n\t\t\t}\n\t\t}\n\t\tif traceErr := traceBuilder.SetEstimate(traceEstimate); traceErr != nil {\n\t\t\treturn traceErr\n\t\t}\n\n\t\t// Record plan decisions in trace"
+      },
+      {
+        "id": "R05-ADAPT-005",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3189,
+        "line_end": 3189,
+        "normalized_preimage_sha256": "2b8996d4674ff28bd701178614f129bb8a7f77547031ad83cb8dfc14c5077623",
+        "expected_occurrences": 1,
+        "purpose": "Use the full observed failed-attempt duration and unknown actual cost; distinguish explicit cancellation.",
+        "dependencies": [
+          "R05-ADAPT-004"
+        ],
+        "before": "\t\t\ttraceBuilder.Complete(\"failed\", plan.EstimatedCost, durationMs)",
+        "after": "\t\t\toutcomeStatus := traceui.OutcomeFailed\n\t\t\tif ctx.Err() == context.Canceled {\n\t\t\t\toutcomeStatus = traceui.OutcomeCancelled\n\t\t\t}\n\t\t\tif traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{\n\t\t\t\tStatus: outcomeStatus, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),\n\t\t\t}); traceErr != nil {\n\t\t\t\treturn traceErr\n\t\t\t}"
+      },
+      {
+        "id": "R05-ADAPT-006",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3227,
+        "line_end": 3227,
+        "normalized_preimage_sha256": "a9b555416828306b51f10c8e790f3b24813eb9a4dbf2416f3c850c548f9469cb",
+        "expected_occurrences": 1,
+        "purpose": "Record the successful execution full elapsed milliseconds exactly, never divide by two. No measured actual cost source exists at this call site.",
+        "dependencies": [
+          "R05-ADAPT-004",
+          "source-bound RunDistributed nil-error means all chunks succeeded"
+        ],
+        "before": "\t\ttraceBuilder.Complete(\"completed\", plan.EstimatedCost, durationMs/2)",
+        "after": "\t\tif traceErr := traceBuilder.CompleteOutcome(traceui.MeasuredOutcome{\n\t\t\tStatus: traceui.OutcomeCompleted, ElapsedMs: durationMs, CostUSD: nil, CompletedAt: time.Now(),\n\t\t}); traceErr != nil {\n\t\t\treturn traceErr\n\t\t}"
+      },
+      {
+        "id": "R05-ADAPT-007",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3212,
+        "line_end": 3216,
+        "normalized_preimage_sha256": "49b75266f29e8c276c17636497eca298cee731e686e3bbe44a1049a99a6d14f7",
+        "expected_occurrences": 1,
+        "purpose": "Remove fabricated byte observations derived only from elapsed command time. Do not replace them with successful zero-byte bandwidth observations.",
+        "dependencies": [],
+        "before": "\t\t// Update passive engine with successful outcome\n\t\tfor _, nid := range nodeIDs {\n\t\t\tpassiveEngine.ObserveBandwidth(nid, int64(durationMs*100), time.Duration(durationMs)*time.Millisecond, true, \"\")\n\t\t}\n",
+        "after": "\t\t// Execution duration does not measure transferred bytes. Add bandwidth\n\t\t// observations only when transport supplies byte counts and elapsed time.\n"
+      },
+      {
+        "id": "R05-ADAPT-008",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3230,
+        "line_end": 3230,
+        "normalized_preimage_sha256": "8ef3970254fd2898fe88c7a2c6aac30a5c648dfa7e89245b2ceea641960b9e8a",
+        "expected_occurrences": 1,
+        "purpose": "Make the existing noncredential log label agree with estimate provenance.",
+        "dependencies": [],
+        "before": "\t\tslog.Info(\"[Intent] executed via passive execution planner\", \"intent\", it.ID[:8], \"cell\", plan.SelectedCellID, \"cost\", plan.EstimatedCost, \"exec_count\", g.ExecCount)",
+        "after": "\t\tslog.Info(\"[Intent] executed via passive execution planner\", \"intent\", it.ID[:8], \"cell\", plan.SelectedCellID, \"estimated_cost\", plan.EstimatedCost, \"exec_count\", g.ExecCount)"
+      },
+      {
+        "id": "R05-ADAPT-009",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 3180,
+        "line_end": 3182,
+        "normalized_preimage_sha256": "380cfa6a42eb54365f1bfebd35ddd0d8c729b231e428eee36279b684d204c512",
+        "expected_occurrences": 1,
+        "purpose": "A vanished execution target is a recorded pre-dispatch planning failure, not a measured completed or failed execution.",
+        "dependencies": [],
+        "before": "\t\tif len(nodeIDs) == 0 {\n\t\t\treturn fmt.Errorf(\"no alive Cells available for intent execution\")\n\t\t}",
+        "after": "\t\tif len(nodeIDs) == 0 {\n\t\t\ttraceBuilder.AddDecision(\"planning\", \"Execution not dispatched\", \"\", \"No alive Cells available for intent execution\", 0, 0, nil)\n\t\t\tif traceErr := traceBuilder.FailPlanning(); traceErr != nil {\n\t\t\t\treturn traceErr\n\t\t\t}\n\t\t\ttraceStore.Record(traceBuilder.Build())\n\t\t\treturn fmt.Errorf(\"no alive Cells available for intent execution\")\n\t\t}"
+      },
+      {
+        "id": "R05-ADAPT-010",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 4740,
+        "line_end": 4770,
+        "normalized_preimage_sha256": "9ff92fd1d1478c95ddb1d6334b2391c89aba1d6959c550609ae4007e10797beb",
+        "expected_occurrences": 1,
+        "purpose": "Preserve the existing authenticated /internal/nodes handler guard and publish the same local-only units, validity and denominator contract as dashboard. Exclude already merged peer rows to prevent recursion.",
+        "dependencies": [],
+        "before": "\t\tlocal := manager.ListNodes()\n\t\ttype nodeOut struct {\n\t\t\tID        string  `json:\"id\"`\n\t\t\tGroup     string  `json:\"group\"`\n\t\t\tStatus    string  `json:\"status\"`\n\t\t\tPlatform  string  `json:\"platform\"`\n\t\t\tArch      string  `json:\"arch\"`\n\t\t\tCPUUsage  float64 `json:\"cpu_usage\"`\n\t\t\tRAMUsage  float64 `json:\"ram_usage\"`\n\t\t\tRAMTotal  float64 `json:\"ram_total\"`\n\t\t\tDiskFree  uint64  `json:\"disk_free\"`\n\t\t\tDiskTotal uint64  `json:\"disk_total\"`\n\t\t\tNetSent   uint64  `json:\"net_sent\"`\n\t\t\tNetRecv   uint64  `json:\"net_recv\"`\n\t\t\tUptime    uint64  `json:\"uptime\"`\n\t\t\tLastSeen  string  `json:\"last_seen\"`\n\t\t\tPeerID    string  `json:\"peer_id\"`\n\t\t}\n\t\tout := make([]nodeOut, 0, len(local))\n\t\tfor _, n := range local {\n\t\t\tout = append(out, nodeOut{\n\t\t\t\tID: n.ID, Group: n.Group, Status: string(n.Status),\n\t\t\t\tPlatform: n.Platform, Arch: n.Arch,\n\t\t\t\tCPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal,\n\t\t\t\tDiskFree: n.DiskFree, DiskTotal: n.DiskTotal,\n\t\t\t\tNetSent: n.NetSent, NetRecv: n.NetRecv, Uptime: n.Uptime,\n\t\t\t\tLastSeen: n.LastSeen.Format(time.RFC3339),\n\t\t\t\tPeerID:   nexusID,\n\t\t\t})\n\t\t}\n\t\tjson.NewEncoder(w).Encode(out)",
+        "after": "\t\tjson.NewEncoder(w).Encode(hdl.LocalNodesSnapshot(time.Now()))"
+      },
+      {
+        "id": "R05-ADAPT-011",
+        "path": "nexus/cmd/server/main.go",
+        "status": "historical_proposal_master_reports_applied_not_reapplied_by_R05",
+        "line_start": 4781,
+        "line_end": 4804,
+        "normalized_preimage_sha256": "72a3055ee13ce7a6e4c27cfada806bbeeef7f912308d2aebab00d4ccf41e7fde",
+        "expected_occurrences": 1,
+        "purpose": "Preserve the existing authenticated /internal/stats handler guard and publish the same local-only units, validity and denominator contract as dashboard. Exclude already merged peer rows to prevent recursion.",
+        "dependencies": [],
+        "before": "\t\tnodes := manager.ListNodes()\n\t\tvar s peerStatsData\n\t\tvar cpuSum float64\n\t\tfor _, n := range nodes {\n\t\t\ts.Total++\n\t\t\tswitch n.Status {\n\t\t\tcase fleet.StatusAlive:\n\t\t\t\ts.Alive++\n\t\t\tcase fleet.StatusCrashed:\n\t\t\t\ts.Crashed++\n\t\t\tcase fleet.StatusOverloaded:\n\t\t\t\ts.Overloaded++\n\t\t\tcase fleet.StatusUserShutdown:\n\t\t\t\ts.UserShutdown++\n\t\t\tdefault:\n\t\t\t\ts.Unknown++\n\t\t\t}\n\t\t\tcpuSum += n.CPUUsage\n\t\t\ts.TrafficTotal += n.NetSent + n.NetRecv\n\t\t}\n\t\tif s.Total > 0 {\n\t\t\ts.CPUAvg = cpuSum / float64(s.Total)\n\t\t}\n\t\tjson.NewEncoder(w).Encode(s)",
+        "after": "\t\tjson.NewEncoder(w).Encode(hdl.LocalStatsSnapshot(time.Now()))"
+      }
+    ],
+    "proposal_validation": {
+      "method": "String preimage/occurrence review only; all eleven sequential replacements were applied to a captured main string in memory, never to the filesystem.",
+      "all_preimages_unique": true,
+      "combined_main_legacy_complete_calls_remaining": 0,
+      "main_compile_or_execution_checked": false
+    },
+    "verification": {
+      "source_readback": "All twelve scoped source/test files re-read and matched the intended written bytes at checkpoint; file hashes attached.",
+      "javascript_syntax": [
+        {
+          "path": "nexus/internal/traceui/static/api-client.js",
+          "script_blocks": 1,
+          "syntax": "parsed; not executed"
+        },
+        {
+          "path": "nexus/internal/traceui/api_client_test.cjs",
+          "script_blocks": 1,
+          "syntax": "parsed; not executed"
+        },
+        {
+          "path": "nexus/internal/dashboard/dashboard.html",
+          "script_blocks": 1,
+          "syntax": "parsed; not executed"
+        },
+        {
+          "path": "nexus/internal/traceui/static/index.html",
+          "script_blocks": 1,
+          "syntax": "parsed; not executed"
+        }
+      ],
+      "token_sink_static_review": "No localStorage/sessionStorage/console logger or URL token sink found in the shared client or either rewritten page.",
+      "go_format_compile_tests": "Not run. No shell commands or runtime tests authorized in this worker lane.",
+      "runtime_browser_api": "Not run; master owns source-bound isolated checks.",
+      "startup": "Not run. Registration regression is authored; live startup smoke is still required.",
+      "static_evidence_ranges_validated": 20,
+      "source_manifest_entries_validated": 12,
+      "main_preimages_rechecked": [
+        {
+          "id": "R05-ADAPT-001",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-002",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-003",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-004",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-005",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-006",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-007",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-008",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-009",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-010",
+          "current_preimage_occurrences": 1
+        },
+        {
+          "id": "R05-ADAPT-011",
+          "current_preimage_occurrences": 1
+        }
+      ],
+      "main_current_raw_sha256_at_final_readback": "be7c503518b79652e1f06394bf2f272fb7b1088fd45de18e5090f9f33d84c64d",
+      "scoped_write_count": 13
+    }
+  }
+}

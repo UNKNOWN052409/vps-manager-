@@ -1,0 +1,461 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-07T18:31:52.701Z",
+  "state": "MASTER_RECONCILED_ACTUAL_SYSTEM_ROOT_FAILURES_PENDING_INDEPENDENT_REVIEW",
+  "source_archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+  "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+  "source_files": 761,
+  "cohort_id": "application08-system-build-tagged",
+  "requested_jobs": 4,
+  "retained_receipts": 5,
+  "unique_executor_hosts": 4,
+  "duplicate_executions": 1,
+  "duplicate_job_ids": [
+    "APPLICATION08-SYSTEM-TAGGED-02"
+  ],
+  "foreign_receipts": 0,
+  "all_bindings_valid": true,
+  "unique_root_counts": {
+    "selected": 11,
+    "pass": 3,
+    "fail": 8,
+    "skip": 0,
+    "missing": 0
+  },
+  "all_process_groups_gone": true,
+  "transport": {
+    "schema": 1,
+    "cohort_id": "application08-system-build-tagged",
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "jobs": 4,
+    "selected_roots": 11,
+    "distribution_all_targets_ok": true,
+    "batch_exit_code": 0,
+    "batch_timed_out": false,
+    "collection_all_targets_ok": true,
+    "started_unix": 1796667681.784627,
+    "finished_unix": 1796667950.564054,
+    "claim": "Transport only; master must reconcile every requested root terminal pass and exact source/job hashes."
+  },
+  "roots": [
+    {
+      "test": "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+      "job": "APPLICATION08-SYSTEM-TAGGED-01",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_StatePathsUnderDataDir",
+      "job": "APPLICATION08-SYSTEM-TAGGED-01",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_GuestSessionExecDenied",
+      "job": "APPLICATION08-SYSTEM-TAGGED-01",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_WSAuthRejectsBadToken",
+      "job": "APPLICATION08-SYSTEM-TAGGED-02",
+      "executions": 2,
+      "outcomes": [
+        "pass",
+        "pass"
+      ],
+      "consistent": true,
+      "result": "pass"
+    },
+    {
+      "test": "TestRealProcess_DefaultDataRootNotCWD",
+      "job": "APPLICATION08-SYSTEM-TAGGED-02",
+      "executions": 2,
+      "outcomes": [
+        "fail",
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_GuestSessionExecAllowWhoami",
+      "job": "APPLICATION08-SYSTEM-TAGGED-02",
+      "executions": 2,
+      "outcomes": [
+        "fail",
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_APIAuthzBearerRequired",
+      "job": "APPLICATION08-SYSTEM-TAGGED-03",
+      "executions": 1,
+      "outcomes": [
+        "pass"
+      ],
+      "consistent": true,
+      "result": "pass"
+    },
+    {
+      "test": "TestRealProcess_TwoCoresIsolatedDataDirs",
+      "job": "APPLICATION08-SYSTEM-TAGGED-03",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_MemberSessionMatrix",
+      "job": "APPLICATION08-SYSTEM-TAGGED-03",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestClientSource_NoAuthTokenInQuery",
+      "job": "APPLICATION08-SYSTEM-TAGGED-04",
+      "executions": 1,
+      "outcomes": [
+        "fail"
+      ],
+      "consistent": true,
+      "result": "fail"
+    },
+    {
+      "test": "TestRealProcess_GuestCommandPolicyCheck",
+      "job": "APPLICATION08-SYSTEM-TAGGED-04",
+      "executions": 1,
+      "outcomes": [
+        "pass"
+      ],
+      "consistent": true,
+      "result": "pass"
+    }
+  ],
+  "receipts": [
+    {
+      "receipt": "node-03--APPLICATION08-SYSTEM-TAGGED-02-139417-1796667940777183401.json.z",
+      "receipt_sha256": "ef693c71e58c9d53bb476426b80d53216acf26e9a6de6e9a609fc5ef5cf162be",
+      "job": "APPLICATION08-SYSTEM-TAGGED-02",
+      "node": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+      "cohort_id": "application08-system-build-tagged",
+      "attempt_id": "system08-shard-2-attempt01",
+      "job_sha256": "0699942b2b1f9aebea3d73e3b1fa6a9698f776bae61da36b4ec90cbfe2777894",
+      "binding_valid": true,
+      "initial_source_valid": true,
+      "final_source_valid": true,
+      "command_valid": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "roots": [
+        {
+          "test": "TestRealProcess_WSAuthRejectsBadToken",
+          "started": 1,
+          "terminals": [
+            "pass"
+          ],
+          "diagnostics": []
+        },
+        {
+          "test": "TestRealProcess_DefaultDataRootNotCWD",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:366: CWD polluted with audit_step01def-43495.db (default data root must not be process cwd)"
+          ]
+        },
+        {
+          "test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:764: POST http://127.0.0.1:40265/api/auth/session status=404 body=404 page not found"
+          ]
+        }
+      ],
+      "package_terminal": [
+        {
+          "package": "github.com/omega-vps/nexus/cmd/server",
+          "action": "fail"
+        }
+      ],
+      "all_expected": false
+    },
+    {
+      "receipt": "node-14--APPLICATION08-SYSTEM-TAGGED-01-457943-1796667781332068698.json.z",
+      "receipt_sha256": "90507fb2edc79d6dc2c503972cc2c1a1ad65915cd9712eccf3967ed664e8a4e3",
+      "job": "APPLICATION08-SYSTEM-TAGGED-01",
+      "node": "studio-meowghost-fastghost-281276-a297-99848dc9b-2r9l2",
+      "cohort_id": "application08-system-build-tagged",
+      "attempt_id": "system08-shard-1-attempt01",
+      "job_sha256": "e02e9ec253dc85fd1b8268fa1bf2e010280b147eb14efc4c9e1ed4c6453bea7f",
+      "binding_valid": true,
+      "initial_source_valid": true,
+      "final_source_valid": true,
+      "command_valid": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "roots": [
+        {
+          "test": "TestRealProcess_DataDirUsesNEXUS_DATA_DIR",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:68: expected sqlite under /tmp/TestRealProcess_DataDirUsesNEXUS_DATA_DIR649125528/001/nexus-data log=d"
+          ]
+        },
+        {
+          "test": "TestRealProcess_StatePathsUnderDataDir",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:286: expected sqlite under /tmp/TestRealProcess_StatePathsUnderDataDir3418180387/001/nexus-data log=agent type=security"
+          ]
+        },
+        {
+          "test": "TestRealProcess_GuestSessionExecDenied",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:666: POST http://127.0.0.1:42217/api/auth/session status=404 body=404 page not found"
+          ]
+        }
+      ],
+      "package_terminal": [
+        {
+          "package": "github.com/omega-vps/nexus/cmd/server",
+          "action": "fail"
+        }
+      ],
+      "all_expected": false
+    },
+    {
+      "receipt": "node-15--APPLICATION08-SYSTEM-TAGGED-03-123239-1796667831080591665.json.z",
+      "receipt_sha256": "20311cd7caab8f50001641c6141f0842f90582c86f59f06f1971eca83799e4ee",
+      "job": "APPLICATION08-SYSTEM-TAGGED-03",
+      "node": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "cohort_id": "application08-system-build-tagged",
+      "attempt_id": "system08-shard-3-attempt01",
+      "job_sha256": "5b8a86cb436379bee8ce7ecb696e9993fd42c8cfe09bae8dbefdf00f15444b78",
+      "binding_valid": true,
+      "initial_source_valid": true,
+      "final_source_valid": true,
+      "command_valid": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "roots": [
+        {
+          "test": "TestRealProcess_APIAuthzBearerRequired",
+          "started": 1,
+          "terminals": [
+            "pass"
+          ],
+          "diagnostics": []
+        },
+        {
+          "test": "TestRealProcess_TwoCoresIsolatedDataDirs",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:479: core A: no sqlite under /tmp/TestRealProcess_TwoCoresIsolatedDataDirs342291659/001/a log=mantic Memory Engine initialized (tag-addressable + associative + episodic)"
+          ]
+        },
+        {
+          "test": "TestRealProcess_MemberSessionMatrix",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:843: POST http://127.0.0.1:33109/api/auth/session status=404 body=404 page not found"
+          ]
+        }
+      ],
+      "package_terminal": [
+        {
+          "package": "github.com/omega-vps/nexus/cmd/server",
+          "action": "fail"
+        }
+      ],
+      "all_expected": false
+    },
+    {
+      "receipt": "node-17--APPLICATION08-SYSTEM-TAGGED-02-134916-1796667888484488555.json.z",
+      "receipt_sha256": "0578051ff2469239ed8c30984650adfaea948df03bc6b1a2e3781236ffd9adbf",
+      "job": "APPLICATION08-SYSTEM-TAGGED-02",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "cohort_id": "application08-system-build-tagged",
+      "attempt_id": "system08-shard-2-attempt01",
+      "job_sha256": "0699942b2b1f9aebea3d73e3b1fa6a9698f776bae61da36b4ec90cbfe2777894",
+      "binding_valid": true,
+      "initial_source_valid": true,
+      "final_source_valid": true,
+      "command_valid": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "roots": [
+        {
+          "test": "TestRealProcess_WSAuthRejectsBadToken",
+          "started": 1,
+          "terminals": [
+            "pass"
+          ],
+          "diagnostics": []
+        },
+        {
+          "test": "TestRealProcess_DefaultDataRootNotCWD",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:366: CWD polluted with audit_step01def-43413.db (default data root must not be process cwd)"
+          ]
+        },
+        {
+          "test": "TestRealProcess_GuestSessionExecAllowWhoami",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:764: POST http://127.0.0.1:45287/api/auth/session status=404 body=404 page not found"
+          ]
+        }
+      ],
+      "package_terminal": [
+        {
+          "package": "github.com/omega-vps/nexus/cmd/server",
+          "action": "fail"
+        }
+      ],
+      "all_expected": false
+    },
+    {
+      "receipt": "node-17--APPLICATION08-SYSTEM-TAGGED-04-134860-1796667869683473582.json.z",
+      "receipt_sha256": "ed9f7cbed93a50ec1803cc628cfae2a26e5f311686dd47667434cf4af92fc5bf",
+      "job": "APPLICATION08-SYSTEM-TAGGED-04",
+      "node": "studio-unknown1927-unkn-node-3-281630-c129-7768d8d98c-f2b6z",
+      "cohort_id": "application08-system-build-tagged",
+      "attempt_id": "system08-shard-4-attempt01",
+      "job_sha256": "484864b2295de447def468581e3cb6174534ba861ff384fddaad9c8c0dc7e136",
+      "binding_valid": true,
+      "initial_source_valid": true,
+      "final_source_valid": true,
+      "command_valid": true,
+      "exit_code": 1,
+      "output_complete": true,
+      "timed_out": false,
+      "output_limit_exceeded": false,
+      "race_detected": false,
+      "cleanup": {
+        "scope": "linux-owned-process-group",
+        "leader_reaped": true,
+        "group_gone": true,
+        "adopted_reaped": 0
+      },
+      "roots": [
+        {
+          "test": "TestClientSource_NoAuthTokenInQuery",
+          "started": 1,
+          "terminals": [
+            "fail"
+          ],
+          "diagnostics": [
+            "system_step01_test.go:212: client still sets token in URL query"
+          ]
+        },
+        {
+          "test": "TestRealProcess_GuestCommandPolicyCheck",
+          "started": 1,
+          "terminals": [
+            "pass"
+          ],
+          "diagnostics": []
+        }
+      ],
+      "package_terminal": [
+        {
+          "package": "github.com/omega-vps/nexus/cmd/server",
+          "action": "fail"
+        }
+      ],
+      "all_expected": false
+    }
+  ],
+  "limitations": [
+    "These roots were absent without the system build tag in source07. Their source08 failures remain failures.",
+    "Five receipts represent four jobs; job02 executed on two hosts with identical three root outcomes. It is counted once for unique coverage; duplicate execution is retained, not hidden.",
+    "Dependency downloads occurred on some peers; this run is not an offline build certification.",
+    "Failure causes must be distinguished as product defects, old API contracts, or incomplete packet membership by source audit.",
+    "No production deployment, mTLS certificate validation, long-duration soak, or rollback validation is established."
+  ]
+}

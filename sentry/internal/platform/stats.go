@@ -3,8 +3,10 @@
 package platform
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"os"
 	"os/exec"
 	"os/user"
@@ -14,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/omega-vps/protocol"
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/disk"
 	"github.com/shirou/gopsutil/v3/host"
@@ -96,7 +99,7 @@ func refreshGPU() {
 			gpuCacheMu.Lock()
 			gpuCached, gpuCacheValid = gpu, true
 			gpuCacheMu.Unlock()
-		slog.Info("GPU detected", "source", "procfs", "model", gpu.Model)
+			slog.Info("GPU detected", "source", "procfs", "model", gpu.Model)
 			return
 		}
 	}
@@ -114,7 +117,7 @@ func refreshGPU() {
 	gpuCacheMu.Lock()
 	gpuCached, gpuCacheValid = nil, true
 	gpuCacheMu.Unlock()
-		slog.Info("No NVIDIA GPU detected")
+	slog.Info("No NVIDIA GPU detected")
 }
 
 // enableGPUPersistentMode runs nvidia-smi -pm 1 to keep the driver context
@@ -292,101 +295,212 @@ type Stats struct {
 	RAMTotalMB  float64
 	DiskFreeMB  uint64
 	DiskTotalMB uint64
-	NetSent     uint64 // bytes since last call (delta)
+	NetSent     uint64 // bytes since the previous valid network sample
 	NetRecv     uint64
+	NetValid    bool          // a measured interval is available, including valid zero traffic
+	NetWindow   time.Duration // measured interval since the last valid counter baseline
+	NetSampleAt time.Time     // time of this counter-read attempt
+	NetError    string        // bounded failure category; empty for a valid interval
 	Load1       float64
 	Load5       float64
 	Uptime      uint64 // seconds
 	Platform    string // "linux", "windows"
 	Distro      string // "ubuntu 22.04", "Windows Server 2022"
 	Arch        string
+	Sample      *protocol.HeartbeatSample // independent validity/provenance for this collection
 
 	// GPU stats from local hardware/runtime detection.
 	GPU *GPUInfo `json:"gpu,omitempty"`
 }
 
+// statsProbes keeps OS reads injectable without package-global test hooks.
+// A collector's probe functions are immutable after construction.
+type statsProbes struct {
+	cpu    func(time.Duration, bool) ([]float64, error)
+	ram    func() (*mem.VirtualMemoryStat, error)
+	disk   func(string) (*disk.UsageStat, error)
+	load   func() (*load.AvgStat, error)
+	uptime func() (uint64, error)
+	info   func() (*host.InfoStat, error)
+}
+
 // Collector periodically samples system stats.
 type Collector struct {
-	prevSent uint64
-	prevRecv uint64
+	netMu          sync.Mutex
+	prevSent       uint64
+	prevRecv       uint64
+	prevNetAt      time.Time
+	hasNetBaseline bool
+	readNetwork    func() (uint64, uint64, error)
+	now            func() time.Time
+	probes         *statsProbes
 }
 
-// NewCollector creates a collector with seeded net counters.
+// NewCollector creates a collector with a last-good network counter baseline.
 func NewCollector() *Collector {
-	sent, recv := netCounters()
-	return &Collector{prevSent: sent, prevRecv: recv}
+	return newCollectorWithNetwork(netCounters, time.Now)
 }
 
-// Sample collects a fresh stats snapshot.
+func newCollectorWithNetwork(read func() (uint64, uint64, error), now func() time.Time) *Collector {
+	c := &Collector{readNetwork: read, now: now}
+	c.sampleNetwork(&Stats{})
+	return c
+}
+
+// Sample collects a fresh stats snapshot. Each attempted probe has explicit
+// validity; a failed probe never leaves a seemingly measured zero or cached value.
 func (c *Collector) Sample() *Stats {
+	p := statsProbes{cpu.Percent, mem.VirtualMemory, disk.Usage, load.Avg, host.Uptime, host.Info}
+	if c.probes != nil {
+		p = *c.probes
+	}
 	s := &Stats{
 		Platform: runtime.GOOS,
 		Arch:     runtime.GOARCH,
+		Sample: &protocol.HeartbeatSample{
+			Source: protocol.HeartbeatSourceHostOS,
+			Valid:  make(map[string]bool, 6),
+			Errors: make(map[string]string, 6),
+		},
+	}
+	failed := func(key, category string) {
+		s.Sample.Valid[key] = false
+		s.Sample.Errors[key] = category
 	}
 
-	// CPU
-	if p, err := cpu.Percent(200*time.Millisecond, false); err == nil && len(p) > 0 {
-		s.CPUPercent = p[0]
+	if values, err := p.cpu(200*time.Millisecond, false); err != nil {
+		failed("cpu", "probe_failed")
+	} else if len(values) == 0 {
+		failed("cpu", "empty_result")
+	} else if !finiteNonnegative(values[0]) || values[0] > 100 {
+		failed("cpu", "probe_failed")
+	} else {
+		s.CPUPercent, s.Sample.Valid["cpu"] = values[0], true
 	}
-
-	// Memory
-	if v, err := mem.VirtualMemory(); err == nil {
+	if v, err := p.ram(); err != nil {
+		failed("ram", "probe_failed")
+	} else if v == nil {
+		failed("ram", "empty_result")
+	} else if v.Used > v.Total {
+		failed("ram", "probe_failed")
+	} else {
 		s.RAMUsedMB = float64(v.Used) / 1024 / 1024
 		s.RAMTotalMB = float64(v.Total) / 1024 / 1024
+		s.Sample.Valid["ram"] = true
 	}
-
-	// Disk (root partition)
-	if usage, err := disk.Usage("/"); err == nil {
+	if usage, err := p.disk("/"); err != nil {
+		failed("disk", "probe_failed")
+	} else if usage == nil {
+		failed("disk", "empty_result")
+	} else if usage.Free > usage.Total {
+		failed("disk", "probe_failed")
+	} else {
 		s.DiskFreeMB = usage.Free / 1024 / 1024
 		s.DiskTotalMB = usage.Total / 1024 / 1024
+		s.Sample.Valid["disk"] = true
 	}
-
-	// Network delta
-	sent, recv := netCounters()
-	if sent >= c.prevSent {
-		s.NetSent = sent - c.prevSent
+	if avg, err := p.load(); err != nil {
+		failed("load", "probe_failed")
+	} else if avg == nil {
+		failed("load", "empty_result")
+	} else if !finiteNonnegative(avg.Load1) || !finiteNonnegative(avg.Load5) {
+		failed("load", "probe_failed")
+	} else {
+		s.Load1, s.Load5, s.Sample.Valid["load"] = avg.Load1, avg.Load5, true
 	}
-	if recv >= c.prevRecv {
-		s.NetRecv = recv - c.prevRecv
+	if uptime, err := p.uptime(); err != nil {
+		failed("uptime", "probe_failed")
+	} else {
+		s.Uptime, s.Sample.Valid["uptime"] = uptime, true
 	}
-	c.prevSent = sent
-	c.prevRecv = recv
-
-	// Load
-	if l, err := load.Avg(); err == nil {
-		s.Load1 = l.Load1
-		s.Load5 = l.Load5
-	}
-
-	// Uptime
-	if u, err := host.Uptime(); err == nil {
-		s.Uptime = u
-	}
-
-	// Distro / platform info
-	if info, err := host.Info(); err == nil {
+	if info, err := p.info(); err == nil && info != nil {
 		s.Distro = info.Platform + " " + info.PlatformVersion
 		if s.Distro == " " {
 			s.Distro = info.OS
 		}
 	}
-
-	// GPU detection (async, always instant — refreshed in background goroutine)
 	s.GPU = GetGPU()
 
+	// Read network last so the original collection timestamp also ends the
+	// measured counter window. A failed read retains its attempt timestamp.
+	c.sampleNetwork(s)
+	s.Sample.AtUnixMS = s.NetSampleAt.UnixMilli()
+	s.Sample.Valid["network"] = s.NetValid
+	if s.NetValid {
+		s.Sample.NetworkWindowMS = s.NetWindow.Milliseconds()
+	} else {
+		s.Sample.Errors["network"] = s.NetError
+	}
+	s.Sample = protocol.CloneHeartbeatSample(s.Sample)
 	return s
 }
 
-func netCounters() (sent, recv uint64) {
+func finiteNonnegative(value float64) bool {
+	return value >= 0 && !math.IsInf(value, 0) && !math.IsNaN(value)
+}
+
+// sampleNetwork preserves the last-good counter/time pair on probe failure.
+// A reset or missing baseline establishes a new baseline without inventing an
+// interval. Serialize the read and baseline update so concurrent callers cannot
+// consume the same interval twice.
+func (c *Collector) sampleNetwork(s *Stats) {
+	c.netMu.Lock()
+	defer c.netMu.Unlock()
+	read := c.readNetwork
+	if read == nil {
+		read = netCounters
+	}
+	now := c.now
+	if now == nil {
+		now = time.Now
+	}
+	sent, recv, err := read()
+	at := now()
+	s.NetSent, s.NetRecv, s.NetWindow = 0, 0, 0
+	s.NetValid, s.NetError, s.NetSampleAt = false, "", at
+	if err != nil {
+		s.NetError = "probe_failed"
+		if errors.Is(err, errNoNetworkCounters) {
+			s.NetError = "empty_result"
+		}
+		return
+	}
+	if !c.hasNetBaseline {
+		c.prevSent, c.prevRecv, c.prevNetAt = sent, recv, at
+		c.hasNetBaseline = true
+		s.NetError = "baseline_unavailable"
+		return
+	}
+	if sent < c.prevSent || recv < c.prevRecv {
+		c.prevSent, c.prevRecv, c.prevNetAt = sent, recv, at
+		s.NetError = "counter_reset"
+		return
+	}
+	window := at.Sub(c.prevNetAt)
+	if window < time.Millisecond {
+		s.NetError = "invalid_window"
+		return
+	}
+	s.NetSent, s.NetRecv = sent-c.prevSent, recv-c.prevRecv
+	s.NetWindow, s.NetValid = window, true
+	c.prevSent, c.prevRecv, c.prevNetAt = sent, recv, at
+}
+
+var errNoNetworkCounters = errors.New("network counter probe returned no counters")
+
+func netCounters() (sent, recv uint64, err error) {
 	counters, err := net.IOCounters(false)
-	if err != nil || len(counters) == 0 {
-		return 0, 0
+	if err != nil {
+		return 0, 0, err
+	}
+	if len(counters) == 0 {
+		return 0, 0, errNoNetworkCounters
 	}
 	for _, c := range counters {
 		sent += c.BytesSent
 		recv += c.BytesRecv
 	}
-	return
+	return sent, recv, nil
 }
 
 // ── Service Management ──
@@ -597,7 +711,7 @@ func homeOmgvpsDir() string {
 func removeSystemd() string {
 	exec.Command("systemctl", "stop", sentinelServiceName).Run()
 	exec.Command("systemctl", "disable", sentinelServiceName).Run()
-	os.Remove("/etc/systemd/system/"+sentinelServiceName+".service")
+	os.Remove("/etc/systemd/system/" + sentinelServiceName + ".service")
 	// User-mode cleanup (best effort — harmless if absent).
 	exec.Command("systemctl", "--user", "stop", sentinelServiceName).Run()
 	exec.Command("systemctl", "--user", "disable", sentinelServiceName).Run()

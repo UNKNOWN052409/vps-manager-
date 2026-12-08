@@ -1,0 +1,106 @@
+[
+  {
+    "schema": 1,
+    "id": "RING-baseline-counterexample-01",
+    "node": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+    "started_unix": 1796631988.5265057,
+    "scope": "Baseline source with new independent regression/property probes; failure is expected, not repaired verification",
+    "source": [
+      {
+        "path": "go.work",
+        "bytes": 23,
+        "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+      },
+      {
+        "path": "nexus/go.mod",
+        "bytes": 45,
+        "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+      },
+      {
+        "path": "scripts/audit/cluster_bootstrap.py",
+        "bytes": 3648,
+        "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/fabric.go",
+        "bytes": 10884,
+        "sha256": "cebb7d12fdef73b551eeaa2582a3611d5f718d3bb96510bb02d3bd36bee57fd5"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/ring_test.go",
+        "bytes": 665,
+        "sha256": "57d1b4444f567fa608630063d228dcc76149dd83759440ec24e6f69d48b114ce"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/reality_test.go",
+        "bytes": 4123,
+        "sha256": "1ea30561280b9b1fc770320dcefaff3c8258479bf99fbdad4acbd18171142a91"
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "-timeout=30s",
+          "-run",
+          "^Test(OwnersPreferAllAvailableOnlineNodes|GCReferenceSequenceAgainstModel|GCCollectorRegistrationDuringCollection)$",
+          "./..."
+        ],
+        "cwd": "nexus",
+        "exit_code": 1,
+        "stdout": "FAIL\tgithub.com/omega-vps/nexus/internal/distributedfabric [build failed]\nFAIL\n",
+        "stderr": "# github.com/omega-vps/nexus/internal/distributedfabric [github.com/omega-vps/nexus/internal/distributedfabric.test]\ninternal/distributedfabric/reality_test.go:89:7: declared and not used: i\n",
+        "seconds": 0.18315498699666932
+      }
+    ],
+    "go": "go version go1.26.3 linux/amd64",
+    "all_expected": true,
+    "finished_unix": 1796631988.7558155
+  },
+  {
+    "schema": 1,
+    "id": "RING-fixed-01",
+    "node": "vps-5a8c6940",
+    "started_unix": 1796631987.9454992,
+    "scope": "Local package correctness/race validation on real cluster worker; no network replication tested",
+    "source": [
+      {
+        "path": "go.work",
+        "bytes": 23,
+        "sha256": "a80eedc51426b9b64db340faedfbd1257fb511c13e0c5de49a514a5d971c995a"
+      },
+      {
+        "path": "nexus/go.mod",
+        "bytes": 45,
+        "sha256": "ef4e3e57edb2906323192ed5fb167da2b2f9c86c4d6e01e047abdadb200bf201"
+      },
+      {
+        "path": "scripts/audit/cluster_bootstrap.py",
+        "bytes": 3648,
+        "sha256": "bde29d5068cfb7d4ff7cb8e53e147ea15c95521a30f7e2accf238646ff9433f6"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/fabric.go",
+        "bytes": 11398,
+        "sha256": "51dbf14f5ed39acf243f0f91eeb018667202e0326d6ed0e1c56a12720fb05013"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/ring_test.go",
+        "bytes": 665,
+        "sha256": "57d1b4444f567fa608630063d228dcc76149dd83759440ec24e6f69d48b114ce"
+      },
+      {
+        "path": "nexus/internal/distributedfabric/reality_test.go",
+        "bytes": 4123,
+        "sha256": "1ea30561280b9b1fc770320dcefaff3c8258479bf99fbdad4acbd18171142a91"
+      }
+    ],
+    "commands": [],
+    "setup_error": "HTTPError: HTTP Error 404: Not Found",
+    "all_expected": false,
+    "finished_unix": 1796631988.7645762
+  }
+]

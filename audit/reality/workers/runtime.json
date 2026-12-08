@@ -1,0 +1,1924 @@
+{
+  "schema_version": 1,
+  "mission": "OMEGAVPS Project Reality",
+  "worker_id": "R03",
+  "role": "Runtime and telemetry investigator",
+  "generated_at_utc": "2026-12-07T08:28:02.233Z",
+  "repository_root": "D:/all project/vps manager-latest",
+  "output_path": "audit/reality/workers/runtime.json",
+  "ownership": {
+    "authorized_write": "audit/reality/workers/runtime.json",
+    "source_or_runtime_files_written": 0,
+    "shell_commands_executed": 0,
+    "tests_or_scripts_executed": 0,
+    "network_requests_made": 0,
+    "other_sessions_accessed": 0,
+    "recursive_agents_spawned": 0
+  },
+  "status_enum": {
+    "source": {
+      "path": "C:/Users/Unkno/.codex/attachments/c3340598-1c63-45aa-a342-709fc4a196fa/Pasted text.txt",
+      "line_start": 162,
+      "line_end": 177
+    },
+    "values": [
+      "VERIFIED_REAL_WORLD",
+      "VERIFIED_LOCAL_ONLY",
+      "PARTIALLY_VERIFIED",
+      "IMPLEMENTED_UNVERIFIED",
+      "IMPLEMENTED_UNWIRED",
+      "BROKEN",
+      "MOCKED",
+      "SIMULATED",
+      "FALSE_POSITIVE",
+      "CONTRADICTED_BY_EVIDENCE",
+      "FABRICATED_EVIDENCE_CONFIRMED",
+      "DUPLICATED",
+      "UNUSED",
+      "UNKNOWN_PURPOSE",
+      "BLOCKED",
+      "NOT_IMPLEMENTED"
+    ]
+  },
+  "proof_scope": {
+    "method": "Local filesystem source reads and actual production entrypoint/caller tracing. Each source-confirmed finding is a source-level contradiction or deterministic failure inference, not an observed production incident.",
+    "runtime_verification": "NOT_RUN",
+    "regression_probe_execution": "NOT_RUN",
+    "previous_audit_claims_treated_as_verified_evidence": false,
+    "http_startup_gate": "R03-F001: downstream HTTP routes are wired in source but require repairing duplicate route registration before live serving can be established.",
+    "source_binding": "The manifest hashes the exact bytes re-read for every cited source file. All cited files were unchanged from the investigation cache at finalization; this is a per-file evidence snapshot, not an immutable snapshot of the entire repository.",
+    "classification_note": "MOCKED denotes the specific reachable no-op success described in its record. No unsupported claim is classified as deliberate fabrication.",
+    "limits": [
+      "No process was started and no endpoint, command, package test, race run or regression probe was executed.",
+      "Pure source counterexamples are explicitly marked NOT_RUN and must be replayed by the master on the cluster.",
+      "Source reachability does not establish deployed versions, deployment configuration, actual utilization, independent measurements, tenant isolation or live failover.",
+      "Candidate remote-cancellation semantics remain separate from confirmed failures because an explicit remote-lifetime promise was not established.",
+      "The ledger is a bounded selection of high-value findings, not a claim of complete repository coverage."
+    ]
+  },
+  "summary": {
+    "finding_count": 15,
+    "confirmed_source_findings": 14,
+    "candidate_warnings": 1,
+    "highest_priority_finding": "R03-F001",
+    "measurement_and_success_repairs": [
+      "R03-F002",
+      "R03-F003",
+      "R03-F004",
+      "R03-F005",
+      "R03-F006",
+      "R03-F007"
+    ],
+    "runtime_pass_claims": 0
+  },
+  "suggested_disjoint_repair_lane": {
+    "finding_id": "R03-F007",
+    "name": "Sentry network counter producer failure recovery",
+    "proposed_source_ownership": [
+      "sentry/internal/platform/stats.go"
+    ],
+    "proposed_test_ownership": [
+      "sentry/internal/platform/stats_property_test.go (new; proposed, not created)"
+    ],
+    "scope": "Add an injectable counter/clock seam, preserve last-good counters and time on read failure, distinguish genuine reset from unavailable read, and exercise error/recovery properties. Keep public compatibility unless a coordinated envelope change is approved.",
+    "minimal_counterexample": "1000 -> 1100 -> error -> 1200 currently yields 100, 0, 1200 interval bytes. Preserving the last-good baseline avoids manufacturing the final 1200-byte sample.",
+    "regression_probe": "R03-P007-1",
+    "optional_coordinated_envelope_lane": {
+      "finding_ids": [
+        "R03-F003",
+        "R03-F006"
+      ],
+      "paths": [
+        "protocol/message.go",
+        "sentry/cmd/agent/main.go (heartbeat assembly only)"
+      ],
+      "scope": "If sample validity and duration need to cross the protocol boundary, coordinate these shared wire/assembly edits with the master and Nexus consumers rather than claiming a collector-only fix repairs downstream units or validity."
+    },
+    "excluded_ownership": [
+      "Noether: hypervisor source",
+      "Erdos: sentry/internal/resource capacity",
+      "Master: distributedfabric"
+    ],
+    "implementation_status": "NOT_STARTED; investigation artifact only"
+  },
+  "findings": [
+    {
+      "finding_id": "R03-F001",
+      "component_id": "R03-COMP-ROUTES",
+      "component": "Nexus production HTTP route assembly",
+      "claim_id": "R03-CLAIM-001",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "critical",
+      "claim": "Production main assembles one ServeMux and reaches its HTTP listener without conflicting route registrations.",
+      "reachability": {
+        "entrypoint": "nexus/cmd/server/main.go:main",
+        "gate": "Fails if initialization reaches the second identical route registration; the main listener is started later. This is also the common gate on HTTP findings below."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3615,
+          "line_end": 3618,
+          "observation": "main constructs one standard http.ServeMux."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4002,
+          "line_end": 4009,
+          "observation": "main calls hdl.RegisterAPI(mux) before subsequent feature route registration."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/handler.go",
+          "line_start": 54,
+          "line_end": 61,
+          "observation": "RegisterAPI registers /api/reservoir with h.serveReservoir."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6488,
+          "line_end": 6492,
+          "observation": "main registers /api/reservoir again on that same mux, with handleReservoir."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 7165,
+          "line_end": 7177,
+          "observation": "main only later builds the middleware handler and http.Server."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 7234,
+          "line_end": 7245,
+          "observation": "Main HTTP Serve/ServeTLS calls are after both registrations."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Reach main route assembly after the earlier configuration/database initialization.",
+        "input": "The two unconditional registrations of the exact /api/reservoir pattern.",
+        "inferred_current": "The standard ServeMux duplicate-registration contract causes a panic before main starts serving HTTP. Earlier unrelated initialization failures could stop it sooner.",
+        "contract_violation": "The production route assembly cannot provide the registered dashboard/telemetry APIs as written."
+      },
+      "smallest_repair": [
+        "Give /api/reservoir one route owner and register it once; retain the intended authentication and response contract.",
+        "Make the same complete route assembly used by main callable from a regression test, so tests cover registration conflicts rather than merely testing handlers in isolation."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P001-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Construct the production route set with test dependencies using its real assembly function; assert no panic and route a reservoir request through the intended authenticated handler.",
+          "assertions": [
+            "Assembly executes every registration exactly as main does.",
+            "An authorized request reaches the selected handler; missing authentication remains rejected."
+          ]
+        },
+        {
+          "probe_id": "R03-P001-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "After the isolated registration probe, start a clean Nexus process with temporary state and bounded readiness/cleanup on the cluster.",
+          "assertions": [
+            "Process survives route setup and serves the real health/dashboard entrypoints.",
+            "Startup failure is surfaced rather than inferred from package test success."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No external account or live Cell is required for the route-assembly regression. A bounded process startup needs valid temporary Nexus configuration/state."
+      ],
+      "limits": [
+        "No Go execution or startup panic was observed in this investigation. The conclusion follows from the two exact same-mux registrations and the standard-library contract.",
+        "This does not prove which other startup blockers exist; downstream HTTP findings are wired source paths, not live endpoints verified here."
+      ]
+    },
+    {
+      "finding_id": "R03-F002",
+      "component_id": "R03-COMP-GROUP-METRICS",
+      "component": "Fleet group RAM aggregation, autoscaling and Prometheus",
+      "claim_id": "R03-CLAIM-002",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "Group RAM supplied to percentage autoscaling thresholds and the average-RAM-percentage gauge is a percentage.",
+      "reachability": {
+        "entrypoint": "Sentry main -> 1-second heartbeat -> Nexus /ws -> Manager.UpdateHeartbeat -> GetGroupMetrics -> AutoScaler.evaluate / metrics.BuildSnapshot -> /metrics",
+        "activation": "Autoscaling branch requires primary/leader controller activation, an autoscale-enabled group, positive desired replicas, and scale limits/cooldown permitting a change.",
+        "http_gate": "R03-F001"
+      },
+      "evidence": [
+        {
+          "source_path": "protocol/message.go",
+          "line_start": 55,
+          "line_end": 63,
+          "observation": "Heartbeat explicitly defines RAM as MB used and RAMTotal as MB total."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 332,
+          "line_end": 335,
+          "observation": "Collector converts OS memory byte values to MB."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2387,
+          "line_end": 2395,
+          "observation": "Heartbeat serializes RAMUsedMB and RAMTotalMB unchanged."
+        },
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 189,
+          "line_end": 196,
+          "observation": "WebSocket heartbeat forwards both raw MB quantities to fleet."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 462,
+          "line_end": 468,
+          "observation": "Fleet retains used and total MB separately."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 1317,
+          "line_end": 1335,
+          "observation": "GetGroupMetrics sums RAMUsage and divides only by aliveCount, never RAMTotal."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 95,
+          "line_end": 100,
+          "observation": "TargetRAM is documented as an autoscale target RAM percentage."
+        },
+        {
+          "source_path": "nexus/internal/controller/reconciler.go",
+          "line_start": 306,
+          "line_end": 329,
+          "observation": "Autoscaler compares avgRAM directly with TargetRAM and can increase replicas after the breach threshold."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 153,
+          "line_end": 156,
+          "observation": "omegavps_group_avg_ram is documented as average RAM usage percentage."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 310,
+          "line_end": 322,
+          "observation": "BuildSnapshot obtains that same raw-MB avgRAM through GetGroupMetrics."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 256,
+          "line_end": 263,
+          "observation": "Update publishes AvgRAM directly into the percentage gauge."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 1511,
+          "line_end": 1523,
+          "observation": "Production updates the Prometheus snapshot every 15 seconds."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 1919,
+          "line_end": 1928,
+          "observation": "Production primary/leader startup launches the autoscaler."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4674,
+          "line_end": 4678,
+          "observation": "Production mounts the Prometheus handler at /metrics."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "One ALIVE node with CPU 10%, RAM used 4096 MB, total 8192 MB; target RAM 85%; scaling enabled and allowed.",
+        "input": "Three eligible evaluation cycles with these unchanged measurements.",
+        "inferred_current": "GetGroupMetrics returns avgRAM=4096, the gauge exports 4096 under a percentage Help string, and the scale-up predicate 4096>85 is true despite actual utilization being 50%.",
+        "contract_violation": "The producer and percentage consumers disagree on units; the sample is below the declared threshold."
+      },
+      "smallest_repair": [
+        "Normalize valid per-node used/total RAM to percentage before the percentage aggregation; document the group averaging rule.",
+        "Preserve raw MB in existing node fields. Treat zero/unknown totals as unavailable for RAM decisions rather than inventing a valid utilization sample."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P002-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use temporary fleet state and production heartbeat/group APIs for equal utilization on different-size nodes (512/1024 and 4096/8192).",
+          "assertions": [
+            "Both contribute 50%, and the combined group percentage remains 50%.",
+            "The Prometheus snapshot/gauge carries the normalized value."
+          ]
+        },
+        {
+          "probe_id": "R03-P002-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Exercise the actual autoscaler evaluation on an enabled group below and above its RAM threshold, plus an unavailable-total case.",
+          "assertions": [
+            "50% RAM does not trigger a RAM-driven increase after repeated checks.",
+            "A real percentage breach still scales subject to existing threshold/cooldown rules.",
+            "Missing totals do not silently authorize RAM-driven scale-down."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "Deterministic unit/integration probes require no live Cell. A later real heartbeat versus host memory comparison would establish end-to-end units and freshness."
+      ],
+      "limits": [
+        "The load-balancer heartbeat path already computes RAM percentage separately at ws.go:252-267; this finding is confined to group aggregation and its consumers.",
+        "No autoscale change or metric scrape was executed."
+      ]
+    },
+    {
+      "finding_id": "R03-F003",
+      "component_id": "R03-COMP-NETWORK-RATES",
+      "component": "Sentry-to-Nexus network deltas and dashboard traffic units",
+      "claim_id": "R03-CLAIM-003",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "Heartbeat network deltas are converted to truthful traffic rates and the dashboard Traffic/min value represents a minute.",
+      "reachability": {
+        "entrypoint": "Sentry Collector.Sample -> agent.sendHeartbeat -> Nexus /ws -> Manager.UpdateHeartbeat/trackTraffic -> dashboard APIs -> embedded production dashboard",
+        "http_gate": "R03-F001"
+      },
+      "evidence": [
+        {
+          "source_path": "protocol/message.go",
+          "line_start": 62,
+          "line_end": 63,
+          "observation": "NetSent/NetRecv are bytes since the last heartbeat, not cumulative counters."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 344,
+          "line_end": 353,
+          "observation": "Collector already differences OS cumulative network counters."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2823,
+          "line_end": 2834,
+          "observation": "Production heartbeat ticker is one second."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 441,
+          "line_end": 442,
+          "observation": "Previous NetSent/NetRecv are copied from the previous heartbeat delta."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 467,
+          "line_end": 468,
+          "observation": "Node fields are replaced with the current heartbeat deltas."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 490,
+          "line_end": 491,
+          "observation": "Both deltas are passed to trackTraffic as if they were cumulative counters."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 526,
+          "line_end": 541,
+          "observation": "trackTraffic subtracts consecutive deltas again and divides by a fixed 10-second interval."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/handler.go",
+          "line_start": 242,
+          "line_end": 246,
+          "observation": "Node detail exposes the incorrect SentRate/RecvRate values."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/handler.go",
+          "line_start": 280,
+          "line_end": 305,
+          "observation": "traffic_total sums the latest node NetSent/NetRecv snapshots, without a minute window."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/dashboard.html",
+          "line_start": 62,
+          "line_end": 81,
+          "observation": "Production dashboard fetches /api/stats and labels traffic_total as Traffic/min."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Heartbeat samples of 1000 sent bytes in each one-second interval.",
+        "input": "Two or more equal consecutive heartbeat deltas.",
+        "inferred_current": "After the first sample, trackTraffic computes 1000-1000=0 and exposes zero sent rate. traffic_total remains the latest 1000-byte sample while the dashboard labels it Traffic/min, instead of the 60000 bytes transferred in a steady minute.",
+        "contract_violation": "Equal traffic intervals lose their bytes in the rate calculation, and an interval snapshot is presented as a rolling-minute total."
+      },
+      "smallest_repair": [
+        "Choose and document one wire representation: interval bytes plus measured sample duration, or cumulative counters plus reset semantics. Difference cumulative counters only once.",
+        "Use elapsed sample time for rates. Either compute a genuine rolling-minute aggregate or change the dashboard/API label to the actual measured window."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P003-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Feed bounded, explicit-time heartbeat partitions including equal deltas, decreasing positive deltas, variable interval lengths and counter reset/reconnect boundaries.",
+          "assertions": [
+            "Constant traffic stays nonzero and byte totals are conserved across partitions.",
+            "Rates integrate to the actual bytes over each measured interval.",
+            "Reset or missing intervals do not create negative values or fictitious cumulative backfill."
+          ]
+        },
+        {
+          "probe_id": "R03-P003-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Exercise the stats response used by the embedded dashboard with a controlled 60-second sample window.",
+          "assertions": [
+            "Traffic/min is the bytes in that window if the label is retained.",
+            "Otherwise the response and UI explicitly agree on interval/rate units."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No NIC or external service is needed for deterministic rate/window tests. A live transfer with independent byte counters is needed to establish real-host conservation and timing."
+      ],
+      "limits": [
+        "No traffic generation, HTTP poll or live byte measurement was performed.",
+        "The 200 ms CPU sampler means actual intervals also vary; replacing 10 with 1 alone would not repair the double-difference or measured-duration problem."
+      ]
+    },
+    {
+      "finding_id": "R03-F004",
+      "component_id": "R03-COMP-INTENT-OBSERVATIONS",
+      "component": "Intent passive bandwidth history and execution traces",
+      "claim_id": "R03-CLAIM-004",
+      "status": "CONTRADICTED_BY_EVIDENCE",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "The successful intent path records real execution outcomes and passive transfer history, with truthful elapsed duration.",
+      "reachability": {
+        "entrypoint": "POST /api/intents -> SubmitIntent/Compile/Execute -> registered execute handler -> distributed execution -> passiveEngine / traceStore -> trace APIs",
+        "http_gate": "R03-F001",
+        "activation": "Requires a run/execute/train or generic execution intent and an execution path returning nil error; R03-F005 also causes failed remote commands to enter this branch."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4193,
+          "line_end": 4199,
+          "observation": "Production registers the intent API."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4231,
+          "line_end": 4248,
+          "observation": "Submitted intents are compiled and automatically executed with a bounded server context."
+        },
+        {
+          "source_path": "nexus/internal/intent/intent.go",
+          "line_start": 315,
+          "line_end": 326,
+          "observation": "Run-style goals compile an execute step."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3182,
+          "line_end": 3200,
+          "observation": "Execute handler measures actual command elapsed time in durationMs."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3217,
+          "line_end": 3231,
+          "observation": "The real-outcome branch records plan.EstimatedCost as CostUSD, then invents durationMs*100 bytes for every selected node."
+        },
+        {
+          "source_path": "nexus/internal/passive/engine.go",
+          "line_start": 101,
+          "line_end": 136,
+          "observation": "ObserveBandwidth treats the input as a completed proxy transfer and updates sample counts, success counts and throughput EWMA."
+        },
+        {
+          "source_path": "nexus/internal/passive/engine.go",
+          "line_start": 166,
+          "line_end": 203,
+          "observation": "ScoreBandwidth later labels the stored data passive throughput history and uses it in scoring."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2830,
+          "line_end": 2832,
+          "observation": "Planner wiring reads the passive bandwidth score."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3233,
+          "line_end": 3244,
+          "observation": "Genome receives durationMs while the trace is completed using durationMs/2."
+        },
+        {
+          "source_path": "nexus/internal/traceui/traceui.go",
+          "line_start": 36,
+          "line_end": 38,
+          "observation": "Trace exposes total_cost_usd and total_time_ms resource-usage fields."
+        },
+        {
+          "source_path": "nexus/internal/traceui/traceui.go",
+          "line_start": 229,
+          "line_end": 235,
+          "observation": "Complete stores the caller-provided duration and cost unchanged."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6328,
+          "line_end": 6330,
+          "observation": "Production exposes trace UI and trace APIs."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "An execution returns nil error after a measured 1000 ms, without any measured proxy payload transfer.",
+        "input": "A CPU-only or waiting command, with no byte counter supplied to the intent handler.",
+        "inferred_current": "The handler reports 100000 invented transferred bytes per node, yielding about 0.095 MiB/s passive history, and publishes total_time_ms=500 while the outcome/genome duration is 1000 ms. Estimated cost is copied into an unlabeled actual-outcome/resource-usage field.",
+        "contract_violation": "Elapsed time is not evidence of transferred bytes, and halving a measured duration contradicts the recorded measurement."
+      },
+      "smallest_repair": [
+        "Remove invented bandwidth observations from generic execution. Record bandwidth only at actual transfer byte-count/timing hooks, with source and window metadata.",
+        "Pass the measured duration unchanged to the trace, and distinguish estimated cost from measured/billed cost instead of presenting an estimate as an actual observation."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P004-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Drive the actual registered intent execute handler with a controllable execution result and clock, using a CPU-only workload.",
+          "assertions": [
+            "No transfer sample appears without measured bytes.",
+            "Outcome, genome and trace durations agree with the controlled elapsed time.",
+            "An estimated cost remains labeled estimated; unknown actual cost is not treated as observed."
+          ]
+        },
+        {
+          "probe_id": "R03-P004-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Record one real or instrumented bounded proxy transfer independently of generic execution.",
+          "assertions": [
+            "Its exact observed byte count and duration enter passive history once.",
+            "Generic command completion neither adds an extra transfer nor changes its measured throughput."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No live transfer is required to expose the invented-byte and halved-time arithmetic. A real instrumented proxy transfer and, separately, billing evidence are required to verify network throughput and actual cost."
+      ],
+      "limits": [
+        "This is source-confirmed synthetic telemetry, not a finding of deliberate audit-evidence fabrication.",
+        "The currently unpopulated graph causes fallback plans with estimated cost zero; nonzero billed cost was not established.",
+        "No prior audit success claim was used as runtime proof."
+      ]
+    },
+    {
+      "finding_id": "R03-F005",
+      "component_id": "R03-COMP-DISTRIBUTED-EXEC",
+      "component": "Distributed command failure propagation",
+      "claim_id": "R03-CLAIM-005",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "Cluster execution success and successful intent learning reflect actual remote CommandResult success rather than merely finishing collection.",
+      "reachability": {
+        "entrypoint": "POST /api/cluster/exec or intent execute handler -> DistributedExecutor.RunDistributed -> ConnRegistry.SendCommandMultiplexed -> ChunkResult collection -> API / learning",
+        "http_gate": "R03-F001"
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6083,
+          "line_end": 6097,
+          "observation": "Production cluster execution accepts an explicit node list and timeout."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6110,
+          "line_end": 6125,
+          "observation": "An explicit nonempty requested node list bypasses the automatic live-node selection branch."
+        },
+        {
+          "source_path": "nexus/internal/fleet/registry.go",
+          "line_start": 240,
+          "line_end": 257,
+          "observation": "An offline node immediately yields CommandResult{Success:false} with an offline diagnostic."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 238,
+          "line_end": 261,
+          "observation": "dispatchOne waits for the actual multiplexed execution result and correctly captures failure."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 262,
+          "line_end": 277,
+          "observation": "Timeout and context cancellation also produce failed ChunkResults."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 115,
+          "line_end": 135,
+          "observation": "RunDistributed counts successes only for logging and unconditionally returns merged output with a nil error."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 165,
+          "line_end": 172,
+          "observation": "The custom-input variant also unconditionally returns nil error after dispatch."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 283,
+          "line_end": 294,
+          "observation": "concat omits failed chunks and their error diagnostics."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6152,
+          "line_end": 6158,
+          "observation": "HTTP returns success:true whenever RunDistributed returns nil, even if every collected chunk failed."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3199,
+          "line_end": 3225,
+          "observation": "Intent handler failure branch is skipped for this nil error and records a successful outcome."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3233,
+          "line_end": 3244,
+          "observation": "The same branch learns Failed:false and publishes a completed trace."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Empty connection registry; explicitly request one nonempty node ID.",
+        "input": "RunDistributed with nodeIDs=[\"disconnected-cell\"] and concat reducer; or equivalent authenticated HTTP request once route assembly works.",
+        "inferred_current": "Registry returns a real offline failure, dispatchOne preserves it, concat produces an empty string, RunDistributed returns empty output with nil error, and the HTTP handler emits success:true. A real nonzero exit, timeout or cancellation is likewise swallowed after collection.",
+        "contract_violation": "An all-failed execution is reported as success, and failure diagnostics/learning polarity are lost."
+      },
+      "smallest_repair": [
+        "Return a structured aggregate result and an error for all-failed execution, cancellation and the chosen partial-failure contract; keep successful output and per-node failure diagnostics.",
+        "Make API success, intent completion and learning outcomes depend on that aggregate execution result. Preserve the existing wait-for-actual-result behavior."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P005-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use the real empty ConnRegistry and DistributedExecutor for an explicit offline node; exercise both RunDistributed variants.",
+          "assertions": [
+            "The aggregate reports failure and retains the node ID/offline diagnostic.",
+            "An HTTP caller never reports success:true for the all-failed result."
+          ]
+        },
+        {
+          "probe_id": "R03-P005-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use bounded WebSocket fixtures for nonzero remote exit, one-success/one-failure, timeout and context cancellation.",
+          "assertions": [
+            "Failures remain visible and follow a documented partial-success rule.",
+            "Successful output survives aggregation.",
+            "No successful outcome/genome/trace record is emitted for a failed aggregate."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "Offline-registry regression requires no external host. WebSocket fixtures can test transport/result wiring locally on the cluster. A real Sentry shell exit/output roundtrip remains a separate integration requirement."
+      ],
+      "limits": [
+        "The lower-level dispatcher already waits for actual execution results; this finding concerns its aggregate error contract, not a missing result wait.",
+        "No command, timeout or HTTP result was executed here."
+      ]
+    },
+    {
+      "finding_id": "R03-F006",
+      "component_id": "R03-COMP-SAMPLE-VALIDITY",
+      "component": "OS sample validity through heartbeat, fleet and dashboard",
+      "claim_id": "R03-CLAIM-006",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "A fresh heartbeat lets consumers distinguish a valid zero measurement from an unavailable OS probe.",
+      "reachability": {
+        "entrypoint": "Sentry main -> Collector.Sample -> sendHeartbeat -> Nexus /ws -> fleet node snapshot -> dashboard",
+        "http_gate": "R03-F001",
+        "activation": "A CPU, memory, disk, load or uptime OS probe fails or is unavailable on a supported platform."
+      },
+      "evidence": [
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 320,
+          "line_end": 341,
+          "observation": "A new zero-valued Stats is returned; CPU/memory/disk values are assigned only if the probes succeed, with errors discarded."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 355,
+          "line_end": 377,
+          "observation": "Load/uptime probe errors are also discarded and Sample returns no error/validity state."
+        },
+        {
+          "source_path": "protocol/message.go",
+          "line_start": 55,
+          "line_end": 74,
+          "observation": "Heartbeat has measurement values but no per-measurement validity, sample timestamp or error metadata."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2371,
+          "line_end": 2371,
+          "observation": "Production heartbeat samples this collector."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2387,
+          "line_end": 2408,
+          "observation": "Zero-valued measurements are serialized as ordinary heartbeat values."
+        },
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 189,
+          "line_end": 196,
+          "observation": "Nexus forwards them into the same fleet update as successful measurements."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 452,
+          "line_end": 472,
+          "observation": "UpdateHeartbeat sets LastSeen/LastUpdate to receipt time and stores the zero values while marking transport status ALIVE."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/dashboard.html",
+          "line_start": 98,
+          "line_end": 113,
+          "observation": "Dashboard renders unavailable CPU/RAM/disk fields as zero and does not distinguish sampling failure from a real idle/zero measurement."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "The CPU probe returns an error while the agent can still send its authenticated heartbeat.",
+        "input": "A fresh Stats snapshot with no successful CPU assignment.",
+        "inferred_current": "CPU remains 0, is sent as CPU=0, stored with a new LastUpdate and displayed as 0%; it is indistinguishable from successful idle measurement. Failed memory/disk probes similarly become ordinary zero totals/values.",
+        "contract_violation": "The end-to-end measurement contract loses validity and provenance, allowing missing observations to masquerade as measured zero."
+      },
+      "smallest_repair": [
+        "Carry per-measurement validity and sample time/error category from the collector through the wire/API, retaining last-good data only if explicitly marked stale.",
+        "Keep transport liveness independent of sensor health; show unknown/unavailable in UI and exclude invalid samples from measurement-based decisions."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P006-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Introduce an injectable OS-probe seam and table-test successful zero, successful nonzero, failure and recovery for each platform-sensitive metric.",
+          "assertions": [
+            "A real measured zero remains a valid zero.",
+            "A failed probe is distinguishable in the serialized heartbeat/API response.",
+            "Fresh receipt time does not reset an invalid or stale measurement into valid data."
+          ]
+        },
+        {
+          "probe_id": "R03-P006-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Roundtrip an invalid CPU/RAM sample through WebSocket decoding, fleet aggregation and the dashboard response used in production.",
+          "assertions": [
+            "Decisions do not treat missing observations as zero utilization.",
+            "The UI exposes unavailable/stale state without changing legitimate transport ALIVE semantics."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No live host is required for failure injection. Real Linux/Windows runs with supported probes and a deliberately restricted probe are needed to verify platform coverage."
+      ],
+      "limits": [
+        "Transport ALIVE is not itself claimed to be wrong; the failure is conflating sensor zeros with valid measurements.",
+        "Fleet contains separate stale/disconnect handling; this is not a claim that transport freshness handling is absent.",
+        "No actual OS probe failure was observed or induced."
+      ]
+    },
+    {
+      "finding_id": "R03-F007",
+      "component_id": "R03-COMP-NETWORK-BASELINE",
+      "component": "Sentry cumulative-counter failure recovery",
+      "claim_id": "R03-CLAIM-007",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "medium",
+      "claim": "A failed network counter read cannot turn cumulative host traffic into a new interval transfer.",
+      "reachability": {
+        "entrypoint": "Collector.NewCollector/Sample -> netCounters -> heartbeat -> Nexus traffic consumers",
+        "http_gate": "Only downstream Nexus HTTP visibility is gated by R03-F001; the Sentry collector logic is in its actual main path."
+      },
+      "evidence": [
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 309,
+          "line_end": 317,
+          "observation": "NewCollector seeds the previous cumulative network counters."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 344,
+          "line_end": 353,
+          "observation": "Sample uses counter differences, then advances the previous-counter baseline unconditionally."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 380,
+          "line_end": 385,
+          "observation": "netCounters converts a read error or empty counters into ordinary zero counters, with no error return."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2394,
+          "line_end": 2395,
+          "observation": "Those derived deltas are sent in production heartbeats."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "A counter read fails between two valid cumulative counter reads.",
+        "input": "Baseline 1000; successful counter 1100; read error represented as 0; recovery counter 1200.",
+        "inferred_current": "The interval outputs are 100, 0 and then 1200, because the failure reset the stored baseline to zero. Only 100 bytes were added between the last two good counter readings.",
+        "contract_violation": "Transient sensor failure fabricates a cumulative-traffic spike on recovery."
+      },
+      "smallest_repair": [
+        "Return success/error and sample time from the counter reader and do not advance the last-good baseline on a failed read.",
+        "Handle true counter resets separately and use elapsed time since the last valid baseline for a recovery sample."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P007-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Table-test cumulative counters with injected read errors/empty results and explicit clock values.",
+          "assertions": [
+            "The 1000 -> 1100 -> error -> 1200 sequence never produces a 1200-byte interval.",
+            "Recovery duration covers the last-good window.",
+            "A real counter reset is rebased without unsigned wraparound or a full-counter spike."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "A pure injected-counter regression needs no NIC access. Independent NIC counters during a bounded outage/reset test are needed for live-host verification."
+      ],
+      "limits": [
+        "This is a separate producer-side baseline defect from Nexus double-differencing in R03-F003.",
+        "The error/recovery sequence is inferred from source and was not executed."
+      ]
+    },
+    {
+      "finding_id": "R03-F008",
+      "component_id": "R03-COMP-LIVING-CAPABILITY",
+      "component": "Production living capability graph and planner/GPU inputs",
+      "claim_id": "R03-CLAIM-008",
+      "status": "IMPLEMENTED_UNWIRED",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "The execution planner and GPU allocator query a living capability graph populated from production Cells.",
+      "reachability": {
+        "entrypoint": "Nexus main constructs liveCapGraph -> planner/GPU callbacks and /api/livingcap/cells read it; authenticated /ws heartbeats update a different capability.Graph instance.",
+        "http_gate": "R03-F001",
+        "instance_scope": "The main-local liveCapGraph reference and all production uses of that instance; its only other passed owner is GPUAllocator via a read-only CapabilityLister interface."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2112,
+          "line_end": 2114,
+          "observation": "main constructs a semantic capability.Graph named capGraph."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2279,
+          "line_end": 2296,
+          "observation": "main separately constructs livingcap.NewGraph and supplies it to GPUAllocator."
+        },
+        {
+          "source_path": "nexus/internal/livingcap/graph.go",
+          "line_start": 293,
+          "line_end": 310,
+          "observation": "NewGraph starts with an empty cells map; RegisterCell is the insertion method."
+        },
+        {
+          "source_path": "nexus/internal/gpumanager/allocator.go",
+          "line_start": 23,
+          "line_end": 39,
+          "observation": "The only passed owner receives a read-only interface with AllCells and FindBest; constructor only stores it."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2714,
+          "line_end": 2720,
+          "observation": "The main lifecycle callback removes cells from liveCapGraph; it does not populate it."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2754,
+          "line_end": 2760,
+          "observation": "Execution intelligence queries liveCapGraph.FindBest."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2786,
+          "line_end": 2813,
+          "observation": "The planner uses GPUAllocator and reads liveCapGraph profiles."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2984,
+          "line_end": 2989,
+          "observation": "The cognitive scheduler receives the candidate list produced from the graph."
+        },
+        {
+          "source_path": "nexus/internal/cognitive/scheduler.go",
+          "line_start": 153,
+          "line_end": 163,
+          "observation": "Scheduler plans only by iterating supplied cells; an empty list has no candidates."
+        },
+        {
+          "source_path": "nexus/internal/execintelligence/engine.go",
+          "line_start": 241,
+          "line_end": 270,
+          "observation": "Execution intelligence returns no viable execution plan when no candidate plans exist."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3154,
+          "line_end": 3168,
+          "observation": "The execute handler falls back to alive Fleet Cells with SelectedCellID auto after planning failure."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 3185,
+          "line_end": 3199,
+          "observation": "That fallback dispatches the command to all alive/overloaded fleet nodes rather than a graph-selected node."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4745,
+          "line_end": 4745,
+          "observation": "serveWS receives capGraph, not liveCapGraph."
+        },
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 212,
+          "line_end": 221,
+          "observation": "Heartbeats register/update the different semantic capability graph."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6341,
+          "line_end": 6348,
+          "observation": "/api/livingcap/cells lists the unpopulated living graph."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Start the production wiring and accept one or more authentic live Cell heartbeats, without introducing a new graph insertion caller.",
+        "input": "Query /api/livingcap/cells or plan an execution after fleet registration.",
+        "inferred_current": "Fleet and the semantic capability graph can contain the nodes, but the living graph remains empty. Its API and GPU candidate source have no cells, and intent execution uses the explicit fleet fallback.",
+        "contract_violation": "Constructing the graph and querying it does not wire measurement updates into the instance used for placement."
+      },
+      "smallest_repair": [
+        "Connect authenticated Cell registration/heartbeats, offering information and valid utilization measurements to this same living graph, with lifecycle/staleness removal.",
+        "Keep fallback behavior explicit and preserve hard resource/policy constraints when choosing a fallback; do not silently treat an empty graph as capability verification."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P008-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Build production dependencies and submit a real encoded heartbeat via the WebSocket handler, then query the exact living-graph instance used by planner/GPU allocator.",
+          "assertions": [
+            "The Cell appears with normalized measured resource state and advertised resource provenance.",
+            "A second heartbeat updates that same profile; lifecycle removal or expiry removes eligibility."
+          ]
+        },
+        {
+          "probe_id": "R03-P008-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Plan CPU and GPU-constrained intents after those heartbeats using the production planner callbacks.",
+          "assertions": [
+            "Eligible Cells become planner candidates rather than always requiring no-graph fallback.",
+            "A node without suitable GPU/VRAM is not promoted to a verified GPU candidate."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No external machine is needed for wiring tests. Real CPU/GPU Cells and observation freshness are still required to verify resource claims beyond fixture data."
+      ],
+      "limits": [
+        "The semantic capability graph and digital twin do receive heartbeat data; this finding is about the distinct livingcap instance.",
+        "All main-local uses were traced: construction, read-only GPU ownership, removal and reads. No production call inserts cells or records a pulse into this instance in the inspected source.",
+        "Broadcast fallback is explicit source behavior; its safety for arbitrary workloads was not runtime-tested."
+      ]
+    },
+    {
+      "finding_id": "R03-F009",
+      "component_id": "R03-COMP-ROLLOUT-CONFIG",
+      "component": "Rolling configuration updates and reported completion",
+      "claim_id": "R03-CLAIM-009",
+      "status": "MOCKED",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "An update_config result of config applied and a completed rolling update mean the requested version/configuration was applied and health-gated.",
+      "reachability": {
+        "entrypoint": "Configured primary Telegram bot /rollout start -> RolloutController.StartRollout -> ConnRegistry.SendCommand(update_config) -> Sentry Executor.doUpdateConfig",
+        "activation": "Requires configured primary bot, an existing group and at least one ALIVE node for a node-update attempt. A direct controller regression requires no Telegram access.",
+        "http_gate": "The controller/bot are started before main HTTP route assembly; full production process survival is nevertheless blocked by R03-F001."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 1506,
+          "line_end": 1508,
+          "observation": "Production constructs RolloutController with the real manager/connection registry."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 1938,
+          "line_end": 1950,
+          "observation": "Primary bot is wired to this rollout controller when configured."
+        },
+        {
+          "source_path": "nexus/internal/bot/bot.go",
+          "line_start": 657,
+          "line_end": 677,
+          "observation": "/rollout start calls StartRollout and sends a completed message on nil error."
+        },
+        {
+          "source_path": "nexus/internal/controller/reconciler.go",
+          "line_start": 379,
+          "line_end": 381,
+          "observation": "StartRollout claims service updates and health waiting between batches."
+        },
+        {
+          "source_path": "nexus/internal/controller/reconciler.go",
+          "line_start": 396,
+          "line_end": 410,
+          "observation": "Controller persists desired rollout/service state and selects alive nodes."
+        },
+        {
+          "source_path": "nexus/internal/controller/reconciler.go",
+          "line_start": 428,
+          "line_end": 447,
+          "observation": "Controller sends update_config, ignores SendCommand error, logs Updated and only sleeps between batches; it never waits for command results or health."
+        },
+        {
+          "source_path": "nexus/internal/controller/reconciler.go",
+          "line_start": 451,
+          "line_end": 455,
+          "observation": "Controller marks rollout completed regardless of remote application success."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 173,
+          "line_end": 174,
+          "observation": "Production executor dispatches update_config to doUpdateConfig."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 341,
+          "line_end": 345,
+          "observation": "doUpdateConfig only logs params and returns Success:true, Output:config applied; it changes no configuration or process."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Existing group with one node still marked ALIVE but absent from the connection registry; no inter-batch sleep is needed.",
+        "input": "StartRollout requesting version v2, with one-node batch.",
+        "inferred_current": "A send failure is ignored and desired rollout state is marked completed. With a connected Sentry, the receiver merely logs the requested params yet returns config applied.",
+        "contract_violation": "Neither transport delivery nor real configuration application and health is required for the reported completion."
+      },
+      "smallest_repair": [
+        "Have unsupported configuration updates return an honest unsupported/failure result until actual apply/verification exists.",
+        "When implemented, apply configuration transactionally, verify resulting version/service state, await per-node execution acknowledgments and bounded health gates before marking a batch/rollout completed."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P009-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use a real manager and empty registry for an ALIVE one-node group; request a rollout through the real controller.",
+          "assertions": [
+            "The offline send cannot yield completed rollout state or a successful completion response.",
+            "Per-node failure remains visible and the group has a bounded failure/partial state."
+          ]
+        },
+        {
+          "probe_id": "R03-P009-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use an injected configuration applier plus bounded acknowledgment/health fixtures for connected nodes.",
+          "assertions": [
+            "Success requires an observable applied version/config state.",
+            "Apply failure or failed health stops advancement.",
+            "The test checks state change, not merely success output or a log line."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "Offline controller probes need no external service. Live rollout proof requires disposable Cells and independently observed service/version/config state. Telegram delivery is not needed to prove the controller/agent contract."
+      ],
+      "limits": [
+        "Desired server-side template/version persistence is real; the missing effect is applying it at the node and verifying health.",
+        "No Telegram message, remote command or rollout was sent in this investigation."
+      ]
+    },
+    {
+      "finding_id": "R03-F010",
+      "component_id": "R03-COMP-QUARANTINE-RESULT",
+      "component": "Quarantine peer identity/IP protocol and enforcement success",
+      "claim_id": "R03-CLAIM-010",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "A broadcast quarantine command blocks the selected peer and reports successful enforcement truthfully.",
+      "reachability": {
+        "entrypoint": "Production primary/leader QuarantineController scan -> broadcastQuarantine -> all connected Sentries -> Executor.doQuarantinePeer",
+        "activation": "A detected high-level threat triggers quarantine; node IDs may be ordinary identifiers rather than IP addresses.",
+        "http_gate": "Controllers start before main HTTP setup but process survival is gated by R03-F001."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 1919,
+          "line_end": 1928,
+          "observation": "Production primary/leader startup runs the quarantine controller."
+        },
+        {
+          "source_path": "nexus/internal/security/quarantine.go",
+          "line_start": 185,
+          "line_end": 203,
+          "observation": "High threats update fleet quarantine state, broadcast and record Node quarantined without enforcement acknowledgment."
+        },
+        {
+          "source_path": "nexus/internal/security/quarantine.go",
+          "line_start": 492,
+          "line_end": 518,
+          "observation": "Wire payload puts node identity in peer_id and its separate address in peer_ip."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 189,
+          "line_end": 190,
+          "observation": "Production executor dispatches quarantine_peer."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 975,
+          "line_end": 986,
+          "observation": "Receiver ignores peer_ip and requires peer_id itself to parse as an IP address."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 994,
+          "line_end": 1028,
+          "observation": "Distro firewall command errors are discarded."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 1030,
+          "line_end": 1051,
+          "observation": "Connection-kill errors are discarded and block/unblock return Success:true regardless."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 1059,
+          "line_end": 1078,
+          "observation": "iptables helpers discard execution errors and return no enforcement result."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "A Cell has node ID cell-alpha and a valid stored address; alternatively use an IP-valued ID with a denied firewall command.",
+        "input": "Broadcast payload peer_id=cell-alpha, peer_ip=192.0.2.10, action=block. For the second branch, inject a permission-denied command runner after IP validation.",
+        "inferred_current": "The ordinary node-ID command is rejected as invalid peer_id despite containing a valid peer_ip. For an IP-valued ID, firewall failures still produce peer blocked success output.",
+        "contract_violation": "Sender/receiver disagree on which field is an address, and a successful result does not establish firewall enforcement."
+      },
+      "smallest_repair": [
+        "Keep peer identity separate from a validated peer_ip, using the address field for firewall operations and selecting the correct address family.",
+        "Propagate firewall execution/verification failures and track requested versus acknowledged/enforced quarantine state. Preserve fleet quarantine as a distinct controller action."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P010-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Roundtrip the actual controller-produced command to the Sentry handler with node ID cell-alpha and a documentation-only IP, using a nonexecuting firewall fake.",
+          "assertions": [
+            "Peer identity is preserved and the valid peer_ip reaches the expected enforcement operation.",
+            "Invalid/missing IPs fail before any operation."
+          ]
+        },
+        {
+          "probe_id": "R03-P010-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Inject permission-denied, missing-tool, partial-rule and successful verification outcomes for block/unblock.",
+          "assertions": [
+            "Any failed mandatory enforcement operation cannot produce a fully enforced success.",
+            "Success requires checked rule state; cleanup uses the same firewall backend/family."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "Pure protocol/error propagation probes must use injected runners and make no host firewall changes. Real isolation proof requires an explicitly disposable network namespace or VM, appropriate privileges, and independent connectivity checks."
+      ],
+      "limits": [
+        "This does not say fleet scheduler quarantine is absent; that state change is present.",
+        "No actual peer was blocked, no privileged operation was attempted, and no live threat was confirmed.",
+        "Overlap with the security investigator should be deduplicated by the master, not treated as independent live evidence."
+      ]
+    },
+    {
+      "finding_id": "R03-F011",
+      "component_id": "R03-COMP-GPU-DETECTION",
+      "component": "Fallback GPU inventory propagated to offering and backend capability",
+      "claim_id": "R03-CLAIM-011",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "medium",
+      "claim": "Fallback GPU detection identifies graphics devices rather than arbitrary devices whose vendor contains Intel or AMD.",
+      "reachability": {
+        "entrypoint": "Sentry main -> platform.InitGPU -> refreshGPU -> detectGPUAlternative -> sendHeartbeat offering -> Nexus fleet and load-balancer capability",
+        "activation": "Linux fallback is used when earlier NVIDIA probes find no GPU and lspci output contains a vendor-only match.",
+        "http_gate": "Downstream Nexus API visibility is gated by R03-F001."
+      },
+      "evidence": [
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2811,
+          "line_end": 2814,
+          "observation": "Actual Sentry startup initializes asynchronous GPU detection."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 74,
+          "line_end": 118,
+          "observation": "Production detection falls through NVIDIA probes to the alternative detector and caches its result."
+        },
+        {
+          "source_path": "sentry/internal/platform/stats.go",
+          "line_start": 249,
+          "line_end": 265,
+          "observation": "Fallback matches vga|3d|display|nvidia|amd|intel, counts every matching line as a GPU and uses the first device description as its model."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2381,
+          "line_end": 2384,
+          "observation": "Detected Count/Model/VRAM overwrite outgoing GPU offering values."
+        },
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 198,
+          "line_end": 209,
+          "observation": "Nexus stores the advertised GPU count/model in fleet offerings."
+        },
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 260,
+          "line_end": 267,
+          "observation": "A positive advertised GPU count marks service backends gpuCapable."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Linux host with no GPU found by prior probes and lspci containing an Intel Ethernet controller.",
+        "input": "A fallback output line such as 00:1f.6 Ethernet controller: Intel Corporation Ethernet Connection.",
+        "inferred_current": "The vendor match survives grep, becomes Count=1 with an Ethernet model, enters the outgoing offering and can label a service backend GPU-capable.",
+        "contract_violation": "Vendor identity alone does not establish a graphics device or usable GPU compute capability."
+      },
+      "smallest_repair": [
+        "Filter parsed PCI device classes for actual display/3D devices rather than matching vendor names.",
+        "Distinguish detected display hardware from verified compute support/VRAM and preserve unknown metadata as unknown."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P011-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Inject fixture detector output for Intel/AMD Ethernet, host bridges, actual VGA/3D devices, no devices and valid NVIDIA probe results.",
+          "assertions": [
+            "Vendor-only NIC/bridge lines produce no GPU offering.",
+            "Actual display hardware is classified accurately without inventing compute support or VRAM.",
+            "Earlier successful detectors retain their real device count."
+          ]
+        },
+        {
+          "probe_id": "R03-P011-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Roundtrip the non-GPU fixture through the outgoing offering and production backend update.",
+          "assertions": [
+            "The backend is not marked GPU-capable solely because the host NIC vendor is Intel/AMD."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "Fixture parsing and envelope probes need no GPU. Verifying actual GPU execution requires a real supported device/driver and a bounded compute probe."
+      ],
+      "limits": [
+        "No GPU/PCI command or device probe was executed.",
+        "The NVML function returning nil is an explicit fallback, not by itself evidence that the rest of GPU discovery is fake."
+      ]
+    },
+    {
+      "finding_id": "R03-F012",
+      "component_id": "R03-COMP-ADAPTIVE-READINESS",
+      "component": "Adaptive transport measurements and kernel readiness claims",
+      "claim_id": "R03-CLAIM-012",
+      "status": "CONTRADICTED_BY_EVIDENCE",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "The kernel state multipath fabric + congestion intelligence + bandwidth pool active and alive_paths count indicate observed usable paths in this adaptive transport engine.",
+      "reachability": {
+        "entrypoint": "Nexus main constructs adaptiveTransport -> kernel adaptive-transport health callback -> /api/kernel/status; separate transport APIs expose the same engine.",
+        "http_gate": "R03-F001",
+        "activation": "At least one alive Cell plus nonnil reverseHub/passiveEngine/netFab, even with no path records."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2347,
+          "line_end": 2347,
+          "observation": "main creates this adaptive transport engine."
+        },
+        {
+          "source_path": "nexus/internal/adaptivetransport/engine.go",
+          "line_start": 134,
+          "line_end": 140,
+          "observation": "The engine starts with an empty path map and bandwidth pool."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2407,
+          "line_end": 2430,
+          "observation": "Readiness depends on nonnil subsystems and alive Cell count; active multipath state and alive_paths can be set while paths_tracked and healthy_paths remain zero."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 5539,
+          "line_end": 5547,
+          "observation": "Authenticated kernel status exposes the health snapshot."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6575,
+          "line_end": 6584,
+          "observation": "Authenticated transport status exposes this engine status."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6593,
+          "line_end": 6600,
+          "observation": "AllPathsTo is exposed as a query API."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6616,
+          "line_end": 6621,
+          "observation": "BestPath is exposed as a query API."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6623,
+          "line_end": 6649,
+          "observation": "The only RecordPath call on this main-local instance consumes metrics supplied to an authenticated HTTP POST."
+        },
+        {
+          "source_path": "nexus/internal/adaptivetransport/engine.go",
+          "line_start": 578,
+          "line_end": 607,
+          "observation": "Engine status derives actual path/healthy counts from recorded paths, which may be empty."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "One ALIVE Cell; no /api/transport/record submissions and no other insertion into this engine.",
+        "input": "Take the kernel adaptive-transport health snapshot.",
+        "inferred_current": "Ready=true, state says multipath/congestion/bandwidth pool active, and alive_paths=1, while this engine reports paths_tracked=0 and healthy_paths=0.",
+        "contract_violation": "A live Cell count and allocated objects are reported as active measured multipath transport."
+      },
+      "smallest_repair": [
+        "Report subsystem loaded, awaiting measurements and active verified paths as separate states; derive path counts from fresh actual path records.",
+        "Connect real transport observation/routing hooks to the same engine before claiming its scoring/failover drives production traffic. Mark submitted API records with provenance rather than treating submission as an independent measurement."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P012-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Build the production health callback with one live Cell and an empty adaptive engine.",
+          "assertions": [
+            "No claim of measured active multipath or usable path count follows solely from a live Cell.",
+            "Counts match the exact engine path inventory and freshness."
+          ]
+        },
+        {
+          "probe_id": "R03-P012-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Provide one recorded fixture path and then expire/fail it using a controlled clock; trace the actual routing consumer if implemented.",
+          "assertions": [
+            "Readiness reflects valid fresh observations and changes on failure/expiry.",
+            "A route/failover claim requires an actual routing action and observed completion, not a status counter alone."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No real network is needed to show the readiness contradiction. Autonomous multipath/failover proof requires at least two real independently fail-able paths, endpoint reachability and observed transfer continuity under faults."
+      ],
+      "limits": [
+        "This finding concerns this adaptiveTransport instance and its health claim; other proxy/reverse-hub/network transport implementations can still perform real work.",
+        "Absence of autonomous routing proof is a warning, not proof that all networking is simulated.",
+        "No live path, failover or throughput test was run."
+      ]
+    },
+    {
+      "finding_id": "R03-F013",
+      "component_id": "R03-COMP-PEER-TELEMETRY",
+      "component": "Authenticated peer telemetry polling",
+      "claim_id": "R03-CLAIM-013",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "A configured primary can poll another current Nexus instance and aggregate its node telemetry.",
+      "reachability": {
+        "entrypoint": "Primary main with peer URLs -> pollPeers -> GET peer /internal/nodes and /internal/stats -> peerNodesList -> dashboard handler",
+        "http_gate": "R03-F001",
+        "activation": "Two instances of the inspected source, primary peer URLs configured, no external proxy that injects credentials."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 2090,
+          "line_end": 2102,
+          "observation": "Production primary starts pollPeers and gives the resulting shared list to the dashboard handler."
+        },
+        {
+          "source_path": "nexus/cmd/server/peers.go",
+          "line_start": 100,
+          "line_end": 103,
+          "observation": "Poller constructs an ordinary http.Client with only a timeout, no authentication transport."
+        },
+        {
+          "source_path": "nexus/cmd/server/peers.go",
+          "line_start": 135,
+          "line_end": 148,
+          "observation": "It calls client.Get(/internal/nodes) without Authorization and attempts to decode the body without checking HTTP status."
+        },
+        {
+          "source_path": "nexus/cmd/server/peers.go",
+          "line_start": 150,
+          "line_end": 165,
+          "observation": "It likewise calls /internal/stats without Authorization or status checking."
+        },
+        {
+          "source_path": "nexus/cmd/server/peers.go",
+          "line_start": 172,
+          "line_end": 176,
+          "observation": "The merge replaces the shared list and logs an aggregate count even when no valid node response decoded."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 706,
+          "line_end": 722,
+          "observation": "Token verification rejects an empty bearer before lookup."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4748,
+          "line_end": 4756,
+          "observation": "Peer /internal/nodes requires a verified bearer and returns 401 otherwise."
+        },
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 4790,
+          "line_end": 4797,
+          "observation": "Peer /internal/stats enforces the same bearer requirement."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/handler.go",
+          "line_start": 308,
+          "line_end": 334,
+          "observation": "The primary dashboard uses the shared peer list for its displayed aggregates."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "Current Nexus peer exposes its authenticated internal telemetry routes; primary uses the current pollPeers implementation.",
+        "input": "One poll cycle using a configured peer base URL.",
+        "inferred_current": "Neither request supplies a bearer. The peer rejects both with 401; the node-list decode fails and no valid peer telemetry is merged. Status failure is not surfaced as a distinct peer telemetry error.",
+        "contract_violation": "The production telemetry client does not satisfy its own production server authentication contract."
+      },
+      "smallest_repair": [
+        "Supply a scoped, rotatable peer credential through a request builder/provider and check status before decoding; keep the internal endpoints authenticated.",
+        "Track per-peer fetch success/freshness and mark last-good values stale after failures rather than silently replacing failed observations with an apparently fresh empty aggregate."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P013-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use a bounded HTTP fixture with the same bearer validation as the real internal routes and a single production poll-cycle seam.",
+          "assertions": [
+            "The real poller supplies the required credential without logging it.",
+            "Authorized node/stats responses populate the shared list.",
+            "Missing/expired credentials produce explicit failed/stale peer telemetry and never silently count as a valid empty result."
+          ]
+        },
+        {
+          "probe_id": "R03-P013-2",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Exercise 401, 500, malformed JSON, timeout and recovery from the same peer.",
+          "assertions": [
+            "Status is checked before JSON consumption.",
+            "Recovery atomically replaces the peer snapshot and its freshness, and the fixture shuts down without an unbounded ticker goroutine."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "An in-process HTTP fixture is sufficient for the protocol mismatch. Real federation proof needs two configured Nexus instances and intentionally provisioned peer credentials."
+      ],
+      "limits": [
+        "A separate dashboard arithmetic issue exists if peer data is injected, but this finding follows the current production poller/server contract instead of assuming injected data proves end-to-end reachability.",
+        "No peer HTTP request was sent and no credential value was read or included."
+      ]
+    },
+    {
+      "finding_id": "R03-F014",
+      "component_id": "R03-COMP-LIVE-RESERVOIR",
+      "component": "Live reservoir resource totals and Prometheus capacity",
+      "claim_id": "R03-CLAIM-014",
+      "status": "BROKEN",
+      "evidence_kind": "confirmed_source_failure",
+      "priority": "high",
+      "claim": "Reservoir totals described as resources across all alive nodes exclude unavailable nodes.",
+      "reachability": {
+        "entrypoint": "Heartbeat offering -> fleet stored Node -> GetReservoir -> metrics.BuildSnapshot/Update and reservoir API handlers",
+        "http_gate": "R03-F001",
+        "activation": "A previously advertised node changes to CRASHED, USER_SHUTDOWN, QUARANTINED or another non-ALIVE state while its offering is retained."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/ws.go",
+          "line_start": 198,
+          "line_end": 209,
+          "observation": "Heartbeat offerings populate fleet resource quantities."
+        },
+        {
+          "source_path": "nexus/internal/fleet/manager.go",
+          "line_start": 1246,
+          "line_end": 1269,
+          "observation": "GetReservoir promises alive-node resource aggregation, counts alive status separately, then adds every node offering without a status filter."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 94,
+          "line_end": 113,
+          "observation": "Reservoir CPU/RAM/disk/GPU/bandwidth Help strings explicitly promise totals across all alive nodes."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 297,
+          "line_end": 302,
+          "observation": "BuildSnapshot copies the unfiltered reservoir totals."
+        },
+        {
+          "source_path": "nexus/internal/metrics/exporter.go",
+          "line_start": 239,
+          "line_end": 243,
+          "observation": "Update publishes those resource totals directly."
+        },
+        {
+          "source_path": "nexus/cmd/server/handlers_data.go",
+          "line_start": 134,
+          "line_end": 143,
+          "observation": "The authenticated reservoir handler calls the same GetReservoir method."
+        },
+        {
+          "source_path": "nexus/internal/dashboard/handler.go",
+          "line_start": 341,
+          "line_end": 346,
+          "observation": "The dashboard reservoir handler also serializes GetReservoir output."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "One CRASHED node retains an offering of 8 CPU cores, 16 GB RAM and one GPU; there are no ALIVE nodes.",
+        "input": "BuildSnapshot or GetReservoir.",
+        "inferred_current": "AliveNodes=0, but reservoir capacity still includes 8 CPU cores, 16 GB RAM and one GPU, published under alive-node metric descriptions.",
+        "contract_violation": "Retained inventory is represented as alive pooled capacity."
+      },
+      "smallest_repair": [
+        "Separate total registered inventory from available/live capacity, or filter the promised live reservoir sums using the documented eligibility policy.",
+        "Preserve total/status counts while ensuring the gauges and API labels use the corresponding capacity category."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P014-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use manager state with known offerings and transitions through ALIVE, OVERLOADED, CRASHED, QUARANTINED and USER_SHUTDOWN.",
+          "assertions": [
+            "Live-capacity totals follow the explicit eligibility policy for every state.",
+            "A zero-live-node fleet has zero live capacity even when inventory remains.",
+            "Prometheus Help/values and reservoir API agree without deleting inventory history."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "No external host is required for deterministic state-transition tests. Live capacity additionally requires fresh trustworthy offerings and successful bounded resource use on eligible nodes."
+      ],
+      "limits": [
+        "This finding does not equate advertised hardware capacity with measured free or reserved capacity. Those distinctions need separate definitions.",
+        "No metric scrape or resource-use probe was run."
+      ]
+    },
+    {
+      "finding_id": "R03-F015",
+      "component_id": "R03-COMP-REMOTE-DEADLINES",
+      "component": "Remote exec deadline and cancellation ownership",
+      "claim_id": "R03-CLAIM-015",
+      "status": "PARTIALLY_VERIFIED",
+      "evidence_kind": "candidate_warning",
+      "priority": "medium",
+      "claim": "A caller may interpret cluster exec timeout/context cancellation as bounding remote command lifetime; the source only establishes a bound on waiting for results.",
+      "reachability": {
+        "entrypoint": "POST /api/cluster/exec timeout -> RunDistributed.dispatchOne wait -> exec command envelope -> Sentry readLoop -> Executor.doExec",
+        "http_gate": "R03-F001",
+        "activation": "An allowed remote command outlives the Nexus waiting timeout or request context."
+      },
+      "evidence": [
+        {
+          "source_path": "nexus/cmd/server/main.go",
+          "line_start": 6145,
+          "line_end": 6152,
+          "observation": "HTTP timeout is passed to RunDistributed."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 229,
+          "line_end": 247,
+          "observation": "The dispatched exec envelope contains cmd/chunk params; it does not carry this wait timeout or a cancellation handle."
+        },
+        {
+          "source_path": "nexus/internal/executor/distributed.go",
+          "line_start": 262,
+          "line_end": 277,
+          "observation": "Timeout/cancel returns a failed local ChunkResult and sends no remote cancellation in this branch."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 2018,
+          "line_end": 2024,
+          "observation": "Sentry launches Execute in a goroutine with the decoded command, without the readLoop context."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 175,
+          "line_end": 176,
+          "observation": "Exec dispatch uses doExec(params)."
+        },
+        {
+          "source_path": "sentry/cmd/agent/main.go",
+          "line_start": 666,
+          "line_end": 697,
+          "observation": "doExec uses exec.Command and CombinedOutput, without a command context/deadline; it returns actual shell success/failure afterward."
+        }
+      ],
+      "counterexample": {
+        "execution": "NOT_RUN",
+        "preconditions": "An authenticated allowed command is still running after the caller wait expires.",
+        "input": "A deliberately bounded test helper whose completion can be released after the Nexus wait deadline.",
+        "inferred_current": "The Nexus wait can end while the Sentry command remains active; source contains no deadline/cancellation propagation on this path. R03-F005 separately masks the local failed result as aggregate success.",
+        "contract_violation": "No explicit promise of remote cancellation was located, so this is an ownership/contract warning rather than a confirmed violation of a documented lifetime guarantee."
+      },
+      "smallest_repair": [
+        "Explicitly document wait timeout versus remote job lifetime in the API.",
+        "If remote lifetime bounding is intended, carry a deadline/job ID and cancellation through the protocol, bind Sentry process/group lifetime to it, and acknowledge completion/termination with bounded cleanup."
+      ],
+      "regression_probes": [
+        {
+          "probe_id": "R03-P015-1",
+          "execution": "NOT_RUN",
+          "owner": "master / cluster validation",
+          "description": "Use a controlled helper process with explicit start/completion channels, bounded lifetime and guaranteed teardown; expire the Nexus wait while the helper is active.",
+          "assertions": [
+            "The probe establishes whether the intended contract is wait-only or remote cancellation.",
+            "For a cancellation contract, the process tree is joined/terminated within the deadline and no result sender/reader is left blocked.",
+            "For a wait-only contract, the API truthfully reports unknown/running remote state and retains an observable job identity."
+          ]
+        }
+      ],
+      "external_live_requirements": [
+        "A real bounded child-process/WebSocket integration probe is required to demonstrate the lifetime behavior. It needs no provider account, but must run under the master-owned cluster test harness with cleanup."
+      ],
+      "limits": [
+        "The missing propagation is a source fact; actual long-running/leaked production processes were not observed.",
+        "Do not infer that the separate managed-process runtime has this behavior: the inspected exec action uses the inline Executor.doExec path.",
+        "Do not require unsafe production cancellation behavior merely to satisfy a hypothetical contract."
+      ]
+    }
+  ],
+  "reviewed_exclusions": [
+    {
+      "topic": "Existing actual OS collection and command execution",
+      "assessment": "The traced collector calls real OS APIs, and the distributed dispatcher waits for real CommandResult messages. The reported problems concern measurement semantics, validity and aggregate failure propagation; they do not establish that all telemetry or execution is simulated.",
+      "evidence_findings": [
+        "R03-F002",
+        "R03-F003",
+        "R03-F005",
+        "R03-F006"
+      ]
+    },
+    {
+      "topic": "Distinct capability graphs",
+      "assessment": "The semantic graph is fed by WebSocket heartbeat handling. R03-F008 concerns a different living capability graph used by specific planning/GPU consumers; it does not claim that every capability graph is empty.",
+      "evidence_findings": [
+        "R03-F008"
+      ]
+    },
+    {
+      "topic": "Transport liveness versus measurement validity",
+      "assessment": "A valid heartbeat may correctly establish transport liveness while some OS probes fail. R03-F006 requests explicit measurement availability rather than redefining transport ALIVE as a sensor-health guarantee.",
+      "evidence_findings": [
+        "R03-F006"
+      ]
+    },
+    {
+      "topic": "Requested repair boundaries",
+      "assessment": "No hypervisor, resource-capacity, distributedfabric or other production edits were made. Repair suggestions are integration input for the master, not completed fixes.",
+      "evidence_findings": []
+    }
+  ],
+  "source_evidence_manifest": [
+    {
+      "path": "nexus/cmd/server/handlers_data.go",
+      "sha256": "7a8c45f8e876637549e0e24ff2f8d1e8d5fef1df69a18a6eb0e111bdae2af69d",
+      "bytes": 7334,
+      "line_count": 235
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "8657467e854e7b139985b51b65283a5a07f0b85fdfe876142fb4d520f071ec10",
+      "bytes": 263831,
+      "line_count": 7262
+    },
+    {
+      "path": "nexus/cmd/server/peers.go",
+      "sha256": "24e377178d56e9d09debf6ab6026812c6309b3c0a63f08dc673091142749d7ac",
+      "bytes": 4467,
+      "line_count": 179
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "bee51a815cec3c0c7ce86cbcb4bd6ed1400e6116d53e3ed09b0496e77fae1c10",
+      "bytes": 20678,
+      "line_count": 627
+    },
+    {
+      "path": "nexus/internal/adaptivetransport/engine.go",
+      "sha256": "222f23a821f4b8f1a70fb0782d3a1db90e53c0652452575ee42855fd9f5cab4a",
+      "bytes": 17805,
+      "line_count": 635
+    },
+    {
+      "path": "nexus/internal/bot/bot.go",
+      "sha256": "40bb3a62efa38ed81bda66951cd5347f950143b7b6e30cccab2ba1b32f7e6f61",
+      "bytes": 33038,
+      "line_count": 1075
+    },
+    {
+      "path": "nexus/internal/cognitive/scheduler.go",
+      "sha256": "43ade5b5d93c660e66bae8dbb9926d31393ca64616f7adb73439dc68726c8af4",
+      "bytes": 23314,
+      "line_count": 685
+    },
+    {
+      "path": "nexus/internal/controller/reconciler.go",
+      "sha256": "56d9610e94de3fc412f792f0dddd07869805754363a4945f3fbb23c1d79d2749",
+      "bytes": 14590,
+      "line_count": 478
+    },
+    {
+      "path": "nexus/internal/dashboard/dashboard.html",
+      "sha256": "996422a8733fff02a76084d4ae12d4269c692f6909f359095b50807c5b593fc3",
+      "bytes": 6906,
+      "line_count": 124
+    },
+    {
+      "path": "nexus/internal/dashboard/handler.go",
+      "sha256": "c9b076138d5654fd3a2ef5c3c402e9237b5cde06f2ff08a9de1f016ba8e20c4d",
+      "bytes": 13190,
+      "line_count": 472
+    },
+    {
+      "path": "nexus/internal/execintelligence/engine.go",
+      "sha256": "04002b313e7c9bef25bafb56542d2750b7352d22fc364be9b0ca947d4dc84dd5",
+      "bytes": 14714,
+      "line_count": 442
+    },
+    {
+      "path": "nexus/internal/executor/distributed.go",
+      "sha256": "f9251951346dc15f4640a5ae9791336497ff958598310e006b531f9e01e4b9f8",
+      "bytes": 9231,
+      "line_count": 322
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "910cdf6064f76732e6c2341bb45505aee098aa0d97e59cb10b3e7eae7637844a",
+      "bytes": 52650,
+      "line_count": 1691
+    },
+    {
+      "path": "nexus/internal/fleet/registry.go",
+      "sha256": "375d0452ec479eacd85b4d671a5ab816c2113fba8bb1d9a7e2b38a7657b2d781",
+      "bytes": 11996,
+      "line_count": 476
+    },
+    {
+      "path": "nexus/internal/gpumanager/allocator.go",
+      "sha256": "870564c9a5fbbff43310ee958068faa787791ca37ca61259819f24f4e36cd331",
+      "bytes": 16409,
+      "line_count": 464
+    },
+    {
+      "path": "nexus/internal/intent/intent.go",
+      "sha256": "7e49fd6bbddd4d223caecb00ced9672f8ea25db7e33c86106a4370ae9ba28735",
+      "bytes": 13407,
+      "line_count": 449
+    },
+    {
+      "path": "nexus/internal/livingcap/graph.go",
+      "sha256": "bd259c3305bf7090781beb7d5dbe888cad364cb623abe3f4e7d542b6f93c6bd0",
+      "bytes": 13984,
+      "line_count": 433
+    },
+    {
+      "path": "nexus/internal/metrics/exporter.go",
+      "sha256": "0b53673cd8a13e2d9c01ac82485c5c14b800bc6ef8330f692b3dd60b00f4e04b",
+      "bytes": 11155,
+      "line_count": 335
+    },
+    {
+      "path": "nexus/internal/passive/engine.go",
+      "sha256": "58b7736187d5d784a675e3adc2bc18301a807e20045052bf0f5e40759274037c",
+      "bytes": 5553,
+      "line_count": 219
+    },
+    {
+      "path": "nexus/internal/security/quarantine.go",
+      "sha256": "8c227cc753115cf8b509c54fe7d9db5809adaf48b1020c2d1ecca41fd2518a23",
+      "bytes": 17340,
+      "line_count": 571
+    },
+    {
+      "path": "nexus/internal/traceui/traceui.go",
+      "sha256": "1b31605ce254a95cd26a6fdb9ba1f34a8a0881599bc38c6097ffd2ed7937c9b1",
+      "bytes": 8598,
+      "line_count": 309
+    },
+    {
+      "path": "protocol/message.go",
+      "sha256": "e2b86032d4bb592de3fb89626f3ec7f00c65b1b58e2da6d05cad3d5599ff5dff",
+      "bytes": 29389,
+      "line_count": 705
+    },
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "174edbaf7f8ac4ef0b7ccf86369800da7e3868da7b81d11c9699d5fd7556c021",
+      "bytes": 92885,
+      "line_count": 2891
+    },
+    {
+      "path": "sentry/internal/platform/stats.go",
+      "sha256": "c4c6c92f96675cbd69cf493dd9f181b1c03572a90ba188bd33e4e320c669886e",
+      "bytes": 17889,
+      "line_count": 623
+    }
+  ]
+}

@@ -1,0 +1,2956 @@
+{
+  "completed_unix": 1796665944.3106399,
+  "documents": {
+    "collection-final.json": {
+      "bytes": 109710,
+      "data": {
+        "all_strict_checks_passed": true,
+        "artifacts": [
+          {
+            "head_path": "/root/projects/release04/retained/fabric-linux-amd64",
+            "local_bytes_verified": true,
+            "peer_name": "node-15",
+            "receipt": {
+              "artifact": "fabric-linux-amd64",
+              "artifact_result": {
+                "bytes": 7692553,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64",
+                "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663844.4359057,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663844.4317791
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663844.4407792,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/build-info.log",
+                  "log_bytes": 602,
+                  "log_sha256": "e9c6afeec09e90b3dfbbbf0fa29437a915b94e9605504ddf20010e8837bf184a",
+                  "started_unix": 1796663844.4359694
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663849.7230177,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663844.440837
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "1",
+                "CXX": "g++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "linux",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/go.work"
+              },
+              "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663849.778804,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663432.3239634,
+                "mtime_unix": 1796663432.3239634,
+                "size_bytes": 7692553
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/fabric-linux-amd64",
+                "./cmd/fabric"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 507,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/go-env.log",
+                  "sha256": "e08885fd9db895cfde88da12146e3c9bbd0723711d0c2416e16a5bc44617dc66"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663844.4306438,
+                "mtime_unix": 1796663844.4306438
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663849.7787676,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "fabric-linux-amd64",
+                "goarch": "amd64",
+                "goos": "linux",
+                "id": 1,
+                "module": "nexus",
+                "pkg": "./cmd/fabric"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-15--fabric-linux-amd64--recovered/recovered-result.json",
+            "receipt_sha256": "2126e7e72f286596919f3dec901d8ba5291fa46d2f86230f13e4e61a877d7850",
+            "target": {
+              "artifact": "fabric-linux-amd64",
+              "goarch": "amd64",
+              "goos": "linux",
+              "id": 1,
+              "module": "nexus",
+              "pkg": "./cmd/fabric"
+            },
+            "transfer_events": [
+              {
+                "action": "reused_existing_full_hash_verified_retained"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/fabric-linux-arm64",
+            "local_bytes_verified": true,
+            "peer_name": "node-05",
+            "receipt": {
+              "artifact": "fabric-linux-arm64",
+              "artifact_result": {
+                "bytes": 7078050,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64",
+                "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663828.0257583,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663828.0210848
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663828.0295181,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/recovery/build-info.log",
+                  "log_bytes": 523,
+                  "log_sha256": "fe1d8aafc73877892bbccfff20e021c28ae74b106efea49e5106404fe8da362b",
+                  "started_unix": 1796663828.0258212
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663833.5905132,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663828.0295706
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "0",
+                "CXX": "g++",
+                "GOARCH": "arm64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "linux",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/go.work"
+              },
+              "hostname": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663833.6464548,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663416.7742436,
+                "mtime_unix": 1796663416.7742436,
+                "size_bytes": 7078050
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/fabric-linux-arm64",
+                "./cmd/fabric"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 507,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/go-env.log",
+                  "sha256": "f15e1d3df10f9424439be38106931f4802325f74874d2b02dcadbcef713919dc"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663828.0196514,
+                "mtime_unix": 1796663828.0196514
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663833.646418,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "fabric-linux-arm64",
+                "goarch": "arm64",
+                "goos": "linux",
+                "id": 2,
+                "module": "nexus",
+                "pkg": "./cmd/fabric"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-05--fabric-linux-arm64--recovered/recovered-result.json",
+            "receipt_sha256": "f90024d16723e7131bb0f79fe1467af6fca1bd93a8ca97517fd07789accb39b0",
+            "target": {
+              "artifact": "fabric-linux-arm64",
+              "goarch": "arm64",
+              "goos": "linux",
+              "id": 2,
+              "module": "nexus",
+              "pkg": "./cmd/fabric"
+            },
+            "transfer_events": [
+              {
+                "action": "reused_existing_full_hash_verified_retained"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/fabric-darwin-amd64",
+            "head_sha256": "a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-dm-02.tail42abc9.ts.net",
+              "name": "node-06"
+            },
+            "peer_name": "node-06",
+            "receipt": {
+              "artifact": "fabric-darwin-amd64",
+              "artifact_result": {
+                "bytes": 7794576,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64",
+                "sha256": "a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=darwin\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663827.5234811,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663827.519186
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663827.5270724,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/recovery/build-info.log",
+                  "log_bytes": 524,
+                  "log_sha256": "c912523fa67fb3fae3e3f806abc0f2204537031243239f8e6e295f24cbd84c9b",
+                  "started_unix": 1796663827.5235398
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663834.544078,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663827.5271313
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "clang",
+                "CGO_ENABLED": "0",
+                "CXX": "clang++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "darwin",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/go.work"
+              },
+              "hostname": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663834.5973465,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663426.2768235,
+                "mtime_unix": 1796663426.2768235,
+                "size_bytes": 7794576
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/fabric-darwin-amd64",
+                "./cmd/fabric"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 515,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/go-env.log",
+                  "sha256": "00ca8fae569e71d4f8ae3d0ac5d87f514ce774dcdb3d24cbd147133e48f7937d"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663827.518581,
+                "mtime_unix": 1796663827.518581
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663834.5973213,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "fabric-darwin-amd64",
+                "goarch": "amd64",
+                "goos": "darwin",
+                "id": 3,
+                "module": "nexus",
+                "pkg": "./cmd/fabric"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-06--fabric-darwin-amd64--recovered/recovered-result.json",
+            "receipt_sha256": "a47600cb86c20e7aad9d3ea47feb1cf228112b9a3472762f0e9a0539d893a5f2",
+            "target": {
+              "artifact": "fabric-darwin-amd64",
+              "goarch": "amd64",
+              "goos": "darwin",
+              "id": 3,
+              "module": "nexus",
+              "pkg": "./cmd/fabric"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-dm-02.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64 a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e 7794576 0 studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6 vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 7794576,
+                "exit_code": 0,
+                "finished_unix": 1796665683.5339663,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-dm-02.tail42abc9.ts.net",
+                  "name": "node-06"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665541.8990724,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64\", \"sha256\": \"a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e\", \"bytes\": 7794576, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "c7cb5ba93dde06569fab3e9b229017b13ff231132e7e137bbbe456f81160a7d4"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/fabric-darwin-arm64",
+            "head_sha256": "b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-dm-04.tail42abc9.ts.net",
+              "name": "node-08"
+            },
+            "peer_name": "node-08",
+            "receipt": {
+              "artifact": "fabric-darwin-arm64",
+              "artifact_result": {
+                "bytes": 7235906,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64",
+                "sha256": "b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663828.9867885,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663828.9823601
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663828.99088,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/recovery/build-info.log",
+                  "log_bytes": 526,
+                  "log_sha256": "ed4de980e1110166a74f19e4a2bc57137989622ae48337cec69d6b00c7dd7f74",
+                  "started_unix": 1796663828.9868543
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663833.9305334,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663828.990953
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "clang",
+                "CGO_ENABLED": "0",
+                "CXX": "clang++",
+                "GOARCH": "arm64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "darwin",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/go.work"
+              },
+              "hostname": "studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663833.9897625,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663420.521391,
+                "mtime_unix": 1796663420.521391,
+                "size_bytes": 7235906
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/fabric-darwin-arm64",
+                "./cmd/fabric"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 515,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/go-env.log",
+                  "sha256": "9798271cab6df62132b94783ceed4cf67de1f87df78659bd6a665dd454836f08"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663828.981351,
+                "mtime_unix": 1796663828.981351
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663833.9897373,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "fabric-darwin-arm64",
+                "goarch": "arm64",
+                "goos": "darwin",
+                "id": 4,
+                "module": "nexus",
+                "pkg": "./cmd/fabric"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-08--fabric-darwin-arm64--recovered/recovered-result.json",
+            "receipt_sha256": "ceb1579ffe3e493ea640cd52c89c8fbc7708abce3b3cf58c6ae88454de08e781",
+            "target": {
+              "artifact": "fabric-darwin-arm64",
+              "goarch": "arm64",
+              "goos": "darwin",
+              "id": 4,
+              "module": "nexus",
+              "pkg": "./cmd/fabric"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-dm-04.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64 b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5 7235906 0 studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 7235906,
+                "exit_code": 0,
+                "finished_unix": 1796665683.5664358,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-dm-04.tail42abc9.ts.net",
+                  "name": "node-08"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665541.9026494,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64\", \"sha256\": \"b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5\", \"bytes\": 7235906, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "4e19e0849583881539e3d505baeb3bb305853bfbf81dd168198a5fd327c3af85"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/fabric-windows-amd64.exe",
+            "head_sha256": "0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-mw-01.tail42abc9.ts.net",
+              "name": "node-01"
+            },
+            "peer_name": "node-01",
+            "receipt": {
+              "artifact": "fabric-windows-amd64.exe",
+              "artifact_result": {
+                "bytes": 7927296,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe",
+                "sha256": "0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=windows\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663826.3735726,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663826.3689718
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663826.3780546,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/recovery/build-info.log",
+                  "log_bytes": 535,
+                  "log_sha256": "da9caa113d1c48782c20e51f21a8ba6c5833eaf489116185f4cafd6f17301b50",
+                  "started_unix": 1796663826.3736496
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663831.6631062,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663826.3781059
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "0",
+                "CXX": "g++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "windows",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/go.work"
+              },
+              "hostname": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663831.7196567,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663422.5191498,
+                "mtime_unix": 1796663422.5191498,
+                "size_bytes": 7927296
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/fabric-windows-amd64.exe",
+                "./cmd/fabric"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 515,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/go-env.log",
+                  "sha256": "b29b5631d12743d5cdb61fc223a69c8b2898a296fd8daa31cfda39138bd3dbac"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663826.3683503,
+                "mtime_unix": 1796663826.3683503
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663831.719631,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "fabric-windows-amd64.exe",
+                "goarch": "amd64",
+                "goos": "windows",
+                "id": 5,
+                "module": "nexus",
+                "pkg": "./cmd/fabric"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-01--fabric-windows-amd64.exe--recovered/recovered-result.json",
+            "receipt_sha256": "71a6c4097d45bed46778aef56cbffed9c8dae3e500d8d63fd228defeb6f4e703",
+            "target": {
+              "artifact": "fabric-windows-amd64.exe",
+              "goarch": "amd64",
+              "goos": "windows",
+              "id": 5,
+              "module": "nexus",
+              "pkg": "./cmd/fabric"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-mw-01.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe 0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948 7927296 0 studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6 vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 7927296,
+                "exit_code": 0,
+                "finished_unix": 1796665707.4256682,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-mw-01.tail42abc9.ts.net",
+                  "name": "node-01"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665541.912173,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe\", \"sha256\": \"0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948\", \"bytes\": 7927296, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "8585cc3083f6f60f65a9b66ebb812d0fffc8d35ccdb95e240f9dc3b8c5678227"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/nexus-server-linux-amd64",
+            "head_sha256": "9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-mw-3.tail42abc9.ts.net",
+              "name": "node-03"
+            },
+            "peer_name": "node-03",
+            "receipt": {
+              "artifact": "nexus-server-linux-amd64",
+              "artifact_result": {
+                "bytes": 21979401,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64",
+                "sha256": "9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/server\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/armon/go-metrics\tv0.4.1\th1:hR91U9KYmb6bLBYLQjyM+3j+rcd/UhE+G78SFnF8gJA=\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\th1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\th1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=\n\tdep\tgithub.com/dustin/go-humanize\tv1.0.1\th1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=\n\tdep\tgithub.com/fatih/color\tv1.13.0\th1:8LOYc1KYPPmyKMuN8QV2DNRWNbLo6LZ0iLs8+mlH53w=\n\tdep\tgithub.com/go-telegram-bot-api/telegram-bot-api/v5\tv5.5.1\th1:wG8n/XJQ07TmjbITcGiUaOtXxdrINDz1b0J1w0SzqDc=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/hanwen/go-fuse/v2\tv2.10.1\th1:QAqZuc9+aBtTou+OPruU/hkYQYCkgPtQd2QaepHkTTs=\n\tdep\tgithub.com/hashicorp/go-hclog\tv1.6.2\th1:NOtoftovWkDheyUM/8JW3QMiXyxJK3uHRK7wV04nD2I=\n\tdep\tgithub.com/hashicorp/go-immutable-radix\tv1.0.0\th1:AKDB1HM5PWEA7i4nhcpwOrO2byshxBjXVn/J/3+z5/0=\n\tdep\tgithub.com/hashicorp/go-msgpack/v2\tv2.1.1\th1:xQEY9yB2wnHitoSzk/B9UjXWRQ67QKu5AOm8aFp8N3I=\n\tdep\tgithub.com/hashicorp/golang-lru\tv0.5.0\th1:CL2msUPvZTLb5O648aiLNJw3hnBxN2+1Jq8rCOH9wdo=\n\tdep\tgithub.com/hashicorp/raft\tv1.7.0\th1:4u24Qn6lQ6uwziM++UgsyiT64Q8GyRn43CV41qPiz1o=\n\tdep\tgithub.com/mattn/go-colorable\tv0.1.12\th1:jF+Du6AlPIjs2BiUiQlKOX0rt3SujHxPnksPKZbaA40=\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.20\th1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/prometheus/client_golang\tv1.19.0\th1:ygXvpU1AoN1MhdzckN+PyD9QJOSD4x7kmXYlnfbA6JU=\n\tdep\tgithub.com/prometheus/client_model\tv0.5.0\th1:VQw1hfvPvk3Uv6Qf29VrPF32JB6rtbgI6cYPYQjL0Qw=\n\tdep\tgithub.com/prometheus/common\tv0.48.0\th1:QO8U2CdOzSn1BBsmXJXduaaW+dY/5QLjfB8svtSzKKE=\n\tdep\tgithub.com/prometheus/procfs\tv0.12.0\th1:jluTpSng7V9hY0O2R9DzzJHYb2xULk9VTR1V1R/k6Bo=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/exp\tv0.0.0-20230315142452-642cacee5cc0\th1:pVgRXcIictcr+lBQIFeiwuwtDIs4eL21OuM9nyAADmo=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tgopkg.in/yaml.v3\tv3.0.1\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\n\tdep\tmodernc.org/libc\tv1.61.13\th1:3LRd6ZO1ezsFiX1y+bHd1ipyEHIJKvuprv0sLTBwLW8=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.8.2\th1:cL9L4bcoAObu4NkxOlKWBWtNHIsnnACGF/TbqQ6sbcI=\n\tdep\tmodernc.org/sqlite\tv1.36.1\th1:bDa8BJUH4lg6EGkLbahKe/8QqoF8p9gArSc6fTqYhyQ=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663826.3748565,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663826.370243
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663826.3786366,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/recovery/build-info.log",
+                  "log_bytes": 3217,
+                  "log_sha256": "cbf25a80d87b62e89cbc81a56c92079d49dd2a080fc1f1968c7693d7cb66e96b",
+                  "started_unix": 1796663826.3749359
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796663833.008739,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663826.378696
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "1",
+                "CXX": "g++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "linux",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/go.work"
+              },
+              "hostname": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663833.0623085,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663637.7843637,
+                "mtime_unix": 1796663637.7843637,
+                "size_bytes": 21979401
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/nexus-server-linux-amd64",
+                "./cmd/server"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 513,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/go-env.log",
+                  "sha256": "f1b1e9c0a18da6c9d4f920a0789a7498a6f3970993c9754e2382606bd57544fa"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663826.3689392,
+                "mtime_unix": 1796663826.3689392
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663833.0622826,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "nexus-server-linux-amd64",
+                "goarch": "amd64",
+                "goos": "linux",
+                "id": 6,
+                "module": "nexus",
+                "pkg": "./cmd/server"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-03--nexus-server-linux-amd64--recovered/recovered-result.json",
+            "receipt_sha256": "9272c9d7569e3b4561cdb229254096f6a5ace83162cd3131048810a35f980319",
+            "target": {
+              "artifact": "nexus-server-linux-amd64",
+              "goarch": "amd64",
+              "goos": "linux",
+              "id": 6,
+              "module": "nexus",
+              "pkg": "./cmd/server"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-mw-3.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64 9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761 21979401 0 studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 21979401,
+                "exit_code": 0,
+                "finished_unix": 1796665767.6268816,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-mw-3.tail42abc9.ts.net",
+                  "name": "node-03"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665541.9148328,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64\", \"sha256\": \"9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761\", \"bytes\": 21979401, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "b047ca16b0438f052148aca89a571a31c2af6d1e71c0c3c0eb4c3bc9c7f3c9e3"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/nexus-server-windows-amd64.exe",
+            "head_sha256": "ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-dm-05.tail42abc9.ts.net",
+              "name": "node-09"
+            },
+            "peer_name": "node-09",
+            "receipt": {
+              "artifact": "nexus-server-windows-amd64.exe",
+              "artifact_result": {
+                "bytes": 22258688,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe",
+                "sha256": "ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/server\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/armon/go-metrics\tv0.4.1\th1:hR91U9KYmb6bLBYLQjyM+3j+rcd/UhE+G78SFnF8gJA=\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\th1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\th1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=\n\tdep\tgithub.com/dustin/go-humanize\tv1.0.1\th1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=\n\tdep\tgithub.com/fatih/color\tv1.13.0\th1:8LOYc1KYPPmyKMuN8QV2DNRWNbLo6LZ0iLs8+mlH53w=\n\tdep\tgithub.com/go-telegram-bot-api/telegram-bot-api/v5\tv5.5.1\th1:wG8n/XJQ07TmjbITcGiUaOtXxdrINDz1b0J1w0SzqDc=\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/hashicorp/go-hclog\tv1.6.2\th1:NOtoftovWkDheyUM/8JW3QMiXyxJK3uHRK7wV04nD2I=\n\tdep\tgithub.com/hashicorp/go-immutable-radix\tv1.0.0\th1:AKDB1HM5PWEA7i4nhcpwOrO2byshxBjXVn/J/3+z5/0=\n\tdep\tgithub.com/hashicorp/go-msgpack/v2\tv2.1.1\th1:xQEY9yB2wnHitoSzk/B9UjXWRQ67QKu5AOm8aFp8N3I=\n\tdep\tgithub.com/hashicorp/golang-lru\tv0.5.0\th1:CL2msUPvZTLb5O648aiLNJw3hnBxN2+1Jq8rCOH9wdo=\n\tdep\tgithub.com/hashicorp/raft\tv1.7.0\th1:4u24Qn6lQ6uwziM++UgsyiT64Q8GyRn43CV41qPiz1o=\n\tdep\tgithub.com/mattn/go-colorable\tv0.1.12\th1:jF+Du6AlPIjs2BiUiQlKOX0rt3SujHxPnksPKZbaA40=\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.20\th1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=\n\tdep\tgithub.com/ncruces/go-strftime\tv0.1.9\th1:bY0MQC28UADQmHmaF5dgpLmImcShSi2kHU9XLdhx/f4=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/prometheus/client_golang\tv1.19.0\th1:ygXvpU1AoN1MhdzckN+PyD9QJOSD4x7kmXYlnfbA6JU=\n\tdep\tgithub.com/prometheus/client_model\tv0.5.0\th1:VQw1hfvPvk3Uv6Qf29VrPF32JB6rtbgI6cYPYQjL0Qw=\n\tdep\tgithub.com/prometheus/common\tv0.48.0\th1:QO8U2CdOzSn1BBsmXJXduaaW+dY/5QLjfB8svtSzKKE=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/exp\tv0.0.0-20230315142452-642cacee5cc0\th1:pVgRXcIictcr+lBQIFeiwuwtDIs4eL21OuM9nyAADmo=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tgopkg.in/yaml.v3\tv3.0.1\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\n\tdep\tmodernc.org/libc\tv1.61.13\th1:3LRd6ZO1ezsFiX1y+bHd1ipyEHIJKvuprv0sLTBwLW8=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.8.2\th1:cL9L4bcoAObu4NkxOlKWBWtNHIsnnACGF/TbqQ6sbcI=\n\tdep\tmodernc.org/sqlite\tv1.36.1\th1:bDa8BJUH4lg6EGkLbahKe/8QqoF8p9gArSc6fTqYhyQ=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=windows\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796664109.8006003,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796664109.795611
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796664109.805813,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/recovery/build-info.log",
+                  "log_bytes": 2986,
+                  "log_sha256": "aeb09b85357366cb0e4e5959ec610a32f15e52c693c5f634ea901ae167938687",
+                  "started_unix": 1796664109.8006792
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/nexus",
+                  "exit_code": 0,
+                  "finished_unix": 1796664116.8956342,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796664109.8058982
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "0",
+                "CXX": "g++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "windows",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "https://proxy.golang.org",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/go.work"
+              },
+              "hostname": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796664116.956355,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663880.5956192,
+                "mtime_unix": 1796663880.5956192,
+                "size_bytes": 22258688
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/nexus-server-windows-amd64.exe",
+                "./cmd/server"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 550,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/go-env.log",
+                  "sha256": "f1eeca6609c3bbaab873ff7a663250e25001a0c6e02591b1cfeaaf4837bb1fa9"
+                },
+                {
+                  "bytes": 168,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/build.log",
+                  "sha256": "609a34b03d075eebde39d4a9a6db83e0311ee1dd75467af515d1dda37c67feeb"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796664109.7946033,
+                "mtime_unix": 1796664109.7946033
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796664116.9563286,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "nexus-server-windows-amd64.exe",
+                "goarch": "amd64",
+                "goos": "windows",
+                "id": 7,
+                "module": "nexus",
+                "pkg": "./cmd/server"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "32c95801823d5545c304d98be4f8cd53fa9c6144a9de3945e2752d87b47defca"
+            },
+            "receipt_local_relative": "receipts-final/node-09--nexus-server-windows-amd64.exe--retry02--recovered/recovered-result.json",
+            "receipt_sha256": "000465f1f9000092dc23e38a1500a7e4df7e6bef7124ab2c75fce7533cf14fd2",
+            "target": {
+              "artifact": "nexus-server-windows-amd64.exe",
+              "goarch": "amd64",
+              "goos": "windows",
+              "id": 7,
+              "module": "nexus",
+              "pkg": "./cmd/server"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-dm-05.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae 22258688 0 studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 22258688,
+                "exit_code": 0,
+                "finished_unix": 1796665770.6009603,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-dm-05.tail42abc9.ts.net",
+                  "name": "node-09"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665683.6048942,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe\", \"sha256\": \"ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae\", \"bytes\": 22258688, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "a4100515712a484fc150a5ef7a4f7e8d8e8d62a0417d2db30f3c6a5ab7affde3"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/sentry-agent-linux-amd64",
+            "head_sha256": "42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-dm-03.tail42abc9.ts.net",
+              "name": "node-07"
+            },
+            "peer_name": "node-07",
+            "receipt": {
+              "artifact": "sentry-agent-linux-amd64",
+              "artifact_result": {
+                "bytes": 8634633,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64",
+                "sha256": "42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/sentry/cmd/agent\n\tmod\tgithub.com/omega-vps/sentry\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/quic-go/quic-go\tv0.60.0\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\n\tdep\tgithub.com/shirou/gopsutil/v3\tv3.24.5\th1:i0t8kL+kQTvpAYToeuiVk3TgDeKOFioZO3Ztz/iZ9pI=\n\tdep\tgithub.com/tklauser/go-sysconf\tv0.3.12\th1:0QaGUFOdQaIVdPgfITYzaTegZvdCjmYO52cSFAEVmqU=\n\tdep\tgithub.com/tklauser/numcpus\tv0.6.1\th1:ng9scYS7az0Bk4OZLvrNXNSAO2Pxr1XXRAPyjhIx+Fk=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/net\tv0.57.0\th1:K5+3DljvIuDG9/Jv9rvyMywYNFCQ9RSUY6OOTTkT+tE=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663830.6921425,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663830.68695
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663830.6985736,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/recovery/build-info.log",
+                  "log_bytes": 1211,
+                  "log_sha256": "87a34724de70a7c0b63deb2df3f9d1c6d89ece3e0f9771e31859c0eff2a618d4",
+                  "started_unix": 1796663830.6922424
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663836.019913,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663830.6986685
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "1",
+                "CXX": "g++",
+                "GOARCH": "amd64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "linux",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/go.work"
+              },
+              "hostname": "studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663836.0926106,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663475.6191971,
+                "mtime_unix": 1796663475.6191971,
+                "size_bytes": 8634633
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/sentry-agent-linux-amd64",
+                "./cmd/agent"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 513,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/go-env.log",
+                  "sha256": "83383b41325515ea9a51ef2d5dcb3b16a78eeb952e44ce7d89f7a726ab44e71c"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663830.6858256,
+                "mtime_unix": 1796663830.6858256
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663836.0925748,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "sentry-agent-linux-amd64",
+                "goarch": "amd64",
+                "goos": "linux",
+                "id": 8,
+                "module": "sentry",
+                "pkg": "./cmd/agent"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-07--sentry-agent-linux-amd64--recovered/recovered-result.json",
+            "receipt_sha256": "e585df53f49e0205a4ff89430f07bc0f9fe6b0f495aa9206547c39501e8f08de",
+            "target": {
+              "artifact": "sentry-agent-linux-amd64",
+              "goarch": "amd64",
+              "goos": "linux",
+              "id": 8,
+              "module": "sentry",
+              "pkg": "./cmd/agent"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-dm-03.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64 42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7 8634633 0 studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 8634633,
+                "exit_code": 0,
+                "finished_unix": 1796665771.432897,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-dm-03.tail42abc9.ts.net",
+                  "name": "node-07"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665683.6317074,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64\", \"sha256\": \"42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7\", \"bytes\": 8634633, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "9c2e1a5b43b63d35dd198288c45cb8388621c9a0f113f80add4ec6687de51737"
+              }
+            ]
+          },
+          {
+            "head_path": "/root/projects/release04/retained/sentry-agent-linux-arm64",
+            "head_sha256": "6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9",
+            "local_bytes_verified": true,
+            "peer": {
+              "host": "ms-yo-node-01.tail42abc9.ts.net",
+              "name": "node-10"
+            },
+            "peer_name": "node-10",
+            "receipt": {
+              "artifact": "sentry-agent-linux-arm64",
+              "artifact_result": {
+                "bytes": 7864482,
+                "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64",
+                "sha256": "6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9"
+              },
+              "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/sentry/cmd/agent\n\tmod\tgithub.com/omega-vps/sentry\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/quic-go/quic-go\tv0.60.0\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\n\tdep\tgithub.com/shirou/gopsutil/v3\tv3.24.5\th1:i0t8kL+kQTvpAYToeuiVk3TgDeKOFioZO3Ztz/iZ9pI=\n\tdep\tgithub.com/tklauser/go-sysconf\tv0.3.12\th1:0QaGUFOdQaIVdPgfITYzaTegZvdCjmYO52cSFAEVmqU=\n\tdep\tgithub.com/tklauser/numcpus\tv0.6.1\th1:ng9scYS7az0Bk4OZLvrNXNSAO2Pxr1XXRAPyjhIx+Fk=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/net\tv0.57.0\th1:K5+3DljvIuDG9/Jv9rvyMywYNFCQ9RSUY6OOTTkT+tE=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0\n",
+              "commands": [
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663840.685173,
+                  "label": "go-version",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/recovery/go-version.log",
+                  "log_bytes": 32,
+                  "log_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "started_unix": 1796663840.6807377
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "version",
+                    "-m",
+                    "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663840.6900177,
+                  "label": "build-info",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/recovery/build-info.log",
+                  "log_bytes": 1132,
+                  "log_sha256": "5cdd78eed5bbca1af990f88cd412701aeea4be3308c402d041565e6f6e6afb95",
+                  "started_unix": 1796663840.6852317
+                },
+                {
+                  "argv": [
+                    "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                    "mod",
+                    "verify"
+                  ],
+                  "cwd": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/sentry",
+                  "exit_code": 0,
+                  "finished_unix": 1796663847.3378608,
+                  "label": "mod-verify",
+                  "log": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/recovery/mod-verify.log",
+                  "log_bytes": 21,
+                  "log_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+                  "started_unix": 1796663840.6900976
+                }
+              ],
+              "environment_original_go_env": {
+                "CC": "gcc",
+                "CGO_ENABLED": "0",
+                "CXX": "g++",
+                "GOARCH": "arm64",
+                "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+                "GOENV": "",
+                "GOFLAGS": "-p=2",
+                "GOHOSTARCH": "amd64",
+                "GOHOSTOS": "linux",
+                "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+                "GOOS": "linux",
+                "GOPATH": "/home/ms-terminal/go",
+                "GOPROXY": "off",
+                "GOSUMDB": "sum.golang.org",
+                "GOTOOLCHAIN": "local",
+                "GOVERSION": "go1.26.3",
+                "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/go.work"
+              },
+              "hostname": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+              "id": "release-actual-04",
+              "observation_time_unix": 1796663847.398709,
+              "original_artifact_stat": {
+                "ctime_unix": 1796663454.8256564,
+                "mtime_unix": 1796663454.8256564,
+                "size_bytes": 7864482
+              },
+              "original_build_argv_evidence": "derived from hash-bound dispatched helper and corroborated by real binary build-info; parent exit not reconstructed",
+              "original_build_argv_from_sealed_helper": [
+                "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "build",
+                "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+                "-o",
+                "../dist/sentry-agent-linux-arm64",
+                "./cmd/agent"
+              ],
+              "original_build_exit_code": null,
+              "original_go_child_completion": "binary materialized and no related Go processes at recovery; parent build exit was not captured",
+              "original_logs": [
+                {
+                  "bytes": 21,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/mod-verify.log",
+                  "sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/gofmt.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 513,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/go-env.log",
+                  "sha256": "8e7f8e18dd68878c7fad84be88dab506df2316484f7334d59e3b895979dc5e5e"
+                },
+                {
+                  "bytes": 0,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/build.log",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "bytes": 32,
+                  "path": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/go-version.log",
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7"
+                }
+              ],
+              "original_worker_receipt_status": "MISSING_AFTER_MSC_WAIT_TIMEOUT",
+              "owned_root_stat": {
+                "ctime_unix": 1796663840.6799219,
+                "mtime_unix": 1796663840.6799219
+              },
+              "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+              "recovered_unix": 1796663847.3986847,
+              "recovery_helper_sha256": "cd09bf1375cdb55c1ef37cce1020a2f42faf5fe095427a99c81f3c73aa943a6e",
+              "related_build_processes_at_recovery": [],
+              "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64",
+              "schema": 1,
+              "scope": "actual existing artifact validation and metadata inspection; no compilation rerun or binary execution; original compiler exit remains unknown",
+              "script_invoked": false,
+              "source": {
+                "all_final_files_match_oracle": true,
+                "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+                "compressed_archive_rehashed": false,
+                "copied_file_count": 752,
+                "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+                "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+                "format_path_count": 108,
+                "post_build_recovery_source_matches": true,
+                "pre_build_persisted_source_map_matches": true,
+                "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+              },
+              "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+              "target": {
+                "artifact": "sentry-agent-linux-arm64",
+                "goarch": "arm64",
+                "goos": "linux",
+                "id": 9,
+                "module": "sentry",
+                "pkg": "./cmd/agent"
+              },
+              "tools": {
+                "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+                "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+                "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+                "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+                "version": "go version go1.26.3 linux/amd64"
+              },
+              "worker_helper_sha256": "c8e9907ac549126f71cece9b1ad1c89468c0a6d0b5e3342f558b6ecf140fe4a1"
+            },
+            "receipt_local_relative": "receipts-final/node-10--sentry-agent-linux-arm64--recovered/recovered-result.json",
+            "receipt_sha256": "001f2497952e272e4109d5d36db069e73a90ee07253bfaca3ed35da94d7590f4",
+            "target": {
+              "artifact": "sentry-agent-linux-arm64",
+              "goarch": "arm64",
+              "goos": "linux",
+              "id": 9,
+              "module": "sentry",
+              "pkg": "./cmd/agent"
+            },
+            "transfer_events": [
+              {
+                "argv": [
+                  "ssh",
+                  "-C",
+                  "-T",
+                  "-p",
+                  "2222",
+                  "-o",
+                  "BatchMode=yes",
+                  "-o",
+                  "ConnectTimeout=8",
+                  "-o",
+                  "StrictHostKeyChecking=yes",
+                  "-o",
+                  "ServerAliveInterval=5",
+                  "-o",
+                  "ServerAliveCountMax=2",
+                  "ms-terminal@ms-yo-node-01.tail42abc9.ts.net",
+                  "python3 -c 'import hashlib,json,os,pathlib,platform,sys\np=pathlib.Path(sys.argv[1]); expected=sys.argv[2]; size=int(sys.argv[3]); offset=int(sys.argv[4]); host=sys.argv[5]; head_host=sys.argv[6]\nassert platform.node()==host and host!=head_host\ntry: head_marker=pathlib.Path('\"'\"'/root/mscompute/gradio-terminal/studios.json'\"'\"').is_file()\nexcept PermissionError:\n assert os.geteuid()!=0\n head_marker='\"'\"'PERMISSION_DENIED_NON_ROOT'\"'\"'\nassert head_marker is not True\nassert not p.is_symlink() and p.is_file() and p.stat().st_size==size\nh=hashlib.sha256()\nwith p.open('\"'\"'rb'\"'\"') as f:\n for b in iter(lambda:f.read(1048576),b'\"'\"''\"'\"'): h.update(b)\nassert h.hexdigest()==expected and 0<=offset<=size\nprint(json.dumps({'\"'\"'release04_source'\"'\"':True,'\"'\"'hostname'\"'\"':platform.node(),'\"'\"'path'\"'\"':str(p),'\"'\"'sha256'\"'\"':expected,'\"'\"'bytes'\"'\"':size,'\"'\"'offset'\"'\"':offset,'\"'\"'head_marker_probe'\"'\"':head_marker}),file=sys.stderr,flush=True)\nwith p.open('\"'\"'rb'\"'\"') as f:\n f.seek(offset)\n while True:\n  b=f.read(65536)\n  if not b:break\n  sys.stdout.buffer.write(b)\nsys.stdout.buffer.flush()\n' /tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64 6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9 7864482 0 studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx vps-5a8c6940"
+                ],
+                "attempt": 1,
+                "bytes_after": 7864482,
+                "exit_code": 0,
+                "finished_unix": 1796665765.1622148,
+                "head_hostname": "vps-5a8c6940",
+                "offset": 0,
+                "peer": {
+                  "host": "ms-yo-node-01.tail42abc9.ts.net",
+                  "name": "node-10"
+                },
+                "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+                "started_unix": 1796665707.482026,
+                "stderr": "{\"release04_source\": true, \"hostname\": \"studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx\", \"path\": \"/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64\", \"sha256\": \"6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9\", \"bytes\": 7864482, \"offset\": 0, \"head_marker_probe\": \"PERMISSION_DENIED_NON_ROOT\"}\n",
+                "stderr_sha256": "d2ac9ccd9bc658f7345f0416b3f907f98e076b4b055f86c059761fbdd5329ef3"
+              }
+            ]
+          }
+        ],
+        "completed_unix": 1796665772.1173134,
+        "errors": [],
+        "expected_count": 9,
+        "full_successful_build_receipts": false,
+        "head_hostname": "vps-5a8c6940",
+        "head_registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+        "helper_sha256": "76bf82fdecf9cecce1d018daba3c02c4caf94d07fd73357d7bfceaf3d89f7085",
+        "original_compile_exit_unknown_count": 9,
+        "retained_count": 9,
+        "schema": 1,
+        "source05_only_current07_not_certified": true,
+        "source_plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+        "status": "ARTIFACTS_VALIDATED_COMPILE_EXIT_UNKNOWN",
+        "strict_check_count": 12,
+        "strict_checksums_sha256": "6d1e58a275c89aab78ed7a31a5f44d37502c9c93e297e821a2d34274805b9915",
+        "transfer_plan_sha256": "88b89053187043c178656847935a930a196f398dea591814ebbc385209387056",
+        "unmodified_script_executed": false
+      },
+      "sha256": "27f8436d0c40a2e851e01d8da41ec16d0c60cea6a62a561cccdf17886571e444"
+    },
+    "final-collector-v2.log": {
+      "bytes": 495,
+      "data": "{\"status\": \"BLOCKED\", \"error_type\": \"TimeoutExpired\", \"error\": \"Command '['scp', '-q', '-P', '2222', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=yes', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'ms-terminal@ms-dm-01.tail42abc9.ts.net:/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64', '/root/projects/release04/retained/fabric-linux-arm64']' timed out after 180 seconds\", \"hostname\": \"vps-5a8c6940\"}\n",
+      "sha256": "253b7007853e43b954e32614e74cd6681ff43e12e6aa25a806fa5e7781968b99"
+    },
+    "final-collector.log": {
+      "bytes": 0,
+      "data": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final-controller-receipt.json": {
+      "bytes": 427,
+      "data": {
+        "argv": [
+          "python3",
+          "/root/projects/release04/release04_collect_final.py",
+          "collect"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664668.4336932,
+        "head_hostname": "vps-5a8c6940",
+        "log_bytes": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scope": "recovery/retention/checksum controller exit; not original compiler exits",
+        "started_unix": 1796664117.2187765
+      },
+      "sha256": "274704d2f09952dbce9189dbf376545249ae38dff14d4c879db0513fa5cfa619"
+    },
+    "final-controller-v2-receipt.json": {
+      "bytes": 523,
+      "data": {
+        "argv": [
+          "python3",
+          "/root/projects/release04/release04_collect_final_v2.py",
+          "collect"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664568.6739516,
+        "head_hostname": "vps-5a8c6940",
+        "helper_sha256": "08691d34ee687d38646b37dd060fc9274905b1414382746bc7186b7d0ac935d9",
+        "log_bytes": 495,
+        "log_sha256": "253b7007853e43b954e32614e74cd6681ff43e12e6aa25a806fa5e7781968b99",
+        "scope": "final recovery/retention/checksum controller exit; not original compiler exits",
+        "started_unix": 1796664377.86944
+      },
+      "sha256": "a01b22bac985c5eba93786e898ba620e9a7471e6ba4cf2647893d6f996a7c6a6"
+    },
+    "final-controller-v3-receipt.json": {
+      "bytes": 497,
+      "data": {
+        "argv": [
+          "retrieve_existing.py"
+        ],
+        "exit_code": 2,
+        "finished_unix": 1796664835.2205713,
+        "head_hostname": "vps-5a8c6940",
+        "helper_sha256": "65482bb620c70a9855b35744379b6e7c9dc61ce36c6e68f1adbf8f1847f857ba",
+        "retained_count": 2,
+        "scope": "existing artifact retrieval and strict checksums only; original compile exits UNKNOWN; no build rerun",
+        "started_unix": 1796664819.4556785,
+        "transfer_plan_sha256": "88b89053187043c178656847935a930a196f398dea591814ebbc385209387056"
+      },
+      "sha256": "60a10118a9da2396e62b044bcd03bc36a23d9d532af4757d6ffb35f9757b3251"
+    },
+    "final-controller-v4-receipt.json": {
+      "bytes": 542,
+      "data": {
+        "argv": [
+          "/root/projects/release04-transfer-control/retrieve_existing_v4.py"
+        ],
+        "exit_code": 0,
+        "finished_unix": 1796665772.1198032,
+        "head_hostname": "vps-5a8c6940",
+        "helper_sha256": "76bf82fdecf9cecce1d018daba3c02c4caf94d07fd73357d7bfceaf3d89f7085",
+        "retained_count": 9,
+        "scope": "existing artifact retrieval and strict checksums only; original compile exits UNKNOWN; no build rerun",
+        "started_unix": 1796665541.3040733,
+        "transfer_plan_sha256": "88b89053187043c178656847935a930a196f398dea591814ebbc385209387056"
+      },
+      "sha256": "bff05715f70095904ed87924e20565be04078874471a0235e04d7ff833341fa8"
+    },
+    "retrieval03-error.json": {
+      "bytes": 1312,
+      "data": {
+        "completed": 2,
+        "error": "not all nine existing artifacts retained",
+        "error_type": "RuntimeError",
+        "errors": [
+          {
+            "artifact": "fabric-darwin-amd64",
+            "error": "transfer remains incomplete fabric-darwin-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-windows-amd64.exe",
+            "error": "transfer remains incomplete fabric-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-darwin-arm64",
+            "error": "transfer remains incomplete fabric-darwin-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-linux-amd64",
+            "error": "transfer remains incomplete nexus-server-linux-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-windows-amd64.exe",
+            "error": "transfer remains incomplete nexus-server-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-arm64",
+            "error": "transfer remains incomplete sentry-agent-linux-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-amd64",
+            "error": "transfer remains incomplete sentry-agent-linux-amd64",
+            "error_type": "RuntimeError"
+          }
+        ],
+        "observed_unix": 1796664835.2196326
+      },
+      "sha256": "0327f422bf5d085910d27451c7a284e8e9be5bd33180c819714e753283e274ac"
+    },
+    "retrieval03-initial.json": {
+      "bytes": 450,
+      "data": {
+        "existing_retained": [
+          {
+            "bytes": 6528000,
+            "name": "fabric-linux-arm64",
+            "sha256": "dcf268f94a214c7dfe35c9a18d671042e7908c250a16cd31f605d4f715454c4a"
+          },
+          {
+            "bytes": 7692553,
+            "name": "fabric-linux-amd64",
+            "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+          }
+        ],
+        "head_hostname": "vps-5a8c6940",
+        "no_earlier_collectors": true,
+        "observed_unix": 1796664819.992921
+      },
+      "sha256": "40501b0c1592751b7123fc07ac9d1339c5436896af7c219b32dc6798e56929a1"
+    },
+    "retrieval03-progress.json": {
+      "bytes": 1260,
+      "data": {
+        "completed": 2,
+        "errors": [
+          {
+            "artifact": "fabric-darwin-amd64",
+            "error": "transfer remains incomplete fabric-darwin-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-windows-amd64.exe",
+            "error": "transfer remains incomplete fabric-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "fabric-darwin-arm64",
+            "error": "transfer remains incomplete fabric-darwin-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-linux-amd64",
+            "error": "transfer remains incomplete nexus-server-linux-amd64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "nexus-server-windows-amd64.exe",
+            "error": "transfer remains incomplete nexus-server-windows-amd64.exe",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-arm64",
+            "error": "transfer remains incomplete sentry-agent-linux-arm64",
+            "error_type": "RuntimeError"
+          },
+          {
+            "artifact": "sentry-agent-linux-amd64",
+            "error": "transfer remains incomplete sentry-agent-linux-amd64",
+            "error_type": "RuntimeError"
+          }
+        ],
+        "head_hostname": "vps-5a8c6940",
+        "observed_unix": 1796664835.2157094
+      },
+      "sha256": "17bf72e7848c92e9612b506083ebeeaccf17c927b7e26cc281da28192d2f30eb"
+    },
+    "retrieval04-initial.json": {
+      "bytes": 451,
+      "data": {
+        "existing_retained": [
+          {
+            "bytes": 7078050,
+            "name": "fabric-linux-arm64",
+            "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+          },
+          {
+            "bytes": 7692553,
+            "name": "fabric-linux-amd64",
+            "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+          }
+        ],
+        "head_hostname": "vps-5a8c6940",
+        "no_earlier_collectors": true,
+        "observed_unix": 1796665541.8703372
+      },
+      "sha256": "d2dca1c1376b0e9d5342a7d76cfdbeb9f3c4a814f004deb299be3f302a7b7757"
+    },
+    "retrieval04-progress.json": {
+      "bytes": 110,
+      "data": {
+        "completed": 9,
+        "errors": [],
+        "head_hostname": "vps-5a8c6940",
+        "observed_unix": 1796665771.488932
+      },
+      "sha256": "eff9f14f8ceaeb2e209d916bf13ec576040bf4606081ff78a5a5fd4daeccf26c"
+    },
+    "strict-checksums-final.json": {
+      "bytes": 3353,
+      "data": {
+        "all_passed": true,
+        "checks": [
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "fabric-linux-amd64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-linux-amd64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "fabric-linux-arm64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-linux-arm64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "fabric-darwin-amd64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-darwin-amd64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "fabric-darwin-arm64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-darwin-arm64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "fabric-windows-amd64.exe.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-windows-amd64.exe: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "nexus-server-linux-amd64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "nexus-server-linux-amd64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "nexus-server-windows-amd64.exe.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "nexus-server-windows-amd64.exe: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "sentry-agent-linux-amd64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "sentry-agent-linux-amd64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "sentry-agent-linux-arm64.sha256"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "sentry-agent-linux-arm64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "SHA256SUMS.txt"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-linux-amd64: OK\nfabric-linux-arm64: OK\nfabric-darwin-amd64: OK\nfabric-darwin-arm64: OK\nfabric-windows-amd64.exe: OK\nnexus-server-linux-amd64: OK\nnexus-server-windows-amd64.exe: OK\nsentry-agent-linux-amd64: OK\nsentry-agent-linux-arm64: OK\n"
+          },
+          {
+            "argv": [
+              "sha256sum",
+              "--check",
+              "--strict",
+              "sha256sums.txt"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "fabric-linux-amd64: OK\nfabric-linux-arm64: OK\nfabric-darwin-amd64: OK\nfabric-darwin-arm64: OK\nfabric-windows-amd64.exe: OK\nnexus-server-linux-amd64: OK\nnexus-server-windows-amd64.exe: OK\nsentry-agent-linux-amd64: OK\nsentry-agent-linux-arm64: OK\n"
+          },
+          {
+            "argv": [
+              "cmp",
+              "SHA256SUMS.txt",
+              "sha256sums.txt"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": ""
+          }
+        ],
+        "controller_helper_sha256": "76bf82fdecf9cecce1d018daba3c02c4caf94d07fd73357d7bfceaf3d89f7085",
+        "head_hostname": "vps-5a8c6940",
+        "manifest_sha256": "43ce91860d929e2e58c89eaca1cac18e6269733b89ad6bd6a7dab4934b4cf181"
+      },
+      "sha256": "6d1e58a275c89aab78ed7a31a5f44d37502c9c93e297e821a2d34274805b9915"
+    }
+  },
+  "head_files": [
+    {
+      "bytes": 3916800,
+      "folder": "dist",
+      "mtime_ns": 1796664661987731460,
+      "name": "fabric-darwin-amd64",
+      "sha256": "807b76fcd20c3de0ec5f434233d9c6cabc5686b43fb8ead470865055684690ab"
+    },
+    {
+      "bytes": 7692553,
+      "folder": "dist",
+      "mtime_ns": 1796664367015165186,
+      "name": "fabric-linux-amd64",
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+    },
+    {
+      "bytes": 7078050,
+      "folder": "dist",
+      "mtime_ns": 1796664487833673865,
+      "name": "fabric-linux-arm64",
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+    },
+    {
+      "bytes": 803,
+      "folder": "retained",
+      "mtime_ns": 1796665771778978733,
+      "name": "SHA256SUMS.txt",
+      "sha256": "43ce91860d929e2e58c89eaca1cac18e6269733b89ad6bd6a7dab4934b4cf181"
+    },
+    {
+      "bytes": 7794576,
+      "folder": "retained",
+      "mtime_ns": 1796665683525558388,
+      "name": "fabric-darwin-amd64",
+      "sha256": "a5bcf34007547fb0c7100ab25b1cf4bbe404e1d4af1fcd212d86d0dcdcb1fd5e"
+    },
+    {
+      "bytes": 86,
+      "folder": "retained",
+      "mtime_ns": 1796665771545939981,
+      "name": "fabric-darwin-amd64.sha256",
+      "sha256": "c9970a6825a0277ec86c45cc8e9d9c5ecff83f5525dcc1ddd5e182b95ae2c23d"
+    },
+    {
+      "bytes": 7235906,
+      "folder": "retained",
+      "mtime_ns": 1796665683557559322,
+      "name": "fabric-darwin-arm64",
+      "sha256": "b90657275e56cd3c0d5a56837f4726f0340c14dbdfb90561651228aa1b4241a5"
+    },
+    {
+      "bytes": 86,
+      "folder": "retained",
+      "mtime_ns": 1796665771567124587,
+      "name": "fabric-darwin-arm64.sha256",
+      "sha256": "a0ecad27fd67e11a923ef66bb0261b97c37d4b9695b467b370d991b9b2caee26"
+    },
+    {
+      "bytes": 7692553,
+      "folder": "retained",
+      "mtime_ns": 1796664387830769690,
+      "name": "fabric-linux-amd64",
+      "sha256": "fef122359c0ac5204dddcd332618c46ad551d28ceb1c10ae20f24d648f7556ce"
+    },
+    {
+      "bytes": 85,
+      "folder": "retained",
+      "mtime_ns": 1796665771494967380,
+      "name": "fabric-linux-amd64.sha256",
+      "sha256": "ad0f02d4b34603ddb55c1ac9367fefe7e2991a812fd9f1703abaebab4310e068"
+    },
+    {
+      "bytes": 7078050,
+      "folder": "retained",
+      "mtime_ns": 1796664820054344000,
+      "name": "fabric-linux-arm64",
+      "sha256": "ddd15274b588ce9ea4c946dd138b1c09eb50f27f453ecc1c87429308106b833d"
+    },
+    {
+      "bytes": 85,
+      "folder": "retained",
+      "mtime_ns": 1796665771523123305,
+      "name": "fabric-linux-arm64.sha256",
+      "sha256": "fefd81902548949df1ad1e4f6f59460309ad5255464b269aef260c5c2cdecfdb"
+    },
+    {
+      "bytes": 7927296,
+      "folder": "retained",
+      "mtime_ns": 1796665707207249922,
+      "name": "fabric-windows-amd64.exe",
+      "sha256": "0d3b5e91692c0aa5479336da114a1871c03433fb2e15d711928f96802536e948"
+    },
+    {
+      "bytes": 91,
+      "folder": "retained",
+      "mtime_ns": 1796665771608005360,
+      "name": "fabric-windows-amd64.exe.sha256",
+      "sha256": "b0e39b24bc6ffff3b204d9a8449db8d83468d1210898ea4539b2f425b487def6"
+    },
+    {
+      "bytes": 21979401,
+      "folder": "retained",
+      "mtime_ns": 1796665767618009585,
+      "name": "nexus-server-linux-amd64",
+      "sha256": "9c53f438c766fc5eda069ddc40893f2153079a302b3cabbfb80bc1d4c48f9761"
+    },
+    {
+      "bytes": 91,
+      "folder": "retained",
+      "mtime_ns": 1796665771632097293,
+      "name": "nexus-server-linux-amd64.sha256",
+      "sha256": "4b63b0166bd2f4c09001822b6e2548107d6beb3206ecc172d928303a8dba147d"
+    },
+    {
+      "bytes": 22258688,
+      "folder": "retained",
+      "mtime_ns": 1796665770594096251,
+      "name": "nexus-server-windows-amd64.exe",
+      "sha256": "ae0b381f3d50c11d7aa8f41605bf519c717feaf1e40e66a377e61edaa1ac70ae"
+    },
+    {
+      "bytes": 97,
+      "folder": "retained",
+      "mtime_ns": 1796665771671191620,
+      "name": "nexus-server-windows-amd64.exe.sha256",
+      "sha256": "542c2b1c1ecc66a2ba2692d3bc7a707ce449ebe3559674fe2c8cb7f9d68c7253"
+    },
+    {
+      "bytes": 8634633,
+      "folder": "retained",
+      "mtime_ns": 1796665771427120510,
+      "name": "sentry-agent-linux-amd64",
+      "sha256": "42c46634cc3f715c18f23a873e6901ad8aca08a66214908dcbc8b9343e619bd7"
+    },
+    {
+      "bytes": 91,
+      "folder": "retained",
+      "mtime_ns": 1796665771714856274,
+      "name": "sentry-agent-linux-amd64.sha256",
+      "sha256": "dad80754eeab2bb7e258d77b80cd53a9665c2d908474d7ab9115b68d63cf4bbb"
+    },
+    {
+      "bytes": 7864482,
+      "folder": "retained",
+      "mtime_ns": 1796665765156937916,
+      "name": "sentry-agent-linux-arm64",
+      "sha256": "6787dcfa9036245a44ef8e30983e66d0215af6afaa431470a73d5dd34c78b3d9"
+    },
+    {
+      "bytes": 91,
+      "folder": "retained",
+      "mtime_ns": 1796665771740100802,
+      "name": "sentry-agent-linux-arm64.sha256",
+      "sha256": "cb621db37fe8d6effa5cde506e5c5c8711e850f676ac44f5a2c4e7e36a800e28"
+    },
+    {
+      "bytes": 803,
+      "folder": "retained",
+      "mtime_ns": 1796665771779333644,
+      "name": "sha256sums.txt",
+      "sha256": "43ce91860d929e2e58c89eaca1cac18e6269733b89ad6bd6a7dab4934b4cf181"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820035343445,
+      "name": "fabric-darwin-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7477,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827118979103,
+      "name": "fabric-darwin-amd64.transport.json",
+      "sha256": "8f17d76cb6bb93d6a016675837f6711c1cbf975e3d5fcd9f77a7821ecc7a43c4"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820037343503,
+      "name": "fabric-darwin-arm64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7480,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827452939381,
+      "name": "fabric-darwin-arm64.transport.json",
+      "sha256": "46f8a4da9e0e54838c309a795f317525c907bbe9115f6debd1e7a80e214f129a"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820046343766,
+      "name": "fabric-windows-amd64.exe.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7541,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827427739523,
+      "name": "fabric-windows-amd64.exe.transport.json",
+      "sha256": "2ae62b2b83f47cd2290bf3cda0d508c58cccb20400b986985541c6862fe69162"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664820106345518,
+      "name": "nexus-server-linux-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7543,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827523917650,
+      "name": "nexus-server-linux-amd64.transport.json",
+      "sha256": "e1cf7873ceebcc32f1ab819b2c63f6687512bb3db4ad501d1e8f9a3758161b68"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827121550370,
+      "name": "nexus-server-windows-amd64.exe.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7575,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664834364761881,
+      "name": "nexus-server-windows-amd64.exe.transport.json",
+      "sha256": "86b96ceb289bbf493e5e3a91f861b4e8bde5f27e56424a59073d16fa93c1c169"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827429579948,
+      "name": "sentry-agent-linux-amd64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7512,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664835214977292,
+      "name": "sentry-agent-linux-amd64.transport.json",
+      "sha256": "05e0fd31073817a4a43776213117118851b63672688bc7d3c9e6348fbd40f603"
+    },
+    {
+      "bytes": 0,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664827455560124,
+      "name": "sentry-agent-linux-arm64.part",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7562,
+      "folder": "retrieval03-parts",
+      "mtime_ns": 1796664834636785899,
+      "name": "sentry-agent-linux-arm64.transport.json",
+      "sha256": "b8d357d03651da7998d2eda02c768030510881fe75b2fbfa0a25c5464d0f616d"
+    },
+    {
+      "bytes": 6528000,
+      "folder": "retrieval03-quarantined",
+      "mtime_ns": 1796664560334779366,
+      "name": "fabric-linux-arm64.1796664820076342031.partial",
+      "sha256": "dcf268f94a214c7dfe35c9a18d671042e7908c250a16cd31f605d4f715454c4a"
+    },
+    {
+      "bytes": 2625,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665683535030251,
+      "name": "fabric-darwin-amd64.transport.json",
+      "sha256": "f98e7da7262179de4dfd13778e0f7daa9789fa998382a8a62476467791be754c"
+    },
+    {
+      "bytes": 2627,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665683567559614,
+      "name": "fabric-darwin-arm64.transport.json",
+      "sha256": "8f41e607bb4238376bae9575313c002423e9acaace49b2b0fecfabb6bbb68d75"
+    },
+    {
+      "bytes": 2666,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665707426241930,
+      "name": "fabric-windows-amd64.exe.transport.json",
+      "sha256": "c3665e8a6303fde710bc24bb049e2bac1115f44bf22b96720847b37ab9342f12"
+    },
+    {
+      "bytes": 2672,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665767628021320,
+      "name": "nexus-server-linux-amd64.transport.json",
+      "sha256": "546fcaa63141a577208464020d3ef6394165461c5afb3832b3b104e779815acd"
+    },
+    {
+      "bytes": 2690,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665770601608939,
+      "name": "nexus-server-windows-amd64.exe.transport.json",
+      "sha256": "d2156d8b74aae8b3332a7ab00586366f6d348b996ff66525e18fa7572d6550a2"
+    },
+    {
+      "bytes": 2646,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665771433983525,
+      "name": "sentry-agent-linux-amd64.transport.json",
+      "sha256": "e5d4a2b97dd309686778b97e4fd6829cc04ee91346572b1d75a45013dc615243"
+    },
+    {
+      "bytes": 2670,
+      "folder": "retrieval04-parts",
+      "mtime_ns": 1796665765162820310,
+      "name": "sentry-agent-linux-arm64.transport.json",
+      "sha256": "cb226a9cf5524b7966245c7ddb80f3efed303d8a5fb28608b74926369b97e9b1"
+    }
+  ],
+  "head_hostname": "vps-5a8c6940",
+  "head_processes": [],
+  "helper_sha256": "195d289a78d613de66db6e52083cb91d18a085532c091560cfbabd64cd2bb9bf",
+  "observed_unix": 1796665935.6454673,
+  "plan_sha256": "8293bc05d7fdcb3d5fa187682baccf95fdc6912780501da85fe7abf2a6f6cdc2",
+  "registry_sha256": "ba5242df8d20a70a5cf7576e0c7da8e699ae7dd5eb413135d84a610e9240b0e6",
+  "schema": 1,
+  "workers": [
+    {
+      "observation": {
+        "hostname": "studio-meowghost-web-terminal-281284-36f6-5fb8c7c89c-nd4j6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7927296,
+                "mtime_ns": 1796663422519149826,
+                "name": "fabric-windows-amd64.exe"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-windows-amd64.exe",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "71a6c4097d45bed46778aef56cbffed9c8dae3e500d8d63fd228defeb6f4e703",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe"
+          }
+        ],
+        "observed_unix": 1796665938.9911218,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-mw-01.tail42abc9.ts.net",
+        "name": "node-01"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 21979401,
+                "mtime_ns": 1796663637784363772,
+                "name": "nexus-server-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "nexus-server-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "9272c9d7569e3b4561cdb229254096f6a5ace83162cd3131048810a35f980319",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665938.9947758,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-mw-3.tail42abc9.ts.net",
+        "name": "node-03"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-01-281385-42be-694c85cf56-57lsm",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7078050,
+                "mtime_ns": 1796663416774243500,
+                "name": "fabric-linux-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-linux-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "f90024d16723e7131bb0f79fe1467af6fca1bd93a8ca97517fd07789accb39b0",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64"
+          }
+        ],
+        "observed_unix": 1796665938.9983447,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-01.tail42abc9.ts.net",
+        "name": "node-05"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-02-281386-29af-9bd545bf9-p9zr6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7794576,
+                "mtime_ns": 1796663426276823585,
+                "name": "fabric-darwin-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-darwin-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "a47600cb86c20e7aad9d3ea47feb1cf228112b9a3472762f0e9a0539d893a5f2",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64"
+          }
+        ],
+        "observed_unix": 1796665938.9033153,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-02.tail42abc9.ts.net",
+        "name": "node-06"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-03-281387-f44e-845f9ccfdd-pc4zj",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 8634633,
+                "mtime_ns": 1796663475619197058,
+                "name": "sentry-agent-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "sentry-agent-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "e585df53f49e0205a4ff89430f07bc0f9fe6b0f495aa9206547c39501e8f08de",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665941.5798156,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-03.tail42abc9.ts.net",
+        "name": "node-07"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-04-281388-2934-6c49cb7cb4-ttwwc",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7235906,
+                "mtime_ns": 1796663420521390845,
+                "name": "fabric-darwin-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-darwin-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "ceb1579ffe3e493ea640cd52c89c8fbc7708abce3b3cf58c6ae88454de08e781",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64"
+          }
+        ],
+        "observed_unix": 1796665941.596822,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-04.tail42abc9.ts.net",
+        "name": "node-08"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-dracmac-d-05-281389-a5ad-5b58494f5d-rp8sp",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 22258688,
+                "mtime_ns": 1796663880595619319,
+                "name": "nexus-server-windows-amd64.exe"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "nexus-server-windows-amd64.exe",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "000465f1f9000092dc23e38a1500a7e4df7e6bef7124ab2c75fce7533cf14fd2",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02"
+          }
+        ],
+        "observed_unix": 1796665941.4994824,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-dm-05.tail42abc9.ts.net",
+        "name": "node-09"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-yooounknown-node-01-281372-4c7a-6665548455-bttlx",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7864482,
+                "mtime_ns": 1796663454825656509,
+                "name": "sentry-agent-linux-arm64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "sentry-agent-linux-arm64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "001f2497952e272e4109d5d36db069e73a90ee07253bfaca3ed35da94d7590f4",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64"
+          }
+        ],
+        "observed_unix": 1796665941.4748673,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-yo-node-01.tail42abc9.ts.net",
+        "name": "node-10"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-yooounknown-node-02-281379-1e86-5d89bcb6bc-7xjbw",
+        "jobs": [
+          {
+            "binaries": [],
+            "receipts": [
+              {
+                "artifact": "nexus-server-windows-amd64.exe",
+                "error": "build exit 1",
+                "name": "result.json",
+                "original_build_exit_code": null,
+                "sha256": "817f55b89b594b1861615938276fa2c189d64cd07a9aaad1064ff7fb5323a33b",
+                "status": "BLOCKED"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe"
+          }
+        ],
+        "observed_unix": 1796665944.0817728,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-yo-node-02.tail42abc9.ts.net",
+        "name": "node-11"
+      }
+    },
+    {
+      "observation": {
+        "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+        "jobs": [
+          {
+            "binaries": [
+              {
+                "bytes": 7692553,
+                "mtime_ns": 1796663432323963347,
+                "name": "fabric-linux-amd64"
+              }
+            ],
+            "receipts": [
+              {
+                "artifact": "fabric-linux-amd64",
+                "error": null,
+                "name": "recovered-result.json",
+                "original_build_exit_code": null,
+                "sha256": "2126e7e72f286596919f3dec901d8ba5291fa46d2f86230f13e4e61a877d7850",
+                "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN"
+              }
+            ],
+            "root": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64"
+          }
+        ],
+        "observed_unix": 1796665944.0980852,
+        "processes": []
+      },
+      "peer": {
+        "host": "ms-unkn-node.tail42abc9.ts.net",
+        "name": "node-15"
+      }
+    }
+  ]
+}

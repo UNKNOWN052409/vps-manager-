@@ -1,0 +1,99 @@
+[
+  {
+    "id": "ELASTIC07-LIVE-PERMISSION-POSITIVE",
+    "job": {
+      "id": "ELASTIC07-LIVE-PERMISSION-POSITIVE",
+      "scope": "Independent elastic07 identity repair positive live SSH execution; targeted new regressions only; no application integration claim",
+      "commands": [
+        {
+          "argv": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_inspect_retains_indeterminate_and_measures",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_stage_installs_with_indeterminate_marker",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_permission_denied_execute_passes_identity_before_first_write",
+            "test_elastic_ssh.KernelPermissionPrograms.test_repair_actual_kernel_eacces_inspect_stage_and_execute"
+          ],
+          "cwd": "scripts/reality",
+          "timeout_seconds": 25,
+          "expected_exit": 0,
+          "min_tests": 4
+        }
+      ],
+      "go": false,
+      "node": false,
+      "cohort_id": "ELASTIC07-LIVE-POSITIVE-01",
+      "attempt_id": "EXECUTION-01",
+      "job_sha256": "80d62fce88d72225ea96c45cd398b4cc1a87be0e5ffbe5b4d9795497da8419c7"
+    },
+    "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+    "source_files": {
+      "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+      "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "cpu_millis": 1000,
+    "memory_bytes": 268435456,
+    "timeout_seconds": 90,
+    "max_attempts": 1,
+    "retry_safe": false
+  },
+  {
+    "id": "ELASTIC07-LIVE-IDENTITY-AND-CAUSE",
+    "job": {
+      "id": "ELASTIC07-LIVE-IDENTITY-AND-CAUSE",
+      "scope": "Independent elastic07 identity repair positive live SSH execution; targeted new regressions only; no application integration claim",
+      "commands": [
+        {
+          "argv": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_same_head_unknown_and_changed_runtime_reject_before_writes",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_unknown_peer_procfs_rejects_before_stage_or_execute_write",
+            "test_elastic_ssh.EmbeddedPrograms.test_repair_present_marker_rejects_all_programs_even_with_distinct_boot",
+            "test_elastic_ssh.Fixture.test_repair_adapter_requires_fingerprint_and_binds_refresh_runtime",
+            "test_elastic_ssh.Fixture.test_repair_controller_runtime_change_never_connects",
+            "test_elastic_ssh.Fixture.test_repair_discovery_retains_actual_python_stderr_instead_of_cache_valueerror",
+            "test_elastic_ssh.BoundedPipePrograms.test_repair_actual_stderr_is_bounded_drained_and_retained"
+          ],
+          "cwd": "scripts/reality",
+          "timeout_seconds": 25,
+          "expected_exit": 0,
+          "min_tests": 7
+        }
+      ],
+      "go": false,
+      "node": false,
+      "cohort_id": "ELASTIC07-LIVE-POSITIVE-01",
+      "attempt_id": "EXECUTION-01",
+      "job_sha256": "5e370a179d310c5d8e08401d03e0e1415539df082144df6bfe5df076cb0884aa"
+    },
+    "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+    "source_files": {
+      "collect-fixture07.py": "9cad441b44349a7f222d6684c308e76d3121b475347aa12052888fe96a343b4e",
+      "run-fixtures07.py": "7c7461d160bf8174fc0c4bb3500cab82260a907febc77d5519dd0f1958fb8134",
+      "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+      "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+      "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+      "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+      "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+      "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    },
+    "cpu_millis": 1000,
+    "memory_bytes": 268435456,
+    "timeout_seconds": 90,
+    "max_attempts": 1,
+    "retry_safe": false
+  }
+]

@@ -1,0 +1,1013 @@
+{
+  "checked_utc": "2026-12-07T17:46:23.203Z",
+  "rows": [
+    {
+      "artifact": "fabric-linux-amd64",
+      "receipt_hash": "2126e7e72f286596919f3dec901d8ba5291fa46d2f86230f13e4e61a877d7850",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-linux-amd64",
+        "./cmd/fabric"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-amd64/source/dist/fabric-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "fabric-linux-arm64",
+      "receipt_hash": "f90024d16723e7131bb0f79fe1467af6fca1bd93a8ca97517fd07789accb39b0",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-linux-arm64",
+        "./cmd/fabric"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-linux-arm64/source/dist/fabric-linux-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "fabric-darwin-amd64",
+      "receipt_hash": "a47600cb86c20e7aad9d3ea47feb1cf228112b9a3472762f0e9a0539d893a5f2",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "clang",
+        "CGO_ENABLED": "0",
+        "CXX": "clang++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "darwin",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-darwin-amd64",
+        "./cmd/fabric"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-amd64/source/dist/fabric-darwin-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=darwin\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "fabric-darwin-arm64",
+      "receipt_hash": "ceb1579ffe3e493ea640cd52c89c8fbc7708abce3b3cf58c6ae88454de08e781",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "clang",
+        "CGO_ENABLED": "0",
+        "CXX": "clang++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "darwin",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-darwin-arm64",
+        "./cmd/fabric"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-darwin-arm64/source/dist/fabric-darwin-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=darwin\n\tbuild\tGOARM64=v8.0\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "fabric-windows-amd64.exe",
+      "receipt_hash": "71a6c4097d45bed46778aef56cbffed9c8dae3e500d8d63fd228defeb6f4e703",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "windows",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/fabric-windows-amd64.exe",
+        "./cmd/fabric"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-fabric-windows-amd64.exe/source/dist/fabric-windows-amd64.exe: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/fabric\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=windows\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "nexus-server-linux-amd64",
+      "receipt_hash": "9272c9d7569e3b4561cdb229254096f6a5ace83162cd3131048810a35f980319",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/nexus-server-linux-amd64",
+        "./cmd/server"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-linux-amd64/source/dist/nexus-server-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/server\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/armon/go-metrics\tv0.4.1\th1:hR91U9KYmb6bLBYLQjyM+3j+rcd/UhE+G78SFnF8gJA=\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\th1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\th1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=\n\tdep\tgithub.com/dustin/go-humanize\tv1.0.1\th1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=\n\tdep\tgithub.com/fatih/color\tv1.13.0\th1:8LOYc1KYPPmyKMuN8QV2DNRWNbLo6LZ0iLs8+mlH53w=\n\tdep\tgithub.com/go-telegram-bot-api/telegram-bot-api/v5\tv5.5.1\th1:wG8n/XJQ07TmjbITcGiUaOtXxdrINDz1b0J1w0SzqDc=\n\tdep\tgithub.com/google/uuid\tv1.6.0\th1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/hanwen/go-fuse/v2\tv2.10.1\th1:QAqZuc9+aBtTou+OPruU/hkYQYCkgPtQd2QaepHkTTs=\n\tdep\tgithub.com/hashicorp/go-hclog\tv1.6.2\th1:NOtoftovWkDheyUM/8JW3QMiXyxJK3uHRK7wV04nD2I=\n\tdep\tgithub.com/hashicorp/go-immutable-radix\tv1.0.0\th1:AKDB1HM5PWEA7i4nhcpwOrO2byshxBjXVn/J/3+z5/0=\n\tdep\tgithub.com/hashicorp/go-msgpack/v2\tv2.1.1\th1:xQEY9yB2wnHitoSzk/B9UjXWRQ67QKu5AOm8aFp8N3I=\n\tdep\tgithub.com/hashicorp/golang-lru\tv0.5.0\th1:CL2msUPvZTLb5O648aiLNJw3hnBxN2+1Jq8rCOH9wdo=\n\tdep\tgithub.com/hashicorp/raft\tv1.7.0\th1:4u24Qn6lQ6uwziM++UgsyiT64Q8GyRn43CV41qPiz1o=\n\tdep\tgithub.com/mattn/go-colorable\tv0.1.12\th1:jF+Du6AlPIjs2BiUiQlKOX0rt3SujHxPnksPKZbaA40=\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.20\th1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/prometheus/client_golang\tv1.19.0\th1:ygXvpU1AoN1MhdzckN+PyD9QJOSD4x7kmXYlnfbA6JU=\n\tdep\tgithub.com/prometheus/client_model\tv0.5.0\th1:VQw1hfvPvk3Uv6Qf29VrPF32JB6rtbgI6cYPYQjL0Qw=\n\tdep\tgithub.com/prometheus/common\tv0.48.0\th1:QO8U2CdOzSn1BBsmXJXduaaW+dY/5QLjfB8svtSzKKE=\n\tdep\tgithub.com/prometheus/procfs\tv0.12.0\th1:jluTpSng7V9hY0O2R9DzzJHYb2xULk9VTR1V1R/k6Bo=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/exp\tv0.0.0-20230315142452-642cacee5cc0\th1:pVgRXcIictcr+lBQIFeiwuwtDIs4eL21OuM9nyAADmo=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tgopkg.in/yaml.v3\tv3.0.1\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\n\tdep\tmodernc.org/libc\tv1.61.13\th1:3LRd6ZO1ezsFiX1y+bHd1ipyEHIJKvuprv0sLTBwLW8=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.8.2\th1:cL9L4bcoAObu4NkxOlKWBWtNHIsnnACGF/TbqQ6sbcI=\n\tdep\tmodernc.org/sqlite\tv1.36.1\th1:bDa8BJUH4lg6EGkLbahKe/8QqoF8p9gArSc6fTqYhyQ=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "nexus-server-windows-amd64.exe",
+      "receipt_hash": "000465f1f9000092dc23e38a1500a7e4df7e6bef7124ab2c75fce7533cf14fd2",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "windows",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "https://proxy.golang.org",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/nexus-server-windows-amd64.exe",
+        "./cmd/server"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-nexus-server-windows-amd64.exe-retry02/source/dist/nexus-server-windows-amd64.exe: go1.26.3\n\tpath\tgithub.com/omega-vps/nexus/cmd/server\n\tmod\tgithub.com/omega-vps/nexus\t(devel)\t\n\tdep\tgithub.com/armon/go-metrics\tv0.4.1\th1:hR91U9KYmb6bLBYLQjyM+3j+rcd/UhE+G78SFnF8gJA=\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\th1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\th1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=\n\tdep\tgithub.com/dustin/go-humanize\tv1.0.1\th1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=\n\tdep\tgithub.com/fatih/color\tv1.13.0\th1:8LOYc1KYPPmyKMuN8QV2DNRWNbLo6LZ0iLs8+mlH53w=\n\tdep\tgithub.com/go-telegram-bot-api/telegram-bot-api/v5\tv5.5.1\th1:wG8n/XJQ07TmjbITcGiUaOtXxdrINDz1b0J1w0SzqDc=\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/hashicorp/go-hclog\tv1.6.2\th1:NOtoftovWkDheyUM/8JW3QMiXyxJK3uHRK7wV04nD2I=\n\tdep\tgithub.com/hashicorp/go-immutable-radix\tv1.0.0\th1:AKDB1HM5PWEA7i4nhcpwOrO2byshxBjXVn/J/3+z5/0=\n\tdep\tgithub.com/hashicorp/go-msgpack/v2\tv2.1.1\th1:xQEY9yB2wnHitoSzk/B9UjXWRQ67QKu5AOm8aFp8N3I=\n\tdep\tgithub.com/hashicorp/golang-lru\tv0.5.0\th1:CL2msUPvZTLb5O648aiLNJw3hnBxN2+1Jq8rCOH9wdo=\n\tdep\tgithub.com/hashicorp/raft\tv1.7.0\th1:4u24Qn6lQ6uwziM++UgsyiT64Q8GyRn43CV41qPiz1o=\n\tdep\tgithub.com/mattn/go-colorable\tv0.1.12\th1:jF+Du6AlPIjs2BiUiQlKOX0rt3SujHxPnksPKZbaA40=\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.20\th1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=\n\tdep\tgithub.com/ncruces/go-strftime\tv0.1.9\th1:bY0MQC28UADQmHmaF5dgpLmImcShSi2kHU9XLdhx/f4=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/prometheus/client_golang\tv1.19.0\th1:ygXvpU1AoN1MhdzckN+PyD9QJOSD4x7kmXYlnfbA6JU=\n\tdep\tgithub.com/prometheus/client_model\tv0.5.0\th1:VQw1hfvPvk3Uv6Qf29VrPF32JB6rtbgI6cYPYQjL0Qw=\n\tdep\tgithub.com/prometheus/common\tv0.48.0\th1:QO8U2CdOzSn1BBsmXJXduaaW+dY/5QLjfB8svtSzKKE=\n\tdep\tgithub.com/remyoudompheng/bigfft\tv0.0.0-20230129092748-24d4a6f8daec\th1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/exp\tv0.0.0-20230315142452-642cacee5cc0\th1:pVgRXcIictcr+lBQIFeiwuwtDIs4eL21OuM9nyAADmo=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tdep\tgoogle.golang.org/protobuf\tv1.36.11\th1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=\n\tdep\tgopkg.in/yaml.v3\tv3.0.1\th1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\n\tdep\tmodernc.org/libc\tv1.61.13\th1:3LRd6ZO1ezsFiX1y+bHd1ipyEHIJKvuprv0sLTBwLW8=\n\tdep\tmodernc.org/mathutil\tv1.7.1\th1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=\n\tdep\tmodernc.org/memory\tv1.8.2\th1:cL9L4bcoAObu4NkxOlKWBWtNHIsnnACGF/TbqQ6sbcI=\n\tdep\tmodernc.org/sqlite\tv1.36.1\th1:bDa8BJUH4lg6EGkLbahKe/8QqoF8p9gArSc6fTqYhyQ=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=windows\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "sentry-agent-linux-amd64",
+      "receipt_hash": "e585df53f49e0205a4ff89430f07bc0f9fe6b0f495aa9206547c39501e8f08de",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "1",
+        "CXX": "g++",
+        "GOARCH": "amd64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/sentry-agent-linux-amd64",
+        "./cmd/agent"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-amd64/source/dist/sentry-agent-linux-amd64: go1.26.3\n\tpath\tgithub.com/omega-vps/sentry/cmd/agent\n\tmod\tgithub.com/omega-vps/sentry\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/quic-go/quic-go\tv0.60.0\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\n\tdep\tgithub.com/shirou/gopsutil/v3\tv3.24.5\th1:i0t8kL+kQTvpAYToeuiVk3TgDeKOFioZO3Ztz/iZ9pI=\n\tdep\tgithub.com/tklauser/go-sysconf\tv0.3.12\th1:0QaGUFOdQaIVdPgfITYzaTegZvdCjmYO52cSFAEVmqU=\n\tdep\tgithub.com/tklauser/numcpus\tv0.6.1\th1:ng9scYS7az0Bk4OZLvrNXNSAO2Pxr1XXRAPyjhIx+Fk=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/net\tv0.57.0\th1:K5+3DljvIuDG9/Jv9rvyMywYNFCQ9RSUY6OOTTkT+tE=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    },
+    {
+      "artifact": "sentry-agent-linux-arm64",
+      "receipt_hash": "001f2497952e272e4109d5d36db069e73a90ee07253bfaca3ed35da94d7590f4",
+      "source_map_matches_independent_oracle": true,
+      "source_files": 752,
+      "commands_and_logs": [
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--go-version.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--build-info.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "recovery_command_log",
+          "file": "recovery--mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true,
+          "exit_code": 0
+        },
+        {
+          "kind": "original_log",
+          "file": "mod-verify.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "gofmt.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-env.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "build.log",
+          "hash_matches": true,
+          "bytes_match": true
+        },
+        {
+          "kind": "original_log",
+          "file": "go-version.log",
+          "hash_matches": true,
+          "bytes_match": true
+        }
+      ],
+      "tools": {
+        "go": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "gofmt": "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/gofmt",
+        "gofmt_sha256": "f5b77505ba58bdbf60725592b1499c55f50c89b28757a02227165532a73f8545",
+        "version": "go version go1.26.3 linux/amd64"
+      },
+      "environment": {
+        "CC": "gcc",
+        "CGO_ENABLED": "0",
+        "CXX": "g++",
+        "GOARCH": "arm64",
+        "GOCACHE": "/mnt/workspace/projects/release04/.cache/go-build",
+        "GOENV": "",
+        "GOFLAGS": "-p=2",
+        "GOHOSTARCH": "amd64",
+        "GOHOSTOS": "linux",
+        "GOMODCACHE": "/home/ms-terminal/go/pkg/mod",
+        "GOOS": "linux",
+        "GOPATH": "/home/ms-terminal/go",
+        "GOPROXY": "off",
+        "GOSUMDB": "sum.golang.org",
+        "GOTOOLCHAIN": "local",
+        "GOVERSION": "go1.26.3",
+        "GOWORK": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/go.work"
+      },
+      "source_provenance": {
+        "all_final_files_match_oracle": true,
+        "archive_sha256_reference": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+        "compressed_archive_rehashed": false,
+        "copied_file_count": 752,
+        "final_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+        "format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+        "format_path_count": 108,
+        "post_build_recovery_source_matches": true,
+        "pre_build_persisted_source_map_matches": true,
+        "source_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83"
+      },
+      "build_argv": [
+        "/home/ms-terminal/.cache/codex-go-1.26.3/go/bin/go",
+        "build",
+        "-ldflags=-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z",
+        "-o",
+        "../dist/sentry-agent-linux-arm64",
+        "./cmd/agent"
+      ],
+      "original_compile_exit": null,
+      "status": "ARTIFACT_VALIDATED_COMPILE_EXIT_UNKNOWN",
+      "build_info": "/tmp/omegavps-release04-8293bc05d7fdcb3d-sentry-agent-linux-arm64/source/dist/sentry-agent-linux-arm64: go1.26.3\n\tpath\tgithub.com/omega-vps/sentry/cmd/agent\n\tmod\tgithub.com/omega-vps/sentry\t(devel)\t\n\tdep\tgithub.com/gorilla/websocket\tv1.5.3\th1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=\n\tdep\tgithub.com/omega-vps/protocol\t(devel)\t\n\tdep\tgithub.com/quic-go/quic-go\tv0.60.0\th1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=\n\tdep\tgithub.com/shirou/gopsutil/v3\tv3.24.5\th1:i0t8kL+kQTvpAYToeuiVk3TgDeKOFioZO3Ztz/iZ9pI=\n\tdep\tgithub.com/tklauser/go-sysconf\tv0.3.12\th1:0QaGUFOdQaIVdPgfITYzaTegZvdCjmYO52cSFAEVmqU=\n\tdep\tgithub.com/tklauser/numcpus\tv0.6.1\th1:ng9scYS7az0Bk4OZLvrNXNSAO2Pxr1XXRAPyjhIx+Fk=\n\tdep\tgolang.org/x/crypto\tv0.54.0\th1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=\n\tdep\tgolang.org/x/net\tv0.57.0\th1:K5+3DljvIuDG9/Jv9rvyMywYNFCQ9RSUY6OOTTkT+tE=\n\tdep\tgolang.org/x/sys\tv0.47.0\th1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-ldflags=\"-s -w -X main.Version=dev -X main.BuildTime=2026-12-07T16:47:11Z\"\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=arm64\n\tbuild\tGOOS=linux\n\tbuild\tGOARM64=v8.0\n",
+      "source_map_raw_file_sha256": "e0b3224ec446bf9fd13f534f766aa113632b7865fd519be1314c1297b6e711bd",
+      "canonical_source_map_sha256": "e8e98fdf2fb51c4d7fda89be530fc532dfeec033c18a80a2234ba357ae328b63",
+      "canonical_source_map_hash_matches": true,
+      "raw_file_hash_is_not_the_canonical_map_hash": true
+    }
+  ]
+}

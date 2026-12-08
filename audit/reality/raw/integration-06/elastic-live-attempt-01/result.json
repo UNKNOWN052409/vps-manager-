@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "archive_sha256": "2d79bcfaa9e571b776022264111c51f8673000eef7cafa7746c08a3e7ed58738",
+  "all_succeeded": false,
+  "tasks": {
+    "INTEGRATION-06-ARCHITECTURE-EXPERIMENT": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-BENCHMARK-EVIDENCE-CONTRACTS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-BROWSER-SMOKE-CONTRACTS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-COLLECT-SOURCE-RESULTS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-INFRASTRUCTURE-PROBE": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-PROBE-ISOLATION-CAPABILITIES": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-RECONCILE-SOURCE-RESULTS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-RELEASE-CONTRACTS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-RUN-SOURCE-JOB": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    },
+    "INTEGRATION-06-SEAL-SOURCE-JOBS": {
+      "state": "PENDING",
+      "attempts": 0,
+      "completion": null
+    }
+  },
+  "physical_independence_verified": false,
+  "exactly_once_external": false,
+  "source_policy": "unchanged source only; no format exception",
+  "resource_policy": "one slot/peer; <=2 affinity CPUs; observed quota admission; per-process RLIMIT_AS",
+  "capacity_policy": "visible cgroup bounds; hidden ancestors/effective capacity UNKNOWN",
+  "cleanup_scope": "runner_process_group",
+  "descendant_containment": "NOT_ESTABLISHED",
+  "discovery_policy": {
+    "initial_parallel": 10,
+    "refresh_batch": 2,
+    "peer_limit": 20
+  },
+  "head": {
+    "pid": 2248698,
+    "hostname": "vps-5a8c6940"
+  },
+  "controller_source_sha256": {
+    "elastic_ssh.py": "8f3747223f6715486af0ccfddb48584a6972f4d32ec370167929c7b52211f687",
+    "elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+    "distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+    "run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+    "packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da"
+  },
+  "workers": {
+    "node-01": {
+      "target": {
+        "name": "node-01",
+        "host": "ms-mw-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-02": {
+      "target": {
+        "name": "node-02",
+        "host": "ms-mw-2.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-03": {
+      "target": {
+        "name": "node-03",
+        "host": "ms-mw-3.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-04": {
+      "target": {
+        "name": "node-04",
+        "host": "ms-mw-4.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-05": {
+      "target": {
+        "name": "node-05",
+        "host": "ms-dm-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-06": {
+      "target": {
+        "name": "node-06",
+        "host": "ms-dm-02.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-07": {
+      "target": {
+        "name": "node-07",
+        "host": "ms-dm-03.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-08": {
+      "target": {
+        "name": "node-08",
+        "host": "ms-dm-04.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-09": {
+      "target": {
+        "name": "node-09",
+        "host": "ms-dm-05.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-10": {
+      "target": {
+        "name": "node-10",
+        "host": "ms-yo-node-01.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-11": {
+      "target": {
+        "name": "node-11",
+        "host": "ms-yo-node-02.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-12": {
+      "target": {
+        "name": "node-12",
+        "host": "ms-node-03.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-13": {
+      "target": {
+        "name": "node-13",
+        "host": "ms-node-04.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-14": {
+      "target": {
+        "name": "node-14",
+        "host": "ms-mw-fastghost.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-15": {
+      "target": {
+        "name": "node-15",
+        "host": "ms-unkn-node.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-16": {
+      "target": {
+        "name": "node-16",
+        "host": "ms-unkn-node-2.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-17": {
+      "target": {
+        "name": "node-17",
+        "host": "ms-unkn-node-3.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-18": {
+      "target": {
+        "name": "node-18",
+        "host": "ms-unkn-node-4.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    },
+    "node-19": {
+      "target": {
+        "name": "node-19",
+        "host": "ms-unkn-node-5.tail42abc9.ts.net"
+      },
+      "capacity": null,
+      "blocked": "capacity unavailable: ValueError"
+    }
+  },
+  "inspections": {},
+  "discovery_error": null,
+  "application_integration_claim": false
+}

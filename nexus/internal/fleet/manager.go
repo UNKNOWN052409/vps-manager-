@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	"math"
 	"math/rand"
 	"sync"
 	"time"
@@ -43,6 +44,7 @@ type Node struct {
 	Load1      float64
 	Load5      float64
 	Uptime     uint64
+	Sample     *protocol.HeartbeatSample `json:"sample,omitempty"`
 	LastSeen   time.Time
 	LastUpdate time.Time
 	Offering   Offering // what this node contributes to the mesh Reservoir
@@ -62,6 +64,96 @@ type Node struct {
 	mu sync.RWMutex
 }
 
+// TelemetryMaxAge is a consumer observation policy, independent of liveness.
+const TelemetryMaxAge = 2 * time.Minute
+const TelemetryFutureSkew = 5 * time.Second
+
+// SampleMetricAvailable never infers measurements from a recent receipt or zero.
+// Callers must own the maps; manager snapshots provide independent copies.
+func SampleMetricAvailable(sample *protocol.HeartbeatSample, key string, now time.Time) bool {
+	if sample == nil || sample.Source != protocol.HeartbeatSourceHostOS || sample.AtUnixMS <= 0 || !sample.Valid[key] || sample.Errors[key] != "" {
+		return false
+	}
+	switch key {
+	case "cpu", "ram", "disk", "network", "load", "uptime":
+	default:
+		return false
+	}
+	age := now.Sub(time.UnixMilli(sample.AtUnixMS))
+	if age < -TelemetryFutureSkew || age > TelemetryMaxAge {
+		return false
+	}
+	return key != "network" || (sample.NetworkWindowMS > 0 && sample.NetworkWindowMS <= protocol.MaxHeartbeatNetworkWindowMS)
+}
+
+func finiteMetric(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= 0
+}
+
+func (n *Node) metricAvailableLocked(key string, now time.Time) bool {
+	if !SampleMetricAvailable(n.Sample, key, now) {
+		return false
+	}
+	switch key {
+	case "cpu":
+		return finiteMetric(n.CPUUsage) && n.CPUUsage <= 100
+	case "ram":
+		return finiteMetric(n.RAMUsage) && finiteMetric(n.RAMTotal) && n.RAMTotal > 0 && n.RAMUsage <= n.RAMTotal
+	case "disk":
+		return n.DiskTotal > 0 && n.DiskFree <= n.DiskTotal
+	case "load":
+		return finiteMetric(n.Load1) && finiteMetric(n.Load5)
+	default:
+		return true
+	}
+}
+
+// MetricAvailable checks provenance, original sample age and numeric validity.
+func (n *Node) MetricAvailable(key string, now time.Time) bool {
+	if n == nil {
+		return false
+	}
+	n.mu.RLock()
+	defer n.mu.RUnlock()
+	return n.metricAvailableLocked(key, now)
+}
+
+// NetworkRates divides already-differenced bytes by their actual measured window.
+func (n *Node) NetworkRates(now time.Time) (sent, recv float64, available bool) {
+	if n == nil {
+		return 0, 0, false
+	}
+	n.mu.RLock()
+	defer n.mu.RUnlock()
+	if !n.metricAvailableLocked("network", now) {
+		return 0, 0, false
+	}
+	seconds := float64(n.Sample.NetworkWindowMS) / 1000
+	return float64(n.NetSent) / seconds, float64(n.NetRecv) / seconds, true
+}
+
+func cloneOffering(o Offering) Offering {
+	o.Capacity = protocol.CloneCapacityEnvelope(o.Capacity)
+	return o
+}
+
+// cloneNodeLocked copies data fields without copying the mutex.
+func cloneNodeLocked(n *Node) *Node {
+	cp := &Node{
+		ID: n.ID, Group: n.Group, Platform: n.Platform, Distro: n.Distro, Arch: n.Arch, Status: n.Status,
+		CPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal, DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
+		NetSent: n.NetSent, NetRecv: n.NetRecv, Load1: n.Load1, Load5: n.Load5, Uptime: n.Uptime,
+		Sample: protocol.CloneHeartbeatSample(n.Sample), LastSeen: n.LastSeen, LastUpdate: n.LastUpdate,
+		Offering: cloneOffering(n.Offering), IP: n.IP, QuarantineReason: n.QuarantineReason, IntegrityScore: n.IntegrityScore,
+		SyncTargets: append([]string(nil), n.SyncTargets...), ConfirmedDisconnectAt: n.ConfirmedDisconnectAt,
+	}
+	if n.QuarantinedAt != nil {
+		at := *n.QuarantinedAt
+		cp.QuarantinedAt = &at
+	}
+	return cp
+}
+
 // TrafficSummary holds per-node traffic deltas.
 type TrafficSummary struct {
 	NodeID    string
@@ -69,7 +161,9 @@ type TrafficSummary struct {
 	NetRecv   uint64
 	SentRate  float64 // bytes/sec (over last interval)
 	RecvRate  float64
-	Timestamp time.Time
+	Timestamp time.Time // original collection endpoint
+	WindowMS  int64
+	Available bool
 }
 
 type OverloadRule struct {
@@ -210,15 +304,16 @@ const (
 
 // Offering represents what a single node contributes to the mesh.
 type Offering struct {
-	Type     OfferingType `json:"type"`
-	CPUCores int          `json:"cpu_cores,omitempty"`
-	CPUGHz   float64      `json:"cpu_ghz,omitempty"`
-	RAMGB    float64      `json:"ram_gb,omitempty"`
-	GPUs     int          `json:"gpus,omitempty"`
-	GPUModel string       `json:"gpu_model,omitempty"`
-	VRAMGB   float64      `json:"vram_gb,omitempty"`
-	DiskGB   uint64       `json:"disk_gb,omitempty"`
-	BWGB     uint64       `json:"bw_gb,omitempty"`
+	Type     OfferingType               `json:"type"`
+	CPUCores int                        `json:"cpu_cores,omitempty"`
+	CPUGHz   float64                    `json:"cpu_ghz,omitempty"`
+	RAMGB    float64                    `json:"ram_gb,omitempty"`
+	GPUs     int                        `json:"gpus,omitempty"`
+	GPUModel string                     `json:"gpu_model,omitempty"`
+	VRAMGB   float64                    `json:"vram_gb,omitempty"`
+	DiskGB   uint64                     `json:"disk_gb,omitempty"`
+	BWGB     uint64                     `json:"bw_gb,omitempty"`
+	Capacity *protocol.CapacityEnvelope `json:"capacity,omitempty"`
 }
 
 // Reservoir is a live snapshot of the entire mesh's combined resources.
@@ -420,9 +515,13 @@ func (m *Manager) HandleDisconnect(id string) {
 
 func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	cpu, ram, ramTotal float64, diskFree, diskTotal uint64,
-	netSent, netRecv uint64, load1, load5 float64, uptime uint64, ip string) {
+	netSent, netRecv uint64, load1, load5 float64, uptime uint64, ip string, samples ...*protocol.HeartbeatSample) {
 
 	now := time.Now()
+	var sample *protocol.HeartbeatSample
+	if len(samples) == 1 {
+		sample = protocol.CloneHeartbeatSample(samples[0])
+	}
 
 	m.nodesMu.Lock()
 	node, exists := m.nodes[id]
@@ -433,13 +532,13 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 		m.nodes[id] = node
 		slog.Info("New node registered", "id", id, "group", group, "os", platform, "arch", arch)
 	} else {
+		node.mu.RLock()
 		prevGroup = node.Group
+		node.mu.RUnlock()
 	}
 	// Copy join callbacks before releasing lock
 	joinFns := make([]func(string), len(m.onNodeJoin))
 	copy(joinFns, m.onNodeJoin)
-	prevNetSent := node.NetSent
-	prevNetRecv := node.NetRecv
 	m.nodesMu.Unlock()
 
 	// Fire join callbacks outside the lock
@@ -459,6 +558,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	node.Platform = platform
 	node.Distro = distro
 	node.Arch = arch
+	node.Sample = sample
 	node.CPUUsage = cpu
 	node.RAMUsage = ram
 	node.RAMTotal = ramTotal
@@ -474,13 +574,12 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	// Store IP from connection (inside mutex to prevent data race)
 	node.IP = ip
 
-	// Overload detection — check ramTotal BEFORE division to avoid +Inf
-	if cpu > m.overloadRule.CPUThreshold &&
-		ramTotal > 0 &&
-		ram/ramTotal*100 > m.overloadRule.RAMThreshold {
-		node.Status = StatusOverloaded
-	} else if cpu > m.overloadRule.CPUThreshold &&
-		(netSent+netRecv) > m.overloadRule.NetThreshold {
+	// Pressure requires fresh, explicitly valid measurements. Unknown is not idle.
+	cpuOK := node.metricAvailableLocked("cpu", now)
+	ramOK := node.metricAvailableLocked("ram", now)
+	netOK := node.metricAvailableLocked("network", now)
+	netHigh := netOK && (netSent > m.overloadRule.NetThreshold || netRecv > m.overloadRule.NetThreshold || (netSent <= m.overloadRule.NetThreshold && netRecv > m.overloadRule.NetThreshold-netSent))
+	if cpuOK && cpu > m.overloadRule.CPUThreshold && ((ramOK && ram/ramTotal*100 > m.overloadRule.RAMThreshold) || netHigh) {
 		node.Status = StatusOverloaded
 	}
 
@@ -488,7 +587,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	node.mu.Unlock()
 
 	// Track traffic
-	m.trackTraffic(id, netSent, netRecv, prevNetSent, prevNetRecv, now)
+	m.trackTraffic(id, netSent, netRecv, sample, now)
 
 	// Persist — use a throttled goroutine to prevent storm under high node counts
 	// If the persist channel is full, skip persistence (node will be refreshed next heartbeat)
@@ -508,7 +607,7 @@ func (m *Manager) UpdateHeartbeat(id, group, platform, distro, arch string,
 	}
 
 	// Rebuild groups index if group changed
-	if prevGroup != "" && prevGroup != group {
+	if isNew || prevGroup != group {
 		m.markGroupsDirty()
 	}
 
@@ -523,32 +622,37 @@ func (m *Manager) OverloadRule() OverloadRule {
 
 // ── Traffic ──
 
-func (m *Manager) trackTraffic(id string, sent, recv, prevSent, prevRecv uint64, now time.Time) {
-	var sentDelta, recvDelta uint64
-	if sent >= prevSent {
-		sentDelta = sent - prevSent
+func (m *Manager) trackTraffic(id string, sent, recv uint64, sample *protocol.HeartbeatSample, now time.Time) {
+	ts := TrafficSummary{NodeID: id, NetSent: sent, NetRecv: recv}
+	if sample != nil {
+		ts.Timestamp = time.UnixMilli(sample.AtUnixMS)
+		ts.WindowMS = sample.NetworkWindowMS
 	}
-	if recv >= prevRecv {
-		recvDelta = recv - prevRecv
+	ts.Available = SampleMetricAvailable(sample, "network", now)
+	if ts.Available {
+		seconds := float64(ts.WindowMS) / 1000
+		ts.SentRate, ts.RecvRate = float64(sent)/seconds, float64(recv)/seconds
 	}
-
-	ts := TrafficSummary{
-		NodeID:    id,
-		NetSent:   sentDelta,
-		NetRecv:   recvDelta,
-		SentRate:  float64(sentDelta) / 10.0, // 10s interval
-		RecvRate:  float64(recvDelta) / 10.0,
-		Timestamp: now,
-	}
-
 	m.trafficMu.Lock()
+	defer m.trafficMu.Unlock()
+	if cap(m.traffic) == 0 {
+		m.traffic = make([]TrafficSummary, 0, 500)
+	}
 	if len(m.traffic) < cap(m.traffic) {
 		m.traffic = append(m.traffic, ts)
 	} else {
 		m.traffic[m.trafficIdx] = ts
 		m.trafficIdx = (m.trafficIdx + 1) % cap(m.traffic)
 	}
-	m.trafficMu.Unlock()
+}
+
+func trafficAt(ts TrafficSummary, now time.Time) TrafficSummary {
+	age := now.Sub(ts.Timestamp)
+	if age < -TelemetryFutureSkew || age > TelemetryMaxAge {
+		ts.Available = false
+		ts.SentRate, ts.RecvRate = 0, 0
+	}
+	return ts
 }
 
 // GetTraffic returns recent traffic samples for all nodes.
@@ -556,7 +660,9 @@ func (m *Manager) GetTraffic() []TrafficSummary {
 	m.trafficMu.RLock()
 	defer m.trafficMu.RUnlock()
 	out := make([]TrafficSummary, len(m.traffic))
-	copy(out, m.traffic)
+	for i, ts := range m.traffic {
+		out[i] = trafficAt(ts, time.Now())
+	}
 	return out
 }
 
@@ -564,9 +670,19 @@ func (m *Manager) GetTraffic() []TrafficSummary {
 func (m *Manager) GetTrafficByNode(nodeID string) *TrafficSummary {
 	m.trafficMu.RLock()
 	defer m.trafficMu.RUnlock()
-	for i := len(m.traffic) - 1; i >= 0; i-- {
-		if m.traffic[i].NodeID == nodeID {
-			return &m.traffic[i]
+	total := len(m.traffic)
+	if total == 0 {
+		return nil
+	}
+	newest := total - 1
+	if total == cap(m.traffic) {
+		newest = (m.trafficIdx - 1 + total) % total
+	}
+	for i := 0; i < total; i++ {
+		idx := (newest - i + total) % total
+		if m.traffic[idx].NodeID == nodeID {
+			cp := trafficAt(m.traffic[idx], time.Now())
+			return &cp
 		}
 	}
 	return nil
@@ -892,11 +1008,17 @@ func (m *Manager) ClearServerDisconnect() {
 	slog.Info("Server disconnect cleared, normal monitoring resumed")
 }
 
+// GetNode returns an independent snapshot. Use Manager methods for mutations.
 func (m *Manager) GetNode(id string) *Node {
 	m.nodesMu.RLock()
+	defer m.nodesMu.RUnlock()
 	node := m.nodes[id]
-	m.nodesMu.RUnlock()
-	return node
+	if node == nil {
+		return nil
+	}
+	node.mu.RLock()
+	defer node.mu.RUnlock()
+	return cloneNodeLocked(node)
 }
 
 func (m *Manager) GetFleetStatus() map[string]NodeStatus {
@@ -917,30 +1039,8 @@ func (m *Manager) ListNodes() []*Node {
 	out := make([]*Node, 0, len(m.nodes))
 	for _, node := range m.nodes {
 		node.mu.RLock()
-		cp := &Node{
-			ID:         node.ID,
-			Group:      node.Group,
-			Platform:   node.Platform,
-			Distro:     node.Distro,
-			Arch:       node.Arch,
-			Status:     node.Status,
-			CPUUsage:   node.CPUUsage,
-			RAMUsage:   node.RAMUsage,
-			RAMTotal:   node.RAMTotal,
-			DiskFree:   node.DiskFree,
-			DiskTotal:  node.DiskTotal,
-			NetSent:    node.NetSent,
-			NetRecv:    node.NetRecv,
-			Load1:      node.Load1,
-			Load5:      node.Load5,
-			Uptime:     node.Uptime,
-			LastSeen:   node.LastSeen,
-			LastUpdate: node.LastUpdate,
-			IP:         node.IP,
-			Offering:   node.Offering,
-		}
+		out = append(out, cloneNodeLocked(node))
 		node.mu.RUnlock()
-		out = append(out, cp)
 	}
 	return out
 }
@@ -1218,14 +1318,14 @@ func (m *Manager) CountCrashedInGroup(group string) int {
 
 // SetOffering records what resources a node contributes to the mesh.
 func (m *Manager) SetOffering(id string, o Offering) {
-	m.writeMu.Lock()
+	m.nodesMu.RLock()
+	defer m.nodesMu.RUnlock()
 	node := m.nodes[id]
-	m.writeMu.Unlock()
 	if node == nil {
 		return
 	}
 	node.mu.Lock()
-	node.Offering = o
+	node.Offering = cloneOffering(o)
 	node.mu.Unlock()
 }
 
@@ -1239,7 +1339,7 @@ func (m *Manager) GetOffering(id string) *Offering {
 	}
 	node.mu.RLock()
 	defer node.mu.RUnlock()
-	cp := node.Offering
+	cp := cloneOffering(node.Offering)
 	return &cp
 }
 
@@ -1295,48 +1395,74 @@ func (m *Manager) GetReservoir() Reservoir {
 func (m *Manager) ListNodesInGroup(group string) []*Node {
 	m.nodesMu.RLock()
 	defer m.nodesMu.RUnlock()
-	var out []*Node
+	out := make([]*Node, 0)
 	for _, node := range m.nodes {
 		node.mu.RLock()
 		if node.Group == group {
-			out = append(out, &Node{
-				ID: node.ID, Group: node.Group, Status: node.Status,
-				Platform: node.Platform, Distro: node.Distro, Arch: node.Arch,
-				CPUUsage: node.CPUUsage, RAMUsage: node.RAMUsage, RAMTotal: node.RAMTotal,
-				DiskFree: node.DiskFree, DiskTotal: node.DiskTotal,
-				NetSent: node.NetSent, NetRecv: node.NetRecv,
-				Load1: node.Load1, Load5: node.Load5, Uptime: node.Uptime,
-				LastSeen: node.LastSeen, LastUpdate: node.LastUpdate,
-			})
-			node.mu.RUnlock()
+			out = append(out, cloneNodeLocked(node))
 		}
+		node.mu.RUnlock()
 	}
 	return out
 }
 
-// GetGroupMetrics returns the average CPU and RAM for alive nodes in a group.
-func (m *Manager) GetGroupMetrics(group string) (avgCPU, avgRAM float64, aliveCount int) {
+// GroupMetricSnapshot keeps measurement denominators separate from liveness.
+type GroupMetricSnapshot struct {
+	AliveCount int
+	CPUSamples int
+	RAMSamples int
+	CPUAvg     *float64
+	RAMAvg     *float64 // MiB used, matching the heartbeat field
+}
+
+func (m *Manager) GroupMetricsSnapshot(group string, now time.Time) GroupMetricSnapshot {
+	var out GroupMetricSnapshot
 	var cpuSum, ramSum float64
 	m.nodesMu.RLock()
 	defer m.nodesMu.RUnlock()
 	for _, node := range m.nodes {
 		node.mu.RLock()
 		if node.Group == group && node.Status == StatusAlive {
-			cpuSum += node.CPUUsage
-			ramSum += node.RAMUsage
-			aliveCount++
+			out.AliveCount++
+			if node.metricAvailableLocked("cpu", now) {
+				out.CPUSamples++
+				cpuSum += node.CPUUsage
+			}
+			if node.metricAvailableLocked("ram", now) {
+				out.RAMSamples++
+				ramSum += node.RAMUsage
+			}
 		}
 		node.mu.RUnlock()
 	}
-	if aliveCount > 0 {
-		avgCPU = cpuSum / float64(aliveCount)
-		avgRAM = ramSum / float64(aliveCount)
+	if out.CPUSamples > 0 && finiteMetric(cpuSum) {
+		v := cpuSum / float64(out.CPUSamples)
+		out.CPUAvg = &v
+	}
+	if out.RAMSamples > 0 && finiteMetric(ramSum) {
+		v := ramSum / float64(out.RAMSamples)
+		out.RAMAvg = &v
+	}
+	return out
+}
+
+// GetGroupMetrics preserves its signature. Incomplete coverage returns NaN so
+// comparison-based autoscaling cannot treat unknown nodes as zero load.
+// JSON callers use GroupMetricsSnapshot's nullable values instead.
+func (m *Manager) GetGroupMetrics(group string) (avgCPU, avgRAM float64, aliveCount int) {
+	s := m.GroupMetricsSnapshot(group, time.Now())
+	avgCPU, avgRAM, aliveCount = math.NaN(), math.NaN(), s.AliveCount
+	if aliveCount > 0 && s.CPUSamples == aliveCount && s.RAMSamples == aliveCount && s.CPUAvg != nil && s.RAMAvg != nil {
+		avgCPU, avgRAM = *s.CPUAvg, *s.RAMAvg
 	}
 	return
 }
 
 // RecordMetrics saves a metrics sample for autoscaler analysis.
 func (m *Manager) RecordMetrics(group string, avgCPU, avgRAM float64, aliveCount int) {
+	if aliveCount <= 0 || !finiteMetric(avgCPU) || !finiteMetric(avgRAM) {
+		return
+	}
 	m.metricsMu.Lock()
 	sample := MetricsSample{
 		Group: group, AvgCPU: avgCPU, AvgRAM: avgRAM,
@@ -1447,11 +1573,7 @@ func (m *Manager) GetQuarantinedNodes() []*Node {
 	for _, node := range m.nodes {
 		node.mu.RLock()
 		if node.Status == StatusQuarantined {
-			out = append(out, &Node{
-				ID: node.ID, Group: node.Group, Status: node.Status,
-				QuarantineReason: node.QuarantineReason,
-				QuarantinedAt:    node.QuarantinedAt,
-			})
+			out = append(out, cloneNodeLocked(node))
 		}
 		node.mu.RUnlock()
 	}

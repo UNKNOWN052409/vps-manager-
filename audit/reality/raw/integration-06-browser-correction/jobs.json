@@ -1,0 +1,35 @@
+[
+  {
+    "id": "INTEGRATION-06MC-BROWSER-SMOKE",
+    "scope": "Separate corrective runtime contract: the original MSC attempt executed zero tests because Node was absent. Require pinned Node preflight and14 actual non-skipped tests; retain the original rejected attempt.",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_browser_smoke_contracts.py",
+          "-v"
+        ],
+        "timeout_seconds": 75,
+        "min_tests": 14,
+        "required_output": [
+          "(?m)^OK$"
+        ],
+        "forbidden_output": [
+          "skipped=",
+          "(?m)^FAILED",
+          "(?m)^ERROR:"
+        ]
+      }
+    ],
+    "cohort_id": "reality-source06-msc-browser-correction",
+    "attempt_id": "integration-06mc-browser-attempt-01",
+    "node": true,
+    "job_sha256": "70255625afba8b7d4778f764a28927f948eb6892ae97fca56a41895eaa6b4dd0"
+  }
+]

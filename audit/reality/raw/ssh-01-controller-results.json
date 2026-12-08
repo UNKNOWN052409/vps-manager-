@@ -1,0 +1,47 @@
+{
+  "source_sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8",
+  "commands": [
+    {
+      "command": [
+        "plan",
+        "--transport",
+        "ssh",
+        "--targets",
+        "node-10,node-11,node-12,node-13",
+        "--output",
+        "architecture-plan.json"
+      ],
+      "exit_code": 0,
+      "started_unix": 1796636547.425832,
+      "finished_unix": 1796636547.6925952
+    },
+    {
+      "command": [
+        "run",
+        "--plan",
+        "architecture-plan.json",
+        "--events",
+        "architecture-events.jsonl",
+        "--summary",
+        "architecture-summary.json"
+      ],
+      "exit_code": 2,
+      "started_unix": 1796636547.6932898,
+      "finished_unix": 1796636653.9832866
+    },
+    {
+      "command": [
+        "stress",
+        "--plan",
+        "architecture-plan.json",
+        "--events",
+        "architecture-stress-events.jsonl",
+        "--summary",
+        "architecture-stress-summary.json"
+      ],
+      "exit_code": 2,
+      "started_unix": 1796636653.9842503,
+      "finished_unix": 1796636706.610666
+    }
+  ]
+}

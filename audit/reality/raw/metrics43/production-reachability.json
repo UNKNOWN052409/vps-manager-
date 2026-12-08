@@ -1,0 +1,468 @@
+{
+  "schema": 1,
+  "task": "R43-METRICS-INDEPENDENT",
+  "mode": "Static source reachability, no deployed process started or observed",
+  "scan": {
+    "go_files_total": 684,
+    "sentry_go_files": 219,
+    "nexus_go_files": 465,
+    "excluded": [
+      ".git",
+      "vendor",
+      "node_modules",
+      "audit"
+    ],
+    "patterns": [
+      "github.com/omega-vps/sentry/internal/metrics",
+      "NewSystemMonitor",
+      "NewTaskMetricsReporter",
+      "NewReporter",
+      "NewRegistry",
+      "InterfaceMetrics"
+    ],
+    "sentry_files": [
+      "sentry/cmd/agent/agent_test.go",
+      "sentry/cmd/agent/alive_unix.go",
+      "sentry/cmd/agent/alive_windows.go",
+      "sentry/cmd/agent/ceiling2_test.go",
+      "sentry/cmd/agent/ceiling3_test.go",
+      "sentry/cmd/agent/ceiling4_test.go",
+      "sentry/cmd/agent/ceiling_test.go",
+      "sentry/cmd/agent/cycle2_test.go",
+      "sentry/cmd/agent/data_channel_test.go",
+      "sentry/cmd/agent/edge_cache.go",
+      "sentry/cmd/agent/edge_cache_cmd_test.go",
+      "sentry/cmd/agent/edge_cache_handlers_test.go",
+      "sentry/cmd/agent/edge_cache_test.go",
+      "sentry/cmd/agent/execute_cmd_test.go",
+      "sentry/cmd/agent/executor_test.go",
+      "sentry/cmd/agent/exec_input_property_test.go",
+      "sentry/cmd/agent/exec_process.go",
+      "sentry/cmd/agent/exec_process_buffer_test.go",
+      "sentry/cmd/agent/exec_process_other.go",
+      "sentry/cmd/agent/exec_process_property_test.go",
+      "sentry/cmd/agent/exec_process_unix.go",
+      "sentry/cmd/agent/exec_process_unix_test.go",
+      "sentry/cmd/agent/exec_util.go",
+      "sentry/cmd/agent/headroom_test.go",
+      "sentry/cmd/agent/heartbeat_proxy_test.go",
+      "sentry/cmd/agent/heartbeat_sample_test.go",
+      "sentry/cmd/agent/heartbeat_telemetry_property_test.go",
+      "sentry/cmd/agent/initial_heartbeat_cancel_property_test.go",
+      "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+      "sentry/cmd/agent/linux_ceiling_test.go",
+      "sentry/cmd/agent/main.go",
+      "sentry/cmd/agent/main_test.go",
+      "sentry/cmd/agent/packetpair.go",
+      "sentry/cmd/agent/packetpair_test.go",
+      "sentry/cmd/agent/proxy.go",
+      "sentry/cmd/agent/proxy_e2e_test.go",
+      "sentry/cmd/agent/proxy_handler_test.go",
+      "sentry/cmd/agent/push_test.go",
+      "sentry/cmd/agent/read_file_test.go",
+      "sentry/cmd/agent/relay_common_test.go",
+      "sentry/cmd/agent/relay_helpers_tcp_test.go",
+      "sentry/cmd/agent/relay_helpers_test.go",
+      "sentry/cmd/agent/sendloop_test.go",
+      "sentry/cmd/agent/storage_proxy_test.go",
+      "sentry/cmd/agent/terminal.go",
+      "sentry/cmd/agent/terminal_e2e_test.go",
+      "sentry/cmd/agent/term_relay_test.go",
+      "sentry/cmd/agent/testhelpers_test.go",
+      "sentry/cmd/agent/transport.go",
+      "sentry/cmd/agent/transport_test.go",
+      "sentry/cmd/agent/turbo_fetch_test.go",
+      "sentry/cmd/agent/write_file_test.go",
+      "sentry/cmd/agent/ws_integration_test.go",
+      "sentry/cmd/client/credential_transport_property_test.go",
+      "sentry/cmd/client/main.go",
+      "sentry/cmd/fabric-agent/main.go",
+      "sentry/cmd/watchdog/main.go",
+      "sentry/internal/api/api_test.go",
+      "sentry/internal/api/compile_test.go",
+      "sentry/internal/api/config/handler.go",
+      "sentry/internal/api/gateway.go",
+      "sentry/internal/api/interfaces.go",
+      "sentry/internal/api/rest/handler.go",
+      "sentry/internal/api/ws/handler.go",
+      "sentry/internal/auth/authenticator.go",
+      "sentry/internal/auth/authenticator_test.go",
+      "sentry/internal/auth/interfaces.go",
+      "sentry/internal/authz/checker.go",
+      "sentry/internal/authz/checker_test.go",
+      "sentry/internal/authz/interfaces.go",
+      "sentry/internal/bootstrap/bootstrap.go",
+      "sentry/internal/bootstrap/compile_test.go",
+      "sentry/internal/bootstrap/heartbeat.go",
+      "sentry/internal/bootstrap/heartbeat_property_test.go",
+      "sentry/internal/bootstrap/run_smoke_test.go",
+      "sentry/internal/capability/interfaces.go",
+      "sentry/internal/capability/registry.go",
+      "sentry/internal/capability/registry_test.go",
+      "sentry/internal/certs/interfaces.go",
+      "sentry/internal/certs/provider.go",
+      "sentry/internal/certs/provider_test.go",
+      "sentry/internal/cli/cli_test.go",
+      "sentry/internal/cli/compile_test.go",
+      "sentry/internal/cli/interfaces.go",
+      "sentry/internal/cli/phase2_commands.go",
+      "sentry/internal/cli/phase2_commands_test.go",
+      "sentry/internal/cli/registry.go",
+      "sentry/internal/command/interfaces.go",
+      "sentry/internal/command/registry.go",
+      "sentry/internal/command/registry_test.go",
+      "sentry/internal/compat/compat_test.go",
+      "sentry/internal/compat/compile_test.go",
+      "sentry/internal/compat/interfaces.go",
+      "sentry/internal/config/interfaces.go",
+      "sentry/internal/config/manager.go",
+      "sentry/internal/config/manager_test.go",
+      "sentry/internal/di/container_test.go",
+      "sentry/internal/di/interfaces.go",
+      "sentry/internal/env/detector.go",
+      "sentry/internal/env/detector_test.go",
+      "sentry/internal/env/interfaces.go",
+      "sentry/internal/events/bus.go",
+      "sentry/internal/events/bus_test.go",
+      "sentry/internal/events/interfaces.go",
+      "sentry/internal/executor/interfaces.go",
+      "sentry/internal/executor/manager.go",
+      "sentry/internal/executor/manager_test.go",
+      "sentry/internal/executor/process_runtime.go",
+      "sentry/internal/executor/process_runtime_test.go",
+      "sentry/internal/executor/restart_signal_test.go",
+      "sentry/internal/executor/signals_other.go",
+      "sentry/internal/executor/signals_unix.go",
+      "sentry/internal/executor/snapshot_property_test.go",
+      "sentry/internal/executor/stop_property_test.go",
+      "sentry/internal/ext/interfaces.go",
+      "sentry/internal/ext/registry.go",
+      "sentry/internal/ext/registry_test.go",
+      "sentry/internal/fabric/fabric.go",
+      "sentry/internal/fabric/fabric_test.go",
+      "sentry/internal/fflag/engine.go",
+      "sentry/internal/fflag/engine_test.go",
+      "sentry/internal/fflag/interfaces.go",
+      "sentry/internal/filesystem/interfaces.go",
+      "sentry/internal/filesystem/runtime.go",
+      "sentry/internal/filesystem/runtime_test.go",
+      "sentry/internal/filesystem/service.go",
+      "sentry/internal/filesystem/service_test.go",
+      "sentry/internal/health/interfaces.go",
+      "sentry/internal/health/manager.go",
+      "sentry/internal/health/manager_test.go",
+      "sentry/internal/identity/interfaces.go",
+      "sentry/internal/identity/manager.go",
+      "sentry/internal/identity/manager_test.go",
+      "sentry/internal/identity/store.go",
+      "sentry/internal/lifecycle/interfaces.go",
+      "sentry/internal/lifecycle/manager.go",
+      "sentry/internal/lifecycle/manager_test.go",
+      "sentry/internal/linux/interfaces.go",
+      "sentry/internal/linux/linux.go",
+      "sentry/internal/linux/linux_linux.go",
+      "sentry/internal/linux/linux_linux_test.go",
+      "sentry/internal/linux/linux_other.go",
+      "sentry/internal/linux/linux_test.go",
+      "sentry/internal/logging/interfaces.go",
+      "sentry/internal/logging/logger.go",
+      "sentry/internal/logging/logger_test.go",
+      "sentry/internal/metrics/interfaces.go",
+      "sentry/internal/metrics/monitoring.go",
+      "sentry/internal/metrics/monitoring_test.go",
+      "sentry/internal/metrics/reality39_candidate_test.go",
+      "sentry/internal/metrics/reality39_test.go",
+      "sentry/internal/metrics/registry.go",
+      "sentry/internal/metrics/registry_test.go",
+      "sentry/internal/platform/compile_test.go",
+      "sentry/internal/platform/distro.go",
+      "sentry/internal/platform/install_user_test.go",
+      "sentry/internal/platform/platform_test.go",
+      "sentry/internal/platform/stats.go",
+      "sentry/internal/platform/stats_property_test.go",
+      "sentry/internal/plugin/interfaces.go",
+      "sentry/internal/plugin/loader.go",
+      "sentry/internal/plugin/loader_test.go",
+      "sentry/internal/recovery/interfaces.go",
+      "sentry/internal/recovery/manager.go",
+      "sentry/internal/recovery/manager_test.go",
+      "sentry/internal/resource/engine.go",
+      "sentry/internal/resource/engine_test.go",
+      "sentry/internal/resource/limits.go",
+      "sentry/internal/resource/reality_test.go",
+      "sentry/internal/rpc/bus.go",
+      "sentry/internal/rpc/bus_test.go",
+      "sentry/internal/rpc/interfaces.go",
+      "sentry/internal/rpc/ipc/framing_test.go",
+      "sentry/internal/rpc/ipc/ipc.go",
+      "sentry/internal/runtime/engine.go",
+      "sentry/internal/runtime/engine_test.go",
+      "sentry/internal/runtime/interfaces.go",
+      "sentry/internal/sdk/client.go",
+      "sentry/internal/sdk/client_test.go",
+      "sentry/internal/sdk/interfaces.go",
+      "sentry/internal/secrets/interfaces.go",
+      "sentry/internal/secrets/manager.go",
+      "sentry/internal/secrets/manager_test.go",
+      "sentry/internal/session/interfaces.go",
+      "sentry/internal/session/manager.go",
+      "sentry/internal/session/manager_test.go",
+      "sentry/internal/state/engine.go",
+      "sentry/internal/state/engine_test.go",
+      "sentry/internal/state/interfaces.go",
+      "sentry/internal/state/store.go",
+      "sentry/internal/state/store_test.go",
+      "sentry/internal/storage/interfaces.go",
+      "sentry/internal/storage/manager.go",
+      "sentry/internal/storage/manager_test.go",
+      "sentry/internal/storage/storage38_test.go",
+      "sentry/internal/task/engine.go",
+      "sentry/internal/task/engine_test.go",
+      "sentry/internal/terminal/interfaces.go",
+      "sentry/internal/terminal/manager.go",
+      "sentry/internal/terminal/manager_test.go",
+      "sentry/internal/terminal/ownership_property_test.go",
+      "sentry/internal/terminal/pty_linux.go",
+      "sentry/internal/terminal/pty_linux_test.go",
+      "sentry/internal/terminal/pty_other.go",
+      "sentry/internal/terminal/read_property_test.go",
+      "sentry/internal/terminal/signals_linux.go",
+      "sentry/internal/terminal/signals_windows.go",
+      "sentry/internal/transport/connmgr/manager.go",
+      "sentry/internal/transport/dialer.go",
+      "sentry/internal/transport/interfaces.go",
+      "sentry/internal/transport/manager_test.go",
+      "sentry/internal/transport/network_runtime.go",
+      "sentry/internal/transport/network_runtime_test.go",
+      "sentry/internal/watchdog/compile_test.go",
+      "sentry/internal/watchdog/watchdog.go",
+      "sentry/internal/watchdog/watchdog_test.go",
+      "sentry/internal/workload/interfaces.go",
+      "sentry/internal/workload/manager.go",
+      "sentry/internal/workload/manager_test.go"
+    ],
+    "limitations": "Lexical Go source scan of the current Sentry/Nexus trees, including tests/build-tagged files. No binary/deployment inventory or dynamic call graph; constructors defined in the package are distinguished from call sites."
+  },
+  "target_package_importers": [
+    {
+      "path": "sentry/internal/bootstrap/bootstrap.go",
+      "sha256": "e4d5bc47da68e2b46605bebee1515b9a115a00749e56f9c14147197b92429e0a",
+      "test": false,
+      "hits": [
+        {
+          "line": 48,
+          "text": "\t\"github.com/omega-vps/sentry/internal/metrics\""
+        },
+        {
+          "line": 508,
+          "text": "\t\treturn metrics.NewRegistry(), nil"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/fabric/fabric.go",
+      "sha256": "fd3deea52feaede58de5b6bf72f308955eeeed33e1b028eb32f95f1be9635c6c",
+      "test": false,
+      "hits": [
+        {
+          "line": 20,
+          "text": "\t\"github.com/omega-vps/sentry/internal/metrics\""
+        }
+      ]
+    }
+  ],
+  "constructor_hits": [
+    {
+      "path": "sentry/internal/metrics/monitoring.go",
+      "sha256": "b50fb9acbee506b10283f9dbc08542f0d51792943ea53c0f661b27c28b040a3d",
+      "test": false,
+      "hits": [
+        {
+          "line": 111,
+          "text": "// NewSystemMonitor creates a system monitor that feeds metrics into the registry."
+        },
+        {
+          "line": 112,
+          "text": "func NewSystemMonitor(registry Registry, interval time.Duration) *SystemMonitor {"
+        },
+        {
+          "line": 387,
+          "text": "// NewTaskMetricsReporter creates a task metrics reporter."
+        },
+        {
+          "line": 388,
+          "text": "func NewTaskMetricsReporter(registry Registry) *TaskMetricsReporter {"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/metrics/monitoring_test.go",
+      "sha256": "11f3574c452d751f9dff3b68e21628e4babb2a47dcbba02b739134487dda0027",
+      "test": true,
+      "hits": [
+        {
+          "line": 10,
+          "text": "\tsm := NewSystemMonitor(reg, 100*time.Millisecond)"
+        },
+        {
+          "line": 21,
+          "text": "\tsm := NewSystemMonitor(reg, 50*time.Millisecond)"
+        },
+        {
+          "line": 35,
+          "text": "\tsm := NewSystemMonitor(reg, time.Hour)"
+        },
+        {
+          "line": 44,
+          "text": "\tsm := NewSystemMonitor(reg, time.Hour)"
+        },
+        {
+          "line": 54,
+          "text": "\ttmr := NewTaskMetricsReporter(reg)"
+        },
+        {
+          "line": 71,
+          "text": "\ttmr := NewTaskMetricsReporter(reg)"
+        },
+        {
+          "line": 98,
+          "text": "\t\tsm := NewSystemMonitor(reg, time.Hour)"
+        },
+        {
+          "line": 106,
+          "text": "\ttmr := NewTaskMetricsReporter(reg)"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/metrics/reality39_candidate_test.go",
+      "sha256": "49e6e5d462e65beddfbdbe2a9fed3a30482ffdc03afe1903d4a21217aaa2fb9f",
+      "test": true,
+      "hits": [
+        {
+          "line": 36,
+          "text": "\tsm := NewSystemMonitor(r, time.Millisecond)"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/metrics/reality39_test.go",
+      "sha256": "fc7269b61dd52f8ca3018ba809744be8a7364dfcf433736bf05b1d958044af91",
+      "test": true,
+      "hits": [
+        {
+          "line": 180,
+          "text": "\tr := NewReporter(NewRegistry(), 0)"
+        },
+        {
+          "line": 197,
+          "text": "\tsm := NewSystemMonitor(NewRegistry(), time.Hour)"
+        }
+      ]
+    },
+    {
+      "path": "sentry/internal/metrics/registry.go",
+      "sha256": "086430019a22a6a215ab7cfb89a8727601e52a97d6f90af58ed416b5b82f78bf",
+      "test": false,
+      "hits": [
+        {
+          "line": 421,
+          "text": "func NewReporter(registry Registry, interval time.Duration) *ReporterImpl {"
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "from": "sentry/cmd/fabric-agent/main.go:35",
+      "to": "bootstrap.Run -> Initialize",
+      "meaning": "Modular agent executable has a source path into bootstrap."
+    },
+    {
+      "from": "sentry/internal/bootstrap/bootstrap.go:126",
+      "to": "registerMetricsRegistry:506-509 -> metrics.NewRegistry()",
+      "meaning": "DI provider constructs RegistryImpl; Initialize resolves singletons."
+    },
+    {
+      "from": "sentry/internal/bootstrap/bootstrap.go:848-850",
+      "to": "Engine.RegisterModule(\"metrics\", registry)",
+      "meaning": "Registry stored as module. RegisterModule stores a map entry; no implicit collector start."
+    },
+    {
+      "from": "sentry/internal/bootstrap/bootstrap.go:760-772",
+      "to": "REST handler SetStatsFn -> registry.ExportPrometheus()",
+      "meaning": "An export callback exists. Exporting does not populate metrics; no listening endpoint/deployed delivery verified."
+    },
+    {
+      "from": "sentry/internal/fabric/fabric.go:99-101,320-327",
+      "to": "Optional MonitorAPI -> Snapshot/ExportPrometheus",
+      "meaning": "Facade delegates to supplied registry; does not start collection."
+    },
+    {
+      "from": "sentry/internal/bootstrap/bootstrap.go:868-876",
+      "to": "startHeartbeatLoop -> bootstrap/heartbeat.go:25 platform.NewCollector()",
+      "meaning": "Production heartbeat uses a different collector, not internal/metrics.NewSystemMonitor. This review makes no assertion about platform collector quality."
+    }
+  ],
+  "conclusion": {
+    "production_registry_constructor_found": true,
+    "production_system_monitor_constructor_calls_found": 0,
+    "production_reporter_constructor_calls_found": 0,
+    "production_task_reporter_constructor_calls_found": 0,
+    "deployed_telemetry_verified": false,
+    "nexus_distinction": "nexus/cmd/server imports nexus/internal/metrics and constructs NewExporter; it is a different package and cannot establish Sentry SystemMonitor reachability."
+  },
+  "source_excerpts": [
+    {
+      "path": "sentry/cmd/fabric-agent/main.go",
+      "sha256": "b24d11c7fca70bf6097f9f4a837506d08fd57cc02ee7614b3b5dda9f221d0245",
+      "excerpts": [
+        "30: \t\t\"nexus\", opts.NexusAddr,\n31: \t\t\"version\", opts.Version,\n32: \t)\n33: \n34: \t// Initialize the full modular system\n35: \tif err := bootstrap.Run(ctx, opts); err != nil {\n36: \t\tslog.Error(\"Fabric Agent failed\", \"error\", err)\n37: \t\tos.Exit(1)\n38: \t}\n39: \n40: \tslog.Info(\"Fabric Agent exited cleanly\")"
+      ]
+    },
+    {
+      "path": "sentry/internal/bootstrap/bootstrap.go",
+      "sha256": "e4d5bc47da68e2b46605bebee1515b9a115a00749e56f9c14147197b92429e0a",
+      "excerpts": [
+        "43: \t\"github.com/omega-vps/sentry/internal/filesystem\"\n44: \t\"github.com/omega-vps/sentry/internal/health\"\n45: \t\"github.com/omega-vps/sentry/internal/identity\"\n46: \t\"github.com/omega-vps/sentry/internal/lifecycle\"\n47: \t\"github.com/omega-vps/sentry/internal/logging\"\n48: \t\"github.com/omega-vps/sentry/internal/metrics\"\n49: \t\"github.com/omega-vps/sentry/internal/plugin\"\n50: \t\"github.com/omega-vps/sentry/internal/recovery\"\n51: \t\"github.com/omega-vps/sentry/internal/rpc\"\n52: \trunpkg \"github.com/omega-vps/sentry/internal/runtime\"\n53: \t\"github.com/omega-vps/sentry/internal/secrets\"",
+        "98: \t}\n99: }\n100: \n101: // Initialize creates and wires up the full system.\n102: // Returns a Result with the DI container and shutdown function.\n103: func Initialize(ctx context.Context, opts Options) (*Result, error) {\n104: \tc := di.New()\n105: \n106: \t// ── Layer 0: Foundation (no dependencies) ──\n107: \tregisterConfigManager(c, opts)\n108: \tregisterLogger(c, opts)",
+        "121: \tregisterCapabilityRegistry(c)\n122: \n123: \t// ── Layer 2: Environment & Lifecycle ──\n124: \tregisterEnvDetector(c)\n125: \tregisterLifecycleManager(c)\n126: \tregisterMetricsRegistry(c)\n127: \n128: \t// ── Layer 3: Communication ──\n129: \tregisterTransportManager(c, opts)\n130: \tregisterMessageBus(c)\n131: \tregisterConnectionManager(c)",
+        "158: \n159: \t// ── Layer 7: Runtime ──\n160: \tregisterRuntime(c, opts)\n161: \n162: \t// ── Resolve all singletons to trigger instantiation ──\n163: \tresolveAll(c)\n164: \n165: \t// ── Build shutdown function ──\n166: \tshutdown := func(shutdownCtx context.Context) error {\n167: \t\tslog.Info(\"Shutting down Fabric Runtime\")\n168: ",
+        "501: \tc.MustRegister(di.InterfaceLifecycle, func(c *di.Container) (interface{}, error) {\n502: \t\treturn lifecycle.NewManager(), nil\n503: \t})\n504: }\n505: \n506: func registerMetricsRegistry(c *di.Container) {\n507: \tc.MustRegister(di.InterfaceMetrics, func(c *di.Container) (interface{}, error) {\n508: \t\treturn metrics.NewRegistry(), nil\n509: \t})\n510: }\n511: \n512: func registerTransportManager(c *di.Container, opts Options) {\n513: \tc.MustRegister(di.InterfaceTransport, func(c *di.Container) (interface{}, error) {",
+        "755: \t\t\t\t\t}\n756: \t\t\t\t})\n757: \t\t\t}\n758: \t\t}\n759: \n760: \t\t// Wire real stats: live metrics registry export.\n761: \t\tif mr, err := c.Resolve(di.InterfaceMetrics); err == nil {\n762: \t\t\tif reg, ok := mr.(*metrics.RegistryImpl); ok {\n763: \t\t\t\thandler.SetStatsFn(func(ctx context.Context) map[string]interface{} {\n764: \t\t\t\t\tprom, err := reg.ExportPrometheus()\n765: \t\t\t\t\tstats := map[string]interface{}{\n766: \t\t\t\t\t\t\"prometheus\": string(prom),\n767: \t\t\t\t\t}",
+        "817: \tc.MustRegister(di.InterfaceRuntime, func(c *di.Container) (interface{}, error) {\n818: \t\teng := runpkg.NewEngine(opts.NodeID)\n819: \n820: \t\t// Register all modules with the runtime\n821: \t\tif eb, _ := c.Resolve(di.InterfaceEventBus); eb != nil {\n822: \t\t\teng.RegisterModule(\"event_bus\", eb)\n823: \t\t}\n824: \t\tif cfg, _ := c.Resolve(di.InterfaceConfig); cfg != nil {\n825: \t\t\teng.RegisterModule(\"config\", cfg)\n826: \t\t}\n827: \t\tif idMgr, _ := c.Resolve(di.InterfaceIdentity); idMgr != nil {\n828: \t\t\teng.RegisterModule(\"identity\", idMgr)\n829: \t\t}\n830: \t\tif lc, _ := c.Resolve(di.InterfaceLifecycle); lc != nil {\n831: \t\t\teng.RegisterModule(\"lifecycle\", lc)\n832: \t\t}\n833: \t\tif rt, _ := c.Resolve(di.InterfaceTransport); rt != nil {\n834: \t\t\teng.RegisterModule(\"transport\", rt)\n835: \t\t}\n836: \t\tif mb, _ := c.Resolve(di.InterfaceMessageBus); mb != nil {\n837: \t\t\teng.RegisterModule(\"message_bus\", mb)\n838: \t\t}\n839: \t\tif exec, _ := c.Resolve(di.InterfaceExecutor); exec != nil {\n840: \t\t\teng.RegisterModule(\"executor\", exec)\n841: \t\t}\n842: \t\tif fs, _ := c.Resolve(di.InterfaceFilesystem); fs != nil {\n843: \t\t\teng.RegisterModule(\"filesystem\", fs)\n844: \t\t}\n845: \t\tif hm, _ := c.Resolve(di.InterfaceHealth); hm != nil {\n846: \t\t\teng.RegisterModule(\"health\", hm)\n847: \t\t}\n848: \t\tif mtr, _ := c.Resolve(di.InterfaceMetrics); mtr != nil {\n849: \t\t\teng.RegisterModule(\"metrics\", mtr)\n850: \t\t}\n851: \t\tif auth, _ := c.Resolve(di.InterfaceAuth); auth != nil {\n852: \t\t\teng.RegisterModule(\"auth\", auth)\n853: \t\t}\n854: \t\tif authz, _ := c.Resolve(di.InterfaceAuthz); authz != nil {\n855: \t\t\teng.RegisterModule(\"authz\", authz)\n856: \t\t}\n857: \t\tif capReg, _ := c.Resolve(di.InterfaceCapability); capReg != nil {\n858: \t\t\teng.RegisterModule(\"capability\", capReg)\n859: \t\t}\n860: \n861: \t\t// ── Real starters: Start() refuses to boot without these ──\n862: \n863: \t\t// 1. Transport: dial the nexus core, then keep the connection live\n864: \t\t// with real-metric heartbeats. The agent's whole purpose is this\n865: \t\t// connection; without it the runtime is decorative.\n866: \t\tif rt, _ := c.Resolve(di.InterfaceTransport); rt != nil {\n867: \t\t\tif tm, ok := rt.(transport.Manager); ok {\n868: \t\t\t\teng.AddStarter(func(ctx context.Context) error {\n869: \t\t\t\t\tif _, err := tm.Connect(ctx); err != nil {\n870: \t\t\t\t\t\treturn fmt.Errorf(\"transport connect: %w\", err)\n871: \t\t\t\t\t}\n872: \t\t\t\t\t// Heartbeats keep the mesh membership alive; they sample\n873: \t\t\t\t\t// real gopsutil metrics, never constants. The supervisor\n874: \t\t\t\t\t// heals the connection forever after a core outage.\n875: \t\t\t\t\tstartHeartbeatLoop(ctx, tm, opts.NodeID, opts.Group, 5*time.Second)\n876: \t\t\t\t\tStartReconnectSupervisor(ctx, tm)\n877: \t\t\t\t\treturn nil\n878: \t\t\t\t})\n879: \t\t\t\teng.AddStopper(func(ctx context.Context) error {\n880: \t\t\t\t\treturn tm.Disconnect(ctx)",
+        "887: \t\t\tif g, ok := gw.(*api.GatewayImpl); ok {\n888: \t\t\t\taddr := os.Getenv(\"FABRIC_API_ADDR\")\n889: \t\t\t\tif addr == \"\" {\n890: \t\t\t\t\taddr = \"127.0.0.1:9051\"\n891: \t\t\t\t}\n892: \t\t\t\teng.AddStarter(func(ctx context.Context) error {\n893: \t\t\t\t\treturn g.Start(ctx, addr)\n894: \t\t\t\t})\n895: \t\t\t\teng.AddStopper(func(ctx context.Context) error {\n896: \t\t\t\t\treturn g.Stop(ctx)\n897: \t\t\t\t})"
+      ]
+    },
+    {
+      "path": "sentry/internal/bootstrap/heartbeat.go",
+      "sha256": "642eeb81f6f8004ff71d0c3bdd3978a380d1f00a50eeca2c9472513500f11e87",
+      "excerpts": [
+        "1: // Heartbeat loop for the modular fabric-agent: samples REAL system metrics\n2: // via gopsutil and pushes protocol.Heartbeat envelopes over the transport\n3: // connection every interval. This is what makes the agent a live mesh\n4: // member instead of a connected-but-idle socket.\n5: package bootstrap\n6: ",
+        "12: \t\"github.com/omega-vps/protocol\"\n13: \t\"github.com/omega-vps/sentry/internal/platform\"\n14: \t\"github.com/omega-vps/sentry/internal/transport\"\n15: )\n16: \n17: // startHeartbeatLoop samples real metrics and sends heartbeats until the\n18: // context ends. It never returns an error — a heartbeat failure logs and\n19: // retries next tick; the supervised reconnect below owns recovery.\n20: func startHeartbeatLoop(ctx context.Context, mgr transport.Manager, nodeID, group string, interval time.Duration) {\n21: \tif interval <= 0 {\n22: \t\tinterval = 5 * time.Second\n23: \t}\n24: \tgo func() {\n25: \t\tcollector := platform.NewCollector()\n26: \t\tticker := time.NewTicker(interval)\n27: \t\tdefer ticker.Stop()\n28: \t\t// First heartbeat goes out immediately so nexus sees the node at\n29: \t\t// once instead of after a full interval.\n30: \t\tsendHeartbeat(ctx, mgr, nodeID, group, collector)",
+        "80: func sendHeartbeat(ctx context.Context, mgr transport.Manager, nodeID, group string, collector heartbeatSampler) {\n81: \tconn := mgr.Connection()\n82: \tif conn == nil || ctx.Err() != nil {\n83: \t\treturn\n84: \t}\n85: \tstats := collector.Sample()\n86: \thb := protocol.Heartbeat{\n87: \t\tNodeID: nodeID, NodeGroup: group,\n88: \t\tPlatform: stats.Platform, Arch: stats.Arch, Distro: stats.Distro,\n89: \t\tCPU: stats.CPUPercent, RAM: stats.RAMUsedMB, RAMTotal: stats.RAMTotalMB,\n90: \t\tDisk: stats.DiskFreeMB, DiskTotal: stats.DiskTotalMB,\n91: \t\tNetSent: stats.NetSent, NetRecv: stats.NetRecv,\n92: \t\tUptime: stats.Uptime, Load1: stats.Load1, Load5: stats.Load5,\n93: \t\tSample: protocol.CloneHeartbeatSample(stats.Sample),\n94: \t}\n95: \tenv := protocol.MarshalHeartbeat(hb)\n96: \tdata := protocol.MarshalEnv(env)\n97: \tsendCtx, cancel := context.WithTimeout(ctx, 10*time.Second)\n98: \tdefer cancel()"
+      ]
+    },
+    {
+      "path": "sentry/internal/fabric/fabric.go",
+      "sha256": "fd3deea52feaede58de5b6bf72f308955eeeed33e1b028eb32f95f1be9635c6c",
+      "excerpts": [
+        "15: \n16: \t\"github.com/omega-vps/protocol\"\n17: \t\"github.com/omega-vps/sentry/internal/executor\"\n18: \t\"github.com/omega-vps/sentry/internal/filesystem\"\n19: \t\"github.com/omega-vps/sentry/internal/linux\"\n20: \t\"github.com/omega-vps/sentry/internal/metrics\"\n21: \t\"github.com/omega-vps/sentry/internal/resource\"\n22: \t\"github.com/omega-vps/sentry/internal/state\"\n23: \t\"github.com/omega-vps/sentry/internal/task\"\n24: \t\"github.com/omega-vps/sentry/internal/transport\"\n25: \t\"github.com/omega-vps/sentry/internal/watchdog\"",
+        "44: \tNetwork *NetworkAPI\n45: \n46: \t// Filesystem — filesystem operations\n47: \tFilesystem *FilesystemAPI\n48: \n49: \t// Monitor — system monitoring and metrics\n50: \tMonitor *MonitorAPI\n51: \n52: \t// Scheduler — scheduler inspection and control\n53: \tScheduler *SchedulerAPI\n54: ",
+        "72: \tprocessRuntime *executor.ProcessRuntime,\n73: \ttaskScheduler *task.Scheduler,\n74: \tresourceMgr *resource.Manager,\n75: \tfsService filesystem.Service,\n76: \ttransportMgr transport.Manager,\n77: \tmetricsReg metrics.Registry,\n78: \tstateStore state.Store,\n79: \twatchdogSvc *watchdog.Watchdog,\n80: \tlinuxDetector linux.KernelDetector,\n81: ) *Runtime {\n82: \tr := &Runtime{}",
+        "94: \t\tr.Filesystem = &FilesystemAPI{fs: fsService}\n95: \t}\n96: \tif transportMgr != nil {\n97: \t\tr.Network = &NetworkAPI{tm: transportMgr}\n98: \t}\n99: \tif metricsReg != nil {\n100: \t\tr.Monitor = &MonitorAPI{reg: metricsReg}\n101: \t}\n102: \tif resourceMgr != nil {\n103: \t\tr.Policy = &PolicyAPI{pe: resourceMgr.Policy}\n104: \t}\n105: \tif watchdogSvc != nil {",
+        "310: \n311: // ─────────────────────────────────────────────────────────────────────\n312: // MonitorAPI\n313: // ─────────────────────────────────────────────────────────────────────\n314: \n315: // MonitorAPI exposes system and application metrics.\n316: type MonitorAPI struct {\n317: \treg metrics.Registry\n318: }\n319: \n320: // Snapshot returns all current metric values.\n321: func (api *MonitorAPI) Snapshot() map[string]any {\n322: \treturn api.reg.Snapshot()\n323: }\n324: \n325: // ExportPrometheus returns metrics in Prometheus text format.\n326: func (api *MonitorAPI) ExportPrometheus() ([]byte, error) {\n327: \treturn api.reg.ExportPrometheus()\n328: }\n329: \n330: // ─────────────────────────────────────────────────────────────────────"
+      ]
+    },
+    {
+      "path": "sentry/internal/runtime/engine.go",
+      "sha256": "f499374357fddee459f55cc59d8c07243c5d74d51f515387dd14b48ced573d3f",
+      "excerpts": [
+        "23: \n24: \t// Lifecycle hooks\n25: \tonBeforeStart func(ctx context.Context) error\n26: \tonAfterStop   func(ctx context.Context) error\n27: \n28: \t// starters are run in order during Start; every subsystem that needs a\n29: \t// live action at boot (transport connect, server listen, reaper loops)\n30: \t// registers one. A Start with zero starters is a red flag — the\n31: \t// runtime would just flip state and idle.\n32: \tstarters []func(ctx context.Context) error\n33: \n34: \t// stoppers run in reverse order during Stop.\n35: \tstoppers []func(ctx context.Context) error\n36: \n37: \tstateListeners []func(old, new State)",
+        "49: // ID returns the unique node identifier.\n50: func (e *Engine) ID() string {\n51: \treturn e.id\n52: }\n53: \n54: // AddStarter registers a start hook. Starters run in registration order;\n55: // the first error aborts the boot and marks the runtime failed.\n56: func (e *Engine) AddStarter(fn func(ctx context.Context) error) {\n57: \te.mu.Lock()\n58: \tdefer e.mu.Unlock()\n59: \te.starters = append(e.starters, fn)\n60: }\n61: \n62: // AddStopper registers a stop hook; stoppers run in reverse order.\n63: func (e *Engine) AddStopper(fn func(ctx context.Context) error) {\n64: \te.mu.Lock()",
+        "66: \te.stoppers = append(e.stoppers, fn)\n67: }\n68: \n69: // Start initializes all subsystems and begins operation: every registered\n70: // starter runs for real (transport connects, servers listen). Without\n71: // starters the runtime refuses to go StateRunning — an idle state flip is\n72: // how the mock-runtime bug hid for months.\n73: func (e *Engine) Start(ctx context.Context) error {\n74: \te.setState(StateInitializing)\n75: \n76: \tif e.onBeforeStart != nil {\n77: \t\tif err := e.onBeforeStart(ctx); err != nil {\n78: \t\t\te.setState(StateFailed)\n79: \t\t\treturn fmt.Errorf(\"runtime: before start: %w\", err)\n80: \t\t}\n81: \t}\n82: \n83: \te.mu.RLock()\n84: \tstarters := make([]func(ctx context.Context) error, len(e.starters))\n85: \tcopy(starters, e.starters)\n86: \te.mu.RUnlock()\n87: \n88: \tif len(starters) == 0 {\n89: \t\te.setState(StateFailed)\n90: \t\treturn fmt.Errorf(\"runtime: no starters registered — refusing to start an idle runtime (register transport connect / server listen via AddStarter)\")\n91: \t}\n92: \tfor i, fn := range starters {\n93: \t\tif err := fn(ctx); err != nil {\n94: \t\t\te.setState(StateFailed)\n95: \t\t\treturn fmt.Errorf(\"runtime: starter %d: %w\", i, err)\n96: \t\t}\n97: \t}",
+        "135: \te.mu.RLock()\n136: \tdefer e.mu.RUnlock()\n137: \treturn e.modules[name]\n138: }\n139: \n140: // RegisterModule adds a module to the runtime registry.\n141: func (e *Engine) RegisterModule(name string, module any) {\n142: \te.mu.Lock()\n143: \tdefer e.mu.Unlock()\n144: \te.modules[name] = module\n145: }\n146: "
+      ]
+    }
+  ]
+}

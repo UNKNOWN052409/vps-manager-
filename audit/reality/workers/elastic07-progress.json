@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "updated_at_utc": "2026-12-07T18:40:32.680Z",
+  "status": "SOURCE08_ACTUAL_ELASTIC_PILOT_COMPLETE_PASS",
+  "owned_source": [
+    {
+      "path": "scripts/reality/elastic_ssh.py",
+      "bytes": 58919,
+      "sha256": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822"
+    },
+    {
+      "path": "scripts/reality/test_elastic_ssh.py",
+      "bytes": 75386,
+      "sha256": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+    }
+  ],
+  "reported_master_observation": {
+    "sha256_prefix": "b61881",
+    "time_as_reported": "17:55",
+    "matches_current_source": false,
+    "note": "Master supplied a hash prefix only; this checkpoint records actual current bytes. Earlier repair freeze has a complete source binding.",
+    "resolved_by_latest_full_hash_confirmation": true
+  },
+  "repair_report": {
+    "path": "audit/reality/workers/elastic-ssh-07-repair.json",
+    "sha256": "c363473263c412955f2e1eb8473bb4b3609d2ce25301d1a27583fca82e82efc9"
+  },
+  "fixture_status": {
+    "causal_preimage": {
+      "tests_run": 3,
+      "errors": 3,
+      "result": "EXPECTED_PERMISSIONERROR_RED"
+    },
+    "fixed_augmented_suite": {
+      "command": "ms-offload 'python3 -B run-fixtures07.py green green-attempt02'",
+      "registry_node": "node-15",
+      "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+      "pid": 122260,
+      "python": "3.12.13 (main, Apr 14 2026, 16:06:47) [GCC 11.4.0]",
+      "started_utc": "2026-12-07T18:07:29.582955+00:00",
+      "finished_utc": "2026-12-07T18:07:34.674374+00:00",
+      "tests_run": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "all_passed": true,
+      "receipt": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-receipt.json",
+      "receipt_sha256": "d37dfc6853ccff05e651ba24b602d8ad4a1a8a6aca13ac70b2445e2f33bf1a7f",
+      "log": "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02/green-attempt02-unittest.log",
+      "log_sha256": "4208c2cef35a2a1b5b369c389b441ca7d546cacb92e615e8ca2224e772237179",
+      "inputs": {
+        "scripts/reality/distribute_snapshot.py": "d8618ad5dcc474051c714f223e0c31ec3a1136888e5261d5b5ec7a4bbc3add68",
+        "scripts/reality/elastic_scheduler.py": "49600e64fd2371d46b6fd467bd969d2a03d01f6bb81884f9bde910d497dd1e7b",
+        "scripts/reality/elastic_ssh.py": "8aab728077ce449f891bf18d9c3a8c6a64d6fb7998c03c9b05ecce18e6827822",
+        "scripts/reality/packet_worker.py": "0f017a468ac9d5b53d18f8dbc211589e3db038ec35817fda4cb4993e618ea2da",
+        "scripts/reality/run_source_job.py": "247a035b663fe3a6847146522d26196fe664260e00b26dce73b234f442838c18",
+        "scripts/reality/test_elastic_ssh.py": "77a69fea6e039d2c3b36717e14ee7527b2d088c85bd3afa24469be1f8d7fb6d3"
+      },
+      "all_inputs_match_current_local_bytes": true
+    },
+    "completed71_baseline_rerun_requested": false,
+    "new_fixture_runs_this_turn": 0
+  },
+  "exclusive_candidate": {
+    "archive": "audit/reality/raw/elastic-ssh-07-repair/freeze07/elastic-ssh-07-repair-source.json.z",
+    "archive_sha256": "7cea39a10d81888c5454440cdff259d0aee7f860698943a2cf56f801674da390",
+    "archive_bytes": 82198,
+    "manifest": "audit/reality/raw/elastic-ssh-07-repair/freeze07/source-manifest.json",
+    "file_count": 8,
+    "scope": "Bounded repair and fixture replay packet; master must integrate the two owned Python files into a new complete live source cohort.",
+    "distinct_from_source06": true,
+    "tested_module_hashes_match_archive": true,
+    "evidence_manifest": "audit/reality/raw/elastic-ssh-07-repair/evidence-manifest.json",
+    "evidence_manifest_sha256": "2d462d55ce94fb68529a3fb9396e2502da98d9953a013420f948ce2bb32e64dc"
+  },
+  "staged_artifacts": [
+    "audit/reality/raw/elastic-ssh-07-repair/preimage",
+    "audit/reality/raw/elastic-ssh-07-repair/attempt01",
+    "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/red",
+    "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt01",
+    "audit/reality/raw/elastic-ssh-07-repair/fixture-packet/collected/green-attempt02",
+    "audit/reality/raw/elastic-ssh-07-repair/freeze07",
+    "audit/reality/raw/elastic-ssh-07-repair/live-positive-01/elastic07-live-positive-stage",
+    "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage",
+    "audit/reality/raw/elastic-ssh-08-pilot/pilot01/stage-positive-01/elastic08-stage-positive-01"
+  ],
+  "live_execution": {
+    "status": "COMPLETED_PASS",
+    "positive_live_execution_receipts": 2,
+    "source06_zero_admission": "FAILURE",
+    "cohort_id": "ELASTIC07-LIVE-POSITIVE-01",
+    "stage_path": "audit/reality/raw/elastic-ssh-07-repair/live-positive-01/elastic07-live-positive-stage",
+    "exclusive_candidate_sha256": "1a27eeb05a7012c5991129c7eaf0fd797215783a3c491f86d22bc9399c7337cb",
+    "exclusive_candidate_path": "audit/reality/raw/elastic-ssh-07-repair/live-positive-01/elastic07-live-positive-stage/exclusive-candidate.json",
+    "tasks_sha256": "f72fdfebd22e30acde272e848fc97f1cfb57910bf52e4dd9090d1d9aed4d5b8b",
+    "task_count": 2,
+    "targeted_new_test_methods": 11,
+    "completed71_tests_included": false,
+    "executed_workers": [
+      "node-19"
+    ],
+    "executed_task_count": 2,
+    "attempts": 2,
+    "tests_executed": 11,
+    "report_path": "audit/reality/workers/elastic07-live-positive.json",
+    "report_sha256": "997f7071b3772cf898224b5b347ca089e989c5752fbf8499aa9ab3991805fead"
+  },
+  "boundaries": {
+    "source06_untouched": true,
+    "no_commit_push_deploy": true,
+    "app08_dependency": false,
+    "detached_descendant_containment": "NOT_ESTABLISHED",
+    "dedicated_cpu_claim": false,
+    "exactly_once_claim": false
+  },
+  "history": [
+    {
+      "at_utc": "2026-12-07T18:14:52.429Z",
+      "status": "EXCLUSIVE_LIVE_CANDIDATE_FROZEN_READY",
+      "live_execution_status": "READY_NOT_STARTED"
+    },
+    {
+      "at_utc": "2026-12-07T18:28:06.188Z",
+      "status": "SOURCE08_CLOSED_VERIFIED_EXCLUSIVE_PILOT_FROZEN_READY",
+      "source08_live_status": "EXCLUSIVE_CANDIDATE_FROZEN_NOT_STARTED"
+    }
+  ],
+  "master_closed_source08": {
+    "status": "CLOSURE_AND_ALL761_HASHES_VERIFIED",
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "file_count": 761,
+    "stage": "C:/Users/Unkno/.codex/worktrees/project-reality/reality-application08-20261207-79e85ff1",
+    "owned_python_hashes_accepted": true,
+    "no_further_python_edits": true,
+    "canonical_source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+    "format_oracle_sha256": "71070fbc0adef200e5f44e0eb352d83aaee2ac5816771d022bda680b59e964d4",
+    "master_closure_sha256": "84879084a001883c0ae75bb9bfebb742be0b8623cc66f7daa9825161faed8a6b"
+  },
+  "source08_live": {
+    "status": "COMPLETED_PASS",
+    "cohort_id": "ELASTIC08-PILOT-01-79E85FF1",
+    "archive_sha256": "79e85ff118b59f0a7752babe17021f814715c98c527d09519f78f4541df09022",
+    "stage_path": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/elastic08-pilot-01-stage",
+    "exclusive_candidate_sha256": "525de2062c2c59e499d979564178bf37a5ac218d2e475134ee305d25bec9959a",
+    "source_count": 761,
+    "job_ids": [
+      "ELASTIC08-P01-SOURCE-AND-KERNEL",
+      "ELASTIC08-P01-SOURCE-AND-CGROUP"
+    ],
+    "actual_executed_task_count": 2,
+    "auxiliary_harness_sha256": "0f4d066143dbadbab0b6d40a46d77a8c7f76432df91b3174db2af1c4c59027d2",
+    "source_manifest_sha256": "1724320c4ee2323fd0be2a3eaf22d3a9ab4b71b105053229bc7200450a2ca859",
+    "completed71_or82_suite_rerun": false,
+    "actual_executed_worker_count": 2,
+    "actual_executed_workers": [
+      "node-15",
+      "node-19"
+    ],
+    "attempts": 2,
+    "tests_executed": 4,
+    "skipped": 0,
+    "negative_controls_passed": 12,
+    "positive_stage_calls": 2,
+    "positive_stage_branch": "EXISTING_VERIFIED_SNAPSHOT",
+    "registered_peers": 19,
+    "identity_proven_peers": 19,
+    "scheduler_admitted_capacity_count": 10,
+    "report_path": "audit/reality/workers/elastic08-live-pilot.json",
+    "report_sha256": "f9a6e411deef0b00b59c70ff4084f5ec95c8279142668c38756c6212d3b3e0f2",
+    "evidence_manifest": "audit/reality/raw/elastic-ssh-08-pilot/pilot01/evidence-manifest.json",
+    "evidence_manifest_sha256": "f40208bfed311ec2b3903d6eed89770821af9a4e9e7a78aa103907c18a9b2f50",
+    "blockers": []
+  }
+}

@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "worker": "R04",
+  "mission": "OMEGAVPS Project Reality",
+  "lane": "infrastructure04 sandbox resolver repair and retained05 real-process probe",
+  "status": "HARNESS_REPAIR_VERIFIED_LIVE_PROBE_FAIL_RETAINED05",
+  "readiness": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "recorded_date": "2026-12-07",
+  "recorded_timezone": "Asia/Calcutta",
+  "summary": "Loopback-only files-based localhost resolution is repaired and tested in the actual sandbox builder. Two separate infrastructure04 live attempts reused the exact retained05 binaries; both reached real Sentry startup and failed heartbeat registration. The diagnostic rerun distinguishes a source-proven agent startup-frame/registration incompatibility from subsequent DDoS request-accounting exhaustion. No production source was edited. Overall live acceptance remains FAIL, with seven checks blocked.",
+  "authorization_and_scope": {
+    "runtime_source_edits": 0,
+    "modified_repo_files": [
+      "scripts/reality/infrastructure_probe.py",
+      "scripts/reality/test_infrastructure_localhost.py"
+    ],
+    "new_evidence_paths": [
+      "audit/reality/raw/infrastructure04-20261207-dd720ec6/",
+      "audit/reality/raw/infrastructure04b-20261207-e84278c3/",
+      "audit/reality/workers/infrastructure-04-result.json"
+    ],
+    "commands": [
+      "ms-offload \"msc status >/dev/null && python3 run_infrastructure04.py\"",
+      "ms-offload \"msc status >/dev/null && python3 run_infrastructure04b.py\"",
+      "ms-pull (from each dedicated stage)"
+    ],
+    "all_shell_commands_offloaded": true,
+    "no_installs": true,
+    "no_policy_changes": true,
+    "no_secret_rotation_or_production_state_access": true
+  },
+  "harness": {
+    "original_helper_sha256": "8c08761b8a037799567ef1b5f76b49641ca939c5557e53a36afec9f31046efc8",
+    "resolver_only_tested_helper_sha256": "51bc5ca0b6282bc1b340e5cf11439e8d98e5f22e4632dfdf84f163756aa240d6",
+    "final_tested_helper": {
+      "path": "scripts/reality/infrastructure_probe.py",
+      "bytes": 48425,
+      "sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+      "exact_executed_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/infrastructure_probe.py"
+    },
+    "final_tested_regression": {
+      "path": "scripts/reality/test_infrastructure_localhost.py",
+      "bytes": 9521,
+      "sha256": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d",
+      "exact_executed_copy": "audit/reality/raw/infrastructure04b-20261207-e84278c3/test_infrastructure_localhost.py"
+    },
+    "changes": [
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "line": 773,
+        "change": "Nine added builder lines exclusively create hosts containing 127.0.0.1 localhost and ::1 localhost, and nsswitch.conf containing hosts: files. Files are created exclusively, mode0400, and individually read-only bound into private /etc. No host resolver/NSS settings or resolv.conf are imported."
+      },
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "line": 434,
+        "change": "Preserve non-JSON HTTP error status and response headers instead of masking 403 as JSONDecodeError. The response body stays withheld; only a fixed synthetic error/status is returned. Successful HTTP responses still require valid JSON, and raw=True behavior is preserved. Record only allowlisted DDoS status values."
+      },
+      {
+        "path": "scripts/reality/infrastructure_probe.py",
+        "line": 320,
+        "change": "Expose six fixed boolean markers from retained last8192 log bytes, never raw log text. This identifies successful agent WS connection and subsequent loss without credential disclosure."
+      }
+    ],
+    "current_repo_files_match_tested_bytes": true,
+    "preserved_constraints": [
+      "--unshare-user, --unshare-net, --unshare-pid, --unshare-ipc, --unshare-uts",
+      "--cap-drop ALL; --die-with-parent; private tmpfs root",
+      "read-only packet and system runtime mounts; private writable work/tmp only",
+      "--clearenv; generated disposable credentials/state",
+      "mandatory original pre-application isolation gate; no host/public/unisolated fallback",
+      "TLS certificate validation enabled; no insecure-TLS environment flags",
+      "bounded deadlines/output budgets/process cleanup unchanged"
+    ]
+  },
+  "provenance": {
+    "immutable05_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "source_files": 752,
+    "gofmt_inputs": 108,
+    "independent_format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+    "all_752_formatted_source_hashes_match_oracle_before_and_after_run": true,
+    "manifest_source_files": 694,
+    "manifest_scope": "Compiled Go/config source subset; all752 formatted archive entries checked independently by driver",
+    "manifest_sha256": "45dabf5e4a08d1d98b6abf3ce6fad1e9ce957d7fb7daf773d06ad40ec3f7907c",
+    "build_receipt_sha256": "392de7f4df0ade18af73f40c3783c4afee750794bf7b1af8252129229a074d56",
+    "build_id": "infrastructure03-20261207-cfb3d6c4-source05-bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+    "retained_bundle": {
+      "path": "audit/reality/raw/infrastructure-03-20261207-cfb3d6c4/infrastructure03-20261207-cfb3d6c4-compiled-bundle.tar.gz",
+      "bytes": 26804491,
+      "sha256": "0d14a909447407ecd4a3d50535df061dddc3d8aa2e2dbc3c6a9a532b6080ee71"
+    },
+    "binaries": {
+      "nexus": {
+        "bytes": 31491897,
+        "sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323"
+      },
+      "sentry": {
+        "bytes": 12454427,
+        "sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd"
+      }
+    },
+    "no_rebuilds_or_downloads": true,
+    "helper_deviation": "Corrected helper is explicitly outside the retained05 source tree and copied into the private runtime packet. It is separately hashed in evidence. The original helper remains in the unchanged frozen05 source map. No claim that the corrected helper was part of the original compiled archive.",
+    "original_build_limit": "Reuse of source-bound cached Go1.26.3 two-CPU build on registered node12, as recorded in infrastructure03; not an independent rebuild or release attestation.",
+    "compiled_source_evidence": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "compiled_source_sha256": "92ddc6022f15689e68856ec097a731065f9f42ce7e20b71d66874b08d2567cb8",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__main.go.txt"
+      },
+      {
+        "path": "nexus/cmd/server/middleware/middleware.go",
+        "compiled_source_sha256": "397ff85da379630b8c1f154ecbecccae8f2b0d7b7cbce1dfdcfaea2e2f7c6a8d",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__middleware__middleware.go.txt"
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "compiled_source_sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__cmd__server__ws.go.txt"
+      },
+      {
+        "path": "nexus/internal/ddos/detector.go",
+        "compiled_source_sha256": "06014f3cae75198d38d2139a53dcb8a720ea29b942447eda8b0eb7a9aa346efb",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__detector.go.txt"
+      },
+      {
+        "path": "nexus/internal/ddos/engine.go",
+        "compiled_source_sha256": "2333bb899dc875bfe3525f885234fce80a84ffa484c91f494a513e5ab5d74669",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-nexus__internal__ddos__engine.go.txt"
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "compiled_source_sha256": "a8043e5fae11d4cb95c9d7cc45ee6fc7735be5ed147f83060713db4b702dd11b",
+        "raw_evidence": "audit/reality/raw/infrastructure04b-20261207-e84278c3/compiled05-sentry__cmd__agent__main.go.txt"
+      }
+    ]
+  },
+  "execution": {
+    "actual_head": "vps-5a8c6940",
+    "head_identity_limit": "Head-reported hostname plus authenticated ms-offload execution; not physical-host attestation",
+    "parent_wrapper": "Root creates fresh mode0700 staging, verifies bundle/source/binary/helper hashes, chowns to existing nobody, then child clears supplementary groups, sets real/effective/saved uid/gid65534, asserts zero CapEff/CapPrm and at most two-CPU affinity before unmodified mandatory gates and bwrap launch.",
+    "unprivileged_identity": {
+      "CapEff": 0,
+      "CapPrm": 0,
+      "gid": 65534,
+      "groups": [],
+      "uid": 65534
+    },
+    "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "namespace_observation": {
+      "elapsed_seconds": 0.0011,
+      "observed": {
+        "effective_capabilities": 0,
+        "interfaces": [
+          "lo"
+        ],
+        "netns": "net:[4026532549]",
+        "pidns": "pid:[4026532548]",
+        "read_only_packet": true
+      },
+      "status": "PASS"
+    },
+    "private_listeners_only": "Namespace has only lo and no outward IPv4/IPv6 routes; application wildcard listeners remain confined to private net namespace."
+  },
+  "attempts": [
+    {
+      "run_id": "infrastructure04-20261207-dd720ec6",
+      "status": "PROBE_FAIL",
+      "helper_sha256": "51bc5ca0b6282bc1b340e5cf11439e8d98e5f22e4632dfdf84f163756aa240d6",
+      "test_sha256": "ff6ba6714c7ac3da27f68bad264b1d259ccfe2c35deb316a36bacf6b85399728",
+      "raw_directory": "audit/reality/raw/infrastructure04-20261207-dd720ec6/",
+      "focus_old_exit": 1,
+      "focus_fixed_exit": 0,
+      "live_exit": 1,
+      "heartbeats": {
+        "elapsed_seconds": 25.0165,
+        "exception": "AssertionError",
+        "reason": "deadline waiting for two authenticated heartbeat identities: JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "status": "FAIL"
+      },
+      "cleanup": {
+        "elapsed_seconds": 3.0108,
+        "observed": {
+          "all_groups_gone": true,
+          "count": 3
+        },
+        "status": "PASS"
+      },
+      "outer_cleanup": true,
+      "source_and_binaries_unchanged": true
+    },
+    {
+      "run_id": "infrastructure04b-20261207-e84278c3",
+      "status": "PROBE_FAIL",
+      "helper_sha256": "a697ab8dbc0cbcfce8a32fb4abc1f852d66f43bfcf552f3579c5325fa163a91a",
+      "test_sha256": "5a4785822af735c6732f83db0352c6eb657d23ccac6d0f59816ed559cc77a13d",
+      "driver_sha256": "c002966cb05258a0610240c754bb8e27930b5e208a9e36ce98f1f3ec6bcc130b",
+      "raw_directory": "audit/reality/raw/infrastructure04b-20261207-e84278c3/",
+      "focus_old_exit": 1,
+      "focus_fixed_exit": 0,
+      "live_exit": 1,
+      "heartbeats": {
+        "elapsed_seconds": 25.0186,
+        "exception": "AssertionError",
+        "reason": "deadline waiting for two authenticated heartbeat identities: AssertionError: expected HTTP 200, got 403",
+        "status": "FAIL"
+      },
+      "cleanup": {
+        "elapsed_seconds": 3.0305,
+        "observed": {
+          "all_groups_gone": true,
+          "count": 3
+        },
+        "status": "PASS"
+      },
+      "outer_cleanup": true,
+      "source_and_binaries_unchanged": true
+    }
+  ],
+  "focused_regression": {
+    "applications_launched": 0,
+    "old_helper": {
+      "exit_code": 1,
+      "checks": {
+        "files_only_read_only_names": {
+          "exception": "FileNotFoundError",
+          "reason": "[Errno 2] No such file or directory: '/etc/hosts'",
+          "status": "FAIL"
+        },
+        "http_error_reporting": {
+          "exception": "JSONDecodeError",
+          "reason": "Expecting value: line 1 column 1 (char 0)",
+          "status": "FAIL"
+        },
+        "isolation": {
+          "observed": {
+            "effective_capabilities": 0,
+            "interfaces": [
+              "lo"
+            ],
+            "netns": "net:[4026532549]",
+            "pidns": "pid:[4026532548]",
+            "read_only_packet": true
+          },
+          "status": "PASS"
+        },
+        "localhost_resolution": {
+          "exception": "AssertionError",
+          "reason": "isolated localhost resolution failed: [Errno -3] Temporary failure in name resolution",
+          "status": "FAIL"
+        },
+        "no_outward_route": {
+          "observed": {
+            "attempts": [
+              {
+                "errno": 101,
+                "family": 2
+              },
+              {
+                "errno": 101,
+                "family": 10
+              }
+            ],
+            "listeners": 0,
+            "packets_sent": 0
+          },
+          "status": "PASS"
+        }
+      }
+    },
+    "fixed_helper": {
+      "exit_code": 0,
+      "checks": {
+        "files_only_read_only_names": {
+          "observed": {
+            "hosts_read_only": true,
+            "nss_files_only": true,
+            "resolver_supplied": false,
+            "unknown_name_rejected": true
+          },
+          "status": "PASS"
+        },
+        "http_error_reporting": {
+          "observed": {
+            "cases": 4,
+            "error_status_preserved": true,
+            "real_http_requests": 0,
+            "success_json_still_required": true
+          },
+          "status": "PASS"
+        },
+        "isolation": {
+          "observed": {
+            "effective_capabilities": 0,
+            "interfaces": [
+              "lo"
+            ],
+            "netns": "net:[4026532549]",
+            "pidns": "pid:[4026532548]",
+            "read_only_packet": true
+          },
+          "status": "PASS"
+        },
+        "localhost_resolution": {
+          "observed": {
+            "addresses": [
+              "127.0.0.1",
+              "::1"
+            ],
+            "cases": 18
+          },
+          "status": "PASS"
+        },
+        "no_outward_route": {
+          "observed": {
+            "attempts": [
+              {
+                "errno": 101,
+                "family": 2
+              },
+              {
+                "errno": 101,
+                "family": 10
+              }
+            ],
+            "listeners": 0,
+            "packets_sent": 0
+          },
+          "status": "PASS"
+        }
+      }
+    },
+    "meaningful_cases": [
+      "18 localhost getaddrinfo cases across IPv4/IPv6/unspecified, TCP/UDP, ports0/1/65535; require both and only loopback addresses",
+      "IPv4/IPv6 reserved-documentation UDP route-selection rejects with ENETUNREACH; no send, no listener",
+      "exact hosts/NSS content, read-only mounts, no resolv.conf, unknown.invalid name rejected through files-only lookup",
+      "stubbed HTTP403 nonJSON preserves status/DDOS header and closes connection; raw403 unchanged; malformed200 still rejected; valid200 JSON unchanged"
+    ],
+    "no_sleeps_or_retries_added": true
+  },
+  "protocol_checks": {
+    "counts": {
+      "PASS": 13,
+      "FAIL": 1,
+      "BLOCKED": 7
+    },
+    "passed": [
+      "cleanup",
+      "device_admin_denied",
+      "enrollment",
+      "enrollment_replay",
+      "health",
+      "http_admin_auth",
+      "http_no_auth",
+      "http_wrong_auth",
+      "isolation",
+      "manifest",
+      "nexus_process",
+      "sentry_processes",
+      "tls_verification"
+    ],
+    "failed": {
+      "heartbeats": {
+        "elapsed_seconds": 25.0186,
+        "exception": "AssertionError",
+        "reason": "deadline waiting for two authenticated heartbeat identities: AssertionError: expected HTTP 200, got 403",
+        "status": "FAIL"
+      }
+    },
+    "blocked": [
+      "disconnect",
+      "disconnect_process_stopped",
+      "exec_false",
+      "exec_timeout",
+      "exec_true",
+      "multi_peer_exec",
+      "timeout_process_stopped"
+    ],
+    "details": {
+      "health": "Real Nexus reports statusok and exact generated nexusID.",
+      "tls": "Trusted test certificate succeeds; empty trust store rejects. Agents run WSS with certificate verification enabled and supplied SSL_CERT_FILE; both record successful WS connection.",
+      "http_auth": "Anonymous and wrong bearer each401; generated administrator200; individually redeemed device credential cannot read administrator endpoint401.",
+      "enrollment": "Two signed invites produce distinct typed device credentials and expected groups/IDs with no-store response; replay rejected409.",
+      "real_processes": "One actual Nexus and two distinct Sentry ELF processes verified through /proc executable hashes.",
+      "not_claimed": "No successful heartbeat registration, command execution/results, timeout child cancellation, or disconnect cancellation. Those assertions remain present and blocked by prerequisites."
+    }
+  },
+  "findings": [
+    {
+      "id": "INFRA04-HARNESS01",
+      "status": "FIXED_AND_RED_GREEN_VERIFIED",
+      "title": "Private sandbox omitted local name service files",
+      "evidence": "Old supplied builder fails18-case localhost check with gaierror and lacks /etc/hosts. Corrected builder passes all resolution/negative-routing/read-only tests, and live health/TLS/enrollment now pass.",
+      "repair_scope": "Only generated loopback hosts and files-only nsswitch read-only mounts."
+    },
+    {
+      "id": "INFRA04-HARNESS02",
+      "status": "FIXED_AND_RED_GREEN_VERIFIED",
+      "title": "Non-JSON HTTP rejection was masked by JSONDecodeError",
+      "evidence": "Initial04 heartbeat failure ended with JSONDecodeError despite recorded403. Four-case isolated regression fails old helper and passes corrected helper. Diagnostic rerun now reports expectedHTTP200,got403 with explicit X-DDoS-Status blocked.",
+      "repair_scope": "Retain HTTP status with fixed nonsecret error envelope for non2xx nonJSON; no change to success validation or application responses."
+    },
+    {
+      "id": "INFRA04-RUNTIME01",
+      "status": "UNREPAIRED_OUTSIDE_HARNESS_SCOPE",
+      "confidence": "HIGH_SOURCE_TRACE_WITH_LIVE_CORROBORATION",
+      "title": "Sentry sends privileged startup frames before required heartbeat registration",
+      "source_evidence": [
+        {
+          "path": "sentry/cmd/agent/main.go",
+          "lines": [
+            1965,
+            1970,
+            1972,
+            2025,
+            2027,
+            2037,
+            2185,
+            2193,
+            2928,
+            2932,
+            2937
+          ],
+          "explanation": "Connection is published then advertiseStorage/readLoop run; readLoop sends startup state and lifespan immediately. Heartbeat is only scheduled by independent one-second ticker. In this harness storage is disabled, so startup state/lifespan still precede registration."
+        },
+        {
+          "path": "nexus/cmd/server/ws.go",
+          "lines": [
+            40,
+            50,
+            223,
+            224,
+            225,
+            226,
+            229,
+            241,
+            248,
+            254
+          ],
+          "explanation": "All nonheartbeat/device-registration privileged frames require registered deviceReady. An initial startup state/lifespan produces unauthorized and returns, closing connection before heartbeat binds/registers."
+        }
+      ],
+      "live_corroboration": {
+        "agent_ws_connected_markers": [
+          {
+            "name": "probe-peer-1-42d1f51b",
+            "ws_connected": true,
+            "ws_connection_lost": true,
+            "ws_dial_failed": true
+          },
+          {
+            "name": "probe-peer-2-b8727979",
+            "ws_connected": true,
+            "ws_connection_lost": true,
+            "ws_dial_failed": true
+          }
+        ],
+        "first_relay_seconds_until_close": 0.039414235041476786,
+        "empty_node_list_200_observations": 48
+      },
+      "limits": "TLS application payloads were not decrypted/captured; the exact first wire frame is established by source ordering, corroborated by successful-then-lost WS markers and empty node lists, not a decrypted packet transcript. Concurrent heartbeat scheduling can theoretically win after a long scheduler stall; production must enforce explicit ordering.",
+      "smallest_concrete_repair": "Agent owner should write the full authenticated initial heartbeat to each new connection before publishing it to other producers or sending storage/startup/lifespan frames; abort connection on failed initial write. Retain Nexus fail-closed registration/origin checks.",
+      "failing_regression_proposal": "Exercise actual Sentry connect path against strict WS fixture: first frame on every connection must be authenticated heartbeat, then startup/state/lifespan; include reconnect and storage-enabled path. Do not widen anonymous frame permissions."
+    },
+    {
+      "id": "INFRA04-RUNTIME02",
+      "status": "UNREPAIRED_OUTSIDE_HARNESS_SCOPE",
+      "confidence": "CONFIRMED_SOURCE_AND_EXPLICIT_LIVE_REJECTION",
+      "title": "DDoS request path leaks connection-table entries until legitimate traffic is blocked",
+      "source_evidence": [
+        {
+          "path": "nexus/internal/ddos/engine.go",
+          "lines": [
+            124,
+            125,
+            132,
+            207,
+            208,
+            264
+          ],
+          "explanation": "EvaluateRequest acquires connTable.Connect per HTTP request, default limit64; expects caller to Disconnect."
+        },
+        {
+          "path": "nexus/cmd/server/middleware/middleware.go",
+          "lines": [
+            230,
+            234,
+            243,
+            245,
+            247,
+            267
+          ],
+          "explanation": "DDoS wrapper calls EvaluateRequest but never Disconnect on success/error/upgrade completion; ActionBlock produces matching403 body/header."
+        },
+        {
+          "path": "nexus/internal/ddos/detector.go",
+          "lines": [
+            280,
+            284,
+            287,
+            292,
+            296,
+            297
+          ],
+          "explanation": "Each successful Connect increments stored per-IP counter; only Disconnect decrements."
+        },
+        {
+          "path": "nexus/cmd/server/main.go",
+          "lines": [
+            3586,
+            3588,
+            3602,
+            7170
+          ],
+          "explanation": "Frozen production server enables default engine outside Auth without ConnState cleanup."
+        }
+      ],
+      "live_evidence": {
+        "first_block": {
+          "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+          "bytes": 35,
+          "ddos_status": "blocked",
+          "elapsed_seconds": 0.0128,
+          "event": "http",
+          "monotonic": 692721.626970586,
+          "route": "/internal/nodes",
+          "status": 403
+        },
+        "completed_http_before_first_block": 56,
+        "relay_connections_before_first_block": 8,
+        "sum": 64,
+        "default_cap": 64,
+        "body_sha256": "136e4d66ed9140c58bd85c55f845416492a11105fa31a8100e52cdf847ce0580",
+        "empty_nodes_before_block": true
+      },
+      "limits": "Eight relay connections are TCP evidence; each individual upgrade response was not separately exported. Both agents have successful-WS markers. The observed count64 and explicitDDoS403 corroborate the source leak; no production configuration is weakened to bypass it.",
+      "smallest_concrete_repair": "DDoS owner must balance every successful connection/request acquisition exactly once, including rate-limit/error/upgrade paths, or track real connection lifetime through ConnState. Failed acquisition must never decrement another request. Do not add an unconditional Disconnect defer after a potentially failed acquisition.",
+      "failing_regression_proposal": "More than64 sequential completed legitimate requests must continue to succeed; simultaneous admission limit still rejects excess active owners; rejected acquisition and all return paths must not leak or release another owner."
+    }
+  ],
+  "cleanup": {
+    "all_application_groups_gone": true,
+    "count": 3,
+    "processes": [
+      {
+        "name": "nexus",
+        "pid": 3,
+        "group_gone": true,
+        "returncode": -9,
+        "exe_sha256": "d33edace13cd83867b895785029da4533ff0e4f2c04b656c799b6e31c17ad323",
+        "log_bytes": 34166,
+        "log_overflow": false,
+        "log_sha256": "9b1225a0e38b3830b4e70dd77346325db36bdfbafd16d08d010cb11f36d7e3f6",
+        "log_markers": {
+          "heartbeat_write_failed": false,
+          "tls_name_mismatch": false,
+          "tls_unknown_authority": false,
+          "ws_connected": false,
+          "ws_connection_lost": false,
+          "ws_dial_failed": false
+        },
+        "log_marker_scope": "retained last 8192 bytes; booleans only"
+      },
+      {
+        "name": "probe-peer-1-42d1f51b",
+        "pid": 13,
+        "group_gone": true,
+        "returncode": 0,
+        "exe_sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd",
+        "log_bytes": 4102,
+        "log_overflow": false,
+        "log_sha256": "1ab4470aaf3e9c69580ee2788308fc576e1c7b02c898832e979dc3fe989e930c",
+        "log_markers": {
+          "heartbeat_write_failed": false,
+          "tls_name_mismatch": false,
+          "tls_unknown_authority": false,
+          "ws_connected": true,
+          "ws_connection_lost": true,
+          "ws_dial_failed": true
+        },
+        "log_marker_scope": "retained last 8192 bytes; booleans only"
+      },
+      {
+        "name": "probe-peer-2-b8727979",
+        "pid": 24,
+        "group_gone": true,
+        "returncode": 0,
+        "exe_sha256": "d8410e29319fded0cb9f8c4e88b5f9031a08459ee910819d6fe14cdd576947cd",
+        "log_bytes": 4029,
+        "log_overflow": false,
+        "log_sha256": "293928aba6d9c8d0a4176ec8e3a3537bb1cb6bbfc954b908a4c356ae8ceed7e7",
+        "log_markers": {
+          "heartbeat_write_failed": false,
+          "tls_name_mismatch": false,
+          "tls_unknown_authority": false,
+          "ws_connected": true,
+          "ws_connection_lost": true,
+          "ws_dial_failed": true
+        },
+        "log_marker_scope": "retained last 8192 bytes; booleans only"
+      }
+    ],
+    "nexus_exit_limit": "Nexus required normal harness SIGKILL fallback (returncode -9); this is not a graceful-shutdown success claim. Both agents exited0; all groups were reaped/gone.",
+    "namespace_supervisor": {
+      "deadline_or_output_bound_hit": false,
+      "output_overflow": false,
+      "pid": 2191778,
+      "pid_scope": "host namespace supervisor",
+      "reaped": true,
+      "returncode": 1,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "inner_temporary_state_removed": true,
+    "outer_private_staging_removed": true,
+    "focused_temporary_state_removed": true,
+    "failed03_and_first04_preserved": true,
+    "infrastructure03_report_unchanged": true
+  },
+  "raw_indexes": [
+    {
+      "run_id": "infrastructure04-20261207-dd720ec6",
+      "path": "audit/reality/raw/infrastructure04-20261207-dd720ec6/artifact-index.json",
+      "bytes": 4082,
+      "sha256": "4417e421819dd02d9fd514946a0618e81f020f56adbe5eca425ef2c14ff7ed6e",
+      "files": 21
+    },
+    {
+      "run_id": "infrastructure04b-20261207-e84278c3",
+      "path": "audit/reality/raw/infrastructure04b-20261207-e84278c3/artifact-index.json",
+      "bytes": 6293,
+      "sha256": "4ef58def57bc4bf2bfbd241bf04749c910131b308f30a2871510e13f676340c3",
+      "files": 33
+    }
+  ],
+  "limits": [
+    "One head/private network namespace with two real agents; not physical multi-host evidence.",
+    "Optional physical-multi-host, mTLS client-auth, privileged LXC/storage capabilities remain BLOCKED.",
+    "No shell/local tests, installations, policy/sysctl changes, public binds, production state/credentials, root application execution, or unisolated fallback. Only disposable root parent staging/drop wrapper runs privileged.",
+    "Log markers reflect bounded retained last8192 bytes; absence does not prove an event never occurred. Raw log text/credential values are intentionally withheld.",
+    "Source binding is exact to retained05 and independent formatting oracle, not the evolving current production tree.",
+    "Overall live acceptance remains FAIL until production owners repair startup registration and DDoS accounting in a new source-bound build."
+  ]
+}

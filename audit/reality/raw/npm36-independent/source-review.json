@@ -1,0 +1,250 @@
+{
+  "reviewed_full_current_and_preserved_preimage": [
+    {
+      "path": "npm-package/bin/fabric.js",
+      "before_sha256": "401211596c4be5bb8d966cb66f9b7dc71d925c4ea2313fb1ec6cd6d2762959bd",
+      "after_sha256": "cd2bee934a5e3872af891719b9ccaed98f702a03faca10eb3fee04658b6fabca"
+    },
+    {
+      "path": "npm-package/bin/download.js",
+      "before_sha256": "b5c867348974ddfef353be346efc680173ab1354bf62e3fff8d440eba3d43252",
+      "after_sha256": "4e0329019819b97127637ce8bb96d224e610d9096431e88408d6390496b9285e"
+    },
+    {
+      "path": "npm-package/bin/connect.js",
+      "before_sha256": "2f8bd7cb47aae6882f8ec6adf0476c200fd58aa91695202295c1b585d8e0c967",
+      "after_sha256": "368a92fb40b6f603ca3f37095950bfb66aeb6ced0660ad65b2d03f4e88306c9c"
+    },
+    {
+      "path": "npm-package/bin/server.js",
+      "before_sha256": "bba254acdb155c0066bedcacca17fd1b16d2e4ec9bf3b8267be85cd43771b0b4",
+      "after_sha256": "4e80683718307cd59835185a6d54bfae8a21d489f0cf638f7fb79ff976c44a8d"
+    },
+    {
+      "path": "npm-package/bin/agent.js",
+      "before_sha256": "3c9c1368ae2c12390dd5680faceaed344e717bad5f26946f4eadd5bcbc4074ed",
+      "after_sha256": "6d1bc4a74ede1e98269f1290544064099030315d2b69f836c14a8b710d033847"
+    }
+  ],
+  "new_modules": [
+    "artifacts.js",
+    "child.js"
+  ],
+  "entrypoint_mapping": {
+    "fabric": "./bin/fabric.js",
+    "fabric-connect": "./bin/connect.js",
+    "fabric-server": "./bin/server.js",
+    "fabric-agent": "./bin/agent.js"
+  },
+  "behavior": {
+    "artifacts": "Explicit five-platform map. Windows x64 is client-only; Windows arm64 fails. All resolution is bin-relative and statSync(isFile), not file authentication.",
+    "postinstall": "Checks all mapped roles, chmods Unix files, surfaces missing files/chmod failure and exits nonzero; no download/repair claim.",
+    "child": "Shared spawn, inherited stdio, once(error/exit), SIGINT/SIGTERM forwarding and listener detachment. Native integer exit passes through; signal-only exit becomes128+signal.",
+    "connect": "Resolves packaged client, prepends tunnel, preserves remaining argv and parent env.",
+    "server": "Resolves packaged server and sends --port plus selected value; does not forward arbitrary extra server flags.",
+    "agent": "Resolves packaged sentry; --token overrides NEXUS_AUTH_TOKEN; no development token fallback; missing token fails before spawn. Native argv empty; credential sent via env.",
+    "computer": "Resolves sentry; positional URL/token, node/group, SENTRY_DISABLE_STORAGE=true and OS-derived CPU/RAM offering without fabricated bandwidth."
+  },
+  "credential_destination_issue": {
+    "wrapper_lines": [
+      {
+        "line": 98,
+        "text": "  const token = args[1];"
+      },
+      {
+        "line": 136,
+        "text": "      SENTRY_CORE_URL: url,"
+      },
+      {
+        "line": 137,
+        "text": "      NEXUS_AUTH_TOKEN: token,"
+      },
+      {
+        "line": 177,
+        "text": "  const token = tokenIdx >= 0 ? args[tokenIdx + 1] : process.env.NEXUS_AUTH_TOKEN;"
+      },
+      {
+        "line": 197,
+        "text": "      SENTRY_CORE_URL: server,"
+      },
+      {
+        "line": 198,
+        "text": "      NEXUS_AUTH_TOKEN: token"
+      }
+    ],
+    "native_context": {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "source_lines": [
+        {
+          "line": 2905,
+          "text": "func main() {"
+        },
+        {
+          "line": 2906,
+          "text": "\t// Service install mode"
+        },
+        {
+          "line": 2907,
+          "text": "\tif len(os.Args) > 1 {"
+        },
+        {
+          "line": 2908,
+          "text": "\t\tswitch os.Args[1] {"
+        },
+        {
+          "line": 2909,
+          "text": "\t\tcase \"install\":"
+        },
+        {
+          "line": 2910,
+          "text": "\t\t\tbinary, _ := os.Executable()"
+        },
+        {
+          "line": 2911,
+          "text": "\t\t\tid := os.Getenv(\"SENTRY_NODE_ID\")"
+        },
+        {
+          "line": 2912,
+          "text": "\t\t\tif id == \"\" {"
+        },
+        {
+          "line": 2913,
+          "text": "\t\t\t\tid = \"vps-unknown\""
+        },
+        {
+          "line": 2914,
+          "text": "\t\t\t}"
+        },
+        {
+          "line": 2915,
+          "text": "\t\t\tnexus := os.Getenv(\"NEXUS_ADDR\")"
+        },
+        {
+          "line": 2916,
+          "text": "\t\t\tif nexus == \"\" {"
+        },
+        {
+          "line": 2917,
+          "text": "\t\t\t\tnexus = \"localhost:9090\""
+        },
+        {
+          "line": 2918,
+          "text": "\t\t\t}"
+        },
+        {
+          "line": 2919,
+          "text": "\t\t\ttok := os.Getenv(\"NEXUS_AUTH_TOKEN\")"
+        },
+        {
+          "line": 2920,
+          "text": "\t\t\tfmt.Println(platform.InstallService(binary, id, nexus, tok))"
+        },
+        {
+          "line": 2921,
+          "text": "\t\t\treturn"
+        },
+        {
+          "line": 2922,
+          "text": "\t\tcase \"remove\":"
+        },
+        {
+          "line": 2923,
+          "text": "\t\t\tfmt.Println(platform.RemoveService())"
+        },
+        {
+          "line": 2924,
+          "text": "\t\t\treturn"
+        },
+        {
+          "line": 2925,
+          "text": "\t\t}"
+        },
+        {
+          "line": 2926,
+          "text": "\t}"
+        },
+        {
+          "line": 2927,
+          "text": ""
+        },
+        {
+          "line": 2928,
+          "text": "\tnodeID := os.Getenv(\"SENTRY_NODE_ID\")"
+        },
+        {
+          "line": 2929,
+          "text": "\tif nodeID == \"\" {"
+        },
+        {
+          "line": 2930,
+          "text": "\t\tnodeID = \"vps-unknown\""
+        },
+        {
+          "line": 2931,
+          "text": "\t}"
+        },
+        {
+          "line": 2932,
+          "text": "\tauthToken := os.Getenv(\"NEXUS_AUTH_TOKEN\")"
+        },
+        {
+          "line": 2933,
+          "text": "\tnexusAddr := os.Getenv(\"NEXUS_ADDR\")"
+        },
+        {
+          "line": 2934,
+          "text": "\tif nexusAddr == \"\" {"
+        },
+        {
+          "line": 2935,
+          "text": "\t\tnexusAddr = \"localhost:9090\""
+        },
+        {
+          "line": 2936,
+          "text": "\t}"
+        },
+        {
+          "line": 2937,
+          "text": "\tnodeGroup := os.Getenv(\"SENTRY_GROUP\")"
+        },
+        {
+          "line": 2938,
+          "text": "\tif nodeGroup == \"\" {"
+        },
+        {
+          "line": 2939,
+          "text": "\t\tnodeGroup = \"default\""
+        },
+        {
+          "line": 2940,
+          "text": "\t}"
+        },
+        {
+          "line": 2941,
+          "text": ""
+        },
+        {
+          "line": 2942,
+          "text": "\tnodeServices := os.Getenv(\"SENTRY_SERVICES\")"
+        },
+        {
+          "line": 2943,
+          "text": "\tnodeOffering := os.Getenv(\"SENTRY_OFFERING\")"
+        },
+        {
+          "line": 2944,
+          "text": "\ta := newAgent(nodeID, authToken, nodeGroup, nexusAddr, nodeServices, nodeOffering)"
+        },
+        {
+          "line": 2945,
+          "text": ""
+        }
+      ],
+      "no_SENTRY_CORE_URL_reference": true
+    },
+    "preexisting": true,
+    "interpretation": "Supplied URL is written to SENTRY_CORE_URL, which this native source never reads. NEXUS_ADDR remains inherited or defaults localhost:9090. Original fixtures assert the unused variable, not destination consumed by agent."
+  },
+  "original_fixture_caveat": "Current helper files are fallback-loaded only when absent preimages are requested. Preserved original entrypoints import only Node builtins, not new helpers, so original control exercises original code paths. It remains a fixture comparison, not historical binary/build provenance."
+}

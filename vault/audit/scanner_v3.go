@@ -27,29 +27,50 @@ func main() {
 	if flag.NArg() > 0 {
 		root = flag.Arg(0)
 	}
+	var valid bool
+	root, valid = scanRoot(root)
+	if !valid {
+		finishScan()
+		return
+	}
 
-	excludeDirs := map[string]bool{".claude": true, ".git": true, "vault/audit": true}
-
-	// Count files
 	goFiles := []string{}
-	filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
+	walkErr := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			scanErrors = append(scanErrors, err)
+			return nil
+		}
+		if info.IsDir() {
+			if excludedDirectory(root, path) {
+				excludedDirs++
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		// Do not follow links or silently claim their targets were scanned.
+		if info.Mode()&os.ModeSymlink != 0 {
+			if strings.HasSuffix(path, ".go") {
+				candidateFiles++
+			}
+			scanErrors = append(scanErrors, fmt.Errorf("symbolic link not followed: %s", path))
 			return nil
 		}
 		if !strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		rel, _ := filepath.Rel(root, path)
-		for d := range excludeDirs {
-			if strings.Contains(rel, d) {
-				return nil
-			}
+		candidateFiles++
+		if !info.Mode().IsRegular() {
+			scanErrors = append(scanErrors, fmt.Errorf("not a regular Go source file: %s", path))
+			return nil
 		}
-		goFiles = append(goFiles, rel)
+		goFiles = append(goFiles, path)
 		return nil
 	})
+	if walkErr != nil {
+		scanErrors = append(scanErrors, walkErr)
+	}
 
-	fmt.Printf("🔍 Scanning %d Go files for ALL mock/stub/fake/dummy/placeholder patterns...\n\n", len(goFiles))
+	fmt.Printf("🔍 Scanning %d Go files for mock/stub/fake/dummy/placeholder candidates...\n\n", len(goFiles))
 
 	for _, f := range goFiles {
 		scanFile(f)
@@ -115,19 +136,23 @@ func main() {
 	for _, f := range allFindings {
 		fmt.Printf("[%s] %s:%d — %s\n", f.Category, f.File, f.Line, f.Detail)
 	}
+	finishScan()
 }
 
 func scanFile(path string) {
 	data, err := os.ReadFile(path)
 	if err != nil {
+		scanErrors = append(scanErrors, err)
 		return
 	}
 
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, path, data, parser.ParseComments)
 	if err != nil {
+		scanErrors = append(scanErrors, err)
 		return
 	}
+	scannedFiles++
 
 	isTest := strings.HasSuffix(path, "_test.go")
 	text := string(data)
@@ -437,7 +462,7 @@ func scanFile(path string) {
 		}
 	}
 
-	// ===== PASS 9: Production code returning always-success =====
+	// ===== PASS 9: Literal success candidates requiring control-flow review =====
 	ast.Inspect(f, func(n ast.Node) bool {
 		cl, ok := n.(*ast.CompositeLit)
 		if !ok {
@@ -456,7 +481,7 @@ func scanFile(path string) {
 			if id, ok := kv.Value.(*ast.Ident); ok && id.Name == "true" {
 				pos := fset.Position(cl.Pos())
 				if !isTest {
-					add(path, pos.Line, "SUCCESS_TRUE_PROD", "production CommandResult always returns Success: true")
+					add(path, pos.Line, "SUCCESS_TRUE_PROD", "literal Success: true; result type and reachable failure paths require review")
 				}
 			}
 		}
@@ -473,8 +498,6 @@ func scanFile(path string) {
 			}
 		}
 	}
-
-
 
 	// ===== PASS 12: Named types with "configurable" or similar (renamed mocks) =====
 	for name, ts := range typeDecls {
@@ -513,7 +536,7 @@ func scanFile(path string) {
 				continue
 			}
 			if vs.Names[0].Name == "_" && len(vs.Values) == 1 {
-			if _, ok := vs.Values[0].(*ast.CallExpr); ok {
+				if _, ok := vs.Values[0].(*ast.CallExpr); ok {
 					// This is var _ Interface = (*Type)(nil) — NOT a mock, skip
 				}
 			}
@@ -530,8 +553,6 @@ func scanFile(path string) {
 			}
 		}
 	}
-
-
 
 	// ===== PASS 17: Empty test structs that match production interfaces =====
 	// Already caught by TEST_NAMED_STRUCT above.
@@ -577,4 +598,51 @@ func countMethods(typeName string, funcs map[string]*ast.FuncDecl) int {
 		}
 	}
 	return count
+}
+
+// These standalone commands report candidates, not proof of mocked behavior.
+var candidateFiles, scannedFiles, excludedDirs int
+var scanErrors []error
+
+func scanRoot(root string) (string, bool) {
+	absolute, err := filepath.Abs(root)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return root, false
+	}
+	info, err := os.Lstat(absolute)
+	if err != nil {
+		scanErrors = append(scanErrors, err)
+		return absolute, false
+	}
+	if !info.IsDir() {
+		scanErrors = append(scanErrors, fmt.Errorf("scan root must be a directory, not a symlink or file: %s", absolute))
+		return absolute, false
+	}
+	return absolute, true
+}
+
+func excludedDirectory(root, path string) bool {
+	if path == root {
+		return false
+	}
+	base := filepath.Base(path)
+	rel, err := filepath.Rel(root, path)
+	return base == ".git" || base == ".claude" || base == "node_modules" ||
+		(err == nil && filepath.ToSlash(rel) == "vault/audit")
+}
+
+func finishScan() {
+	status := "COMPLETE"
+	if len(scanErrors) != 0 {
+		status = "INCOMPLETE"
+	}
+	fmt.Printf("\nSCAN_STATUS=%s candidates=%d scanned=%d failed=%d excluded_dirs=%d\n", status, candidateFiles, scannedFiles, len(scanErrors), excludedDirs)
+	fmt.Println("Findings are review candidates; counts do not establish production behavior.")
+	for _, err := range scanErrors {
+		fmt.Fprintf(os.Stderr, "scan error: %v\n", err)
+	}
+	if len(scanErrors) != 0 {
+		os.Exit(2)
+	}
 }

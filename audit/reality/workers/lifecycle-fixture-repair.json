@@ -1,0 +1,302 @@
+{
+  "schema": "lifecycle-fixture-repair/v1",
+  "worker": "R08-HYP",
+  "date": "2026-12-07",
+  "status": "frozen_pending_master_integration04",
+  "pending_verification": true,
+  "scope": {
+    "writes": [
+      "nexus/internal/lifecycle/harness_test.go",
+      "nexus/internal/lifecycle/result_fixture_test.go",
+      "audit/reality/workers/lifecycle-fixture-repair.json"
+    ],
+    "production_modified": false,
+    "existing_test_assertions_modified": false,
+    "existing_timeouts_modified": false,
+    "shell_commands_run": 0
+  },
+  "root_cause": {
+    "confidence": "confirmed_by_current_source_and_integration03_evidence; post-repair execution not performed",
+    "summary": "The lifecycle fake-cell result pump used origin-free ConnRegistry.DeliverResult, which intentionally always returns false. Validated WebSocket results could not complete dispatch waiters, so workload deployment waited until its existing 30-second timeout.",
+    "source_evidence": [
+      {
+        "path": "nexus/internal/lifecycle/harness_test.go",
+        "version": "before repair",
+        "line": 113,
+        "observation": "pumpCellResults decoded the result then called reg.DeliverResult(res), without the registered node/socket binding."
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "line": 349,
+        "observation": "DeliverResultFrom authenticates the supplied node and exact current socket and matches both against the pending command origin."
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "line": 388,
+        "observation": "DeliverResult(result) intentionally returns false for every origin-free completion."
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "line": 70,
+        "observation": "Production deliverWSResult uses DeliverResultFrom(nodeID, conn, result), with no origin-free fallback."
+      },
+      {
+        "path": "nexus/internal/workload/manager.go",
+        "line": 779,
+        "observation": "Deployment awaits the registry result and reports deploy timeout (30s) if no result arrives."
+      }
+    ],
+    "affected_existing_tests": [
+      "TestKillCellMigratesWorkload",
+      "TestPureDisconnectHealsWorkload",
+      "TestKillMultiCellIntentCompletes",
+      "TestTTLPreDrain",
+      "TestConcurrentCrashStormHeals"
+    ],
+    "storm_qualification": "Raw03 records the 120-second package alarm and lists TestConcurrentCrashStormHeals as still running (59s), with repeated storm workload deploy timeouts. The fixture bug explains dropped completions; absence of additional lifecycle or concurrency defects requires rerun04."
+  },
+  "failure_evidence": {
+    "summary": {
+      "path": "audit/reality/integration-failure-details-03.json",
+      "sha256": "be9065b4d61b923ae59574f5c05646f38282c97f7a2a0fc06a2445bb6e2280a3"
+    },
+    "raw": {
+      "path": "audit/reality/raw/integration-03/node-11--INTEGRATION-03-NEXUS-OTHER-2-407728-1796645416255702455.json.z",
+      "sha256": "c3b746ab1d5179ed2ef72f1392d72c3248fa3efcafe481ae813b58db812cd324",
+      "bytes": 138295,
+      "encoding": "zlib-compressed JSON",
+      "job_id": "INTEGRATION-03-NEXUS-OTHER-2",
+      "job_sha256": "77970ad36c146da2835b332a7131313ce154d7b3dc05602c783f7dd3549b05a0",
+      "binding_status": "bound",
+      "command_index": 1,
+      "exit_code": 1
+    },
+    "observations": [
+      {
+        "stdout_line": 3004,
+        "time": "2026-12-07T20:08:46.656561127+08:00",
+        "output": "2026/12/07 20:08:46 ERROR Failed to redistribute workload workload_id=wl-migrate-test target=cell-b err=\"deploy timeout (30s)\""
+      },
+      {
+        "stdout_line": 3005,
+        "time": "2026-12-07T20:08:46.65665195+08:00",
+        "output": "    chaos_integration_test.go:64: expected running/deploying workload on cell-b after heal Tick; latency=30.007041549s"
+      },
+      {
+        "stdout_line": 3036,
+        "time": "2026-12-07T20:08:46.822227501+08:00",
+        "output": "2026/12/07 20:08:46 ERROR Failed to redistribute workload workload_id=wl-disconnect-heal target=cell-b err=\"deploy timeout (30s)\""
+      },
+      {
+        "stdout_line": 3037,
+        "time": "2026-12-07T20:08:46.82277597+08:00",
+        "output": "    disconnect_heal_test.go:69: expected workload on cell-b after pure-disconnect heal; latency=30.005306105s"
+      },
+      {
+        "stdout_line": 3075,
+        "time": "2026-12-07T20:09:16.783007669+08:00",
+        "output": "2026/12/07 20:09:16 ERROR Failed to redistribute workload workload_id=wl-mc-b target=cell-1 err=\"deploy timeout (30s)\""
+      },
+      {
+        "stdout_line": 3076,
+        "time": "2026-12-07T20:09:16.783071087+08:00",
+        "output": "    chaos_integration_test.go:186: cell-2 still running workload wl-mc-b after heal"
+      },
+      {
+        "stdout_line": 3135,
+        "time": "2026-12-07T20:09:17.359900237+08:00",
+        "output": "2026/12/07 20:09:17 ERROR Failed to redistribute workload workload_id=wl-ttl-test target=cell-steady err=\"deploy timeout (30s)\""
+      },
+      {
+        "stdout_line": 3138,
+        "time": "2026-12-07T20:09:17.360070956+08:00",
+        "output": "    chaos_integration_test.go:134: cell-short still has running workload wl-ttl-test after pre-drain"
+      },
+      {
+        "stdout_line": 3185,
+        "time": "2026-12-07T20:10:16.104736479+08:00",
+        "output": "panic: test timed out after 2m0s"
+      },
+      {
+        "stdout_line": 3187,
+        "time": "2026-12-07T20:10:16.104787322+08:00",
+        "output": "\t\tTestConcurrentCrashStormHeals (59s)"
+      }
+    ],
+    "attribution_note": "Parallel go test output includes log lines attributed to a different Test field. The preserved raw output text and workload IDs, not only the enclosing Test label, ground these observations.",
+    "preserved": true
+  },
+  "repair": {
+    "changes": [
+      "Require successful test-socket registration before starting its result pump.",
+      "Pass the fixture-assigned nodeID and the exact reading socket to pumpCellResults and DeliverResultFrom. Neither is taken from the result payload or substituted by a registry lookup.",
+      "Retain protocol.ValidateCommand and CommandResultFromValidation; fixture acceptance still means parameter validation only, not actual sentry execution."
+    ],
+    "changed_files": [
+      {
+        "path": "nexus/internal/lifecycle/harness_test.go",
+        "change": "modified",
+        "before_sha256": "aea8d0865b752ae83b0cf1f41f169c7dd856ffe8f3bfc310b15cdd761f84b490",
+        "sha256": "2b32f636293f8d64f0dfaf36efe1eaa23639430334a329b36222b9a0661c788d",
+        "bytes": 3751
+      },
+      {
+        "path": "nexus/internal/lifecycle/result_fixture_test.go",
+        "change": "added",
+        "before_sha256": null,
+        "sha256": "ef684dd46bf2b3c8f11effd322f22925e9d9b99794bdcd03eb805e323e58c486",
+        "bytes": 3418
+      }
+    ],
+    "original_fixture_line_endings_preserved": "CRLF; original absence of final newline preserved",
+    "untouched_file_checks": [
+      {
+        "path": "nexus/internal/lifecycle/chaos_integration_test.go",
+        "sha256": "b07a4dbab6c0f0faab823ce0a9746c412db9952935868b945a4512aa47b497e7",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/disconnect_heal_test.go",
+        "sha256": "d2abe1872c60254842d7411167bfc92fce6d1aea42af827d133292f19b6ec3cc",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/lifecycle_test.go",
+        "sha256": "3f5aa25c267689e8cde577a8e97fbe32be264e0695429a338fced85fe946e65f",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager_test.go",
+        "sha256": "ca7fb15a640c1bf2263b1f274e99d349a7e67d69b2c9f71005a4a51087bd1c98",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_heal_test.go",
+        "sha256": "1bba99efbd2ce3f77c0c29b0a3ddcb2ef8a7b87f67ba2dfeb68ead9d092bcbde",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/system_pure_disconnect_test.go",
+        "sha256": "d6a763197808519788f2ecec53a92d2b9a96b44741bc2b109dd4851cde619b7d",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/fleet/registry.go",
+        "sha256": "6c95b66fec42f9f26c62c9e4f409913bd9f601c68e0d1c88d0f26bc74a37066a",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/cmd/server/ws.go",
+        "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/workload/manager.go",
+        "sha256": "72348e2f1295cfffa5043b3500d8529ee046e9597a8c442990df322ec650749d",
+        "unchanged": true
+      },
+      {
+        "path": "nexus/internal/lifecycle/manager.go",
+        "sha256": "f6c95b4afad696723a47a72b9a03b3c80174f390bb92c94d18c9115368b4e042",
+        "unchanged": true
+      },
+      {
+        "path": "protocol/validation.go",
+        "sha256": "fe76f156c4ece00622f76b915915b8dd3aff0507fba809cbce46ddc0fc5bdf9c",
+        "unchanged": true
+      }
+    ]
+  },
+  "regression_tests": [
+    {
+      "name": "TestLifecycleCellFixtureDeliversValidatedResults",
+      "cases": [
+        "valid_deploy",
+        "invalid_deploy",
+        "valid_remove",
+        "invalid_remove"
+      ],
+      "assertions": [
+        "Results return through the fixture WebSocket and registry.",
+        "Exact CmdID, Success and Output match independently written expected values, including validation failures.",
+        "Each completed command leaves zero pending waiters."
+      ],
+      "bound": "2 seconds per subcase; new regression guard only",
+      "expected_pre_repair_failure": "The origin-free pump drops results, so the new guard expires. This expected pre-repair failure has not been executed."
+    },
+    {
+      "name": "TestLifecycleCellFixtureMultiplexesResults",
+      "requests": 12,
+      "registered_cells": 2,
+      "assertions": [
+        "Distinct command IDs retain their own result channels across both registered sockets.",
+        "Mixed accepted and invalid exec commands return exact expected payloads; no commands execute.",
+        "The whole collection completes within one 2-second guard and leaves zero pending waiters."
+      ],
+      "expected_pre_repair_failure": "Missing multiplexed result because the old pump never completes a waiter; not executed."
+    }
+  ],
+  "validation": {
+    "performed": [
+      "Read current fixture, protocol validation, registry and production WebSocket delivery source before writing.",
+      "Read and decoded preserved Integration03 failure evidence locally.",
+      "Read both edited test files back and calculated SHA-256 digests.",
+      "Reversed only the intended fixture changes in memory and matched the original file digest, preserving other fixture bytes.",
+      "Compared hashes of the six untouched lifecycle test files and five inspected production/protocol source files."
+    ],
+    "not_run": [
+      "gofmt",
+      "Go compilation",
+      "Go tests",
+      "race detector",
+      "pre-repair negative-control execution"
+    ],
+    "reason": "Master owns immutable source-bound Integration04 verification. No local shell or offload job was launched by this worker.",
+    "master_procedure": {
+      "execution": "Only on immutable staged source through the authorized ms-offload route; no repository-root synchronization.",
+      "format_check": {
+        "cwd": "nexus",
+        "argv": [
+          "gofmt",
+          "-l",
+          "internal/lifecycle/harness_test.go",
+          "internal/lifecycle/result_fixture_test.go"
+        ]
+      },
+      "test": {
+        "cwd": "nexus",
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-timeout",
+          "120s",
+          "./internal/lifecycle"
+        ]
+      },
+      "optional_system_tag_test": {
+        "cwd": "nexus",
+        "argv": [
+          "go",
+          "test",
+          "-json",
+          "-race",
+          "-count=1",
+          "-timeout",
+          "120s",
+          "-tags=system",
+          "./internal/lifecycle"
+        ]
+      },
+      "source_binding": "Hashes above describe exact local handoff bytes. Record any formatter-normalized staged hashes separately before execution."
+    }
+  },
+  "limitations": [
+    "No post-repair runtime outcome is claimed.",
+    "Fake-cell commands validate parameters only and do not exercise a real sentry binary.",
+    "Existing lifecycle assertions, healing latency limits, workload/registry deadlines and package timeout remain unchanged.",
+    "Security origin rejection is preserved by reusing the existing production API; fleet security regressions were inspected but not executed."
+  ]
+}

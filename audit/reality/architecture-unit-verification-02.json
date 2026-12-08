@@ -1,0 +1,67 @@
+[
+  {
+    "schema": 1,
+    "id": "ARCH-local-reference-02",
+    "node": "vps-5a8c6940",
+    "started_unix": 1796635539.7319822,
+    "scope": "41 unit/oracle/prune/local subprocess tests; not SSH/performance results",
+    "source": [
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "bytes": 70583,
+        "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+      },
+      {
+        "path": "scripts/reality/test_architecture_experiment.py",
+        "bytes": 40401,
+        "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c"
+      },
+      {
+        "path": "audit/reality/experiments.json",
+        "bytes": 3157,
+        "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts/reality",
+          "-p",
+          "test_architecture_experiment.py",
+          "-v"
+        ],
+        "cwd": ".",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "test_all_conditions_verify_outputs_raw_evidence_and_child_exits (test_architecture_experiment.LocalTransportTests.test_all_conditions_verify_outputs_raw_evidence_and_child_exits) ... ok\ntest_h3_real_queued_steals_reduce_repeated_input_transfers (test_architecture_experiment.LocalTransportTests.test_h3_real_queued_steals_reduce_repeated_input_transfers) ... ok\ntest_partial_start_failure_cancels_pending_starts_and_reaps_children (test_architecture_experiment.LocalTransportTests.test_partial_start_failure_cancels_pending_starts_and_reaps_children) ... ok\ntest_pre_cancelled_condition_launches_no_child (test_architecture_experiment.LocalTransportTests.test_pre_cancelled_condition_launches_no_child) ... ok\ntest_real_cancellation_after_output_cleans_all_children (test_architecture_experiment.LocalTransportTests.test_real_cancellation_after_output_cleans_all_children) ... ok\ntest_real_duplicate_frames_are_not_accepted_twice (test_architecture_experiment.LocalTransportTests.test_real_duplicate_frames_are_not_accepted_twice) ... ok\ntest_real_interruption_retries_same_target_and_suppresses_duplicates (test_architecture_experiment.LocalTransportTests.test_real_interruption_retries_same_target_and_suppresses_duplicates) ... ok\ntest_real_repeated_interruption_stops_after_three_attempts (test_architecture_experiment.LocalTransportTests.test_real_repeated_interruption_stops_after_three_attempts) ... ok\ntest_real_rpc_replay_and_invalid_inputs (test_architecture_experiment.LocalTransportTests.test_real_rpc_replay_and_invalid_inputs) ... ok\ntest_real_worker_exits_when_stdout_consumer_stops_reading (test_architecture_experiment.LocalTransportTests.test_real_worker_exits_when_stdout_consumer_stops_reading) ... ok\ntest_ssh_client_exit_without_worker_bye_cannot_confirm_cleanup (test_architecture_experiment.ModeledConfirmationTests.test_ssh_client_exit_without_worker_bye_cannot_confirm_cleanup) ... Executing <Task finished name='Task-1733' coro=<ModeledConfirmationTests.test_ssh_client_exit_without_worker_bye_cannot_confirm_cleanup() done, defined at /tmp/reality-packet-y11un4a5/scripts/reality/test_architecture_experiment.py:509> result=None created at /usr/lib/python3.14/asyncio/runners.py:109> took 0.196 seconds\nok\ntest_stale_lease_and_out_of_scope_result_rejected_before_acceptance (test_architecture_experiment.ModeledConfirmationTests.test_stale_lease_and_out_of_scope_result_rejected_before_acceptance) ... ok\ntest_import_has_no_worker_or_cli_side_effects (test_architecture_experiment.RegistrationAndPlanTests.test_import_has_no_worker_or_cli_side_effects) ... ok\ntest_plan_rejects_rehashed_budget_workload_or_source_changes (test_architecture_experiment.RegistrationAndPlanTests.test_plan_rejects_rehashed_budget_workload_or_source_changes) ... ok\ntest_preregistration_bytes_are_pinned (test_architecture_experiment.RegistrationAndPlanTests.test_preregistration_bytes_are_pinned) ... ok\ntest_registry_rejects_alias_missing_duplicate_and_unsafe_targets (test_architecture_experiment.RegistrationAndPlanTests.test_registry_rejects_alias_missing_duplicate_and_unsafe_targets) ... ok\ntest_registry_selection_drops_unselected_and_secret_fields (test_architecture_experiment.RegistrationAndPlanTests.test_registry_selection_drops_unselected_and_secret_fields) ... ok\ntest_schedule_is_exactly_three_rotations_of_fixed_workloads (test_architecture_experiment.RegistrationAndPlanTests.test_schedule_is_exactly_three_rotations_of_fixed_workloads) ... ok\ntest_ssh_argv_uses_installed_identity_fixed_user_port_and_host (test_architecture_experiment.RegistrationAndPlanTests.test_ssh_argv_uses_installed_identity_fixed_user_port_and_host) ... ok\ntest_both_qualify_without_inventing_a_tiebreak (test_architecture_experiment.SelectionTests.test_both_qualify_without_inventing_a_tiebreak) ... ok\ntest_exact_fifteen_percent_and_ten_percent_boundaries_qualify (test_architecture_experiment.SelectionTests.test_exact_fifteen_percent_and_ten_percent_boundaries_qualify) ... ok\ntest_false_success_flags_cannot_override_missing_or_bad_evidence (test_architecture_experiment.SelectionTests.test_false_success_flags_cannot_override_missing_or_bad_evidence) ... ok\ntest_median_ignores_single_speed_outlier (test_architecture_experiment.SelectionTests.test_median_ignores_single_speed_outlier) ... ok\ntest_missing_replicate_local_transport_and_alias_hosts_are_rejected (test_architecture_experiment.SelectionTests.test_missing_replicate_local_transport_and_alias_hosts_are_rejected) ... ok\ntest_one_improved_workload_or_excess_regression_retains_H1 (test_architecture_experiment.SelectionTests.test_one_improved_workload_or_excess_regression_retains_H1) ... ok\ntest_prune_rejects_changed_or_swapped_target_os_identity_map (test_architecture_experiment.SelectionTests.test_prune_rejects_changed_or_swapped_target_os_identity_map) ... ok\ntest_prune_rejects_consistent_rates_for_changed_tasks_or_workload_hashes (test_architecture_experiment.SelectionTests.test_prune_rejects_consistent_rates_for_changed_tasks_or_workload_hashes) ... ok\ntest_prune_rejects_missing_or_mixed_source_plan_and_registration (test_architecture_experiment.SelectionTests.test_prune_rejects_missing_or_mixed_source_plan_and_registration) ... ok\ntest_prune_rejects_reordered_or_reused_sample_evidence (test_architecture_experiment.SelectionTests.test_prune_rejects_reordered_or_reused_sample_evidence) ... ok\ntest_prune_validates_expected_contract_against_pinned_plan (test_architecture_experiment.SelectionTests.test_prune_validates_expected_contract_against_pinned_plan) ... ok\ntest_cache_evicts_within_bound_and_requires_real_matching_data (test_architecture_experiment.TaskAndProtocolTests.test_cache_evicts_within_bound_and_requires_real_matching_data) ... ok\ntest_cancelled_cpu_task_stops_before_finishing (test_architecture_experiment.TaskAndProtocolTests.test_cancelled_cpu_task_stops_before_finishing) ... ok\ntest_chunk_queues_cover_every_task_once_under_seeded_worker_orders (test_architecture_experiment.TaskAndProtocolTests.test_chunk_queues_cover_every_task_once_under_seeded_worker_orders) ... ok\ntest_independent_oracle_agrees_over_seeded_payload_nonce_round_cases (test_architecture_experiment.TaskAndProtocolTests.test_independent_oracle_agrees_over_seeded_payload_nonce_round_cases) ... ok\ntest_live_state_replay_suppresses_compute_and_conflicting_ids (test_architecture_experiment.TaskAndProtocolTests.test_live_state_replay_suppresses_compute_and_conflicting_ids) ... ok\ntest_locality_steal_moves_only_unleased_chunks (test_architecture_experiment.TaskAndProtocolTests.test_locality_steal_moves_only_unleased_chunks) ... ok\ntest_one_round_vector_and_deterministic_workload_identity (test_architecture_experiment.TaskAndProtocolTests.test_one_round_vector_and_deterministic_workload_identity) ... ok\ntest_real_blocked_output_times_out_and_observes_cancellation (test_architecture_experiment.TaskAndProtocolTests.test_real_blocked_output_times_out_and_observes_cancellation) ... ok\ntest_validation_rejects_bool_wrong_hash_invalid_integer_and_payload (test_architecture_experiment.TaskAndProtocolTests.test_validation_rejects_bool_wrong_hash_invalid_integer_and_payload) ... ok\ntest_whole_chunk_validated_before_any_computation (test_architecture_experiment.TaskAndProtocolTests.test_whole_chunk_validated_before_any_computation) ... ok\ntest_workload_bounds_reject_before_unbounded_allocation (test_architecture_experiment.TaskAndProtocolTests.test_workload_bounds_reject_before_unbounded_allocation) ... ok\n\n----------------------------------------------------------------------\nRan 41 tests in 18.944s\n\nOK\n",
+        "seconds": 19.219238044926897,
+        "matches_expectation": true
+      }
+    ],
+    "all_expected": true,
+    "final_source": [
+      {
+        "path": "scripts/reality/architecture_experiment.py",
+        "bytes": 70583,
+        "sha256": "f25748cf8a44622ce31da8c850b3c66736f62b3565354aa1616a6e8dd890d9e8"
+      },
+      {
+        "path": "scripts/reality/test_architecture_experiment.py",
+        "bytes": 40401,
+        "sha256": "b89da5ca2f00db4c8a9c6ecbff677ba4a75857ccae724f08a340ef387eeaa33c"
+      },
+      {
+        "path": "audit/reality/experiments.json",
+        "bytes": 3157,
+        "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+      }
+    ],
+    "returned_files": {},
+    "finished_unix": 1796635558.9546072
+  }
+]

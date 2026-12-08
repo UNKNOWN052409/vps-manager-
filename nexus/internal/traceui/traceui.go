@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math"
 	"net/http"
 	"sort"
 	"sync"
@@ -21,21 +22,26 @@ var staticFiles embed.FS
 
 // ── Trace Types ──
 
-// Trace is the complete record of how an intent was executed.
+// Trace separates planning evidence from measured execution outcomes.
 type Trace struct {
 	IntentID    string     `json:"intent_id"`
 	Label       string     `json:"label"`
 	Goal        string     `json:"goal"`
 	SubmittedAt time.Time  `json:"submitted_at"`
 	CompletedAt *time.Time `json:"completed_at,omitempty"`
-	Status      string     `json:"status"` // "running", "completed", "failed", "cancelled"
+	Status      string     `json:"status"` // planned, planning_failed, running, completed, failed, cancelled, unverified
 
 	// Decision chain
 	Decisions []Decision `json:"decisions"`
 
-	// Resource usage
-	TotalCost   float64 `json:"total_cost_usd"`
-	TotalTimeMs int64   `json:"total_time_ms"`
+	Estimate         *Estimate         `json:"estimate,omitempty"`
+	Outcome          *MeasuredOutcome  `json:"outcome,omitempty"`
+	UnverifiedReport *UnverifiedReport `json:"unverified_report,omitempty"`
+
+	// Retained for Go caller compatibility. JSON consumers must use Outcome so
+	// an unknown actual cost cannot silently become a zero.
+	TotalCost   float64 `json:"-"`
+	TotalTimeMs int64   `json:"-"`
 
 	// Cells considered (for transparency)
 	Candidates []Candidate `json:"candidates"`
@@ -97,18 +103,37 @@ func NewStore() *Store {
 	}
 }
 
-// Record stores a trace.
+// Record stores a snapshot. A late planner callback cannot erase a measured
+// execution outcome for the same intent. This store retains one trace per intent.
 func (s *Store) Record(trace *Trace) {
+	if trace == nil || trace.IntentID == "" {
+		return
+	}
+	snapshot := cloneTrace(trace)
+	if !hasMeasuredOutcome(snapshot) {
+		snapshot.Outcome = nil
+		snapshot.CompletedAt = nil
+		snapshot.TotalCost, snapshot.TotalTimeMs = 0, 0
+		switch snapshot.Status {
+		case "planned", "planning_failed", "running", "unverified":
+		default:
+			snapshot.UnverifiedReport = &UnverifiedReport{Status: snapshot.Status}
+			snapshot.Status = "unverified"
+		}
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.traces[trace.IntentID] = trace
+	if hasMeasuredOutcome(s.traces[trace.IntentID]) && !hasMeasuredOutcome(snapshot) {
+		return
+	}
+	s.traces[trace.IntentID] = snapshot
 }
 
 // Get returns a trace by intent ID.
 func (s *Store) Get(intentID string) *Trace {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.traces[intentID]
+	return cloneTrace(s.traces[intentID])
 }
 
 // List returns all traces, newest first.
@@ -117,7 +142,7 @@ func (s *Store) List() []*Trace {
 	defer s.mu.RUnlock()
 	out := make([]*Trace, 0, len(s.traces))
 	for _, t := range s.traces {
-		out = append(out, t)
+		out = append(out, cloneTrace(t))
 	}
 	sort.Slice(out, func(i, j int) bool {
 		return out[i].SubmittedAt.After(out[j].SubmittedAt)
@@ -132,28 +157,58 @@ func (s *Store) Delete(intentID string) {
 	delete(s.traces, intentID)
 }
 
-// Stats returns trace store statistics.
+// Stats counts terminal executions only when their typed measured outcome is valid.
+// Known costs are a partial sum with an explicit denominator, never estimated cost.
 func (s *Store) Stats() map[string]interface{} {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	total := len(s.traces)
-	completed := 0
-	failed := 0
-	totalCost := 0.0
+	counts := map[string]int{"planned": 0, "planning_failed": 0, "running": 0, "completed": 0, "failed": 0, "cancelled": 0, "unverified": 0}
+	costSamples, unpriced, timeSamples := 0, 0, 0
+	var totalCost float64
+	var totalTime int64
+	costOverflow, timeOverflow := false, false
 	for _, t := range s.traces {
-		switch t.Status {
-		case "completed":
-			completed++
-		case "failed":
-			failed++
+		if !hasMeasuredOutcome(t) {
+			switch t.Status {
+			case "planned", "planning_failed", "running":
+				counts[t.Status]++
+			default:
+				counts["unverified"]++
+			}
+			continue
 		}
-		totalCost += t.TotalCost
+		counts[string(t.Outcome.Status)]++
+		timeSamples++
+		if math.MaxInt64-totalTime < t.Outcome.ElapsedMs {
+			timeOverflow = true
+		} else {
+			totalTime += t.Outcome.ElapsedMs
+		}
+		if t.Outcome.CostUSD == nil {
+			unpriced++
+		} else {
+			costSamples++
+			totalCost += *t.Outcome.CostUSD
+			costOverflow = costOverflow || math.IsInf(totalCost, 0)
+		}
+	}
+	var cost *float64
+	var elapsed *int64
+	costLabel := "Unknown"
+	if costSamples > 0 && !costOverflow {
+		cost = &totalCost
+		costLabel = fmt.Sprintf("$%.4f", totalCost)
+	}
+	if timeSamples > 0 && !timeOverflow {
+		elapsed = &totalTime
 	}
 	return map[string]interface{}{
-		"total_traces": total,
-		"completed":    completed,
-		"failed":       failed,
-		"total_cost":   fmt.Sprintf("$%.4f", totalCost),
+		"total_traces": len(s.traces),
+		"planned":      counts["planned"], "planning_failed": counts["planning_failed"], "running": counts["running"],
+		"completed": counts["completed"], "failed": counts["failed"], "cancelled": counts["cancelled"], "unverified": counts["unverified"],
+		"total_cost": costLabel, "total_cost_usd": cost, "cost_samples": costSamples,
+		"unpriced_outcomes": unpriced, "cost_overflow": costOverflow,
+		"total_measured_time_ms": elapsed, "time_samples": timeSamples, "time_overflow": timeOverflow,
 	}
 }
 
@@ -226,18 +281,22 @@ func (b *Builder) AddOutput(outputID string) {
 	b.trace.OutputIDs = append(b.trace.OutputIDs, outputID)
 }
 
-// Complete marks the trace as completed.
+// Complete preserves source compatibility for adapters whose arguments have no
+// measurement provenance. Migrate callers to Plan or CompleteOutcome. Legacy
+// reports stay visible as unverified and never contribute to actual totals.
 func (b *Builder) Complete(status string, totalCost float64, totalTimeMs int64) {
-	now := time.Now()
-	b.trace.CompletedAt = &now
-	b.trace.Status = status
-	b.trace.TotalCost = totalCost
-	b.trace.TotalTimeMs = totalTimeMs
+	if b.trace.Outcome != nil {
+		return
+	}
+	b.trace.Status = "unverified"
+	b.trace.CompletedAt = nil
+	b.trace.TotalCost, b.trace.TotalTimeMs = 0, 0
+	b.trace.UnverifiedReport = &UnverifiedReport{Status: status}
 }
 
-// Build returns the final trace.
+// Build returns a snapshot, so later builder mutations cannot alter a stored trace.
 func (b *Builder) Build() *Trace {
-	return b.trace
+	return cloneTrace(b.trace)
 }
 
 // ── HTTP Handlers ──
@@ -255,6 +314,7 @@ func UIHandler() (http.Handler, error) {
 func APIHandler(store *Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
 
 		switch r.Method {
 		case http.MethodGet:
@@ -300,6 +360,7 @@ func APIHandler(store *Store) http.HandlerFunc {
 func StatsHandler(store *Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
 		if err := json.NewEncoder(w).Encode(store.Stats()); err != nil {
 			http.Error(w, `{"error":"encode failed"}`, http.StatusInternalServerError)
 			return

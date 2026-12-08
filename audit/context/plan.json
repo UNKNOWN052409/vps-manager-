@@ -1,0 +1,50 @@
+{
+  "objective": "Replace enforceable agent prose with executable contracts; evaluate residual context before deletion",
+  "baseline": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f",
+  "preexisting_changes": {
+    "status": "Present at start; preserved. Removal candidates required exact baseline tracked blobs and no untracked files.",
+    "preserved_modified_directories": [
+      "nexus/internal/bandwidth_merger/gpb",
+      "nexus/internal/overlay",
+      "nexus/internal/tracing"
+    ],
+    "note": "No claim of an initially clean root worktree."
+  },
+  "phases": [
+    {
+      "name": "inventory and baseline",
+      "status": "executed",
+      "scope": "410 initial documents segmented, byte and hash inventory; 539 reviewed blocks, remaining classifications explicitly heuristic."
+    },
+    {
+      "name": "checks and properties",
+      "status": "executed-with-declared-gaps",
+      "scope": "Six-module source-matched build/vet/race scopes pass (scale_test has no tests); 21 Python checks, selected race20 and old/fixed replays pass. Current uncapped lint remains red with 196 diagnostics."
+    },
+    {
+      "name": "nine isolated ablation runs",
+      "status": "executed-with-infrastructure-amendments"
+    },
+    {
+      "name": "blinded grading and prune",
+      "status": "executed",
+      "scope": "C selected; 15 text files and 54 unimported-package files (50 Go files, four profiles) retired."
+    },
+    {
+      "name": "verification and scorecard",
+      "status": "executed-with-declared-gaps",
+      "scope": "Scorecard sealed/unblinded; source-matched final module passes recorded. Workflow lint and formatting of 36 changed Go files pass. Universal semantic/history/proof/deletion/performance targets remain unestablished."
+    }
+  ],
+  "known_limits": [
+    "wireguard-go is a git submodule; its separate history is not included",
+    "Host system/skill descriptions are fixed across fresh subagents",
+    "Runtime code deletion requires reachability and regression evidence; half is a target, not an acceptance criterion",
+    "Global formal correctness cannot be claimed from finite tests",
+    "24,795 substantive document blocks remain heuristic and unreviewed.",
+    "Historical coverage is scoped to 240 first-parent messages; not every bug/diff is covered.",
+    "196 current lint diagnostics remain; additional CI gates and GitHub-hosted execution are not established.",
+    "Measured codec medians do not demonstrate a speedup."
+  ],
+  "next": "This audit pass is closed with explicit gaps in report.md; no universal completion, green lint, 50% deletion or 100× speedup is claimed."
+}

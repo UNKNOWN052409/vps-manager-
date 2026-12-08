@@ -7,15 +7,11 @@ package bootstrap
 import (
 	"context"
 	"log/slog"
-	"runtime"
 	"time"
 
 	"github.com/omega-vps/protocol"
+	"github.com/omega-vps/sentry/internal/platform"
 	"github.com/omega-vps/sentry/internal/transport"
-	"github.com/shirou/gopsutil/v3/cpu"
-	"github.com/shirou/gopsutil/v3/disk"
-	gmem "github.com/shirou/gopsutil/v3/mem"
-	"github.com/shirou/gopsutil/v3/load"
 )
 
 // startHeartbeatLoop samples real metrics and sends heartbeats until the
@@ -26,17 +22,18 @@ func startHeartbeatLoop(ctx context.Context, mgr transport.Manager, nodeID, grou
 		interval = 5 * time.Second
 	}
 	go func() {
+		collector := platform.NewCollector()
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		// First heartbeat goes out immediately so nexus sees the node at
 		// once instead of after a full interval.
-		sendHeartbeat(mgr, nodeID, group)
+		sendHeartbeat(ctx, mgr, nodeID, group, collector)
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				sendHeartbeat(mgr, nodeID, group)
+				sendHeartbeat(ctx, mgr, nodeID, group, collector)
 			}
 		}
 	}()
@@ -76,46 +73,30 @@ func StartReconnectSupervisor(ctx context.Context, mgr transport.Manager) {
 	}()
 }
 
-func sendHeartbeat(mgr transport.Manager, nodeID, group string) {
+type heartbeatSampler interface {
+	Sample() *platform.Stats
+}
+
+func sendHeartbeat(ctx context.Context, mgr transport.Manager, nodeID, group string, collector heartbeatSampler) {
 	conn := mgr.Connection()
-	if conn == nil {
-		return // not connected yet; reconnect path owns that
+	if conn == nil || ctx.Err() != nil {
+		return
 	}
-
+	stats := collector.Sample()
 	hb := protocol.Heartbeat{
-		NodeID:    nodeID,
-		NodeGroup: group,
-		Platform:  runtime.GOOS,
-		Arch:      runtime.GOARCH,
-		Uptime:    uint64(time.Since(processStart).Seconds()),
+		NodeID: nodeID, NodeGroup: group,
+		Platform: stats.Platform, Arch: stats.Arch, Distro: stats.Distro,
+		CPU: stats.CPUPercent, RAM: stats.RAMUsedMB, RAMTotal: stats.RAMTotalMB,
+		Disk: stats.DiskFreeMB, DiskTotal: stats.DiskTotalMB,
+		NetSent: stats.NetSent, NetRecv: stats.NetRecv,
+		Uptime: stats.Uptime, Load1: stats.Load1, Load5: stats.Load5,
+		Sample: protocol.CloneHeartbeatSample(stats.Sample),
 	}
-
-	// Real metrics — every field is measured; failures leave the zero value
-	// rather than a fabricated number.
-	if pct, err := cpu.Percent(0, false); err == nil && len(pct) > 0 {
-		hb.CPU = pct[0]
-	}
-	if m, err := gmem.VirtualMemory(); err == nil {
-		hb.RAM = float64(m.Used) / (1024 * 1024)
-		hb.RAMTotal = float64(m.Total) / (1024 * 1024)
-	}
-	if du, err := disk.Usage("/"); err == nil {
-		freeMB := du.Free / (1024 * 1024)
-		totalMB := du.Total / (1024 * 1024)
-		hb.Disk = freeMB
-		hb.DiskTotal = totalMB
-	}
-	if avg, err := load.Avg(); err == nil {
-		hb.Load1 = avg.Load1
-		hb.Load5 = avg.Load5
-	}
-
 	env := protocol.MarshalHeartbeat(hb)
 	data := protocol.MarshalEnv(env)
-	if err := conn.Send(context.Background(), data); err != nil {
+	sendCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if err := conn.Send(sendCtx, data); err != nil {
 		slog.Warn("[Bootstrap] heartbeat send failed", "error", err)
 	}
 }
-
-// processStart anchors the agent-reported uptime.
-var processStart = time.Now()
