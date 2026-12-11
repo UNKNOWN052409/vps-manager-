@@ -3383,7 +3383,6 @@ func cmdInspect(cfg Config, args []string) {
 
 	switch target {
 	case "reservoir":
-		// Live resource pool visualization — Reservoir View
 		resp, err := doRequest(cfg, "GET", "/api/reservoir", nil)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -3391,102 +3390,11 @@ func cmdInspect(cfg Config, args []string) {
 		}
 		defer closeRespBody(resp)
 		var result map[string]interface{}
-		json.NewDecoder(resp.Body).Decode(&result)
-
-		reservoir, _ := result["reservoir"].(map[string]interface{})
-		nodesRaw, _ := result["nodes"].([]interface{})
-
-		fmt.Println("\U0001f4e1 Resource Reservoir")
-		fmt.Println(strings.Repeat("\u2500", 50))
-		if reservoir != nil {
-			if alive, ok := reservoir["alive_nodes"].(float64); ok {
-				fmt.Printf("Alive Cells:   %.0f\n", alive)
-			}
-			if total, ok := reservoir["total_nodes"].(float64); ok {
-				fmt.Printf("Total Cells:   %.0f\n", total)
-			}
-			if crashed, ok := reservoir["crashed_nodes"].(float64); ok {
-				fmt.Printf("Crashed Cells: %.0f\n", crashed)
-			}
-			fmt.Println()
-			fmt.Println("  Aggregate Capacity")
-			fmt.Println(strings.Repeat("\u2500", 50))
-			if cpu, ok := reservoir["total_cpu_cores"].(float64); ok {
-				fmt.Printf("    CPU Cores:   %.1f\n", cpu)
-			}
-			if ram, ok := reservoir["total_ram_gb"].(float64); ok {
-				fmt.Printf("    RAM:         %.1f GB\n", ram)
-			}
-			if disk, ok := reservoir["total_disk_gb"].(float64); ok {
-				fmt.Printf("    Disk:        %.0f GB\n", disk)
-			}
-			if gpus, ok := reservoir["total_gpus"].(float64); ok {
-				fmt.Printf("    GPUs:        %.0f\n", gpus)
-			}
-			if bw, ok := reservoir["total_bw_gb"].(float64); ok {
-				fmt.Printf("    Bandwidth:   %.0f GB\n", bw)
-			}
-			if models, ok := reservoir["gpu_models"].([]interface{}); ok && len(models) > 0 {
-				fmt.Printf("    GPU Models:  %v\n", strings.Join(func() []string {
-					out := make([]string, len(models))
-					for i, m := range models {
-						out[i] = fmt.Sprintf("%v", m)
-					}
-					return out
-				}(), ", "))
-			}
-			if fn, ok := reservoir["full_nodes"].(float64); ok {
-				fmt.Printf("    Full nodes:  %.0f\n", fn)
-			}
-			if cn, ok := reservoir["cpu_nodes"].(float64); ok && cn > 0 {
-				fmt.Printf("    CPU nodes:   %.0f\n", cn)
-			}
-			if gn, ok := reservoir["gpu_nodes"].(float64); ok && gn > 0 {
-				fmt.Printf("    GPU nodes:   %.0f\n", gn)
-			}
+		if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: invalid reservoir response: %v\n", err)
+			os.Exit(1)
 		}
-
-		if len(nodesRaw) > 0 {
-			fmt.Println()
-			fmt.Println("  Cell Details")
-			fmt.Println(strings.Repeat("\u2500", 90))
-			fmt.Printf("%-22s %-14s %-12s %-10s %-8s %-8s %-8s %s\n",
-				"NODE ID", "GROUP", "STATUS", "OFFERING", "CPU", "RAM", "DISK", "GPU")
-			fmt.Println(strings.Repeat("\u2500", 90))
-			for _, raw := range nodesRaw {
-				n, _ := raw.(map[string]interface{})
-				id, _ := n["id"].(string)
-				group, _ := n["group"].(string)
-				status, _ := n["status"].(string)
-				offering, _ := n["offering_type"].(string)
-				cpu, _ := n["cpu_usage"].(float64)
-				ramTotal, _ := n["ram_total"].(float64)
-				diskTotal, _ := n["disk_total"].(float64)
-				gpus, _ := n["gpus"].(float64)
-
-				if len(id) > 20 {
-					id = id[:20]
-				}
-				if len(group) > 12 {
-					group = group[:12]
-				}
-				if len(offering) > 8 {
-					offering = offering[:8]
-				}
-				cpuStr := fmt.Sprintf("%.0f%%", cpu)
-				ramStr := fmt.Sprintf("%.0fGB", ramTotal)
-				diskStr := fmt.Sprintf("%.0fGB", diskTotal)
-				gpuStr := fmt.Sprintf("%.0f", gpus)
-				if gpus == 0 {
-					gpuStr = "-"
-				}
-				fmt.Printf("%-22s %-14s %-12s %-10s %-8s %-8s %-8s %s\n",
-					id, group, status, offering, cpuStr, ramStr, diskStr, gpuStr)
-			}
-		} else {
-			fmt.Println()
-			fmt.Println("No Cells connected.")
-		}
+		fmt.Print(formatReservoirDisplay(result))
 
 	case "knowledge":
 		// Query Knowledge Fabric stats

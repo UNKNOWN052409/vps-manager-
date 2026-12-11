@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "attempts": [
+    {
+      "id": "toolchain-go1263-redirect",
+      "operation": "Download the compiler declared by go.work on the cluster head",
+      "result": "FAILED",
+      "observed_exit": 22,
+      "observed_error": "curl HTTP 404 for https://go.dev/dl/go1.26.3.linux-amd64.tar.gz",
+      "evidence": "provision.log",
+      "compiler_installed": false,
+      "hash_verified": false,
+      "note": "The proposed checksum in the command was not independently established and was never reached. It must not be used as trusted provenance. Obtain release metadata over authenticated TLS before accepting a subsequent download."
+    },
+    {
+      "id": "toolchain-direct-transport",
+      "operation": "Alternative direct compiler download and execution prerequisite inspection",
+      "result": "NOT_EXECUTED",
+      "observed_exit": 255,
+      "observed_error": "SSH connection to cluster head port 22 timed out",
+      "evidence": "bootstrap-direct.log",
+      "compiler_installed": false,
+      "hash_verified": false,
+      "note": "Transport failed before the remote command ran. No build, test, download or checksum verification is credited."
+    }
+  ]
+}

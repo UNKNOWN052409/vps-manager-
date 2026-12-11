@@ -1,0 +1,59 @@
+{
+  "task_id": "V02-PLATFORM",
+  "status": "BLOCKED",
+  "objective": "Identify and repair platform/bootstrap tests that mutate the source manifest while preserving production freshness behavior and source-integrity gating.",
+  "owner": "subagent",
+  "dependencies": [],
+  "inputs": [
+    "audit/reality/mission-20261208/platform-race-receipt.json",
+    "audit/reality/mission-20261208/validation-evidence/validation-v2/jobs/platform-race/result/platform-race.log"
+  ],
+  "scope": [
+    "sentry/internal/platform/*_test.go",
+    "sentry/internal/bootstrap/*_test.go",
+    "sentry/internal/platform/stats.go",
+    "sentry/internal/bootstrap/heartbeat.go"
+  ],
+  "changed_paths": [
+    "audit/reality/mission-20261208-next/V02-PLATFORM.json"
+  ],
+  "causal_evidence": {
+    "receipt": {
+      "exit_code": 0,
+      "status": "FAIL",
+      "source_file_count": 883,
+      "source_sha256_before": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+      "source_sha256_expected": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+      "source_sha256_after": "c94ecf8e1422d5c001345c77176be1a9eb3319fc858fd0ca4105b2199bd9e52d",
+      "source_unchanged": false
+    },
+    "log_observations": [
+      "TestAddCronReboot_Idempotent was skipped because crontab was unavailable, so this run does not implicate its crontab-writing path.",
+      "TestFabricAgentBootSmoke logged its auth-secret path under the test's /tmp temp directory; run_smoke_test.go also sets SENTRY_DATA_DIR to t.TempDir().",
+      "TestInitialize logged that creating the auth-secret data directory failed for an empty DataDir; the log does not show a successful write from that call.",
+      "The receipt records only aggregate before/after source digests and no changed-path list, syscall trace, or per-file hashes."
+    ],
+    "conclusion": "The evidence proves a source-manifest mutation occurred during a zero-exit test run, but does not identify the mutated path or establish which test caused it. The observed candidate paths above do not establish causation."
+  },
+  "original_vs_fixed_prediction": {
+    "original": "The aggregate source digest differs after the package tests despite exit code zero; exact mutated source path remains unknown.",
+    "fixed": "Not predicted: no source or test change was made because the causal write path cannot be established from the supplied evidence."
+  },
+  "test_commands": [
+    {
+      "command": "go test -race -json -count=1 -timeout=540s ./internal/platform ./internal/bootstrap",
+      "working_directory": "sentry",
+      "execution": "Not run by this task; requested explicitly not to run local tests or offload."
+    }
+  ],
+  "acceptance_criteria": [
+    "Identify the exact mutated path and the test-to-call write trace from path-level before/after manifests or an equivalent filesystem trace.",
+    "Use private temporary directories for test scratch and state at the responsible call site, with cleanup, without modifying the production freshness contract or weakening the integrity gate.",
+    "Preserve the existing sample_freshness tests and add a regression that fails if the responsible test writes into the source tree.",
+    "After all source writers stop, run the stated race test in one bounded cluster batch; require all tests to pass and the source manifest digest to remain unchanged. A passing report alone is not a runtime pass."
+  ],
+  "preimages": {
+    "created": [],
+    "reason": "No source/test file was edited. The supplied evidence does not safely support selecting a file to change."
+  }
+}

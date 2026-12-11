@@ -1,0 +1,543 @@
+{
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "created_utc": "2026-12-08T11:13:10.641737+00:00",
+  "external_network_downloads": false,
+  "jobs": [
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "chaos/harness",
+      "dependencies": [],
+      "id": "chaos-harness-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "chaos/harness",
+      "dependencies": [],
+      "id": "chaos-harness-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "chaos/harness",
+      "dependencies": [],
+      "id": "chaos-harness-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "client",
+      "dependencies": [],
+      "id": "client-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "client",
+      "dependencies": [],
+      "id": "client-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "client",
+      "dependencies": [],
+      "id": "client-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "dependencies": [],
+      "id": "nexus-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "dependencies": [],
+      "id": "nexus-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "dependencies": [],
+      "id": "nexus-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "dependencies": [],
+      "id": "protocol-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "dependencies": [],
+      "id": "protocol-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "dependencies": [],
+      "id": "protocol-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "scale_test",
+      "dependencies": [],
+      "id": "scale_test-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "scale_test",
+      "dependencies": [],
+      "id": "scale_test-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "scale_test",
+      "dependencies": [],
+      "id": "scale_test-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "dependencies": [],
+      "id": "sentry-build",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=600s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "dependencies": [],
+      "id": "sentry-test",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "dependencies": [],
+      "id": "sentry-vet",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=300s",
+        "./internal/storage",
+        "./cmd/agent"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "dependencies": [],
+      "id": "sentry-storage-race",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "race": true,
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=300s",
+        "./internal/dashboard",
+        "./internal/mount",
+        "./cmd/server",
+        "./cmd/fabric"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "dependencies": [],
+      "id": "nexus-boundaries-race",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "race": true,
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-run=^$",
+        "-fuzz=^FuzzUnmarshalEnvBinary$",
+        "-fuzztime=5s",
+        "-parallel=2",
+        "."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "dependencies": [],
+      "id": "FuzzUnmarshalEnvBinary",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-run=^$",
+        "-fuzz=^FuzzUnmarshalStreamDataBinary$",
+        "-fuzztime=5s",
+        "-parallel=2",
+        "."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "dependencies": [],
+      "id": "FuzzUnmarshalStreamDataBinary",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-run=^$",
+        "-fuzz=^FuzzRealityVPSRejectsUnmanagedIDs$",
+        "-fuzztime=5s",
+        "-parallel=2",
+        "./internal/hypervisor"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "dependencies": [],
+      "id": "FuzzRealityVPSRejectsUnmanagedIDs",
+      "kind": "go-test",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts/tests"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "python-project-checks",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts/reality"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "python-reality-contracts",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/check.py",
+        "policy"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "instruction-policy",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/reality/npm33.test.cjs"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "node-npm33",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/reality/npm42.test.cjs"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "node-npm42",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "nexus/internal/traceui/api_client_test.cjs"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "dependencies": [],
+      "id": "node-traceui",
+      "kind": "command",
+      "output_limit_bytes": 67108864,
+      "owner": "offloaded-validation-cohort",
+      "timeout_seconds": 300
+    }
+  ],
+  "retries": 0,
+  "schema": "omega.objective.validation-plan.v1",
+  "scope": "reviewed_source_cooperative_workers_not_production_certification",
+  "source_manifest_sha256": "53ef6c5900b466e42c639a5d64b7957c82c539a386523e8e7bc43c999d8c6b2f",
+  "source_sha256": "53ef6c5900b466e42c639a5d64b7957c82c539a386523e8e7bc43c999d8c6b2f"
+}

@@ -22,34 +22,35 @@ type Handler struct {
 
 // PeerNodeData holds a node snapshot from a peer Nexus instance.
 type PeerNodeData struct {
-	ID               string                    `json:"id"`
-	Group            string                    `json:"group"`
-	Status           string                    `json:"status"`
-	Platform         string                    `json:"platform"`
-	Distro           string                    `json:"distro"`
-	Arch             string                    `json:"arch"`
-	CPUUsage         float64                   `json:"cpu_usage"`
-	RAMUsage         float64                   `json:"ram_usage"`
-	RAMTotal         float64                   `json:"ram_total"`
-	DiskFree         uint64                    `json:"disk_free"`
-	DiskTotal        uint64                    `json:"disk_total"`
-	NetSent          uint64                    `json:"net_sent"`
-	NetRecv          uint64                    `json:"net_recv"`
-	Uptime           uint64                    `json:"uptime"`
-	Load1            float64                   `json:"load_1"`
-	Load5            float64                   `json:"load_5"`
-	LastSeen         string                    `json:"last_seen"`
-	PeerID           string                    `json:"peer_id"`
-	Sample           *protocol.HeartbeatSample `json:"sample,omitempty"`
-	CPUAvailable     *bool                     `json:"cpu_available,omitempty"`
-	RAMAvailable     *bool                     `json:"ram_available,omitempty"`
-	DiskAvailable    *bool                     `json:"disk_available,omitempty"`
-	TrafficAvailable *bool                     `json:"traffic_available,omitempty"`
-	LoadAvailable    *bool                     `json:"load_available,omitempty"`
-	UptimeAvailable  *bool                     `json:"uptime_available,omitempty"`
-	RAMUnit          string                    `json:"ram_unit,omitempty"`
-	DiskUnit         string                    `json:"disk_unit,omitempty"`
-	TrafficKind      string                    `json:"traffic_kind,omitempty"`
+	ID                    string                    `json:"id"`
+	Group                 string                    `json:"group"`
+	Status                string                    `json:"status"`
+	Platform              string                    `json:"platform"`
+	Distro                string                    `json:"distro"`
+	Arch                  string                    `json:"arch"`
+	CPUUsage              float64                   `json:"cpu_usage"`
+	RAMUsage              float64                   `json:"ram_usage"`
+	RAMTotal              float64                   `json:"ram_total"`
+	DiskFree              uint64                    `json:"disk_free"`
+	DiskTotal             uint64                    `json:"disk_total"`
+	NetSent               uint64                    `json:"net_sent"`
+	NetRecv               uint64                    `json:"net_recv"`
+	Uptime                uint64                    `json:"uptime"`
+	Load1                 float64                   `json:"load_1"`
+	Load5                 float64                   `json:"load_5"`
+	LastSeen              string                    `json:"last_seen"`
+	PeerID                string                    `json:"peer_id"`
+	Sample                *protocol.HeartbeatSample `json:"sample,omitempty"`
+	CPUAvailable          *bool                     `json:"cpu_available,omitempty"`
+	RAMAvailable          *bool                     `json:"ram_available,omitempty"`
+	DiskAvailable         *bool                     `json:"disk_available,omitempty"`
+	TrafficAvailable      *bool                     `json:"traffic_available,omitempty"`
+	LoadAvailable         *bool                     `json:"load_available,omitempty"`
+	UptimeAvailable       *bool                     `json:"uptime_available,omitempty"`
+	RAMUnit               string                    `json:"ram_unit,omitempty"`
+	DiskUnit              string                    `json:"disk_unit,omitempty"`
+	TrafficKind           string                    `json:"traffic_kind,omitempty"`
+	ConfirmedDisconnectAt *time.Time                `json:"confirmed_disconnect_at,omitempty"`
 }
 
 func NewHandler(manager *fleet.Manager, nexusID string, isPrimary bool, peerMu *sync.RWMutex, peerList *[]PeerNodeData) *Handler {
@@ -88,47 +89,54 @@ func (h *Handler) ServeIndex(w http.ResponseWriter, r *http.Request) {
 // ── Node Types ──
 
 type nodeJSON struct {
-	ID               string                    `json:"id"`
-	Group            string                    `json:"group"`
-	Status           string                    `json:"status"`
-	Platform         string                    `json:"platform"`
-	Distro           string                    `json:"distro"`
-	Arch             string                    `json:"arch"`
-	CPUUsage         float64                   `json:"cpu_usage"`
-	RAMUsage         float64                   `json:"ram_usage"`
-	RAMTotal         float64                   `json:"ram_total"`
-	DiskFree         uint64                    `json:"disk_free"`
-	DiskTotal        uint64                    `json:"disk_total"`
-	NetSent          uint64                    `json:"net_sent"`
-	NetRecv          uint64                    `json:"net_recv"`
-	Uptime           uint64                    `json:"uptime"`
-	Load1            float64                   `json:"load_1"`
-	Load5            float64                   `json:"load_5"`
-	LastSeen         string                    `json:"last_seen"`
-	PeerID           string                    `json:"peer_id"`
-	Offering         *offeringJSON             `json:"offering,omitempty"`
-	Sample           *protocol.HeartbeatSample `json:"sample,omitempty"`
-	LoadAvailable    bool                      `json:"load_available"`
-	UptimeAvailable  bool                      `json:"uptime_available"`
-	CPUAvailable     bool                      `json:"cpu_available"`
-	RAMAvailable     bool                      `json:"ram_available"`
-	DiskAvailable    bool                      `json:"disk_available"`
-	TrafficAvailable bool                      `json:"traffic_available"`
-	RAMUnit          string                    `json:"ram_unit"`
-	DiskUnit         string                    `json:"disk_unit"`
-	TrafficKind      string                    `json:"traffic_kind"`
+	ID                    string                    `json:"id"`
+	Group                 string                    `json:"group"`
+	Status                string                    `json:"status"`
+	Platform              string                    `json:"platform"`
+	Distro                string                    `json:"distro"`
+	Arch                  string                    `json:"arch"`
+	CPUUsage              float64                   `json:"cpu_usage"`
+	RAMUsage              float64                   `json:"ram_usage"`
+	RAMTotal              float64                   `json:"ram_total"`
+	DiskFree              uint64                    `json:"disk_free"`
+	DiskTotal             uint64                    `json:"disk_total"`
+	NetSent               uint64                    `json:"net_sent"`
+	NetRecv               uint64                    `json:"net_recv"`
+	Uptime                uint64                    `json:"uptime"`
+	Load1                 float64                   `json:"load_1"`
+	Load5                 float64                   `json:"load_5"`
+	LastSeen              string                    `json:"last_seen"`
+	PeerID                string                    `json:"peer_id"`
+	Offering              *offeringJSON             `json:"offering,omitempty"`
+	Sample                *protocol.HeartbeatSample `json:"sample,omitempty"`
+	LoadAvailable         bool                      `json:"load_available"`
+	UptimeAvailable       bool                      `json:"uptime_available"`
+	CPUAvailable          bool                      `json:"cpu_available"`
+	RAMAvailable          bool                      `json:"ram_available"`
+	DiskAvailable         bool                      `json:"disk_available"`
+	TrafficAvailable      bool                      `json:"traffic_available"`
+	RAMUnit               string                    `json:"ram_unit"`
+	DiskUnit              string                    `json:"disk_unit"`
+	TrafficKind           string                    `json:"traffic_kind"`
+	ConfirmedDisconnectAt *time.Time                `json:"confirmed_disconnect_at,omitempty"`
+	ConnectionState       string                    `json:"connection_state"`
+	HeartbeatState        string                    `json:"heartbeat_state"`
+	ObservationCount      int                       `json:"observation_count"`
+	IdentityConflict      bool                      `json:"identity_conflict"`
 }
 
 type offeringJSON struct {
-	Type     string  `json:"type"`
-	CPUCores int     `json:"cpu_cores,omitempty"`
-	CPUGHz   float64 `json:"cpu_ghz,omitempty"`
-	RAMGB    float64 `json:"ram_gb,omitempty"`
-	GPUs     int     `json:"gpus,omitempty"`
-	GPUModel string  `json:"gpu_model,omitempty"`
-	VRAMGB   float64 `json:"vram_gb,omitempty"`
-	DiskGB   uint64  `json:"disk_gb,omitempty"`
-	BWGB     uint64  `json:"bw_gb,omitempty"`
+	Type             string                     `json:"type"`
+	CPUCores         int                        `json:"cpu_cores,omitempty"`
+	CPUGHz           float64                    `json:"cpu_ghz,omitempty"`
+	RAMGB            float64                    `json:"ram_gb,omitempty"`
+	GPUs             int                        `json:"gpus,omitempty"`
+	GPUModel         string                     `json:"gpu_model,omitempty"`
+	VRAMGB           float64                    `json:"vram_gb,omitempty"`
+	DiskGB           uint64                     `json:"disk_gb,omitempty"`
+	BWGB             uint64                     `json:"bw_gb,omitempty"`
+	CapacityState    string                     `json:"capacity_state"`
+	ReportedCapacity *protocol.CapacityEnvelope `json:"reported_capacity,omitempty"`
 }
 
 // serveNodes lists all nodes with optional group filtering.
@@ -188,26 +196,19 @@ func (h *Handler) serveNodeDetail(w http.ResponseWriter, r *http.Request) {
 			DiskFree: n.DiskFree, DiskTotal: n.DiskTotal,
 			NetSent: n.NetSent, NetRecv: n.NetRecv,
 			Load1: n.Load1, Load5: n.Load5,
-			Uptime:   n.Uptime,
-			LastSeen: n.LastSeen.Format(time.RFC3339),
-			Sample:   protocol.CloneHeartbeatSample(n.Sample),
-			PeerID:   h.NexusID,
+			Uptime:                n.Uptime,
+			LastSeen:              n.LastSeen.Format(time.RFC3339),
+			Sample:                protocol.CloneHeartbeatSample(n.Sample),
+			PeerID:                h.NexusID,
+			ConfirmedDisconnectAt: disconnectTime(n.ConfirmedDisconnectAt),
+			ObservationCount:      1,
 		},
 		IP:              n.IP,
 		Quarantined:     n.Status == fleet.StatusQuarantined,
 		Integrity:       n.IntegrityScore,
 		TrafficRateUnit: "bytes_per_second",
 	}
-	if n.Offering.Type != "" {
-		d.nodeJSON.Offering = &offeringJSON{
-			Type:     string(n.Offering.Type),
-			CPUCores: n.Offering.CPUCores,
-			CPUGHz:   n.Offering.CPUGHz,
-			RAMGB:    n.Offering.RAMGB,
-			GPUs:     n.Offering.GPUs,
-			GPUModel: n.Offering.GPUModel,
-		}
-	}
+	d.nodeJSON.Offering = reportedOffering(n.Offering)
 
 	annotateNode(&d.nodeJSON, time.Now())
 
@@ -299,21 +300,26 @@ func (h *Handler) serveGroupDetails(w http.ResponseWriter, r *http.Request) {
 // ── Mesh Overview ──
 
 type meshJSON struct {
-	NexusID        string          `json:"nexus_id"`
-	IsPrimary      bool            `json:"is_primary"`
-	Reservoir      fleet.Reservoir `json:"reservoir"`
-	Stats          statsJSON       `json:"stats"`
-	Groups         interface{}     `json:"groups"`
-	ConnectedWS    *int            `json:"connected_ws"`
-	PendingCmds    *int            `json:"pending_commands"`
-	GroupsScope    string          `json:"groups_scope"`
-	ReservoirScope string          `json:"reservoir_scope"`
+	NexusID   string `json:"nexus_id"`
+	IsPrimary bool   `json:"is_primary"`
+	// No dashboard source establishes verified, currently available capacity.
+	Reservoir              interface{}      `json:"reservoir"`
+	ReservoirState         string           `json:"reservoir_state"`
+	ReportedReservoir      *fleet.Reservoir `json:"reported_reservoir"`
+	ReportedReservoirState string           `json:"reported_reservoir_state"`
+	ReportedReservoirScope string           `json:"reported_reservoir_scope"`
+	Stats                  statsJSON        `json:"stats"`
+	Groups                 interface{}      `json:"groups"`
+	ConnectedWS            *int             `json:"connected_ws"`
+	PendingCmds            *int             `json:"pending_commands"`
+	GroupsScope            string           `json:"groups_scope"`
+	ReservoirScope         string           `json:"reservoir_scope"`
 }
 
 func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
 	s := h.currentStats(time.Now())
 
-	rv := h.Manager.GetReservoir()
+	rv, rvState := h.reportedReservoir()
 
 	// Groups summary
 	type gs struct {
@@ -328,13 +334,16 @@ func (h *Handler) serveMesh(w http.ResponseWriter, r *http.Request) {
 	}
 
 	m := meshJSON{
-		NexusID:        h.NexusID,
-		IsPrimary:      h.IsPrimary,
-		Reservoir:      rv,
-		Stats:          s,
-		Groups:         groups,
-		GroupsScope:    "local",
-		ReservoirScope: "local",
+		NexusID:                h.NexusID,
+		IsPrimary:              h.IsPrimary,
+		ReservoirState:         "unknown",
+		ReportedReservoir:      rv,
+		ReportedReservoirState: rvState,
+		ReportedReservoirScope: "local_inventory_including_inactive",
+		Stats:                  s,
+		Groups:                 groups,
+		GroupsScope:            "local",
+		ReservoirScope:         "local",
 	}
 
 	w.Header().Set("Content-Type", "application/json")

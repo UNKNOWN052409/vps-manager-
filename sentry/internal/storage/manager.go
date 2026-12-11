@@ -18,14 +18,16 @@ import (
 
 // LocalBackend implements Backend for the local filesystem.
 type LocalBackend struct {
-	mu       sync.RWMutex
-	rootPath string
+	mu                sync.RWMutex
+	rootPath          string
+	skipDirectorySync bool
+	syncDirectory     func(*os.Root) error
 }
 
 // NewLocalBackend creates a local filesystem storage backend.
 // rootPath is the sandbox root — all paths are relative to this.
 func NewLocalBackend(rootPath string) *LocalBackend {
-	return &LocalBackend{rootPath: rootPath}
+	return NewLocalBackendWithOptions(rootPath, LocalBackendOptions{})
 }
 
 // Driver returns the driver type.
@@ -76,7 +78,11 @@ func (b *LocalBackend) Put(ctx context.Context, key string, data []byte) error {
 	return b.PutStream(ctx, key, bytes.NewReader(data))
 }
 
-// PutStream publishes only after copying, syncing and closing a temporary file.
+// PutStream publishes only after copying, syncing and closing a private temporary
+// file, then syncs its directory and ancestors within the storage root. A directory
+// sync failure after publication returns ErrDurability; the new object is visible
+// and must not be treated as rolled back. A newly created configured root also has
+// its path ancestors synced before object creation continues.
 // An arbitrary caller Reader can block inside Read; cancellation is checked at
 // read boundaries and immediately before commit, without spawning leaked workers.
 func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Reader) error {
@@ -96,14 +102,14 @@ func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Read
 	}
 	defer root.Close()
 	// Stat follows links under the root capability, rejecting external targets.
-	mode := os.FileMode(0644)
+	mode := os.FileMode(0600)
 	if info, err := root.Stat(rel); err == nil {
 		mode = info.Mode().Perm()
 	} else if !os.IsNotExist(err) {
 		return err
 	}
 	dir := filepath.Dir(rel)
-	if err := root.MkdirAll(dir, 0755); err != nil {
+	if err := root.MkdirAll(dir, 0700); err != nil {
 		return fmt.Errorf("storage: mkdir: %w", err)
 	}
 	parent, err := root.OpenRoot(dir)
@@ -111,8 +117,8 @@ func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Read
 		return err
 	}
 	defer parent.Close()
-	temp := ".storage38-" + rand.Text()
-	f, err := parent.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	temp := storageTempPrefix + rand.Text()
+	f, err := parent.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
 		return err
 	}
@@ -121,6 +127,11 @@ func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Read
 	_, copyErr := io.Copy(f, &contextReader{ctx: ctx, reader: reader})
 	if copyErr == nil {
 		copyErr = ctx.Err()
+	}
+	// Keep staging data private until the entire source has been read. Existing
+	// object permissions are restored on the completed file before publication.
+	if copyErr == nil && mode != 0600 {
+		copyErr = f.Chmod(mode)
 	}
 	if copyErr == nil {
 		copyErr = f.Sync()
@@ -137,6 +148,9 @@ func (b *LocalBackend) PutStream(ctx context.Context, key string, reader io.Read
 	}
 	if err := parent.Rename(temp, filepath.Base(rel)); err != nil {
 		return fmt.Errorf("storage: commit: %w", err)
+	}
+	if err := b.syncParents(root, parent, dir); err != nil {
+		return fmt.Errorf("%w: object published: %w", ErrDurability, err)
 	}
 	return nil
 }
@@ -222,6 +236,9 @@ func (b *LocalBackend) List(ctx context.Context, prefix string) ([]ObjectInfo, e
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		if strings.HasPrefix(strings.ToLower(entry.Name()), storageTempPrefix) {
+			continue
+		}
 		info, err := dir.Lstat(entry.Name())
 		if err != nil {
 			return nil, fmt.Errorf("storage: list %s: %w", entry.Name(), err)
@@ -246,6 +263,11 @@ func (b *LocalBackend) relativeKey(key string) (string, error) {
 	if !filepath.IsLocal(clean) {
 		return "", fmt.Errorf("storage: key %q escapes sandbox", key)
 	}
+	for _, part := range strings.Split(filepath.ToSlash(clean), "/") {
+		if strings.HasPrefix(strings.ToLower(part), storageTempPrefix) {
+			return "", fmt.Errorf("storage: reserved staging key")
+		}
+	}
 	return clean, nil
 }
 
@@ -257,14 +279,27 @@ func (b *LocalBackend) openRoot(ctx context.Context, create bool) (*os.Root, err
 	if name == "" {
 		name = "."
 	}
+	createdRoot := false
 	if create {
-		if err := os.MkdirAll(name, 0755); err != nil {
+		if _, err := os.Stat(name); err != nil {
+			if !os.IsNotExist(err) {
+				return nil, err
+			}
+			createdRoot = true
+		}
+		if err := os.MkdirAll(name, 0700); err != nil {
 			return nil, err
 		}
 	}
 	root, err := os.OpenRoot(name)
 	if err != nil {
 		return nil, err
+	}
+	if createdRoot && !b.skipDirectorySync {
+		if err := syncStoragePathAncestors(name); err != nil {
+			root.Close()
+			return nil, fmt.Errorf("storage: sync newly created root path: %w", err)
+		}
 	}
 	if err := ctx.Err(); err != nil {
 		root.Close()

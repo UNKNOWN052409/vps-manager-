@@ -1,16 +1,24 @@
 package mount
 
 import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // DriveBridgeBackend adapts external cloud storage APIs (Google Drive, S3, Dropbox)
@@ -901,92 +909,308 @@ func extractXMLTag(xml, tag string) string {
 
 // HTTPBackend implements Backend by talking to a remote HTTP file server.
 type HTTPBackend struct {
-	BaseURL string // e.g. "http://10.0.0.1:8081"
-	client  *http.Client
+	BaseURL  string // operator-configured HTTPS endpoint; credentials are never serialized
+	client   *http.Client
+	endpoint *url.URL
+	token    string
+	initErr  error
+	ctx      context.Context
+	cancel   context.CancelFunc
 }
 
-// NewHTTPBackend creates a backend that proxies to a remote HTTP file server.
-func NewHTTPBackend(baseURL string) *HTTPBackend {
-	return &HTTPBackend{
-		BaseURL: strings.TrimRight(baseURL, "/"),
-		client:  &http.Client{Timeout: 30 * time.Second},
+// HTTPBackendOptions must come from trusted operator configuration, never discovery.
+type HTTPBackendOptions struct {
+	Token   string
+	RootCAs *x509.CertPool // nil uses the operating system trust store
+}
+
+// NewHTTPBackend retains the one-argument call contract. Without explicit
+// credentials the returned backend fails closed on every operation.
+func NewHTTPBackend(baseURL string, options ...HTTPBackendOptions) *HTTPBackend {
+	b := &HTTPBackend{BaseURL: strings.TrimRight(baseURL, "/")}
+	if len(options) != 1 {
+		b.initErr = fmt.Errorf("storage requires exactly one trusted credential configuration")
+		return b
 	}
+	endpoint, err := trustedStorageEndpoint(baseURL)
+	if err != nil {
+		b.initErr = err
+		return b
+	}
+	if !validStorageBearer(options[0].Token) {
+		b.initErr = fmt.Errorf("storage bearer credential must contain 32..4096 token characters")
+		return b
+	}
+	b.endpoint = endpoint
+	b.BaseURL = strings.TrimRight(endpoint.String(), "/")
+	b.token = options[0].Token
+	b.ctx, b.cancel = context.WithCancel(context.Background())
+	var roots *x509.CertPool
+	if options[0].RootCAs != nil {
+		roots = options[0].RootCAs.Clone()
+	}
+	transport := &http.Transport{
+		// Direct connections avoid handing storage credentials to an environment proxy.
+		DialContext:           (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots},
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second,
+		IdleConnTimeout:       90 * time.Second,
+		ExpectContinueTimeout: time.Second,
+		ForceAttemptHTTP2:     true,
+	}
+	b.client = &http.Client{
+		Timeout:   2 * time.Minute,
+		Transport: transport,
+		// Reject all redirects, including same-host redirects and HTTPS downgrades.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	return b
 }
 
-func (b *HTTPBackend) urlFor(p string) string {
-	clean := path.Clean("/" + p)
-	return b.BaseURL + clean
+func trustedStorageEndpoint(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Opaque != "" ||
+		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || (u.Path != "" && u.Path != "/") ||
+		strings.Contains(u.Host, "%") || strings.HasSuffix(u.Host, ":") {
+		return nil, fmt.Errorf("storage endpoint must be an HTTPS origin without credentials, path, query or fragment")
+	}
+	if port := u.Port(); port != "" {
+		value, err := strconv.Atoi(port)
+		if err != nil || value < 1 || value > 65535 {
+			return nil, fmt.Errorf("storage endpoint has an invalid port")
+		}
+	}
+	u.Path, u.RawPath = "", ""
+	return u, nil
 }
 
-func (b *HTTPBackend) OpenRead(p string) (io.ReadCloser, error) {
-	resp, err := b.client.Get(b.urlFor(p))
+func validStorageBearer(token string) bool {
+	if len(token) < 32 || len(token) > 4096 {
+		return false
+	}
+	for _, c := range token {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.ContainsRune("-._~+/=", c)) {
+			return false
+		}
+	}
+	return true
+}
+
+func storageRequestPath(p string) (string, error) {
+	if !utf8.ValidString(p) || strings.ContainsAny(p, "\\:") {
+		return "", fmt.Errorf("invalid storage path")
+	}
+	for _, c := range p {
+		if c < 32 || c == 127 {
+			return "", fmt.Errorf("invalid storage path")
+		}
+	}
+	if p == "" || p == "/" {
+		return "/", nil
+	}
+	p = strings.TrimSuffix(strings.TrimPrefix(p, "/"), "/")
+	for _, part := range strings.Split(p, "/") {
+		if part == "" || part == "." || part == ".." || strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") {
+			return "", fmt.Errorf("invalid storage path")
+		}
+	}
+	return "/" + p, nil
+}
+
+func (b *HTTPBackend) newStorageRequest(ctx context.Context, method, p string, body io.Reader, listing bool) (*http.Request, error) {
+	if b.initErr != nil {
+		return nil, b.initErr
+	}
+	if b.endpoint == nil || b.client == nil || b.ctx == nil {
+		return nil, fmt.Errorf("storage backend is not configured")
+	}
+	if err := b.ctx.Err(); err != nil {
+		return nil, err
+	}
+	clean, err := storageRequestPath(p)
 	if err != nil {
 		return nil, err
 	}
-	if resp.StatusCode == http.StatusNotFound {
-		resp.Body.Close()
-		return nil, os.ErrNotExist
+	u := *b.endpoint
+	// URL.String escapes filename ?, #, %, spaces and Unicode without interpreting them.
+	u.Path = clean
+	if listing {
+		u.RawQuery = "format=json"
 	}
-	if resp.StatusCode != http.StatusOK {
-		resp.Body.Close()
-		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	if ctx == nil {
+		ctx = b.ctx
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u.String(), body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+b.token)
+	if listing {
+		req.Header.Set("Accept", "application/json")
+	}
+	return req, nil
+}
+
+// ErrStorageDurabilityUnconfirmed means the server applied a mutation but could
+// not confirm crash durability. Callers must inspect before deciding to retry.
+var ErrStorageDurabilityUnconfirmed = errors.New("storage mutation applied; durability unconfirmed")
+
+type StorageHTTPError struct {
+	StatusCode int
+	Outcome    string
+}
+
+func (e *StorageHTTPError) Error() string {
+	if e.Outcome == "applied-durability-unconfirmed" {
+		return fmt.Sprintf("storage HTTP %d: %s", e.StatusCode, ErrStorageDurabilityUnconfirmed)
+	}
+	return fmt.Sprintf("storage HTTP %d", e.StatusCode)
+}
+
+func (e *StorageHTTPError) Is(target error) bool {
+	return target == os.ErrNotExist && e.StatusCode == http.StatusNotFound ||
+		target == ErrStorageDurabilityUnconfirmed && e.Outcome == "applied-durability-unconfirmed"
+}
+
+func storageResponseError(resp *http.Response, allowed ...int) error {
+	if resp.Header.Get("X-Sentry-Storage-Outcome") == "applied-durability-unconfirmed" {
+		return &StorageHTTPError{StatusCode: resp.StatusCode, Outcome: "applied-durability-unconfirmed"}
+	}
+	for _, code := range allowed {
+		if resp.StatusCode == code {
+			return nil
+		}
+	}
+	return &StorageHTTPError{StatusCode: resp.StatusCode}
+}
+
+func finishStorageResponse(resp *http.Response, allowed ...int) error {
+	err := storageResponseError(resp, allowed...)
+	return errors.Join(err, resp.Body.Close())
+}
+
+func (b *HTTPBackend) OpenRead(p string) (io.ReadCloser, error) {
+	req, err := b.newStorageRequest(nil, http.MethodGet, p, nil, false)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if err := storageResponseError(resp, http.StatusOK); err != nil {
+		return nil, errors.Join(err, resp.Body.Close())
 	}
 	return resp.Body, nil
 }
 
+type storageHTTPWriter struct {
+	pipe     *io.PipeWriter
+	done     <-chan error
+	once     sync.Once
+	err      error
+	mu       sync.Mutex
+	writeErr error
+}
+
+func (w *storageHTTPWriter) Write(p []byte) (int, error) {
+	n, err := w.pipe.Write(p)
+	if err != nil {
+		w.mu.Lock()
+		if w.writeErr == nil {
+			w.writeErr = err
+		}
+		w.mu.Unlock()
+	}
+	return n, err
+}
+
+func (w *storageHTTPWriter) Close() error {
+	w.once.Do(func() {
+		pipeErr := w.pipe.Close()
+		// Wait for the server's final status, including persistence confirmation.
+		responseErr := <-w.done
+		w.mu.Lock()
+		w.err = errors.Join(responseErr, w.writeErr, pipeErr)
+		w.mu.Unlock()
+	})
+	return w.err
+}
+
+func (w *storageHTTPWriter) abort(err error) error {
+	_ = w.pipe.CloseWithError(err)
+	return errors.Join(err, w.Close())
+}
+
 func (b *HTTPBackend) OpenWrite(p string) (io.WriteCloser, error) {
-	// Use a pipe to stream the write
 	pr, pw := io.Pipe()
-
+	req, err := b.newStorageRequest(nil, http.MethodPut, p, pr, false)
+	if err != nil {
+		_ = pr.Close()
+		_ = pw.Close()
+		return nil, err
+	}
+	done := make(chan error, 1)
 	go func() {
-		req, err := http.NewRequest(http.MethodPut, b.urlFor(p), pr)
-		if err != nil {
-			pr.CloseWithError(err)
-			return
-		}
 		resp, err := b.client.Do(req)
-		if err != nil {
-			pr.CloseWithError(err)
-			return
+		if err == nil {
+			err = finishStorageResponse(resp, http.StatusOK, http.StatusCreated, http.StatusNoContent)
 		}
-		resp.Body.Close()
+		_ = pr.CloseWithError(err)
+		done <- err
 	}()
+	return &storageHTTPWriter{pipe: pw, done: done}, nil
+}
 
-	return pw, nil
+// Probe performs a real authenticated HTTPS directory request before registration.
+func (b *HTTPBackend) Probe(ctx context.Context) error {
+	_, err := b.listStorage(ctx, "/")
+	return err
 }
 
 func (b *HTTPBackend) List(p string) ([]FileInfo, error) {
-	u := b.urlFor(p)
-	// Our storage server returns JSON directory listings
-	resp, err := b.client.Get(u + "?format=json")
+	return b.listStorage(nil, p)
+}
+
+func (b *HTTPBackend) listStorage(ctx context.Context, p string) ([]FileInfo, error) {
+	req, err := b.newStorageRequest(ctx, http.MethodGet, p, nil, true)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		// Try without ?format=json — maybe listing at root
-		resp.Body.Close()
-		resp2, err2 := b.client.Get(u)
-		if err2 != nil {
-			return nil, err2
-		}
-		defer resp2.Body.Close()
-		resp = resp2
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return nil, err
 	}
-
+	if err := storageResponseError(resp, http.StatusOK); err != nil {
+		return nil, errors.Join(err, resp.Body.Close())
+	}
+	const limit = 8 << 20
+	data, readErr := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err := errors.Join(readErr, resp.Body.Close()); err != nil {
+		return nil, err
+	}
+	if len(data) > limit {
+		return nil, fmt.Errorf("storage directory listing exceeds limit")
+	}
 	var entries []struct {
 		Name    string `json:"name"`
 		IsDir   bool   `json:"is_dir"`
 		Size    int64  `json:"size"`
 		ModTime int64  `json:"mod_time"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
-		return nil, fmt.Errorf("decode dir listing from %s: %w", u, err)
+	if err := json.Unmarshal(data, &entries); err != nil || entries == nil {
+		return nil, fmt.Errorf("invalid storage directory listing")
 	}
 
 	out := make([]FileInfo, 0, len(entries))
+	seen := make(map[string]bool, len(entries))
 	for _, e := range entries {
+		clean, err := storageRequestPath(e.Name)
+		if err != nil || e.Name == "" || clean != "/"+e.Name || strings.Contains(e.Name, "/") || e.Size < 0 || seen[e.Name] {
+			return nil, fmt.Errorf("unsafe or duplicate storage directory entry")
+		}
+		seen[e.Name] = true
 		out = append(out, FileInfo{
 			Name:    e.Name,
 			IsDir:   e.IsDir,
@@ -998,11 +1222,21 @@ func (b *HTTPBackend) List(p string) ([]FileInfo, error) {
 }
 
 func (b *HTTPBackend) Stat(p string) (FileInfo, error) {
-	entries, err := b.List(path.Dir(p))
+	clean, err := storageRequestPath(p)
 	if err != nil {
 		return FileInfo{}, err
 	}
-	base := path.Base(p)
+	if clean == "/" {
+		if _, err := b.List("/"); err != nil {
+			return FileInfo{}, err
+		}
+		return FileInfo{Name: "/", IsDir: true}, nil
+	}
+	entries, err := b.List(path.Dir(clean))
+	if err != nil {
+		return FileInfo{}, err
+	}
+	base := path.Base(clean)
 	for _, e := range entries {
 		if e.Name == base {
 			return e, nil
@@ -1012,8 +1246,7 @@ func (b *HTTPBackend) Stat(p string) (FileInfo, error) {
 }
 
 func (b *HTTPBackend) Mkdir(p string) error {
-	u := b.urlFor(p)
-	req, err := http.NewRequest("MKCOL", u, nil)
+	req, err := b.newStorageRequest(nil, "MKCOL", p, nil, false)
 	if err != nil {
 		return err
 	}
@@ -1021,13 +1254,11 @@ func (b *HTTPBackend) Mkdir(p string) error {
 	if err != nil {
 		return err
 	}
-	resp.Body.Close()
-	return nil
+	return finishStorageResponse(resp, http.StatusOK, http.StatusCreated, http.StatusNoContent)
 }
 
 func (b *HTTPBackend) Remove(p string) error {
-	u := b.urlFor(p)
-	req, err := http.NewRequest(http.MethodDelete, u, nil)
+	req, err := b.newStorageRequest(nil, http.MethodDelete, p, nil, false)
 	if err != nil {
 		return err
 	}
@@ -1035,30 +1266,35 @@ func (b *HTTPBackend) Remove(p string) error {
 	if err != nil {
 		return err
 	}
-	resp.Body.Close()
-	return nil
+	return finishStorageResponse(resp, http.StatusOK, http.StatusNoContent)
 }
 
 func (b *HTTPBackend) Rename(src, dst string) error {
-	// Not supported on remote HTTP — read + write + delete
-	r, err := b.OpenRead(src)
+	source, err := storageRequestPath(src)
 	if err != nil {
 		return err
 	}
-	data, err := io.ReadAll(r)
-	if closeErr := r.Close(); closeErr != nil && err == nil {
-		err = closeErr
+	destination, err := storageRequestPath(dst)
+	if err != nil {
+		return err
 	}
+	if source == destination {
+		_, err := b.Stat(source)
+		return err
+	}
+	// Cross-file rename is copy then delete. Keep the source until upload Close
+	// confirms the destination status and durability; never buffer the whole file.
+	r, err := b.OpenRead(src)
 	if err != nil {
 		return err
 	}
 	w, err := b.OpenWrite(dst)
 	if err != nil {
-		return err
+		return errors.Join(err, r.Close())
 	}
-	if _, err := w.Write(data); err != nil {
-		_ = w.Close()
-		return err
+	_, copyErr := io.Copy(w, r)
+	if err := errors.Join(copyErr, r.Close()); err != nil {
+		return w.(*storageHTTPWriter).abort(err)
 	}
 	if err := w.Close(); err != nil {
 		return err
@@ -1075,4 +1311,12 @@ func (b *HTTPBackend) MustOpenRead(p string) io.ReadCloser {
 	return r
 }
 
-func (b *HTTPBackend) Close() error { return nil }
+func (b *HTTPBackend) Close() error {
+	if b.cancel != nil {
+		b.cancel()
+	}
+	if b.client != nil {
+		b.client.CloseIdleConnections()
+	}
+	return nil
+}

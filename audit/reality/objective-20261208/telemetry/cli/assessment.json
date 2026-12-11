@@ -1,0 +1,88 @@
+{
+  "status": "source_frozen_pending_main_cluster_validation",
+  "frozen_at_utc": "2026-12-08T10:46:44.2432886Z",
+  "repository": "D:\\all project\\vps manager-latest",
+  "write_scope": [
+    "nexus/cmd/fabric/main.go: cmdInspect reservoir case only",
+    "nexus/cmd/fabric/reservoir_display.go",
+    "nexus/cmd/fabric/reservoir_display_test.go",
+    "audit/reality/objective-20261208/telemetry/cli/**"
+  ],
+  "examined_paths": [
+    "AGENTS.md",
+    "nexus/cmd/fabric/main.go",
+    "nexus/cmd/fabric/reservoir_test.go",
+    "nexus/cmd/fabric/inspect_test.go",
+    "nexus/cmd/server/reservoir_telemetry.go",
+    "nexus/internal/fleet/manager.go"
+  ],
+  "preimage": {
+    "path": "audit/reality/objective-20261208/telemetry/cli/preimages/nexus/cmd/fabric/main.go",
+    "sha256": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df"
+  },
+  "source_hashes": [
+    {
+      "path": "nexus/cmd/fabric/main.go",
+      "sha256": "238748cc27b98546eb4db96466b4decf33092d7d1070d3323178a84d5a5bc99e"
+    },
+    {
+      "path": "nexus/cmd/fabric/reservoir_display.go",
+      "sha256": "e1876d6f59443cb0dc2cd78ad6791f5ce57cb7b96763fb9231f49356725a3a24"
+    },
+    {
+      "path": "nexus/cmd/fabric/reservoir_display_test.go",
+      "sha256": "f9f701c46edffbfe21a9d4f5356c5cacee96084a5e3fa5828ec8413e123e0c92"
+    }
+  ],
+  "concrete_defect": {
+    "before": "Unchecked float64 assertions rendered null or missing CPU/RAM/disk/GPU as zero; explicit GPU zero became a dash. CLI read old reservoir totals rather than reported_reservoir.",
+    "after": "Pure formatter renders unknown for missing/null/malformed/nonfinite/negative values, impossible CPU and fractional GPU counts. Explicit valid zero remains zero. Reported inventory is distinct from available/configured/independent-resource provenance.",
+    "baseline_executed": false,
+    "fixture_is_production_evidence": false
+  },
+  "behavior": [
+    "Available, configured, reported inventory and independent-resource state/reason/scope are displayed independently.",
+    "Reported inventory totals include inactive reports and per-field unknown reasons.",
+    "Missing inventory differs from observed empty inventory.",
+    "Stale/future/missing/unknown heartbeat states and confirmed disconnects suppress host metrics; GPU offerings remain labeled reports.",
+    "RAM retains existing GB presentation; host disk byte totals are converted to GiB. Positive fractions do not round into zero.",
+    "Old reservoir-only responses retain compatibility as unverified legacy inventory and do not establish authenticated availability.",
+    "Malformed JSON returns an error before formatting.",
+    "No other num uses, commands, scheduling, server or dashboard files changed."
+  ],
+  "tests": {
+    "roots": [
+      "TestReservoirDisplayRealityEnvelope",
+      "TestReservoirDisplayRealityNullableNodeMetrics",
+      "TestReservoirDisplayRealityStaleDisconnected",
+      "TestReservoirDisplayRealityEmptyUnavailable",
+      "TestReservoirDisplayRealityLegacyInventory",
+      "TestReservoirDisplayRealityCLIWiring"
+    ],
+    "focused_selector": "^(TestReservoirDisplayReality|TestCmdInspectReservoir_|TestCmdInspect_Reservoir$)",
+    "command_on_ms_cluster_from_repo_root": "GOMODCACHE=/tmp/session25-modules-20261208 GOPROXY=off GOSUMDB=off go test -race -count=1 -timeout=10m -run '^(TestReservoirDisplayReality|TestCmdInspectReservoir_|TestCmdInspect_Reservoir$)' ./nexus/cmd/fabric",
+    "executed_here": false,
+    "main_all_nexus_batch_can_subsume": true,
+    "duplicate_suite_required": false,
+    "cache_path_user_reported_not_verified_here": "/tmp/session25-modules-20261208"
+  },
+  "local_verification": [
+    "Only two new Go files formatted with gofmt; main.go not broadly formatted.",
+    "Existing main.go outside reservoir case matches preserved preimage exactly, including line endings and encoding marker.",
+    "Saved preimage SHA256 rechecked.",
+    "Six test roots identified; no tests, builds or offloads executed here."
+  ],
+  "remaining_risks": [
+    "Compilation, race checks, existing CLI fixture compatibility and main integration remain pending ms-cluster validation.",
+    "Server availability still lacks registry/reservation wiring; CLI exposes the API unknown reason/scope rather than inventing capacity.",
+    "Configured capacity provenance and independent resource attestation remain unavailable.",
+    "Legacy payloads cannot establish heartbeat freshness or authenticated connection state; their output remains explicitly unverified.",
+    "No production, resource independence or throughput evidence was produced."
+  ],
+  "artifacts": [
+    "audit/reality/objective-20261208/telemetry/cli/assessment.json",
+    "audit/reality/objective-20261208/telemetry/cli/assessment.md",
+    "audit/reality/objective-20261208/telemetry/cli/preimages.json",
+    "audit/reality/objective-20261208/telemetry/cli/preimages/nexus/cmd/fabric/main.go"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "status": "source_written_pending_main_cluster_validation",
+  "phase": "nexus-storage-auth-tls-writes-integration",
+  "captured_utc": "2026-12-08T11:04:22.1579366Z",
+  "repository": "D:\\all project\\vps manager-latest",
+  "separate_fork": false,
+  "artifact_directory": "D:\\all project\\vps manager-latest\\audit\\reality\\objective-20261208\\storage\\nexus-integration-20261208T104752786Z",
+  "changed_paths": [
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "existed_before_phase": true,
+      "preimage": "preimages/nexus/internal/mount/manager.go",
+      "preimage_sha256": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+      "sha256": "69abbcbcb7dfd016d9d3477c49935e63e9a4c7b3ceccdba5cb25eb25962e298b",
+      "bytes": 12982,
+      "integration_snapshot": "source-overlay/nexus/internal/mount/manager.go"
+    },
+    {
+      "path": "nexus/internal/mount/bridge.go",
+      "existed_before_phase": true,
+      "preimage": "preimages/nexus/internal/mount/bridge.go",
+      "preimage_sha256": "65a9a97efd3591c30d57e6b72725eeac9fd2d4d5e650f5b1dfbccc73f1a4735a",
+      "sha256": "8fdd6146f3fa1b52cd093fd19f3b390452582141258b224b2d23d7ac0bac3a60",
+      "bytes": 37779,
+      "integration_snapshot": "source-overlay/nexus/internal/mount/bridge.go"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "existed_before_phase": true,
+      "preimage": "preimages/nexus/cmd/server/ws.go",
+      "preimage_sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+      "sha256": "ed60f378455900c770b02a62d6fec4bc66cc8648f8a424bbc767c4136fad68b9",
+      "bytes": 20618,
+      "integration_snapshot": "source-overlay/nexus/cmd/server/ws.go"
+    },
+    {
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "existed_before_phase": false,
+      "preimage": null,
+      "preimage_sha256": null,
+      "sha256": "1164ec253aa227db0fbcfb45e59dab2ff3359b94f9fdd53548bb0825e1fc9af1",
+      "bytes": 15400,
+      "integration_snapshot": "source-overlay/nexus/internal/mount/storage_http_test.go"
+    },
+    {
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "existed_before_phase": false,
+      "preimage": null,
+      "preimage_sha256": null,
+      "sha256": "31fcc8fb80de98a17fa593c645b6748430cc7a7707f536748edc7e33d681d458",
+      "bytes": 9348,
+      "integration_snapshot": "source-overlay/nexus/internal/mount/storage_config_test.go"
+    }
+  ],
+  "exact_changes": [
+    "Operator-owned NEXUS_NODE_STORAGE_CONFIG maps authenticated node IDs to HTTPS origin, token_file and optional ca_file; advertised connection details and secrets are ignored.",
+    "TLS certificate/hostname verification and authenticated bounded root-listing probe precede publication; cancellation/removal cannot publish an in-flight registration.",
+    "All HTTP requests carry the configured bearer credential, escape paths, reject unsafe path syntax and redirects, and check exact operation statuses and response-close errors.",
+    "Upload Close synchronously waits for the final response and propagates network, write, status and applied-durability-unconfirmed errors.",
+    "Rename streams its copy, aborts truncated source reads, and deletes the source only after confirmed destination completion; lost acknowledgements preserve the source.",
+    "Only the WebSocket storage switch branch changed: it uses authenticated nodeID and reports mounted only after verified registration; existing telemetry source is preserved."
+  ],
+  "preservation_evidence": "preservation-check.json",
+  "configuration_document": "configuration.md",
+  "validation_commands": "validation-commands.txt",
+  "test_count": 18,
+  "tests": [
+    {
+      "name": "TestStorageHTTPBackendRequiresTrustedHTTPSCredentials",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendVerifiesCertificateAndHostname",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendBearerAndEscapedPathsForEveryOperation",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendRejectsUnsafePathsBeforeRequest",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendCloseWaitsForUploadResponse",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendMutationStatusesAndDurability",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendRejectsRedirectsWithoutLeakingBearer",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendRejectsFailedOrUnsafeListings",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendRenamePreservesSourceUntilConfirmed",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendRenameReadFailurePreservesSource",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestStorageHTTPBackendCloseCancelsActiveRequests",
+      "path": "nexus/internal/mount/storage_http_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageMountUsesOnlyTrustedOperatorMapping",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageMountRejectsInsecureAnnouncementsBeforeProbe",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageMountFailsClosedWithoutValidOperatorConfig",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageEndpointAssertionCannotRedirectCredential",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageFailedReplacementKeepsVerifiedBackend",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageRemovedDuringProbeCannotResurrect",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    },
+    {
+      "name": "TestNodeStorageCanceledProbeDoesNotPublish",
+      "path": "nexus/internal/mount/storage_config_test.go",
+      "execution": "not_run_main_cluster_batch_pending"
+    }
+  ],
+  "tests_executed_in_phase": [],
+  "local_builds_executed": [],
+  "offloads_launched_in_phase": [],
+  "deployment": "none",
+  "remaining_nexus_source_wiring": [],
+  "operational_followups": [
+    "Set NEXUS_NODE_STORAGE_CONFIG to an absolute protected operator file keyed by authenticated node ID.",
+    "Supply token_file matching SENTRY_STORAGE_TOKEN and CA roots/certificate SANs for each reachable configured HTTPS origin.",
+    "Set SENTRY_STORAGE_BIND/PORT/TLS_CERT/TLS_KEY and explicitly SENTRY_STORAGE_ADVERTISE=true only after provisioning.",
+    "Main refreshes final candidate, formats once, and adds validation-commands.txt to its existing cluster batch."
+  ],
+  "remaining_limitations": [
+    "Compile, gofmt and HTTP/TLS test results are pending the main agent cluster batch. No local tests/builds/formatting and no duplicate offload were launched.",
+    "Operator must provision per-node matching tokens, a reachable HTTPS origin and trusted certificates, then explicitly enable Sentry advertisement. Nothing was deployed.",
+    "Rename is copy-then-delete, not atomic across names or protected against concurrent external edits. Delete failure may leave both names; lost delete acknowledgement can make the source state uncertain.",
+    "Trusted config/credential/CA ownership and directory ACLs are operator responsibilities; loader checks type and size, not ownership or permissions. Existing mounted credentials change on successful registration/replacement.",
+    "HTTP requests time out after two minutes; listings are capped at 8 MiB and operator config/CA files at 1 MiB. Directory persistence remains platform/filesystem dependent and server uncertainty is returned as an error.",
+    "Remote interim source has not been updated by this phase; main must refresh the final candidate before validation. Apply only the storage branch of ws.go when merging into a newer tree."
+  ],
+  "previous_sentry_artifact": "audit/reality/objective-20261208/storage/http-repair-20261208T101051228Z",
+  "supersedes": "Earlier Sentry handoff open Nexus client-wiring followup is implemented by this phase."
+}

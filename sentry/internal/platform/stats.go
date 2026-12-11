@@ -363,6 +363,18 @@ func (c *Collector) Sample() *Stats {
 			Errors: make(map[string]string, 6),
 		},
 	}
+	// Anchor shared provenance at the network window endpoint before other
+	// probes can block. Later readings may be newer, but cannot rejuvenate
+	// this collection's age. A failed network read keeps its attempt time.
+	c.sampleNetwork(s)
+	s.Sample.AtUnixMS = s.NetSampleAt.UnixMilli()
+	s.Sample.Valid["network"] = s.NetValid
+	if s.NetValid {
+		s.Sample.NetworkWindowMS = s.NetWindow.Milliseconds()
+	} else {
+		s.Sample.Errors["network"] = s.NetError
+	}
+
 	failed := func(key, category string) {
 		s.Sample.Valid[key] = false
 		s.Sample.Errors[key] = category
@@ -421,16 +433,6 @@ func (c *Collector) Sample() *Stats {
 	}
 	s.GPU = GetGPU()
 
-	// Read network last so the original collection timestamp also ends the
-	// measured counter window. A failed read retains its attempt timestamp.
-	c.sampleNetwork(s)
-	s.Sample.AtUnixMS = s.NetSampleAt.UnixMilli()
-	s.Sample.Valid["network"] = s.NetValid
-	if s.NetValid {
-		s.Sample.NetworkWindowMS = s.NetWindow.Milliseconds()
-	} else {
-		s.Sample.Errors["network"] = s.NetError
-	}
 	s.Sample = protocol.CloneHeartbeatSample(s.Sample)
 	return s
 }

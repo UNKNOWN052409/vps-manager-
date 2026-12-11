@@ -1,0 +1,13 @@
+NOT EXECUTED. Main owns formatting and the combined ms-cluster batch. No local tests, compile, build, or gofmt were run for this Nexus phase.
+
+Refresh the final candidate in /root/projects/omega-objective-20261208/source-interim/repo first, including these five Nexus files and the earlier Sentry source. If the final snapshot has a different directory, change only the cd path below.
+
+Formatting: include these paths in main's one cluster formatting pass; do not start a duplicate formatting job:
+cd /root/projects/omega-objective-20261208/source-interim/repo/nexus
+gofmt -w internal/mount/manager.go internal/mount/bridge.go internal/mount/storage_http_test.go internal/mount/storage_config_test.go cmd/server/ws.go
+
+Single Nexus storage validation task for main's existing cluster batch, on the head containing the module cache:
+cd /root/projects/omega-objective-20261208/source-interim/repo/nexus
+GOPROXY=off GOSUMDB=off GOMODCACHE=/tmp/session25-modules-20261208 go test -race -count=1 ./internal/mount ./cmd/server
+
+These commands are required validation, not claimed results. No offload or retry was launched by this Nexus phase. The earlier 21-slot probe is infrastructure evidence only, not evidence that these tests pass.

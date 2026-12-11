@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0",
+  "report_version": "v4",
+  "report_type": "independent_source_review_scope_receipt",
+  "recorded_at": "2026-12-08T16:30:57.1342374+05:30",
+  "objective": "OMEGAVPS",
+  "status": "incomplete_source_unavailable_on_checked_remote_paths",
+  "semantic_audit_completed": false,
+  "source_defect_assessment": "unknown; no current source content was examined",
+  "source_defects_established": [],
+  "clean_bill_of_health": false,
+  "requested_files": [
+    "scripts/reality/objective_run.py",
+    "scripts/reality/objective_probe.py",
+    "scripts/reality/objective_cluster.py",
+    "scripts/reality/objective_validate.py"
+  ],
+  "denominators": {
+    "requested_files": 4,
+    "current_files_content_examined": 0,
+    "current_files_hashed": 0,
+    "current_files_semantically_reviewed": 0,
+    "remote_scoped_readers_used": 1,
+    "remote_scoped_reader_limit": 1,
+    "source_executions": 0,
+    "tests_run": 0
+  },
+  "reviewed_files": [],
+  "file_statuses": [
+    {
+      "path": "scripts/reality/objective_run.py",
+      "label": "unknown",
+      "sha256": null,
+      "hash_status": "not_computed",
+      "semantic_review": "unreviewed",
+      "reason": "Only an interim file metadata record was observed; it cannot establish current source behavior."
+    },
+    {
+      "path": "scripts/reality/objective_probe.py",
+      "label": "unknown",
+      "sha256": null,
+      "hash_status": "unavailable",
+      "semantic_review": "unreviewed",
+      "reason": "Missing from both checked remote source trees."
+    },
+    {
+      "path": "scripts/reality/objective_cluster.py",
+      "label": "unknown",
+      "sha256": null,
+      "hash_status": "unavailable",
+      "semantic_review": "unreviewed",
+      "reason": "Missing from both checked remote source trees."
+    },
+    {
+      "path": "scripts/reality/objective_validate.py",
+      "label": "unknown",
+      "sha256": null,
+      "hash_status": "unavailable",
+      "semantic_review": "unreviewed",
+      "reason": "Missing from both checked remote source trees."
+    }
+  ],
+  "transport": {
+    "wrapper": "C:\\Users\\Unkno\\.local\\bin\\ms-offload.ps1",
+    "arguments": [
+      "-NoSync",
+      "-Head"
+    ],
+    "exit_code": 0,
+    "reported_total_ms": 3503,
+    "reported_sync_ms": 0,
+    "read_only": true,
+    "failed_wrapper_retried": false,
+    "reader_scope": "Remote directory children, existence and file size only; no source content or hash read."
+  },
+  "remote_observations": [
+    {
+      "path": "/root/projects/omega-objective-20261208",
+      "kind": "directory_listing",
+      "children": [
+        "prior-art",
+        "gomod",
+        "dependency-logs",
+        "preflight-v2.tasks",
+        "resources.tasks",
+        "provision-final",
+        "source-interim",
+        "evidence",
+        "source-interim.tar.gz",
+        "toolchains"
+      ]
+    },
+    {
+      "path": "/root/projects/omega-objective-20261208/source-interim",
+      "kind": "directory_listing",
+      "children": [
+        "repo"
+      ]
+    },
+    {
+      "path": "/root/projects/vps-manager-latest/scripts/reality/objective_run.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/vps-manager-latest/scripts/reality/objective_probe.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/vps-manager-latest/scripts/reality/objective_cluster.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/vps-manager-latest/scripts/reality/objective_validate.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/scripts/reality/objective_run.py",
+      "exists": true,
+      "bytes": 10247,
+      "sha256": null,
+      "content_examined": false,
+      "semantic_review": "unreviewed"
+    },
+    {
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/scripts/reality/objective_probe.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/scripts/reality/objective_cluster.py",
+      "exists": false,
+      "bytes": null
+    },
+    {
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/scripts/reality/objective_validate.py",
+      "exists": false,
+      "bytes": null
+    }
+  ],
+  "claims": [
+    {
+      "id": "current-four-file-semantic-audit",
+      "label": "unsupported",
+      "claim": "The four current runner scripts have passed independent semantic review.",
+      "basis": "0/4 current file contents read, hashed or semantically reviewed."
+    },
+    {
+      "id": "cluster-isolation",
+      "label": "unknown",
+      "claim": "objective_cluster is cooperative account-only.",
+      "provenance": "user_reported",
+      "independent_source_validation": false,
+      "required_label": "cooperative account-only; not strict sandbox attestation"
+    },
+    {
+      "id": "validate-isolation",
+      "label": "unknown",
+      "claim": "objective_validate strict build/probe uses bwrap on the head only.",
+      "provenance": "user_reported",
+      "independent_source_validation": false,
+      "required_label": "head-only bwrap; worker isolation not established"
+    },
+    {
+      "id": "gomod-verification",
+      "label": "unknown",
+      "claim": "Cached Go module verification passed separately.",
+      "provenance": "user_reported",
+      "independent_verification_in_this_review": false,
+      "does_not_establish": "Go compiler attestation or source-to-binary binding"
+    },
+    {
+      "id": "compiler-attestation",
+      "label": "unknown",
+      "claim": "Go compiler provenance is attested.",
+      "basis": "User explicitly reports compiler attestation unavailable; no compiler evidence examined."
+    },
+    {
+      "id": "physical-host-independence",
+      "label": "unknown",
+      "claim": "Worker nodes are independent physical hosts.",
+      "basis": "No physical-host evidence examined; distinct execution names do not prove this."
+    },
+    {
+      "id": "production-wan-exactly-once-global-ram",
+      "label": "unsupported",
+      "claim": "This source review establishes production readiness, WAN performance, exactly-once semantics or global shared RAM.",
+      "basis": "No current source review or runtime execution occurred in this task."
+    }
+  ],
+  "pending_semantic_checks": [
+    {
+      "area": "source_binding",
+      "status": "unreviewed",
+      "required": "Trace frozen source digest and per-file hashes through upload, extraction, build working directory, selected executable, probe invocation and final receipts; examine mutation windows and source substitutions."
+    },
+    {
+      "area": "subprocess_cleanup",
+      "status": "unreviewed",
+      "required": "Examine process groups, remote descendants, timeout/exception/interrupt cleanup, escalation, waits and evidence of termination; distinguish cooperative account cleanup from strict containment."
+    },
+    {
+      "area": "false_success",
+      "status": "unreviewed",
+      "required": "Trace exit codes and malformed, missing, stale or truncated receipts; reconcile requested/executed/validated counts; verify oracle checks and cleanup failures affect success."
+    },
+    {
+      "area": "isolation_labels",
+      "status": "unreviewed",
+      "required": "Verify actual bwrap command, scope and fallback handling; retain cooperative account-only labels for cluster work and head-only bwrap for strict validation; avoid worker or compiler attestation claims."
+    }
+  ],
+  "open_gaps": [
+    "Current contents of all four requested scripts were not supplied in either checked remote tree.",
+    "A current frozen source path, immutable source digest, source-to-built-artifact binding and current script hashes remain unexamined.",
+    "One scoped reader was consumed by metadata discovery; no additional source reader was run under the one-reader limit.",
+    "No source defect can be established or ruled out from the observed metadata."
+  ],
+  "next_review_inputs": {
+    "required": "An uploaded frozen source tree containing all four requested scripts, with its exact remote path and expected digest.",
+    "next_reader": "Read and SHA256-hash the same bytes for all four scripts in one scoped offloaded job; inspect those bytes without builds or tests.",
+    "not_executed": true
+  },
+  "prior_architecture_review": {
+    "report": "reconciliation.v3.json",
+    "scope": "Previously completed architecture bundle verification; unchanged by this receipt.",
+    "reverified_in_v4": false
+  },
+  "preservation": {
+    "write_scope": "D:\\all project\\vps manager-latest\\audit\\reality\\objective-20261208\\reconciliation\\independent-700ecb18",
+    "existing_source_or_audit_files_modified": false,
+    "prior_reconciliation_files_modified": false,
+    "new_files_only": true,
+    "agents_spawned": 0
+  }
+}

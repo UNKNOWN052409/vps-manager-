@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "review_type": "current_returned_receipt_acceptance",
+  "status": "PARTIAL_ACCEPTANCE",
+  "acceptance": {
+    "returned_job_checks": "16_OF_20_SUPPORTED",
+    "scoped_original_versus_fixed_regressions": "BOTH_SUPPORTED",
+    "whole_suite": "FAIL",
+    "application_validation": "BLOCKED",
+    "production_readiness": "NOT_ESTABLISHED"
+  },
+  "verification_boundary": "Independent inspection of returned fields and raw regression terminal events, not independent recomputation of hashes, compiler attestation, new execution, or a static-runner review. Only this report was written; no shell, offload, tests, network, agents, source changes, or gate changes were used.",
+  "permitted_conclusions": [
+    "Twenty expected job receipts were returned. Sixteen are accepted and four remain rejected. This is partial acceptance, not a passing batch.",
+    "Both selected regression lanes contain successful fixed-source executions and named failing inherited-source test executions. Their red results are test failures, not merely compilation or launch failures.",
+    "The platform-race command exited zero but its source-integrity gate failed. It must remain rejected.",
+    "Application validation was blocked by the execution environment before application startup. It neither passed nor demonstrated an application defect."
+  ],
+  "job_accounting": {
+    "jobs_expected": 20,
+    "jobs_received": 20,
+    "missing": [],
+    "accepted": 16,
+    "rejected": 4,
+    "batch_exit_code": 1,
+    "batch_status": "FAIL",
+    "cross_check": "The twenty per-job accepted fields in current-reconciliation.json contain sixteen true and four false values; their source_bound_unchanged fields are true for the sixteen accepted jobs. This agrees with summary.json, rather than relying on its aggregate alone.",
+    "accepted_jobs": [
+      "client-build",
+      "client-tests",
+      "fabric-admission",
+      "fleet-red-green",
+      "module-integrity",
+      "nexus-build",
+      "nexus-vet",
+      "node-api-client",
+      "platform-red-green",
+      "protocol-race",
+      "python-evidence-contracts",
+      "python-project",
+      "sentry-build",
+      "sentry-resource-runtime",
+      "sentry-vet",
+      "server-dashboard-auth"
+    ],
+    "evidence": [
+      "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:2-40",
+      "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:408,986,1479,2772,3495,4113,4133,4153,4173,4193,4213,4233,4253,4273,6966,9169,9307,9522,9665,9685"
+    ]
+  },
+  "whole_suite_blockers": [
+    {
+      "job": "fleet-race",
+      "conclusion": "Rejected full job; the passing selected fleet regression lane does not supersede it. No precise root cause is inferred solely from database error messages in its excerpt.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:9-14",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:408-429"
+      ]
+    },
+    {
+      "job": "platform-race",
+      "command_exit_code": 0,
+      "receipt_status": "FAIL",
+      "source_unchanged": false,
+      "source_sha256_expected_and_before": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+      "source_sha256_after": "c94ecf8e1422d5c001345c77176be1a9eb3319fc858fd0ca4105b2199bd9e52d",
+      "conclusion": "Command success is insufficient: the changed source digest invalidates acceptance. Preserve the source-mutation gate and reject this job.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/platform-race-receipt.json:30,347-353",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:986-1007"
+      ]
+    },
+    {
+      "job": "storage-agent-race",
+      "conclusion": "Rejected full job; it remains one of the four batch blockers. The inspected acceptance fields do not justify a more specific causal diagnosis.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:9-14",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:4273-4294"
+      ]
+    },
+    {
+      "job": "architecture-prototype-contracts",
+      "command_exit_code": 1,
+      "conclusion": "Rejected contract job. Its returned failure excerpt names test_preregistration_bytes_are_pinned and a missing audit/reality/experiments.json in the staged source; the worker reports FAIL despite unchanged source.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:394-401,9665-9682"
+      ]
+    }
+  ],
+  "regressions": [
+    {
+      "job": "fleet-red-green",
+      "accepted": true,
+      "fixed_exit_code": 0,
+      "inherited_source_exit_code": 1,
+      "named_old_failure": "TestSendCommandMultiplexedContextDeadlineTimerSelection/longer",
+      "raw_evidence": "The fixed execution ends in package PASS; the subsequent inherited execution contains named FAIL events for longer and shorter deadline selection and ends in package FAIL. Reconciliation binds the matching test selections to fixed exit 0 and inherited exit 1.",
+      "scope_caveat": "This is the selected virtual-time/lifecycle regression set, not the entire fleet suite. The control reconstructs tracked source from baseline HEAD plus the captured dirty patch while retaining new assertions; its virtual-time helper inlines the inherited lifecycle block because that extracted helper did not previously exist. This control does not establish whole-tree historical identity or full production-deployment equivalence.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/jobs/fleet-red-green/result/fleet-red-green.log:78-108,141-166",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:9325-9339,9341-9363,9419-9455,9511-9519"
+      ]
+    },
+    {
+      "job": "platform-red-green",
+      "accepted": true,
+      "fixed_exit_code": 0,
+      "inherited_source_exit_code": 1,
+      "named_old_failure": "TestSampleDelayedProbesPreserveSharedTimestamp/delayed_disk",
+      "raw_evidence": "The fixed execution ends in package PASS. The inherited execution then fails delayed_disk and delayed_host_info timestamp assertions, failed/empty disk cases, and failed/empty network baseline cases, ending in package FAIL. These are named test failures, not a build rejection.",
+      "scope_caveat": "Acceptance covers only the three selected regression test families on the reconstructed inherited control. It does not turn the separate platform-race source-mutating job into a pass.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/jobs/platform-red-green/result/platform-red-green.log:42-94",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:9522-9536,9540-9554,9560-9567,9598-9657"
+      ]
+    }
+  ],
+  "provenance_and_cleanup_limits": {
+    "compiler": {
+      "status": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+      "conclusion": "The returned executions support receipt-scoped behavioral results under the supplied toolchain. Hash binding is not independent compiler or build attestation.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:3",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/application-probe-receipt.json:49,879-884"
+      ]
+    },
+    "source": {
+      "manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+      "conclusion": "Scope accepted claims to the returned manifest-bound jobs. Do not claim all twenty preserved source: platform-race explicitly did not. The application receipt separately reports unchanged source, which is not application success.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:36",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/platform-race-receipt.json:348-353",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/application-probe-receipt.json:876-878"
+      ]
+    },
+    "cleanup": {
+      "regression_temporary_directory_cleanup_reported": true,
+      "conclusion": "Both regression records report temporary_directory_cleanup=true. That narrow field does not establish complete application/service/listener/lock cleanup. The inspected application before_process_cleanup log references are observations before cleanup, not a successful teardown verdict; the blocked launch also cannot establish end-to-end application cleanup.",
+      "evidence": [
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/current-reconciliation.json:9513-9514,9656-9657",
+        "D:/all project/vps manager-latest/audit/reality/mission-20261208/application-probe-receipt.json:428-434,812-818"
+      ]
+    }
+  },
+  "application_validation": {
+    "status": "BLOCKED",
+    "exit_code": 3,
+    "blocking_stage": "infrastructure probe before application startup",
+    "underlying_namespace_launch_exit_code": 1,
+    "blocker": "bubblewrap could not create a new namespace: the kernel rejected non-privileged namespace creation.",
+    "conclusion": "No successful application startup or user journey is demonstrated by this receipt. Classify this as an infrastructure block, not PASS and not a demonstrated application failure. Passing build/test jobs cannot substitute for the blocked application validation.",
+    "evidence": [
+      "D:/all project/vps manager-latest/audit/reality/mission-20261208/application-probe-receipt.json:65,344-354,548-554,780,876-882"
+    ]
+  },
+  "claims_to_withhold": [
+    "All twenty jobs passed, the batch passed, or the whole suite is green.",
+    "The full fleet, platform, storage-agent, or architecture-prototype suites succeeded.",
+    "A zero command exit overrides a source mutation, or platform-race can be accepted despite its failed source gate.",
+    "Every job preserved source, or all artifacts were independently rebuilt and compiler-attested.",
+    "The reconstructed inherited controls are unmodified historical checkouts or prove all real-world deployment behavior.",
+    "Application validation passed, end-to-end user journeys succeeded, or the blocked launch proves an application defect.",
+    "Complete application/runtime/listener/lock cleanup was established by temporary-directory cleanup flags or pre-cleanup log snapshots.",
+    "Production readiness, physical independence of twenty hosts, or measured swarm speedup. The summary explicitly says NOT_ESTABLISHED, UNKNOWN, and NOT_MEASURED_NO_SEQUENTIAL_CONTROL, respectively."
+  ],
+  "additional_claim_limit_evidence": [
+    "D:/all project/vps manager-latest/audit/reality/mission-20261208/validation-evidence/validation-v2/summary.json:33-39"
+  ]
+}

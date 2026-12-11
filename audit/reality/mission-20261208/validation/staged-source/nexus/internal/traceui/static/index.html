@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabric Trace UI</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  
+  /* Header */
+  h1 { font-size: 24px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  h1 span { font-size: 14px; color: var(--text2); font-weight: normal; }
+  .subtitle { color: var(--text2); margin-bottom: 24px; font-size: 14px; }
+  
+  /* Stats Bar */
+  .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; }
+  .stat-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .stat-card.green .value { color: var(--green); }
+  .stat-card.red .value { color: var(--red); }
+  .stat-card.blue .value { color: var(--blue); }
+  
+  /* Trace List */
+  .trace-list { display: flex; flex-direction: column; gap: 8px; }
+  .trace-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; cursor: pointer; transition: border-color 0.2s; }
+  .trace-item:hover { border-color: var(--blue); }
+  .trace-item .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .trace-item .title { font-size: 16px; font-weight: 600; }
+  .trace-item .meta { display: flex; gap: 16px; font-size: 13px; color: var(--text2); }
+  .trace-item .meta span { display: flex; align-items: center; gap: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .badge.completed { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge.running { background: rgba(88,166,255,0.15); color: var(--blue); }
+  .badge.failed { background: rgba(248,81,73,0.15); color: var(--red); }
+  .badge.cancelled { background: rgba(139,148,158,0.15); color: var(--text2); }
+  
+  /* Trace Detail */
+  #trace-detail { display: none; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 16px; }
+  .back-btn:hover { background: var(--bg3); }
+  
+  .section { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+  .section h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); margin-bottom: 12px; }
+  
+  /* Decision Timeline */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .tl-item { position: relative; padding-bottom: 20px; }
+  .tl-item::before { content: ''; position: absolute; left: -17px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); border: 2px solid var(--bg); }
+  .tl-item .tl-title { font-weight: 600; margin-bottom: 4px; }
+  .tl-item .tl-desc { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .tl-item .tl-meta { font-size: 12px; color: var(--text2); display: flex; gap: 12px; }
+  
+  /* Candidate Grid */
+  .candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .candidate-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+  .candidate-card.selected { border-color: var(--green); }
+  .candidate-card .name { font-weight: 600; font-size: 14px; }
+  .candidate-card .name .check { color: var(--green); }
+  .candidate-card .stats { font-size: 12px; color: var(--text2); margin-top: 8px; }
+  .candidate-card .stats div { margin-bottom: 2px; }
+  .candidate-card .reason { font-size: 12px; color: var(--text2); margin-top: 8px; font-style: italic; }
+  
+  /* Empty State */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+  .empty h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+  
+  /* Loading */
+  .loading { text-align: center; padding: 40px; color: var(--text2); }
+  
+  @media (max-width: 768px) {
+    body { padding: 12px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .trace-item .header { flex-direction: column; gap: 8px; }
+  }
+
+  .session { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:20px 0 8px; }
+  .session input, .session button { padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--bg2); color:var(--text); }
+  .session input { min-width:240px; }
+  .session-note, .measurement-note { color:var(--text2); font-size:12px; margin-bottom:16px; }
+  .view-status { padding:10px; margin-bottom:16px; border-left:3px solid var(--text2); }
+  .view-status[data-state="ready"] { border-color:var(--green); }
+  .view-status[data-state="stale"], .view-status[data-state="error"], .view-status[data-state="auth_required"] { border-color:#d29922; }
+  .badge.planned, .badge.planning_failed, .badge.unverified { background:rgba(210,153,34,0.15); color:#d29922; }
+  button.trace-item { text-align:left; color:var(--text); font:inherit; width:100%; }
+  .section p { margin:8px 0; overflow-wrap:anywhere; }
+  .stat-card small { display:block; color:var(--text2); font-size:11px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="header"><h1>Fabric Trace <span>Execution Decision Explorer</span></h1>
+    <div class="subtitle">Inspect recorded plans and execution outcomes. Estimates and unverified reports are separate from measured results.</div>
+  </div>
+  <form class="session" id="session-form">
+    <label for="bearer-token">API bearer token</label><input id="bearer-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" required>
+    <button type="submit">Connect</button><button type="button" id="disconnect">Disconnect</button>
+  </form>
+  <p class="session-note">The token stays in this page's memory until disconnect or reload.</p>
+  <div id="overview-status" class="view-status" role="status" aria-live="polite" data-state="auth_required">Sign in with a bearer token. Last success: never.</div>
+  <div class="stats-bar">
+    <div class="stat-card blue"><div class="value" id="stat-total">—</div><div class="label">Total traces</div><small id="stat-planned">Plans unavailable</small></div>
+    <div class="stat-card green"><div class="value" id="stat-completed">—</div><div class="label">Measured completed</div></div>
+    <div class="stat-card red"><div class="value" id="stat-failed">—</div><div class="label">Measured failed</div></div>
+    <div class="stat-card"><div class="value" id="stat-cost">Unknown</div><div class="label">Known actual cost</div><small id="stat-cost-samples">No measured cost samples</small></div>
+  </div>
+  <p class="measurement-note">Totals cover the retained trace per intent. Planned estimates and unverified legacy reports never count as measured outcomes or actual cost. A partial cost sum includes only outcomes with a measured price.</p>
+  <div id="trace-list"><h2 style="font-size:16px;margin-bottom:12px;color:var(--text2);">Recent traces</h2><div class="trace-list" id="trace-items"><div class="empty">Sign in to load traces.</div></div></div>
+  <div id="trace-detail"><button class="back-btn" id="back-to-list">Back to all traces</button>
+    <div id="detail-status" class="view-status" role="status" aria-live="polite" data-state="auth_required">No detail loaded. Last success: never.</div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+<noscript>JavaScript is required to load authenticated trace data.</noscript>
+<script src="/trace/api-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  const UI = window.OmegaUI, byId = id => document.getElementById(id), status = byId('overview-status');
+  if (!UI) { status.textContent = 'Unable to load the API client. Reload to retry. Last success: never.'; return; }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = v => v === null || v === undefined ? 'Unknown' : '$' + v.toFixed(4);
+  const duration = v => v === null || v === undefined ? 'Unknown' : v + ' ms';
+  const badge = t => '<span class="badge ' + t.status + '">' + esc(t.status.replaceAll('_',' ')) + '</span>';
+  let selectedId = null;
+  function renderOverview(data) {
+    const traces = data[0], stats = data[1];
+    byId('stat-total').textContent = stats.total_traces;
+    byId('stat-completed').textContent = stats.completed;
+    byId('stat-failed').textContent = stats.failed;
+    byId('stat-planned').textContent = stats.planned + ' planned; ' + stats.planning_failed + ' planning failed; ' + stats.running + ' running; ' + stats.unverified + ' unverified; ' + stats.cancelled + ' cancelled';
+    byId('stat-cost').textContent = money(stats.total_cost_usd);
+    byId('stat-cost-samples').textContent = stats.cost_samples + ' priced outcomes; ' + stats.unpriced_outcomes + ' unpriced outcomes';
+    const list = byId('trace-items'); list.replaceChildren();
+    if (!traces.length) { list.innerHTML = '<div class="empty"><h3>No traces in this snapshot</h3><p>Submit an intent to record a plan or outcome.</p></div>'; return; }
+    traces.forEach(t => {
+      const item = document.createElement('button'); item.type = 'button'; item.className = 'trace-item';
+      const estimate = t.estimate, outcome = t.outcome;
+      item.innerHTML = '<div class="header"><div class="title">' + esc(t.label || t.intent_id) + '</div>' + badge(t) + '</div><div class="meta"><span>Goal: ' + esc(t.goal || '—') + '</span><span>Actual cost: ' + money(outcome && outcome.cost_usd) + '</span><span>Measured time: ' + duration(outcome && outcome.elapsed_ms) + '</span></div><div class="meta"><span>Estimated cost: ' + money(estimate && estimate.cost_usd) + '</span><span>Estimated time: ' + duration(estimate && estimate.duration_ms) + '</span><span>' + esc(new Date(t.submitted_at).toLocaleString()) + '</span></div><div class="meta"><span>' + t.decisions.length + ' decisions; ' + t.candidates.length + ' candidates</span></div>';
+      item.addEventListener('click', () => showDetail(t.intent_id)); list.append(item);
+    });
+  }
+  function clearOverview() {
+    ['stat-total','stat-completed','stat-failed'].forEach(id => { byId(id).textContent = '—'; });
+    byId('stat-cost').textContent = 'Unknown'; byId('stat-planned').textContent = 'Plans unavailable';
+    byId('stat-cost-samples').textContent = 'No measured cost samples';
+    byId('trace-items').innerHTML = '<div class="empty">Sign in to load traces.</div>';
+  }
+  function renderDetail(t) {
+    const estimate = t.estimate, outcome = t.outcome;
+    const decisions = t.decisions.map(d => '<div class="tl-item"><div class="tl-title">' + esc(d.step + ': ' + d.description) + '</div><div class="tl-desc">Chosen: <strong>' + esc(d.chosen) + '</strong> — ' + esc(d.reason) + '</div><div class="tl-meta"><span>Score: ' + d.score.toFixed(2) + '</span><span>Reported cost impact: ' + money(d.cost_impact) + '</span>' + (d.alternatives && d.alternatives.length ? '<span>Alternatives: ' + esc(d.alternatives.join(', ')) + '</span>' : '') + '</div></div>').join('') || '<p>No decisions recorded.</p>';
+    const candidates = t.candidates.map(c => '<div class="candidate-card ' + (c.selected ? 'selected' : '') + '"><div class="name">' + (c.selected ? 'Selected: ' : '') + esc(c.cell_id) + '</div><div class="stats"><div>Score: ' + c.score.toFixed(2) + '</div><div>Reported candidate estimate: ' + money(c.cost_usd) + ' (basis unspecified)</div><div>Measured latency: Unknown</div></div><div class="reason">' + esc(c.reason || '') + '</div></div>').join('') || '<p>No candidates recorded.</p>';
+    const recoveries = (t.recoveries || []).map(r => '<div class="tl-item"><div class="tl-title">' + esc(r.action) + ': ' + (r.success ? 'reported success' : 'reported failure') + '</div><div class="tl-desc">' + esc(r.description) + '</div><div class="tl-meta"><span>Trigger: ' + esc(r.trigger) + '</span><span>From: ' + esc(r.from_node) + '</span><span>To: ' + esc(r.to_node || '—') + '</span><span>Reported duration: ' + duration(r.duration_ms) + '</span></div></div>').join('');
+    byId('detail-content').innerHTML = '<div class="section"><h2>' + esc(t.label || t.intent_id) + ' ' + badge(t) + '</h2><p>Intent: ' + esc(t.intent_id) + '</p><p>Goal: ' + esc(t.goal) + '</p><p>Submitted: ' + esc(new Date(t.submitted_at).toLocaleString()) + '</p>' + (t.status === 'unverified' ? '<p>Legacy caller reported a result without measurement provenance. Actual cost and time remain unknown.</p>' : '') + '</div><div class="section"><h3>Planned estimate</h3><p>Cost: ' + money(estimate && estimate.cost_usd) + '</p><p>Duration: ' + duration(estimate && estimate.duration_ms) + '</p></div><div class="section"><h3>Measured outcome</h3><p>Actual cost: ' + money(outcome && outcome.cost_usd) + '</p><p>Full elapsed duration: ' + duration(outcome && outcome.elapsed_ms) + '</p><p>Completed at: ' + (outcome ? esc(new Date(outcome.completed_at).toLocaleString()) : 'Unknown') + '</p></div><div class="section"><h3>Decision chain</h3><div class="timeline">' + decisions + '</div></div><div class="section"><h3>Candidates</h3><div class="candidate-grid">' + candidates + '</div></div>' + (recoveries ? '<div class="section"><h3>Reported recovery actions</h3><div class="timeline">' + recoveries + '</div></div>' : '') + '<div class="section"><h3>Output references</h3>' + ((t.output_ids || []).map(id => '<p>' + esc(id) + '</p>').join('') || '<p>No output references recorded.</p>') + '</div>';
+  }
+  const session = UI.createSession(window.fetch.bind(window));
+  const overview = UI.createResource(session, signal => Promise.all([
+    session.requestJSON('/api/trace', UI.validators.traceList, signal),
+    session.requestJSON('/api/trace/stats', UI.validators.traceStats, signal)
+  ]), state => {
+    status.textContent = UI.statusText(state); status.dataset.state = state.phase;
+    if (state.phase === 'ready') renderOverview(state.value); else if (state.value === null) clearOverview();
+  });
+  const detail = UI.createResource(session, signal => session.requestJSON('/api/trace?id=' + encodeURIComponent(selectedId),UI.validators.trace,signal), state => {
+    const label = byId('detail-status'); label.textContent = UI.statusText(state); label.dataset.state = state.phase;
+    if (state.phase === 'ready') renderDetail(state.value); else if (state.value === null) byId('detail-content').replaceChildren();
+  });
+  function showDetail(id) {
+    selectedId = id; detail.reset(); byId('trace-list').style.display = 'none'; byId('trace-detail').style.display = 'block'; detail.refresh();
+  }
+  byId('back-to-list').addEventListener('click', () => {
+    selectedId = null; detail.reset(); byId('trace-detail').style.display = 'none'; byId('trace-list').style.display = 'block';
+  });
+  const detailSession = {reset() { selectedId = null; detail.reset(); byId('trace-detail').style.display = 'none'; byId('trace-list').style.display = 'block'; },refresh() {}};
+  UI.bindSession(session,[overview,detailSession],{form:byId('session-form'),input:byId('bearer-token'),clear:byId('disconnect'),status});
+  setInterval(() => { overview.refresh(); if (selectedId !== null) detail.refresh(); },10000);
+})();
+</script>
+</body>
+</html>

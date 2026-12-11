@@ -633,13 +633,13 @@ func TestHandleStorageRequestGetFile(t *testing.T) {
 	content := []byte("hello-storage")
 	os.WriteFile(filepath.Join(storageDir, "test.txt"), content, 0644)
 
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/test.txt")
+	resp, err := storageHTTPTestClient().Get(srv.URL + "/test.txt")
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
@@ -657,13 +657,13 @@ func TestHandleStorageRequestGetFile(t *testing.T) {
 
 func TestHandleStorageRequestGetNotFound(t *testing.T) {
 	storageDir := t.TempDir()
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/nonexistent.txt")
+	resp, err := storageHTTPTestClient().Get(srv.URL + "/nonexistent.txt")
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
@@ -676,14 +676,14 @@ func TestHandleStorageRequestGetNotFound(t *testing.T) {
 
 func TestHandleStorageRequestDirectoryTraversal(t *testing.T) {
 	storageDir := t.TempDir()
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
 	// Try to traverse with encoded path segments
-	resp, err := http.Get(srv.URL + "/..%2f..%2f..%2fetc/passwd")
+	resp, err := storageHTTPTestClient().Get(srv.URL + "/..%2f..%2f..%2fetc/passwd")
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
@@ -699,13 +699,13 @@ func TestHandleStorageRequestDirectoryListing(t *testing.T) {
 	os.WriteFile(filepath.Join(storageDir, "a.txt"), []byte("a"), 0644)
 	os.WriteFile(filepath.Join(storageDir, "b.txt"), []byte("bb"), 0644)
 
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
-	resp, err := http.Get(srv.URL + "/")
+	resp, err := storageHTTPTestClient().Get(srv.URL + "/")
 	if err != nil {
 		t.Fatalf("GET failed: %v", err)
 	}
@@ -718,14 +718,14 @@ func TestHandleStorageRequestDirectoryListing(t *testing.T) {
 
 func TestHandleStorageRequestPut(t *testing.T) {
 	storageDir := t.TempDir()
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
 	req, _ := http.NewRequest(http.MethodPut, srv.URL+"/newfile.txt", strings.NewReader("put-data"))
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := storageHTTPTestClient().Do(req)
 	if err != nil {
 		t.Fatalf("PUT failed: %v", err)
 	}
@@ -747,14 +747,14 @@ func TestHandleStorageRequestPut(t *testing.T) {
 
 func TestHandleStorageRequestMethodNotAllowed(t *testing.T) {
 	storageDir := t.TempDir()
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
 	req, _ := http.NewRequest("PATCH", srv.URL+"/test.txt", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := storageHTTPTestClient().Do(req)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -770,14 +770,14 @@ func TestHandleStorageRequestDelete(t *testing.T) {
 	filepath := filepath.Join(storageDir, "todelete.txt")
 	os.WriteFile(filepath, []byte("delete-me"), 0644)
 
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
 	req, _ := http.NewRequest(http.MethodDelete, srv.URL+"/todelete.txt", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := storageHTTPTestClient().Do(req)
 	if err != nil {
 		t.Fatalf("DELETE failed: %v", err)
 	}
@@ -794,14 +794,14 @@ func TestHandleStorageRequestDelete(t *testing.T) {
 
 func TestHandleStorageRequestMKCOL(t *testing.T) {
 	storageDir := t.TempDir()
-	a := &agent{storageDir: storageDir}
+	a := setupStorageTest(t, storageDir)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.handleStorageRequest(w, r)
 	}))
 	defer srv.Close()
 
 	req, _ := http.NewRequest("MKCOL", srv.URL+"/newdir", nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := storageHTTPTestClient().Do(req)
 	if err != nil {
 		t.Fatalf("MKCOL failed: %v", err)
 	}

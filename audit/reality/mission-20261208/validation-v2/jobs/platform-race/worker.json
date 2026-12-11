@@ -1,0 +1,65 @@
+{
+  "affinity_after": [
+    0,
+    1
+  ],
+  "affinity_before": [
+    0,
+    1
+  ],
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_cluster.py",
+    "--source",
+    "/tmp/omegavps-reality-c087746e30123b497026",
+    "--plan",
+    "/tmp/omv-m6vj_ioo/plan.json",
+    "--job",
+    "platform-race",
+    "--output",
+    "/tmp/omv-m6vj_ioo/check",
+    "--toolchain",
+    "/tmp/fabric-audit-tools/go",
+    "--gomod",
+    "/home/ms-terminal/go/pkg/mod",
+    "--node-bin",
+    "/tmp/omega-objective-tools/nodebin"
+  ],
+  "attempts": 1,
+  "cleanup_confirmed": true,
+  "cleanup_scope": "Per-job temporary directory; not a system-wide process audit",
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "driver_output": "{\"id\": \"platform-race\", \"status\": \"FAIL\", \"exit_code\": 0, \"wall_seconds\": 64.611067, \"source_unchanged\": false, \"log_sha256\": \"43a15c8f2a71474b0974c6679ab3352f366296042838328558cb1124abc8b3e6\"}\n{\"schema\": 1, \"id\": \"platform-race\", \"status\": \"FAIL\", \"runner_exit_code\": 1, \"products\": [], \"attempts\": 1, \"scratch_path\": \"/tmp/om-tove14sk\", \"scratch_removed\": true, \"source_manifest_sha256\": \"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e\", \"isolation\": \"COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX\", \"runner_receipt\": \"/tmp/omv-m6vj_ioo/check/result/platform-race.json\", \"runner_receipt_sha256\": \"6740c332ecd94bed6e95211c9999b20a4235eda88b5dd1d02f116098aa470fa9\"}\n",
+  "exit_code": 1,
+  "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "hostname": "studio-unknown1927-unkn-node-5-281632-4059-54fff6597b-6v25x",
+  "id": "platform-race",
+  "physical_independence": "UNKNOWN",
+  "plan_sha256": "dbb40721e616fa7a4129153bb3fb90a877105bc57e1ca3eede0a2688580275d5",
+  "prerequisites": {
+    "module_caches": [
+      "/home/ms-terminal/go/pkg/mod"
+    ],
+    "node_bin": "/tmp/omega-objective-tools/nodebin",
+    "toolchain": "/tmp/fabric-audit-tools/go"
+  },
+  "receipt": {
+    "attempts": 1,
+    "id": "platform-race",
+    "isolation": "COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX",
+    "products": [],
+    "runner_exit_code": 1,
+    "runner_receipt": "/tmp/omv-m6vj_ioo/check/result/platform-race.json",
+    "runner_receipt_sha256": "6740c332ecd94bed6e95211c9999b20a4235eda88b5dd1d02f116098aa470fa9",
+    "schema": 1,
+    "scratch_path": "/tmp/om-tove14sk",
+    "scratch_removed": true,
+    "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "status": "FAIL"
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "status": "FAIL",
+  "wall_seconds": 65.46761662900099
+}

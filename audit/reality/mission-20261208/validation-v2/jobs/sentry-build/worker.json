@@ -1,0 +1,65 @@
+{
+  "affinity_after": [
+    0,
+    1
+  ],
+  "affinity_before": [
+    0,
+    1
+  ],
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_cluster.py",
+    "--source",
+    "/tmp/omegavps-reality-c087746e30123b497026",
+    "--plan",
+    "/tmp/omv-vb9c4p9e/plan.json",
+    "--job",
+    "sentry-build",
+    "--output",
+    "/tmp/omv-vb9c4p9e/check",
+    "--toolchain",
+    "/tmp/fabric-audit-tools/go",
+    "--gomod",
+    "/home/ms-terminal/go/pkg/mod",
+    "--node-bin",
+    "/tmp/omega-objective-tools/nodebin"
+  ],
+  "attempts": 1,
+  "cleanup_confirmed": true,
+  "cleanup_scope": "Per-job temporary directory; not a system-wide process audit",
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "driver_output": "{\"id\": \"sentry-build\", \"status\": \"PASS\", \"exit_code\": 0, \"wall_seconds\": 57.393089, \"source_unchanged\": true, \"log_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}\n{\"schema\": 1, \"id\": \"sentry-build\", \"status\": \"PASS\", \"runner_exit_code\": 0, \"products\": [], \"attempts\": 1, \"scratch_path\": \"/tmp/om-igjnm4n4\", \"scratch_removed\": true, \"source_manifest_sha256\": \"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e\", \"isolation\": \"COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX\", \"runner_receipt\": \"/tmp/omv-vb9c4p9e/check/result/sentry-build.json\", \"runner_receipt_sha256\": \"b30704d5f27e8507a4829e8e1999831c9ce0f31bdbe8827b85225d52934714c4\"}\n",
+  "exit_code": 0,
+  "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "hostname": "studio-meowghost-web-terminal-3-281315-7743-6467cc7bb8-bfvcg",
+  "id": "sentry-build",
+  "physical_independence": "UNKNOWN",
+  "plan_sha256": "1eeaf2afbc2f0ff38e3e0c05efef3fab26a24923cc6f0ae55f462836844d70c6",
+  "prerequisites": {
+    "module_caches": [
+      "/home/ms-terminal/go/pkg/mod"
+    ],
+    "node_bin": "/tmp/omega-objective-tools/nodebin",
+    "toolchain": "/tmp/fabric-audit-tools/go"
+  },
+  "receipt": {
+    "attempts": 1,
+    "id": "sentry-build",
+    "isolation": "COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX",
+    "products": [],
+    "runner_exit_code": 0,
+    "runner_receipt": "/tmp/omv-vb9c4p9e/check/result/sentry-build.json",
+    "runner_receipt_sha256": "b30704d5f27e8507a4829e8e1999831c9ce0f31bdbe8827b85225d52934714c4",
+    "schema": 1,
+    "scratch_path": "/tmp/om-igjnm4n4",
+    "scratch_removed": true,
+    "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "status": "PASS"
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "status": "PASS",
+  "wall_seconds": 58.24200812802883
+}

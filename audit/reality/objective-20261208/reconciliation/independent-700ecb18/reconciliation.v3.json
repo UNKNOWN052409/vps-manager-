@@ -1,0 +1,592 @@
+{
+  "schema_version": "omega-independent-reconciliation-v3/1",
+  "review_date": "2026-12-08",
+  "result": "bounded_remote_bundle_reconciliation_completed_with_explicit_gaps",
+  "labels": {
+    "supported": "Directly counted, hash checked, or derived from examined evidence; limited to stated boundary",
+    "fixture-only": "Observed only for synthetic pure-task workloads or injected faults",
+    "unsupported": "Claim exceeds the selected evidence; absence here is not proof of global absence",
+    "contradicted": "Selected evidence conflicts with the stated claim in the same scope",
+    "unknown": "Not examined or cannot be decided from the retained evidence"
+  },
+  "scope": {
+    "repository": "D:\\all project\\vps manager-latest",
+    "write_scope": "audit/reality/objective-20261208/reconciliation/independent-700ecb18/**; new files only",
+    "remote_evidence_root": "/root/projects/omega-objective-20261208/evidence",
+    "remote_jobs_executed": 1,
+    "execution": "Read-only stdlib JSON/JSONL parsing and SHA256 hashing on the working -NoSync -Head route; no project imports, builds, tests, benchmarks or source changes",
+    "local_evidence_files_rehashed": false,
+    "remote_local_bundle_equivalence": "unknown",
+    "supersedes": "Fresh architecture result assessment only; historical denominators/component inventory remain in reconciliation.v2.json"
+  },
+  "provenance": {
+    "raw_receipt": {
+      "path": "bundle-verification.v3.raw.json",
+      "sha256": "a17b61462341a8994a6720cabdae8a23a6c1f418ed61c4192784e33bca4a4b0a"
+    },
+    "verifier": {
+      "path": "verify_bundle.v3.py",
+      "sha256": "d4589206fe6784b203c05f4c40096df25b9037cb18830ed9b33692cdf55aa2e7"
+    },
+    "transport_log": "offload.v3.log",
+    "previous_reconciliation": {
+      "path": "reconciliation.v2.json",
+      "sha256": "00a42f7ec04dd23044f9539850a99894a310263f43992f61d11ed90dfc5d0aad",
+      "fresh_reaudit": false
+    },
+    "supplied_interim_archive": {
+      "sha256": "9b1c5527981a3ef1d0c4baf2209341ced67236aa41877064658ff932361bfe87",
+      "source": "user",
+      "independently_rehashed_in_v3": false
+    }
+  },
+  "raw_inputs": [
+    {
+      "bytes": 2423,
+      "name": "architecture-plan.json",
+      "path": "/root/projects/omega-objective-20261208/evidence/architecture-plan.json",
+      "sha256": "2f23735dac8caca9f558c1b6a25ee7dceb7493a95101b9201c38d78e2d15e686",
+      "stable_during_read": true
+    },
+    {
+      "bytes": 392656,
+      "name": "architecture-summary.json",
+      "path": "/root/projects/omega-objective-20261208/evidence/architecture-summary.json",
+      "sha256": "57035753313ef1bc9d11513095cd1b209d007121b691406593742da62d08654e",
+      "stable_during_read": true
+    },
+    {
+      "bytes": 5716402,
+      "name": "architecture-events.jsonl",
+      "path": "/root/projects/omega-objective-20261208/evidence/architecture-events.jsonl",
+      "sha256": "19897b73dbddc4e731a79e08bb0fbb511eaa65c41c39d1e8a11c1e402f68462c",
+      "stable_during_read": true
+    },
+    {
+      "bytes": 11495,
+      "name": "architecture-stress-summary.json",
+      "path": "/root/projects/omega-objective-20261208/evidence/architecture-stress-summary.json",
+      "sha256": "6053b0e6f93c0f34efc704991816f4f0e6876681e544e281f95626d4828941ed",
+      "stable_during_read": true
+    },
+    {
+      "bytes": 614089,
+      "name": "architecture-stress-events.jsonl",
+      "path": "/root/projects/omega-objective-20261208/evidence/architecture-stress-events.jsonl",
+      "sha256": "6fa4ad6788f3cbf42ece0057a69b3092bfa902e33a3ca6e72f002b1a37ccf45e",
+      "stable_during_read": true
+    }
+  ],
+  "binding_inputs": {
+    "interim_architecture_script": {
+      "bytes": 79886,
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/scripts/reality/architecture_experiment.py",
+      "sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034"
+    },
+    "registration": {
+      "bytes": 3157,
+      "path": "/root/projects/omega-objective-20261208/source-interim/repo/audit/reality/experiments.json",
+      "sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127"
+    }
+  },
+  "plan": {
+    "registration_id": "architecture-01",
+    "registration_sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+    "source_sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034",
+    "claimed_plan_sha256": "7bfe06d3580d78af5193dab9395ffde4169166497aa849de04a0c8d7ced73313",
+    "canonical_hash_recipe": "SHA256 of UTF-8 json.dumps(plan without plan_sha256, sort_keys=True, separators=(comma,colon)); distinct from byte hash of architecture-plan.json",
+    "digest_candidates": {
+      "canonical_all_fields": "1ee2fe2f10ced7aa8c86ca1eb97bbd07e60b073c5bf1fd04ebd8c8c82aaed87c",
+      "canonical_without_plan_sha256": "7bfe06d3580d78af5193dab9395ffde4169166497aa849de04a0c8d7ced73313"
+    },
+    "raw_hash_bindings": {
+      "$.plan_sha256": "7bfe06d3580d78af5193dab9395ffde4169166497aa849de04a0c8d7ced73313",
+      "$.registration_sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "$.source_sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034"
+    },
+    "nested_summary_plan_matches": true,
+    "all_27_sample_registration_source_plan_bindings": "pass in offloaded raw receipt",
+    "label_order_matches_rotating_plan": true,
+    "observed_order": [
+      "0/cpu/H1",
+      "0/cpu/H2",
+      "0/cpu/H3",
+      "0/rpc/H1",
+      "0/rpc/H2",
+      "0/rpc/H3",
+      "0/locality/H1",
+      "0/locality/H2",
+      "0/locality/H3",
+      "1/cpu/H2",
+      "1/cpu/H3",
+      "1/cpu/H1",
+      "1/rpc/H2",
+      "1/rpc/H3",
+      "1/rpc/H1",
+      "1/locality/H2",
+      "1/locality/H3",
+      "1/locality/H1",
+      "2/cpu/H3",
+      "2/cpu/H1",
+      "2/cpu/H2",
+      "2/rpc/H3",
+      "2/rpc/H1",
+      "2/rpc/H2",
+      "2/locality/H3",
+      "2/locality/H1",
+      "2/locality/H2"
+    ],
+    "temporal_preregistration_attestation": "unknown; retained PRE_REGISTERED_NOT_RUN is historical registration metadata, not the current run outcome or externally sealed timing proof",
+    "limits": {
+      "cache_bytes_per_worker": 8388608,
+      "chunk_size": 8,
+      "cleanup_seconds": 5.0,
+      "condition_seconds": 90.0,
+      "frame_bytes": 12582912,
+      "input_bytes_per_task": 1048576,
+      "lease_seconds": 15.0,
+      "max_attempts": 3,
+      "max_inflight_tasks": 64,
+      "max_tasks": 256,
+      "processes_per_node": 1,
+      "startup_seconds": 12.0,
+      "worker_idle_seconds": 20.0,
+      "worker_write_seconds": 5.0,
+      "workers": 4
+    },
+    "transport": "ssh"
+  },
+  "denominators": {
+    "planned_condition_results": 27,
+    "formula": "3 replicates x 3 workloads x 3 conditions; each workload contributes 9 condition results",
+    "observed_condition_results": 27,
+    "by_condition": {
+      "H1": 9,
+      "H2": 9,
+      "H3": 9
+    },
+    "by_workload": {
+      "cpu": 9,
+      "locality": 9,
+      "rpc": 9
+    },
+    "expected_tasks_per_sample": {
+      "cpu": 96,
+      "rpc": 256,
+      "locality": 128
+    },
+    "expected_task_observations": 4320,
+    "observed_task_rows": 4320,
+    "unique_run_task_pairs": 4320,
+    "unique_runs": 27,
+    "task_run_ids_equal_sample_run_ids": true,
+    "per_run_task_count_matches": 27,
+    "oracle_matches_recorded": {
+      "True": 4320
+    },
+    "executed_recorded": {
+      "True": 4320
+    },
+    "duplicate_suppressed_recorded": {
+      "False": 4320
+    },
+    "condition_completed_task_count_distribution": {
+      "128": 9,
+      "256": 9,
+      "96": 9
+    },
+    "condition_expected_task_count_distribution": {
+      "128": 9,
+      "256": 9,
+      "96": 9
+    },
+    "zero_mismatch_result_records": 27,
+    "cleanup_true_result_records": 27,
+    "cleanup_event_rows": 108,
+    "architecture_jsonl_rows": 14804,
+    "stress_jsonl_rows": 1234,
+    "jsonl_parse_errors": 0,
+    "task_id_expected_set_regenerated": false,
+    "task_oracle_recomputed": false
+  },
+  "selection": {
+    "label": "supported",
+    "boundary": "Arithmetic comparison of recorded sample rates and logged completeness/cleanup evidence; complete independent oracle and eligibility validation is not claimed",
+    "rule": "Candidate/H1 median verified tasks per second >=1.15 on at least two workloads and >=0.90 on every workload; correctness, bounded attempts and cleanup remain gates. No registered tie-break for both candidates qualifying.",
+    "medians_tasks_per_second": {
+      "H1": {
+        "cpu": 12.724131359012222,
+        "locality": 12.941054681435594,
+        "rpc": 16.888560492052815
+      },
+      "H2": {
+        "cpu": 29.208857022514934,
+        "locality": 37.0861479932169,
+        "rpc": 83.56425215382116
+      },
+      "H3": {
+        "cpu": 27.486192697547917,
+        "locality": 44.3540397751903,
+        "rpc": 76.68625595970221
+      }
+    },
+    "ratios_to_H1": {
+      "H2": {
+        "cpu": 2.2955482145212955,
+        "locality": 2.8657747692248225,
+        "rpc": 4.947979562446644
+      },
+      "H3": {
+        "cpu": 2.1601626014399837,
+        "locality": 3.4273898740894557,
+        "rpc": 4.540721868852479
+      }
+    },
+    "independently_performance_qualified": [
+      "H2",
+      "H3"
+    ],
+    "qualifiers_match_summary": true,
+    "preferred": null,
+    "decision": "both_qualify_no_preregistered_tiebreak",
+    "preferred_matches_summary": true,
+    "all_27_explicit_eligible_outputs_flags_independently_collected": false,
+    "all_27_attempt_bounds_independently_revalidated": false,
+    "all_task_digests_recomputed": false
+  },
+  "stress": {
+    "label": "fixture-only",
+    "boundary": "14 recorded synthetic/injected-fault case receipts; independently counted check booleans, not independently executed faults",
+    "cases": [
+      {
+        "case": "interrupt_once",
+        "condition": "H1",
+        "check_count": 8,
+        "true_checks": 8,
+        "failed_checks": []
+      },
+      {
+        "case": "duplicate_results",
+        "condition": "H1",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "interrupt_always",
+        "condition": "H1",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "cancel_after_result",
+        "condition": "H1",
+        "check_count": 7,
+        "true_checks": 7,
+        "failed_checks": []
+      },
+      {
+        "case": "interrupt_once",
+        "condition": "H2",
+        "check_count": 8,
+        "true_checks": 8,
+        "failed_checks": []
+      },
+      {
+        "case": "duplicate_results",
+        "condition": "H2",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "interrupt_always",
+        "condition": "H2",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "cancel_after_result",
+        "condition": "H2",
+        "check_count": 7,
+        "true_checks": 7,
+        "failed_checks": []
+      },
+      {
+        "case": "interrupt_once",
+        "condition": "H3",
+        "check_count": 8,
+        "true_checks": 8,
+        "failed_checks": []
+      },
+      {
+        "case": "duplicate_results",
+        "condition": "H3",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "interrupt_always",
+        "condition": "H3",
+        "check_count": 6,
+        "true_checks": 6,
+        "failed_checks": []
+      },
+      {
+        "case": "cancel_after_result",
+        "condition": "H3",
+        "check_count": 7,
+        "true_checks": 7,
+        "failed_checks": []
+      },
+      {
+        "case": "invalid_and_oversized_input",
+        "condition": null,
+        "check_count": 2,
+        "true_checks": 2,
+        "failed_checks": []
+      },
+      {
+        "case": "idempotent_replay",
+        "condition": null,
+        "check_count": 5,
+        "true_checks": 5,
+        "failed_checks": []
+      }
+    ],
+    "cases_observed": 14,
+    "cases_with_all_checks_true": 14,
+    "explicit_boolean_checks": 88,
+    "true_boolean_checks": 88,
+    "expected_condition_error_events": 3,
+    "worker_interrupted_events": 12,
+    "task_observed_rows": 227,
+    "performance_denominator_includes_stress": false,
+    "limitation": "Three interruption-exhaustion condition_error records are intentional rejection cases. Partial cancellation/exhaustion task counts must not be treated as failed 24-task performance samples. Replay is process-local pure-result caching, with no durable side-effect guarantee."
+  },
+  "independent_review": {
+    "completed": [
+      "All five remote evidence file hashes and stable-read metadata",
+      "JSONL parsing and independent event/task/run denominators",
+      "27 planned/observed labels and rotating order",
+      "Nested plan and pinned interim registration/source digest bindings",
+      "Median ratios, qualification thresholds and null selection",
+      "14 stress case records and 88 explicit boolean checks",
+      "Boundary reconciliation against previous v2 architecture assessment"
+    ],
+    "validation_weaknesses": [
+      "The verifier counts producer-recorded oracle_matches flags; it does not regenerate seeded inputs, exact expected task-ID sets, or recompute every SHA task digest.",
+      "The generic extractor missed completed_unique_tasks and eligible_outputs aliases. Completion was resolved through event counts per run; complete eligibility and retry bounds remain unverified. Raw zero/null extractor fields are not zero actual successes.",
+      "Three synthetic workload replicates per condition give no confidence intervals, load isolation proof, adversarial persistence proof, or long-duration operating record.",
+      "Timing includes startup, placement, execution and cleanup, while oracle preparation is excluded. Application stdin/stdout bytes exclude SSH/network overhead.",
+      "Four observed execution namespaces and one reported machine-id hash cannot establish four physically independent hosts or measured WAN topology.",
+      "Hash agreement binds examined bytes to recorded claims; it does not authenticate hardware, prove execution occurred as described, or independently establish the time of preregistration."
+    ],
+    "raw_verifier_status_counts": {
+      "pass": 19,
+      "unknown": 6
+    },
+    "raw_verifier_unknowns": [
+      "summary registration_sha256 matches plan",
+      "summary source_sha256 matches plan",
+      "summary labels match plan order",
+      "all sample task denominators complete",
+      "selection qualification independently agrees",
+      "selection preferred independently agrees"
+    ],
+    "postprocessing_resolutions": {
+      "nested_plan_hashes": "resolved by identical nested plan and per-sample bindings",
+      "label_order": "resolved by 27-label sequence comparison",
+      "task_denominators": "resolved by 27 per-run event counts plus 4320 unique pairs",
+      "qualification": "recorded-rate arithmetic resolved; full eligibility gate still open",
+      "preferred": "null decision matches both-qualified rule; full eligibility gate still open"
+    }
+  },
+  "claims": [
+    {
+      "id": "fresh-condition-denominator",
+      "label": "supported",
+      "claim": "27 observed condition results match 27 plan labels",
+      "evidence": [
+        "architecture-plan.json",
+        "architecture-summary.json",
+        "architecture-events.jsonl"
+      ],
+      "boundary": "3x3x3 synthetic SSH namespace comparison"
+    },
+    {
+      "id": "fresh-task-denominator",
+      "label": "supported",
+      "claim": "4320 task observations, 4320 distinct run/task pairs, matching all 27 sample task counts; all recorded oracle_matches flags true",
+      "evidence": [
+        "architecture-events.jsonl"
+      ],
+      "boundary": "Logged observations, no independent oracle re-execution"
+    },
+    {
+      "id": "cleanup",
+      "label": "supported",
+      "claim": "27/27 condition-result cleanup flags true and 108 worker-cleanup event rows",
+      "evidence": [
+        "architecture-summary.json",
+        "architecture-events.jsonl"
+      ],
+      "boundary": "Recorded cleanup evidence, no subsequent live process census"
+    },
+    {
+      "id": "stress-denominator",
+      "label": "fixture-only",
+      "claim": "14/14 case receipts have all 88 explicit check booleans true",
+      "evidence": [
+        "architecture-stress-summary.json",
+        "architecture-stress-events.jsonl"
+      ],
+      "boundary": "Injected faults and pure SHA tasks"
+    },
+    {
+      "id": "selection",
+      "label": "supported",
+      "claim": "H2 and H3 meet recorded-rate performance thresholds; no preregistered tie-break means preferred is null",
+      "evidence": [
+        "architecture-plan.json",
+        "architecture-summary.json"
+      ],
+      "boundary": "Eligibility caveat retained"
+    },
+    {
+      "id": "unique-winner",
+      "label": "contradicted",
+      "claim": "The fresh bundle establishes H3 alone, or H2 alone, as the preregistered winner",
+      "evidence": [
+        "architecture-summary.json"
+      ],
+      "boundary": "Fresh dataset only; older 26/27 dataset is different evidence"
+    },
+    {
+      "id": "measured-100x",
+      "label": "contradicted",
+      "claim": "The fresh comparison measures 100x or greater median throughput improvement over H1",
+      "evidence": [
+        "architecture-summary.json"
+      ],
+      "boundary": "Examined workload ratios range from 2.1602x to 4.9480x"
+    },
+    {
+      "id": "pure-task-replay",
+      "label": "fixture-only",
+      "claim": "A recorded replay returns three cached pure-task results without recomputation in that process",
+      "evidence": [
+        "architecture-stress-summary.json",
+        "architecture-stress-events.jsonl"
+      ],
+      "boundary": "No crash-persistent or external side-effect commit guarantee"
+    },
+    {
+      "id": "production",
+      "label": "unsupported",
+      "claim": "Production operation, universal reliability or production readiness established",
+      "evidence": [],
+      "boundary": "Selected synthetic experiment evidence is insufficient"
+    },
+    {
+      "id": "physical-independence",
+      "label": "unknown",
+      "claim": "The four SSH execution namespaces reside on independent physical hosts",
+      "evidence": [
+        "architecture-plan.json",
+        "architecture-events.jsonl"
+      ],
+      "boundary": "Four namespace identities, one reported machine-id hash; physical ownership UNKNOWN"
+    },
+    {
+      "id": "wan-performance",
+      "label": "unsupported",
+      "claim": "Measured inter-physical-host or WAN performance established",
+      "evidence": [],
+      "boundary": "SSH transport and registration WAN wording do not establish topology or WAN measurements"
+    },
+    {
+      "id": "exactly-once",
+      "label": "unsupported",
+      "claim": "Exactly-once durable execution or side effects established",
+      "evidence": [],
+      "boundary": "Pure task deduplication/replay and bounded retry evidence only"
+    },
+    {
+      "id": "global-shared-ram",
+      "label": "unsupported",
+      "claim": "Global shared RAM established",
+      "evidence": [],
+      "boundary": "RPC/task placement and process-local cache evidence only"
+    },
+    {
+      "id": "preflight21-and-cached-go-mod",
+      "label": "unknown",
+      "claim": "New preflight 21/21 exit 0 and cached Go modules verified",
+      "evidence": [],
+      "boundary": "User-reported status; corresponding receipts outside the examined five-file bundle"
+    },
+    {
+      "id": "final-runner-source",
+      "label": "unknown",
+      "claim": "Final objective_run.py/objective_probe.py validation logic reviewed and executed",
+      "evidence": [],
+      "boundary": "Final source freeze not uploaded; no execution or final source validation claimed"
+    }
+  ],
+  "reproducibility": {
+    "reader_command_powershell": "& 'D:\\all project\\vps manager-latest\\audit\\reality\\objective-20261208\\reconciliation\\independent-700ecb18\\rerun-reader.v3.ps1'",
+    "reader_script": "rerun-reader.v3.ps1",
+    "reader_script_validation": "PowerShell syntax checked; not executed as an additional offloaded job",
+    "reader_scope": "Same pinned remote evidence and interim registration/source roots; read-only JSON/JSONL parsing and hashing; emits a receipt to stdout",
+    "comparative_execution_command": null,
+    "comparative_execution_status": "unknown: final frozen runner CLI not reviewed; must target a new evidence directory. Evidence-reader rerun is not a comparative benchmark rerun."
+  },
+  "open_gaps": [
+    {
+      "id": "G1",
+      "label": "unknown",
+      "scope": "scripts/reality/objective_run.py and scripts/reality/objective_probe.py",
+      "required": "Final frozen source hashes and bounded independent review of validation branches/exit-code aggregation, receipt binding, timeouts/cleanup, negative cases and namespace-versus-host checks",
+      "status": "unreviewed; no final source freeze supplied"
+    },
+    {
+      "id": "G2",
+      "label": "unknown",
+      "scope": "All 27 eligibility gates",
+      "required": "Schema-specific comparison of eligible_outputs, exact task-ID sets, missing IDs, errors, per-task attempt bounds, sample/event correspondence and raw RPC result digests",
+      "status": "Task counts/order/recorded oracle flags/cleanup reconciled; full independent gate proof incomplete"
+    },
+    {
+      "id": "G3",
+      "label": "unknown",
+      "scope": "Evidence provenance",
+      "required": "Compare frozen local versus remote byte hashes; separately pin the final source freeze and establish preregistration time with an immutable pre-run receipt",
+      "status": "Remote five-file hashes verified; local equivalence and final freeze unverified"
+    },
+    {
+      "id": "G4",
+      "label": "unknown",
+      "scope": "Physical topology and isolation",
+      "required": "Independent host ownership/topology attestation and explicit measured network path before physical-host/WAN inference",
+      "status": "Four namespaces, physical ownership UNKNOWN; bwrap-only-head is user status, not newly verified"
+    },
+    {
+      "id": "G5",
+      "label": "unsupported",
+      "scope": "Production, exactly once, global shared RAM",
+      "required": "Separate application/persistence/memory semantics and deployment evidence beyond pure task RPC fixtures",
+      "status": "Outside this bounded comparison; no such proof claimed"
+    },
+    {
+      "id": "G6",
+      "label": "unknown",
+      "scope": "Preflight 21/21 and cached module verification",
+      "required": "Hash-bound raw receipts if those statuses must be promoted from reported to independently examined",
+      "status": "unreviewed"
+    }
+  ]
+}

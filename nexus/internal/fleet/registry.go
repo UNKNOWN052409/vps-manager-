@@ -276,8 +276,9 @@ func (r *ConnRegistry) SendCommandMultiplexed(nodeID string, cmd protocol.Comman
 }
 
 // SendCommandMultiplexedContext also cancels the local pending result and rejects
-// a queued write when ctx is done. Callers must pass their execution context;
-// the compatibility method above has no caller cancellation signal.
+// a queued write when ctx is done. A caller deadline replaces the 60s safety
+// timeout; contexts without a deadline retain that fallback. Callers must pass
+// their execution context; the compatibility method has no cancellation signal.
 // A write committed by the final gate is in flight and cannot be recalled.
 func (r *ConnRegistry) SendCommandMultiplexedContext(ctx context.Context, nodeID string, cmd protocol.Command) <-chan protocol.CommandResult {
 	ch := make(chan protocol.CommandResult, 1)
@@ -309,19 +310,27 @@ func (r *ConnRegistry) SendCommandMultiplexedContext(ctx context.Context, nodeID
 		ch <- protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: "command ID already pending"}
 		return ch
 	}
-	r.pending[cmd.CmdID] = pr
-	pr.timer = time.AfterFunc(60*time.Second, func() {
-		r.finishPending(pr, protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: "command timed out after 60s"})
-	})
-	if ctx.Done() != nil {
-		pr.stopCancel = context.AfterFunc(ctx, func() {
-			r.finishPending(pr, protocol.CommandResult{CmdID: cmd.CmdID, Success: false, Output: ctx.Err().Error()})
-		})
-	}
+	r.startPendingLocked(ctx, pr)
 	r.pendingMu.Unlock()
 	r.mu.RUnlock()
 	go r.writePendingCommand(ctx, entry, pr, cmd)
 	return ch
+}
+
+// startPendingLocked installs the local lifecycle with pendingMu held. The caller
+// must reject duplicate IDs first. Keep setup separate from socket I/O.
+func (r *ConnRegistry) startPendingLocked(ctx context.Context, pr *pendingResult) {
+	r.pending[pr.cmdID] = pr
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		pr.timer = time.AfterFunc(60*time.Second, func() {
+			r.finishPending(pr, protocol.CommandResult{CmdID: pr.cmdID, Success: false, Output: "command timed out after 60s"})
+		})
+	}
+	if ctx.Done() != nil {
+		pr.stopCancel = context.AfterFunc(ctx, func() {
+			r.finishPending(pr, protocol.CommandResult{CmdID: pr.cmdID, Success: false, Output: ctx.Err().Error()})
+		})
+	}
 }
 
 // writePendingCommand serializes with this socket's other writers. The gate

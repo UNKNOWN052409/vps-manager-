@@ -1,0 +1,45 @@
+{
+  "task_id": "V01-FLEET",
+  "review_status": "NOT_REPAIRED",
+  "verdict": "FALSIFIED",
+  "findings": [
+    {
+      "id": "V01-FLEET-R1",
+      "severity": "high",
+      "file": "nexus/internal/fleet/manager.go",
+      "lines": "449-455, 1656-1661",
+      "claim": "Stop still closes the database without joining the persistence worker.",
+      "evidence": "Stop closes persistCh and immediately calls m.db.Close(). The worker only receives the closed channel afterward, then calls flushBatch() before returning. There is no worker completion wait between channel close and database close.",
+      "failure_scenario": "If the worker has not begun its final flush when Stop closes the database, its persistBatch can fail against the closed database and queued heartbeat rows are lost."
+    },
+    {
+      "id": "V01-FLEET-R2",
+      "severity": "high",
+      "file": "nexus/internal/fleet/manager_test.go",
+      "lines": "14-23, 75-96",
+      "claim": "The heartbeat test retains the relative database fixture and does not assert the advertised concurrent outcome or durable writes.",
+      "evidence": "The test builds test_fleet_<timestamp>.db in the process working directory, does not stop the manager, and only fails on recovered panics. Alive and unknown counts are logged, not asserted; no persisted-row check is made.",
+      "failure_scenario": "An unwritable working directory can fail NewManager before exercising concurrency, and a run with missing or non-durable heartbeat rows can still pass if no panic occurs."
+    },
+    {
+      "id": "V01-FLEET-R3",
+      "severity": "medium",
+      "file": "nexus/internal/fleet/registry_test.go",
+      "lines": "8-13",
+      "claim": "The named concurrent registry test performs neither concurrent operations nor registration/unregistration.",
+      "evidence": "It creates an empty registry, then calls GetConnectedIDs and Count sequentially and logs success without checking expected IDs or counts.",
+      "failure_scenario": "Registry synchronization or register/unregister behavior can be broken while this test still passes."
+    }
+  ],
+  "change_and_preimage_limits": {
+    "report_changed_paths": [],
+    "report_status": "BLOCKED",
+    "preimages_available": false,
+    "limit": "The input audit report says no source or test files were edited, and the stated preimages directory is absent. The current source confirms the defects above, but without original preimages this review cannot independently establish a before/after mutation comparison."
+  },
+  "runtime_verification": "NOT_RUN; this was a source-only review.",
+  "required_runtime_tests": [
+    "cd nexus && go test ./internal/fleet -run 'TestManagerConcurrentHeartbeats|TestRegistryConcurrentRegisterUnregister|TestStopDrainsPendingHeartbeatWrites' -count=1",
+    "cd nexus && go test -race ./internal/fleet -run 'TestManagerConcurrentHeartbeats|TestRegistryConcurrentRegisterUnregister|TestStopDrainsPendingHeartbeatWrites' -count=1"
+  ]
+}

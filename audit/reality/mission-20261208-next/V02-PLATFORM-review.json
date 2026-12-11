@@ -1,0 +1,107 @@
+{
+  "task_id": "V02-PLATFORM",
+  "review_type": "independent_source_only",
+  "verdict": "NO_FINDING",
+  "repair_status": "BLOCKED",
+  "runtime_status": "NOT_RUN",
+  "reviewed_report": "D:/all project/vps manager-latest/audit/reality/mission-20261208-next/V02-PLATFORM.json",
+  "findings": [],
+  "conclusion": "No concrete defect in a submitted V02 code repair was established: the task report declares no source or test edits and explicitly leaves the repair blocked. NO_FINDING does not accept the unresolved source-integrity failure or constitute runtime verification.",
+  "evidence": [
+    {
+      "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208-next/V02-PLATFORM.json",
+      "lines": [
+        17,
+        19,
+        36,
+        40,
+        53,
+        55,
+        58
+      ],
+      "observation": "The report lists only itself as changed, states that the mutated source path is unknown, predicts no fixed behavior, supplies no source/test preimages, and requires race-test and source-manifest verification before acceptance."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+      "lines": [
+        339,
+        347,
+        352,
+        369,
+        378,
+        438,
+        444,
+        489
+      ],
+      "observation": "The public collector uses real OS probes by default and collection-local provenance. Network sampling holds netMu across the counter read and baseline update; a failed read returns before changing the last-good baseline. The shared sample timestamp is assigned before subsequent probes. These sampling paths contain no filesystem write."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/bootstrap/heartbeat.go",
+      "lines": [
+        20,
+        39,
+        80,
+        101
+      ],
+      "observation": "The heartbeat loop constructs the real platform collector. sendHeartbeat checks the connection and context, samples, clones provenance into the envelope, and logs a send failure. It does not perform a filesystem write."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/bootstrap/run_smoke_test.go",
+      "lines": [
+        61,
+        74
+      ],
+      "observation": "The targeted test search confirms that the boot smoke test sets SENTRY_DATA_DIR. This alone does not prove all bootstrap writes stay outside the source tree."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/sample_freshness_test.go",
+      "lines": [
+        22,
+        78,
+        125
+      ],
+      "observation": "The targeted search found the delayed-probe, delayed-probe-failure, and failed-network-baseline freshness tests in the current tree. Their presence alone does not establish unchanged assertion strength."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+      "lines": [
+        46,
+        80,
+        109,
+        128,
+        162
+      ],
+      "observation": "The current tree contains network recovery, startup/reset, invalid-window, partition, and concurrent snapshot property tests. Runtime execution and comparison with original assertions were not performed."
+    }
+  ],
+  "limits": [
+    "No shell, builds, tests, offload, network calls, or nested agents were used in this review.",
+    "The aggregate source hashes and test-log observations were read through the task report, not independently reproduced or checked against the original receipt/log.",
+    "No source/test preimages were supplied for this task because it reports no such edits. Independent verification of the declared changed-path list and a before/after assertion comparison were unavailable in this source-only pass.",
+    "Test inspection was a targeted search, not a complete read of every scoped test body. Successful authorized end-to-end behavior, assertion strength, and race freedom are not independently proved.",
+    "The service-installation helpers in stats.go contain filesystem writes and subprocess calls. No evidence in this pass links those helpers, or any other path, to the recorded source-manifest mutation.",
+    "The responsible mutated path and test-to-write call chain remain unidentified. Neither source integrity nor completion of the repair is established."
+  ],
+  "required_runtime_tests": [
+    {
+      "working_directory": "D:/all project/vps manager-latest/sentry",
+      "command": "go test -race -json -count=1 -timeout=540s ./internal/platform ./internal/bootstrap",
+      "execution": "Pending; execute through the required cluster workflow after source writers stop.",
+      "acceptance": [
+        "Record the actual command exit status and complete test output; require all tests to pass with no race report.",
+        "Retain and run existing freshness, failure/recovery, concurrent snapshot, heartbeat property, and boot smoke coverage.",
+        "Compare per-path hashes and the aggregate manifest before and after the run; require no source-manifest change. Store diagnostic output outside the measured source manifest.",
+        "If any path changes, retain the exact path, before/after hashes or bytes, and a trace connecting the test to the write before selecting a repair. Do not retry blindly or relax the integrity gate."
+      ]
+    },
+    {
+      "purpose": "Regression for the causal write once identified",
+      "execution": "Pending identification of the mutated path.",
+      "acceptance": [
+        "Reproduce the responsible test's source-tree write in the original version.",
+        "Place its scratch or state in a private temporary directory while keeping the real authorized call path, production freshness behavior, error handling, and concurrent behavior exercised.",
+        "Show that the regression detects the original source write and passes after the repair, then require the bounded race run and unchanged manifest."
+      ]
+    }
+  ]
+}

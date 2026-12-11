@@ -1,0 +1,53 @@
+{
+  "task_id": "V01-FLEET",
+  "objective": "Repair the fleet heartbeat race-test fixture and any confirmed persistence shutdown defect, preserving durable writes and meaningful concurrent assertions.",
+  "input": "audit/reality/mission-20261208/validation-evidence/validation-v2/jobs/fleet-race/result/fleet-race.log",
+  "owner": "current task agent",
+  "deps": [],
+  "scope": [
+    "nexus/internal/fleet/manager.go",
+    "nexus/internal/fleet/manager_test.go",
+    "nexus/internal/fleet/registry_test.go",
+    "new tests within nexus/internal/fleet/"
+  ],
+  "status": "BLOCKED",
+  "changed_paths": [],
+  "causal_evidence": [
+    {
+      "source": "fleet-race.log:540-543",
+      "observation": "TestManagerConcurrentHeartbeats failed in NewManager schema initialization with 'unable to open database file: out of memory (14)'. Its fixture uses a relative test_fleet_<timestamp>.db path, so creation depends on the test process working directory being writable and present. This is a fixture-path failure, not evidence that heartbeat concurrency caused the SQLite error."
+    },
+    {
+      "source": "nexus/internal/fleet/manager.go:449-455,1640-1670",
+      "observation": "Stop closes persistCh and immediately closes m.db without waiting for persistWorker. The worker flushes queued jobs after it receives the closed channel. If Stop closes the DB first, persistBatch reports 'database is closed' and loses the queued writes. This is a production lifecycle defect, not only a test fixture issue."
+    },
+    {
+      "source": "fleet-race.log:84,95,212,255,263,272,291,450-451,477-481,494-505,513,523,536-537",
+      "observation": "Multiple tests report asynchronous persistence and status writes against a closed database. The persistence-worker ordering above explains the batch/lost-write messages. Async updateNodeStatus writes are also not joined by Stop and need to be assessed separately during repair."
+    },
+    {
+      "source": "nexus/internal/fleet/manager_test.go:13-96",
+      "observation": "The concurrency test does not Stop its manager and only logs alive/unknown counts; it does not assert that all 500 nodes became alive or that their queued writes were durable."
+    },
+    {
+      "source": "nexus/internal/fleet/registry_test.go:8-13",
+      "observation": "TestRegistryConcurrentRegisterUnregister performs only sequential reads; it is not a concurrency test."
+    }
+  ],
+  "original_vs_fixed_prediction": {
+    "original": "The manager race fixture can fail before testing heartbeats when the CWD cannot host its relative SQLite file. Separately, Stop can return with persistence jobs unflushed and the worker can log lost writes after DB close.",
+    "fixed": "Use t.TempDir for the database; assert all simulated nodes reach ALIVE and their rows persist; ensure Stop joins the persistence worker before closing the database; exercise registry registration, unregistration, and reads concurrently with behavioral assertions."
+  },
+  "test_commands": [
+    "cd nexus && go test ./internal/fleet -run 'TestManagerConcurrentHeartbeats|TestRegistryConcurrentRegisterUnregister|TestStopDrainsPendingHeartbeatWrites' -count=1",
+    "cd nexus && go test -race ./internal/fleet -run 'TestManagerConcurrentHeartbeats|TestRegistryConcurrentRegisterUnregister|TestStopDrainsPendingHeartbeatWrites' -count=1"
+  ],
+  "acceptance_criteria": [
+    "Manager test creates its SQLite database under t.TempDir and explicitly stops the manager.",
+    "Concurrent heartbeat test proves all 500 distinct nodes are present and ALIVE; no persistence assertion is skipped or weakened.",
+    "A deterministic shutdown regression proves that a heartbeat queued immediately before Stop is present after reopening the database, and Stop waits until the persistence worker exits before closing the DB.",
+    "Registry concurrency coverage overlaps register/unregister/read operations and checks expected IDs/counts rather than only checking for panics.",
+    "The targeted test commands pass, including under the race detector; the cluster-run report—not this planning report—records runtime verification."
+  ],
+  "blocker": "No source or test files were edited. Existing-file edits require an exact preimage copy at audit/reality/mission-20261208-next/preimages/<relative path>; the required preimages directory did not exist, and the task forbids Bash/shell commands. The available file tools can read and write file contents but provide no file-copy operation, so an exact preimage for the large manager.go could not be safely created without manually reconstructing it. The production Stop defect was not patched or guessed around."
+}

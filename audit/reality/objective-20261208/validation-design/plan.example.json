@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "source_manifest_sha256": "REPLACE_WITH_CANONICAL_FROZEN_SNAPSHOT_SHA256",
+  "jobs": [
+    {
+      "id": "nexus-tests",
+      "kind": "go-test",
+      "cwd": "nexus",
+      "argv": ["/toolchain/bin/go", "test", "-json", "-count=1", "-p=2", "./..."],
+      "timeout_seconds": 600,
+      "output_limit_bytes": 16777216
+    },
+    {
+      "id": "sentry-tests",
+      "kind": "go-test",
+      "cwd": "sentry",
+      "argv": ["/toolchain/bin/go", "test", "-json", "-count=1", "-p=2", "./..."],
+      "timeout_seconds": 600,
+      "output_limit_bytes": 16777216
+    }
+  ]
+}

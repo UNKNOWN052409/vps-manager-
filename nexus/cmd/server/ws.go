@@ -525,28 +525,20 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				continue
 			}
 
-			useTLS := mountMsg.Options["tls"] == "true"
-			mu.Lock()
-			nodeTLS[nodeID] = useTLS
-			mu.Unlock()
-			slog.Info("Storage mount", "node", nodeID, "driver", mountMsg.Driver, "port", mountMsg.Options["port"], "tls", useTLS)
-
-			if nodeID != "" && mountMsg.Driver == protocol.StorageWebDAV {
-				port := mountMsg.Options["port"]
-				nodeInfo := manager.GetNode(nodeID)
-				var baseURL string
-				if nodeInfo != nil && nodeInfo.IP != "" {
-					scheme := "http"
-					if useTLS {
-						scheme = "https"
-					}
-					if strings.Contains(nodeInfo.IP, ":") {
-						baseURL = fmt.Sprintf("%s://[%s]:%s", scheme, nodeInfo.IP, port)
-					} else {
-						baseURL = fmt.Sprintf("%s://%s:%s", scheme, nodeInfo.IP, port)
-					}
-					nodeStorageMgr.AddNode(nodeID, baseURL)
-					slog.Info("Storage auto-discovered and merged", "node", nodeID, "url", baseURL)
+			// Advertisements carry capabilities, never credentials or TLS trust.
+			// Resolve the endpoint from the operator's mapping for authenticated nodeID.
+			status, message := "error", "Storage requires trusted configuration and a successful HTTPS/authentication probe"
+			if nodeStorageMgr != nil {
+				probeCtx, cancelProbe := context.WithTimeout(r.Context(), 15*time.Second)
+				mountErr := nodeStorageMgr.AddAdvertisedNode(probeCtx, nodeID, mountMsg)
+				cancelProbe()
+				if mountErr == nil {
+					status, message = "mounted", "Verified node storage merged into unified mesh filesystem"
+					mu.Lock()
+					nodeTLS[nodeID] = true
+					mu.Unlock()
+				} else {
+					slog.Warn("Storage mount rejected", "node", nodeID, "err", mountErr)
 				}
 			}
 
@@ -554,9 +546,11 @@ func serveWS(w http.ResponseWriter, r *http.Request, manager *fleet.Manager, reg
 				"mount_id":    mountMsg.ID,
 				"mount_point": mountMsg.MountPoint,
 				"driver":      string(mountMsg.Driver),
-				"status":      "mounted",
-				"message":     "Node storage merged into unified mesh filesystem",
-				"url":         nodeStorageMgr.ListNodeStorage(),
+				"status":      status,
+				"message":     message,
+			}
+			if status == "mounted" {
+				mountResp["url"] = nodeStorageMgr.ListNodeStorage()
 			}
 			if err := sendJSON(conn, protocol.NewEnvelope(protocol.TypeStorageMount, mountResp)); err != nil {
 				slog.Warn("Failed to send mount response", "err", err)

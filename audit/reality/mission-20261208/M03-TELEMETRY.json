@@ -1,0 +1,376 @@
+{
+  "task_id": "M03-TELEMETRY",
+  "owner": "M03-TELEMETRY workflow audit agent",
+  "date": "2026-12-08",
+  "status": "SOURCE_REVIEW_COMPLETE_RUNTIME_UNVERIFIED",
+  "objective": "Trace genuine measurement through heartbeat provenance and freshness gating. Identify a consequential remaining false-success, staleness, or eligibility error without executing tests.",
+  "input_context": {
+    "repository": "D:/all project/vps manager-latest",
+    "working_tree": "Very dirty existing repository. The supplied branch/status snapshot says master; it was not refreshed or independently verified.",
+    "evidence_policy": "Current source is evidence of implementation, not proof of runtime behavior. Existing test assertions are examined as claims, never accepted as passing results.",
+    "production_access": "Read only. No production edits, existing audit edits, shell, builds, tests, offloads, network, or nested agents.",
+    "baseline": "Preservation and attribution of existing changes remain pending. This report does not attribute the defect to the current diff or a particular commit."
+  },
+  "dependencies": [
+    {
+      "name": "Baseline preservation",
+      "status": "PENDING",
+      "reason": "A preserved source baseline and change ownership are not available within this no-shell task. Preserve the dirty tree before applying the proposed fix."
+    },
+    {
+      "name": "Authenticated connection and node identity binding",
+      "status": "NOT_VERIFIED_OUTSIDE_READ_SCOPE",
+      "reason": "heartbeat_ingest.go describes an authenticated WebSocket caller but does not itself authenticate Token or bind NodeID to a connection. The caller and agent heartbeat assembly were not inspected. No authentication bypass is asserted."
+    },
+    {
+      "name": "Fleet freshness implementation and downstream admission",
+      "status": "PARTIALLY_OBSERVED_CALL_CONTRACT_ONLY",
+      "reason": "The scoped code calls fleet.SampleMetricAvailable and Node.MetricAvailable and uses fleet.TelemetryMaxAge/TelemetryFutureSkew. Their implementations, numeric limits, digital-twin admission and live-routing lifecycle are outside the six-file production read scope."
+    }
+  ],
+  "scope": {
+    "production_files": [
+      {
+        "path": "D:/all project/vps manager-latest/protocol/capacity.go",
+        "coverage": "Full file read",
+        "relevant_lines": "26-112,115-137"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/protocol/message.go",
+        "coverage": "Targeted search excerpts, not full file",
+        "relevant_lines": "28-38,55-153,494-498,691-695"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+        "coverage": "Full file read; analysis focused on collection and provenance",
+        "relevant_lines": "291-435,442-503"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest.go",
+        "coverage": "Targeted excerpts covering ingestion, twin conversion and routing guards",
+        "relevant_lines": "12-77"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/cmd/server/reservoir_telemetry.go",
+        "coverage": "Targeted excerpts, not every line",
+        "relevant_lines": "12-69,105-176,193-235"
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry.go",
+        "coverage": "Targeted excerpts, not every line",
+        "relevant_lines": "24-85,88-138"
+      }
+    ],
+    "sole_write": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M03-TELEMETRY.json",
+    "excluded": [
+      "Production fixes",
+      "Changes to existing audit files",
+      "Whole-repository audit or test enumeration",
+      "Runtime, authentication, performance, or deployment verification"
+    ]
+  },
+  "expected_artifact": {
+    "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M03-TELEMETRY.json",
+    "format": "JSON evidence report",
+    "delivery": "Report path and most actionable finding returned to the workflow caller"
+  },
+  "acceptance_criteria": [
+    "Locate the producer timestamp, wire provenance, ingestion gates and reservoir/dashboard evidence boundaries with exact source references.",
+    "Provide one concrete, source-supported failure state and a bounded proposed fix, without changing production.",
+    "Separate implementation evidence, test intent, runtime proof, and out-of-scope dependencies.",
+    "Reconcile retrieved test assertions without claiming they ran or that uninspected tests do not exist.",
+    "Preserve the dirty baseline and write only the assigned new report."
+  ],
+  "resource_budget": {
+    "maximum_targeted_source_retrievals_before_report": 5,
+    "targeted_source_retrievals_used": 5,
+    "retrieval_breakdown": "Two production Grep searches, two direct production Read calls, one test-assertion Grep search.",
+    "cached_search_output_reads": 3,
+    "cached_output_note": "Read automatically persisted/truncated tool output; these reads did not expand source scope.",
+    "glob_discovery_calls": 2,
+    "shell_commands": 0,
+    "builds": 0,
+    "test_runs": 0,
+    "offloads": 0,
+    "network_calls": 0,
+    "nested_agents": 0,
+    "production_writes": 0,
+    "existing_audit_writes": 0,
+    "assigned_new_report_writes": 1,
+    "audit_loops": 0
+  },
+  "measurement_to_consumer_trace": [
+    {
+      "stage": "OS measurement",
+      "evidence": "sentry/internal/platform/stats.go:350-415 validates CPU, RAM, disk, load and uptime separately. Probe errors and empty results set explicit invalidity. Network sampling at 442-486 keeps the last-good baseline, rejects resets and invalid intervals, and preserves valid zero deltas.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "Independent validity does not imply independent observation timestamps."
+    },
+    {
+      "stage": "Collection timestamp",
+      "evidence": "sentry/internal/platform/stats.go:371-415 samples CPU/RAM/disk/load/uptime before host info at 416-421, then samples network at 426. Lines 427-434 assign the network read's end time to the entire HeartbeatSample and clone it.",
+      "classification": "SOURCE_CONFIRMED_DEFECT_REPRO_NOT_RUN",
+      "finding_id": "M03-F01"
+    },
+    {
+      "stage": "Wire provenance",
+      "evidence": "protocol/message.go:78-94 distinguishes original collection time, measured zero, invalid/missing validity and the network interval. CloneHeartbeatSample at 104-153 preserves time, allowlists metric/error categories, invalidates contradictory errors and unknown source, and checks network-window bounds. MarshalHeartbeat at 495-497 clones Sample rather than replacing its time.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "These guards preserve the producer's late timestamp; they cannot recover earlier metric observation times."
+    },
+    {
+      "stage": "Heartbeat ingestion and eligibility inputs",
+      "evidence": "nexus/cmd/server/heartbeat_ingest.go:14-31 forwards Sample into fleet and replaces the offering snapshot, withdrawing an omitted offering. heartbeatTwinNode at 35-61 retains SampleAtUnixMS, checks capacity-envelope age separately, and uses fresh valid CPU/RAM/disk samples with numeric checks. heartbeatBackendMetrics at 69-76 requires CPU, RAM and load evidence and sane scalar values.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "The freshness guards consume the shared producer timestamp, not each metric's true observation time. Authentication is a caller dependency, not proven here."
+    },
+    {
+      "stage": "Capacity meaning",
+      "evidence": "protocol/capacity.go:26-45 distinguishes upper bounds, visible scope and observation time from ownership and admission. Lines 48-112 validate bound evidence, retain measured zero and clamp available memory to total. Lines 80-82 expressly exclude freshness and successful admission from BestEffortCPU's true result.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "No missing freshness check is reported against BestEffortCPU itself; caller freshness checks are explicitly required by its contract."
+    },
+    {
+      "stage": "Reservoir evidence boundary",
+      "evidence": "nexus/cmd/server/reservoir_telemetry.go:58-69 labels observation age; 142-176 checks metric availability and excludes confirmed disconnects. Lines 214-235 deliberately return reservoir=null/state=unknown without an authenticated connection registry and reservation ledger, labeling inventory and node offerings as reports rather than available resources.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "This is a useful fail-closed boundary. It does not establish that available authenticated eligible reservations are implemented. Its heartbeat age label still inherits producer timestamp accuracy."
+    },
+    {
+      "stage": "Dashboard provenance",
+      "evidence": "nexus/internal/dashboard/telemetry.go:24-51 keeps connection state distinct from heartbeat freshness, handles identity conflict, and checks sample source/time against future skew and maximum age. Lines 54-85 mark offerings reported_unverified; 88-138 treat aggregate reports as inventory including inactive nodes.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "caveat": "A fresh reported measurement is intentionally not an authenticated open connection. The shared late collection timestamp can nevertheless produce a false fresh label."
+    }
+  ],
+  "findings": [
+    {
+      "id": "M03-F01",
+      "priority": "P1",
+      "title": "Late network timestamp makes earlier stale CPU/RAM measurements appear fresh",
+      "classification": "SOURCE_CONFIRMED_DEFECT_REPRO_NOT_RUN",
+      "change_attribution": "UNDETERMINED_DIRTY_BASELINE",
+      "primary_location": {
+        "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+        "lines": "424-434",
+        "anchor_line": 427
+      },
+      "supporting_locations": [
+        {
+          "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+          "lines": "371-421,457-460",
+          "reason": "CPU/RAM are read before later probes; only the final network read records the timestamp. No collection-duration or per-metric-age check occurs before earlier valid flags are returned."
+        },
+        {
+          "path": "D:/all project/vps manager-latest/protocol/message.go",
+          "lines": "78-87,104-140,495-497",
+          "reason": "The protocol has a shared observation timestamp, which cloning and encoding preserve without knowledge of earlier probe times."
+        },
+        {
+          "path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest.go",
+          "lines": "35-54,69-76",
+          "reason": "Twin utilization and routing metrics are accepted through the Sample freshness contract and numeric checks."
+        },
+        {
+          "path": "D:/all project/vps manager-latest/nexus/cmd/server/reservoir_telemetry.go",
+          "lines": "58-69,142-148,162-170",
+          "reason": "Observation freshness uses the sample timestamp; available metrics are exported using Node.MetricAvailable."
+        },
+        {
+          "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry.go",
+          "lines": "39-50",
+          "reason": "A host_os sample stamped at receipt is labeled fresh even when its early metrics were collected much earlier."
+        }
+      ],
+      "failure_scenario": {
+        "prerequisites": [
+          "An otherwise valid collector with injectable statsProbes and clock, and an established network counter baseline.",
+          "A legitimate producer and, for the consumer scenario, a successfully authenticated heartbeat connection. No attacker or authentication bypass is required.",
+          "A late probe or delay after CPU/RAM observation lasting longer than the consumer freshness limit."
+        ],
+        "reproduction_state": [
+          "Let T0 be the time CPU returns 0 percent and RAM returns Used=0 with Total>0; their validity flags become true. Let the preceding network baseline be T0-1s.",
+          "Make a later disk or host-info probe advance the injected clock by D=fleet.TelemetryMaxAge+1s before returning. Other probes return valid, in-range values; load is valid for the routing case.",
+          "The final network read succeeds at T1=T0+D with nondecreasing counters and a representable window. Sample assigns AtUnixMS=T1 and leaves the earlier CPU/RAM Valid keys true.",
+          "Encode the returned scalars and Sample through MarshalHeartbeat and deliver promptly. Evaluate provenance and heartbeat guards with now=T1. For the CPU/RAM measurement, actual age is D while reported age is approximately zero."
+        ],
+        "wrong_result": "The scoped dashboard age function labels the sample fresh. Under the existing fleet freshness contract exercised by the retrieved tests, heartbeatTwinNode can expose CPULoad=0 and RAMUsed=0 and heartbeatBackendMetrics can return ok=true despite CPU/RAM measurements older than the permitted age. The numeric and validity guards do not distinguish this from a genuinely current idle node.",
+        "impact_boundary": "False fresh telemetry and misleading utilization/eligibility inputs are source-supported. Actual workload admission, live router selection, authenticated transport and final resource allocation were not executed or proven. The scoped reservoir correctly still withholds available-reservation totals.",
+        "reproduction_status": "Specified, not executed"
+      },
+      "bounded_fix": {
+        "status": "PROPOSED_NOT_APPLIED",
+        "preferred_change": "In Collector.Sample, sample network and assign Sample.AtUnixMS before the first CPU/RAM/disk/load/uptime probe, then remove the trailing network resample. The shared timestamp becomes a conservative start-of-collection timestamp for all later scalar observations while remaining the exact end of the network delta interval.",
+        "target": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go:365-371,424-434",
+        "preserved_contracts": [
+          "Keep the original network baseline, counter-reset/error handling, actual interval and measured-zero semantics.",
+          "Keep NetworkWindowMS ending at Sample.AtUnixMS; do not merely change AtUnixMS to an earlier time while retaining a later network window endpoint.",
+          "Keep existing invalidity/error categories and cloning. Never replace a producer observation timestamp with heartbeat receipt time.",
+          "If a subsequent probe blocks, use the conservative old timestamp so the whole collection can expire. Some genuinely newer metrics may then be withheld, which is safer than accepting old utilization as current."
+        ],
+        "alternative": "If individual late metrics must remain usable after a long collection, introduce independently validated per-metric observation times and update consumers. That is broader than the preferred collector-only conservative fix.",
+        "precondition": "Preserve the existing dirty baseline and agree production ownership before applying either fix."
+      },
+      "why_existing_assertions_do_not_close_it": "The retrieved freshness assertions construct a heartbeat whose single Sample.AtUnixMS is already old or future-dated. They test downstream rejection of that declared age, not whether Collector.Sample assigns an honest conservative age when an early probe succeeds and a later probe stalls. Producer property-test bodies were not retrieved within the capped search, so this report does not assert that no such test exists."
+    }
+  ],
+  "claims_examined": {
+    "trace_claims_examined": 8,
+    "trace_claims_in_this_report": 8,
+    "production_files_touched_by_reads": 6,
+    "production_files_in_assigned_scope": 6,
+    "production_files_read_in_full": 2,
+    "test_files_discovered": 5,
+    "test_files_with_retrieved_excerpts": 3,
+    "named_test_functions_visible": 8,
+    "test_claims_with_retrieved_assertion_fragments": 7,
+    "total_repository_tests_or_claims": null,
+    "denominator_note": "Repository-wide totals are unknown. Searches were capped. Seeing a test name, assertion or property does not prove execution, completeness or a passing result.",
+    "test_claim_reconciliation": [
+      {
+        "path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest_test.go",
+        "test": "TestAuthenticatedHeartbeatIngestPreservesEvidenceOwnership",
+        "lines": "29-33,54-56",
+        "claim_examined": "Ownership/withdrawal behavior and legacy heartbeat not retaining capacity or metric evidence.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Consistent with scoped ingestion passing Sample and withdrawing omitted offerings. The test name is not evidence that a real authenticated WebSocket or token/NodeID binding was exercised. It does not close the producer collection-span gap."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest_test.go",
+        "test": "TestHeartbeatTwinBoundaryRejectsUnknownStaleAndInvalidMetrics",
+        "lines": "59-82",
+        "claim_examined": "Declared stale/future timestamps are rejected, original observation time is retained, advertisements do not become measured capacity.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Age cases are 0, TelemetryMaxAge+1s and -TelemetryFutureSkew-1s. These support the intended consumer boundary but cannot detect old scalar observations newly stamped at collection completion."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest_test.go",
+        "test": "TestHeartbeatRoutingRequiresAllFreshNumericMetrics",
+        "lines": "96-119",
+        "claim_examined": "Routing requires CPU/RAM/load validity, freshness and valid numerics.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Explicit old/future samples are rejected. A producer can still return all three valid flags with one fresh endpoint timestamp covering an old CPU/RAM reading."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry_reality_test.go",
+        "test": "TestTelemetryRealityAPIPreservesUnknownAndDisconnectProvenance",
+        "lines": "37-85",
+        "claim_examined": "Measured zero differs from missing and stale; recent historical per-node data can survive a confirmed disconnect while aggregates exclude disconnected data.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Lines 75-79 intentionally retain cpu_available on recent historical disconnected nodes. This is not itself a freshness/authentication bug: connection_state is separately disconnected and aggregate expectations exclude them. Constructed 3-minute-old samples do not exercise delayed collection."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry_reality_test.go",
+        "test": "TestTelemetryRealityDeduplicatesAndQuarantinesConflictingPeerIDs",
+        "lines": "89-123",
+        "claim_examined": "Duplicate observations do not bias totals and conflicting peer identities are quarantined regardless of arrival order.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "The scoped provenance helper has an identity_conflict state. Full merge behavior is outside the assigned production read scope; no runtime correctness claim follows from the assertions."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry_reality_test.go",
+        "test": "TestTelemetryRealityMeshCapacityIsReportedAndUnverified",
+        "lines": "127-166",
+        "claim_examined": "Active/inactive offerings are not available reservoir capacity; envelope age/uncertainty is preserved and invalid sums remain unknown.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Consistent with the scoped inventory/report-only implementation. Keeping a raw measured-state envelope with contradictory uncertainty as reported_unverified is not proof that BestEffortCPU or admission accepted it."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry_reality_test.go",
+        "test": "TestTelemetryRealityEmptyReservoirRemainsUnknown",
+        "lines": "170-176",
+        "claim_examined": "An empty inventory yields unknown/null rather than a measured zero available pool.",
+        "classification": "TEST_INTENT_PARTIALLY_INSPECTED_NOT_RUN",
+        "reconciliation": "Consistent with scoped fail-closed reporting; not evidence that authenticated fresh eligible reservations can be enumerated."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/protocol/capacity_test.go",
+        "test": "TestCapacityEvidenceAndZero",
+        "lines": "17-20,33-34",
+        "claim_examined": "Only the test name and two table fragments were retrieved.",
+        "classification": "DISCOVERED_PARTIAL_INSUFFICIENT_FOR_ASSERTION_RECONCILIATION",
+        "reconciliation": "No pass or complete coverage claim. BestEffort evidence validation and measured-zero handling were examined directly in production source instead."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/protocol/heartbeat_sample_test.go",
+        "classification": "DISCOVERED_NOT_REVIEWED_NOT_RUN",
+        "reason": "Discovered by filename; the capped cross-file test search ended before this file's results."
+      },
+      {
+        "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+        "classification": "DISCOVERED_NOT_REVIEWED_NOT_RUN",
+        "reason": "Discovered by filename; the capped cross-file test search ended before this file's results. No claim of absent collection-delay coverage is made."
+      }
+    ]
+  },
+  "validation_procedure": {
+    "performed": [
+      "Read/search the six assigned production files with dedicated tools and retain source line references.",
+      "Trace shared timestamp assignment and prove the delayed-probe state by source-level control/data flow.",
+      "Discover five related test files and reconcile the retrieved assertion fragments against source behavior.",
+      "Write only the assigned new JSON report; no production changes or executable validation."
+    ],
+    "not_performed": [
+      "No test execution or test-pass verification",
+      "No compilation, formatting, lint or schema-validator process",
+      "No real OS measurement or injected-delay reproduction",
+      "No authenticated heartbeat/WebSocket replay",
+      "No source baseline capture or git diff attribution",
+      "No audit rerun"
+    ],
+    "future_validation_gate": "After baseline preservation and separate implementation authorization, add deterministic regressions, then execute appropriate checks under the repository offload policy. Keep source-only status until actual results are available."
+  },
+  "proposed_regression_tests": [
+    {
+      "id": "M03-R01",
+      "proposed_path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+      "case": "Early successful CPU/RAM probes followed by a slow later probe",
+      "method": "Use existing statsProbes and injected now/readNetwork hooks. Establish a baseline at T0-1s, return valid zero CPU and valid RAM at T0, advance the clock beyond the consumer age limit inside a later disk or info probe, and finish normally. Do not sleep.",
+      "expected": "The returned sample must not give old CPU/RAM a completion-time timestamp. With the preferred fix, its timestamp remains the initial network endpoint T0 and downstream age at completion exceeds the age limit.",
+      "current_source_prediction": "Fails the conservative timestamp expectation because line 427 stamps T1. Not executed."
+    },
+    {
+      "id": "M03-R02",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest_test.go",
+      "case": "Consumer rejection of a genuinely delayed collector result",
+      "method": "Use a serialized collector fixture whose scalar observations occurred at T0 and whose receipt occurs at T0+TelemetryMaxAge+1s. Preserve original producer time through MarshalHeartbeat/UnmarshalHeartbeat. Exercise heartbeatTwinNode and heartbeatBackendMetrics at receipt.",
+      "expected": "CPU/RAM utilization remains unavailable and routing ok=false. Include a promptly collected valid-zero control that remains accepted. Do not replace collector provenance with an independently hand-set fresh timestamp."
+    },
+    {
+      "id": "M03-R03",
+      "proposed_path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+      "case": "Network interval remains honest after conservative timestamp fix",
+      "method": "Test normal sampling, failed reads retaining baseline, counter reset, first baseline, sub-millisecond interval and genuine zero deltas. For the delayed-collection case, compare baseline, network endpoint, Sample.AtUnixMS and NetworkWindowMS.",
+      "expected": "NetworkWindowMS still describes the interval ending exactly at Sample.AtUnixMS. No baseline loss, invented zero interval or new false validity."
+    },
+    {
+      "id": "M03-R04",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/dashboard/telemetry_reality_test.go",
+      "case": "Delayed collection cannot become fresh reported host metrics or available capacity",
+      "method": "Feed the original delayed-collection timestamp and verify stale age, unavailable current metrics and preserved provenance; retain separate disconnect and identity-conflict cases.",
+      "expected": "No false fresh label from a late producer timestamp. Available reservoir remains null/unknown without independently supplied authenticated connection and reservation evidence."
+    },
+    {
+      "id": "M03-R05",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/cmd/server/heartbeat_ingest_test.go",
+      "case": "Separate authenticated transport regression",
+      "method": "In an approved WebSocket integration harness, reject invalid credentials and a node identity not bound to the authenticated session before ingestion, then send a valid delayed-collection heartbeat on an authenticated session.",
+      "expected": "Authentication/identity rejection causes no fleet, twin or routing update; valid authentication does not override producer sample age. This is proposed coverage, not an assertion of a discovered authentication defect."
+    }
+  ],
+  "blockers": [
+    "Baseline preservation and ownership of current dirty changes are pending.",
+    "Execution is prohibited for this task, so the specified failure state and fix remain runtime-unverified.",
+    "Actual authentication/identity binding and collector-to-sender wiring are outside production read scope.",
+    "Fleet freshness helper bodies and downstream selection/admission are outside production read scope.",
+    "Capped test excerpts do not establish a complete test inventory, current passing status or absence of a pre-existing regression for delayed collection.",
+    "The scoped reservoir explicitly lacks an authenticated eligible reservation snapshot. This is an acknowledged capability gap, not a successful available-capacity implementation."
+  ],
+  "completion": {
+    "production_changed": false,
+    "tests_run": false,
+    "runtime_verified": false,
+    "most_actionable_finding": "M03-F01: Move the network sample/shared timestamp to the start of Collector.Sample so later probe delays cannot relabel old CPU/RAM observations as fresh, while preserving the network interval endpoint contract.",
+    "report_path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M03-TELEMETRY.json"
+  }
+}

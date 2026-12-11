@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "status": "FAILED_BEFORE_VALIDATION",
+  "command_shape": "ms-offload.ps1 -NoSync -Head with a multiword python3 script command",
+  "attempts": 1,
+  "exit_code": 255,
+  "observed_remote_output": "Python 3.14.4 interactive prompt; no source-bound check or job output",
+  "transport_error": "client_loop: send disconnect: Connection reset",
+  "wall_milliseconds": 1658290,
+  "passing_checks": 0,
+  "executed_registered_checks": 0,
+  "cause": "The multiword command did not survive the Windows PowerShell -File argument boundary; only python3 reached the remote command.",
+  "correction": "Set executable permission on the already staged script, then send only its absolute path, the command shape previously validated by the read-only probes. Do not retry the failed command verbatim or replace missing results with historical tests.",
+  "evidence": ["validation-offload.stdout.log", "validation-offload.stderr.log"]
+}

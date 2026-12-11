@@ -25,7 +25,6 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -2386,41 +2385,10 @@ func (a *agent) sendLifespan() {
 }
 
 // sendHeartbeat sends one heartbeat with real system stats (1s interval).
-// advertiseStorage tells Nexus about our WebDAV storage server so it can
-// merge this node's SSD into the unified mesh filesystem.
+// advertiseStorage reports only a running, explicitly advertised TLS storage
+// listener. Nexus must configure the matching bearer credential separately.
 func (a *agent) advertiseStorage() {
-	// Respect the disable flag — tiny cells and test agents don't need storage
-	if os.Getenv("SENTRY_DISABLE_STORAGE") == "true" {
-		return
-	}
-	a.connMu.RLock()
-	conn := a.conn
-	a.connMu.RUnlock()
-	if conn == nil {
-		return
-	}
-
-	options := map[string]string{
-		"port": fmt.Sprintf("%d", a.storagePort),
-		"dir":  a.storageDir,
-	}
-	if a.tlsConf != nil {
-		options["tls"] = "true"
-	}
-	mount := protocol.StorageMount{
-		ID:         fmt.Sprintf("node-%s", a.id),
-		Driver:     protocol.StorageWebDAV,
-		MountPoint: "/mesh",
-		Options:    options,
-	}
-
-	env := protocol.NewEnvelope(protocol.TypeStorageMount, mount)
-	data := protocol.MarshalEnv(env)
-	if err := a.writeWS(conn, websocket.TextMessage, data, 3*time.Second); err != nil {
-		slog.Warn("[Storage] Advertise failed:", "err", err)
-	} else {
-		slog.Info("[Storage] Advertised WebDAV on : for unified filesystem", "port", a.storagePort)
-	}
+	a.advertiseStorageHTTP()
 }
 
 func (a *agent) serviceSnapshot() []protocol.ServiceAdvert {
@@ -2788,118 +2756,16 @@ func (a *agent) handleProxyClient(client net.Conn) {
 
 // ── Storage Server (for unified filesystem) ──
 // Each sentry exposes its local SSD as a simple HTTP file server.
-// The Nexus mount manager auto-discovers these and merges them into
-// ONE unified namespace — so 10 VPS SSDs appear as a single filesystem.
-// Supports GET (read), PUT (write), MKCOL (mkdir), DELETE (rm), PROPFIND (ls).
+// Storage requires a separate bearer credential and defaults to loopback.
+// Remote listeners require explicit TLS and opt-in Nexus advertisement.
+// Supports GET/HEAD (files or JSON listings), PUT, MKCOL and DELETE.
 
 func (a *agent) startStorageServer() {
-	// Ensure storage directory exists
-	os.MkdirAll(a.storageDir, 0755)
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", a.handleStorageRequest)
-
-	addr := fmt.Sprintf(":%d", a.storagePort)
-	ln, err := net.Listen("tcp", addr)
-	if err != nil {
-		slog.Warn("[Storage] Failed to start", "addr", addr, "err", err)
-		return
-	}
-
-	if a.tlsConf != nil {
-		// HTTPS mode
-		tlsLn := tls.NewListener(ln, a.tlsConf)
-		server := &http.Server{Addr: addr, Handler: mux}
-		slog.Info("[Storage] HTTPS WebDAV server", "port", a.storagePort, "dir", a.storageDir)
-		go server.Serve(tlsLn)
-	} else {
-		// HTTP mode (fallback)
-		server := &http.Server{Addr: addr, Handler: mux}
-		slog.Info("[Storage] HTTP WebDAV server (no TLS)", "port", a.storagePort, "dir", a.storageDir)
-		go server.Serve(ln)
-	}
+	a.serveStorageHTTP()
 }
 
 func (a *agent) handleStorageRequest(w http.ResponseWriter, r *http.Request) {
-	// Clean and resolve path (prevent directory traversal)
-	p := path.Clean(r.URL.Path)
-	p = strings.TrimPrefix(p, "/")
-	localPath := filepath.Join(a.storageDir, p)
-	if !strings.HasPrefix(filepath.Clean(localPath), filepath.Clean(a.storageDir)) {
-		http.Error(w, "forbidden", http.StatusForbidden)
-		return
-	}
-
-	switch r.Method {
-	case http.MethodGet, http.MethodHead:
-		info, err := os.Stat(localPath)
-		if err != nil {
-			http.Error(w, "not found", http.StatusNotFound)
-			return
-		}
-		if info.IsDir() {
-			// Directory listing as JSON
-			entries, err := os.ReadDir(localPath)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			type entry struct {
-				Name    string `json:"name"`
-				IsDir   bool   `json:"is_dir"`
-				Size    int64  `json:"size"`
-				ModTime int64  `json:"mod_time"`
-			}
-			var result []entry
-			for _, e := range entries {
-				info, _ := e.Info()
-				size := int64(0)
-				var mod int64
-				if info != nil {
-					size = info.Size()
-					mod = info.ModTime().Unix()
-				}
-				result = append(result, entry{
-					Name: e.Name(), IsDir: e.IsDir(), Size: size, ModTime: mod,
-				})
-			}
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(result)
-			return
-		}
-		http.ServeFile(w, r, localPath)
-
-	case http.MethodPut:
-		os.MkdirAll(filepath.Dir(localPath), 0755)
-		f, err := os.Create(localPath)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		defer f.Close()
-		io.Copy(f, r.Body)
-		w.WriteHeader(http.StatusCreated)
-
-	case "MKCOL":
-		err := os.MkdirAll(localPath, 0755)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.WriteHeader(http.StatusCreated)
-
-	case http.MethodDelete:
-		err := os.RemoveAll(localPath)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
-
-	default:
-		w.Header().Set("Allow", "GET, PUT, DELETE, MKCOL, HEAD")
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-	}
+	a.storageHTTPResponse(w, r)
 }
 
 func main() {

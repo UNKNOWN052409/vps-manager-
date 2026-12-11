@@ -1,0 +1,52 @@
+{
+  "review_id": "M07-TELEMETRY",
+  "mode": "source_only",
+  "verdict": "NO_FINDING",
+  "findings": [],
+  "summary": "No actionable defect found in the scoped shared-timestamp repair. This is a source inspection, not an executed verification or a production-readiness assessment.",
+  "scope": "Collect network first and use its existing endpoint for shared HeartbeatSample.AtUnixMS before later probes, retaining valid-zero, individual failure categories, and measured network windows.",
+  "sources": [
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+      "lines": "316-438, 444-488",
+      "evidence": "Sample calls sampleNetwork and assigns AtUnixMS from NetSampleAt before CPU, RAM, disk, load, uptime, host info, and GPU collection. No later assignment rejuvenates the timestamp. Network reads and baseline updates remain serialized by netMu; the later probes run after that lock is released. Failure returns preserve the last-good baseline; successful intervals retain their existing endpoint and duration calculation. The repair introduces no goroutine, cancellation mechanism, or timeout worker."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/sample_freshness_test.go",
+      "lines": "12-185",
+      "evidence": "Tests inject probes and advance a local fake clock, without sleeps or parallel subtests. Prompt, delayed disk, and delayed host-info cases assert the original timestamp, full elapsed age, valid zero values, and the 2250 ms network window. Delayed disk failure and nil-result cases check independent error categories. Network failure and empty-result cases followed by normal recovery check the preserved baseline, exact recovery endpoint/window, and earlier-sample isolation. Reassigning p before recovery updates the same variable referenced by c.probes, so recovery actually removes the delayed info callback."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+      "lines": "26-44, 46-87, 208-255",
+      "evidence": "networkPropertyCollector increments next in the read callback and its original now returns reads[next-1].at. The freshness helper correctly keeps that scripted constructor baseline, then replaces c.now with the advancing clock before Sample. Thus moving network sampling back after disk/info would change both endpoint and window and fail the new assertions; the tests are not vacuous because of the original scripted clock. samplePropertyProbes supplies deterministic successful zero readings for every OS probe."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/bootstrap/heartbeat.go",
+      "lines": "76-95",
+      "evidence": "The heartbeat caller samples through heartbeatSampler and forwards a clone of stats.Sample rather than assigning a new collection timestamp."
+    }
+  ],
+  "rejected_as_scoped_findings": [
+    "sampleNetwork timestamps after the network callback returns. Delays inside that callback are not the later-probe rejuvenation addressed by this repair; changing its timestamp boundary would require a separate network-window contract review.",
+    "System probes remain synchronous and can block indefinitely. The repair adds no deadline or cancellation path and does not establish bounded collection latency.",
+    "GPU cache refresh and interface-membership accounting are outside this timestamp-ordering repair and were not treated as new defects."
+  ],
+  "main_must_execute": [
+    {
+      "working_directory": "D:/all project/vps manager-latest/sentry",
+      "command": "go test ./internal/platform -run '^(TestSampleDelayedProbesPreserveSharedTimestamp|TestSampleDelayedProbeFailurePreservesSharedTimestamp|TestSampleDelayedNetworkFailureRetainsBaseline)$' -count=100",
+      "purpose": "Execute all new deterministic timing, failure, and normal-recovery cases repeatedly."
+    },
+    {
+      "working_directory": "D:/all project/vps manager-latest/sentry",
+      "command": "go test -race ./internal/platform ./internal/bootstrap -count=1",
+      "purpose": "Run platform and heartbeat-caller regressions with the race detector, including TestNetworkReadFailureRecoveryProperty, TestNetworkStartupAndResetProperty, and TestStatsMetricValidityProperty."
+    }
+  ],
+  "execution_requirements": "Main must offload these checks and batch independent tasks through one ms-offload / msc rs batch invocation under the project thermal rules. No test command was executed by this review.",
+  "limitations": [
+    "No build, test, shell, offload, network request, or runtime verification was performed by this reviewer. The tracked baseline patch was not inspected; conclusions are limited to the supplied repair scope and current source.",
+    "Invoking the mandatory code-review skill unexpectedly forked an agent despite explicit no-nested-agent arguments. Its earlier report was replaced by this scoped assessment; its unrelated pre-existing findings were not accepted as verified repair defects."
+  ]
+}

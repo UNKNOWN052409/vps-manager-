@@ -255,8 +255,8 @@ func TestHandleStreamDataEmptyPayload(t *testing.T) {
 
 func TestHandleStorageRequestSlashPath(t *testing.T) {
 	dir := t.TempDir()
-	a := &agent{storageDir: dir}
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	a := setupStorageTest(t, dir)
+	req := storageHTTPTestRequest(http.MethodGet, "/", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 	// Empty directory should return empty JSON array (200) or not found
@@ -267,8 +267,8 @@ func TestHandleStorageRequestSlashPath(t *testing.T) {
 
 func TestHandleStorageRequestDeleteNonExistent(t *testing.T) {
 	dir := t.TempDir()
-	a := &agent{storageDir: dir}
-	req := httptest.NewRequest(http.MethodDelete, "/nonexistent", nil)
+	a := setupStorageTest(t, dir)
+	req := storageHTTPTestRequest(http.MethodDelete, "/nonexistent", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 	if w.Code != http.StatusNoContent {
@@ -278,10 +278,10 @@ func TestHandleStorageRequestDeleteNonExistent(t *testing.T) {
 
 func TestHandleStorageRequestPutInSymlinkedPath(t *testing.T) {
 	dir := t.TempDir()
-	a := &agent{storageDir: dir}
+	a := setupStorageTest(t, dir)
 	// Test that path.Clean prevents directory traversal
 	body := strings.NewReader("data")
-	req := httptest.NewRequest(http.MethodPut, "/../outside.txt", body)
+	req := storageHTTPTestRequest(http.MethodPut, "/../outside.txt", body)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 	if w.Code != http.StatusCreated {

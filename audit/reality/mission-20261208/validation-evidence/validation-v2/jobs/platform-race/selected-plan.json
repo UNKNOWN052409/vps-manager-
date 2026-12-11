@@ -1,0 +1,27 @@
+{
+  "jobs": [
+    {
+      "argv": [
+        "/tmp/fabric-audit-tools/go/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/platform",
+        "./internal/bootstrap"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "platform-race",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    }
+  ],
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e"
+}

@@ -1,0 +1,29 @@
+{
+  "schema":1,
+  "source_manifest_sha256":"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "manifest_files":883,
+  "manifest_bytes":7806360,
+  "matrix_scope":"Only the 20 registered checks and the separate strict application build/probe. No repository-wide verification percentage.",
+  "jobs_expected":20,
+  "jobs_received":20,
+  "jobs_accepted":16,
+  "jobs_rejected":4,
+  "accepted":["client-build","client-tests","fabric-admission","fleet-red-green","module-integrity","nexus-build","nexus-vet","node-api-client","platform-red-green","protocol-race","python-evidence-contracts","python-project","sentry-build","sentry-resource-runtime","sentry-vet","server-dashboard-auth"],
+  "rejected":[
+    {"id":"fleet-race","status":"FAIL","evidence":"validation-evidence/validation-v2/jobs/fleet-race/result/fleet-race.log","observed_failure":"TestManagerConcurrentHeartbeats: NewManager schema init: unable to open database file: out of memory (14)","attribution":"Not proven caused by this repair. No retry or passing-suite claim."},
+    {"id":"platform-race","status":"FAIL_SOURCE_CHANGED","evidence":"platform-race-receipt.json","command_exit":0,"named_events":{"pass":92,"fail":0,"skip":1},"source_before":"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e","source_after":"c94ecf8e1422d5c001345c77176be1a9eb3319fc858fd0ca4105b2199bd9e52d","interpretation":"Test process success is not an accepted immutable-source job; mutation cause has not been isolated."},
+    {"id":"storage-agent-race","status":"FAIL","evidence":"validation-evidence/validation-v2/jobs/storage-agent-race/result/storage-agent-race.log","observed_failures":"Storage request expectations receive 503; initial heartbeat storage-mount frame ordering assertions also fail.","attribution":"Test fixture/security-contract integration and runtime behavior need diagnosis; no authentication bypass or weaker assertion applied."},
+    {"id":"architecture-prototype-contracts","status":"FAIL_STAGING_INPUT_MISSING","evidence":"validation-evidence/validation-v2/jobs/architecture-prototype-contracts/result/architecture-prototype-contracts.log","observed_failure":"test_preregistration_bytes_are_pinned cannot open audit/reality/experiments.json in the scoped packet","interpretation":"Staging deficiency; not proof that the architecture algorithm failed and not a passing contract suite."}
+  ],
+  "regression_controls":[
+    {"lane":"fleet","status":"VERIFIED_LOCAL_ONLY","fixed_exit":0,"inherited_exit":1,"new_root_tests":6,"fixed_terminal_events":19,"evidence":"validation-evidence/validation-v2/jobs/fleet-red-green/result/fleet-red-green.log","control_limitation":"Exact original pending-registration block is inlined into the test helper because startPendingLocked did not exist in inherited source; public-path assertion is also run."},
+    {"lane":"platform","status":"VERIFIED_LOCAL_ONLY","fixed_exit":0,"inherited_exit":1,"new_root_tests":3,"fixed_terminal_events":10,"evidence":"validation-evidence/validation-v2/jobs/platform-red-green/result/platform-red-green.log","control_limitation":"Original inherited collector with unchanged new timestamp assertions; deterministic clock/probe fixtures, not a real WAN deployment."}
+  ],
+  "go_event_totals":{"pass":1666,"fail":26,"skip":11,"denominator":1703,"meaning":"Named test and subtest completion events in Go-test jobs, including rejected jobs. Not 1,703 independent product behaviors. Expected failing inherited controls in command jobs excluded."},
+  "strict_application":{"fresh_namespace_build":"PASS","fresh_build_receipt":"application-build-receipt.json","probe":"BLOCKED","probe_exit":3,"probe_receipt":"application-probe-receipt.json","cause":"Required nested user namespace denied by kernel before app startup","end_to_end_journey_proved":false,"no_check_weakened":true},
+  "source_match":{"formatting_before_after_equal":true,"local_four_repair_files_match_cluster_formatter_outputs":true,"comparison":"Four git diff --no-index comparisons produced no diff; format.json records identical hashes"},
+  "compiler_provenance":"SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "physical_independence":"UNKNOWN",
+  "independent_acceptance":{"report":"final-acceptance.json","status":"PARTIAL_ACCEPTANCE","accepted_checks":"16_OF_20_SUPPORTED","regression_controls":"BOTH_SUPPORTED","whole_suite":"FAIL","application":"BLOCKED"},
+  "production_readiness":"NOT_ESTABLISHED"
+}

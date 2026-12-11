@@ -1,0 +1,19 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+  settings:
+    staticcheck:
+      checks:
+        - all
+        - "-SA1019"
+        - "-SA1029"
+        - "-SA5001"
+        - "-SA5005"
+run:
+  timeout: 5m
+  modules-download-mode: readonly

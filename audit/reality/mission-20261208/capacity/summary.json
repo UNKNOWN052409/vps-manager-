@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "exit_code": 1,
+  "jobs_expected": 20,
+  "jobs_received": 1,
+  "unique_process_hostnames": 1,
+  "physical_independence": "UNKNOWN",
+  "wall_seconds": 1.2815444970037788,
+  "serial_cpu_probe_seconds_sum": 0.04638060601428151,
+  "swarm_speedup": "NOT_MEASURED; no sequential control",
+  "receipts": [
+    {
+      "id": 1,
+      "scope": "guest process namespace only; physical independence UNKNOWN",
+      "hostname": "vps-5a8c6940",
+      "timestamp_unix": 1796745588.435104,
+      "affinity_before": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "affinity_after": [
+        0,
+        1
+      ],
+      "cgroup": {
+        "/sys/fs/cgroup/user.slice/user-0.slice/session-11179.scope": {
+          "cpu.max": "max 100000\n",
+          "memory.max": "max\n",
+          "memory.current": "48848896\n",
+          "pids.max": "max\n",
+          "pids.current": "45\n"
+        },
+        "/sys/fs/cgroup/user.slice/user-0.slice": {
+          "cpu.max": "max 100000\n",
+          "memory.max": "max\n",
+          "memory.current": "23942373376\n",
+          "pids.max": "77118\n",
+          "pids.current": "336\n"
+        },
+        "/sys/fs/cgroup/user.slice": {
+          "cpu.max": "max 100000\n",
+          "memory.max": "max\n",
+          "memory.current": "23961780224\n",
+          "pids.max": "max\n",
+          "pids.current": "342\n"
+        },
+        "/sys/fs/cgroup": {
+          "cpu.max": null,
+          "memory.max": null,
+          "memory.current": null,
+          "pids.max": null,
+          "pids.current": null
+        }
+      },
+      "memory": [
+        "MemTotal:       32859432 kB",
+        "MemAvailable:   16775984 kB",
+        "SwapFree:        1543204 kB"
+      ],
+      "tmp_free_bytes": 2984460288,
+      "limits": {
+        "nproc": [
+          116846,
+          116846
+        ],
+        "nofile": [
+          65535,
+          65535
+        ]
+      },
+      "toolchains": [
+        {
+          "path": "/tmp/fabric-audit-tools/go/bin/go",
+          "sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+        }
+      ],
+      "module_caches": {
+        "/tmp/session25-modules-20261208": true,
+        "/tmp/omega-objective-gomod-v2": false,
+        "/tmp/omega-objective-gomod": false,
+        "/root/go/pkg/mod": false,
+        "/home/ms-terminal/go/pkg/mod": false
+      },
+      "wall_seconds": 0.04638060601428151
+    }
+  ]
+}

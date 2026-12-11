@@ -1,0 +1,201 @@
+{
+  "schema": "project-reality-resume50-storage-path-v1",
+  "task": "R50 storage path investigation",
+  "status": "complete_read_only_investigation",
+  "verdict": "REPLICATION_NOT_IMPLEMENTED; INTEGRATION_REQUIRED",
+  "generated_at": "2026-12-08",
+  "scope": {
+    "requested": "Trace reachable upload/replication path from Nexus API to Sentry write/ACK; recommend smallest real content-verified durable remote replication implementation.",
+    "source_reads": 7,
+    "source_read_note": "Targeted reads were limited to relevant storage, API, mount, and contract files; no broad tree export.",
+    "production_files_modified": [],
+    "tests_run": false,
+    "offload_used": false
+  },
+  "source_hashes": {
+    "nexus/internal/storage/sync.go": "3641d2e50075d2400e435c4573517c0e651d18d73b0308f462a086d900ba907f",
+    "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+    "nexus/cmd/server/ws.go": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+    "nexus/internal/mount/manager.go": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+    "nexus/internal/mount/bridge.go": "65a9a97efd3591c30d57e6b72725eeac9fd2d4d5e650f5b1dfbccc73f1a4735a",
+    "sentry/internal/storage/interfaces.go": "1d490f002ff12e746107dbeb8afaddafda32a12eb9678b0b2898bb902bdcb1d9",
+    "sentry/internal/storage/manager.go": "53d97eba2f01fc0ad17893b2dc3aa71b875bb17700195c19119b5278b3fe3f73"
+  },
+  "findings": [
+    {
+      "title": "Nexus public storage API is read-only manifest inspection",
+      "evidence": [
+        "nexus/cmd/server/main.go:5305-5317 registers GET-style handlers for /api/storage/circuits and /api/storage/files; they encode summaries/manifests and contain no upload body or replica transfer.",
+        "nexus/cmd/server/main.go:1643-1645 constructs StorageController and DataMigrator."
+      ]
+    },
+    {
+      "title": "StorageController tracks caller-supplied content and chooses peers but never transfers",
+      "evidence": [
+        "nexus/internal/storage/sync.go:1-3 states it does not transfer bytes or acknowledge completed network replication.",
+        "nexus/internal/storage/sync.go:98-115 hashes content passed to RegisterFile; it does not obtain that content from a Sentry upload.",
+        "nexus/internal/storage/sync.go:143-173 adds the registering node to the manifest and calls registerSyncTargetsLocked.",
+        "nexus/internal/storage/sync.go:176-220 reconcile only chooses candidates and calls AddSyncTarget; no payload or remote write occurs.",
+        "Targeted rg call-site search found RegisterFile only at its definition and storage tests, not in a production upload handler."
+      ]
+    },
+    {
+      "title": "WebSocket StorageMount message advertises WebDAV; its response is not a durable-write ACK",
+      "evidence": [
+        "nexus/cmd/server/ws.go:522-551 receives TypeStorageMount and calls NodeStorageManager.AddNode with an HTTP(S) base URL.",
+        "nexus/cmd/server/ws.go:553-563 returns status mounted and endpoint metadata; it contains no file bytes, digest, write result, or durable receipt."
+      ]
+    },
+    {
+      "title": "Nexus remote backend PUT loses the only available remote result",
+      "evidence": [
+        "nexus/internal/mount/manager.go:220-243 registers one HTTPBackend for each node and adds it to a MultiBackend.",
+        "nexus/internal/mount/bridge.go:937-955 OpenWrite creates an io.Pipe, launches HTTP PUT in a goroutine, and returns the PipeWriter immediately. The goroutine closes resp.Body but does not inspect StatusCode or return an ACK to the writer; no expected digest/size or replica quorum is involved."
+      ]
+    },
+    {
+      "title": "R38 atomic Sentry backend is not the connected WebDAV upload implementation",
+      "evidence": [
+        "sentry/internal/storage/interfaces.go:24-52 defines Backend.PutStream and Manager.Put contracts.",
+        "sentry/internal/storage/manager.go:79-141 stages PutStream to a temp file, copies, checks context, fsyncs the file, closes and renames before returning. The current code does not verify expected digest/size and does not fsync the parent directory after rename.",
+        "Targeted search found the storage manager registered in DI at sentry/internal/bootstrap/bootstrap.go:627-630, while agent storage PUT tests are under sentry/cmd/agent/storage_proxy_test.go; there is no identified call wiring the agent WebDAV handler to this Manager. The live agent upload handler therefore remains a separate path."
+      ]
+    }
+  ],
+  "existing_contract_and_tests": [
+    {
+      "path": "sentry/internal/rpc/interfaces.go:24",
+      "contract": "MsgTypeStorageMount = \"storage_mount\"; this is a storage-mount control message, not a content-transfer/replica-ACK message."
+    },
+    {
+      "path": "sentry/cmd/agent/initial_heartbeat_connect_test.go",
+      "tests": [
+        "TestConnectLoopInitialHeartbeatOrderProperty",
+        "TestConnectLoopRejectsFailedInitialHeartbeatProperty"
+      ],
+      "coverage": "Checks initial frame order and StorageMount advertisement fields; not content persistence or replication ACK."
+    },
+    {
+      "path": "sentry/cmd/agent/storage_proxy_test.go",
+      "tests": [
+        "TestHandleStorageGetFile",
+        "TestHandleStorageGetNotFound",
+        "TestHandleStoragePutFile",
+        "TestHandleStoragePutInSubdir",
+        "TestHandleStorageMkcol",
+        "TestHandleStorageDelete",
+        "TestHandleStorageDirectoryListing",
+        "TestHandleStorageDirectoryTraversalPrevention",
+        "TestHandleStoragePutWithPathClean",
+        "TestHandleStorageMethodNotAllowed",
+        "TestHandleStorageHead",
+        "TestStartStorageServerAndShutdown",
+        "TestStartStorageServerResponds"
+      ],
+      "coverage": "Existing direct agent WebDAV/file proxy contracts; no hash/size verification, durable receipt, multi-node quorum, or replication failure semantics evidenced by the names/results inspected."
+    },
+    {
+      "path": "nexus/internal/storage/storage38_test.go",
+      "tests": [
+        "TestStorage38Registration",
+        "TestStorage38CircuitIsolation",
+        "TestStorage38ReplicaAcknowledgment",
+        "TestStorage38ConnectorAcknowledgment",
+        "TestStorage38StopIdempotent",
+        "TestStorage38ExcludedDirectories"
+      ],
+      "coverage": "Manifest/peer-candidate and connector semantics; R38 tests explicitly guard against claiming a target holder before an ACK."
+    },
+    {
+      "path": "sentry/internal/storage/storage38_test.go",
+      "tests": [
+        "TestStorage38AtomicWrites",
+        "TestStorage38Cancellation",
+        "TestStorage38Containment",
+        "TestStorage38StreamCancellation",
+        "TestStorage38ManagerRouting"
+      ],
+      "coverage": "Local backend semantics only; does not exercise the agent WebDAV handler or Nexus-to-Sentry transfer."
+    },
+    {
+      "path": "sentry/internal/storage/manager_test.go",
+      "coverage": "Existing local Manager tests; no Nexus replication contract."
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "coverage": "No upload API contract/test was identified for the two /api/storage manifest routes."
+    }
+  ],
+  "recommendation": {
+    "smallest_production_shape": [
+      "Add a streaming Nexus upload operation at the actual public storage API, or explicitly route file-system writes into a new StorageController replication method; do not treat StorageMount or RegisterFile as upload. Stage the request once, compute SHA-256 and byte count, and enforce the existing circuit and size/exclusion policy.",
+      "Add a verified Sentry commit endpoint to the agent WebDAV storage handler. Write to a temp object, hash/count while receiving, reject mismatch before publish, fsync the file, atomically rename, then fsync the containing directory. Return a structured ACK containing request/idempotency ID, node ID, exact hash, size, and committed status only after durable commit. Wire the handler to the R38 root-confined Manager or apply the same primitive to the handler’s current local-file path; current Manager wiring alone does not connect it.",
+      "Add a Nexus synchronous replication coordinator that streams the staged bytes to distinct eligible Sentry nodes, validates each ACK against expected hash/size/node/request ID, and adds only validated ACK nodes to the manifest. Use content-addressed or versioned remote keys so retries/partial writes cannot replace an older committed version.",
+      "Define success as the configured replication factor of durable distinct-node ACKs. On timeout, disconnect, HTTP failure, hash/size mismatch, or cancellation, do not claim missing replicas; retain confirmed partial receipts as degraded/pending work and return a retryable failure/partial status. Make retries idempotent and reconcile pending work."
+    ],
+    "minimum_files": [
+      {
+        "path": "nexus/cmd/server/main.go",
+        "purpose": "Expose/route the streaming upload API."
+      },
+      {
+        "path": "nexus/internal/storage/sync.go",
+        "purpose": "Implement transfer coordination, validated ACKs, and post-ACK-only holder updates; persist or rebuild pending/confirmed receipt state."
+      },
+      {
+        "path": "nexus/internal/mount/bridge.go",
+        "purpose": "Replace fire-and-forget OpenWrite semantics for replication with a synchronous method returning checked remote receipt/error, or implement the client beside the controller."
+      },
+      {
+        "path": "sentry/cmd/agent/main.go",
+        "purpose": "Connect the real WebDAV PUT handler to verified staged durable writes and return the commit receipt."
+      },
+      {
+        "path": "sentry/internal/storage/manager.go",
+        "purpose": "Add a verified stream commit primitive that checks hash/size before rename and fsyncs the parent directory, if this existing backend is selected."
+      },
+      {
+        "path": "sentry/internal/rpc/interfaces.go",
+        "purpose": "Only if using the existing WebSocket control connection for chunked transfer/ACK: define request/chunk/final receipt messages; current StorageMount contract cannot carry data."
+      }
+    ],
+    "recommended_new_tests": [
+      {
+        "path": "sentry/cmd/agent/storage_proxy_test.go",
+        "cases": [
+          "wrong hash and wrong length leave old object unchanged and return failure",
+          "ACK only after file and parent-directory sync/rename commit",
+          "disconnect/cancel removes temp and produces no success ACK",
+          "same idempotency key retry returns the same committed receipt"
+        ]
+      },
+      {
+        "path": "nexus/internal/mount/bridge_replication_test.go",
+        "cases": [
+          "non-2xx response and transport error reach caller",
+          "matching receipt accepted; wrong node/hash/size rejected",
+          "close waits for server commit ACK if the filesystem path uses OpenWrite"
+        ]
+      },
+      {
+        "path": "nexus/internal/storage/storage38_test.go",
+        "cases": [
+          "RF success with N distinct ACKed nodes only",
+          "partial ACK never counts unacknowledged targets",
+          "quorum failure/cancel preserves accurate partial status",
+          "retry is idempotent and eventually converges"
+        ]
+      },
+      {
+        "path": "nexus/cmd/server/storage_upload_test.go",
+        "cases": [
+          "public upload streams content and returns success only after quorum",
+          "invalid circuit/path/size rejected",
+          "replica failure response includes confirmed count/status without claiming full durability"
+        ]
+      }
+    ],
+    "recommendation_limit": "This is a source-level design recommendation only. No production changes, test runs, offload jobs, or remote receipts were performed."
+  },
+  "report_path": "audit/reality/workers/resume50-storage-path.json"
+}

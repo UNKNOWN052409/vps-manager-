@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scope": "Bounded current-source continuation. This is not the complete repository claim or component ledger.",
+  "previous_ledger": {
+    "path": "audit/reality/claim-adjudication-03.json",
+    "validation_report": "audit/reality/claim-adjudication-03-validation-report.json",
+    "unique_lexical_candidates": 933,
+    "reported_status_counts": {"NONASSERTIVE":362,"HISTORICAL_NOT_REPRODUCED":291,"CONTRADICTED_BY_SOURCE":78,"TEST_SUPPORTED_WITHIN_SCOPE":0,"UNKNOWN":202},
+    "current_run_reproduced_all_claims": false,
+    "meaning": "Prior provenance validation is not independent current product verification; source and runtime evidence can drift. Counts are quoted, not freshly recalculated from all 933 records."
+  },
+  "current_scopes": [
+    {"lane":"M02-SECURITY","report":"M02-SECURITY.json","explicit_claims":10,"examined":10,"source_files":4,"verification":"Source trace only; no deployed listener checked"},
+    {"lane":"M03-TELEMETRY","report":"M03-TELEMETRY.json","explicit_trace_claims":8,"examined":8,"assigned_production_files":6,"fully_read_production_files":2,"verification":"Source trace; source-confirmed freshness defect repaired, current tests tracked separately"},
+    {"lane":"M04-FABRIC","report":"M04-FABRIC.json","catalogued_claims":11,"examined_at_least_partially":9,"insufficiently_examined":2,"observed_production_files":16,"files_with_source_evidence":8,"fully_read_files":2,"verification":"Source-only; explicit deadline defect repaired, current tests tracked separately"},
+    {"lane":"M05-EVIDENCE","report":null,"verification":"BLOCKED","reason":"Workflow agent failed with upstream HTTP 400. No report or completed audit is asserted."}
+  ],
+  "coverage_rule": "Do not add overlapping source/claim scopes into a repository percentage. No percentage is reported without a complete matching denominator.",
+  "components": [
+    {"component":"Sentry storage HTTP listener","classification":"IMPLEMENTED_UNVERIFIED","observed":"Dedicated bearer credential required; loopback default; remote TLS configuration required","proof":"M02-SECURITY.json","limitation":"No deployed listener observed; one token authorizes an entire export, not tenant isolation"},
+    {"component":"Sentry filesystem storage confinement and durability","classification":"IMPLEMENTED_UNVERIFIED","observed":"Rooted filesystem APIs and explicit synchronization/error paths exist","proof":"M02-SECURITY.json","limitation":"No physical power-loss durability or real replica acknowledgement established by source review"},
+    {"component":"Collector sample freshness","classification":"IMPLEMENTED_UNVERIFIED","observed":"Shared timestamp is now anchored before potentially blocking later probes","proof":"M07-TELEMETRY.json","limitation":"Runtime evidence belongs to the source-bound validation cohort, not this status"},
+    {"component":"Fleet command deadline handling","classification":"IMPLEMENTED_UNVERIFIED","observed":"Caller deadline controls pending lifetime; 60s fallback only for contexts without a deadline","proof":"M07-FLEET.json","limitation":"No provider lifecycle or distributed side-effect exactly-once guarantee"},
+    {"component":"CPU fabric dispatch/reduce","classification":"IMPLEMENTED_UNVERIFIED","observed":"Explicit tasks can be dispatched to selected nodes and reduced","proof":"M04-FABRIC.json","limitation":"Not transparent hardware SMP; effective capacity and global reservations remain unproved"},
+    {"component":"Remote storage replication","classification":"PARTIALLY_VERIFIED","observed":"Peer selection and local byte durability paths exist","proof":"M04-FABRIC.json","limitation":"Actual replica transfer, durable acknowledgements, repair and failure semantics not established"},
+    {"component":"H1/H2/H3 architecture prototype","classification":"IMPLEMENTED_UNVERIFIED","observed":"Existing executable prototypes and prior-run records exist","proof":"architecture.json","limitation":"Fresh comparative benchmark and production integration not asserted"}
+  ],
+  "false_positive_register": [
+    {"id":"M-FP01","claim":"Current Sentry storage file listener is unauthenticated, remote and plaintext","classification":"CONTRADICTED_BY_EVIDENCE","scope":"Examined source path only","evidence":"M02-SECURITY.json","deployed_old_binary":"UNKNOWN","action":"Do not rewrite the already repaired listener based on a stale finding"}
+  ],
+  "production_mock_register": {"scope":"Three bounded source lanes, not all production code","confirmed_new_mocks":[],"absence_of_all_mocks_established":false},
+  "fabricated_evidence_findings": {"confirmed":[],"intent_not_inferred_from_unsupported_claims":true,"comprehensive_forensic_proof":false}
+}

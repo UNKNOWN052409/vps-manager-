@@ -1,0 +1,340 @@
+{
+  "task_id": "M04-FABRIC",
+  "owner": "M04-FABRIC workflow audit worker",
+  "date": "2026-12-08",
+  "status": "SOURCE_ONLY_REPORT_COMPLETE; PRODUCTION_VALIDATION_BLOCKED",
+  "input_context": {
+    "repository": "D:/all project/vps manager-latest",
+    "reported_branch": "master",
+    "reported_head": "f4fd507c",
+    "baseline": "Very dirty existing working tree, as supplied by the launcher. The branch, HEAD and file hashes were not independently checked. Current source may include changes from other workers.",
+    "objective": "Map CPU, memory and storage execution primitives, reservations, result origin, durable replication acknowledgments, locality and recovery. Propose one bounded repair outside telemetry and security.",
+    "authority_boundary": "Read-only production scope. Only this previously absent JSON report was written. No consent to implement or run validation is inferred.",
+    "interpretation": "Explicit command distribution and content registration are not transparent SMP, shared address space, pooled process RAM, a coherent distributed filesystem, or proof of production availability."
+  },
+  "dependencies": [
+    {
+      "id": "baseline-preservation",
+      "status": "PENDING",
+      "requirement": "Preserve the dirty baseline and record an immutable file/hash manifest before implementing or attributing any defect to a change."
+    },
+    {
+      "id": "runtime-entrypoint-evidence",
+      "status": "NOT_IN_READ_SCOPE",
+      "requirement": "Confirm application construction, handler entrypoints, result delivery callers and sentry execution handlers separately before claiming end-to-end runtime reachability."
+    },
+    {
+      "id": "storage-and-platform-validation",
+      "status": "PENDING",
+      "requirement": "Validate actual transfer receipts, restart behavior and filesystem durability separately. Windows-only contracts must remain local."
+    }
+  ],
+  "scope": {
+    "read_allowed": [
+      "D:/all project/vps manager-latest/nexus/internal/universalcomputefabric",
+      "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go",
+      "D:/all project/vps manager-latest/nexus/internal/fleet",
+      "D:/all project/vps manager-latest/nexus/internal/storage",
+      "D:/all project/vps manager-latest/sentry/internal/storage"
+    ],
+    "sole_write": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M04-FABRIC.json",
+    "excluded": [
+      "Production code changes",
+      "Existing audit file changes",
+      "Telemetry or security repairs",
+      "Builds, tests, shell execution, offloads, network and nested agents"
+    ]
+  },
+  "expected_artifact": {
+    "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M04-FABRIC.json",
+    "format": "JSON source-evidence report",
+    "contents": "Scoped capability map, exact evidence locations, limitations, one proposed repair, regression cases and validation gates."
+  },
+  "resource_budget": {
+    "maximum_targeted_source_reads": 5,
+    "targeted_source_reads_used": 5,
+    "discovery_glob_calls": 2,
+    "source_reads": [
+      "Fabric source search with context; output exceeded inline size and only the preview was visible.",
+      "Full read of nexus/internal/executor/distributed.go.",
+      "Narrower fabric source search; output again exceeded inline size and only the preview was visible.",
+      "Full read of nexus/internal/fleet/registry.go.",
+      "Storage source search with context; visible source and test excerpts."
+    ],
+    "shell_executions": 0,
+    "builds": 0,
+    "test_runs": 0,
+    "offloads": 0,
+    "network_calls": 0,
+    "nested_agents": 0,
+    "production_writes": 0,
+    "report_writes": 1,
+    "budget_limitation": "The two truncated fabric search outputs were not reopened. This preserves the five-read limit but leaves admission enforcement and pool accounting materially unexamined. Only visible excerpts support this report."
+  },
+  "coverage": {
+    "production_go_files_observed_by_directory_listing_in_scope": 16,
+    "production_go_files_with_visible_source_evidence": 8,
+    "production_go_files_fully_read": 2,
+    "production_go_files_with_visible_excerpts_only": 6,
+    "production_go_files_without_visible_source_body_evidence": 8,
+    "claim_catalogue_total": 11,
+    "claims_examined_at_least_partially": 9,
+    "claims_not_sufficiently_examined": 2,
+    "repository_wide_claim_total": null,
+    "repository_wide_claim_total_reason": "No exhaustive claim inventory was permitted or performed.",
+    "test_evidence": "Search returned test snippets, but no assertion was treated as proof and no test was executed.",
+    "runtime_reachability": "Only callable source-level APIs and their direct dispatch relationships were examined. A live deployment path was not verified.",
+    "fully_read_files": [
+      "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go",
+      "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go"
+    ],
+    "excerpt_files": [
+      "D:/all project/vps manager-latest/nexus/internal/universalcomputefabric/admission.go",
+      "D:/all project/vps manager-latest/nexus/internal/storage/connectors.go",
+      "D:/all project/vps manager-latest/nexus/internal/storage/sync.go",
+      "D:/all project/vps manager-latest/sentry/internal/storage/manager.go",
+      "D:/all project/vps manager-latest/sentry/internal/storage/durability.go",
+      "D:/all project/vps manager-latest/sentry/internal/storage/durability_unix.go"
+    ]
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "claim": "CPU work can be explicitly dispatched to caller-selected nodes and reduced.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "111-159", "observation": "RunDistributed generates tasks, dispatches them and returns merged output together with execution errors."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "219-265", "observation": "Task generation adds chunk parameters and dispatchAll starts one goroutine per task."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "288-339", "observation": "dispatchOne builds an exec command and awaits a multiplexed command result."}
+      ],
+      "limits": "SplitByCount supplies chunk metadata; it does not itself partition arbitrary command input. Workload code must honor the parameters. No transparent SMP or shared-memory execution is shown. Remote agent execution and live entrypoints were not inspected."
+    },
+    {
+      "id": "C02",
+      "claim": "Fabric admission includes reservation and lease vocabulary.",
+      "classification": "IMPLEMENTED_UNVERIFIED_PARTIAL_SOURCE",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/universalcomputefabric/admission.go", "lines": "17-21", "observation": "Defaults include a three-minute reservation TTL, ten-minute retention and bounded lease/reservation record limits."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/universalcomputefabric/admission.go", "lines": "28-46", "observation": "Admission status explicitly describes local ownership, not remote execution; lease states include active, released, cancelled and expired."}
+      ],
+      "limits": "Only declarations were visible. Atomic capacity subtraction, duplicate admission, release/expiry accounting, restart persistence, node failure cleanup and links to executor dispatch were not established. A TTL declaration is not proof of resource enforcement."
+    },
+    {
+      "id": "C03",
+      "claim": "The examined distributed executor enforces CPU and memory reservations.",
+      "classification": "GAP_IN_OBSERVED_EXECUTOR_PATH",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "44-53", "observation": "DistributedTask carries node/chunk/command/params and file names, but no explicit CPU/memory allocation or reservation token."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "74-94", "observation": "The executor stores manager, registry and reducers; the full examined file does not call a fabric admission API."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "252-265,288-323", "observation": "Tasks are all dispatched without a reservation gate in this source path. Wire parameters contain command/chunk data and a timeout, not an explicit resource lease."}
+      ],
+      "limits": "An upstream caller or remote execution handler may enforce limits; neither was examined. Do not generalize this path-level observation to absence of all admission in the repository. No pooled process memory or cgroup enforcement was verified."
+    },
+    {
+      "id": "C04",
+      "claim": "Multiplexed results are bound to the dispatch node and current connection.",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "24-33,303-312", "observation": "Pending results retain command ID, node ID and socket; duplicate pending IDs are rejected."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "386-430", "observation": "DeliverResultFrom checks current node/socket ownership and pending dispatch origin. The origin-free compatibility method returns false."}
+      ],
+      "limits": "This is source evidence of a guard, not a runtime authentication or caller-wiring certification. No security repair is proposed."
+    },
+    {
+      "id": "C05",
+      "claim": "Caller-selected execution deadlines are honored by result collection.",
+      "classification": "SOURCE_CONFIRMED_GAP_RUNTIME_UNVERIFIED",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "285-307,315-341", "observation": "The executor creates taskCtx with the supplied timeout, sends timeout_ms derived from its deadline and passes taskCtx to the context-aware registry."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "303-320", "observation": "The registry unconditionally installs a 60-second completion timer, independently of a later caller deadline."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "364-405", "observation": "finishPending deletes the pending record; a later result then fails the pending-origin lookup."}
+      ],
+      "failure_scenario": "A connected node receives a command with a two-minute executor timeout and completes successfully at 75 seconds. The registry can report failure at 60 seconds and remove its pending waiter. The successful result arriving at 75 seconds can no longer complete that command. This follows from the source but was not reproduced.",
+      "impact": "Long-running jobs can falsely fail despite being within their advertised timeout. The remote command may continue after local failure. A caller retry could duplicate side effects, although no automatic retry was found in the examined executor."
+    },
+    {
+      "id": "C06",
+      "claim": "Disconnect, cancellation and partial failures have bounded local result handling.",
+      "classification": "IMPLEMENTED_UNVERIFIED_WITH_RECOVERY_LIMITS",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "88-166", "observation": "Connection replacement/disconnect fails affected pending requests; retired sockets cannot unregister a replacement."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go", "lines": "278-281,327-361", "observation": "Queued writes are checked against cancellation and current ownership; a write past the commitment gate cannot be recalled."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "300-302,355-375", "observation": "The collector documents that cancellation may not stop a legacy remote command and joins failed chunk errors."}
+      ],
+      "limits": "No durable job ledger, persisted pending-result map, retry/reassignment, idempotency protocol or post-restart result reconciliation appears in the fully examined executor/registry. This does not establish their absence elsewhere. Losing a socket is not proof that a remote process stopped."
+    },
+    {
+      "id": "C07",
+      "claim": "Execution and storage locality are explicit rather than transparent.",
+      "classification": "IMPLEMENTED_UNVERIFIED_PARTIAL_SOURCE",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "44-53,166-199,219-249,288-323", "observation": "Callers supply node IDs or per-node input. InputFile/OutputFile fields are declared but not consumed in this file; this path contains no staging or content-based placement."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/storage/sync.go", "lines": "209-225", "observation": "Reconciliation asks for same-circuit candidate holders and adds a sync target; the helper body was not visible."}
+      ],
+      "limits": "Callers must arrange data access on selected nodes. Same-circuit intent is not proof of data locality, failure-domain diversity or actual transfer. Fabric locality scoring and pool snapshots were not examined."
+    },
+    {
+      "id": "C08",
+      "claim": "Sentry has local durable-write building blocks.",
+      "classification": "IMPLEMENTED_UNVERIFIED_PARTIAL_SOURCE",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/manager.go", "lines": "125-146", "observation": "Visible write code copies into a staging file, checks cancellation/copy errors, syncs the file, closes it and propagates errors."},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/durability.go", "lines": "18-30", "observation": "The options document fail-closed directory sync by default and an explicit unsafe skip option."},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/durability_unix.go", "lines": "9-29", "observation": "Visible Unix helper code syncs and closes directories and propagates errors."}
+      ],
+      "limits": "The publication/rename path, actual directory-sync invocation, HTTP response ordering and Windows helper implementation were not visible. Neither complete crash durability nor remote replica durability is proved by these excerpts."
+    },
+    {
+      "id": "C09",
+      "claim": "Storage reconciliation creates durable remote replicas.",
+      "classification": "METADATA_ONLY_IN_OBSERVED_PATH",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/storage/sync.go", "lines": "1-2", "observation": "The package explicitly says it tracks registrations/sync candidates and does not transfer bytes or acknowledge completed network replication."},
+        {"path": "D:/all project/vps manager-latest/nexus/internal/storage/sync.go", "lines": "176-218", "observation": "The visible reconciliation path removes quarantined holder registrations and selects sync peers. It calls AddSyncTarget and explicitly logs the transfer as unacknowledged; it does not add a holder for merely selecting a target."}
+      ],
+      "limits": "A registration or candidate does not prove bytes, verified content, durable publication, restart recovery or replication factor satisfaction. The actual AddSyncTarget consumer and any receipt path were not traced. A durable target-write receipt tied to content and generation remains unverified, not silently assumed."
+    },
+    {
+      "id": "C10",
+      "claim": "External storage connectors provide usable production mounts.",
+      "classification": "NOT_EXAMINED",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/nexus/internal/storage/connectors.go", "lines": "1-2", "observation": "Only the package description was visible; it is not implementation evidence."}
+      ],
+      "limits": "Search returned tests about disabled drivers and mount failures, but tests were not read in full or run. No connector availability claim is accepted."
+    },
+    {
+      "id": "C11",
+      "claim": "The fabric is fully wired, reservation-safe and recoverable in production.",
+      "classification": "NOT_VERIFIED",
+      "evidence": [],
+      "limits": "Fabric implementation searches were truncated. Admission bodies, pool accounting and fleet manager recovery were not inspected. Runtime application wiring is outside this source budget. No production readiness, complete resource inventory or successful failure recovery is claimed."
+    }
+  ],
+  "bounded_production_repair": {
+    "id": "R01",
+    "title": "Align the multiplexed result waiter with the caller's execution deadline",
+    "status": "PROPOSED_NOT_IMPLEMENTED",
+    "priority": "HIGH",
+    "most_actionable_finding": "A two-minute distributed task can be failed by the registry's unconditional 60-second timer before its permitted execution deadline.",
+    "category": "Execution lifecycle correctness; not telemetry or security",
+    "production_target": "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go",
+    "target_lines": "282-324,364-383",
+    "related_contract": {"path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed.go", "lines": "285-307,315-341"},
+    "minimal_change": [
+      "For a context with an explicit deadline, use that context's deadline/cancellation as the result-wait lifetime rather than imposing an earlier fixed 60-second timeout.",
+      "Preserve a finite 60-second fallback for compatibility callers without a deadline, including SendCommandMultiplexed.",
+      "Retain exactly-once pending cleanup, origin binding, duplicate-ID rejection, disconnect cleanup and the queued-write cancellation gate.",
+      "Do not add automatic retries, remote kill guarantees, telemetry changes, a wire-schema change or a new scheduler."
+    ],
+    "why_bounded": "The mismatch is inside one existing registry method and its pending cleanup. The executor already supplies a deadline and timeout_ms, so no new fabric, transport or remote execution architecture is required.",
+    "acceptance_criteria": [
+      "A deadline later than 60 seconds does not generate a fixed-cutoff 60-second failure while its context remains live.",
+      "A valid result delivered after the former fixed cutoff but before the caller deadline completes successfully exactly once.",
+      "Shorter deadlines and explicit cancellation still remove pending requests and prevent queued writes when cancellation wins the existing gate.",
+      "No-deadline compatibility calls still terminate after the fallback interval.",
+      "Disconnect/replacement and late-result behavior retain current ownership and cleanup semantics.",
+      "The dirty baseline is preserved and only the authorized implementation worker's exact diff is reviewed."
+    ],
+    "non_goals": [
+      "Resource reservation enforcement",
+      "Remote process termination or exactly-once execution",
+      "Persistent job recovery",
+      "Durable storage replication",
+      "Security and telemetry changes"
+    ]
+  },
+  "proposed_regression_tests": [
+    {
+      "id": "T01",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry_deadline_test.go",
+      "case": "deadline_exceeds_legacy_cutoff",
+      "procedure": "Use a deterministic timer/clock seam or a bounded integration test. Dispatch with a 120-second deadline, advance past 60 seconds, then deliver a valid current-origin success at 75 seconds.",
+      "expected": "No 60-second fixed-cutoff failure; the caller receives the success and PendingCount returns to zero.",
+      "status": "NOT_CREATED_NOT_RUN"
+    },
+    {
+      "id": "T02",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry_deadline_test.go",
+      "case": "short_deadline_and_no_deadline_fallback",
+      "procedure": "Cover a short caller deadline, explicit cancellation and a no-deadline compatibility call with controllable time.",
+      "expected": "Deadline/cancellation wins promptly; compatibility timeout remains finite; only one result is emitted and all pending records are removed.",
+      "status": "NOT_CREATED_NOT_RUN"
+    },
+    {
+      "id": "T03",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/fleet/registry_deadline_test.go",
+      "case": "completion_cleanup_races",
+      "procedure": "Race valid result, deadline, disconnect and connection replacement. Include a queued command canceled before its commitment gate and a result arriving after cleanup.",
+      "expected": "One terminal local result, no pending leak, no stale socket completion and no queued write after cancellation wins the gate. Do not assert that an already committed remote command was killed.",
+      "status": "NOT_CREATED_NOT_RUN"
+    },
+    {
+      "id": "T04",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/executor/distributed_deadline_test.go",
+      "case": "executor_registry_deadline_contract",
+      "procedure": "Exercise the real context-aware registry path, not only a registry fake. Cover long-running success, one failed chunk and cancellation with retained partial output.",
+      "expected": "Long-running success remains collectible until the advertised deadline; failed chunks still produce an error with partial output.",
+      "status": "NOT_CREATED_NOT_RUN"
+    },
+    {
+      "id": "T05",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/universalcomputefabric/admission_sequence_test.go",
+      "case": "future_reservation_evidence_gate",
+      "procedure": "After source ownership and baseline preservation are settled, inspect existing tests and propose uncovered cases for concurrent over-capacity admission, duplicate lease release, expiry, node disconnect and restart.",
+      "expected": "Capacity never becomes negative or double-released; local reservation acceptance is not reported as remote execution success. Actual required invariants must first be derived from full admission source.",
+      "status": "PROPOSAL_ONLY_NO_EXISTING_FILE_CHANGED"
+    },
+    {
+      "id": "T06",
+      "proposed_path": "D:/all project/vps manager-latest/nexus/internal/storage/replication_receipt_test.go",
+      "case": "future_durable_replica_receipt_gate",
+      "procedure": "If a transfer/receipt path is later identified, inject copy, content-verification, file-sync and directory-sync failures and a target restart before receipt. Include candidate-only scheduling and duplicate/stale receipts.",
+      "expected": "Only a verified completed durable write may add a replica holder; candidate selection and failed/incomplete writes never satisfy replication factor. Do not invent a receipt API as part of R01.",
+      "status": "PROPOSAL_ONLY_NO_TRANSFER_PATH_VERIFIED"
+    }
+  ],
+  "validation_procedure": {
+    "performed": [
+      "Used dedicated Glob to confirm the sole output file was absent.",
+      "Used a scoped file inventory, two source reads and three source searches within the five-read source budget.",
+      "Traced executor task context into the registry and compared caller lifetime with the fixed result timer using the fully visible files.",
+      "Separated local source implementation, declarations, metadata-only scheduling, missing evidence and runtime proof.",
+      "Wrote only the assigned JSON artifact."
+    ],
+    "not_performed": [
+      "JSON parser execution",
+      "Git status/hash checks or baseline preservation",
+      "Build, compile, test, race detector or offload",
+      "App launch, network transfer, crash test or deployment validation",
+      "Readback audit loop"
+    ],
+    "future_authorized_gate": [
+      "Preserve the baseline and acquire exact file ownership before implementing R01.",
+      "Verify the targeted source still matches the cited lines and inspect existing test seams before editing.",
+      "Implement the bounded deadline-lifetime repair and focused regression cases.",
+      "Run authorized Linux-compatible checks on ms-cluster under the project thermal rules; batch two or more independent checks in one parallel tasks call. Do not retry a failed offload in a loop.",
+      "Keep Windows-only filesystem durability checks local and separate from the registry repair.",
+      "Capture real test outputs and the exact diff; classify readiness only from fresh evidence, never old passing assertions."
+    ],
+    "overall_result": "STATIC_SOURCE_FINDING_ONLY; NO_TEST_OR_PRODUCTION_PASS"
+  },
+  "report_acceptance": [
+    {"criterion": "Only the assigned new report is written", "result": "MET"},
+    {"criterion": "No shell, tests, network, offloads or nested agents", "result": "MET"},
+    {"criterion": "At most five targeted source reads", "result": "MET"},
+    {"criterion": "Concrete evidence and exact locations for the proposed repair", "result": "MET_SOURCE_ONLY"},
+    {"criterion": "CPU, memory, storage, reservations, origin, locality and recovery are covered without transparent SMP claims", "result": "PARTIAL_MAP_WITH_EXPLICIT_EVIDENCE_GAPS"},
+    {"criterion": "One bounded implementable repair outside telemetry/security", "result": "MET_PROPOSAL_ONLY"},
+    {"criterion": "Complete reservation/accounting and runtime reachability proof", "result": "BLOCKED_NOT_CLAIMED"}
+  ],
+  "blockers": [
+    "Dirty-tree baseline preservation is pending; no defect is attributed to a particular dirty diff or author.",
+    "Fabric search outputs exceeded inline limits. Admission and pool implementation bodies were not visible within the read budget.",
+    "Fleet manager and crash-circuit bodies were not read; resource re-admission and failure-domain recovery remain unknown.",
+    "Application entrypoints and remote exec handlers are outside this examination; runtime reachability and resource enforcement remain unverified.",
+    "No network byte-transfer or durable replica receipt path was traced.",
+    "Local storage publication, HTTP acknowledgment ordering and Windows durability behavior need additional source and platform evidence.",
+    "No execution or runtime verification was allowed."
+  ]
+}

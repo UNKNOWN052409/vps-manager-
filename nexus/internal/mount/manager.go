@@ -1,9 +1,16 @@
 package mount
 
 import (
+	"bytes"
+	"context"
+	"crypto/x509"
+	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -194,45 +201,178 @@ func MountToOS(backend Backend, mountPoint string, serverURL ...string) (interfa
 // ── NodeStorageManager ──
 // Auto-discovers remote storage on each VPS node and merges them into
 // ONE unified namespace (MultiBackend). When a sentry connects and advertises
-// its WebDAV server, Nexus adds it here. When a node disconnects, Nexus removes it.
+// its HTTPS storage server, Nexus probes its trusted configured endpoint first.
 // This is how 10 separate VPS SSDs become "one computer's filesystem."
 
 type NodeStorageManager struct {
-	mu      sync.RWMutex
-	nodes   map[string]*nodeStorage // nodeID → storage info
-	unified *MultiBackend           // aggregated namespace
+	mu        sync.RWMutex
+	nodes     map[string]*nodeStorage // nodeID → storage info
+	unified   *MultiBackend           // aggregated namespace
+	revisions map[string]uint64       // prevents an in-flight probe resurrecting a removed node
 }
 
 type nodeStorage struct {
 	NodeID  string
-	BaseURL string // e.g. "http://10.0.0.1:8081"
+	BaseURL string // operator-configured HTTPS origin
 	Backend *HTTPBackend
 }
 
 // NewNodeStorageManager creates a manager for distributed node storage.
 func NewNodeStorageManager() *NodeStorageManager {
 	return &NodeStorageManager{
-		nodes:   make(map[string]*nodeStorage),
-		unified: NewMultiBackend(nil, nil),
+		nodes:     make(map[string]*nodeStorage),
+		unified:   NewMultiBackend(nil, nil),
+		revisions: make(map[string]uint64),
 	}
 }
 
-// AddNode adds a node's storage to the unified namespace.
-// baseURL is the HTTP URL of the node's storage server (e.g., "http://10.0.0.1:8081").
-func (nsm *NodeStorageManager) AddNode(nodeID, baseURL string) {
-	nsm.mu.Lock()
-	defer nsm.mu.Unlock()
+// nodeStorageConfig is read exclusively from the operator-owned config file.
+// Advertised tokens, roots, hosts and filesystem paths never populate it.
+type nodeStorageConfig struct {
+	BaseURL   string `json:"base_url"`
+	TokenFile string `json:"token_file"`
+	CAFile    string `json:"ca_file,omitempty"`
+}
 
-	// Remove old backend if node re-registers
-	if old, ok := nsm.nodes[nodeID]; ok {
-		nsm.unified.RemoveBackend(nodeID)
-		old.Backend.Close()
+func readStorageConfigFile(filename string, limit int64) ([]byte, error) {
+	f, err := os.Open(filename)
+	if err != nil {
+		return nil, fmt.Errorf("cannot open trusted storage configuration file")
+	}
+	info, statErr := f.Stat()
+	if statErr != nil || !info.Mode().IsRegular() {
+		_ = f.Close()
+		return nil, fmt.Errorf("trusted storage configuration must be a regular file")
+	}
+	data, readErr := io.ReadAll(io.LimitReader(f, limit+1))
+	closeErr := f.Close()
+	if readErr != nil || closeErr != nil || int64(len(data)) > limit {
+		return nil, fmt.Errorf("cannot read trusted storage configuration within size limit")
+	}
+	return data, nil
+}
+
+func trustedNodeStorage(nodeID string) (string, HTTPBackendOptions, error) {
+	filename := os.Getenv("NEXUS_NODE_STORAGE_CONFIG")
+	if filename == "" || !filepath.IsAbs(filename) {
+		return "", HTTPBackendOptions{}, fmt.Errorf("NEXUS_NODE_STORAGE_CONFIG must name an absolute operator-owned JSON file")
+	}
+	data, err := readStorageConfigFile(filename, 1<<20)
+	if err != nil {
+		return "", HTTPBackendOptions{}, err
+	}
+	var config struct {
+		Nodes map[string]nodeStorageConfig `json:"nodes"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&config); err != nil || len(config.Nodes) == 0 || len(config.Nodes) > 4096 {
+		return "", HTTPBackendOptions{}, fmt.Errorf("invalid trusted node storage JSON configuration")
+	}
+	if err := decoder.Decode(new(interface{})); err != io.EOF {
+		return "", HTTPBackendOptions{}, fmt.Errorf("trusted node storage configuration has trailing data")
+	}
+	node, ok := config.Nodes[nodeID]
+	if !ok || nodeID == "" {
+		return "", HTTPBackendOptions{}, fmt.Errorf("node has no trusted storage configuration")
+	}
+	endpoint, err := trustedStorageEndpoint(node.BaseURL)
+	if err != nil {
+		return "", HTTPBackendOptions{}, err
+	}
+	if node.TokenFile == "" {
+		return "", HTTPBackendOptions{}, fmt.Errorf("trusted storage token_file is required")
+	}
+	resolve := func(name string) string {
+		if filepath.IsAbs(name) {
+			return name
+		}
+		return filepath.Join(filepath.Dir(filename), name)
+	}
+	token, err := readStorageConfigFile(resolve(node.TokenFile), 4098)
+	if err != nil {
+		return "", HTTPBackendOptions{}, err
+	}
+	options := HTTPBackendOptions{Token: strings.TrimSpace(string(token))}
+	if !validStorageBearer(options.Token) {
+		return "", HTTPBackendOptions{}, fmt.Errorf("invalid trusted storage bearer credential")
+	}
+	if node.CAFile != "" {
+		pem, err := readStorageConfigFile(resolve(node.CAFile), 1<<20)
+		if err != nil {
+			return "", HTTPBackendOptions{}, err
+		}
+		options.RootCAs = x509.NewCertPool()
+		if !options.RootCAs.AppendCertsFromPEM(pem) {
+			return "", HTTPBackendOptions{}, fmt.Errorf("trusted storage ca_file contains no usable certificates")
+		}
+	}
+	return endpoint.String(), options, nil
+}
+
+// AddAdvertisedNode accepts only a capability announcement. Every connection
+// detail and secret is resolved from trusted configuration for authenticated nodeID.
+func (nsm *NodeStorageManager) AddAdvertisedNode(ctx context.Context, nodeID string, announcement protocol.StorageMount) error {
+	if nodeID == "" || announcement.Driver != protocol.StorageWebDAV ||
+		announcement.Options["tls"] != "true" || announcement.Options["auth"] != "bearer" {
+		return fmt.Errorf("storage announcement requires HTTPS and bearer authentication")
+	}
+	return nsm.AddNodeContext(ctx, nodeID, "")
+}
+
+// AddNode preserves existing direct callsites; an optional endpoint assertion must
+// match operator configuration. No backend is published until its auth probe passes.
+func (nsm *NodeStorageManager) AddNode(nodeID, baseURL string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	return nsm.AddNodeContext(ctx, nodeID, baseURL)
+}
+
+func (nsm *NodeStorageManager) AddNodeContext(ctx context.Context, nodeID, baseURL string) error {
+	nsm.mu.Lock()
+	if nsm.revisions == nil {
+		nsm.revisions = make(map[string]uint64)
+	}
+	nsm.revisions[nodeID]++
+	revision := nsm.revisions[nodeID]
+	nsm.mu.Unlock()
+
+	trustedURL, options, err := trustedNodeStorage(nodeID)
+	if err != nil {
+		return err
+	}
+	if baseURL != "" {
+		requested, err := trustedStorageEndpoint(baseURL)
+		if err != nil || requested.String() != trustedURL {
+			return fmt.Errorf("storage endpoint does not match trusted node configuration")
+		}
+	}
+	backend := NewHTTPBackend(trustedURL, options)
+	if err := backend.Probe(ctx); err != nil {
+		_ = backend.Close()
+		return fmt.Errorf("trusted storage HTTPS/authentication probe failed: %w", err)
 	}
 
-	backend := NewHTTPBackend(baseURL)
+	nsm.mu.Lock()
+	defer nsm.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		_ = backend.Close()
+		return err
+	}
+	if nsm.revisions[nodeID] != revision {
+		_ = backend.Close()
+		return fmt.Errorf("storage registration superseded or node disconnected")
+	}
+
+	// Preserve an existing verified backend if the replacement probe fails.
+	if old, ok := nsm.nodes[nodeID]; ok {
+		nsm.unified.RemoveBackend(nodeID)
+		_ = old.Backend.Close()
+	}
+
 	nsm.nodes[nodeID] = &nodeStorage{
 		NodeID:  nodeID,
-		BaseURL: baseURL,
+		BaseURL: trustedURL,
 		Backend: backend,
 	}
 
@@ -240,13 +380,17 @@ func (nsm *NodeStorageManager) AddNode(nodeID, baseURL string) {
 	cached := NewCachedBackend(backend)
 	nsm.unified.AddBackend(cached, nodeID)
 
-	slog.Info("Storage merged node into unified namespace", "node", nodeID, "url", baseURL)
+	slog.Info("Storage verified and merged node into unified namespace", "node", nodeID, "url", trustedURL)
+	return nil
 }
 
 // RemoveNode removes a node's storage from the unified namespace.
 func (nsm *NodeStorageManager) RemoveNode(nodeID string) {
 	nsm.mu.Lock()
 	defer nsm.mu.Unlock()
+	if nsm.revisions != nil {
+		nsm.revisions[nodeID]++
+	}
 
 	if old, ok := nsm.nodes[nodeID]; ok {
 		nsm.unified.RemoveBackend(nodeID)

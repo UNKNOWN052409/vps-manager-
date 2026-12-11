@@ -1,0 +1,383 @@
+{
+  "objective": "OMEGAVPS bounded reservoir telemetry extension",
+  "date": "2026-12-08",
+  "repository": "D:\\all project\\vps manager-latest",
+  "separate_fork": false,
+  "status": "source_frozen_pending_main_cluster_validation",
+  "source_freeze": {
+    "at_utc": "2026-12-08T10:27:57.8162159Z",
+    "files": [
+      {
+        "path": "nexus/cmd/server/handlers_data.go",
+        "existed_before": true,
+        "before_sha256": "7a8c45f8e876637549e0e24ff2f8d1e8d5fef1df69a18a6eb0e111bdae2af69d",
+        "frozen_sha256": "73657df299dfd9016d6368f96ff02728768431c0842d3371a84068436b3c38fe"
+      },
+      {
+        "path": "nexus/cmd/server/reservoir_telemetry.go",
+        "existed_before": false,
+        "before_sha256": null,
+        "frozen_sha256": "04a0963e5d54cd1e0b3177b0d7fdbdd55cfd2caadca7755911be84ac504fad05"
+      },
+      {
+        "path": "nexus/cmd/server/reservoir_reality_test.go",
+        "existed_before": false,
+        "before_sha256": null,
+        "frozen_sha256": "c547052f07025f89fbb0f4091007fc75e3e470f8d9d0c357ee27d8cbadf45b2c"
+      }
+    ],
+    "no_further_source_edits_planned": true
+  },
+  "write_scope": [
+    "nexus/cmd/server/handlers_data.go: /api/reservoir handler and import only",
+    "nexus/cmd/server/reservoir_telemetry.go: dedicated response implementation",
+    "nexus/cmd/server/reservoir_reality_test.go: dedicated HTTP behavior regressions",
+    "audit/reality/objective-20261208/telemetry/reservoir/**: new evidence artifacts"
+  ],
+  "preserved": {
+    "preimages_manifest": "preimages.json",
+    "preimage": "preimages/nexus/cmd/server/handlers_data.go",
+    "preimage_sha256": "7a8c45f8e876637549e0e24ff2f8d1e8d5fef1df69a18a6eb0e111bdae2af69d",
+    "preimage_hash_rechecked": true,
+    "original_handler_line_endings": "CRLF preserved",
+    "accepted_dashboard_changes_edited": false,
+    "scheduling_edited": false,
+    "registry_ledger_config_or_consumer_sources_edited": false,
+    "reset_clean_commit_or_worktree_used": false
+  },
+  "examined_paths": [
+    "nexus/cmd/server/handlers_data.go",
+    "nexus/cmd/server/main.go",
+    "nexus/cmd/server/ws.go",
+    "nexus/cmd/server/heartbeat_ingest.go",
+    "nexus/cmd/server/heartbeat_ingest_test.go",
+    "nexus/cmd/server/auth_token_test.go",
+    "nexus/cmd/server/auth_session.go",
+    "nexus/cmd/server/planner_admission.go",
+    "nexus/internal/fleet/manager.go",
+    "nexus/internal/universalcomputefabric/pool_snapshot.go",
+    "nexus/cmd/fabric/main.go",
+    "nexus/cmd/fabric/reservoir_test.go",
+    "nexus/internal/dashboard/telemetry.go",
+    "protocol/capacity.go",
+    "nexus/internal/auth/principal.go",
+    "nexus/go.mod",
+    "nexus/cmd/server/reservoir_telemetry.go",
+    "nexus/cmd/server/reservoir_reality_test.go"
+  ],
+  "source_hashes_at_preimage_capture": [
+    {
+      "path": "nexus/cmd/server/handlers_data.go",
+      "sha256": "7a8c45f8e876637549e0e24ff2f8d1e8d5fef1df69a18a6eb0e111bdae2af69d"
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest.go",
+      "sha256": "92d00f4997ef9c4d9261ae74ea897fbf229ea681c053824110456e5c51d891b4"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+      "sha256": "811bac6752c9d6a0f36a0e29bdf3ff0199c71ae94619c645a8b81a26db107ffd"
+    },
+    {
+      "path": "nexus/cmd/server/auth_token_test.go",
+      "sha256": "a53e7173d6e4f70c581e4b5103d027eaebf168eabb5ddd94f92f200bcb92deba"
+    },
+    {
+      "path": "nexus/cmd/server/auth_session.go",
+      "sha256": "d933441e09a6215cf29fe9c5d7c912add625a11ca3ac74b4d4da74dd4526c684"
+    },
+    {
+      "path": "nexus/cmd/server/planner_admission.go",
+      "sha256": "f875e3f737923f4551d469704f559f1a40f1f06fbb372187de884b3f8054c3ea"
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd"
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "sha256": "9b4da2a7ee3af5d212eebed2ce6d9fd15dd64ebd855ee56868f9d0f8cc1cef00"
+    },
+    {
+      "path": "nexus/cmd/fabric/main.go",
+      "sha256": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df"
+    },
+    {
+      "path": "nexus/cmd/fabric/reservoir_test.go",
+      "sha256": "5fd147f6c8f56172de2cb8fb723f1e7d89007ee6d8bd554205d945024842812c"
+    },
+    {
+      "path": "nexus/internal/dashboard/telemetry.go",
+      "sha256": "cc5a2b52855ebf797c25c0c706c201d33f7b9b7592783423c5502a709a6b5797"
+    },
+    {
+      "path": "protocol/capacity.go",
+      "sha256": "244173e9c518736824753c23fb821d0846a60747291ae6176698786971002287"
+    }
+  ],
+  "source_hashes_at_freeze": [
+    {
+      "path": "nexus/cmd/server/handlers_data.go",
+      "sha256": "73657df299dfd9016d6368f96ff02728768431c0842d3371a84068436b3c38fe"
+    },
+    {
+      "path": "nexus/cmd/server/main.go",
+      "sha256": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570"
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest.go",
+      "sha256": "92d00f4997ef9c4d9261ae74ea897fbf229ea681c053824110456e5c51d891b4"
+    },
+    {
+      "path": "nexus/cmd/server/heartbeat_ingest_test.go",
+      "sha256": "811bac6752c9d6a0f36a0e29bdf3ff0199c71ae94619c645a8b81a26db107ffd"
+    },
+    {
+      "path": "nexus/cmd/server/auth_token_test.go",
+      "sha256": "a53e7173d6e4f70c581e4b5103d027eaebf168eabb5ddd94f92f200bcb92deba"
+    },
+    {
+      "path": "nexus/cmd/server/auth_session.go",
+      "sha256": "d933441e09a6215cf29fe9c5d7c912add625a11ca3ac74b4d4da74dd4526c684"
+    },
+    {
+      "path": "nexus/cmd/server/planner_admission.go",
+      "sha256": "f875e3f737923f4551d469704f559f1a40f1f06fbb372187de884b3f8054c3ea"
+    },
+    {
+      "path": "nexus/internal/fleet/manager.go",
+      "sha256": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd"
+    },
+    {
+      "path": "nexus/internal/universalcomputefabric/pool_snapshot.go",
+      "sha256": "9b4da2a7ee3af5d212eebed2ce6d9fd15dd64ebd855ee56868f9d0f8cc1cef00"
+    },
+    {
+      "path": "nexus/cmd/fabric/main.go",
+      "sha256": "8d233a1354b734770b5b049e6f099f3e1f7b046f8c8635cb4e8874df110033df"
+    },
+    {
+      "path": "nexus/cmd/fabric/reservoir_test.go",
+      "sha256": "5fd147f6c8f56172de2cb8fb723f1e7d89007ee6d8bd554205d945024842812c"
+    },
+    {
+      "path": "nexus/internal/dashboard/telemetry.go",
+      "sha256": "cc5a2b52855ebf797c25c0c706c201d33f7b9b7592783423c5502a709a6b5797"
+    },
+    {
+      "path": "protocol/capacity.go",
+      "sha256": "244173e9c518736824753c23fb821d0846a60747291ae6176698786971002287"
+    },
+    {
+      "path": "nexus/internal/auth/principal.go",
+      "sha256": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79"
+    },
+    {
+      "path": "nexus/go.mod",
+      "sha256": "683eed1635eb3fcce286221d94dd588f15883327df6366a5b5a0d447d1d15719"
+    },
+    {
+      "path": "nexus/cmd/server/reservoir_telemetry.go",
+      "sha256": "04a0963e5d54cd1e0b3177b0d7fdbdd55cfd2caadca7755911be84ac504fad05"
+    },
+    {
+      "path": "nexus/cmd/server/reservoir_reality_test.go",
+      "sha256": "c547052f07025f89fbb0f4091007fc75e3e470f8d9d0c357ee27d8cbadf45b2c"
+    }
+  ],
+  "hash_scope_note": "Read-only dependencies are in a concurrently dirty shared repository. Both snapshots are retained; differences are not attributed to this extension. Only the three frozen source files were edited by this extension.",
+  "consumer_search": {
+    "read_only_paths": [
+      "nexus/cmd/fabric/main.go",
+      "nexus/cmd/fabric/reservoir_test.go"
+    ],
+    "searched_frontend_paths": [
+      "client",
+      "nexus/internal/traceui",
+      "nexus/internal/dashboard"
+    ],
+    "file_types": [
+      "js",
+      "ts",
+      "tsx",
+      "html"
+    ],
+    "endpoint": "/api/reservoir",
+    "frontend_matches_found": false,
+    "exhaustive_all_repository_search_claimed": false
+  },
+  "concrete_failing_case": {
+    "evidence_kind": "source inspection plus unexecuted fixture HTTP regression",
+    "test": "TestReservoirRealityCapacitySeparatesReportsFromAvailability",
+    "setup": "Fresh 4-core report updated twice for the same identity; disconnected 6-core report with a ten-minute-old sample.",
+    "old_behavior": "GetReservoir sums both offers into a raw 10-core reservoir despite disconnect/staleness; status becomes alive evidence; unknown metrics are raw numeric scalars.",
+    "required_behavior": "Available reservoir and configured reservoir are null with reason and scope. Ten cores are labeled reported_unverified inventory including inactive nodes. One identity is counted once. Disconnect and original sample age remain visible.",
+    "baseline_executed": false,
+    "production_resource_evidence": false
+  },
+  "resulting_contract": {
+    "reservoir": {
+      "value": null,
+      "state": "unknown",
+      "reason": "authenticated_fresh_eligible_reservation_snapshot_unavailable",
+      "scope": "available_authenticated_fresh_eligible_reservations"
+    },
+    "configured_reservoir": {
+      "value": null,
+      "state": "unknown",
+      "reason": "configuration_provenance_unavailable_in_fleet_snapshot",
+      "scope": "configured_inventory_with_source_provenance"
+    },
+    "reported_reservoir": "Positive valid legacy reports only, explicitly reported_unverified and scoped to all local inventory including inactive nodes. Missing/zero/negative/nonfinite scalars and incomplete/overflowing totals are null with field reasons.",
+    "independent_resource_proof": {
+      "value": null,
+      "state": "unknown",
+      "reason": "independent_resource_attestation_unavailable",
+      "scope": "independent_resource_attestation"
+    },
+    "inventory": "Observed local inventory counts, including inactive nodes. Known empty inventory retains zero counts; unavailable inventory is null with a reason.",
+    "metrics": "Only fresh valid host_os samples, excluding confirmed disconnects. Unknown/stale/future/invalid metrics are null with reasons. Measured zeros are preserved.",
+    "connection": "ALIVE/OVERLOADED status is reported_alive only. Authenticated live connection remains unknown; a confirmed disconnect is explicitly false with timestamp.",
+    "provenance": "Original heartbeat and capacity envelope timestamps, sources, validity, upper bounds and uncertainty are retained. Server receipt is separately scoped.",
+    "new_environment_or_config_settings": [],
+    "registration": "main.go still registers handleReservoir(manager, authTokens); no route ownership or scheduling change",
+    "user_auth": "Existing admin/session verification retained; nil store and missing, invalid, or bare token rejected before reading fleet."
+  },
+  "test_requirements": {
+    "execution_owner": "main ms-cluster batch; all Nexus tests are batched by main",
+    "tests_run_by_this_extension": false,
+    "local_tests_builds_full_suites_or_offloads_launched": 0,
+    "workdir": "repository root on ms-cluster",
+    "focused_command": "GOMODCACHE=/tmp/session25-modules-20261208 GOPROXY=off GOSUMDB=off go test -race -count=1 -timeout=10m -run '^TestReservoirReality' ./nexus/cmd/server",
+    "focused_selector": "^TestReservoirReality",
+    "test_roots": [
+      "TestReservoirRealityCapacitySeparatesReportsFromAvailability",
+      "TestReservoirRealityMetricUnknownsRemainNull",
+      "TestReservoirRealityReportedCapacityRejectsIncompleteAndOverflow",
+      "TestReservoirRealityEnvelopePreservesZeroAgeAndUncertainty",
+      "TestReservoirRealityEmptyAndUnavailableInventoryStayDistinct",
+      "TestReservoirRealityAuthorizationRemainsRequired"
+    ],
+    "behaviors": [
+      "unknown/stale/future/disconnected telemetry with explicit nulls and reasons",
+      "valid measured zero versus missing values",
+      "source/validity flags/collector errors and nonfinite or impossible measurements",
+      "repeated identity updates without double counting",
+      "missing/withdrawn/zero/invalid reports and integer/float overflow",
+      "capacity age independent from heartbeat receipt and retained uncertainty",
+      "known empty versus unavailable inventory",
+      "admin/session authorization, invalid/bare/missing tokens, session revocation"
+    ],
+    "main_all_nexus_run_can_subsume_focused_command": true,
+    "no_duplicate_full_suites": true,
+    "no_failed_offload_retry_loop": true,
+    "baseline_prepare": "python3 audit/reality/objective-20261208/telemetry/reservoir/baseline-overlay.py",
+    "baseline_command": "GOMODCACHE=/tmp/session25-modules-20261208 GOPROXY=off GOSUMDB=off go test -count=1 -timeout=5m -overlay audit/reality/objective-20261208/telemetry/reservoir/baseline-overlay.generated.json -run '^TestReservoirRealityCapacitySeparatesReportsFromAvailability$' ./nexus/cmd/server",
+    "baseline_expected_exit": 1,
+    "baseline_acceptance": "The named test must execute and fail on the old reservoir response. Compilation, dependency, or infrastructure failure is inconclusive.",
+    "offline_cache": {
+      "GOMODCACHE": "/tmp/session25-modules-20261208",
+      "GOPROXY": "off",
+      "GOSUMDB": "off",
+      "source": "user reports SQLite/libc present on head and offline verification in progress",
+      "independently_verified_here": false,
+      "altered_here": false
+    },
+    "pending": [
+      "compile and run dedicated tests",
+      "race validation",
+      "main all-Nexus integration",
+      "baseline HTTP reproduction if main elects to include it"
+    ]
+  },
+  "local_verification": [
+    "gofmt limited to three reservoir Go source files",
+    "Final tracked handler git diff --check passed after original CRLF preservation.",
+    "preimage SHA-256 rechecked against original capture",
+    "three source hashes matched expected freeze hashes"
+  ],
+  "remaining_actual_stubs_and_risks": [
+    {
+      "kind": "missing_available_capacity_wiring",
+      "paths": [
+        "nexus/cmd/server/main.go:6581",
+        "nexus/cmd/server/ws.go",
+        "nexus/cmd/server/reservoir_telemetry.go"
+      ],
+      "finding": "User/session auth and device-authenticated WebSocket registration exist, but this route has no current connection registry, reservation ledger, or authenticated fresh eligibility snapshot. Available capacity stays unknown."
+    },
+    {
+      "kind": "missing_configuration_provenance",
+      "paths": [
+        "nexus/cmd/server/reservoir_telemetry.go",
+        "nexus/internal/fleet/manager.go"
+      ],
+      "finding": "The snapshot cannot attest a configured allocation versus a node report. Configured reservoir stays null. No setting was added or deployment config changed."
+    },
+    {
+      "kind": "no_independent_resource_attestation",
+      "paths": [
+        "nexus/internal/universalcomputefabric/pool_snapshot.go",
+        "protocol/capacity.go"
+      ],
+      "finding": "CellPool has real leases/reservations but explicitly advertised capacity; visible quota envelopes are upper bounds. Neither proves independent physical resources or distinct hosts for aliased IDs. No attestor is wired here."
+    },
+    {
+      "kind": "other_raw_fleet_callers",
+      "paths": [
+        "nexus/internal/fleet/manager.go:1347"
+      ],
+      "finding": "GetReservoir still sums all inventory offers for other callers. This endpoint no longer uses it. No broader fleet or scheduling behavior was changed."
+    },
+    {
+      "kind": "consumer_fake_zero",
+      "paths": [
+        "nexus/cmd/fabric/main.go:3396",
+        "nexus/cmd/fabric/main.go:3462",
+        "nexus/cmd/fabric/reservoir_test.go"
+      ],
+      "finding": "CLI skips a null aggregate but unchecked numeric assertions format null per-node fields as zero. Existing numeric fixture tests do not cover this unknown presentation. Consumer repair is outside the read-only boundary."
+    },
+    {
+      "kind": "configuration_only_throughput_readiness",
+      "paths": [
+        "nexus/cmd/server/main.go:718"
+      ],
+      "finding": "downloadCapacitySnapshot derives ready_for_10gbps from FABRIC_PUBLIC_EDGE_DOWNLOAD and FABRIC_PUBLIC_DOWNLOAD_CAPACITY_MBPS; unset/invalid Mbps becomes zero. Its truth text requires benchmark proof. No measured 10-Gbps throughput is established."
+    },
+    {
+      "kind": "nullable_contract_compatibility",
+      "paths": [
+        "nexus/cmd/server/reservoir_telemetry.go",
+        "nexus/cmd/fabric/main.go"
+      ],
+      "finding": "Clients expecting a raw reservoir object or unconditional numeric fields must honor explicit null/reason/scope and separate reported inventory. The known CLI display remains incompatible with unknown semantics."
+    },
+    {
+      "kind": "validation_and_evidence_limits",
+      "paths": [
+        "nexus/cmd/server/reservoir_reality_test.go"
+      ],
+      "finding": "Compilation, race checks, complete integration, live endpoint reachability and production behavior remain unverified by this extension. New and old fixtures, including accepted dashboard proof, are not production or independent resource evidence."
+    }
+  ],
+  "artifacts": [
+    "assessment.json",
+    "assessment.md",
+    "preimages.json",
+    "preimages/nexus/cmd/server/handlers_data.go",
+    "baseline-overlay.py"
+  ]
+}

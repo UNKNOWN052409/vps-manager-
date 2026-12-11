@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "objective": "OMEGAVPS current-source reconstruction, repair and falsifiable comparison",
+  "repository": "UNKNOWN052409/vps-manager-",
+  "baseline": "baseline.json",
+  "agent_policy": {
+    "maximum_specialist_groups": 20,
+    "allocated_specialists": 3,
+    "reason": "Three independent write scopes are useful now; infrastructure preparation remains on the main critical path.",
+    "physical_core_capacity": "UNKNOWN",
+    "reported_scheduler_eligibility": "21 of 22 endpoints in the initial observation; not a reservation or physical-host attestation",
+    "heavy_compute": "ms-cluster only",
+    "failed_offload_policy": "No automatic retries; retain the failed attempt and change the prerequisite or experiment before another run."
+  },
+  "tasks": [
+    {"id":"OMEGA-01","owner":"main","dependencies":[],"status":"DONE","outputs":["baseline.json","existing-tracked-changes.patch"]},
+    {"id":"OMEGA-02","owner":"main","dependencies":["OMEGA-01"],"status":"IN_PROGRESS","outputs":["provision.log","bootstrap-direct.log","source-manifest.json","resources.json"]},
+    {"id":"OMEGA-03","owner":"storage-specialist","dependencies":["OMEGA-01"],"status":"IN_PROGRESS","write_scope":["sentry/internal/storage/**","audit/reality/objective-20261208/storage/**"]},
+    {"id":"OMEGA-04","owner":"telemetry-specialist","dependencies":["OMEGA-01"],"status":"IN_PROGRESS","write_scope":["nexus/internal/dashboard/**","audit/reality/objective-20261208/telemetry/**"]},
+    {"id":"OMEGA-05","owner":"evidence-specialist","dependencies":["OMEGA-01"],"status":"IN_PROGRESS","write_scope":["audit/reality/objective-20261208/reconciliation/**"]},
+    {"id":"OMEGA-06","owner":"main","dependencies":["OMEGA-02","OMEGA-03","OMEGA-04"],"status":"PENDING","outputs":["validation-plan.json","validation-results.json"]},
+    {"id":"OMEGA-07","owner":"main","dependencies":["OMEGA-02","OMEGA-05"],"status":"PENDING","outputs":["architecture-plan.json","architecture-events.jsonl","architecture-summary.json"]},
+    {"id":"OMEGA-08","owner":"independent-reviewer","dependencies":["OMEGA-03","OMEGA-04","OMEGA-05","OMEGA-06","OMEGA-07"],"status":"PENDING"},
+    {"id":"OMEGA-09","owner":"main","dependencies":["OMEGA-08"],"status":"PENDING","outputs":["DELIVERY.md","DEPLOYMENT.md","blockers.json","evidence-index.json"]}
+  ]
+}

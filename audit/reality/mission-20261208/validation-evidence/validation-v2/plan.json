@@ -1,0 +1,391 @@
+{
+  "attempts_per_job": 1,
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "created_utc": "2026-12-08T18:03:52.160397+00:00",
+  "jobs": [
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/fleet"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "fleet-race",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/platform",
+        "./internal/bootstrap"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "platform-race",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/executor",
+        "./internal/universalcomputefabric",
+        "./internal/planner",
+        "./internal/capability"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "fabric-admission",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/resource",
+        "./internal/executor",
+        "./internal/metrics"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "sentry-resource-runtime",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "protocol",
+      "id": "protocol-race",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./cmd/..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "nexus-build",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./cmd/..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "sentry-build",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-o",
+        "/work/bin/",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "client",
+      "id": "client-build",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./internal/fleet",
+        "./internal/executor",
+        "./internal/universalcomputefabric",
+        "./internal/planner",
+        "./internal/capability",
+        "./internal/dashboard",
+        "./cmd/server"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "nexus-vet",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "vet",
+        "./internal/platform",
+        "./internal/resource",
+        "./internal/storage",
+        "./cmd/agent"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "sentry-vet",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts/tests"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "python-project",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_objective*.py"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "python-evidence-contracts",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "nexus/internal/traceui/api_client_test.cjs"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "node-api-client",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./internal/storage",
+        "./cmd/agent"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "sentry",
+      "id": "storage-agent-race",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./cmd/server",
+        "./internal/dashboard",
+        "./internal/auth"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "server-dashboard-auth",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=540s",
+        "./..."
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "client",
+      "id": "client-tests",
+      "kind": "go-test",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/reality/mission_regression.py",
+        "--lane",
+        "fleet",
+        "--go",
+        "/toolchain/bin/go",
+        "--test-pattern",
+        "^(TestSendCommandMultiplexedContextDeadlineTimerSelection|TestCommandDeadlineLongerThanSafetyFallback|TestCommandDeadlineShorterThanSafetyFallback|TestCommandDeadlineWithoutDeadlineFallback|TestCommandDeadlineCancellationCleanup|TestCommandResultStopsDeadlineCallbacks)$"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "fleet-red-green",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/reality/mission_regression.py",
+        "--lane",
+        "platform",
+        "--go",
+        "/toolchain/bin/go",
+        "--test-pattern",
+        "^(TestSampleDelayedProbesPreserveSharedTimestamp|TestSampleDelayedProbeFailurePreservesSharedTimestamp|TestSampleDelayedNetworkFailureRetainsBaseline)$"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "platform-red-green",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": true,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts/reality",
+        "-p",
+        "test_architecture_experiment.py"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": ".",
+      "id": "architecture-prototype-contracts",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/toolchain/bin/go",
+        "mod",
+        "verify"
+      ],
+      "attempts": 1,
+      "cpu_affinity_limit": 2,
+      "cwd": "nexus",
+      "id": "module-integrity",
+      "kind": "command",
+      "output_limit_bytes": 16777216,
+      "race": false,
+      "timeout_seconds": 600
+    }
+  ],
+  "physical_host_independence": "UNKNOWN",
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e"
+}

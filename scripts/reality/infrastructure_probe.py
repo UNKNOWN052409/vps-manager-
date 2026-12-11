@@ -23,6 +23,7 @@ Two Sentry processes on one host are not proof of physical multi-host operation.
 """
 
 import argparse
+import errno
 import base64
 import hashlib
 import hmac
@@ -559,18 +560,29 @@ def isolation(metadata):
     require(netns != metadata["parent_netns"] and pidns != metadata["parent_pidns"],
             "sandbox did not create private network and PID namespaces")
     status = Path("/proc/self/status").read_text()
-    cap = re.search(r"^CapEff:\s*([0-9a-fA-F]+)$", status, re.M)
-    require(cap and int(cap.group(1), 16) == 0, "sandbox has effective capabilities")
+    for field in ("CapEff", "CapPrm", "CapInh", "CapAmb", "CapBnd"):
+        cap = re.search(r"^" + field + r":\s*([0-9a-fA-F]+)$", status, re.M)
+        require(cap and int(cap.group(1), 16) == 0, "sandbox has capabilities: " + field)
+    uids, gids = os.getresuid(), os.getresgid()
+    require(len(set(uids)) == len(set(gids)) == 1 and uids[0] != 0 and gids[0] != 0
+            and not os.getgroups(), "sandbox identity must be nonroot without supplementary groups")
+    require(re.search(r"^NoNewPrivs:\s*1$", status, re.M), "sandbox must retain no_new_privs")
+    namespaces = {name: os.readlink("/proc/self/ns/" + name)
+                  for name in metadata.get("parent_namespaces", {})}
+    require(all(value != metadata["parent_namespaces"][name]
+                for name, value in namespaces.items()), "sandbox retained a parent namespace")
+    require(bool(os.statvfs("/packet").f_flag & os.ST_RDONLY), "packet mount is not read-only")
     try:
         Path("/packet/forbidden-write").write_bytes(b"no")
-    except OSError:
-        pass
+    except OSError as error:
+        require(error.errno == errno.EROFS, "packet write denied without proving a read-only mount")
     else:
         raise AssertionError("packet mount is writable")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
     return {"netns": netns, "pidns": pidns, "interfaces": interfaces, "effective_capabilities": 0,
-            "read_only_packet": True}
+            "read_only_packet": True, "uids": uids, "gids": gids,
+            "namespaces": namespaces, "all_capability_sets_zero": True, "no_new_privs": True}
 
 
 
@@ -835,9 +847,37 @@ def exercise(metadata):
     return result
 
 
+def namespace_launch_context():
+    """Record the actual parent of the namespace launch, including nested launches."""
+    context = {"uid": os.getuid(), "euid": os.geteuid(), "gid": os.getgid(),
+               "egid": os.getegid(), "groups": os.getgroups()}
+    for name in ("status", "uid_map", "gid_map", "cgroup", "attr/current"):
+        try:
+            text = Path("/proc/self", name).read_text()
+            if name == "status":
+                text = "\n".join(line for line in text.splitlines() if line.startswith(
+                    ("Uid:", "Gid:", "Groups:", "Cap", "NoNewPrivs:", "Seccomp:")))
+            context[name] = text[:8192]
+        except OSError as error:
+            context[name] = {"unavailable": type(error).__name__, "errno": error.errno}
+    context["namespaces"] = {}
+    for name in ("user", "mnt", "net", "pid", "ipc", "uts", "cgroup"):
+        try:
+            context["namespaces"][name] = os.readlink("/proc/self/ns/" + name)
+        except OSError as error:
+            context["namespaces"][name] = {"unavailable": type(error).__name__, "errno": error.errno}
+    return context
+
+
 def sandbox_command(bwrap, packet, work):
-    command = [bwrap, "--unshare-user", "--unshare-net", "--unshare-pid", "--unshare-ipc",
-               "--unshare-uts", "--cap-drop", "ALL", "--die-with-parent", "--tmpfs", "/"]
+    # Preserve the caller's nonroot identity. The default uid 0 in a fresh user
+    # namespace is neither the rootless contract nor necessarily mapped by an
+    # enclosing rootless sandbox. Never retry with fewer namespace restrictions.
+    require(os.geteuid() != 0 and os.getegid() != 0,
+            "namespace launcher must already have a nonroot uid and gid")
+    command = [bwrap, "--unshare-all", "--unshare-user", "--uid", str(os.geteuid()),
+               "--gid", str(os.getegid()), "--cap-drop", "ALL", "--die-with-parent",
+               "--new-session", "--tmpfs", "/"]
     for directory in ("/usr", "/bin", "/sbin", "/lib", "/lib64"):
         p = Path(directory)
         if p.is_symlink():
@@ -866,6 +906,7 @@ def sandbox_command(bwrap, packet, work):
 
 
 def supervise(command, seconds):
+    launch_context = namespace_launch_context()
     process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, start_new_session=True,
                                env={"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C"})
@@ -907,7 +948,8 @@ def supervise(command, seconds):
             thread.join(timeout=2)
     require(process.poll() is not None and not any(t.is_alive() for t in threads),
             "namespace supervisor/pipes were not reaped")
-    return {"pid": process.pid, "pid_scope": "host namespace supervisor", "returncode": process.returncode,
+    return {"argv": list(command), "launcher": launch_context,
+            "pid": process.pid, "pid_scope": "launcher's PID namespace", "returncode": process.returncode,
             "deadline_or_output_bound_hit": expired, "output_overflow": overflow.is_set(),
             "stdout": bytes(buffers[0]), "stderr": bytes(buffers[1]), "reaped": True}
 
@@ -929,7 +971,9 @@ def run(args):
         if not bwrap or not Path(bwrap).is_file():
             raise Blocked("bubblewrap unavailable; refusing public/wildcard application listeners")
         metadata.update(bwrap_sha256=digest(bwrap), parent_netns=os.readlink("/proc/self/ns/net"),
-                        parent_pidns=os.readlink("/proc/self/ns/pid"))
+                        parent_pidns=os.readlink("/proc/self/ns/pid"),
+                        parent_namespaces=namespace_launch_context()["namespaces"],
+                        namespace_prerequisite_only=bool(args.namespace_prerequisite_only))
         with tempfile.TemporaryDirectory(prefix="omega-infra-") as directory:
             temp = Path(directory)
             temp.chmod(0o700)
@@ -943,7 +987,10 @@ def run(args):
             shutil.copyfile(__file__, packet / "probe.py")
             require(digest(packet / "probe.py") == metadata["helper_sha256"], "helper changed during staging")
             (packet / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
-            observed = supervise(sandbox_command(str(Path(bwrap).resolve()), packet, work), args.deadline)
+            command = sandbox_command(str(Path(bwrap).resolve()), packet, work)
+            if args.namespace_prerequisite_only:
+                command[-2] = "--_namespace-worker"
+            observed = supervise(command, args.deadline)
             # Export before TemporaryDirectory removes the only application logs, even on FAIL.
             artifacts = work / "artifacts"
             if artifacts.is_dir():
@@ -953,6 +1000,19 @@ def run(args):
             outer = {k: v for k, v in observed.items() if k not in ("stdout", "stderr")}
             outer["stderr_sha256"] = hashlib.sha256(observed["stderr"]).hexdigest()
             outer["stderr_preview"] = observed["stderr"][:2048].decode("utf-8", errors="replace")
+            # Persist the namespace launch's raw output before handling a startup
+            # failure. The orchestrator's stderr only contains its own launcher.
+            launch_logs = Path(str(args.output) + ".namespace-logs")
+            launch_logs.mkdir(mode=0o700)
+            outer["raw_logs"] = {}
+            for name in ("stdout", "stderr"):
+                filename = launch_logs / (name + ".log")
+                with filename.open("xb") as stream:
+                    filename.chmod(0o600)
+                    stream.write(observed[name])
+                outer["raw_logs"][name] = {"path": str(filename.resolve()),
+                                           "bytes": len(observed[name]), "sha256": digest(filename)}
+            metadata["supervisor"] = outer
             if not observed["stdout"].strip() and not observed["deadline_or_output_bound_hit"]:
                 # User namespaces/bwrap may be administratively unavailable.
                 metadata["supervisor"] = outer
@@ -961,7 +1021,9 @@ def run(args):
                     b"operation not permitted", b"permission denied", b"no permissions",
                     b"no such file or directory", b"not supported", b"creating new namespace")))
                 if unavailable:
-                    raise Blocked("sandbox namespace/runtime unavailable; supervisor stderr evidence recorded")
+                    detail = observed["stderr"][:2048].decode("utf-8", errors="replace").strip()
+                    raise Blocked("namespace launch rejected before application startup (exit " +
+                                  str(observed["returncode"]) + "): " + detail)
                 raise AssertionError("sandbox emitted no worker evidence; unexpected startup failure")
             require(not observed["deadline_or_output_bound_hit"], "sandbox exceeded deadline/output bound")
             child = json.loads(observed["stdout"])
@@ -1001,8 +1063,23 @@ def main(argv=None):
     parser.add_argument("--output")
     parser.add_argument("--bwrap", help="supplied bubblewrap path; otherwise resolve bwrap from PATH")
     parser.add_argument("--deadline", type=int, default=120, help="whole sandbox deadline, 60..180 seconds")
+    parser.add_argument("--namespace-prerequisite-only", action="store_true",
+                        help="check only namespace startup/isolation; keep unrun strict checks BLOCKED")
     parser.add_argument("--_worker", help=argparse.SUPPRESS)
+    parser.add_argument("--_namespace-worker", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args._namespace_worker:
+        require(args._namespace_worker == "/packet/metadata.json", "invalid namespace metadata path")
+        metadata = json.loads(Path(args._namespace_worker).read_text())
+        require(metadata.get("namespace_prerequisite_only") is True, "namespace-only scope missing")
+        evidence = Evidence(metadata)
+        evidence.data["checks"]["manifest"] = {"status": "PASS", "observed": "outer validated hashes and immutable copies"}
+        observed = evidence.check("isolation", lambda: isolation(metadata))
+        evidence.data["namespace_prerequisite_ready"] = observed is not None
+        evidence.data["blocker"] = "namespace prerequisite only; application checks deliberately unexecuted"
+        result = evidence.finish()
+        print(json.dumps(result))
+        return result["exit_code"]
     if args._worker:
         require(args._worker == "/packet/metadata.json", "invalid worker metadata path")
         result = exercise(json.loads(Path(args._worker).read_text()))

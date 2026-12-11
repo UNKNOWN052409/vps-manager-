@@ -1,0 +1,301 @@
+{
+  "task_id": "M02-SECURITY",
+  "owner": "M02-SECURITY workflow subagent",
+  "review_date": "2026-12-08",
+  "status": "SOURCE_REVIEW_COMPLETE_RUNTIME_UNVERIFIED",
+  "input_context": {
+    "repository": "D:/all project/vps manager-latest",
+    "objective": "Trace storage HTTP authentication, bind addresses, path confinement and tenant boundaries. Check the reported unauthenticated plaintext listener and propose the smallest justified fix without implementing it.",
+    "baseline": "The supplied context describes a very dirty working tree on master. No independent baseline, diff, commit attribution or deployment state was established.",
+    "evidence_basis": "Current on-disk source only. Prior passing assertions were not used as proof."
+  },
+  "dependencies": [
+    {
+      "id": "baseline-preservation",
+      "status": "PENDING",
+      "impact": "Preserve the existing dirty baseline before any remediation. This report cannot attribute the observed hardening to a commit, prove it is deployed, or establish whether another process is running an older listener."
+    },
+    {
+      "id": "tenant-authorization-contract",
+      "status": "UNKNOWN",
+      "impact": "The examined HTTP API implements one full-export bearer capability. Whether this is a product defect depends on whether mutually untrusted tenants share that capability or export. No such deployment or requirement was established."
+    }
+  ],
+  "scope": {
+    "production_access": "READ_ONLY",
+    "read_paths": [
+      "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go",
+      "D:/all project/vps manager-latest/sentry/internal/storage/http_access.go",
+      "D:/all project/vps manager-latest/sentry/cmd/agent/main.go",
+      "D:/all project/vps manager-latest/sentry/internal/storage/manager.go"
+    ],
+    "coverage": "Read the three storage files in full. Read targeted main.go search excerpts for construction, startup, request delegation, advertisement and legacy TLS initialization.",
+    "sole_write_path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M02-SECURITY.json",
+    "exclusions": [
+      "No production edits, builds, tests, shell execution, offloads, nested agents or network access.",
+      "No changes to existing audit files. The destination existence check returned no matching file before creation.",
+      "No inspection of client credential provisioning, Nexus authorization, deployment settings, live sockets, dependency versions or listeners outside the four-file scope."
+    ]
+  },
+  "expected_artifact": {
+    "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M02-SECURITY.json",
+    "type": "Source-evidence security trace and proposed regression plan"
+  },
+  "acceptance_criteria": [
+    {"criterion": "Trace the startup-to-handler call path with line evidence", "result": "MET_SOURCE_ONLY"},
+    {"criterion": "Establish authentication and bind/TLS rules in current source", "result": "MET_SOURCE_ONLY"},
+    {"criterion": "Examine path confinement and authorization granularity", "result": "MET_SOURCE_ONLY"},
+    {"criterion": "Distinguish the old report from current source without claiming runtime proof", "result": "MET_SOURCE_ONLY"},
+    {"criterion": "Identify a minimal justified remediation and regression cases without implementation", "result": "MET_CONDITIONAL_TENANT_REMEDIATION"},
+    {"criterion": "Prove the deployed listener and tests behave as described", "result": "BLOCKED_NOT_AUTHORIZED_IN_THIS_TASK"}
+  ],
+  "resource_budget": {
+    "targeted_source_reads_max": 5,
+    "targeted_source_reads_used": 5,
+    "dedicated_read_calls": 3,
+    "dedicated_search_calls": 2,
+    "destination_existence_glob_calls": 1,
+    "report_write_calls": 1,
+    "shell_executions": 0,
+    "builds_or_tests": 0,
+    "offloads": 0,
+    "nested_agents": 0,
+    "network_calls": 0
+  },
+  "classification_legend": {
+    "IMPLEMENTED_UNVERIFIED": "The implementation is present in examined source. It was not compiled, tested or observed at runtime.",
+    "NOT_PRESENT_IN_EXAMINED_SOURCE": "The reported behavior is contradicted by the traced source path. This does not prove deployed processes are safe.",
+    "SOURCE_CONFIRMED_CONDITIONAL_RISK": "The source behavior is clear, but a security impact requires an unestablished deployment or trust-boundary condition."
+  },
+  "claim_coverage": {
+    "claims_examined": 10,
+    "explicit_claims_in_this_report": 10,
+    "total_available_claims_repository_wide": null,
+    "total_available_historical_claims": null,
+    "note": "Ten explicit questions were examined within four files. The number of other claims is unknown; this is not repository-wide security coverage."
+  },
+  "concrete_call_paths": [
+    {
+      "name": "listener-startup",
+      "path": "main -> go a.startStorageServer -> a.serveStorageHTTP -> loadStorageHTTPConfig -> newStorageHTTPHandler -> net.Listen -> optional tls.NewListener -> http.Server.Serve",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "2843-2848, 2763-2765"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "390-427, 440-444"}
+      ]
+    },
+    {
+      "name": "request-authentication-and-dispatch",
+      "path": "http.Server.Handler -> a.handleStorageRequest -> a.storageHTTPResponse -> registered storageHTTPHandler.ServeHTTP -> bearer validation -> storageHTTPKey -> method-specific backend operation",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "419-424, 382-388, 196-247"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "2767-2769"}
+      ]
+    },
+    {
+      "name": "filesystem-confinement",
+      "path": "HTTP key -> LocalBackend.relativeKey -> openRoot -> os.OpenRoot -> rooted Stat/Open/OpenRoot/Rename/RemoveAll. GET serves the opened file through http.ServeContent, not an absolute pathname reopen.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/manager.go", "lines": "257-308, 88-155, 204-252"},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/http_access.go", "lines": "11-67, 73-105, 111-142"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "250-319"}
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "question": "Is the storage listener still started, and with which defaults?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "main starts it unless SENTRY_DISABLE_STORAGE is exactly true; serveStorageHTTP checks the same flag. newAgent defaults nonpositive or unparsable storage ports to 8081 and the directory to /opt/omegavps/mesh. Startup is attempted, but configuration can disable the listener.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "1737-1749, 1769-1773, 2843-2848"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "390-408"}
+      ]
+    },
+    {
+      "id": "C02",
+      "question": "Does the reported unauthenticated plaintext storage file listener remain on this call path?",
+      "classification": "NOT_PRESENT_IN_EXAMINED_SOURCE",
+      "conclusion": "No unauthenticated file-operation path was found in the examined listener chain. A missing or invalid dedicated storage token prevents binding. The request handler authenticates before key parsing or any method dispatch. Plaintext is still allowed on an explicitly or implicitly loopback-bound listener, but that listener requires the token. Remote binding without explicit TLS fails configuration. This is not evidence about a running old binary or other listeners outside scope.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "46-60, 99-104, 196-224, 394-404, 419-427"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "2763-2769"}
+      ]
+    },
+    {
+      "id": "C03",
+      "question": "What credential is required, and which operations does it protect?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "SENTRY_STORAGE_TOKEN, separate from NEXUS_AUTH_TOKEN, must be 32-4096 permitted ASCII bearer-token characters. The handler requires exactly one Authorization header value with Bearer scheme and compares SHA-256 digests in constant time. Missing, malformed or wrong credentials receive 401 before GET, HEAD, PUT, MKCOL, DELETE or unsupported-method dispatch. All authenticated holders have the same method permissions.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "30-33, 51-60, 199-247"}
+      ]
+    },
+    {
+      "id": "C04",
+      "question": "Which addresses and transport modes are permitted?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "Empty bind or localhost becomes 127.0.0.1. Other values must be literal IP addresses without zones. IPv4-mapped addresses are unmapped for the loopback decision. All non-loopback binds, including wildcard binds, require a successfully loaded explicit certificate/key pair. TLS has a TLS 1.2 minimum. Loopback can use plaintext or configured TLS. Runtime address-family behavior was not exercised.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "61-71, 85-104, 404-427"}
+      ]
+    },
+    {
+      "id": "C05",
+      "question": "Can an unbound or insecure listener be advertised, or can advertisements disclose the bearer secret?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "The registry is populated only after successful bind and is removed when serving ends. Advertising requires a running registry entry, opt-in advertisement, a non-loopback bind and TLS. The advertised options contain port, tls and auth mode, not the token. Reconnection delegates through the same registry-gated advertiser. No consumer credential-provisioning behavior was inspected.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "102-104, 378-388, 404-414, 440-475"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "1985-1986, 2388-2392"}
+      ]
+    },
+    {
+      "id": "C06",
+      "question": "Do HTTP paths reject traversal and ambiguous platform syntax?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "The handler checks decoded r.URL.Path, requires a leading slash and fs.ValidPath, and rejects backslash, colon, control characters, trailing dot/space segments, staging names and mesh certificate/key names. Root GET/HEAD is allowed; other root methods are forbidden. Backend relativeKey independently rejects nonlocal cleaned paths and staging components. No encoded-path or Windows behavior was executed.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "159-181, 213-221"},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/manager.go", "lines": "257-271"}
+      ]
+    },
+    {
+      "id": "C07",
+      "question": "Are file operations confined beyond a lexical prefix check?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "LocalBackend opens an os.Root for operations. Reads retain the opened file handle through serving, directory operations open rooted parent capabilities, uploads stage privately and rename through an opened parent, and recursive deletion uses the opened parent. This is stronger than lexical containment. Actual symlink/race behavior, target Go version support and filesystem contracts remain unverified. The configured root path is reopened per operation, so this is not a claim that a hostile local administrator cannot replace that configured root.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/manager.go", "lines": "88-155, 204-252, 274-308"},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/http_access.go", "lines": "11-67, 73-105, 111-142"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "302-319"}
+      ]
+    },
+    {
+      "id": "C08",
+      "question": "Can HTTP reads directly expose the listener key or legacy mesh key?",
+      "classification": "IMPLEMENTED_UNVERIFIED",
+      "conclusion": "Handler construction rejects configured TLS material resolved inside the export. Reserved mesh-key.pem and mesh-cert.pem segments are denied. Reads and listings additionally compare file identity with protected paths, including after opening a file, which is intended to reject aliases and hard links. No exploit or regression was executed. These protections do not establish that all possible application secrets are safe to place inside the export.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "123-156, 175-193, 250-281, 302-316"}
+      ]
+    },
+    {
+      "id": "C09",
+      "question": "Does authentication enforce tenant or per-prefix authorization?",
+      "classification": "SOURCE_CONFIRMED_CONDITIONAL_RISK",
+      "conclusion": "No tenant identity, tenant-to-root mapping, read-only credential or per-method permission is checked in the HTTP chain. One configured digest authorizes the whole LocalBackend export, including listing and recursive mutation. The HTTP handler constructs LocalBackend directly; it does not route through ManagerImpl. ManagerImpl performs segment-aware longest-mount routing, but has no tenant identity check and does not supply an HTTP authorization boundary.",
+      "failure_scenario": "If tenant A and tenant B receive the same storage bearer credential and share this export, A can GET, PUT or DELETE B's otherwise-valid subpath. Auth succeeds once and the URL key reaches the common backend. No traversal is required. The source supports this conditional scenario, but shared-tenancy deployment was not established.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "117-120, 149-155, 199-242"},
+        {"path": "D:/all project/vps manager-latest/sentry/internal/storage/manager.go", "lines": "336-340, 394-441, 452-462"}
+      ]
+    },
+    {
+      "id": "C10",
+      "question": "Does the legacy TLS helper still make this HTTP listener fall back to insecure remote service?",
+      "classification": "NOT_PRESENT_IN_EXAMINED_SOURCE",
+      "conclusion": "newAgent still calls ensureTLSConfig and stores a.tlsConf. The observed helper excerpt creates the storage directory with mode 0755 and attempts cached mesh certificate loading. However, serveStorageHTTP uses its independently validated cfg.tlsConfig, never a.tlsConf, so the old helper is not a fallback in this listener path. Legacy setup side effects remain; other uses of a.tlsConf outside the reviewed excerpts were not assessed.",
+      "evidence": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/main.go", "lines": "1751-1752, 1769-1773, 2548-2572"},
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "85-104, 394-426"}
+      ]
+    }
+  ],
+  "findings_and_smallest_safe_fix": {
+    "original_report": {
+      "finding": "The reported unauthenticated remotely reachable plaintext storage listener is not present in the examined current source chain.",
+      "classification": "NOT_PRESENT_IN_EXAMINED_SOURCE",
+      "smallest_safe_action": "Do not replace or duplicate the current authentication/TLS implementation on the strength of the old report. Preserve the dirty baseline, then validate the existing source controls and identify the deployed binary under a separately authorized verification task. Never restore legacy generated-TLS fallback or wildcard plaintext binding to repair client compatibility."
+    },
+    "most_actionable_residual": {
+      "finding": "A valid storage bearer token is a full-export read/write/delete capability, not tenant-scoped authorization.",
+      "classification": "SOURCE_CONFIRMED_CONDITIONAL_RISK",
+      "priority": "Required before sharing one export among mutually untrusted tenants; not a proven breach in a single-trust-domain deployment.",
+      "smallest_safe_real_fix": "If multiple tenants are in scope, isolate each trust domain with its own exported directory, bearer secret and listener instance. Do not distribute the existing full-export credential across tenants. This preserves the current rooted backend and avoids a broad authorization rewrite. If one listener must serve multiple tenants, map each credential to a separately rooted backend before dispatch; do not treat URL prefixes, ManagerImpl mount routing or lexical prefix checks as authorization. Internal symlinks can cross prefixes within one common root.",
+      "candidate_change_points_if_shared_listener_is_required": [
+        {"path": "D:/all project/vps manager-latest/sentry/cmd/agent/storage_http.go", "lines": "34-43, 117-155, 199-242", "purpose": "Replace the single full-export credential/backend selection with explicit authenticated-principal-to-root selection. Retain fail-closed configuration, TLS gating and rooted file operations."}
+      ],
+      "implementation_status": "NOT_IMPLEMENTED"
+    }
+  },
+  "proposed_regression_tests": [
+    {
+      "id": "R01-auth-all-methods",
+      "case": "For GET, HEAD, PUT, MKCOL, DELETE and an unsupported method, send no credential, a wrong credential, duplicate Authorization values and malformed Bearer forms.",
+      "expected": "401 before any backend method is called; no listing, file read or mutation. A correct token reaches the expected method, including method-specific errors."
+    },
+    {
+      "id": "R02-config-fail-closed",
+      "case": "Use missing, short, overlong or invalid-character tokens; invalid ports passed to loadStorageHTTPConfig; malformed bind addresses; partial or invalid certificate pairs; and invalid boolean options.",
+      "expected": "Configuration fails and the startup wrapper never binds or advertises. Test newAgent's separate port-default behavior explicitly."
+    },
+    {
+      "id": "R03-bind-and-tls-matrix",
+      "case": "Cover default bind, localhost, 127.0.0.1, ::1, IPv4-mapped loopback, a non-loopback address, 0.0.0.0 and :: with and without configured TLS.",
+      "expected": "Loopback requires authentication even when plaintext; every non-loopback case without explicit TLS fails. With TLS, reject plaintext HTTP on the TLS socket and negotiate no version below TLS 1.2. Exercise Windows address behavior locally in an authorized validation phase."
+    },
+    {
+      "id": "R04-runtime-and-advertisement",
+      "case": "Cover disabled storage, failed initialization, occupied port, advertise=false, loopback advertisement requests, remote TLS advertisement, agent reconnect and shutdown.",
+      "expected": "Only a successfully bound opt-in remote TLS listener is advertised. No token appears in mount options. The registry is removed on shutdown and no stale mount is emitted by the advertiser."
+    },
+    {
+      "id": "R05-path-and-platform-boundaries",
+      "case": "Send authenticated requests containing parent segments, repeated separators, encoded dot segments, encoded separators, backslashes, colon/drive syntax, controls, trailing dot/space segments, staging names and Windows reserved names. Attempt PUT, MKCOL and DELETE of root.",
+      "expected": "No operation reaches outside the intended root; invalid HTTP keys are rejected before backend access. Root GET/HEAD remains available but root mutation is denied. Record actual status codes rather than assuming all sandbox errors map to 403."
+    },
+    {
+      "id": "R06-symlink-race-confinement",
+      "case": "Use external symlinks and concurrently replace or rename intermediate directories during GET, PUT, MKCOL and DELETE. Include file-to-directory replacement around read opening.",
+      "expected": "No external sentinel is read, changed or deleted; an opened regular-file handle supplies the response. Treat filesystem or platform limitations as explicit blockers, not passes."
+    },
+    {
+      "id": "R07-key-and-staging-secrecy",
+      "case": "Configure TLS material inside the export directly and via symlink; request legacy mesh names; create hard-link aliases of protected files where supported; list directories during an incomplete upload.",
+      "expected": "TLS initialization rejects in-export material; reserved names and same-file aliases cannot be downloaded or listed; private staging objects are neither served nor listed."
+    },
+    {
+      "id": "R08-current-tenant-contract",
+      "case": "Under the current implementation, place tenant-a and tenant-b directories under one export and use the single valid storage token on both.",
+      "expected": "Document that both subtrees are accessible to that credential. This is a negative authorization-control demonstration, not a passing tenant-isolation claim. Do not execute destructive cases against real tenant data."
+    },
+    {
+      "id": "R09-isolated-tenant-remediation",
+      "case": "After a separately approved isolation change, use tenant A's credential for every supported method against tenant B's root. Include a symlink in A's root to B and prefix collisions such as /tenant-a versus /tenant-ab.",
+      "expected": "A cannot read, list, create, replace or delete B's data. Cross-root symlinks fail. Valid A operations continue to succeed. A lexical prefix-only implementation must not pass this test."
+    },
+    {
+      "id": "R10-manager-route-boundaries",
+      "case": "Mount /tenant-a, /tenant-a/nested and /tenant-ab; test exact matches, descendants, sibling-prefix collisions, parent traversal and absolute versus relative routes.",
+      "expected": "The deepest segment-matching mount wins and traversal is rejected. Mark this as routing coverage only, never proof of tenant authentication."
+    }
+  ],
+  "validation_procedure": {
+    "performed": [
+      "Read only the permitted source files using three Read calls and two targeted Grep calls.",
+      "Followed startup, registry, handler, authentication and rooted backend calls using current source lines.",
+      "Compared the old unauthenticated-plaintext claim with the actual configuration gates and handler ordering.",
+      "Checked the report destination with Glob and wrote this new JSON artifact only."
+    ],
+    "not_performed": [
+      "No git, shell, test, build, offload, network, deployment or live-socket checks.",
+      "No JSON parser or runtime verification was executed.",
+      "No claim that os.Root support, Windows behavior, TLS negotiation, concurrent filesystem operations or tenant deployment assumptions have passed."
+    ],
+    "future_authorized_validation": [
+      "Preserve and identify the dirty baseline before changing code or creating test results.",
+      "Establish whether a shared-tenant storage contract exists and identify the actual deployed binary and listener configuration without recording secrets.",
+      "Implement regression cases R01-R10 in a separately owned task. Offload heavy Linux-compatible builds and tests under the project thermal rules; keep Windows-only filesystem and socket contracts local.",
+      "Validate remote-TLS and loopback-auth behavior on the real listener, then report executed evidence separately from this source-only report."
+    ]
+  },
+  "blockers": [
+    "Baseline preservation is pending; no before/after attribution is available.",
+    "Execution and network verification are prohibited by this task, so all implementation claims remain source-only.",
+    "The shared-tenancy contract and actual credential distribution are unknown.",
+    "Deployment state, other listeners, client integration, Go/toolchain support and platform-specific filesystem guarantees are outside the permitted evidence."
+  ],
+  "production_changes": [],
+  "overall_conclusion": "Current source contains a fail-closed, bearer-authenticated storage HTTP path with loopback-by-default binding and explicit TLS required remotely. The historical unauthenticated remote plaintext claim is not reproduced in this source, but deployment safety is unverified. The remaining concrete authorization limit is a single full-export capability; isolate roots and credentials before sharing storage across untrusted tenants."
+}

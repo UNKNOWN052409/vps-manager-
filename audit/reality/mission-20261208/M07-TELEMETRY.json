@@ -1,0 +1,122 @@
+{
+  "task_id": "M07-TELEMETRY",
+  "date": "2026-12-08",
+  "status": "IMPLEMENTED_SOURCE_ONLY_RUNTIME_UNVERIFIED",
+  "repository": "D:/all project/vps manager-latest",
+  "prior_report": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M03-TELEMETRY.json",
+  "baseline": {
+    "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/baseline",
+    "preservation": "Main reports preservation of the original tracked and selected untracked source. This worker did not independently inspect the preserved baseline or run git.",
+    "comparison_basis": "The original Collector.Sample implementation retrieved before this worker's edits. No attribution to a commit or to pre-existing dirty changes is made."
+  },
+  "changed_paths": [
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats.go",
+      "change": "Move the existing network sample and HeartbeatSample timestamp/network metadata assignment before CPU, RAM, disk, load, uptime, host info and GPU collection. Remove the trailing network sampling block. Keep the final provenance clone."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/sentry/internal/platform/sample_freshness_test.go",
+      "change": "Add deterministic injected-clock regressions for prompt and delayed collection, delayed probe failures, and network failures followed by normal recovery."
+    },
+    {
+      "path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M07-TELEMETRY.json",
+      "change": "Add this assigned implementation and source-only validation report."
+    }
+  ],
+  "implementation": {
+    "original": "Collector.Sample ran scalar, host-info and GPU probes first. Only the final network attempt assigned the shared Sample.AtUnixMS, allowing a later probe delay to give earlier valid CPU/RAM observations a completion-time timestamp.",
+    "fixed": "Collector.Sample samples network first and immediately assigns Sample.AtUnixMS from NetSampleAt. A later probe can advance time but cannot advance that collection's provenance. The shared timestamp remains the exact network window endpoint, or the network attempt time on failure.",
+    "conservative_tradeoff": "Later scalar observations may be newer than the shared timestamp. All observations in a delayed collection can therefore expire together instead of rejuvenating earlier observations.",
+    "preserved": [
+      "sampleNetwork implementation, locking, counter-read/clock ordering and last-good baseline behavior",
+      "Valid zero network traffic and valid zero scalar readings",
+      "Independent per-probe validity and bounded probe_failed/empty_result classifications",
+      "Counter-reset, baseline-unavailable and invalid-window classifications",
+      "Actual measured NetWindow and NetworkWindowMS ending at the shared timestamp",
+      "Final CloneHeartbeatSample normalization and provenance ownership"
+    ],
+    "not_changed": [
+      "Caller deadline calculation",
+      "Protocol and binary encoding",
+      "Dashboard, storage or ingestion",
+      "Other production or test files",
+      "Global audit ledgers, branch or repository settings"
+    ]
+  },
+  "fake_clock_check": {
+    "path": "D:/all project/vps manager-latest/sentry/internal/platform/stats_property_test.go",
+    "lines": "25-37",
+    "observation": "networkPropertyCollector increments next inside its network callback and its now callback returns reads[next-1].at. That clock stays at the latest scripted counter timestamp; it does not advance merely because a later injected probe runs.",
+    "test_adaptation": "sampleFreshnessCollector retains that helper's scripted baseline and reads, then replaces only the new collector instance's now callback with a mutable time.Time clock. Injected disk or host-info probes advance that clock without sleeping. Consequently, the old network-last implementation would observe the delay and fail the timestamp assertions; an unchanged scripted now would mask the defect.",
+    "existing_helper_modified": false,
+    "package_global_hooks_added": false
+  },
+  "tests": [
+    {
+      "name": "TestSampleDelayedProbesPreserveSharedTimestamp",
+      "cases": ["prompt", "delayed_disk", "delayed_host_info"],
+      "fixture": "Last-good network baseline at Tbase; first sample network endpoint T0=Tbase+2250ms with unchanged counters. Disk or host-info advances the mutable clock by two minutes; prompt control advances it by zero.",
+      "assertions": "Sample.AtUnixMS and NetSampleAt remain T0. Shared age at return equals the complete injected delay. Network window remains 2250ms with a valid zero delta. All six measured metric keys remain valid, no errors appear, and CPU/RAM-used/disk-free measured zero values remain zero.",
+      "original_prediction": "Prompt control succeeds by source reasoning. Both delayed cases fail the timestamp assertion because network-last stamps T0+2min and expands the measured interval.",
+      "fixed_prediction": "All cases satisfy the asserted conservative timestamp and unchanged measured-zero/window semantics by source reasoning.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "name": "TestSampleDelayedProbeFailurePreservesSharedTimestamp",
+      "cases": ["failed_disk", "empty_disk"],
+      "fixture": "A later disk probe advances the mutable clock by two minutes, then returns either a private error or a nil result. CPU and RAM have already returned valid zero readings.",
+      "assertions": "Both timestamp fields remain at T0 and shared age includes two minutes. Only disk is invalid, with probe_failed or empty_result respectively. Other metric keys, zero readings and the 2250ms valid network window remain intact.",
+      "original_prediction": "Both cases fail the timestamp assertion because even a failed later probe moves the final network/shared timestamp forward.",
+      "fixed_prediction": "Both cases retain conservative provenance and their individual bounded failure classifications by source reasoning.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "name": "TestSampleDelayedNetworkFailureRetainsBaseline",
+      "cases": ["failed_network", "empty_network"],
+      "fixture": "A network attempt at T0=Tbase+2250ms fails. A later host-info probe advances time by three seconds. A normal recovery collection starts after another 2550ms and reads counters increased by 7/11 bytes from the original good baseline.",
+      "assertions": "The failed collection retains pre-delay attempt time, its bounded network failure category, an invalid network key and no measured window, without invalidating scalar probes. Recovery returns 7/11 bytes over exactly 7800ms from the original baseline, stamps the recovery endpoint, clears the error and does not mutate the previous sample.",
+      "original_prediction": "Both cases fail the first timestamp assertion because the failed network attempt occurs after the host-info delay. The failure-baseline algorithm itself was not changed.",
+      "fixed_prediction": "Both cases satisfy the pre-delay attempt-time and last-good-baseline recovery assertions by source reasoning.",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "source_only_validation": {
+    "performed": [
+      "Read the original collector and its timestamp/network metadata flow.",
+      "Check the existing networkPropertyCollector clock and samplePropertyProbes test-hook usage through targeted source retrievals.",
+      "Read the prior M03-TELEMETRY report and apply its bounded collector-only fix.",
+      "Use exact edits to move the existing network/provenance block before the first potentially blocking probe and remove the old trailing block.",
+      "Construct deterministic regression assertions that distinguish original and fixed control flow without relying on sleeps or real OS probes."
+    ],
+    "targeted_retrieval_calls_before_editing": 5,
+    "retrieval_note": "Includes the missing-file check for the newly created sample_freshness_test.go, one targeted Grep, the collector read, a 52-line helper read and the prior forensic report read.",
+    "tests_run": false,
+    "builds_run": false,
+    "formatters_run": false,
+    "shell_calls": 0,
+    "offloads": 0,
+    "network_calls": 0,
+    "nested_agents": 0,
+    "audit_loops": 0,
+    "runtime_verified": false
+  },
+  "validation_commands": {
+    "executor": "Main only, in its centralized source-bound cluster batch after all writers stop. These are proposed task commands, not executed results.",
+    "local_source_directory": "D:/all project/vps manager-latest/sentry",
+    "cluster_working_directory": "The synchronized source-bound sentry module directory selected by main.",
+    "targeted": "go test ./internal/platform -run '^(TestSampleDelayedProbesPreserveSharedTimestamp|TestSampleDelayedProbeFailurePreservesSharedTimestamp|TestSampleDelayedNetworkFailureRetainsBaseline)$' -count=1",
+    "platform_with_existing_properties": "go test -race ./internal/platform -count=1",
+    "format_diff": "gofmt -d internal/platform/stats.go internal/platform/sample_freshness_test.go"
+  },
+  "blockers": [
+    "This worker is restricted to dedicated source tools. Compilation, formatting and test execution remain pending the main worker's centralized source-bound cluster batch.",
+    "No end-to-end heartbeat, consumer freshness or deployment validation was performed. Those remain outside this collector-only assignment."
+  ],
+  "completion": {
+    "production_fix_written": true,
+    "deterministic_tests_written": true,
+    "implementation_blockers": [],
+    "verification_status": "SOURCE_ONLY_NOT_TESTED",
+    "report_path": "D:/all project/vps manager-latest/audit/reality/mission-20261208/M07-TELEMETRY.json"
+  }
+}

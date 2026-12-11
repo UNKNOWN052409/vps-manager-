@@ -62,8 +62,8 @@
 <p class="metric-note" id="metric-note">Metrics unavailable until a successful authenticated refresh.</p>
 <div class="group-filter" id="groupFilter"></div>
 <div class="table-wrap"><table><thead><tr>
-  <th>Node</th><th>Group</th><th>Status</th><th>Platform</th><th>CPU</th><th>RAM (MiB)</th><th>Disk free / total (MiB)</th><th>Reported traffic bytes (sent / received)</th><th>Uptime</th><th>Last received</th><th>Sample collected</th>
-</tr></thead><tbody id="nodes"><tr><td colspan="11" class="loading">Sign in to load fleet data.</td></tr></tbody></table></div>
+  <th>Node</th><th>Group</th><th>Status</th><th>Platform</th><th>CPU</th><th>RAM (MiB)</th><th>Disk free / total (MiB)</th><th>Reported traffic bytes (sent / received)</th><th>Uptime</th><th>Last received</th><th>Sample collected</th><th>Heartbeat / connection</th>
+</tr></thead><tbody id="nodes"><tr><td colspan="12" class="loading">Sign in to load fleet data.</td></tr></tbody></table></div>
 <noscript>JavaScript is required to load authenticated fleet data.</noscript>
 <script src="/dashboard/api-client.js"></script>
 <script>
@@ -84,19 +84,19 @@
   }
   function clearView() {
     latest = null;
-    byId('stats').innerHTML = card('—','Total nodes') + card('—','Alive') + card('—','Crashed') + card('—','Overloaded') + card('Unknown','Avg CPU') + card('Unknown','Avg RAM') + card('Unknown','Reported traffic bytes');
+    byId('stats').innerHTML = card('—','Total nodes') + card('—','Reported alive') + card('—','Crashed') + card('—','Overloaded') + card('Unknown','Avg CPU') + card('Unknown','Avg RAM') + card('Unknown','Reported traffic bytes');
     byId('groupFilter').replaceChildren();
-    byId('nodes').innerHTML = '<tr><td colspan="11" class="loading">Sign in to load fleet data.</td></tr>';
+    byId('nodes').innerHTML = '<tr><td colspan="12" class="loading">Sign in to load fleet data.</td></tr>';
     byId('metric-note').textContent = 'Metrics unavailable until a successful authenticated refresh.';
   }
   function render(data) {
     latest = data;
     const nodes = data[0], stats = data[1];
-    byId('stats').innerHTML = card(stats.total,'Total nodes') + card(stats.alive,'Alive','','alive') + card(stats.crashed,'Crashed','','crashed') + card(stats.overloaded,'Overloaded','','overloaded') +
+    byId('stats').innerHTML = card(stats.total,'Total nodes') + card(stats.alive,'Reported alive','','alive') + card(stats.crashed,'Crashed','','crashed') + card(stats.overloaded,'Overloaded','','overloaded') +
       card(stats.cpu_avg === null ? 'Unknown' : stats.cpu_avg.toFixed(1) + '%','Avg CPU',stats.cpu_samples + '/' + stats.alive + ' ALIVE samples; ' + stats.cpu_unknown + ' unknown') +
       card(stats.ram_avg === null ? 'Unknown' : stats.ram_avg.toFixed(1) + ' MiB','Avg RAM',stats.ram_samples + '/' + stats.alive + ' ALIVE samples; ' + stats.ram_unknown + ' unknown') +
       card(stats.traffic_total === null ? 'Unknown' : bytes(stats.traffic_total),'Reported traffic bytes',stats.traffic_samples + '/' + stats.total + ' recent samples; ' + stats.traffic_unknown + ' unknown');
-    byId('metric-note').textContent = 'Local and peer CPU/RAM averages use explicitly valid ALIVE samples collected within 120 seconds; receipt time does not refresh measurements. Network values are the sum of the latest reported byte samples, with no common time window or rate. Counts and samples may change between API snapshots.';
+    byId('metric-note').textContent = 'CPU/RAM averages use explicitly valid, recent ALIVE samples with no confirmed disconnect. Heartbeat age (' + stats.heartbeat_fresh + ' fresh, ' + stats.heartbeat_stale + ' stale, ' + stats.heartbeat_unknown + ' missing or unknown) is separate from fleet status; ' + stats.disconnected + ' confirmed disconnects. Duplicate reports: ' + stats.duplicate_observations + '; conflicting identities: ' + stats.conflicting_nodes + '. Receipt time does not refresh measurements. Network totals sum recent reported bytes without a common time window or rate.';
     const groups = [...new Set(nodes.map(n => n.group || 'default'))].sort();
     const buttons = byId('groupFilter'); buttons.replaceChildren();
     [null,...groups].forEach(group => {
@@ -111,9 +111,10 @@
       const ram = n.ram_available ? bar(n.ram_usage / n.ram_total * 100,'ram',n.ram_usage.toFixed(1) + ' / ' + n.ram_total.toFixed(1)) : 'Unknown';
       const disk = n.disk_available ? bar((1 - n.disk_free / n.disk_total) * 100,'disk',n.disk_free.toFixed(0) + ' / ' + n.disk_total.toFixed(0)) : 'Unknown';
       const traffic = n.traffic_available ? bytes(n.net_sent) + ' / ' + bytes(n.net_recv) : 'Unknown';
-      return '<tr><td><strong>' + esc(n.id) + '</strong></td><td>' + esc(n.group || 'default') + '</td><td><span class="status-badge ' + sc + '-tag">' + esc(n.status) + '</span></td><td>' + esc((n.platform || '?') + '/' + (n.arch || '?')) + '</td><td>' + cpu + '</td><td>' + ram + '</td><td>' + disk + '</td><td>' + traffic + '</td><td>' + (n.uptime_available ? uptime(n.uptime) : 'Unknown') + '</td><td>' + esc(seen(n.last_seen)) + '</td><td>' + esc(n.sample && n.sample.at_unix_ms > 0 ? (Number.isFinite(new Date(n.sample.at_unix_ms).getTime()) ? new Date(n.sample.at_unix_ms).toLocaleString() : 'Unknown') : 'Unknown') + '</td></tr>';
+      const provenance = (n.heartbeat_state || 'unknown') + ' / ' + (n.connection_state || 'unknown') + (n.observation_count > 1 ? ' · ' + n.observation_count + ' observations' : '') + (n.identity_conflict ? ' · identity conflict' : '');
+      return '<tr><td><strong>' + esc(n.id) + '</strong></td><td>' + esc(n.group || 'default') + '</td><td><span class="status-badge ' + sc + '-tag">' + esc(n.status) + '</span></td><td>' + esc((n.platform || '?') + '/' + (n.arch || '?')) + '</td><td>' + cpu + '</td><td>' + ram + '</td><td>' + disk + '</td><td>' + traffic + '</td><td>' + (n.uptime_available ? uptime(n.uptime) : 'Unknown') + '</td><td>' + esc(seen(n.last_seen)) + '</td><td>' + esc(n.sample && n.sample.at_unix_ms > 0 ? (Number.isFinite(new Date(n.sample.at_unix_ms).getTime()) ? new Date(n.sample.at_unix_ms).toLocaleString() : 'Unknown') : 'Unknown') + '</td><td>' + esc(provenance) + '</td></tr>';
     });
-    byId('nodes').innerHTML = rows.join('') || '<tr><td colspan="11" class="loading">No nodes in this snapshot for the selected group.</td></tr>';
+    byId('nodes').innerHTML = rows.join('') || '<tr><td colspan="12" class="loading">No nodes in this snapshot for the selected group.</td></tr>';
   }
   const session = UI.createSession(window.fetch.bind(window));
   const resource = UI.createResource(session, signal => Promise.all([

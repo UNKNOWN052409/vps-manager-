@@ -1,0 +1,27 @@
+{
+  "schema":1,
+  "orchestration":"Workflow tools for bounded source lanes; MSC registered batch for heavy checks",
+  "no_synthetic_task_target":true,
+  "recursion_policy":"No agent recursion requested; one reviewer reported an unexpected skill-triggered fork, retained in M07-TELEMETRY-review.json",
+  "specialist_runs":[
+    {"run":"wf_38de5b4d-4b1","planned_agents":4,"completed":3,"failed":1,"phase":"forensic source inventory"},
+    {"run":"wf_abf1e75e-373","planned_agents":4,"completed":4,"failed":0,"phase":"two disjoint repairs, each independently reviewed"},
+    {"run":"wf_a7a20755-36b","planned_agents":2,"completed":1,"failed":1,"phase":"architecture interpretation and missing static runner review"},
+    {"run":"wf_a37f92e4-480","planned_agents":1,"completed":1,"failed":0,"status":"PARTIAL_ACCEPTANCE","phase":"independent returned-receipt acceptance"}
+  ],
+  "capacity_batch":{"registered":20,"completed_with_receipt":1,"status":"FAIL","retries":0,"evidence":"capacity/summary.json"},
+  "validation_batch":{
+    "registered_jobs":20,"returned_receipts":20,"accepted_jobs":16,"rejected_jobs":4,
+    "distinct_process_hostnames":20,"max_jobs_per_scheduler_node":1,"max_affinity_cpus_per_job":2,
+    "attempts_per_job":1,"retries":0,"cohort_wall_seconds":173.17332250194158,
+    "job_wall_seconds_sum":1363.2378430659883,
+    "source_transport_successes":21,"source_transport_attempts":23,
+    "evidence":"validation-evidence/validation-v2/summary.json",
+    "resources":"Per-job affinity, cgroup visibility, RAM, rlimits and child CPU/RSS measurements are in raw job receipts.",
+    "limit":"Per-process child RSS high-water marks must not be summed as total live cluster RAM. No globally reserved physical capacity or independent host topology is established."
+  },
+  "speedup":"NOT_MEASURED_NO_SERIAL_EQUIVALENT_CONTROL",
+  "coordination_overhead":"Launcher/staging/transport and per-job wall times are recorded, but no matched serial baseline separates coordination overhead from different work.",
+  "active_concurrency":"Scheduler permits one job per selected node; 20 distinct execution hostnames observed. Exact time-resolved peak active jobs was not independently reconstructed.",
+  "thermal_policy":"Heavy builds/tests, resource scans, formatting, hashing and compression ran on ms-cluster. Local Windows operations were filesystem preservation/transport and tiny read-only Git checks."
+}

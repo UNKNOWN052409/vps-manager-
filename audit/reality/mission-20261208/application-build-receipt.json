@@ -1,0 +1,1342 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_validate.py",
+    "build",
+    "--source-root",
+    "/tmp/omegavps-reality-c087746e30123b497026",
+    "--source-manifest-sha256",
+    "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "--toolchain-root",
+    "/tmp/fabric-audit-tools/go",
+    "--gomod-cache",
+    "/tmp/session25-modules-20261208",
+    "--toolchain-provenance",
+    "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+    "--output",
+    "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build",
+    "--deadline",
+    "600"
+  ],
+  "attempts": 1,
+  "authorization": {
+    "basis": "current user request for fresh rootless validation on named cluster",
+    "legacy_authorization_runner_executed": false
+  },
+  "binaries": {
+    "nexus": {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-p=2",
+        "-o",
+        "/work/bin/nexus",
+        "./cmd/server"
+      ],
+      "bytes": 31553901,
+      "compile_job": "build-nexus",
+      "compile_receipt_sha256": "c2c133abf4a2d66e398b51f73fedb4a61661a94200dcee56b380fe1ed73e43f3",
+      "cwd": "nexus",
+      "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/artifacts/nexus",
+      "sha256": "cfb27aba17be93eaa6f9a074060b1e2c8df0346bb284758bb2ef024502d47d8c"
+    },
+    "sentry": {
+      "argv": [
+        "/toolchain/bin/go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-p=2",
+        "-o",
+        "/work/bin/sentry",
+        "./cmd/agent"
+      ],
+      "bytes": 12502156,
+      "compile_job": "build-sentry",
+      "compile_receipt_sha256": "39160b77b47c21f5af332ae03d092de2df68426ebac57e95bbc6fc15236caaed",
+      "cwd": "sentry",
+      "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/artifacts/sentry",
+      "sha256": "26ff739fa2f7ced771ecc6f6642778cd77bb408c697af9883c6ddbbf353a7515"
+    }
+  },
+  "binary_manifest": {
+    "bytes": 4419,
+    "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/artifacts/binary-manifest.json",
+    "sha256": "44c9ab121b79d5350ec7ec60cc557ccbc04ae28e08fa64aa90f10730c943ea98"
+  },
+  "command": "build",
+  "exit_code": 0,
+  "finished_utc": "2026-12-08T18:10:10.804547+00:00",
+  "helpers": {
+    "bwrap": {
+      "path": "/usr/bin/bwrap",
+      "sha256_after": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+      "sha256_before": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6"
+    },
+    "go": {
+      "path": "/tmp/fabric-audit-tools/go/bin/go",
+      "sha256_after": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+      "sha256_before": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+    },
+    "infrastructure_probe.py": {
+      "path": "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/infrastructure_probe.py",
+      "sha256_after": "f98bf83b8a2cb829a975313130f64d85369367b23e83992941fdf76cdfa91b60",
+      "sha256_before": "f98bf83b8a2cb829a975313130f64d85369367b23e83992941fdf76cdfa91b60"
+    },
+    "objective_probe.py": {
+      "path": "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_probe.py",
+      "sha256_after": "776633891e7668dc5dea6f165fd5ec7d72464cd490d7578d69eb5ab1afa09c24",
+      "sha256_before": "776633891e7668dc5dea6f165fd5ec7d72464cd490d7578d69eb5ab1afa09c24"
+    },
+    "objective_run.py": {
+      "path": "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_run.py",
+      "sha256_after": "eb43a01b6cc161252c317077f30071cbc09011ad4bc82f510624f0ccd009b135",
+      "sha256_before": "eb43a01b6cc161252c317077f30071cbc09011ad4bc82f510624f0ccd009b135"
+    },
+    "objective_validate.py": {
+      "path": "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_validate.py",
+      "sha256_after": "4c58eee099c73912537c8db42f95a8459ced10745bf98ba3b22e87de8eb59694",
+      "sha256_before": "4c58eee099c73912537c8db42f95a8459ced10745bf98ba3b22e87de8eb59694"
+    }
+  },
+  "host_identity": {
+    "CapAmb": 0,
+    "CapBnd": 2199023255551,
+    "CapEff": 2199023255551,
+    "CapInh": 0,
+    "CapPrm": 2199023255551,
+    "NoNewPrivs": 0,
+    "affinity": [
+      0,
+      1
+    ],
+    "cgroup": "0::/user.slice/user-0.slice/session-11757.scope",
+    "gid_map": "0          0 4294967295",
+    "gids": [
+      0,
+      0,
+      0
+    ],
+    "groups": [
+      0
+    ],
+    "namespaces": {
+      "cgroup": "cgroup:[4026531835]",
+      "ipc": "ipc:[4026531839]",
+      "mnt": "mnt:[4026531832]",
+      "net": "net:[4026531833]",
+      "pid": "pid:[4026531836]",
+      "user": "user:[4026531837]",
+      "uts": "uts:[4026531838]"
+    },
+    "pid": 4171490,
+    "ppid": 4171471,
+    "uid_map": "0          0 4294967295",
+    "uids": [
+      0,
+      0,
+      0
+    ]
+  },
+  "host_resources_after": {
+    "affinity": [
+      0,
+      1
+    ],
+    "cgroup_membership": "0::/user.slice/user-0.slice/session-11757.scope",
+    "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+    "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+    "disk_available_bytes": 142985523200,
+    "hostname": "vps-5a8c6940",
+    "kernel": "7.0.0-34-generic",
+    "logical_cpu_count": 12,
+    "meminfo": "MemTotal:       32859432 kB\nMemFree:         2087500 kB\nMemAvailable:   15221740 kB\nBuffers:          238416 kB\nCached:         18845228 kB\nSwapCached:       229104 kB\nActive:         12392136 kB\nInactive:       15156416 kB\nActive(anon):    8446556 kB\nInactive(anon):  6714364 kB\nActive(file):    3945580 kB\nInactive(file):  8442052 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427784 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:            132396 kB\nWriteback:             0 kB\nAnonPages:       8248112 kB\nMapped:           365952 kB\nShmem:           6709372 kB\nKReclaimable:    1200840 kB\nSlab:            2335200 kB\nSReclaimable:    1200840 kB\nSUnreclaim:      1134360 kB\nKernelStack:       85376 kB\nPageTables:       376024 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25647868 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135092 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+    "observed_utc": "2026-12-08T18:10:10.154269+00:00",
+    "physical_host_independence": "UNKNOWN",
+    "reserved_physical_capacity": "NOT_ESTABLISHED",
+    "rlimits": {
+      "RLIMIT_AS": [
+        -1,
+        -1
+      ],
+      "RLIMIT_NOFILE": [
+        65535,
+        65535
+      ],
+      "RLIMIT_NPROC": [
+        116846,
+        116846
+      ]
+    },
+    "schema": 1,
+    "visible_ancestor_limits": [
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 302469447\nuser_usec 255807441\nsystem_usec 46662005\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "591118336",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-11757.scope",
+        "pids.current": "4",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 128812460741\nuser_usec 94093083460\nsystem_usec 34719377281\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "20828454912",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+        "pids.current": "333",
+        "pids.max": "77118",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 129818507168\nuser_usec 94619307229\nsystem_usec 35199199938\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "20847538176",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice",
+        "pids.current": "339",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": null,
+        "cpu.stat": "usage_usec 206726120629\nuser_usec 112191781848\nsystem_usec 94534338781\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": null,
+        "memory.max": null,
+        "memory.swap.max": null,
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup",
+        "pids.current": null,
+        "pids.max": null,
+        "version": 2
+      }
+    ]
+  },
+  "host_resources_before": {
+    "affinity": [
+      0,
+      1
+    ],
+    "cgroup_membership": "0::/user.slice/user-0.slice/session-11757.scope",
+    "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+    "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+    "disk_available_bytes": 143570489344,
+    "hostname": "vps-5a8c6940",
+    "kernel": "7.0.0-34-generic",
+    "logical_cpu_count": 12,
+    "meminfo": "MemTotal:       32859432 kB\nMemFree:         2721912 kB\nMemAvailable:   15259172 kB\nBuffers:          232540 kB\nCached:         18275432 kB\nSwapCached:       229064 kB\nActive:         12307224 kB\nInactive:       14625040 kB\nActive(anon):    8405872 kB\nInactive(anon):  6714368 kB\nActive(file):    3901352 kB\nInactive(file):  7910672 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427368 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:              3924 kB\nWriteback:             0 kB\nAnonPages:       8208044 kB\nMapped:           364384 kB\nShmem:           6709220 kB\nKReclaimable:    1179468 kB\nSlab:            2310932 kB\nSReclaimable:    1179468 kB\nSUnreclaim:      1131464 kB\nKernelStack:       85104 kB\nPageTables:       374344 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25614384 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      134836 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+    "observed_utc": "2026-12-08T18:07:29.891094+00:00",
+    "physical_host_independence": "UNKNOWN",
+    "reserved_physical_capacity": "NOT_ESTABLISHED",
+    "rlimits": {
+      "RLIMIT_AS": [
+        -1,
+        -1
+      ],
+      "RLIMIT_NOFILE": [
+        65535,
+        65535
+      ],
+      "RLIMIT_NPROC": [
+        116846,
+        116846
+      ]
+    },
+    "schema": 1,
+    "visible_ancestor_limits": [
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 799192\nuser_usec 370858\nsystem_usec 428333\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "28127232",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-11757.scope",
+        "pids.current": "4",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 128324185086\nuser_usec 93657545531\nsystem_usec 34666639554\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "20256591872",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+        "pids.current": "333",
+        "pids.max": "77118",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 129327901420\nuser_usec 94182570278\nsystem_usec 35145331142\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": "20276154368",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice",
+        "pids.current": "339",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": null,
+        "cpu.stat": "usage_usec 206180124103\nuser_usec 111747793986\nsystem_usec 94432330117\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11757.scope",
+        "memory.current": null,
+        "memory.max": null,
+        "memory.swap.max": null,
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup",
+        "pids.current": null,
+        "pids.max": null,
+        "version": 2
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "build-nexus",
+      "invocation": {
+        "bytes": 10784,
+        "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-nexus/invocation.json",
+        "sha256": "03fcd350aeb85ff61c08b2dbd9290555789cad796bf484de4adb0e7adcc57376"
+      },
+      "status": "PASS",
+      "supervisor": {
+        "argv": [
+          "/usr/bin/python3.14",
+          "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_validate.py",
+          "_launch",
+          "/var/tmp/omega-objective-validate-r3rylv06/launch-build-nexus.json"
+        ],
+        "attempts": 1,
+        "exit_code": 0,
+        "finished_utc": "2026-12-08T18:09:18.662033+00:00",
+        "host_launcher_pid": 4171511,
+        "launcher_proof": {
+          "CapAmb": 0,
+          "CapBnd": 2199023255551,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup": "0::/user.slice/user-0.slice/session-11757.scope",
+          "cpu_rlimit": [
+            1262,
+            1264
+          ],
+          "gid_map": "0          0 4294967295",
+          "gids": [
+            65534,
+            65534,
+            65534
+          ],
+          "groups": [],
+          "namespaces": {
+            "cgroup": "cgroup:[4026531835]",
+            "ipc": "ipc:[4026531839]",
+            "mnt": "mnt:[4026531832]",
+            "net": "net:[4026531833]",
+            "pid": "pid:[4026531836]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026531838]"
+          },
+          "pid": 4171511,
+          "ppid": 4171490,
+          "uid_map": "0          0 4294967295",
+          "uids": [
+            65534,
+            65534,
+            65534
+          ]
+        },
+        "log_snapshots": {
+          "after_process_reap": {
+            "stderr": {
+              "bytes": 625,
+              "observed_bytes": 625,
+              "observed_sha256": "f7d2d6368107692ea253a3ee07468b03902917b60be6c147c53f4f83d45a94bb",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-nexus/logs/after_process_reap/stderr.log",
+              "raw": true,
+              "sha256": "f7d2d6368107692ea253a3ee07468b03902917b60be6c147c53f4f83d45a94bb",
+              "truncated": false
+            },
+            "stdout": {
+              "bytes": 3911,
+              "observed_bytes": 3911,
+              "observed_sha256": "600f668690be90f2b834788cc71401367a8fdebeaad3fb28db0788b37c404600",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-nexus/logs/after_process_reap/stdout.log",
+              "raw": true,
+              "sha256": "600f668690be90f2b834788cc71401367a8fdebeaad3fb28db0788b37c404600",
+              "truncated": false
+            }
+          },
+          "before_process_cleanup": {
+            "stderr": {
+              "bytes": 625,
+              "observed_bytes": 625,
+              "observed_sha256": "f7d2d6368107692ea253a3ee07468b03902917b60be6c147c53f4f83d45a94bb",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-nexus/logs/before_process_cleanup/stderr.log",
+              "raw": true,
+              "sha256": "f7d2d6368107692ea253a3ee07468b03902917b60be6c147c53f4f83d45a94bb",
+              "truncated": false
+            },
+            "stdout": {
+              "bytes": 3911,
+              "observed_bytes": 3911,
+              "observed_sha256": "600f668690be90f2b834788cc71401367a8fdebeaad3fb28db0788b37c404600",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-nexus/logs/before_process_cleanup/stdout.log",
+              "raw": true,
+              "sha256": "600f668690be90f2b834788cc71401367a8fdebeaad3fb28db0788b37c404600",
+              "truncated": false
+            }
+          }
+        },
+        "namespace_launcher_reaped": true,
+        "output_limit_bytes_per_stream": 16777216,
+        "output_overflow": false,
+        "pipes_reaped": true,
+        "started_utc": "2026-12-08T18:07:30.560572+00:00",
+        "timed_out": false,
+        "wall_limit_seconds": 630,
+        "wall_seconds": 108.101449,
+        "worker_proof": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup": "0::/",
+          "gid_map": "65534          0          1",
+          "gids": [
+            65534,
+            65534,
+            65534
+          ],
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "mountinfo": "723 550 0:68 / / rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n724 723 8:1 /usr /usr ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n725 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner/build-nexus/hosts /etc/hosts ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n726 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner/build-nexus/nsswitch.conf /etc/nsswitch.conf ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n727 723 8:1 /usr/lib/os-release /etc/os-release ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n728 723 8:1 /etc/ld.so.cache /etc/ld.so.cache ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting\n730 723 0:69 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw\n731 723 0:70 / /dev rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n732 731 0:7 /null /dev/null rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n733 731 0:7 /zero /dev/zero rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n734 731 0:7 /full /dev/full rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n735 731 0:7 /random /dev/random rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n736 731 0:7 /urandom /dev/urandom rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n737 731 0:7 /tty /dev/tty rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n738 731 0:74 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,mode=620,ptmxmode=666\n739 723 0:110 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n740 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/source /source ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n741 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner /runner ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n742 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/work-build-nexus /work rw,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n743 723 0:34 /fabric-audit-tools/go /toolchain ro,nosuid,nodev master:17 - tmpfs tmpfs rw,nr_inodes=1048576,inode64,usrquota\n744 723 0:34 /session25-modules-20261208 /gomod ro,nosuid,nodev master:17 - tmpfs tmpfs rw,nr_inodes=1048576,inode64,usrquota",
+          "mounts": [
+            {
+              "path": "/source",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/runner",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/toolchain",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/gomod",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            }
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532686]",
+            "ipc": "ipc:[4026532684]",
+            "mnt": "mnt:[4026532682]",
+            "net": "net:[4026532687]",
+            "pid": "pid:[4026532685]",
+            "user": "user:[4026532742]",
+            "uts": "uts:[4026532683]"
+          },
+          "pid": 2,
+          "ppid": 1,
+          "uid_map": "65534          0          1",
+          "uids": [
+            65534,
+            65534,
+            65534
+          ]
+        }
+      },
+      "worker": {
+        "argv": [
+          "/usr/bin/python3.14",
+          "/runner/objective_run.py",
+          "job",
+          "--root",
+          "/source",
+          "--plan",
+          "/runner/build-nexus/plan.json",
+          "--job",
+          "build-nexus",
+          "--output",
+          "/work/result"
+        ],
+        "attempts": 1,
+        "child_exit_code": 0,
+        "command": "job",
+        "exit_code": 0,
+        "finished_utc": "2026-12-08T18:09:18.609978+00:00",
+        "raw_log": {
+          "bytes": 0,
+          "path": "/work/result/build-nexus.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "required_outputs": [
+          {
+            "bytes": 31553901,
+            "path": "/work/bin/nexus",
+            "sha256": "cfb27aba17be93eaa6f9a074060b1e2c8df0346bb284758bb2ef024502d47d8c"
+          }
+        ],
+        "resources_after": {
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup_membership": "0::/",
+          "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+          "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+          "disk_available_bytes": 143215235072,
+          "hostname": "vps-5a8c6940",
+          "kernel": "7.0.0-34-generic",
+          "logical_cpu_count": 12,
+          "meminfo": "MemTotal:       32859432 kB\nMemFree:         2283972 kB\nMemAvailable:   15185740 kB\nBuffers:          236188 kB\nCached:         18621920 kB\nSwapCached:       229088 kB\nActive:         12393148 kB\nInactive:       14943272 kB\nActive(anon):    8459896 kB\nInactive(anon):  6714364 kB\nActive(file):    3933252 kB\nInactive(file):  8228908 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427420 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:            127044 kB\nWriteback:             0 kB\nAnonPages:       8261564 kB\nMapped:           365804 kB\nShmem:           6709304 kB\nKReclaimable:    1193840 kB\nSlab:            2327884 kB\nSReclaimable:    1193840 kB\nSUnreclaim:      1134044 kB\nKernelStack:       85376 kB\nPageTables:       376192 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25676676 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135140 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+          "observed_utc": "2026-12-08T18:09:18.609599+00:00",
+          "physical_host_independence": "UNKNOWN",
+          "reserved_physical_capacity": "NOT_ESTABLISHED",
+          "rlimits": {
+            "RLIMIT_AS": [
+              -1,
+              -1
+            ],
+            "RLIMIT_NOFILE": [
+              65535,
+              65535
+            ],
+            "RLIMIT_NPROC": [
+              116846,
+              116846
+            ]
+          },
+          "schema": 1,
+          "visible_ancestor_limits": [
+            {
+              "controllers": "",
+              "cpu.max": null,
+              "cpu.stat": "usage_usec 206554116669\nuser_usec 112053807476\nsystem_usec 94500309193\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+              "cpuset.cpus.effective": "0-11",
+              "mapping": "namespace_root_at_visible_mount",
+              "membership": "/",
+              "memory.current": null,
+              "memory.max": null,
+              "memory.swap.max": null,
+              "mount": "/sys/fs/cgroup",
+              "mount_root": "/../../..",
+              "path": "/sys/fs/cgroup",
+              "pids.current": null,
+              "pids.max": null,
+              "version": 2
+            }
+          ]
+        },
+        "resources_before": {
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup_membership": "0::/",
+          "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+          "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+          "disk_available_bytes": 143559729152,
+          "hostname": "vps-5a8c6940",
+          "kernel": "7.0.0-34-generic",
+          "logical_cpu_count": 12,
+          "meminfo": "MemTotal:       32859432 kB\nMemFree:         2701748 kB\nMemAvailable:   15248968 kB\nBuffers:          232552 kB\nCached:         18285368 kB\nSwapCached:       229064 kB\nActive:         12321228 kB\nInactive:       14634996 kB\nActive(anon):    8419872 kB\nInactive(anon):  6714368 kB\nActive(file):    3901356 kB\nInactive(file):  7920628 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427368 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             13840 kB\nWriteback:             0 kB\nAnonPages:       8221684 kB\nMapped:           364872 kB\nShmem:           6709216 kB\nKReclaimable:    1179468 kB\nSlab:            2310932 kB\nSReclaimable:    1179468 kB\nSUnreclaim:      1131464 kB\nKernelStack:       85120 kB\nPageTables:       374476 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25648840 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      134884 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+          "observed_utc": "2026-12-08T18:07:30.864728+00:00",
+          "physical_host_independence": "UNKNOWN",
+          "reserved_physical_capacity": "NOT_ESTABLISHED",
+          "rlimits": {
+            "RLIMIT_AS": [
+              -1,
+              -1
+            ],
+            "RLIMIT_NOFILE": [
+              65535,
+              65535
+            ],
+            "RLIMIT_NPROC": [
+              116846,
+              116846
+            ]
+          },
+          "schema": 1,
+          "visible_ancestor_limits": [
+            {
+              "controllers": "",
+              "cpu.max": null,
+              "cpu.stat": "usage_usec 206182247462\nuser_usec 111749443180\nsystem_usec 94432804281\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+              "cpuset.cpus.effective": "0-11",
+              "mapping": "namespace_root_at_visible_mount",
+              "membership": "/",
+              "memory.current": null,
+              "memory.max": null,
+              "memory.swap.max": null,
+              "mount": "/sys/fs/cgroup",
+              "mount_root": "/../../..",
+              "path": "/sys/fs/cgroup",
+              "pids.current": null,
+              "pids.max": null,
+              "version": 2
+            }
+          ]
+        },
+        "runner_receipt": {
+          "argv": [
+            "/toolchain/bin/go",
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-p=2",
+            "-o",
+            "/work/bin/nexus",
+            "./cmd/server"
+          ],
+          "attempts": 1,
+          "child_usage": {
+            "max_rss_kib": 643652,
+            "max_rss_scope": "process-wide cumulative child high-water mark; not a per-job delta",
+            "system_cpu_seconds": 29.410367,
+            "user_cpu_seconds": 175.483725
+          },
+          "cwd": "nexus",
+          "environment": {
+            "CGO_ENABLED": "0",
+            "GOCACHE": "/work/cache/go-build",
+            "GOFLAGS": "-mod=readonly -p=2",
+            "GOMAXPROCS": "2",
+            "GOMODCACHE": "/gomod",
+            "GOPROXY": "off",
+            "GOTOOLCHAIN": "local",
+            "GOWORK": "/source/go.work"
+          },
+          "exit_code": 0,
+          "finished_utc": "2026-12-08T18:09:18.398576+00:00",
+          "go_events": null,
+          "id": "build-nexus",
+          "log_bytes": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_limit_bytes": 16777216,
+          "output_overflow": false,
+          "output_reader_reaped": true,
+          "resource_observation": {
+            "affinity": [
+              0,
+              1
+            ],
+            "cgroup_membership": "0::/",
+            "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+            "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+            "disk_available_bytes": 143559667712,
+            "hostname": "vps-5a8c6940",
+            "kernel": "7.0.0-34-generic",
+            "logical_cpu_count": 12,
+            "meminfo": "MemTotal:       32859432 kB\nMemFree:         2663208 kB\nMemAvailable:   15210508 kB\nBuffers:          232552 kB\nCached:         18285380 kB\nSwapCached:       229064 kB\nActive:         12373288 kB\nInactive:       14635008 kB\nActive(anon):    8471864 kB\nInactive(anon):  6714368 kB\nActive(file):    3901424 kB\nInactive(file):  7920640 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427368 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             13852 kB\nWriteback:             0 kB\nAnonPages:       8273828 kB\nMapped:           366580 kB\nShmem:           6709216 kB\nKReclaimable:    1179468 kB\nSlab:            2310932 kB\nSReclaimable:    1179468 kB\nSUnreclaim:      1131464 kB\nKernelStack:       85816 kB\nPageTables:       376624 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25881168 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135508 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+            "observed_utc": "2026-12-08T18:07:31.182463+00:00",
+            "physical_host_independence": "UNKNOWN",
+            "reserved_physical_capacity": "NOT_ESTABLISHED",
+            "rlimits": {
+              "RLIMIT_AS": [
+                -1,
+                -1
+              ],
+              "RLIMIT_NOFILE": [
+                65535,
+                65535
+              ],
+              "RLIMIT_NPROC": [
+                116846,
+                116846
+              ]
+            },
+            "schema": 1,
+            "visible_ancestor_limits": [
+              {
+                "controllers": "",
+                "cpu.max": null,
+                "cpu.stat": "usage_usec 206183553951\nuser_usec 111750342551\nsystem_usec 94433211400\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+                "cpuset.cpus.effective": "0-11",
+                "mapping": "namespace_root_at_visible_mount",
+                "membership": "/",
+                "memory.current": null,
+                "memory.max": null,
+                "memory.swap.max": null,
+                "mount": "/sys/fs/cgroup",
+                "mount_root": "/../../..",
+                "path": "/sys/fs/cgroup",
+                "pids.current": null,
+                "pids.max": null,
+                "version": 2
+              }
+            ]
+          },
+          "schema": 1,
+          "source_file_count": 883,
+          "source_sha256_after": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_sha256_before": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_sha256_expected": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_unchanged": true,
+          "started_utc": "2026-12-08T18:07:31.177328+00:00",
+          "status": "PASS",
+          "timeout_seconds": 600,
+          "uid": 65534,
+          "wall_seconds": 107.22121
+        },
+        "schema": 1,
+        "started_utc": "2026-12-08T18:07:30.847728+00:00",
+        "status": "PASS",
+        "toolchain_version": {
+          "supervisor": {
+            "argv": [
+              "/toolchain/bin/go",
+              "version"
+            ],
+            "attempts": 1,
+            "exit_code": 0,
+            "finished_utc": "2026-12-08T18:07:30.897302+00:00",
+            "host_launcher_pid": 3,
+            "log_snapshots": {
+              "after_process_reap": {
+                "stderr": {
+                  "bytes": 0,
+                  "observed_bytes": 0,
+                  "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "path": "/work/toolchain-version/logs/after_process_reap/stderr.log",
+                  "raw": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "truncated": false
+                },
+                "stdout": {
+                  "bytes": 32,
+                  "observed_bytes": 32,
+                  "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "path": "/work/toolchain-version/logs/after_process_reap/stdout.log",
+                  "raw": true,
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "truncated": false
+                }
+              },
+              "before_process_cleanup": {
+                "stderr": {
+                  "bytes": 0,
+                  "observed_bytes": 0,
+                  "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "path": "/work/toolchain-version/logs/before_process_cleanup/stderr.log",
+                  "raw": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "truncated": false
+                },
+                "stdout": {
+                  "bytes": 32,
+                  "observed_bytes": 32,
+                  "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "path": "/work/toolchain-version/logs/before_process_cleanup/stdout.log",
+                  "raw": true,
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "truncated": false
+                }
+              }
+            },
+            "namespace_launcher_reaped": true,
+            "output_limit_bytes_per_stream": 16384,
+            "output_overflow": false,
+            "pipes_reaped": true,
+            "started_utc": "2026-12-08T18:07:30.865260+00:00",
+            "timed_out": false,
+            "wall_limit_seconds": 10,
+            "wall_seconds": 0.03203
+          },
+          "trust": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED"
+        }
+      }
+    },
+    {
+      "id": "build-sentry",
+      "invocation": {
+        "bytes": 10803,
+        "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-sentry/invocation.json",
+        "sha256": "79a635cef970e88fe84c618b7d9e38918c567c3546105e3b38f8e7267c3fff58"
+      },
+      "status": "PASS",
+      "supervisor": {
+        "argv": [
+          "/usr/bin/python3.14",
+          "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_validate.py",
+          "_launch",
+          "/var/tmp/omega-objective-validate-r3rylv06/launch-build-sentry.json"
+        ],
+        "attempts": 1,
+        "exit_code": 0,
+        "finished_utc": "2026-12-08T18:10:09.903559+00:00",
+        "host_launcher_pid": 4176633,
+        "launcher_proof": {
+          "CapAmb": 0,
+          "CapBnd": 2199023255551,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup": "0::/user.slice/user-0.slice/session-11757.scope",
+          "cpu_rlimit": [
+            1262,
+            1264
+          ],
+          "gid_map": "0          0 4294967295",
+          "gids": [
+            65534,
+            65534,
+            65534
+          ],
+          "groups": [],
+          "namespaces": {
+            "cgroup": "cgroup:[4026531835]",
+            "ipc": "ipc:[4026531839]",
+            "mnt": "mnt:[4026531832]",
+            "net": "net:[4026531833]",
+            "pid": "pid:[4026531836]",
+            "user": "user:[4026531837]",
+            "uts": "uts:[4026531838]"
+          },
+          "pid": 4176633,
+          "ppid": 4171490,
+          "uid_map": "0          0 4294967295",
+          "uids": [
+            65534,
+            65534,
+            65534
+          ]
+        },
+        "log_snapshots": {
+          "after_process_reap": {
+            "stderr": {
+              "bytes": 625,
+              "observed_bytes": 625,
+              "observed_sha256": "ed3f5b9778a3f775a08bb20ab960032a02a51a6c136040ffb9ccee4f5d8778e9",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-sentry/logs/after_process_reap/stderr.log",
+              "raw": true,
+              "sha256": "ed3f5b9778a3f775a08bb20ab960032a02a51a6c136040ffb9ccee4f5d8778e9",
+              "truncated": false
+            },
+            "stdout": {
+              "bytes": 3914,
+              "observed_bytes": 3914,
+              "observed_sha256": "96000547a16b38b14cd8c99fc2711efe0d41e969203a6e9c8958fbeac8f19cc6",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-sentry/logs/after_process_reap/stdout.log",
+              "raw": true,
+              "sha256": "96000547a16b38b14cd8c99fc2711efe0d41e969203a6e9c8958fbeac8f19cc6",
+              "truncated": false
+            }
+          },
+          "before_process_cleanup": {
+            "stderr": {
+              "bytes": 625,
+              "observed_bytes": 625,
+              "observed_sha256": "ed3f5b9778a3f775a08bb20ab960032a02a51a6c136040ffb9ccee4f5d8778e9",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-sentry/logs/before_process_cleanup/stderr.log",
+              "raw": true,
+              "sha256": "ed3f5b9778a3f775a08bb20ab960032a02a51a6c136040ffb9ccee4f5d8778e9",
+              "truncated": false
+            },
+            "stdout": {
+              "bytes": 3914,
+              "observed_bytes": 3914,
+              "observed_sha256": "96000547a16b38b14cd8c99fc2711efe0d41e969203a6e9c8958fbeac8f19cc6",
+              "path": "/root/projects/vps-manager-latest/audit/reality/mission-20261208/application/build/jobs/build-sentry/logs/before_process_cleanup/stdout.log",
+              "raw": true,
+              "sha256": "96000547a16b38b14cd8c99fc2711efe0d41e969203a6e9c8958fbeac8f19cc6",
+              "truncated": false
+            }
+          }
+        },
+        "namespace_launcher_reaped": true,
+        "output_limit_bytes_per_stream": 16777216,
+        "output_overflow": false,
+        "pipes_reaped": true,
+        "started_utc": "2026-12-08T18:09:18.752147+00:00",
+        "timed_out": false,
+        "wall_limit_seconds": 630,
+        "wall_seconds": 51.151401,
+        "worker_proof": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0,
+          "NoNewPrivs": 1,
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup": "0::/",
+          "gid_map": "65534          0          1",
+          "gids": [
+            65534,
+            65534,
+            65534
+          ],
+          "groups": [],
+          "interfaces": [
+            "lo"
+          ],
+          "mountinfo": "723 550 0:68 / / rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n724 723 8:1 /usr /usr ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n725 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner/build-sentry/hosts /etc/hosts ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n726 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner/build-sentry/nsswitch.conf /etc/nsswitch.conf ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n727 723 8:1 /usr/lib/os-release /etc/os-release ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n728 723 8:1 /etc/ld.so.cache /etc/ld.so.cache ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting\n730 723 0:69 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw\n731 723 0:70 / /dev rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n732 731 0:7 /null /dev/null rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n733 731 0:7 /zero /dev/zero rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n734 731 0:7 /full /dev/full rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n735 731 0:7 /random /dev/random rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n736 731 0:7 /urandom /dev/urandom rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n737 731 0:7 /tty /dev/tty rw,nosuid master:2 - devtmpfs devtmpfs rw,size=14956036k,nr_inodes=3739009,mode=755,inode64\n738 731 0:71 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,mode=620,ptmxmode=666\n739 723 0:74 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw,mode=755,uid=65534,gid=65534,inode64\n740 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/source /source ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n741 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/runner /runner ro,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n742 723 8:1 /var/tmp/omega-objective-validate-r3rylv06/work-build-sentry /work rw,nosuid,nodev,relatime master:1 - ext4 /dev/sda1 rw,discard,errors=remount-ro,commit=30\n743 723 0:34 /fabric-audit-tools/go /toolchain ro,nosuid,nodev master:17 - tmpfs tmpfs rw,nr_inodes=1048576,inode64,usrquota\n744 723 0:34 /session25-modules-20261208 /gomod ro,nosuid,nodev master:17 - tmpfs tmpfs rw,nr_inodes=1048576,inode64,usrquota",
+          "mounts": [
+            {
+              "path": "/source",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/runner",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/toolchain",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            },
+            {
+              "path": "/gomod",
+              "statvfs_readonly": true,
+              "write_errno": 30
+            }
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532686]",
+            "ipc": "ipc:[4026532684]",
+            "mnt": "mnt:[4026532682]",
+            "net": "net:[4026532687]",
+            "pid": "pid:[4026532685]",
+            "user": "user:[4026532742]",
+            "uts": "uts:[4026532683]"
+          },
+          "pid": 2,
+          "ppid": 1,
+          "uid_map": "65534          0          1",
+          "uids": [
+            65534,
+            65534,
+            65534
+          ]
+        }
+      },
+      "worker": {
+        "argv": [
+          "/usr/bin/python3.14",
+          "/runner/objective_run.py",
+          "job",
+          "--root",
+          "/source",
+          "--plan",
+          "/runner/build-sentry/plan.json",
+          "--job",
+          "build-sentry",
+          "--output",
+          "/work/result"
+        ],
+        "attempts": 1,
+        "child_exit_code": 0,
+        "command": "job",
+        "exit_code": 0,
+        "finished_utc": "2026-12-08T18:10:09.866200+00:00",
+        "raw_log": {
+          "bytes": 0,
+          "path": "/work/result/build-sentry.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "required_outputs": [
+          {
+            "bytes": 12502156,
+            "path": "/work/bin/sentry",
+            "sha256": "26ff739fa2f7ced771ecc6f6642778cd77bb408c697af9883c6ddbbf353a7515"
+          }
+        ],
+        "resources_after": {
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup_membership": "0::/",
+          "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+          "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+          "disk_available_bytes": 143010840576,
+          "hostname": "vps-5a8c6940",
+          "kernel": "7.0.0-34-generic",
+          "logical_cpu_count": 12,
+          "meminfo": "MemTotal:       32859432 kB\nMemFree:         2102816 kB\nMemAvailable:   15212408 kB\nBuffers:          238368 kB\nCached:         18820624 kB\nSwapCached:       229104 kB\nActive:         12404736 kB\nInactive:       15131764 kB\nActive(anon):    8459152 kB\nInactive(anon):  6714364 kB\nActive(file):    3945584 kB\nInactive(file):  8417400 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427784 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:            107748 kB\nWriteback:             0 kB\nAnonPages:       8260656 kB\nMapped:           365924 kB\nShmem:           6709368 kB\nKReclaimable:    1200840 kB\nSlab:            2335208 kB\nSReclaimable:    1200840 kB\nSUnreclaim:      1134368 kB\nKernelStack:       85392 kB\nPageTables:       376208 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25680388 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135092 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+          "observed_utc": "2026-12-08T18:10:09.865822+00:00",
+          "physical_host_independence": "UNKNOWN",
+          "reserved_physical_capacity": "NOT_ESTABLISHED",
+          "rlimits": {
+            "RLIMIT_AS": [
+              -1,
+              -1
+            ],
+            "RLIMIT_NOFILE": [
+              65535,
+              65535
+            ],
+            "RLIMIT_NPROC": [
+              116846,
+              116846
+            ]
+          },
+          "schema": 1,
+          "visible_ancestor_limits": [
+            {
+              "controllers": "",
+              "cpu.max": null,
+              "cpu.stat": "usage_usec 206725406437\nuser_usec 112191253836\nsystem_usec 94534152600\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+              "cpuset.cpus.effective": "0-11",
+              "mapping": "namespace_root_at_visible_mount",
+              "membership": "/",
+              "memory.current": null,
+              "memory.max": null,
+              "memory.swap.max": null,
+              "mount": "/sys/fs/cgroup",
+              "mount_root": "/../../..",
+              "path": "/sys/fs/cgroup",
+              "pids.current": null,
+              "pids.max": null,
+              "version": 2
+            }
+          ]
+        },
+        "resources_before": {
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup_membership": "0::/",
+          "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+          "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+          "disk_available_bytes": 143151898624,
+          "hostname": "vps-5a8c6940",
+          "kernel": "7.0.0-34-generic",
+          "logical_cpu_count": 12,
+          "meminfo": "MemTotal:       32859432 kB\nMemFree:         2223256 kB\nMemAvailable:   15186888 kB\nBuffers:          236276 kB\nCached:         18683692 kB\nSwapCached:       229088 kB\nActive:         12392724 kB\nInactive:       15005140 kB\nActive(anon):    8459476 kB\nInactive(anon):  6714364 kB\nActive(file):    3933248 kB\nInactive(file):  8290776 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427420 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:            188816 kB\nWriteback:             0 kB\nAnonPages:       8261408 kB\nMapped:           365624 kB\nShmem:           6709304 kB\nKReclaimable:    1193840 kB\nSlab:            2327876 kB\nSReclaimable:    1193840 kB\nSUnreclaim:      1134036 kB\nKernelStack:       85360 kB\nPageTables:       376040 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25659384 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135108 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+          "observed_utc": "2026-12-08T18:09:19.064344+00:00",
+          "physical_host_independence": "UNKNOWN",
+          "reserved_physical_capacity": "NOT_ESTABLISHED",
+          "rlimits": {
+            "RLIMIT_AS": [
+              -1,
+              -1
+            ],
+            "RLIMIT_NOFILE": [
+              65535,
+              65535
+            ],
+            "RLIMIT_NPROC": [
+              116846,
+              116846
+            ]
+          },
+          "schema": 1,
+          "visible_ancestor_limits": [
+            {
+              "controllers": "",
+              "cpu.max": null,
+              "cpu.stat": "usage_usec 206555146796\nuser_usec 112054564970\nsystem_usec 94500581825\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+              "cpuset.cpus.effective": "0-11",
+              "mapping": "namespace_root_at_visible_mount",
+              "membership": "/",
+              "memory.current": null,
+              "memory.max": null,
+              "memory.swap.max": null,
+              "mount": "/sys/fs/cgroup",
+              "mount_root": "/../../..",
+              "path": "/sys/fs/cgroup",
+              "pids.current": null,
+              "pids.max": null,
+              "version": 2
+            }
+          ]
+        },
+        "runner_receipt": {
+          "argv": [
+            "/toolchain/bin/go",
+            "build",
+            "-trimpath",
+            "-buildvcs=false",
+            "-p=2",
+            "-o",
+            "/work/bin/sentry",
+            "./cmd/agent"
+          ],
+          "attempts": 1,
+          "child_usage": {
+            "max_rss_kib": 289684,
+            "max_rss_scope": "process-wide cumulative child high-water mark; not a per-job delta",
+            "system_cpu_seconds": 15.854646,
+            "user_cpu_seconds": 77.187132
+          },
+          "cwd": "sentry",
+          "environment": {
+            "CGO_ENABLED": "0",
+            "GOCACHE": "/work/cache/go-build",
+            "GOFLAGS": "-mod=readonly -p=2",
+            "GOMAXPROCS": "2",
+            "GOMODCACHE": "/gomod",
+            "GOPROXY": "off",
+            "GOTOOLCHAIN": "local",
+            "GOWORK": "/source/go.work"
+          },
+          "exit_code": 0,
+          "finished_utc": "2026-12-08T18:10:09.627627+00:00",
+          "go_events": null,
+          "id": "build-sentry",
+          "log_bytes": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_limit_bytes": 16777216,
+          "output_overflow": false,
+          "output_reader_reaped": true,
+          "resource_observation": {
+            "affinity": [
+              0,
+              1
+            ],
+            "cgroup_membership": "0::/",
+            "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+            "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+            "disk_available_bytes": 143151837184,
+            "hostname": "vps-5a8c6940",
+            "kernel": "7.0.0-34-generic",
+            "logical_cpu_count": 12,
+            "meminfo": "MemTotal:       32859432 kB\nMemFree:         2225712 kB\nMemAvailable:   15189380 kB\nBuffers:          236312 kB\nCached:         18683684 kB\nSwapCached:       229088 kB\nActive:         12404384 kB\nInactive:       15005172 kB\nActive(anon):    8471132 kB\nInactive(anon):  6714364 kB\nActive(file):    3933252 kB\nInactive(file):  8290808 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1427420 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:            177808 kB\nWriteback:           124 kB\nAnonPages:       8272932 kB\nMapped:           365920 kB\nShmem:           6709300 kB\nKReclaimable:    1193840 kB\nSlab:            2327876 kB\nSReclaimable:    1193840 kB\nSUnreclaim:      1134036 kB\nKernelStack:       85468 kB\nPageTables:       376220 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25689572 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135172 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    413696 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4552 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+            "observed_utc": "2026-12-08T18:09:19.363907+00:00",
+            "physical_host_independence": "UNKNOWN",
+            "reserved_physical_capacity": "NOT_ESTABLISHED",
+            "rlimits": {
+              "RLIMIT_AS": [
+                -1,
+                -1
+              ],
+              "RLIMIT_NOFILE": [
+                65535,
+                65535
+              ],
+              "RLIMIT_NPROC": [
+                116846,
+                116846
+              ]
+            },
+            "schema": 1,
+            "visible_ancestor_limits": [
+              {
+                "controllers": "",
+                "cpu.max": null,
+                "cpu.stat": "usage_usec 206555885014\nuser_usec 112055117874\nsystem_usec 94500767139\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+                "cpuset.cpus.effective": "0-11",
+                "mapping": "namespace_root_at_visible_mount",
+                "membership": "/",
+                "memory.current": null,
+                "memory.max": null,
+                "memory.swap.max": null,
+                "mount": "/sys/fs/cgroup",
+                "mount_root": "/../../..",
+                "path": "/sys/fs/cgroup",
+                "pids.current": null,
+                "pids.max": null,
+                "version": 2
+              }
+            ]
+          },
+          "schema": 1,
+          "source_file_count": 883,
+          "source_sha256_after": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_sha256_before": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_sha256_expected": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+          "source_unchanged": true,
+          "started_utc": "2026-12-08T18:09:19.359297+00:00",
+          "status": "PASS",
+          "timeout_seconds": 600,
+          "uid": 65534,
+          "wall_seconds": 50.268262
+        },
+        "schema": 1,
+        "started_utc": "2026-12-08T18:09:19.044764+00:00",
+        "status": "PASS",
+        "toolchain_version": {
+          "supervisor": {
+            "argv": [
+              "/toolchain/bin/go",
+              "version"
+            ],
+            "attempts": 1,
+            "exit_code": 0,
+            "finished_utc": "2026-12-08T18:09:19.098896+00:00",
+            "host_launcher_pid": 3,
+            "log_snapshots": {
+              "after_process_reap": {
+                "stderr": {
+                  "bytes": 0,
+                  "observed_bytes": 0,
+                  "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "path": "/work/toolchain-version/logs/after_process_reap/stderr.log",
+                  "raw": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "truncated": false
+                },
+                "stdout": {
+                  "bytes": 32,
+                  "observed_bytes": 32,
+                  "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "path": "/work/toolchain-version/logs/after_process_reap/stdout.log",
+                  "raw": true,
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "truncated": false
+                }
+              },
+              "before_process_cleanup": {
+                "stderr": {
+                  "bytes": 0,
+                  "observed_bytes": 0,
+                  "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "path": "/work/toolchain-version/logs/before_process_cleanup/stderr.log",
+                  "raw": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "truncated": false
+                },
+                "stdout": {
+                  "bytes": 32,
+                  "observed_bytes": 32,
+                  "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "path": "/work/toolchain-version/logs/before_process_cleanup/stdout.log",
+                  "raw": true,
+                  "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                  "truncated": false
+                }
+              }
+            },
+            "namespace_launcher_reaped": true,
+            "output_limit_bytes_per_stream": 16384,
+            "output_overflow": false,
+            "pipes_reaped": true,
+            "started_utc": "2026-12-08T18:09:19.065268+00:00",
+            "timed_out": false,
+            "wall_limit_seconds": 10,
+            "wall_seconds": 0.033614
+          },
+          "trust": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED"
+        }
+      }
+    }
+  ],
+  "module_cache": {
+    "independently_verified": false,
+    "mount": "read-only",
+    "path": "/tmp/session25-modules-20261208"
+  },
+  "physical_multi_host": "NOT_ESTABLISHED",
+  "pure_helpers_reused": [
+    "objective_run.manifest",
+    "objective_run.resources",
+    "infrastructure_probe.validate_manifest"
+  ],
+  "run_as": {
+    "cpus": [
+      0,
+      1
+    ],
+    "gid": 65534,
+    "uid": 65534
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_manifest_sha256_after": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_staging": {
+    "method": "copied canonical closure; original permissions unchanged",
+    "original_path": "/tmp/omegavps-reality-c087746e30123b497026",
+    "sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "sha256_after": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "staged_path": "/var/tmp/omega-objective-validate-r3rylv06/source"
+  },
+  "source_unchanged": true,
+  "started_utc": "2026-12-08T18:07:29.793476+00:00",
+  "status": "PASS",
+  "toolchain": {
+    "independently_verified": false,
+    "path": "/tmp/fabric-audit-tools/go/bin/go",
+    "provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+    "root": "/tmp/fabric-audit-tools/go",
+    "sha256_before": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "version_file": "go1.26.3\ntime 2026-05-04T20:36:18Z"
+  },
+  "toolchain_trust": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED"
+}

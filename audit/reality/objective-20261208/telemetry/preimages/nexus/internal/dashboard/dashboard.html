@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmegaVPS Dashboard</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#0d1117; color:#c9d1d9; padding:20px; }
+  h1 { color:#58a6ff; margin-bottom:20px; font-size:24px; }
+  .stats { display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+  .stat-card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px 24px; min-width:140px; }
+  .stat-card .num { font-size:28px; font-weight:600; color:#f0f6fc; }
+  .stat-card .label { font-size:12px; color:#8b949e; text-transform:uppercase; }
+  .alive .num { color:#3fb950; }
+  .crashed .num { color:#f85149; }
+  .overloaded .num { color:#d29922; }
+  table { width:100%; border-collapse:collapse; background:#161b22; border:1px solid #30363d; border-radius:8px; overflow:hidden; }
+  th { text-align:left; padding:12px 16px; background:#21262d; color:#8b949e; font-size:12px; text-transform:uppercase; border-bottom:1px solid #30363d; }
+  td { padding:10px 16px; border-bottom:1px solid #21262d; font-size:13px; }
+  tr:hover td { background:#1c2128; }
+  .status-badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; }
+  .alive-tag { background:#0e4429; color:#3fb950; }
+  .crashed-tag { background:#490202; color:#f85149; }
+  .overloaded-tag { background:#3d2e00; color:#d29922; }
+  .shutdown-tag { background:#30363d; color:#8b949e; }
+  .unknown-tag { background:#30363d; color:#8b949e; }
+  .bar { height:6px; border-radius:3px; background:#21262d; overflow:hidden; min-width:80px; }
+  .bar-fill { height:100%; border-radius:3px; transition:width 0.5s; }
+  .bar-cpu { background:#58a6ff; }
+  .bar-ram { background:#bc8cff; }
+  .bar-disk { background:#3fb950; }
+  .loading { text-align:center; padding:40px; color:#8b949e; }
+  .error { color:#f85149; text-align:center; padding:20px; }
+  .group-filter { margin-bottom:16px; }
+  .group-filter button { background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:6px 14px; border-radius:6px; cursor:pointer; margin:2px; font-size:12px; }
+  .group-filter button.active { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  .group-filter button:hover { background:#30363d; }
+  #last-update { font-size:12px; color:#8b949e; margin-bottom:16px; }
+
+  .session { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .session input, .session button { padding:8px; border:1px solid #30363d; border-radius:6px; background:#161b22; color:#c9d1d9; }
+  .session input { min-width:240px; }
+  .session-note, .metric-note { color:#8b949e; font-size:12px; margin:8px 0 16px; }
+  #last-update { padding:10px; border-left:3px solid #8b949e; }
+  #last-update[data-state="ready"] { border-color:#3fb950; }
+  #last-update[data-state="stale"], #last-update[data-state="error"], #last-update[data-state="auth_required"] { border-color:#d29922; }
+  .stat-card small { display:block; color:#8b949e; font-size:11px; margin-top:6px; }
+  .table-wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>OmegaVPS Fleet Dashboard</h1>
+<form class="session" id="session-form">
+  <label for="bearer-token">API bearer token</label>
+  <input id="bearer-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" required>
+  <button type="submit">Connect</button><button type="button" id="disconnect">Disconnect</button>
+</form>
+<p class="session-note">The token stays in this page's memory until disconnect or reload.</p>
+<div id="last-update" role="status" aria-live="polite" data-state="auth_required">Sign in with a bearer token. Last success: never.</div>
+<div class="stats" id="stats"></div>
+<p class="metric-note" id="metric-note">Metrics unavailable until a successful authenticated refresh.</p>
+<div class="group-filter" id="groupFilter"></div>
+<div class="table-wrap"><table><thead><tr>
+  <th>Node</th><th>Group</th><th>Status</th><th>Platform</th><th>CPU</th><th>RAM (MiB)</th><th>Disk free / total (MiB)</th><th>Reported traffic bytes (sent / received)</th><th>Uptime</th><th>Last received</th><th>Sample collected</th>
+</tr></thead><tbody id="nodes"><tr><td colspan="11" class="loading">Sign in to load fleet data.</td></tr></tbody></table></div>
+<noscript>JavaScript is required to load authenticated fleet data.</noscript>
+<script src="/dashboard/api-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  const UI = window.OmegaUI;
+  const byId = id => document.getElementById(id);
+  const status = byId('last-update');
+  if (!UI) { status.textContent = 'Unable to load the API client. Reload to retry. Last success: never.'; return; }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const bytes = b => { const units = ['B','KiB','MiB','GiB','TiB']; let i = 0; while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + ' ' + units[i]; };
+  const uptime = s => Math.floor(s / 86400) + 'd ' + Math.floor(s % 86400 / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm';
+  const seen = s => Number.isFinite(Date.parse(s)) && !s.startsWith('0001-') ? new Date(s).toLocaleString() : 'Unknown';
+  const bar = (pct, kind, label) => '<div class="bar"><div class="bar-fill bar-' + kind + '" style="width:' + pct.toFixed(1) + '%"></div></div> ' + label;
+  let activeGroup = null, latest = null;
+  function card(value, label, note, style) {
+    return '<div class="stat-card ' + (style || '') + '"><div class="num">' + esc(value) + '</div><div class="label">' + esc(label) + '</div><small>' + esc(note || '') + '</small></div>';
+  }
+  function clearView() {
+    latest = null;
+    byId('stats').innerHTML = card('—','Total nodes') + card('—','Alive') + card('—','Crashed') + card('—','Overloaded') + card('Unknown','Avg CPU') + card('Unknown','Avg RAM') + card('Unknown','Reported traffic bytes');
+    byId('groupFilter').replaceChildren();
+    byId('nodes').innerHTML = '<tr><td colspan="11" class="loading">Sign in to load fleet data.</td></tr>';
+    byId('metric-note').textContent = 'Metrics unavailable until a successful authenticated refresh.';
+  }
+  function render(data) {
+    latest = data;
+    const nodes = data[0], stats = data[1];
+    byId('stats').innerHTML = card(stats.total,'Total nodes') + card(stats.alive,'Alive','','alive') + card(stats.crashed,'Crashed','','crashed') + card(stats.overloaded,'Overloaded','','overloaded') +
+      card(stats.cpu_avg === null ? 'Unknown' : stats.cpu_avg.toFixed(1) + '%','Avg CPU',stats.cpu_samples + '/' + stats.alive + ' ALIVE samples; ' + stats.cpu_unknown + ' unknown') +
+      card(stats.ram_avg === null ? 'Unknown' : stats.ram_avg.toFixed(1) + ' MiB','Avg RAM',stats.ram_samples + '/' + stats.alive + ' ALIVE samples; ' + stats.ram_unknown + ' unknown') +
+      card(stats.traffic_total === null ? 'Unknown' : bytes(stats.traffic_total),'Reported traffic bytes',stats.traffic_samples + '/' + stats.total + ' recent samples; ' + stats.traffic_unknown + ' unknown');
+    byId('metric-note').textContent = 'Local and peer CPU/RAM averages use explicitly valid ALIVE samples collected within 120 seconds; receipt time does not refresh measurements. Network values are the sum of the latest reported byte samples, with no common time window or rate. Counts and samples may change between API snapshots.';
+    const groups = [...new Set(nodes.map(n => n.group || 'default'))].sort();
+    const buttons = byId('groupFilter'); buttons.replaceChildren();
+    [null,...groups].forEach(group => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = group === null ? 'All groups' : group;
+      button.className = activeGroup === group ? 'active' : '';
+      button.addEventListener('click', () => { activeGroup = group; if (latest) render(latest); }); buttons.append(button);
+    });
+    const filtered = activeGroup === null ? nodes : nodes.filter(n => (n.group || 'default') === activeGroup);
+    const rows = filtered.map(n => {
+      const sc = ['ALIVE','CRASHED','OVERLOADED','USER_SHUTDOWN'].includes(n.status) ? (n.status === 'USER_SHUTDOWN' ? 'shutdown' : n.status.toLowerCase()) : 'unknown';
+      const cpu = n.cpu_available ? bar(n.cpu_usage,'cpu',n.cpu_usage.toFixed(1) + '%') : 'Unknown';
+      const ram = n.ram_available ? bar(n.ram_usage / n.ram_total * 100,'ram',n.ram_usage.toFixed(1) + ' / ' + n.ram_total.toFixed(1)) : 'Unknown';
+      const disk = n.disk_available ? bar((1 - n.disk_free / n.disk_total) * 100,'disk',n.disk_free.toFixed(0) + ' / ' + n.disk_total.toFixed(0)) : 'Unknown';
+      const traffic = n.traffic_available ? bytes(n.net_sent) + ' / ' + bytes(n.net_recv) : 'Unknown';
+      return '<tr><td><strong>' + esc(n.id) + '</strong></td><td>' + esc(n.group || 'default') + '</td><td><span class="status-badge ' + sc + '-tag">' + esc(n.status) + '</span></td><td>' + esc((n.platform || '?') + '/' + (n.arch || '?')) + '</td><td>' + cpu + '</td><td>' + ram + '</td><td>' + disk + '</td><td>' + traffic + '</td><td>' + (n.uptime_available ? uptime(n.uptime) : 'Unknown') + '</td><td>' + esc(seen(n.last_seen)) + '</td><td>' + esc(n.sample && n.sample.at_unix_ms > 0 ? (Number.isFinite(new Date(n.sample.at_unix_ms).getTime()) ? new Date(n.sample.at_unix_ms).toLocaleString() : 'Unknown') : 'Unknown') + '</td></tr>';
+    });
+    byId('nodes').innerHTML = rows.join('') || '<tr><td colspan="11" class="loading">No nodes in this snapshot for the selected group.</td></tr>';
+  }
+  const session = UI.createSession(window.fetch.bind(window));
+  const resource = UI.createResource(session, signal => Promise.all([
+    session.requestJSON('/api/nodes', UI.validators.fleetNodes, signal),
+    session.requestJSON('/api/stats', UI.validators.fleetStats, signal)
+  ]), state => {
+    status.textContent = UI.statusText(state); status.dataset.state = state.phase;
+    if (state.phase === 'ready') render(state.value);
+    else if (state.value === null) clearView();
+  });
+  UI.bindSession(session,[resource],{form:byId('session-form'),input:byId('bearer-token'),clear:byId('disconnect'),status});
+  clearView();
+  setInterval(() => resource.refresh(),5000);
+})();
+</script>
+</body>
+</html>

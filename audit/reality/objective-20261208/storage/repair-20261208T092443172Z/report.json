@@ -1,0 +1,157 @@
+{
+  "objective": "OMEGAVPS bounded storage security and durability repair",
+  "generated_utc": "2026-12-08T09:58:08.3644781Z",
+  "repository": "D:\\all project\\vps manager-latest",
+  "separate_fork": false,
+  "integration_paths": [
+    "sentry/internal/storage/manager.go",
+    "sentry/internal/storage/durability.go",
+    "sentry/internal/storage/durability_unix.go",
+    "sentry/internal/storage/durability_windows.go",
+    "sentry/internal/storage/storage_security_test.go"
+  ],
+  "status": "implemented-in-authorized-scope; test-validation-pending; out-of-scope-webdav-remains",
+  "write_scope": [
+    "sentry/internal/storage/**",
+    "new artifacts under audit/reality/objective-20261208/storage/**"
+  ],
+  "prohibited_actions_performed": [],
+  "source_changes": [
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "change": "modified-existing-dirty-file",
+      "sha256_before": "53d97eba2f01fc0ad17893b2dc3aa71b875bb17700195c19119b5278b3fe3f73",
+      "sha256_after": "a129c05c000a530b5682d5e8454ae209d0d6f8749822741ec290520ce5875ac4",
+      "preimage": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages/sentry/internal/storage/manager.go"
+    },
+    {
+      "path": "sentry/internal/storage/durability.go",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "50faecdc35f0fe6fecd68edd29d43d0bd1d2f3caaab961f73958571cb17ce66c",
+      "preimage": null
+    },
+    {
+      "path": "sentry/internal/storage/durability_unix.go",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "a660fd72da4e0fb51f1ae00527888f87eb75d57eae03e94222f46b180975d05c",
+      "preimage": null
+    },
+    {
+      "path": "sentry/internal/storage/durability_windows.go",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "2d411b39c3deb9ab190e0afcc25e52e45bb271939439f53c6beb8689bbbe3338",
+      "preimage": null
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "81896e0e9bbc1d0e40677988f7653823511571efc651008f312a96068f2943f4",
+      "preimage": null
+    }
+  ],
+  "preimage_manifest": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages.json",
+  "captured_preimages": [
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "preimage": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages/sentry/internal/storage/manager.go",
+      "sha256_before": "53d97eba2f01fc0ad17893b2dc3aa71b875bb17700195c19119b5278b3fe3f73",
+      "preimage_verified": true,
+      "modified_by_this_repair": true,
+      "current_sha256_if_untouched": null,
+      "untouched_source_matches_preimage": null
+    },
+    {
+      "path": "sentry/internal/storage/storage38_test.go",
+      "preimage": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages/sentry/internal/storage/storage38_test.go",
+      "sha256_before": "a3447fe46b96aa1d85b1d328025cbbe4387c09fcf1911ab7a17756459f38baa4",
+      "preimage_verified": true,
+      "modified_by_this_repair": false,
+      "current_sha256_if_untouched": "a3447fe46b96aa1d85b1d328025cbbe4387c09fcf1911ab7a17756459f38baa4",
+      "untouched_source_matches_preimage": true
+    }
+  ],
+  "root_cause": [
+    {
+      "location": "captured sentry/internal/storage/manager.go",
+      "finding": "Already used os.Root containment, checked io.Copy/cancellation, file Sync/Close, and atomic rename. Inherited claim about unchecked copy/no fsync does not describe this captured package implementation.",
+      "evidence": "Preserved preimage at preimages/sentry/internal/storage/manager.go"
+    },
+    {
+      "location": "sentry/internal/storage/manager.go:PutStream",
+      "finding": "Atomic rename had no containing-directory or newly-created-ancestor sync, allowing acknowledged directory entries to be lost after a crash. New file/directory modes were less restrictive, and in-progress staging names could be listed/read by ordinary object API keys.",
+      "disposition": "Implemented within authorized scope"
+    },
+    {
+      "location": "sentry/cmd/agent/main.go:startStorageServer (observed around lines 2795-2821)",
+      "finding": "Separate storage HTTP listener binds :storagePort (all interfaces); plain HTTP fallback and no authentication wrapper visible in this path.",
+      "disposition": "Read-only finding; outside authorized source write scope; not fixed by storage package changes"
+    },
+    {
+      "location": "sentry/cmd/agent/main.go:handleStorageRequest PUT (observed around lines 2872-2881)",
+      "finding": "Separate handler uses os.Create, ignores io.Copy result, and returns 201 without file/directory sync.",
+      "disposition": "Read-only finding; outside authorized source write scope; still requires caller repair"
+    }
+  ],
+  "implemented": [
+    "Directory and ancestor sync after successful publication; root-path ancestor sync when creating the configured root.",
+    "ErrDurability preserves wrapped sync error and explicitly means object already published; no false rollback claim.",
+    "New files and staging files use 0600; new directories use 0700. Replacement preserves existing object permissions, with staging kept private while copying.",
+    "Reserved .storage38- prefix rejected case-insensitively in object path components and hidden from List.",
+    "Existing os.Root path/symlink containment and pre-publication copy/cancellation/file-sync/close error handling preserved.",
+    "Source-compatible NewLocalBackend retained; explicit NewLocalBackendWithOptions with UnsafeSkipDirectorySync opt-in added."
+  ],
+  "new_regression_tests": [
+    "TestPutStreamReportsPublishedObjectWhenDirectorySyncFails",
+    "TestPutStreamSyncsPublicationAndAncestors",
+    "TestPutStreamRejectsAndHidesReservedStagingNames",
+    "TestNewObjectsUsePrivatePermissions",
+    "TestUnsafeSkipDirectorySyncIsExplicit"
+  ],
+  "evidence": {
+    "tests_run": false,
+    "builds_run": false,
+    "test_pass_claim": false,
+    "reason_tests_not_run": "Main agent explicitly owns combined validation; duplicate suites were not launched.",
+    "formatting": {
+      "command": "gofmt -d on the five changed Go files",
+      "exit_code": 0,
+      "output": ""
+    },
+    "whitespace": {
+      "command": "git diff --check -- sentry/internal/storage/manager.go sentry/internal/storage/durability.go sentry/internal/storage/durability_unix.go sentry/internal/storage/durability_windows.go sentry/internal/storage/storage_security_test.go",
+      "exit_code": 0,
+      "output": "warning: in the working copy of 'sentry/internal/storage/manager.go', LF will be replaced by CRLF the next time Git touches it"
+    },
+    "offload_inspection": {
+      "attempts": 1,
+      "purpose": "Read-only source/caller inspection, not tests or a build",
+      "exit_code": 1,
+      "observed_failure": "Remote Python inspection could not find rg; connection to 65.110.40.62 closed; ms-offload reported exit=1.",
+      "retried": false
+    },
+    "deployment_performed": false
+  },
+  "validation_required": {
+    "owner": "main agent",
+    "worker_cwd": "repository root",
+    "required_storage_command": "go -C sentry test ./internal/storage",
+    "covering_integration_command": "go -C sentry test ./...",
+    "deduplication": "If the covering sentry suite is already included in main combined validation, it supersedes the focused storage command; do not launch both merely for this repair.",
+    "execution": "Offload all tests/builds to ms-cluster. For two or more independent checks, main must dispatch one ms-offload msc rs batch using its combined tasks file. Do not loop-retry a failed offload.",
+    "expected_platform": "Linux/Unix with directory Sync support; Windows default-write behavior is an explicit implementation limitation below."
+  },
+  "remaining_limitations": [
+    "The separate WebDAV/HTTP listener and PUT handler in sentry/cmd/agent/main.go remain outside this authorized repair. Authentication, secure binding/transport defaults, and checked durable HTTP PUT integration remain unresolved there.",
+    "Windows directory-sync functions currently return unsupported. Strict default Put fails, potentially after publishing when the root already exists. Callers requiring Windows writes must explicitly opt into UnsafeSkipDirectorySync and accept the weaker crash durability, or supply a separately validated platform durability implementation.",
+    "Other Unix filesystems may reject directory Sync. Strict mode returns an error; explicit unsafe opt-in disables only directory-entry synchronization, retaining file sync and containment/error checks.",
+    "An ErrDurability after rename leaves the complete new object visible. Callers must inspect state and must not treat the error as proof the previous object survived.",
+    "Configured storage root is trusted configuration; root-path creation uses path-based ancestor syncing. This repair preserves existing os.Root containment rather than treating a locally hostile owner of the configured root as a supported boundary.",
+    "The .storage38- prefix is now reserved for every path component; pre-existing user objects with that prefix are no longer accessible/listed through this backend.",
+    "Delete retains its prior durability behavior; this repair focuses on Put publication.",
+    "No package or integration test results are available in this repair; no test-pass claim is made."
+  ]
+}

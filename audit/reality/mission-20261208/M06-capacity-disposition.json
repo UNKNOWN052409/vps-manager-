@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "M06-CAPACITY",
+  "status": "PARTIALLY_VERIFIED",
+  "observations": {
+    "local_windows_logical_cpus": 16,
+    "head_affinity_cpus": 12,
+    "head_memory_available_kib": 16851772,
+    "head_tmp_free_bytes": 2984472576,
+    "head_user_slice_pids_max": 77118,
+    "scheduler_eligible_endpoints": 21,
+    "scheduler_registered_endpoints": 22,
+    "reported_guest_cpu_slots": 52,
+    "dedicated_physical_cores": null,
+    "physical_host_independence": "UNKNOWN",
+    "provider_api_limits": "UNKNOWN"
+  },
+  "batch": {
+    "status": "FAIL",
+    "expected_jobs": 20,
+    "received_receipts": 1,
+    "attempts_per_job": 1,
+    "root_cause": "Nineteen unprivileged workers cannot stat a toolchain candidate below /root; PermissionError aborts the probe before a receipt.",
+    "retry": "Not retried. Permission-safe detection is used in the distinct source-validation cohort.",
+    "evidence": ["capacity/registration.json", "capacity/batch.stderr.log", "capacity/batch.stdout.log", "capacity/summary.json"]
+  },
+  "toolchain": {
+    "observed_head_path": "/tmp/fabric-audit-tools/go/bin/go",
+    "binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+    "provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+    "module_cache_candidate": "/tmp/session25-modules-20261208",
+    "compiler_on_PATH": false,
+    "fresh_worker_compiler_observation": "BLOCKED by failed capacity probe"
+  },
+  "swarm_speedup": "NOT_MEASURED_NO_SEQUENTIAL_CONTROL",
+  "no_physical_capacity_claim": true,
+  "raw_head_observations": ["cluster-probe.stdout.log", "dispatch-probe.stdout.log"]
+}

@@ -1,0 +1,668 @@
+{
+  "job": {
+    "id": "security-smoke",
+    "status": "PASS",
+    "supervisor": {
+      "argv": [
+        "/usr/bin/python3.14",
+        "/tmp/omega-objective-validation-sidecar-20261208/objective_validate.py",
+        "_launch",
+        "/tmp/omega-objective-validate-ol90th8r/launch-security-smoke.json"
+      ],
+      "attempts": 1,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:02:09.285601+00:00",
+      "host_launcher_pid": 3555089,
+      "launcher_proof": {
+        "CapAmb": 0,
+        "CapBnd": 2199023255551,
+        "CapEff": 0,
+        "CapInh": 0,
+        "CapPrm": 0,
+        "NoNewPrivs": 1,
+        "affinity": [
+          0,
+          1
+        ],
+        "cgroup": "0::/user.slice/user-0.slice/session-9968.scope",
+        "cpu_rlimit": [
+          92,
+          94
+        ],
+        "gid_map": "0          0 4294967295",
+        "gids": [
+          65534,
+          65534,
+          65534
+        ],
+        "groups": [],
+        "namespaces": {
+          "cgroup": "cgroup:[4026531835]",
+          "ipc": "ipc:[4026531839]",
+          "mnt": "mnt:[4026531832]",
+          "net": "net:[4026531833]",
+          "pid": "pid:[4026531836]",
+          "user": "user:[4026531837]",
+          "uts": "uts:[4026531838]"
+        },
+        "pid": 3555089,
+        "ppid": 3555088,
+        "uid_map": "0          0 4294967295",
+        "uids": [
+          65534,
+          65534,
+          65534
+        ]
+      },
+      "log_snapshots": {
+        "after_process_reap": {
+          "stderr": {
+            "bytes": 620,
+            "observed_bytes": 620,
+            "observed_sha256": "618d2ddbec423739ad1fcd8ef895781ecb74c1a2647933b8adeec2ed025862f1",
+            "path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/smoke/jobs/security-smoke/logs/after_process_reap/stderr.log",
+            "raw": true,
+            "sha256": "618d2ddbec423739ad1fcd8ef895781ecb74c1a2647933b8adeec2ed025862f1",
+            "truncated": false
+          },
+          "stdout": {
+            "bytes": 3828,
+            "observed_bytes": 3828,
+            "observed_sha256": "ded3c7157c89aaa0234e508c7ab10623e200c94966280d2b5225267b5d3ff4ac",
+            "path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/smoke/jobs/security-smoke/logs/after_process_reap/stdout.log",
+            "raw": true,
+            "sha256": "ded3c7157c89aaa0234e508c7ab10623e200c94966280d2b5225267b5d3ff4ac",
+            "truncated": false
+          }
+        },
+        "before_process_cleanup": {
+          "stderr": {
+            "bytes": 620,
+            "observed_bytes": 620,
+            "observed_sha256": "618d2ddbec423739ad1fcd8ef895781ecb74c1a2647933b8adeec2ed025862f1",
+            "path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/smoke/jobs/security-smoke/logs/before_process_cleanup/stderr.log",
+            "raw": true,
+            "sha256": "618d2ddbec423739ad1fcd8ef895781ecb74c1a2647933b8adeec2ed025862f1",
+            "truncated": false
+          },
+          "stdout": {
+            "bytes": 3828,
+            "observed_bytes": 3828,
+            "observed_sha256": "ded3c7157c89aaa0234e508c7ab10623e200c94966280d2b5225267b5d3ff4ac",
+            "path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/smoke/jobs/security-smoke/logs/before_process_cleanup/stdout.log",
+            "raw": true,
+            "sha256": "ded3c7157c89aaa0234e508c7ab10623e200c94966280d2b5225267b5d3ff4ac",
+            "truncated": false
+          }
+        }
+      },
+      "namespace_launcher_reaped": true,
+      "output_limit_bytes_per_stream": 16777216,
+      "output_overflow": false,
+      "pipes_reaped": true,
+      "started_utc": "2026-12-08T11:02:08.567545+00:00",
+      "timed_out": false,
+      "wall_limit_seconds": 45,
+      "wall_seconds": 0.718043
+    },
+    "worker": {
+      "argv": [
+        "/usr/bin/python3.14",
+        "/runner/objective_run.py",
+        "job",
+        "--root",
+        "/source",
+        "--plan",
+        "/runner/security-smoke/plan.json",
+        "--job",
+        "security-smoke",
+        "--output",
+        "/work/result"
+      ],
+      "attempts": 1,
+      "child_exit_code": 0,
+      "command": "job",
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:02:09.232788+00:00",
+      "raw_log": {
+        "bytes": 73,
+        "path": "/work/result/security-smoke.log",
+        "sha256": "02974cb8137f41f8174f3cbc2c863e9a34a80885bb3141ded86b0ef228cbba3e"
+      },
+      "required_outputs": [
+        {
+          "bytes": 72,
+          "path": "/work/result/security.json",
+          "sha256": "98f6b6bd7ef79e54a70dbb6e5ef4313078d3d61a60e3c918038557dd7f5f1942"
+        }
+      ],
+      "runner_receipt": {
+        "argv": [
+          "/usr/bin/python3",
+          "/source/check.py"
+        ],
+        "attempts": 1,
+        "child_usage": {
+          "max_rss_kib": 22484,
+          "max_rss_scope": "process-wide cumulative child high-water mark; not a per-job delta",
+          "system_cpu_seconds": 0.020482,
+          "user_cpu_seconds": 0.058075999999999996
+        },
+        "cwd": ".",
+        "environment": {
+          "CGO_ENABLED": "0",
+          "GOCACHE": "/work/cache/go-build",
+          "GOFLAGS": "-mod=readonly -p=2",
+          "GOMAXPROCS": "2",
+          "GOMODCACHE": "/gomod",
+          "GOPROXY": "off",
+          "GOTOOLCHAIN": "local",
+          "GOWORK": "off"
+        },
+        "exit_code": 0,
+        "finished_utc": "2026-12-08T11:02:09.199820+00:00",
+        "go_events": null,
+        "id": "security-smoke",
+        "log_bytes": 73,
+        "log_sha256": "02974cb8137f41f8174f3cbc2c863e9a34a80885bb3141ded86b0ef228cbba3e",
+        "output_limit_bytes": 16777216,
+        "output_overflow": false,
+        "output_reader_reaped": true,
+        "resource_observation": {
+          "affinity": [
+            0,
+            1
+          ],
+          "cgroup_membership": "0::/",
+          "cgroup_mountinfo": "729 723 0:29 /../../.. /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime master:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+          "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+          "disk_available_bytes": 3129802752,
+          "hostname": "vps-5a8c6940",
+          "kernel": "7.0.0-34-generic",
+          "logical_cpu_count": 12,
+          "meminfo": "MemTotal:       32859432 kB\nMemFree:         8053464 kB\nMemAvailable:   20021196 kB\nBuffers:          385880 kB\nCached:         18035980 kB\nSwapCached:       208544 kB\nActive:          9228084 kB\nInactive:       13238528 kB\nActive(anon):    7820480 kB\nInactive(anon):  2788844 kB\nActive(file):    1407604 kB\nInactive(file): 10449684 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1541688 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             18912 kB\nWriteback:             0 kB\nAnonPages:       3848704 kB\nMapped:           324096 kB\nShmem:           6566688 kB\nKReclaimable:     911908 kB\nSlab:            1814504 kB\nSReclaimable:     911908 kB\nSUnreclaim:       902596 kB\nKernelStack:       40368 kB\nPageTables:       165864 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   20434100 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       90032 kB\nVmallocChunk:          0 kB\nPercpu:            50928 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    446464 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:          136104 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+          "observed_utc": "2026-12-08T11:02:09.080089+00:00",
+          "physical_host_independence": "UNKNOWN",
+          "reserved_physical_capacity": "NOT_ESTABLISHED",
+          "rlimits": {
+            "RLIMIT_AS": [
+              -1,
+              -1
+            ],
+            "RLIMIT_NOFILE": [
+              65535,
+              65535
+            ],
+            "RLIMIT_NPROC": [
+              116846,
+              116846
+            ]
+          },
+          "schema": 1,
+          "visible_ancestor_limits": [
+            {
+              "controllers": "",
+              "cpu.max": null,
+              "cpu.stat": "usage_usec 190655834593\nuser_usec 103532949092\nsystem_usec 87122885501\nnice_usec 219499693\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+              "cpuset.cpus.effective": "0-11",
+              "mapping": "namespace_root_at_visible_mount",
+              "membership": "/",
+              "memory.current": null,
+              "memory.max": null,
+              "memory.swap.max": null,
+              "mount": "/sys/fs/cgroup",
+              "mount_root": "/../../..",
+              "path": "/sys/fs/cgroup",
+              "pids.current": null,
+              "pids.max": null,
+              "version": 2
+            }
+          ]
+        },
+        "schema": 1,
+        "source_file_count": 1,
+        "source_sha256_after": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+        "source_sha256_before": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+        "source_sha256_expected": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+        "source_unchanged": true,
+        "started_utc": "2026-12-08T11:02:09.074548+00:00",
+        "status": "PASS",
+        "timeout_seconds": 10,
+        "uid": 65534,
+        "wall_seconds": 0.125191
+      },
+      "schema": 1,
+      "started_utc": "2026-12-08T11:02:08.866031+00:00",
+      "status": "PASS",
+      "toolchain_version": {
+        "supervisor": {
+          "argv": [
+            "/toolchain/bin/go",
+            "version"
+          ],
+          "attempts": 1,
+          "exit_code": 0,
+          "finished_utc": "2026-12-08T11:02:08.920568+00:00",
+          "host_launcher_pid": 3,
+          "log_snapshots": {
+            "after_process_reap": {
+              "stderr": {
+                "bytes": 0,
+                "observed_bytes": 0,
+                "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "path": "/work/toolchain-version/logs/after_process_reap/stderr.log",
+                "raw": true,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "truncated": false
+              },
+              "stdout": {
+                "bytes": 32,
+                "observed_bytes": 32,
+                "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                "path": "/work/toolchain-version/logs/after_process_reap/stdout.log",
+                "raw": true,
+                "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                "truncated": false
+              }
+            },
+            "before_process_cleanup": {
+              "stderr": {
+                "bytes": 0,
+                "observed_bytes": 0,
+                "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "path": "/work/toolchain-version/logs/before_process_cleanup/stderr.log",
+                "raw": true,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "truncated": false
+              },
+              "stdout": {
+                "bytes": 32,
+                "observed_bytes": 32,
+                "observed_sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                "path": "/work/toolchain-version/logs/before_process_cleanup/stdout.log",
+                "raw": true,
+                "sha256": "8ccf388c477b87cd5032fe803a73f16df6ed23ec5e3fcfea99800136c2d18bb7",
+                "truncated": false
+              }
+            }
+          },
+          "namespace_launcher_reaped": true,
+          "output_limit_bytes_per_stream": 16384,
+          "output_overflow": false,
+          "pipes_reaped": true,
+          "started_utc": "2026-12-08T11:02:08.887625+00:00",
+          "timed_out": false,
+          "wall_limit_seconds": 10,
+          "wall_seconds": 0.032929
+        },
+        "trust": "SUPPLIED_UNVERIFIED"
+      }
+    },
+    "worker_proof": {
+      "CapAmb": 0,
+      "CapBnd": 0,
+      "CapEff": 0,
+      "CapInh": 0,
+      "CapPrm": 0,
+      "NoNewPrivs": 1,
+      "affinity": [
+        0,
+        1
+      ],
+      "cgroup": "0::/",
+      "gid_map": "65534          0          1",
+      "gids": [
+        65534,
+        65534,
+        65534
+      ],
+      "groups": [],
+      "interfaces": [
+        "lo"
+      ],
+      "mounts": [
+        {
+          "path": "/source",
+          "statvfs_readonly": true,
+          "write_errno": 30
+        },
+        {
+          "path": "/runner",
+          "statvfs_readonly": true,
+          "write_errno": 30
+        },
+        {
+          "path": "/toolchain",
+          "statvfs_readonly": true,
+          "write_errno": 30
+        },
+        {
+          "path": "/gomod",
+          "statvfs_readonly": true,
+          "write_errno": 30
+        }
+      ],
+      "namespaces": {
+        "cgroup": "cgroup:[4026532685]",
+        "ipc": "ipc:[4026532683]",
+        "mnt": "mnt:[4026532681]",
+        "net": "net:[4026532686]",
+        "pid": "pid:[4026532684]",
+        "user": "user:[4026532739]",
+        "uts": "uts:[4026532682]"
+      },
+      "pid": 2,
+      "ppid": 1,
+      "uid_map": "65534          0          1",
+      "uids": [
+        65534,
+        65534,
+        65534
+      ]
+    }
+  },
+  "limits": [
+    "Head-only namespace proof; physical multi-host capacity not established",
+    "Supplied Go distribution is not independently authenticated",
+    "Workers without bwrap must remain explicitly weaker cooperative checks",
+    "Cgroup observations cover visible mappings; hidden ancestors remain unknown"
+  ],
+  "remote_smoke_receipt": {
+    "path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/smoke/receipt.json",
+    "sha256": "759eae230a5a4121a928392eeff45e095dca571ad4c37ee028d5177bcfbd62d4"
+  },
+  "schema": 1,
+  "scope": "Focused head checks only; application build and actual strict 21-check probe not executed",
+  "smoke_status": "PASS",
+  "source_and_helper_provenance": {
+    "helpers": {
+      "bwrap": {
+        "path": "/usr/bin/bwrap",
+        "sha256_after": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+        "sha256_before": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6"
+      },
+      "go": {
+        "path": "/tmp/fabric-audit-tools/go/bin/go",
+        "sha256_after": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+        "sha256_before": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65"
+      },
+      "infrastructure_probe.py": {
+        "path": "/tmp/omega-objective-validation-sidecar-20261208/current/scripts/reality/infrastructure_probe.py",
+        "sha256_after": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+        "sha256_before": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399"
+      },
+      "objective_probe.py": {
+        "path": "/tmp/omega-objective-validation-sidecar-20261208/current/scripts/reality/objective_probe.py",
+        "sha256_after": "776633891e7668dc5dea6f165fd5ec7d72464cd490d7578d69eb5ab1afa09c24",
+        "sha256_before": "776633891e7668dc5dea6f165fd5ec7d72464cd490d7578d69eb5ab1afa09c24"
+      },
+      "objective_run.py": {
+        "path": "/tmp/omega-objective-validation-sidecar-20261208/current/scripts/reality/objective_run.py",
+        "sha256_after": "eb43a01b6cc161252c317077f30071cbc09011ad4bc82f510624f0ccd009b135",
+        "sha256_before": "eb43a01b6cc161252c317077f30071cbc09011ad4bc82f510624f0ccd009b135"
+      },
+      "objective_validate.py": {
+        "path": "/tmp/omega-objective-validation-sidecar-20261208/objective_validate.py",
+        "sha256_after": "911ef05ce6edfff738f4af7f3cc81a1a6344465f8f9cebec4067e1a0399e000f",
+        "sha256_before": "911ef05ce6edfff738f4af7f3cc81a1a6344465f8f9cebec4067e1a0399e000f"
+      }
+    },
+    "host_resources_after": {
+      "affinity": [
+        0,
+        1
+      ],
+      "cgroup_membership": "0::/user.slice/user-0.slice/session-9968.scope",
+      "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+      "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+      "disk_available_bytes": 155067035648,
+      "hostname": "vps-5a8c6940",
+      "kernel": "7.0.0-34-generic",
+      "logical_cpu_count": 12,
+      "meminfo": "MemTotal:       32859432 kB\nMemFree:         8049240 kB\nMemAvailable:   20016980 kB\nBuffers:          385880 kB\nCached:         18036028 kB\nSwapCached:       208544 kB\nActive:          9203668 kB\nInactive:       13238528 kB\nActive(anon):    7796068 kB\nInactive(anon):  2788844 kB\nActive(file):    1407600 kB\nInactive(file): 10449684 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1541688 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             18912 kB\nWriteback:             0 kB\nAnonPages:       3823080 kB\nMapped:           323100 kB\nShmem:           6566736 kB\nKReclaimable:     911920 kB\nSlab:            1814516 kB\nSReclaimable:     911920 kB\nSUnreclaim:       902596 kB\nKernelStack:       40272 kB\nPageTables:       165752 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   20386208 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       89932 kB\nVmallocChunk:          0 kB\nPercpu:            50928 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    446464 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:          136104 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+      "observed_utc": "2026-12-08T11:02:09.302050+00:00",
+      "physical_host_independence": "UNKNOWN",
+      "reserved_physical_capacity": "NOT_ESTABLISHED",
+      "rlimits": {
+        "RLIMIT_AS": [
+          -1,
+          -1
+        ],
+        "RLIMIT_NOFILE": [
+          65535,
+          65535
+        ],
+        "RLIMIT_NPROC": [
+          116846,
+          116846
+        ]
+      },
+      "schema": 1,
+      "visible_ancestor_limits": [
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 1686145\nuser_usec 1060267\nsystem_usec 625877\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": null,
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "38862848",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-9968.scope",
+          "pids.current": "4",
+          "pids.max": "max",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 121951172045\nuser_usec 89103965830\nsystem_usec 32847206214\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": null,
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "19643600896",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+          "pids.current": "314",
+          "pids.max": "77118",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 122781354229\nuser_usec 89557257034\nsystem_usec 33224097195\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-11",
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "19667300352",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice",
+          "pids.current": "318",
+          "pids.max": "max",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": null,
+          "cpu.stat": "usage_usec 190656027360\nuser_usec 103533076144\nsystem_usec 87122951215\nnice_usec 219499693\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-11",
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": null,
+          "memory.max": null,
+          "memory.swap.max": null,
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup",
+          "pids.current": null,
+          "pids.max": null,
+          "version": 2
+        }
+      ]
+    },
+    "host_resources_before": {
+      "affinity": [
+        0,
+        1
+      ],
+      "cgroup_membership": "0::/user.slice/user-0.slice/session-9968.scope",
+      "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+      "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+      "disk_available_bytes": 155067035648,
+      "hostname": "vps-5a8c6940",
+      "kernel": "7.0.0-34-generic",
+      "logical_cpu_count": 12,
+      "meminfo": "MemTotal:       32859432 kB\nMemFree:         8076528 kB\nMemAvailable:   20044232 kB\nBuffers:          385880 kB\nCached:         18035896 kB\nSwapCached:       208536 kB\nActive:          9204432 kB\nInactive:       13238504 kB\nActive(anon):    7796832 kB\nInactive(anon):  2788820 kB\nActive(file):    1407600 kB\nInactive(file): 10449684 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1541672 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             55968 kB\nWriteback:             0 kB\nAnonPages:       3824888 kB\nMapped:           323500 kB\nShmem:           6566604 kB\nKReclaimable:     911884 kB\nSlab:            1814496 kB\nSReclaimable:     911884 kB\nSUnreclaim:       902612 kB\nKernelStack:       40208 kB\nPageTables:       165628 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   20369888 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       89908 kB\nVmallocChunk:          0 kB\nPercpu:            50928 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    446464 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:          136104 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+      "observed_utc": "2026-12-08T11:02:08.538419+00:00",
+      "physical_host_independence": "UNKNOWN",
+      "reserved_physical_capacity": "NOT_ESTABLISHED",
+      "rlimits": {
+        "RLIMIT_AS": [
+          -1,
+          -1
+        ],
+        "RLIMIT_NOFILE": [
+          65535,
+          65535
+        ],
+        "RLIMIT_NPROC": [
+          116846,
+          116846
+        ]
+      },
+      "schema": 1,
+      "visible_ancestor_limits": [
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 971289\nuser_usec 542281\nsystem_usec 429008\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": null,
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "38494208",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-9968.scope",
+          "pids.current": "4",
+          "pids.max": "max",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 121950429067\nuser_usec 89103441806\nsystem_usec 32846987261\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": null,
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "19640782848",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+          "pids.current": "314",
+          "pids.max": "77118",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 122780604848\nuser_usec 89556728412\nsystem_usec 33223876436\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-11",
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": "19664220160",
+          "memory.max": "max",
+          "memory.swap.max": "max",
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup/user.slice",
+          "pids.current": "318",
+          "pids.max": "max",
+          "version": 2
+        },
+        {
+          "controllers": "",
+          "cpu.max": null,
+          "cpu.stat": "usage_usec 190655094233\nuser_usec 103532495955\nsystem_usec 87122598277\nnice_usec 219499693\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-11",
+          "mapping": "membership_relative_to_mount_root",
+          "membership": "/user.slice/user-0.slice/session-9968.scope",
+          "memory.current": null,
+          "memory.max": null,
+          "memory.swap.max": null,
+          "mount": "/sys/fs/cgroup",
+          "mount_root": "/",
+          "path": "/sys/fs/cgroup",
+          "pids.current": null,
+          "pids.max": null,
+          "version": 2
+        }
+      ]
+    },
+    "pure_helpers_reused": [
+      "objective_run.manifest",
+      "objective_run.resources",
+      "infrastructure_probe.validate_manifest"
+    ],
+    "source_manifest_sha256": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+    "source_manifest_sha256_after": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+    "source_staging": {
+      "method": "copied canonical closure; original permissions unchanged",
+      "original_path": "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner/private-source-parent/source",
+      "sha256": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+      "sha256_after": "2eddd360dee63a7b50aaa4decd1a9287a3d2ac758dd55665647f78ac65903494",
+      "staged_path": "/tmp/omega-objective-validate-ol90th8r/source"
+    },
+    "source_unchanged": true
+  },
+  "test_driver": {
+    "path": "/tmp/omega-objective-validation-sidecar-20261208/test_objective_validate.py",
+    "sha256": "ff1f90ac1d948f2f0213617de4689dc11879c4d444776aa47d64a0cead238d2e"
+  },
+  "test_run": {
+    "argv": [
+      "python3",
+      "/tmp/omega-objective-validation-sidecar-20261208/test_objective_validate.py",
+      "--source-root",
+      "/tmp/omega-objective-validation-sidecar-20261208/current",
+      "--validator",
+      "/tmp/omega-objective-validation-sidecar-20261208/objective_validate.py",
+      "--evidence-root",
+      "/tmp/omega-objective-validation-sidecar-20261208/evidence-cache-owner"
+    ],
+    "exit_code": 0,
+    "failures": 0,
+    "reported_seconds": 1.248,
+    "result_origin": "Observed unittest stdout/stderr and command exit in this chat",
+    "skipped": 0,
+    "tests": [
+      "test_raw_output_bound_and_cleanup",
+      "test_real_rootless_selected_job",
+      "test_required_canonical_source_binding_and_single_job",
+      "test_strict_probe_requires_all_checks_and_real_log_outputs"
+    ],
+    "tests_run": 4
+  },
+  "unexecuted": [
+    "Nexus/Sentry application builds",
+    "Actual infrastructure_probe 21 checks",
+    "Full Python test discovery",
+    "20-worker cooperative validation batch"
+  ],
+  "validator": {
+    "path": "/tmp/omega-objective-validation-sidecar-20261208/objective_validate.py",
+    "sha256": "911ef05ce6edfff738f4af7f3cc81a1a6344465f8f9cebec4067e1a0399e000f"
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "mission": "M09-ARCHITECTURE",
+  "assessment_date": "2026-12-08",
+  "assessment_kind": "READ_ONLY_INTERPRETATION_OF_PRIOR_RUN_RECORDS",
+  "decision": "NO_PRODUCTION_ARCHITECTURE_WINNER",
+  "concise_decision": "Both H2 and H3 pass the registered rate threshold on prior samples. No tiebreak was registered, so preferred remains null. No current-source rerun, independent physical hosts, or production integration is established here.",
+  "new_execution_evidence": false,
+  "work_performed": {
+    "method": "Read source and registration; inspect selected plan, raw summary rate, selection and stress fields; read the prior interpretation. Recompute medians and thresholds by reasoning only.",
+    "benchmark_runs": 0,
+    "stress_runs": 0,
+    "shell_commands": 0,
+    "network_requests": 0,
+    "nested_agents": 0,
+    "source_edits": 0,
+    "write_scope": "D:/all project/vps manager-latest/audit/reality/mission-20261208/architecture.json"
+  },
+  "inputs": {
+    "source": "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py",
+    "registration": "D:/all project/vps manager-latest/audit/reality/experiments.json",
+    "plan": "D:/all project/vps manager-latest/audit/reality/objective-20261208/evidence/architecture-plan.json",
+    "performance_summary": "D:/all project/vps manager-latest/audit/reality/objective-20261208/evidence/architecture-summary.json",
+    "stress_summary": "D:/all project/vps manager-latest/audit/reality/objective-20261208/evidence/architecture-stress-summary.json",
+    "prior_interpretation": "D:/all project/vps manager-latest/audit/reality/objective-20261208/architecture-review.md"
+  },
+  "record_validity": {
+    "status": "PRIOR_RATE_ARITHMETIC_SUPPORTED_NOT_FULL_RECEIPT_REVALIDATION",
+    "observed": [
+      "The raw summary has 27 performance sample rate values in the registered rotation. All 27 stored eligible_outputs flags and all 27 stored cleanup_confirmed flags are true. These are recorded assertions, not newly observed executions.",
+      "Manual medians and threshold comparisons agree with both_qualify_no_preregistered_tiebreak and preferred null. The stored selection has an empty rejected map.",
+      "The performance summary reports interrupted false and stress_run false. The stress summary reports interrupted false and not_performance_samples true.",
+      "The plan and the summary's embedded plan advertise the same source, registration and plan hash strings. Equality of advertised strings is not independent verification of file hashes or a signature."
+    ],
+    "declared_binding": {
+      "registration_id": "architecture-01",
+      "registered_utc": "2026-12-07T08:27:21.885Z",
+      "source_baseline": "f4fd507c1ce907c4b2ea24d277fa52008f4d3d3f plus preserved working tree",
+      "registration_sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+      "plan_sha256": "7bfe06d3580d78af5193dab9395ffde4169166497aa849de04a0c8d7ced73313",
+      "source_sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034"
+    },
+    "stale_and_source_binding_limits": [
+      "These are objective-20261208 PRIOR RUN records, not a mission-20261208 rerun. A directory date and declared hashes do not establish freshness against the present working tree.",
+      "No current source, registration, plan, summary or event-file hash was computed here. The current source hash may match or differ; that is not established. A commit plus an unspecified preserved working tree is not a complete reproducible source snapshot.",
+      "The registration still says PRE_REGISTERED_NOT_RUN. Treat that as stale registration lifecycle metadata beside separately stored prior-run records, not evidence that no run occurred and not evidence of intent.",
+      "The inspected source validates fixed tasks, schedule, plan/source hashes and pinned namespace identities at execution and pruning time. Reading those checks does not establish that the old records were produced by this exact current implementation.",
+      "Raw event streams were not independently replayed or reconciled to every sample in this pass. Actual per-sample wall times, per-task digests, quotas, lease histories, cleanup entries and transfer totals were not independently revalidated. The summary is not an independent second observation.",
+      "The summary labels independent_observation as master responsibility, which is not an observation receipt. No independent live observer was used here.",
+      "The current stress-summary serializer carries case checks and run IDs but no top-level full source/plan binding. Exact stress provenance requires its event records and frozen source, which were not reconciled here."
+    ],
+    "source_pointers": [
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:124-140",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:200-213",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:1128-1262",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:1368-1408"
+    ]
+  },
+  "code_correctness": {
+    "status": "NOT_CERTIFIED_BY_PRIOR_RATE_RECORDS_OR_STATIC_READING",
+    "scope": [
+      "The oracle uses a separate sequential loop from task_digest but shares Python hashlib and the same SHA specification. This supports the bounded pure-task result comparison, not arbitrary application correctness or an independent cryptographic implementation.",
+      "Task-ID deduplication and worker result caching concern returned pure results. The cache is process-local and disappears on worker restart. Retrying an interrupted chunk may recompute completed work; suppressing duplicate accepted results is not exactly-once execution or a durable external-side-effect commit protocol.",
+      "H3 uses a central ChunkQueues object and centrally mediated stealing of queued unleased chunks. It does not implement decentralized stealing, migration of running tasks, transparent shared memory or general application checkpointing.",
+      "SSH destination allowlisting, strict host-key checking, bounded frames and task validation are visible safeguards. They are not a proof of safety against a compromised authorized worker, controller failure, credential compromise or arbitrary submitted code.",
+      "The source has bounded attempts and cleanup checks. Stored passing flags do not establish that every timeout, cancellation, disconnect or operating-system failure path is correct. No tests were run in this interpretation."
+    ],
+    "source_pointers": [
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:242-267",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:447-528",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:640-649",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:818-884",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:887-920",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:962-1045"
+    ]
+  },
+  "physical_topology": {
+    "recorded_scope": "four registered SSH execution namespaces; physical ownership UNKNOWN",
+    "physical_ownership": "UNKNOWN",
+    "independent_physical_host_count": null,
+    "hardware_topology_attestations_reviewed": 0,
+    "limits": [
+      "Four registered SSH targets and distinct reported Linux namespace tuples do not establish four independent machines, owners, hypervisors, NUMA nodes, network paths or failure domains.",
+      "The source derives execution IDs from reported boot ID and namespace device/inode values. Hostnames, PIDs and machine-ID hashes are not physical-host attestations. Different namespaces can share hardware, kernels, ancestors and bottlenecks.",
+      "A measured leaf cgroup quota, including an unlimited leaf, does not disclose hidden ancestor caps or physical CPU/RAM capacity. An affinity count is not guaranteed CPU entitlement.",
+      "These four-worker results do not establish capacity or performance for the whole 20-container cluster. No WAN RTT distribution, physical link inventory or independent-host scale-out was verified here."
+    ],
+    "source_pointers": [
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:296-444",
+      "D:/all project/vps manager-latest/audit/reality/objective-20261208/architecture-review.md:5"
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "name": "central per-task RPC",
+      "primitive": "A central coordinator leases one deterministic pure task at a time to each of four worker processes and verifies each returned digest against the sequential oracle.",
+      "addressed_limitation": "Provides the simplest bounded control and correctness baseline. It exposes, rather than solves, fixed per-task RPC and repeated-input transfer overhead.",
+      "mathematical_model": {
+        "variables": "N tasks; p at most 4 active workers; C mean useful task time; L fixed dispatch/RPC cost; q payload bytes per task; B effective payload bandwidth; S startup and K cleanup time. This is an explanatory approximation, not a fitted model.",
+        "per_task_cost": "C + L + q/B",
+        "makespan_approximation": "T1 = S + ceil(N/p)*(C + L + q/B) + K, before contention and imbalance; verified rate = N/T1."
+      },
+      "requirements_permissions_security": [
+        "A head controller, exactly four authorized registry-selected SSH targets, installed SSH identity and trusted host keys, and remote Python 3 with Linux identity/quota visibility. Local subprocess mode is not eligible WAN selection evidence.",
+        "Strict host-key checking and destination validation must remain enabled. Task IDs, payload digests, rounds, frames and run/lease IDs must be bounded and checked. The benchmark cannot grant permission to add peers or deploy a production scheduler.",
+        "Only bounded pure SHA work is supported; the worker bootstrap executes the reviewed source. This is not a sandbox for arbitrary untrusted application code."
+      ],
+      "falsifiable_prediction": "The registered prediction favors a simple dispatch path for small stateless tasks but expects per-task WAN latency to limit throughput. On identical tasks, increasing L should lower rate; if batching amortizes L without worse imbalance, H1 should lose. Any claim that H1 is fastest on these recorded workloads is contradicted by the recorded medians.",
+      "benchmark_control": "H1 is the control for H2/H3 on the same CPU, RPC and skewed-locality task sets, fixed four targets, fresh processes per condition and three rotated repetitions. There is no established-runtime or production-application control.",
+      "failure_condition": "Missing or incorrect outputs, excessive attempts, unconfirmed cleanup, changed provenance or invalid identities invalidate the baseline. If H1 is invalid, no H2/H3 ratio can select an architecture. Simplicity alone cannot override measured outcomes.",
+      "prior_art_ids": ["ray_osdi2018"],
+      "implementation_pointers": [
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:776-816",
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:887-895"
+      ]
+    },
+    {
+      "id": "H2",
+      "name": "central leased task chunks",
+      "primitive": "The same central queue dispatches chunks of at most eight pure tasks per lease, with finite retries, task-ID result deduplication and process-local result caching.",
+      "addressed_limitation": "Amortizes fixed RPC/dispatch cost across many small tasks, at the cost of larger retry units, serial work inside a chunk and potential chunk imbalance. It does not remove per-task payload transfer.",
+      "mathematical_model": {
+        "variables": "Use H1 variables with b=8 except a partial final chunk; I is imbalance cost and R is retry cost.",
+        "per_task_cost": "C + L/b + q/B, before I and R",
+        "makespan_approximation": "T2 = S + ceil(N/(p*b))*(b*C + L + b*q/B) + I + R + K. The simplified per-task amortization ratio is (C+L)/(C+L/b), not a guaranteed system speedup."
+      },
+      "requirements_permissions_security": [
+        "All H1 transport and authorization requirements apply. Each lease must bind its run, attempt and exact task set; restarted workers must be cleaned up before retry. The source declares a 15-second lease, at most three attempts and a 90-second condition budget.",
+        "The process-local pure-result cache is not durable. Non-idempotent external writes require a separately designed and tested application commit protocol; this prototype does not authorize such writes.",
+        "Retain chunk, input, frame, cache and in-flight limits, oracle verification and output deduplication. Registry access and benchmark success do not authorize production integration."
+      ],
+      "falsifiable_prediction": "For many-small-task workloads where L is material, bounded chunks should improve median verified rate over H1. The registered selection requires at least 1.15 times H1 on at least two of three workloads and no rate below 0.90 times H1. The advantage should diminish when useful C dominates L or chunk imbalance/retries dominate.",
+      "benchmark_control": "Compare three per-workload H2 rates against the corresponding H1 median under identical task sets and the registered rotated schedule. Compare pure-task interruption, duplicate and replay behavior separately; stress cases are not performance samples.",
+      "failure_condition": "Any invalid output, missing task, unbounded retry or unconfirmed cleanup rejects the condition. Failing the registered rate rule rejects H2 as an improvement candidate. Passing it cannot resolve a tie with H3 or establish durable exactly-once side effects.",
+      "prior_art_ids": ["dask_map_batching", "dask_stealing"],
+      "implementation_pointers": [
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:504-528",
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:994-1045",
+        "D:/all project/vps manager-latest/audit/reality/objective-20261208/architecture-review.md:17-19"
+      ]
+    },
+    {
+      "id": "H3",
+      "name": "data-local chunks with centrally mediated work stealing",
+      "primitive": "Partition-associated per-worker queues, chunks of at most eight tasks, digest-addressed bounded input caches, and a central scheduler that lets an idle worker take a queued unleased chunk, preferring fewer missing inputs.",
+      "addressed_limitation": "Avoids repeated input transmission and attempts to reduce locality-induced skew. It trades transfer savings against cache duplication, placement overhead and movement of queued work; it is not decentralized scheduling or running-task migration.",
+      "mathematical_model": {
+        "variables": "D2 and D3 are payload bytes under H2 and H3; B is effective payload bandwidth; P, W and I are additional placement, stealing and residual skew costs.",
+        "relative_makespan_approximation": "T3 = T2 - (D2-D3)/B + P + W + I + change_in_retry_cost. H3 helps only when avoided transfer time exceeds its additional costs.",
+        "locality_workload_denominator": "128 tasks times 65,536 payload bytes = 8,388,608 logical per-task input bytes per sample; eight distinct 65,536-byte partitions total 524,288 bytes. This is a logical reuse opportunity, not a measured transfer total or a guaranteed one-copy lower overhead result. Ninety-six of 128 tasks, or 75%, use the hot partition."
+      },
+      "requirements_permissions_security": [
+        "All H1/H2 authorization and protocol checks apply, plus digest validation of cache entries, bounded cache occupancy and correct ownership of queued versus already leased work.",
+        "Stealing must target only eligible queued unleased chunks. The source uses an 8 MiB per-process cache; replication and eviction affect actual traffic. There is no shared filesystem or remote-memory permission implied by data locality.",
+        "Reported namespace identities are not physical placement attestations, and a compromised worker can misreport metadata. Safe placement for confidential or side-effectful workloads needs security requirements not tested by this SHA experiment."
+      ],
+      "falsifiable_prediction": "On repeated-input workloads, H3 should transmit fewer payload bytes than H2 when input reuse survives stealing, and improve useful verified rate only when those savings exceed placement/skew overhead. The registered rate rule is the same as H2. Throughput alone does not prove that byte reduction caused it; transfer totals and controlled ablations are needed.",
+      "benchmark_control": "Use H1 as the registered rate denominator and H2 as the mechanism comparison on the fixed eight-partition locality workload, with CPU/RPC workloads detecting trade-offs. No no-steal/cache-only ablation or physical-topology control is established by the inspected records.",
+      "failure_condition": "Cache/payload inconsistency, output mismatch, missing task, changed provenance, unbounded work or failed cleanup invalidates H3. Failure of the registered rate rule rejects its improvement claim. Qualifying with H2 does not grant a production tiebreak.",
+      "prior_art_ids": ["ray_osdi2018", "dask_stealing"],
+      "implementation_pointers": [
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:453-501",
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:776-791",
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:887-920",
+        "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:998-1005"
+      ]
+    }
+  ],
+  "selection_arithmetic": {
+    "status": "MANUALLY_RECOMPUTED_FROM_RAW_SUMMARY_RATES",
+    "qualification": "Conditional on otherwise valid comparable prior records; rate arithmetic is not full provenance, digest or cleanup revalidation.",
+    "method": "For each of nine architecture/workload cells, sort its three recorded rates and take the middle one. For each candidate and workload divide its median by the exact H1 median, or equivalently compare it with H1 times 1.15 and H1 times 0.90. Do not average workloads, pool all tasks or choose a post-hoc weighted winner.",
+    "sample_order": "replicate 0, replicate 1, replicate 2, following the registered rotation",
+    "raw_verified_tasks_per_second": {
+      "H1": {
+        "cpu": [12.724131359012222, 13.139546224855074, 12.400030386837857],
+        "rpc": [16.89095990000001, 16.888560492052815, 16.7549132238954],
+        "locality": [14.07101646746999, 12.585537556903766, 12.941054681435594]
+      },
+      "H2": {
+        "cpu": [32.69966817183289, 24.345208983371197, 29.208857022514934],
+        "rpc": [83.56425215382116, 84.20140176445283, 78.18634817649088],
+        "locality": [37.5858741266836, 37.0861479932169, 33.59162233605661]
+      },
+      "H3": {
+        "cpu": [30.16429769952849, 24.71941881214623, 27.486192697547917],
+        "rpc": [76.68625595970221, 81.97293686220326, 67.00355616827406],
+        "locality": [50.893481529192506, 44.3540397751903, 40.912957875207276]
+      }
+    },
+    "recomputed_medians": {
+      "H1": {"cpu": 12.724131359012222, "rpc": 16.888560492052815, "locality": 12.941054681435594},
+      "H2": {"cpu": 29.208857022514934, "rpc": 83.56425215382116, "locality": 37.0861479932169},
+      "H3": {"cpu": 27.486192697547917, "rpc": 76.68625595970221, "locality": 44.3540397751903}
+    },
+    "exact_rate_denominators": {
+      "cpu": "12.724131359012222 verified tasks/s, the middle of three H1 CPU sample rates",
+      "rpc": "16.888560492052815 verified tasks/s, the middle of three H1 RPC sample rates",
+      "locality": "12.941054681435594 verified tasks/s, the middle of three H1 locality sample rates"
+    },
+    "manual_threshold_arithmetic_decimal": {
+      "cpu": {"improvement_threshold": "12.724131359012222 * 1.15 = 14.6327510628640553", "nonregression_floor": "12.724131359012222 * 0.90 = 11.4517182231109998"},
+      "rpc": {"improvement_threshold": "16.888560492052815 * 1.15 = 19.42184456586073725", "nonregression_floor": "16.888560492052815 * 0.90 = 15.1997044428475335"},
+      "locality": {"improvement_threshold": "12.941054681435594 * 1.15 = 14.8822128836509331", "nonregression_floor": "12.941054681435594 * 0.90 = 11.6469492132920346"}
+    },
+    "rounded_ratios_as_crosscheck": {
+      "precision": "approximately five decimal places; threshold comparisons above carry the decision",
+      "H2_over_H1": {"cpu": 2.29555, "rpc": 4.94798, "locality": 2.86577},
+      "H3_over_H1": {"cpu": 2.16016, "rpc": 4.54072, "locality": 3.42739}
+    },
+    "registered_rule": "Reject invalid outputs, unbounded retries or failed cleanup first. A candidate must improve median verified rate by at least 15% on at least two of three workloads, while every workload remains at or above 90% of H1. There is no registered H2-versus-H3 tiebreak.",
+    "threshold_result": {
+      "H2": {"workloads_at_or_above_1_15": 3, "workload_denominator": 3, "all_at_or_above_0_90": true, "qualifies_on_rates": true},
+      "H3": {"workloads_at_or_above_1_15": 3, "workload_denominator": 3, "all_at_or_above_0_90": true, "qualifies_on_rates": true},
+      "qualified": ["H2", "H3"],
+      "preferred": null,
+      "decision": "both_qualify_no_preregistered_tiebreak",
+      "matches_stored_selection": true
+    },
+    "interpretation": "H2 has the larger CPU and RPC medians; H3 has the larger locality median. Neither cell counting nor a new aggregate score is a registered production tiebreak. All reported ratios are relative to H1 inside this harness, not a production runtime, standalone CPU speed, WAN capacity or a 10x/100x application result.",
+    "raw_rate_location": "D:/all project/vps manager-latest/audit/reality/objective-20261208/evidence/architecture-summary.json",
+    "raw_rate_lines_by_replicate": {
+      "H1_cpu": [718, 5206, 8605], "H1_rpc": [2051, 6579, 9958], "H1_locality": [3296, 7795, 11190],
+      "H2_cpu": [1081, 4396, 8968], "H2_rpc": [2434, 5589, 10341], "H2_locality": [3663, 6946, 11557],
+      "H3_cpu": [1444, 4759, 8158], "H3_rpc": [2817, 5972, 9351], "H3_locality": [4033, 7316, 10711]
+    },
+    "selection_locations": [
+      "D:/all project/vps manager-latest/audit/reality/objective-20261208/evidence/architecture-summary.json:11563-11599",
+      "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:1234-1262"
+    ]
+  },
+  "denominators_and_scopes": {
+    "performance_design": {
+      "architectures": 3,
+      "workloads": 3,
+      "replicates_per_architecture_workload_cell": 3,
+      "cells": 9,
+      "performance_samples": 27,
+      "samples_per_architecture": 9,
+      "worker_targets_per_sample": 4,
+      "registered_condition_orders": [["H1", "H2", "H3"], ["H2", "H3", "H1"], ["H3", "H1", "H2"]],
+      "workload_order_each_replicate": ["cpu", "rpc", "locality"],
+      "oracle_verified_results_recorded_by_prior_review": 4320,
+      "expected_task_denominator_derivation": "3 architectures * 3 repetitions * (96 CPU + 256 RPC + 128 locality tasks) = 4,320 task-result opportunities, not 4,320 distinct workloads or independent machines.",
+      "task_results_per_architecture": 1440,
+      "distinct_task_ids_across_fixed_workload_sets": 480,
+      "stored_eligibility_flags_true": "27/27 performance samples; underlying eligibility was not independently re-executed",
+      "stored_cleanup_flags_true": "27/27 performance samples; individual cleanup receipts were not fully reconciled",
+      "newly_verified_task_digests": 0,
+      "new_performance_samples": 0
+    },
+    "workloads": {
+      "cpu": {"tasks_per_sample": 96, "payload_bytes_per_task": 2048, "sha_loop_rounds_per_task": 30000, "seed": 104729, "expected_results_across_nine_samples": 864},
+      "rpc": {"tasks_per_sample": 256, "payload_bytes_per_task": 512, "sha_loop_rounds_per_task": 1, "seed": 130363, "expected_results_across_nine_samples": 2304},
+      "locality": {"tasks_per_sample": 128, "payload_bytes_per_task": 65536, "sha_loop_rounds_per_task": 512, "seed": 155921, "partitions": 8, "hot_partition_tasks": 96, "hot_partition_fraction": "96/128 = 75%", "expected_results_across_nine_samples": 1152}
+    },
+    "timing_denominator": "Each recorded verified_tasks_per_second value divides the sample's accepted unique task count by that sample's makespan_seconds. The source's timed scope includes worker startup, input placement, execution and cleanup, but excludes oracle preparation. This pass recomputes selection from those recorded rates, not each rate from an independently timed wall interval. No single pooled wall-time denominator is appropriate for the registered median rule.",
+    "byte_scope": "Source counters distinguish raw payload bytes, stdin bytes queued and stdout bytes read. They exclude SSH/network framing, encryption, packet retransmissions and full end-to-end delivery accounting. No transfer totals or causal byte-saving claim were independently recomputed here.",
+    "current_source_operating_limits_not_a_new_run": {
+      "workers": 4,
+      "processes_per_worker_used": 1,
+      "registered_processes_per_worker_upper_bound": 2,
+      "chunk_size_H1": 1,
+      "chunk_size_H2_H3_max": 8,
+      "declared_inflight_task_cap": 64,
+      "structural_concurrency_ceiling_H1": 4,
+      "structural_concurrency_ceiling_H2_H3": 32,
+      "concurrency_caveat": "Four actors each run at most one current chunk; the inspected implementation therefore does not exercise 64 simultaneously active tasks. Actual stored peak values were not independently tabulated.",
+      "max_tasks_per_workload": 256,
+      "input_bytes_per_task_max": 1048576,
+      "cache_bytes_per_worker_max": 8388608,
+      "frame_bytes_max": 12582912,
+      "source_bytes_max": 262144,
+      "attempts_max": 3,
+      "condition_seconds_max": 90,
+      "lease_seconds": 15,
+      "startup_seconds": 12,
+      "cleanup_seconds": 5,
+      "worker_idle_seconds": 20,
+      "worker_write_seconds": 5
+    },
+    "stress_denominators": {
+      "recorded_cases_with_all_stored_checks_true": "14/14",
+      "case_derivation": "3 architectures * 4 injected cases + 1 invalid-input case + 1 idempotent-replay case = 14 cases. These are separate from the 27 rate samples and the 4,320 performance task results.",
+      "cases_per_architecture": ["interrupt_once", "duplicate_results", "interrupt_always", "cancel_after_result"],
+      "per_architecture_case_counts": {"interrupt_once": 3, "duplicate_results": 3, "interrupt_always": 3, "cancel_after_result": 3},
+      "additional_case_counts": {"invalid_and_oversized_input": 1, "idempotent_replay": 1},
+      "stored_check_boolean_derivation": "3 * (8 interruption + 6 duplicate + 6 exhaustion + 7 cancellation checks) + 2 invalid-input checks + 5 replay checks = 88 true check booleans out of 88. These are correlated assertions, not 88 independent fault trials.",
+      "invalid_request_scope_in_source": "Two requests on one selected worker: a 1,048,577-byte payload above the 1 MiB limit and a rounds value of 120,001 above the 120,000 limit.",
+      "replay_scope_in_source": "Three pure tasks are sent twice to one live worker; the first three compute and the second three replies use its process-local cache. This does not test cache survival after restart or external side effects.",
+      "expected_failure_semantics": "Repeated interruption is supposed to exhaust three attempts and reject eligibility; cancellation is supposed to stop bounded work and confirm cleanup. Passing these checks does not mean every stress condition completed all outputs.",
+      "new_stress_cases": 0
+    },
+    "missing_scopes": [
+      "Current frozen-source rerun and independent raw-event/digest/cleanup reconciliation.",
+      "Independent physical-host, network-path and ancestor-resource provenance; full-cluster scaling beyond four targets.",
+      "Production application workloads, production scheduler integration and comparison with an established distributed runtime under matched resources.",
+      "A preregistered H2-versus-H3 tiebreak and application workload weighting; no post-hoc average is an acceptable substitute.",
+      "Tail-latency distributions, fairness objectives, confidence intervals and a broader variability campaign; there are only three repeated rates per cell on the same target set.",
+      "Full network byte accounting and no-steal/cache-only ablations separating locality, batching and stealing effects.",
+      "Coordinator crash/failover, durable control-state recovery, network partitions and arbitrary application checkpoint/restart.",
+      "Compromised-worker, forged-result/metadata and credential-compromise resilience.",
+      "Durable exactly-once external effects, persistent idempotency and non-idempotent application commit semantics.",
+      "A saturation campaign at the advertised 64-task in-flight cap, mixed workload interference and larger scale contention."
+    ]
+  },
+  "prior_art": {
+    "novelty_asserted": false,
+    "retrieval_this_pass": "None. Exact public locators below are reference pointers, not claims of a fresh retrieval, version pin or completed source review. Prior retrieval statements are attributed to the existing review; its receipt file was not inspected here.",
+    "record_pointer": "D:/all project/vps manager-latest/audit/reality/objective-20261208/architecture-review.md:21-23",
+    "receipt_pointer_reported_by_prior_review": "D:/all project/vps manager-latest/audit/reality/objective-20261208/prior-art/retrieval.json",
+    "source_prior_art_statement": "D:/all project/vps manager-latest/scripts/reality/architecture_experiment.py:1271-1276",
+    "references": [
+      {
+        "id": "ray_osdi2018",
+        "citation": "Philipp Moritz et al., Ray: A Distributed Framework for Emerging AI Applications, USENIX OSDI 2018.",
+        "exact_pointer": "https://www.usenix.org/conference/osdi18/presentation/moritz",
+        "relevance": "Existing task/actor execution, distributed scheduling and fault-tolerant control state; the prior review explicitly treats these as established directions relevant to H1/H3, not inventions of this prototype.",
+        "evidence_status": "The prior review says the Ray page was retrieved successfully. The receipt and page content were not independently retrieved or verified here. This is not a measured Ray comparison."
+      },
+      {
+        "id": "dask_map_batching",
+        "citation": "Dask distributed Client.map API, including its batching interface.",
+        "exact_pointer": "https://distributed.dask.org/en/stable/api.html#distributed.Client.map",
+        "relevance": "A precise supplementary locator for existing task-submission batching relevant to the H2 amortization mechanism. It is not evidence that Dask implements this prototype's exact leased-chunk, retry or side-effect semantics.",
+        "evidence_status": "Reference-only locator, not a page reviewed or retrieved in this pass. The moving stable documentation is not a frozen experimental dependency."
+      },
+      {
+        "id": "dask_stealing",
+        "citation": "Dask distributed documentation, Work Stealing.",
+        "exact_pointer": "https://distributed.dask.org/en/stable/work-stealing.html",
+        "relevance": "Existing scheduler decisions trade queued work and transfer cost, relevant to H3 and the costs surrounding H2. The source itself identifies Dask transfer-cost/stimulus-ID mechanisms as prior art. This does not equate the four-worker central prototype with Dask's implementation.",
+        "evidence_status": "Exact reference locator only; no Dask page retrieval receipt was checked here."
+      },
+      {
+        "id": "linux_cgroup_v2",
+        "citation": "Linux kernel documentation, Control Group v2.",
+        "exact_pointer": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+        "relevance": "Hierarchical resource-control scope; visible leaf limits and affinity do not establish total physical capacity or hidden ancestor entitlement.",
+        "evidence_status": "The prior review reports a successful cgroup-documentation retrieval. This pass did not inspect its receipt or remotely validate this locator."
+      },
+      {
+        "id": "go_os_root",
+        "citation": "The Go Blog, Traversal-resistant file APIs, covering os.Root.",
+        "exact_pointer": "https://go.dev/blog/osroot",
+        "relevance": "A storage-confinement reference mentioned in the prior review, not a scheduling performance control and not evidence of an architecture winner.",
+        "evidence_status": "The prior review reports successful Go-page retrieval. This pass did not inspect its receipt or validate production confinement."
+      }
+    ],
+    "unavailable_sources_in_prior_record": "The existing review reports that the preferred Exa CLI was unavailable, Google MapReduce and Borg pages returned HTTP 403, and the available search tool returned no usable results. This pass makes no claim to have reviewed those inaccessible papers or to have independently reproduced those retrieval failures."
+  },
+  "production_integration_gate": [
+    "Retain H2 and H3 as experimental candidates; do not select a unique production winner from these tied prior records. Retaining H1 as a control is not proof that it is the fastest production architecture.",
+    "Before another authorized run, freeze a reproducible source/registration/plan snapshot with verified hashes and preregister a tiebreak, representative application workload mix, tail-latency/fairness objectives and complete byte-accounting scope.",
+    "Obtain authorized independent multi-host and resource-topology evidence. Keep namespace identity, resource entitlement and physical failure-domain claims separate.",
+    "Reconcile fresh raw events, all expected task digests, cleanup receipts, retries, lease histories and transfer measurements against the frozen plan. An old summary or its PASS flags cannot satisfy the current-source gate.",
+    "Test production-facing integration, coordinator recovery, worker-compromise behavior and application-specific side-effect commit semantics under matched controls. No production deployment is authorized by benchmark success alone.",
+    "Correctness and measurement repairs may be considered on their own evidence without claiming an architecture winner. This task makes no source or production changes."
+  ]
+}

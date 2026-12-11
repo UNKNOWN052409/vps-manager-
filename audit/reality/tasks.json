@@ -1111,8 +1111,81 @@
         "agent_recursion": 0
       },
       "validation_procedure": "Independent semantic review and exact raw receipt reconciliation; execute new probes only where informative",
-      "status": "blocked_remote_execution_receipts_absent",
-      "acceptance_result": "Checkpoint 2026-12-08: blocked_remote_execution_receipts_absent. Evidence is source-scoped; no full-project or deployment acceptance implied."
+      "status": "blocked_expired_authorization_and_missing_pinned_toolchain_cache",
+      "acceptance_result": "Checkpoint 2026-12-08T07:02:10Z: sealed packet remains intact, but current authorization expired at 2026-12-08T04:06:48Z and the authorized head lacks the pinned Go toolchain and module cache. No current-source build or application integration receipt exists."
+    },
+    {
+      "id": "R49-REQUIREMENTS-RECONCILIATION",
+      "owner": "01a25200-c5fb-73c1-bf8e-53dbb3fbb5fa",
+      "objective": "Read-only reconciliation of remaining mission requirements and evidence status",
+      "dependencies": [
+        "R46-SOURCE10-INTEGRATION"
+      ],
+      "input_context": "Current mission ledger, source-scoped receipts and preserved baseline; no production readiness assumption",
+      "authorized_modification_scope": [
+        "audit/reality/workers/resume49-requirements.json"
+      ],
+      "expected_artifact": [
+        "Machine-readable remaining requirements and evidence gaps"
+      ],
+      "acceptance_criteria": "Report parses, distinguishes scoped fixes from mission completion, and names remaining evidence gaps",
+      "resource_budget": {
+        "agents": 1,
+        "max_remote_jobs": 0,
+        "cpu_per_job": 0,
+        "agent_recursion": 0
+      },
+      "validation_procedure": "Independent semantic review and JSON parse",
+      "status": "complete_read_only_investigation",
+      "acceptance_result": "Report SHA-256 fb1acec4fd874b8f3b9d953488da99d67c3e4825c5b7936dbb56d1225397bd2b. Mission completion is explicitly false."
+    },
+    {
+      "id": "R50-STORAGE-PATH-INVESTIGATION",
+      "owner": "01a25200-c83b-7101-aef9-89071cdbc0c9",
+      "objective": "Trace whether the current Nexus-to-Sentry storage path transfers and durably acknowledges content",
+      "dependencies": [
+        "R38-STORAGE-ACKNOWLEDGMENTS"
+      ],
+      "input_context": "Current exact storage source and existing R38 receipt; no replication claim assumed",
+      "authorized_modification_scope": [
+        "audit/reality/workers/resume50-storage-path.json"
+      ],
+      "expected_artifact": [
+        "Source-bound storage path verdict, security-relevant gaps, and minimum integration tests"
+      ],
+      "acceptance_criteria": "Report distinguishes peer selection from byte transfer and content durability; no production edits or test claims",
+      "resource_budget": {
+        "agents": 1,
+        "max_remote_jobs": 0,
+        "cpu_per_job": 0,
+        "agent_recursion": 0
+      },
+      "validation_procedure": "Targeted read-only call-site inspection and source hash recording",
+      "status": "complete_read_only_investigation",
+      "acceptance_result": "Report SHA-256 f10fff1a10101f97a702ad4ff4d28b845bc36c1ae4f266bdaa327876ce84ff31; verdict REPLICATION_NOT_IMPLEMENTED; INTEGRATION_REQUIRED."
+    },
+    {
+      "id": "R52-CURRENT-CAPACITY-SNAPSHOT",
+      "owner": "main",
+      "objective": "Re-measure current scheduler eligibility and registered-head resource limits without treating shared quotas as dedicated hardware",
+      "dependencies": [],
+      "input_context": "Current registered execution fleet and user-provided 50-core / approximately 300-GB capacity assumption",
+      "authorized_modification_scope": [
+        "audit/reality/workers/resume52-capacity-snapshot.json"
+      ],
+      "expected_artifact": [
+        "Machine-readable current scheduler status and head CPU, RAM, process, pressure, and disk observations"
+      ],
+      "acceptance_criteria": "Store exact scheduler-reported nodes and raw head limits; distinguish process quotas and availability from dedicated physical resources; preserve unknowns",
+      "resource_budget": {
+        "agents": 0,
+        "max_remote_jobs": 1,
+        "cpu_per_job": 1,
+        "agent_recursion": 0
+      },
+      "validation_procedure": "One read-only scheduler status call and bounded head /proc, cgroup, rlimit, and filesystem snapshot; parse report JSON",
+      "status": "complete_read_only_snapshot",
+      "acceptance_result": "Report SHA-256 7c3078da1fa4ee49cce6938b132ab12fadda9de00c05dc31fa9a244c8879a23e. Scheduler reports 21/22 eligible and 52 process slots, not physical-core entitlement; head snapshot preserves exact cgroup and host-visible limits."
     }
   ],
   "events": [
@@ -1161,15 +1234,35 @@
     {
       "recorded_utc": "2026-12-07T20:18:44.866Z",
       "event": "Additional agent spawn refused at runtime thread limit; R38 queued after R31 rather than claiming an agent was created."
+    },
+    {
+      "recorded_utc": "2026-12-08T07:02:10.829Z",
+      "event": "source10_recovery_and_storage_path_gap_reconciled",
+      "receipt": "audit/reality/workers/resume51-current-blockers.json",
+      "source10_authorization_expired": true,
+      "head_pinned_go_and_cache_present": false,
+      "storage_replication_implemented": false,
+      "mission_status": "INCOMPLETE"
+    },
+    {
+      "recorded_utc": "2026-12-08T07:31:44.962Z",
+      "event": "current_scheduler_and_head_capacity_snapshot",
+      "receipt": "audit/reality/workers/resume52-capacity-snapshot.json",
+      "eligible_endpoints": "21/22",
+      "scheduler_reported_nproc_sum": 52,
+      "dedicated_physical_cores_verified": false,
+      "production_readiness": "NOT_ESTABLISHED"
     }
   ],
-  "updated_at": "2026-12-07T20:31:48.401Z",
-  "updated_utc": "2026-12-07T23:07:06.552Z",
+  "updated_at": "2026-12-08T07:31:44.962Z",
+  "updated_utc": "2026-12-08T07:31:44.962Z",
   "current_checkpoint": {
-    "id": "2026-12-08-source10-blocked",
+    "id": "2026-12-08-source10-prerequisite-blocked",
     "status": "MISSION_INCOMPLETE",
-    "source10_receipt": "audit/reality/workers/source10-integration-blocked.json",
-    "source10_receipt_sha256": "ae65cd6d5ea6a99aa86b17e7a7f3dfc945c2f323f3af0d52d05594f29de44321",
+    "source10_receipt": "audit/reality/workers/resume51-current-blockers.json",
+    "source10_receipt_sha256": "7165e790b1a97b1ee2638c365b229e1d0f5a7bafe002598aac55547ff4a5f752",
+    "capacity_receipt": "audit/reality/workers/resume52-capacity-snapshot.json",
+    "capacity_receipt_sha256": "7c3078da1fa4ee49cce6938b132ab12fadda9de00c05dc31fa9a244c8879a23e",
     "deployment_readiness": "NOT_ESTABLISHED"
   }
 }

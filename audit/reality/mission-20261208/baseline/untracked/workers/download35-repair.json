@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "worker_id": "download35-repair",
+  "subtask": "R35",
+  "recorded_at_utc": "2026-12-07T20:29:33.911Z",
+  "status": "REPAIRED_WITH_BOUNDED_VERIFICATION_BACKUP_UNCONFIRMED",
+  "output": "workers/download35-repair.json",
+  "finding_refs": [
+    "R17-03",
+    "R17-04"
+  ],
+  "source_audit": {
+    "path": "audit/reality/workers/source-audit-r17.json",
+    "sha256": "07ace0de629f6c7b5818c0c548640736525c4070b8deef565d4737aae1586d42",
+    "retained_binding": "audit/reality/raw/download35/r17-input-binding.json"
+  },
+  "ownership": {
+    "production_files": [
+      "bridge-pkg/bin/download-and-run.js",
+      "transfer/bin/download-and-run.js"
+    ],
+    "new_support_files": [
+      "scripts/reality/test_download35.cjs",
+      "scripts/reality/download35_job.py",
+      "scripts/reality/download35_driver.py"
+    ],
+    "report": "workers/download35-repair.json",
+    "evidence_subtree": "audit/reality/raw/download35/**",
+    "other_production_files_written": 0,
+    "package_manifest_or_lock_writes": 0,
+    "git_writes": 0,
+    "deployments": 0,
+    "live_installs": 0,
+    "public_cdn_requests": 0,
+    "real_native_child_executions": 0
+  },
+  "preimages": {
+    "captured_before_edits": true,
+    "files": [
+      {
+        "path": "bridge-pkg/bin/download-and-run.js",
+        "preimage": "audit/reality/raw/download35/preimages/bridge-pkg__bin__download-and-run.js",
+        "bytes": 6050,
+        "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7"
+      },
+      {
+        "path": "transfer/bin/download-and-run.js",
+        "preimage": "audit/reality/raw/download35/preimages/transfer__bin__download-and-run.js",
+        "bytes": 6050,
+        "sha256": "75df43c007fe0af444bcf3429b63333511f26036e8144d573e9a03439fb59ce7"
+      }
+    ]
+  },
+  "final_source_binding": [
+    {
+      "path": "bridge-pkg/bin/download-and-run.js",
+      "bytes": 8793,
+      "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+      "read_back_matches_verified_receipts": true
+    },
+    {
+      "path": "transfer/bin/download-and-run.js",
+      "bytes": 8793,
+      "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+      "read_back_matches_verified_receipts": true
+    }
+  ],
+  "support_binding": [
+    {
+      "path": "scripts/reality/test_download35.cjs",
+      "bytes": 20491,
+      "sha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30"
+    },
+    {
+      "path": "scripts/reality/download35_job.py",
+      "bytes": 3171,
+      "sha256": "57aa2889ec4b2a07550af26d6d4015cd4a90e619bb7892a479a5051a03974b89"
+    },
+    {
+      "path": "scripts/reality/download35_driver.py",
+      "bytes": 5156,
+      "sha256": "a447e35773f8147a4ec429297b34aa20407028c53352085445af3588d1a122ff"
+    }
+  ],
+  "implemented_contract": {
+    "trust": "Explicit operator pin FABRIC_BRIDGE_SHA256: exactly 64 hexadecimal characters for VERSION=1.0.0 and the detected platform/architecture, normalized and captured once. Obtain this digest independently from a trusted channel. No shipped artifact hashes were invented and no mutable CDN checksum is fetched or trusted.",
+    "absent_or_invalid_pin": "Fail nonzero before network or native spawn. --help/--version remain informational.",
+    "cache": "HOME/.fabric-bridge/bin/1.0.0/<os>-<arch>/<expected-sha256>/fabric-bridge[.exe]. Legacy shared executables are ignored. Every cache hit is hashed, and the selected final path is rehashed immediately before spawn.",
+    "download": "Unique private staging directory in the final cache filesystem; exclusive-create mode 0600 file; streamed size bound; SHA-256 verification; chmod 0500 and fsync; atomic rename; staging cleanup. No direct final-file streaming, and failed rename/download preserves the prior final file.",
+    "transport": {
+      "https_only": true,
+      "credential_bearing_urls_rejected": true,
+      "max_redirects": 3,
+      "idle_timeout_ms": 10000,
+      "total_download_deadline_ms": 30000,
+      "max_bytes": 67108864,
+      "certificate_policy": "Node normal certificate/hostname validation; no insecure connection override or protocol fallback."
+    },
+    "failures": "Missing trust, cache I/O error, digest mismatch, HTTP/stream/disk error, incomplete body, oversized response, redirect violation, timeout, rename error, cleanup error, or download interruption causes nonzero failure without launching unverified bytes. SIGINT/SIGTERM abort staging, including cancellation at the publication boundary. Child signal exits do not become success."
+  },
+  "verification": {
+    "scope": "Deterministic VM fixtures replace HTTPS and native spawn; filesystem behavior uses isolated temporary directories. No public network fixture, live installation, or native binary execution.",
+    "final_jobs": 20,
+    "final_job_exit_codes_all_zero": true,
+    "maximum_cpus_per_job": 2,
+    "all_remote_scratch_directories_removed": true,
+    "fixture_expectations": 110,
+    "unexpected_results": 0,
+    "candidate_passes": 92,
+    "expected_original_failures": 12,
+    "expected_negative_control_failures": 6,
+    "syntax_checks": [
+      {
+        "path": "bridge-pkg/bin/download-and-run.js",
+        "returncode": 0,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "path": "transfer/bin/download-and-run.js",
+        "returncode": 0,
+        "sha256": "494c84772174d0edce26f8210594f58effd769f1b28066d44c097793fcc1018d",
+        "stderr": "",
+        "stdout": ""
+      },
+      {
+        "path": "scripts/reality/test_download35.cjs",
+        "returncode": 0,
+        "sha256": "6555a85119f3bfe358c838036bd0d3ec3e45011dd8cade0e65c15c231ee94b30",
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "causal_pairs": [
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "poisoned-cache",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "missing-pin",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "checksum-unavailable",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "mutable-cdn-self-attestation",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "direct-final-write",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "bridge-pkg/bin/download-and-run.js",
+        "fixture": "connection-deadline",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "poisoned-cache",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "missing-pin",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "checksum-unavailable",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "mutable-cdn-self-attestation",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "direct-final-write",
+        "originalFailed": true,
+        "candidatePassed": true
+      },
+      {
+        "target": "transfer/bin/download-and-run.js",
+        "fixture": "connection-deadline",
+        "originalFailed": true,
+        "candidatePassed": true
+      }
+    ],
+    "independent_controls": [
+      "Known external SHA-256 test vector abc = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad.",
+      "Two-stage cache/exec integrity bypass mutant must fail the refusal assertion.",
+      "Download/exec digest-verification bypass mutant must fail the refusal assertion.",
+      "HTTPS-policy bypass mutant must fail the refusal assertion.",
+      "Deterministic ENOSPC write callback, explicit cleanup-denial signals, prepublication observer, concurrent invocations, tamper-after-publication, and SIGINT/SIGTERM fixtures."
+    ],
+    "covered_behaviors": [
+      "verified-download",
+      "other-platform-not-reused",
+      "missing-location",
+      "wrong-content-length",
+      "directory-cleanup-error-reported",
+      "verified-cache-offline",
+      "windows-arm64-key",
+      "http-error-cleanup",
+      "empty-body",
+      "sigterm-aborts-and-cleans",
+      "cache-rehash-after-tamper",
+      "unsupported-platform",
+      "tls-error-no-fallback",
+      "response-error",
+      "sigint-aborts-and-cleans",
+      "uppercase-pin",
+      "https-redirect",
+      "declared-size-limit",
+      "idle-timeout",
+      "signal-at-publication-refused",
+      "malformed-pin",
+      "relative-redirect",
+      "streaming-size-limit",
+      "total-body-deadline",
+      "reverify-published-path",
+      "trailing-newline-pin",
+      "http-downgrade-refused",
+      "concurrent-downloads",
+      "disk-error",
+      "no-partial-observer",
+      "wrong-pin",
+      "redirect-credentials-refused",
+      "malformed-length",
+      "atomic-rename-error-preserves-old",
+      "child-spawn-error",
+      "old-version-not-reused",
+      "redirect-loop-bounded",
+      "truncated-response",
+      "cleanup-error-reported",
+      "child-signal-nonzero",
+      "poisoned-cache",
+      "missing-pin",
+      "checksum-unavailable",
+      "mutable-cdn-self-attestation",
+      "direct-final-write",
+      "connection-deadline"
+    ],
+    "source_and_fixture_receipt_hashes_match_current_files": true,
+    "job_helper_base64_matches_tasks_file": true,
+    "final_receipts": "audit/reality/raw/download35/receipts",
+    "summary": "audit/reality/raw/download35/receipts/execution-summary.json"
+  },
+  "offload": {
+    "small_stage": "audit/reality/raw/download35/download35-stage",
+    "fleet_attempt": {
+      "jobs": 20,
+      "distinct_hosts": 20,
+      "runtime_absent_hosts": 19,
+      "retained": "audit/reality/raw/download35/attempt-1",
+      "runtime_installations": 0
+    },
+    "final_execution": "All twenty logical shards ran on the offload head existing Node v22.22.1 runtime, with at most two explicit affinity CPUs per job; this is not twenty-node successful test execution.",
+    "commands": [
+      "ms-offload \"msc rs batch --tasks-file tasks.txt\" (launched by the head driver; twenty independent jobs)",
+      "ms-offload -Cmd \"msc status && python3 scripts/reality/download35_driver.py --head-fallback\"",
+      "ms-pull"
+    ],
+    "fleet_status_issue": "msc status emits fleet.py KeyError: studio; it still returns control and the batch/fallback results are separately retained.",
+    "intermediate_results": "audit/reality/raw/download35/orchestration-notes.json"
+  },
+  "evidence": {
+    "hash_manifest": "audit/reality/raw/download35/sha256-manifest.json",
+    "hash_manifest_sha256": "4580c5f0301fabe21f30f5be074a7692e549d502e99029cd0e51dcdddfc95e6c",
+    "artifact_count": 136,
+    "failed_and_intermediate_attempts_preserved": [
+      "audit/reality/raw/download35/attempt-1",
+      "audit/reality/raw/download35/attempt-2",
+      "audit/reality/raw/download35/attempt-3",
+      "audit/reality/raw/download35/attempt-4"
+    ]
+  },
+  "backup": {
+    "status": "UNCONFIRMED",
+    "receipt": "audit/reality/raw/download35/backup.json",
+    "observed": {
+      "requestedTool": "ms-sync",
+      "executable": "/usr/local/bin/ms-sync",
+      "localWindowsExecutableFound": false,
+      "scope": "/root/projects/download35-stage",
+      "recordedAt": 1796675210.9480658,
+      "status": "failed",
+      "error": "TimeoutExpired(['/usr/local/bin/ms-sync'], 90)"
+    }
+  },
+  "limitations": [
+    "No independent release digest was supplied; functional commands now intentionally require the operator pin. The existing mutable artifact URL is only a byte transport, not a trust source.",
+    "Transport and child process behavior were mocked. Real CDN/TLS integration, trusted binary availability, real native startup, and cross-platform rename/spawn behavior remain untested. Windows/ARM64 paths were simulated on Linux.",
+    "Only the recorded Node 22 runtimes were exercised; compatibility with other package runtimes was not established.",
+    "Cache files and their parent directories must remain under operator control. A malicious same-user/administrator mutation after the final hash and before spawn is not eliminated by this portable path-based launcher.",
+    "SIGKILL/power loss can leave a private staging directory; such leftovers are never used as cache entries.",
+    "The Google Drive backup command timed out; successful backup was not verified."
+  ],
+  "production_ready_claim": false
+}

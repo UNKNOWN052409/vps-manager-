@@ -1,0 +1,414 @@
+{
+  "objective": "OMEGAVPS bounded storage security repair and storage HTTP extension",
+  "captured_utc": "2026-12-08T10:33:50.9888680Z",
+  "implementation_status": "implemented; source frozen for main-owned validation",
+  "validation_status": "pending; no tests or builds executed by this extension",
+  "repository": "D:\\all project\\vps manager-latest",
+  "separate_runtime_fork": false,
+  "remote_validation_source": "/root/projects/omega-objective-20261208/source-interim/repo",
+  "remote_source_sync": "not performed by this agent; main must integrate listed source snapshots before validation",
+  "scope": [
+    "sentry/internal/storage/**",
+    "sentry/cmd/agent/main.go: only advertiseStorage/startStorageServer/handleStorageRequest, adjacent storage comments, obsolete path import",
+    "new sentry/cmd/agent/storage_http*.go",
+    "new artifacts under audit/reality/objective-20261208/storage/**"
+  ],
+  "writes_outside_scope": [],
+  "destructive_repo_operations": [],
+  "remote_deployment": false,
+  "changed_paths": [
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "phase": "http-extension",
+      "sha256": "2f7dce00ad7030f1ea70f003a80dee325cb1e8713019710d45292dcf17096bef",
+      "bytes": 94152,
+      "integration_snapshot": "source-overlay/sentry/cmd/agent/main.go"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http.go",
+      "phase": "http-extension",
+      "sha256": "c0f7238e654f760a75207048573982c08eb210f579f38fe86537fd6c1cfcf49d",
+      "bytes": 15159,
+      "integration_snapshot": "source-overlay/sentry/cmd/agent/storage_http.go"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "phase": "http-extension",
+      "sha256": "9c7d6c36c2c349c89ba6359ef932aa640cb88f9984b9cbfa71ec8695c84ed6cb",
+      "bytes": 20071,
+      "integration_snapshot": "source-overlay/sentry/cmd/agent/storage_http_test.go"
+    },
+    {
+      "path": "sentry/internal/storage/http_access.go",
+      "phase": "http-extension",
+      "sha256": "6da15d01b29beb0b304ac0118fabd3cb53276e88c35344defbcd19b6913aa3b0",
+      "bytes": 3501,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/http_access.go"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "phase": "http-extension",
+      "sha256": "4c10e525e862a1a21a81371990b482148589bba577b0a347060497990dab3fd0",
+      "bytes": 5140,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/http_access_test.go"
+    },
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "phase": "prior-storage-repair",
+      "sha256": "a129c05c000a530b5682d5e8454ae209d0d6f8749822741ec290520ce5875ac4",
+      "bytes": 11953,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/manager.go"
+    },
+    {
+      "path": "sentry/internal/storage/durability.go",
+      "phase": "prior-storage-repair",
+      "sha256": "50faecdc35f0fe6fecd68edd29d43d0bd1d2f3caaab961f73958571cb17ce66c",
+      "bytes": 2979,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/durability.go"
+    },
+    {
+      "path": "sentry/internal/storage/durability_unix.go",
+      "phase": "prior-storage-repair",
+      "sha256": "a660fd72da4e0fb51f1ae00527888f87eb75d57eae03e94222f46b180975d05c",
+      "bytes": 485,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/durability_unix.go"
+    },
+    {
+      "path": "sentry/internal/storage/durability_windows.go",
+      "phase": "prior-storage-repair",
+      "sha256": "2d411b39c3deb9ab190e0afcc25e52e45bb271939439f53c6beb8689bbbe3338",
+      "bytes": 521,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/durability_windows.go"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "phase": "prior-storage-repair",
+      "sha256": "81896e0e9bbc1d0e40677988f7653823511571efc651008f312a96068f2943f4",
+      "bytes": 3070,
+      "integration_snapshot": "source-overlay/sentry/internal/storage/storage_security_test.go"
+    }
+  ],
+  "preserved_preimages": [
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "sha256": "d6eaf5f947f235f9f940d883182645605ddbb6e9db45449a2227137feb9acec2",
+      "manifest": "audit/reality/objective-20261208/storage/http-repair-20261208T101051228Z/preimages.json",
+      "snapshot": "audit/reality/objective-20261208/storage/http-repair-20261208T101051228Z/preimages/sentry/cmd/agent/main.go"
+    },
+    {
+      "path": "sentry/internal/storage/manager.go",
+      "sha256": "53d97eba2f01fc0ad17893b2dc3aa71b875bb17700195c19119b5278b3fe3f73",
+      "manifest": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages.json",
+      "snapshot": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages/sentry/internal/storage/manager.go"
+    },
+    {
+      "path": "sentry/internal/storage/storage38_test.go",
+      "sha256": "a3447fe46b96aa1d85b1d328025cbbe4387c09fcf1911ab7a17756459f38baa4",
+      "manifest": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages.json",
+      "snapshot": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/preimages/sentry/internal/storage/storage38_test.go",
+      "changed": false
+    }
+  ],
+  "root_cause": [
+    "Legacy agent HTTP handler bound :port with no authentication and fell back to cleartext when TLS was unavailable.",
+    "Legacy handler used string-prefix path checks plus raw OS path operations/ServeFile, permitting unsafe symlink resolution.",
+    "Legacy PUT truncated the destination, ignored io.Copy/Close failures, and returned 201 without file or directory fsync.",
+    "Current internal manager preimage already contained os.Root and atomic file publication; previous repair added directory durability and private staging protections. This extension reuses that backend instead of duplicating unchecked filesystem operations.",
+    "Nexus active HTTPBackend has no credential plumbing and ignores mutation statuses/commit acknowledgment."
+  ],
+  "exact_changes": [
+    {
+      "path": "sentry/cmd/agent/main.go",
+      "changes": [
+        "Delegate the three authorized storage methods to storage_http.go.",
+        "Remove only obsolete path import and correct adjacent storage behavior comments.",
+        "Existing unrelated modifications preserved; complete source comparison against preimage confirmed only these changes."
+      ]
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http.go",
+      "changes": [
+        "Require separate configured SENTRY_STORAGE_TOKEN, SHA256 and constant-time bearer comparison for every method.",
+        "Default bind 127.0.0.1; explicit TLS 1.2+ for non-loopback, strict configuration errors, no legacy TLS/cleartext fallback.",
+        "Explicit advertisement opt-in; only running listener advertised with TLS/auth metadata and no secrets.",
+        "Reject decoded path traversal, unsafe Windows aliases, staging names and legacy TLS filenames; constrain filesystem access through LocalBackend/os.Root.",
+        "Protect legacy and configured TLS material by file identity, including alias reads/listings.",
+        "GET/HEAD/ranges use opened file handles; directory JSON preserves Nexus field names and Unix mod_time.",
+        "PUT requires complete body, backend atomic replacement/file+directory sync; propagate cancellation/copy errors and distinguish applied durability failures.",
+        "MKCOL/recursive DELETE use root-contained backend operations and report sync failures.",
+        "Request/header/idle limits; registry tied to listener lifetime; context-driven server close."
+      ]
+    },
+    {
+      "path": "sentry/internal/storage/http_access.go",
+      "changes": [
+        "Add context-aware Stat/OpenReadFile/MakeDirectory/RemoveTree through os.Root.",
+        "Regular opened-file checks, root deletion denial, private new directories, ancestor sync for mutation success.",
+        "ErrDurability wraps post-mutation sync failures; recursive deletion does not follow external symlink children."
+      ]
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "changes": [
+        "17 meaningful handler/config/startup regression tests; negative cases include authentication, fail-closed startup, traversal, symlink escapes, truncated/interrupted/canceled PUT, visibility-before-commit, durability errors, directory cancellation, protected key aliases and advertisement."
+      ]
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "changes": [
+        "5 regression tests for symlink confinement, opened descriptor behavior after replacement, applied directory sync failures, safe recursive delete and cancellation."
+      ]
+    },
+    {
+      "paths": [
+        "sentry/internal/storage/manager.go",
+        "sentry/internal/storage/durability.go",
+        "sentry/internal/storage/durability_unix.go",
+        "sentry/internal/storage/durability_windows.go",
+        "sentry/internal/storage/storage_security_test.go"
+      ],
+      "changes": [
+        "Preserve prior storage manager repair: private staging/new-object modes, reserved staging namespace, directory/ancestor fsync, explicit unsafe opt-out, ErrDurability and 5 focused tests."
+      ]
+    }
+  ],
+  "configuration": {
+    "SENTRY_STORAGE_TOKEN": "Required 32-4096 valid bearer characters; distinct from NEXUS_AUTH_TOKEN; absent/invalid disables listener.",
+    "SENTRY_STORAGE_BIND": "Default 127.0.0.1; localhost normalized; literal IP required; non-loopback requires explicit TLS.",
+    "SENTRY_STORAGE_PORT": "Existing newAgent default 8081; HTTP config requires 1-65535.",
+    "SENTRY_STORAGE_DIR": "Existing default /opt/omegavps/mesh; trusted root configuration; put all TLS material outside export.",
+    "SENTRY_STORAGE_TLS_CERT": "Explicit PEM server certificate; both members required; storage-specific pair takes precedence.",
+    "SENTRY_STORAGE_TLS_KEY": "Explicit PEM private key outside export.",
+    "SENTRY_TLS_CERT_AND_KEY": "Existing shared explicit pair accepted only if storage-specific pair entirely absent; no generated/cached fallback.",
+    "SENTRY_STORAGE_ADVERTISE": "Default false; true requires non-loopback+TLS and ready listener. Keep false until Nexus authentication/trust/status wiring is complete.",
+    "SENTRY_STORAGE_UNSAFE_SKIP_DIRECTORY_SYNC": "Default false. Explicit true bypasses directory fsync only, weakening crash durability; required for successful Windows mutations with current platform support.",
+    "SENTRY_DISABLE_STORAGE": "Existing true disables storage listener."
+  },
+  "failure_semantics": {
+    "missing_or_wrong_auth": 401,
+    "unsafe_decoded_paths": 403,
+    "short_or_broken_upload": 400,
+    "canceled_request": 408,
+    "missing_object": 404,
+    "root_mutation": 403,
+    "unsupported_method": 405,
+    "unconfigured_handler": 503,
+    "confirmed_put": 201,
+    "confirmed_delete": 204,
+    "applied_mutation_sync_failure": {
+      "http_status": 500,
+      "header": "X-Sentry-Storage-Outcome: applied-durability-unconfirmed",
+      "instruction": "Inspect state before retrying; mutation is visible and not rolled back."
+    },
+    "external_symlink_escape": "non-2xx, without local path disclosure; os.Root errors may map to generic 500"
+  },
+  "tests": [
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPConfigSecureDefaults",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPConfigRejectsUnsafeSettings",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPConfigExplicitTLS",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPRequiresBearerForEveryMethod",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPRejectsUnsafePaths",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPRejectsSymlinkEscapes",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPPutFailurePreservesObjects",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPPutPublishesOnlyAfterCompleteUpload",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPDurabilityFailureIsNotCreated",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPGetHeadRangeAndListing",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPDirectoryMutations",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPDirectoryCancellationIsNotPartialSuccess",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPHidesTLSMaterialAndAliases",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPRejectsTLSMaterialInExport",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPAdvertisementRequiresRemoteTLSOptIn",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPHandlerUnavailableBeforeListener",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/cmd/agent/storage_http_test.go",
+      "name": "TestStorageHTTPServerFailsClosedBeforeBind",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "name": "TestHTTPAccessRejectsEscapingSymlinks",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "name": "TestHTTPAccessReadsPinnedFileAfterReplacement",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "name": "TestHTTPAccessDirectorySyncFailureReportsAppliedMutation",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "name": "TestHTTPAccessRemoveTreeProtectsRootAndExternalChildren",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/http_access_test.go",
+      "name": "TestHTTPAccessCancellationPreventsMutation",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "name": "TestPutStreamReportsPublishedObjectWhenDirectorySyncFails",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "name": "TestPutStreamSyncsPublicationAndAncestors",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "name": "TestPutStreamRejectsAndHidesReservedStagingNames",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "name": "TestNewObjectsUsePrivatePermissions",
+      "execution": "not_run"
+    },
+    {
+      "path": "sentry/internal/storage/storage_security_test.go",
+      "name": "TestUnsafeSkipDirectorySyncIsExplicit",
+      "execution": "not_run"
+    }
+  ],
+  "tests_added_http_extension": 22,
+  "tests_added_prior_repair": 5,
+  "required_validation": {
+    "owner": "main",
+    "run_duplicate_suites": false,
+    "commands_file": "validation-commands.txt",
+    "combined_test_command": "cd /root/projects/omega-objective-20261208/source-interim/repo/sentry && GOPROXY=off GOSUMDB=off GOMODCACHE=/tmp/session25-modules-20261208 go test -race -count=1 ./internal/storage ./cmd/agent",
+    "cache_status": "User reports head cache contains missing SQLite/libc; offline verification in progress, not independently verified by this agent.",
+    "actual_test_outputs": []
+  },
+  "current_evidence": [
+    {
+      "kind": "source inspection",
+      "status": "completed",
+      "details": "Current manager and agent source plus active Nexus mount call path inspected read-only. Three earlier distinct -NoSync -Head inspections returned exit 0."
+    },
+    {
+      "kind": "preservation comparison",
+      "status": "exit_0",
+      "evidence": "preservation-check.json",
+      "details": "Main preimage hash verified; only authorized storage method/import/comment differences; existing dirty storage38 tests unchanged."
+    },
+    {
+      "kind": "formatting offload",
+      "status": "failed_before_SSH_launch",
+      "evidence": "format-offload.log",
+      "details": "Wrapper raised StandardOutputEncoding is only supported when standard output is redirected; no formatting result or source rewrite applied; no retry."
+    },
+    {
+      "kind": "build/test execution",
+      "status": "not_run",
+      "details": "No local builds/tests; no remote package suite launched. Main owns combined validation."
+    },
+    {
+      "kind": "cluster probe",
+      "status": "user_reported_exit_0_all_21_slots",
+      "details": "Separate infrastructure evidence from user status checkpoint; not a claim that these storage tests passed."
+    }
+  ],
+  "nexus_followups": [
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "symbol": "TypeStorageMount",
+      "around_lines": "522-563",
+      "required": "Require TLS+bearer capability; obtain trusted per-node storage credential; pass credentials/trust to AddNode; authenticate/probe before claiming mounted."
+    },
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "symbol": "NodeStorageManager.AddNode",
+      "around_lines": "220-240",
+      "required": "Extend backend construction beyond baseURL with per-node credential and TLS trust configuration."
+    },
+    {
+      "path": "nexus/internal/mount/bridge.go",
+      "symbol": "HTTPBackend/NewHTTPBackend/OpenRead/OpenWrite/List/Mkdir/Remove/Rename",
+      "around_lines": "891-1078",
+      "required": "Bearer request helper for all requests/fallbacks; HTTPS+certificate validation and safe redirects; URL escaping; writer Close waits for checked response; mutation statuses and durability outcome propagation; protect Rename source from failed/unconfirmed destination commits."
+    }
+  ],
+  "remaining_limitations": [
+    "Nexus bearer/trust/status wiring is not implemented in authorized agent/storage scope; keep advertisement false until main completes it.",
+    "Formatting and package compile/test verification are pending; no suite pass claim.",
+    "Explicit remote certificate must have a SAN/trust chain matching the node address Nexus actually uses.",
+    "Windows directory fsync is unsupported in the current durability implementation; strict mutations may fail after applying. Unsafe opt-out sacrifices directory crash durability.",
+    "Recursive DELETE is confined but not transactional; partial failure may leave a partial tree. PUT atomicity protects object replacement, not every precreated parent directory.",
+    "The configured root and local filesystem administration are trusted. os.Root confinement is not an isolation boundary against malicious local hardlinks, mounted filesystems or a local actor racing a regular file into a special device.",
+    "Legacy newAgent still calls ensureTLSConfig(storageDir) outside the authorized method scope and may create cached self-signed material under the export; HTTP blocks its names and file aliases and never relies on it for storage TLS.",
+    "Two-minute HTTP request timeouts can interrupt large transfers; callers must wait for and inspect mutation responses.",
+    "No PROPFIND support was added; existing Nexus JSON GET listing contract is maintained.",
+    "The interim remote source has not been updated by this agent. Integrate the manifest/source overlay before running main validation."
+  ],
+  "supersedes": "audit/reality/objective-20261208/storage/repair-20261208T092443172Z/report.json: HTTP exposure was previously reported out of scope; this extension implements the authorized repair."
+}

@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "report_version": "v5",
+  "objective": "OMEGAVPS objective-20261208",
+  "date": "2026-12-08",
+  "capture_observed_at_utc": "2026-12-08T11:20:32.716315+00:00",
+  "status": "STATIC_REVIEW_COMPLETED_FOR_FIVE_REQUESTED_FILES",
+  "verdict": "FINDINGS_RECORDED; NO_RUNTIME_PASS_VERDICT",
+  "scope": {
+    "source_root": "/root/projects/omega-objective-20261208/source-final/repo",
+    "write_root": "D:\\all project\\vps manager-latest\\audit\\reality\\objective-20261208\\reconciliation\\independent-700ecb18",
+    "method": "One bounded read-only offloaded capture, followed by full static semantic review of the five captured files. Local replays used only the captured log.",
+    "remote_reader_passes": 1,
+    "reviewed_source_executions": 0,
+    "tests_run": 0,
+    "agents_spawned": 0,
+    "source_edits": 0,
+    "existing_files_overwritten": 0,
+    "semantic_files_reviewed": 5,
+    "semantic_bytes_reviewed": 84682,
+    "semantic_lines_reviewed": 1590,
+    "hash_indexing_is_not_semantic_audit": true
+  },
+  "label_definitions": {
+    "supported": "Established by captured bytes, independent hashes or static control flow; does not imply execution.",
+    "fixture-only": "Established only by a bounded fixture; no new fixture was executed in v5.",
+    "unsupported": "The examined evidence does not establish the broader capability.",
+    "contradicted": "An interpretation conflicts with explicit source fields or control flow; attribution is identified separately.",
+    "unknown": "Not determined by this pass; absence of review is not evidence of failure."
+  },
+  "snapshot_binding": {
+    "label": "supported",
+    "manifest_path": "/root/projects/omega-objective-20261208/validation-registration/source-manifest.json",
+    "expected_canonical_sha256": "53ef6c5900b466e42c639a5d64b7957c82c539a386523e8e7bc43c999d8c6b2f",
+    "observed_canonical_sha256": "53ef6c5900b466e42c639a5d64b7957c82c539a386523e8e7bc43c999d8c6b2f",
+    "canonical_hash_matches": true,
+    "canonical_algorithm": "SHA256 of UTF-8 compact JSON serialization of manifest.files with sort_keys=true and separators=(',',':'); sorting entries by path produced the same hash.",
+    "raw_manifest_sha256": "d8c215601d34a5a6ef470e0be680e80df779db45405e4b06ee3833e0e72fc80c",
+    "raw_manifest_bytes": 197045,
+    "registered_file_entries": 1138,
+    "unique_registered_paths": 1138,
+    "files_independently_hashed": 1138,
+    "file_hashes_matching_registration": 1138,
+    "duplicate_paths": 0,
+    "reported_file_problems": 0,
+    "declared_source_bytes": 9259670,
+    "manifest_and_selected_files_stable_after_capture": true,
+    "directory_closure_independently_enumerated": false,
+    "limitation": "Every listed file matched. Extra unlisted files and the ignored-file closure were not independently enumerated. The raw manifest SHA differs from the canonical entries SHA by design."
+  },
+  "reviewed_files": [
+    {
+      "path": "scripts/reality/objective_run.py",
+      "sha256": "eb43a01b6cc161252c317077f30071cbc09011ad4bc82f510624f0ccd009b135",
+      "bytes": 11231,
+      "lines": 247,
+      "semantic_review": "completed",
+      "reviewed_lines": [1, 247],
+      "scope": "Manifest algorithm, Go-event units, command deadline/output capture, process cleanup and PASS predicates.",
+      "manifest_hash_matches": true,
+      "stable_after_capture": true
+    },
+    {
+      "path": "scripts/reality/objective_probe.py",
+      "sha256": "776633891e7668dc5dea6f165fd5ec7d72464cd490d7578d69eb5ab1afa09c24",
+      "bytes": 6762,
+      "lines": 143,
+      "semantic_review": "completed",
+      "reviewed_lines": [1, 143],
+      "scope": "Visible cgroups, bwrap availability command, supplied toolchain/cache observations and unknown labels.",
+      "manifest_hash_matches": true,
+      "stable_after_capture": true
+    },
+    {
+      "path": "scripts/reality/objective_cluster.py",
+      "sha256": "30fbe0cfd04a39b139bff3447249057d9468cb989fc0436932a10932d3f8ac2f",
+      "bytes": 8033,
+      "lines": 151,
+      "semantic_review": "completed",
+      "reviewed_lines": [1, 151],
+      "scope": "Cooperative identity/resources, translated argv, source admission order, subprocess delegation and receipt acceptance.",
+      "manifest_hash_matches": true,
+      "stable_after_capture": true
+    },
+    {
+      "path": "scripts/reality/objective_plan.py",
+      "sha256": "9ec9b06ab9a514ec2f70bf66cf58274fdd5af23fe83074d0c47a77821d1f6431",
+      "bytes": 4952,
+      "lines": 92,
+      "semantic_review": "completed",
+      "reviewed_lines": [1, 92],
+      "scope": "Complete generator, source binding, job categories, attempt/retry fields and task-line emission.",
+      "manifest_hash_matches": true,
+      "stable_after_capture": true
+    },
+    {
+      "path": "scripts/reality/objective_validate.py",
+      "sha256": "911ef05ce6edfff738f4af7f3cc81a1a6344465f8f9cebec4067e1a0399e000f",
+      "bytes": 53704,
+      "lines": 957,
+      "semantic_review": "completed",
+      "reviewed_lines": [1, 957],
+      "scope": "Full validator: helper admission/staging, launcher/worker, supervision, job/build/probe gates, exports, finish and exit mapping.",
+      "manifest_hash_matches": true,
+      "stable_after_capture": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "V5-F01",
+      "severity": "high",
+      "severity_condition": "Source/helper input is not already trusted, including an accidentally substituted snapshot.",
+      "label": "supported",
+      "basis": "Static control flow; exploit fixture not executed.",
+      "title": "Source helpers execute on the supervisor before expected-source admission succeeds",
+      "evidence": [
+        {"path":"scripts/reality/objective_validate.py","lines":[82,86],"role":"load_helper executes module code"},
+        {"path":"scripts/reality/objective_validate.py","lines":[494,515],"role":"hash/copy helpers, imports at 501-502, source hash at 510, expected-hash rejection at 513-515"},
+        {"path":"scripts/reality/objective_cluster.py","lines":[51,53],"role":"runner import also precedes source-hash comparison"}
+      ],
+      "trigger": "Supply an unexpected objective_run.py with a top-level side effect while requesting the previously registered source hash.",
+      "impact": "The side effect executes with supervisor privileges before rejection. Manifest calculation also delegates to that already executed helper, so it is not an independent admission check against an adversarial helper.",
+      "boundary": "This precedes bwrap. It is not evidence of a bwrap escape. No malicious top-level behavior was found in the captured five files.",
+      "recommendation": "Verify the expected manifest and allowed helper hashes with a trusted non-executing reader before imports; keep the validating harness outside the candidate trust boundary.",
+      "reproduction_status": "NOT_EXECUTED",
+      "reproduction_recipe": "In an expendable isolated copy only, add a top-level marker write to objective_run.py, retain the original expected hash, and invoke the trusted validator. Inspect whether the marker precedes hash-mismatch rejection. No such mutation or invocation was performed here."
+    },
+    {
+      "id": "V5-F02",
+      "severity": "medium",
+      "label": "supported",
+      "basis": "Static process/session and PASS-gate analysis; fixture not executed.",
+      "title": "Cooperative PASS does not establish descendant cleanup",
+      "evidence": [
+        {"path":"scripts/reality/objective_run.py","lines":[162,200],"role":"new-session child, timeout and killpg of original child group"},
+        {"path":"scripts/reality/objective_run.py","lines":[218,220],"role":"PASS lacks descendant accounting"},
+        {"path":"scripts/reality/objective_cluster.py","lines":[120,126],"role":"outer subprocess.call has no enclosing deadline/finally cleanup"}
+      ],
+      "trigger": "A cooperative command spawns a sleeping descendant in a new session with stdout/stderr detached, then exits zero.",
+      "impact": "The descendant is outside the original process group and need not keep the reader open. PASS conditions can be met while that descendant survives. A stalled or terminated outer runner also lacks a driver-level deadline/cleanup guarantee.",
+      "boundary": "Cooperative account execution only. The strict validator adds a private PID namespace and launcher supervision; this finding does not establish surviving strict-sandbox descendants.",
+      "recommendation": "Add bounded driver supervision and verified account-scoped descendant accounting, or limit cooperative PASS to command completion and label descendant cleanup unknown.",
+      "reproduction_status": "NOT_EXECUTED",
+      "reproduction_recipe": "Use an isolated command that starts a sleeper with start_new_session=True and DEVNULL streams, records its PID outside source, and exits zero. Check the cooperative receipt and sleeper lifetime. No fixture was run here."
+    },
+    {
+      "id": "V5-F03",
+      "severity": "medium",
+      "label": "supported",
+      "basis": "Static receipt-gate analysis; malformed receipt fixture not executed.",
+      "title": "Strict probe process/log counts can be satisfied by duplicate records",
+      "evidence": [
+        {"path":"scripts/reality/objective_validate.py","lines":[237,254],"role":"21 required checks, three group_gone process records and three before-cleanup events; no unique identities/roles"},
+        {"path":"scripts/reality/objective_validate.py","lines":[255,273],"role":"two streams per event verified; no one-to-one process/log association"}
+      ],
+      "trigger": "Retain all required PASS checks but repeat one valid process record three times and one valid stdout/stderr persistence event three times.",
+      "impact": "The gate can accept aliases of one process/log pair while reporting three processes and six verified stream references. Hashing each reference does not establish three distinct applications.",
+      "boundary": "Receipt-validation weakness. The actual infrastructure_probe.py emitter and runtime receipts were not reviewed in v5. No duplicated live receipt or failed application is alleged. All 21 required statuses still have to satisfy the gate.",
+      "recommendation": "Require expected distinct application roles and stable process/group identities, one event association per role, and distinct per-role stdout/stderr paths.",
+      "reproduction_status": "NOT_EXECUTED",
+      "reproduction_recipe": "In a copied-receipt fixture, preserve the required PASS checks and valid log bytes, but replace processes/events with three copies of one valid record. Exercise only the gate in an isolated harness. Acceptance is inferred from predicates here; the fixture was not executed."
+    },
+    {
+      "id": "V5-F04",
+      "severity": "low",
+      "label": "supported",
+      "basis": "Static exception/completion-gate analysis; fault injection not executed.",
+      "title": "Output-reader thread failure has no failure latch",
+      "evidence": [
+        {"path":"scripts/reality/objective_run.py","lines":[164,179],"role":"no reader exception-to-receipt error state"},
+        {"path":"scripts/reality/objective_run.py","lines":[199,220],"role":"terminated reader counts as reaped; PASS does not require successful EOF"},
+        {"path":"scripts/reality/objective_validate.py","lines":[344,358],"role":"strict drain also lacks captured thread-error result"},
+        {"path":"scripts/reality/objective_validate.py","lines":[406,416],"role":"thread termination used for pipe-reaping completion"}
+      ],
+      "trigger": "An exception stays confined to a drain thread while command/worker completion and the other required receipt/proof data succeed.",
+      "impact": "A terminated reader can satisfy reaping with a partial log. Hashing the captured prefix does not establish complete capture. Some I/O failures independently fail elsewhere; not every disk-full or pipe error passes.",
+      "recommendation": "Capture drain exceptions in shared error state, persist them, and fail on any reader error or absence of successful EOF.",
+      "reproduction_status": "NOT_EXECUTED",
+      "reproduction_recipe": "In an isolated harness, inject a drain-only exception after required data/markers while the command exits zero, then assert explicit drain failure. No injection was performed here."
+    }
+  ],
+  "evidence_reference_policy": "All finding paths are relative to the frozen source_root. Resolve their immutable hashes from reviewed_files by path. Line arrays are inclusive ranges in those captured bytes, not assertions of current local equality.",
+  "denominators": {
+    "source_manifest": {"unit":"registered file records","registered":1138,"hashed_and_matching":1138,"semantically_reviewed":5},
+    "objective_plan_generator": {
+      "label":"supported",
+      "evidence_path":"scripts/reality/objective_plan.py",
+      "lines":[35,84],
+      "unit":"static generated job definitions",
+      "modules":6,
+      "jobs_total":29,
+      "task_lines_if_generation_completes":29,
+      "by_purpose":{"go_build":6,"go_regular_test":6,"go_vet":6,"go_race_test":2,"go_fuzz":3,"python_unittest":2,"instruction_policy":1,"node":3},
+      "by_runner_kind":{"go-test":11,"command":18},
+      "attempts_per_definition":1,
+      "registered_retries":0,
+      "limitation":"Generated external plan/tasks and execution receipts were not read. One task line per definition does not establish exactly-once execution."
+    },
+    "strict_build_subcommand": {"label":"supported","evidence_path":"scripts/reality/objective_validate.py","lines":[766,815],"unit":"binary targets","targets":["nexus","sentry"],"total":2,"executed_here":0},
+    "strict_probe_gate": {
+      "label":"supported",
+      "evidence_path":"scripts/reality/objective_validate.py",
+      "lines":[237,273],
+      "required_check_declaration_count":21,
+      "process_records":3,
+      "before_cleanup_events":3,
+      "streams_per_event":2,
+      "stream_references":6,
+      "uniqueness_established_by_gate":false,
+      "external_check_implementations_reviewed":false,
+      "actual_runtime_counts_verified_here":false
+    },
+    "go_event_counts": {
+      "label":"supported",
+      "evidence_path":"scripts/reality/objective_run.py",
+      "lines":[98,119],
+      "unit":"parsed Go JSON completion events, with separate named/root/subtest and package units",
+      "distinct_test_population_preregistered_by_generator":false,
+      "limitation":"No expected distinct Go package/test/subtest or Python/Node test-case population was reconciled in v5. No runtime count is inferred from positive event counts."
+    }
+  },
+  "boundary_assessments": [
+    {
+      "label":"supported",
+      "subject":"cooperative worker labeling",
+      "evidence_path":"scripts/reality/objective_cluster.py",
+      "lines":[104,118],
+      "finding":"Explicit COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX, network_isolated=false and mounts_readonly_enforced=false. Supplied compiler is not independently attested. Identity/resource checks do not claim strict mount/network isolation."
+    },
+    {
+      "label":"supported",
+      "subject":"strict build/probe design",
+      "evidence_path":"scripts/reality/objective_validate.py",
+      "line_ranges":[[186,201],[490,493],[629,668],[702,725],[840,855]],
+      "finding":"Requires bwrap without unsafe fallback, private namespaces and read-only source/runner/toolchain/cache. Requires identity, namespace and mount proof; bounds launcher time/output and checks source/helper/compiler stability. This is static design evidence, not newly executed isolation proof."
+    },
+    {
+      "label":"supported",
+      "subject":"availability probe honesty",
+      "evidence_path":"scripts/reality/objective_probe.py",
+      "lines":[93,143],
+      "finding":"Reports availability from a small bwrap /usr/bin/true command and visible cgroups, with unknown hidden ancestors/physical independence. Observational probe exit zero is not strict validation PASS."
+    },
+    {
+      "label":"unknown",
+      "subject":"independent compiler and full module-cache attestation",
+      "evidence_path":"scripts/reality/objective_validate.py",
+      "lines":[545,561],
+      "finding":"Supplied compiler/version identity is recorded with independently_verified=false. Version-file and selected go.mod hashes in objective_probe.py do not attest a compiler or verify the complete module cache. The separately reported go-mod-verify receipt was not examined."
+    },
+    {
+      "label":"unknown",
+      "subject":"physical host independence, hidden ancestor limits and WAN behavior",
+      "finding":"No physical topology or WAN measurements were established. Machine/container identity and visible cgroups cannot supply the missing evidence."
+    },
+    {
+      "label":"unsupported",
+      "subject":"production readiness, exactly-once execution or global shared RAM",
+      "finding":"The examined source and read-only pass do not establish these capabilities. Source hashes, task definitions and bounded namespace checks do not supply that evidence."
+    },
+    {
+      "label":"contradicted",
+      "subject":"interpreting cooperative execution as strict network/mount isolation",
+      "attribution":"Rejected interpretation only; the reviewed cooperative script explicitly disclaims it.",
+      "evidence_path":"scripts/reality/objective_cluster.py",
+      "lines":[104,114],
+      "finding":"Its receipt explicitly sets network_isolated and mounts_readonly_enforced to false."
+    }
+  ],
+  "open_gaps": [
+    "Resolve or explicitly constrain pre-import source/helper trust (V5-F01).",
+    "Verify cooperative descendant cleanup and an outer deadline separately from strict PID-namespace cleanup (V5-F02).",
+    "Bind strict process, application and log identities one to one (V5-F03).",
+    "Propagate drain-thread errors into failure receipts (V5-F04).",
+    "Independently enumerate unlisted/ignored files if full directory closure is claimed.",
+    "Examine actual generated registration and execution receipts before runtime PASS, unique-task, retry or test-population claims.",
+    "Inspect infrastructure_probe.py check implementations before treating its 21 status fields as independent verification of check semantics.",
+    "Obtain independent compiler provenance and the separate cache-verification receipt if those claims are required."
+  ],
+  "unreviewed_in_v5": [
+    "Other 1,133 registered files: hashes verified, semantics not audited.",
+    "infrastructure_probe.py and REQUIRED_CHECKS implementations; application/test behavior and Python/Node test bodies.",
+    "Actual external plan/tasks; scheduler runs; fresh architecture/stress/preflight/build/probe receipts and cleanup observations.",
+    "Current local source equality with frozen remote files; physical topology; extra unlisted files.",
+    "Historical/prototype/architecture v3 denominators were not reopened or changed in this source-only pass."
+  ],
+  "prior_record_preservation": {
+    "v4":"Acknowledged availability-only/incomplete failure remains a failure. No v4 artifact was edited or reclassified as successful.",
+    "v3":"No v3 architecture artifact or verdict was changed or newly verified.",
+    "new_version_does_not_erase_prior_failure":true
+  },
+  "raw_inputs": {
+    "reader":"source-reader.v5.py",
+    "captured_source_and_transport":"source-reader.v5.log",
+    "machine_readable_capture_receipt":"source-inputs.v5.json",
+    "artifact_hash_receipt":"source-review.v5.receipt.json",
+    "reader_semantic_marker":"semantic_review_completed_by_reader=false is correct: the reader only captured bytes. This separate v5 report records the subsequent assistant semantic review of five files."
+  },
+  "reproduction": {
+    "read_only_command":"See source-review.v5.md for the exact saved-reader command using the full ms-offload.ps1 path with -NoSync -Head.",
+    "rerun_performed":false,
+    "finding_fixtures":"Unexecuted isolated-fixture suggestions only; no source mutations or new execution evidence."
+  }
+}

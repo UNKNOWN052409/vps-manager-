@@ -1,0 +1,92 @@
+{
+  "mission": "M07-FLEET",
+  "status": "implemented_source_only",
+  "repository": "D:/all project/vps manager-latest",
+  "changed_paths": [
+    "D:/all project/vps manager-latest/nexus/internal/fleet/registry.go",
+    "D:/all project/vps manager-latest/nexus/internal/fleet/command_deadline_test.go",
+    "D:/all project/vps manager-latest/audit/reality/mission-20261208/M07-FLEET.json"
+  ],
+  "implementation": [
+    "Install the 60-second pending-result safety timer only when ctx.Deadline reports no deadline.",
+    "Use the existing context.AfterFunc cancellation callback as the sole local timeout authority for explicit caller deadlines, both shorter and longer than 60 seconds.",
+    "Extract startPendingLocked to share the actual dispatch lifecycle setup with isolated virtual-time tests; no production global hooks or injected clocks were added.",
+    "Keep duplicate-ID rejection, origin binding, write-commit gates, binary encoding, observer behavior and pending identity guards unchanged."
+  ],
+  "original_vs_fixed_prediction": {
+    "longer_deadline": {
+      "input": "A pending command has a two-minute caller deadline and no earlier result or cancellation.",
+      "original": "The unconditional local timer removes it at 60 seconds and returns command timed out after 60s.",
+      "fixed": "It remains pending at 60 seconds and immediately before two minutes, then returns context deadline exceeded at the caller deadline. No fallback timer is allocated."
+    },
+    "shorter_deadline": {
+      "input": "A pending command has a five-second caller deadline.",
+      "original": "The context callback normally wins at five seconds, but an unnecessary 60-second timer was also installed.",
+      "fixed": "The context callback completes it at five seconds with no redundant fallback timer and no later second result."
+    },
+    "no_deadline": {
+      "input": "The context is Background or a cancellable context with no deadline.",
+      "original": "The pending command times out at 60 seconds unless it completes or is cancelled sooner.",
+      "fixed": "The same 60-second safety fallback and timeout output are retained."
+    },
+    "cleanup": {
+      "original": "Completion paths already guard timer.Stop with a nil check and stop context callbacks.",
+      "fixed": "Those paths remain unchanged and support nil timers for explicit deadlines. Cancellation removes the pending entry; successful or local completion stops callbacks and rejects repeated or late completion."
+    }
+  },
+  "test_names": [
+    "TestSendCommandMultiplexedContextDeadlineTimerSelection",
+    "TestCommandDeadlineLongerThanSafetyFallback",
+    "TestCommandDeadlineShorterThanSafetyFallback",
+    "TestCommandDeadlineWithoutDeadlineFallback",
+    "TestCommandDeadlineCancellationCleanup",
+    "TestCommandResultStopsDeadlineCallbacks"
+  ],
+  "test_design": [
+    "Use testing/synctest, available under the module's go 1.25.0 directive, for exact before/at deadline and fallback boundary assertions.",
+    "All 60-second and multi-minute time.Sleep calls occur inside synctest.Test and advance virtual time; no 60-second wall-clock sleep was added.",
+    "Use the existing queuedCancelPair WebSocket helper to verify that the public dispatch API selects the correct lifecycle and returns the same pending result channel.",
+    "Cover Background and cancellable no-deadline contexts, deadline and no-deadline cancellation, origin-bound and finishPending completion, nil timers, stopped callbacks, stopped fallback timers, pending cleanup and exact-one-result behavior.",
+    "Existing queued cancellation, origin-binding and duplicate-ID tests remain unchanged and must be included in the centralized validation batch."
+  ],
+  "source_only_validation": {
+    "mode": "Source inspection and targeted edits only; no execution.",
+    "confirmed_from_source": [
+      "finishPending checks pr.timer != nil before Stop, so an explicit deadline's nil timer is permitted.",
+      "DeliverResultFrom and cancelPendingConnLocked also guard nil timers and stop context callbacks.",
+      "Duplicate-ID rejection still precedes lifecycle installation under pendingMu.",
+      "The queued writer's context, pending identity and current connection gates are untouched.",
+      "New test helpers isolate lifecycle setup without opening sockets inside synctest bubbles or adding production globals."
+    ],
+    "tests_executed": false,
+    "compiler_executed": false,
+    "formatter_executed": false,
+    "shell_executed": false,
+    "offload_executed": false,
+    "network_executed": false
+  },
+  "validation_commands": {
+    "execution_owner": "Main's single centralized source-bound cluster batch after all writers stop; these commands were not run here.",
+    "working_directory": "D:/all project/vps manager-latest/nexus (use its synchronized Linux equivalent on the cluster)",
+    "tasks": [
+      {
+        "name": "fleet-format-check",
+        "command": "gofmt -l internal/fleet/registry.go internal/fleet/command_deadline_test.go",
+        "pass_condition": "No output."
+      },
+      {
+        "name": "fleet-deadline-and-preservation-regressions",
+        "command": "go test -race -count=1 -timeout=120s ./internal/fleet -run 'Test(SendCommandMultiplexedContext|CommandDeadline|CommandResultStopsDeadlineCallbacks|QueuedCommandCancellationBeforeWriteProperty|ResultOrigin|PendingIdentityGuard)'",
+        "pass_condition": "All selected tests pass under Go 1.25 or newer."
+      },
+      {
+        "name": "fleet-package-tests",
+        "command": "go test -count=1 -timeout=180s ./internal/fleet",
+        "pass_condition": "The complete fleet package test suite passes."
+      }
+    ]
+  },
+  "blockers": [
+    "Compilation, formatting, race detection and runtime behavior are unverified because this writer was explicitly restricted to dedicated source tools. Main must run the centralized cluster validation batch after writers stop."
+  ]
+}

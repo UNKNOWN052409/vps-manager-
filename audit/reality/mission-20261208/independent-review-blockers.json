@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "independent_production_repair_reviews": {"fleet":"M07-FLEET-review.json","telemetry":"M07-TELEMETRY-review.json","outcome":"No confirmed source-level findings; runtime checks required"},
+  "failed_agents": [
+    {"task":"M05-EVIDENCE","status":"FAILED","cause":"Upstream HTTP 400","completed_report":false},
+    {"task":"M08-EVIDENCE-REVIEW","status":"FAILED","cause":"Upstream HTTP 400 request_loop_detected","completed_report":false}
+  ],
+  "interpretation":"Neither failed agent counts as completed validation or independent approval. Main must reconcile raw job evidence, while retaining the missing independent runner-review gate."
+}

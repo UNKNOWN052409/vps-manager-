@@ -1,0 +1,172 @@
+{
+  "argv": [
+    "/tmp/fabric-audit-tools/go/bin/go",
+    "test",
+    "-race",
+    "-json",
+    "-count=1",
+    "-timeout=540s",
+    "./internal/fleet"
+  ],
+  "attempts": 1,
+  "child_usage": {
+    "max_rss_kib": 740980,
+    "max_rss_scope": "process-wide cumulative child high-water mark; not a per-job delta",
+    "system_cpu_seconds": 25.850927,
+    "user_cpu_seconds": 170.744508
+  },
+  "cwd": "nexus",
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOCACHE": "/var/tmp/omv-05tfcng8/check/cache",
+    "GOFLAGS": "-mod=readonly -p=2 -buildvcs=false",
+    "GOMAXPROCS": "2",
+    "GOMODCACHE": "/tmp/session25-modules-20261208",
+    "GOPROXY": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "/tmp/omegavps-reality-c087746e30123b497026/go.work"
+  },
+  "exit_code": 1,
+  "finished_utc": "2026-12-08T18:05:48.128199+00:00",
+  "go_events": {
+    "counts": {
+      "fail": 1,
+      "package_fail": 1,
+      "package_pass": 0,
+      "package_skip": 0,
+      "pass": 109,
+      "skip": 0
+    },
+    "denominator": "named Go test/subtest completion events; package events reported separately",
+    "root_test_counts": {
+      "fail": 1,
+      "pass": 45,
+      "skip": 0
+    },
+    "skipped": [],
+    "subtest_counts": {
+      "fail": 0,
+      "pass": 64,
+      "skip": 0
+    }
+  },
+  "id": "fleet-race",
+  "log_bytes": 130537,
+  "log_sha256": "876d2a0e12608a91a2a4d8c98898947e493b3fa7dcb83cb60ccc1e36eccece5d",
+  "output_limit_bytes": 16777216,
+  "output_overflow": false,
+  "output_reader_reaped": true,
+  "resource_observation": {
+    "affinity": [
+      0,
+      1
+    ],
+    "cgroup_membership": "0::/user.slice/user-0.slice/session-11734.scope",
+    "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+    "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+    "disk_available_bytes": 143695790080,
+    "hostname": "vps-5a8c6940",
+    "kernel": "7.0.0-34-generic",
+    "logical_cpu_count": 12,
+    "meminfo": "MemTotal:       32859432 kB\nMemFree:         2879344 kB\nMemAvailable:   15271676 kB\nBuffers:          230396 kB\nCached:         18070240 kB\nSwapCached:       229024 kB\nActive:         12246352 kB\nInactive:       14529040 kB\nActive(anon):    8389128 kB\nInactive(anon):  6714052 kB\nActive(file):    3857224 kB\nInactive(file):  7814988 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1426832 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             19520 kB\nWriteback:             0 kB\nAnonPages:       8258704 kB\nMapped:           342016 kB\nShmem:           6641740 kB\nKReclaimable:    1174352 kB\nSlab:            2303600 kB\nSReclaimable:    1174352 kB\nSUnreclaim:      1129248 kB\nKernelStack:       85980 kB\nPageTables:       376420 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25684460 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      135636 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    407552 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4524 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+    "observed_utc": "2026-12-08T18:03:53.067511+00:00",
+    "physical_host_independence": "UNKNOWN",
+    "reserved_physical_capacity": "NOT_ESTABLISHED",
+    "rlimits": {
+      "RLIMIT_AS": [
+        -1,
+        -1
+      ],
+      "RLIMIT_NOFILE": [
+        4096,
+        65535
+      ],
+      "RLIMIT_NPROC": [
+        116846,
+        116846
+      ]
+    },
+    "schema": 1,
+    "visible_ancestor_limits": [
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 9934248\nuser_usec 4502380\nsystem_usec 5431867\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "188256256",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-11734.scope",
+        "pids.current": "66",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 127913589493\nuser_usec 93287319851\nsystem_usec 34626269641\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "20106207232",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+        "pids.current": "366",
+        "pids.max": "77118",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 128914505511\nuser_usec 93811072598\nsystem_usec 35103432913\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "20126007296",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice",
+        "pids.current": "372",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": null,
+        "cpu.stat": "usage_usec 205697968985\nuser_usec 111365093012\nsystem_usec 94332875972\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": null,
+        "memory.max": null,
+        "memory.swap.max": null,
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup",
+        "pids.current": null,
+        "pids.max": null,
+        "version": 2
+      }
+    ]
+  },
+  "schema": 1,
+  "source_file_count": 883,
+  "source_sha256_after": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_sha256_before": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_sha256_expected": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "source_unchanged": true,
+  "started_utc": "2026-12-08T18:03:53.061097+00:00",
+  "status": "FAIL",
+  "timeout_seconds": 600,
+  "uid": 65534,
+  "wall_seconds": 115.067006
+}

@@ -1,0 +1,164 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "attempts": 1,
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/var/tmp/omv-05tfcng8/check/cache",
+    "GOENV": "off",
+    "GOFLAGS": "-mod=readonly -p=2 -buildvcs=false",
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "768MiB",
+    "GOMODCACHE": "/tmp/session25-modules-20261208",
+    "GOOS": "linux",
+    "GOPATH": "/var/tmp/omv-05tfcng8/check/go",
+    "GOPROXY": "off",
+    "GOROOT": "/tmp/fabric-audit-tools/go",
+    "GOSUMDB": "off",
+    "GOTELEMETRY": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "/tmp/omegavps-reality-c087746e30123b497026/go.work",
+    "HOME": "/var/tmp/omv-05tfcng8/check/home",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/tmp/omega-objective-tools/nodebin:/tmp/fabric-audit-tools/go/bin:/usr/local/bin:/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TMPDIR": "/tmp/om-k3wu5h7s"
+  },
+  "gid": 65534,
+  "gomod_sum_verification": "separate go-mod-verify receipt; downloads disabled here",
+  "groups": [],
+  "id": "fleet-race",
+  "input_plan_sha256": "ffa3008fe26d3dd438e1ef5407c157b2b75c15668babc0966d626ac393ecc017",
+  "isolation": "COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX",
+  "mounts_readonly_enforced": false,
+  "network_isolated": false,
+  "original_argv": [
+    "/toolchain/bin/go",
+    "test",
+    "-race",
+    "-json",
+    "-count=1",
+    "-timeout=540s",
+    "./internal/fleet"
+  ],
+  "proc_status": "Name:\tpython3\nUmask:\t0022\nState:\tR (running)\nTgid:\t4162961\nNgid:\t0\nPid:\t4162961\nPPid:\t4162930\nTracerPid:\t0\nUid:\t65534\t65534\t65534\t65534\nGid:\t65534\t65534\t65534\t65534\nFDSize:\t64\nGroups:\t \nNStgid:\t4162961\nNSpid:\t4162961\nNSpgid:\t4162885\nNSsid:\t4162607\nKthread:\t0\nVmPeak:\t   34372 kB\nVmSize:\t   34372 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t   24216 kB\nVmRSS:\t   24216 kB\nRssAnon:\t   11572 kB\nRssFile:\t   12644 kB\nRssShmem:\t       0 kB\nVmData:\t   12580 kB\nVmStk:\t     132 kB\nVmExe:\t    3608 kB\nVmLib:\t    7464 kB\nVmPTE:\t     108 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t0/116846\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000001001000\nSigCgt:\t0000000000000002\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\t003\nCpus_allowed_list:\t0-1\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t5\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+  "resources": {
+    "affinity": [
+      0,
+      1
+    ],
+    "cgroup_membership": "0::/user.slice/user-0.slice/session-11734.scope",
+    "cgroup_mountinfo": "45 42 0:29 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:7 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting",
+    "cgroup_scope": "visible paths only; hidden ancestors are unknown",
+    "disk_available_bytes": 143695802368,
+    "hostname": "vps-5a8c6940",
+    "kernel": "7.0.0-34-generic",
+    "logical_cpu_count": 12,
+    "meminfo": "MemTotal:       32859432 kB\nMemFree:         2896152 kB\nMemAvailable:   15288380 kB\nBuffers:          230396 kB\nCached:         18070204 kB\nSwapCached:       229024 kB\nActive:         12197024 kB\nInactive:       14529004 kB\nActive(anon):    8339868 kB\nInactive(anon):  6714052 kB\nActive(file):    3857156 kB\nInactive(file):  7814952 kB\nUnevictable:       12144 kB\nMlocked:            8144 kB\nSwapTotal:       8388604 kB\nSwapFree:        1426832 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             19504 kB\nWriteback:             0 kB\nAnonPages:       8208516 kB\nMapped:           341460 kB\nShmem:           6641740 kB\nKReclaimable:    1174352 kB\nSlab:            2303264 kB\nSReclaimable:    1174352 kB\nSUnreclaim:      1128912 kB\nKernelStack:       85184 kB\nPageTables:       374332 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24818320 kB\nCommitted_AS:   25614684 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      134948 kB\nVmallocChunk:          0 kB\nPercpu:            72672 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    407552 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:            4524 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      274280 kB\nDirectMap2M:    16502784 kB\nDirectMap1G:    18874368 kB",
+    "observed_utc": "2026-12-08T18:03:52.812096+00:00",
+    "physical_host_independence": "UNKNOWN",
+    "reserved_physical_capacity": "NOT_ESTABLISHED",
+    "rlimits": {
+      "RLIMIT_AS": [
+        -1,
+        -1
+      ],
+      "RLIMIT_NOFILE": [
+        4096,
+        65535
+      ],
+      "RLIMIT_NPROC": [
+        116846,
+        116846
+      ]
+    },
+    "schema": 1,
+    "visible_ancestor_limits": [
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 9675557\nuser_usec 4283901\nsystem_usec 5391656\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "176762880",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice/session-11734.scope",
+        "pids.current": "65",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 127913317142\nuser_usec 93287107838\nsystem_usec 34626209303\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": null,
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "20094816256",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice/user-0.slice",
+        "pids.current": "365",
+        "pids.max": "77118",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": "max 100000",
+        "cpu.stat": "usage_usec 128914231956\nuser_usec 93810860320\nsystem_usec 35103371635\nnice_usec 64132658\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": "20115132416",
+        "memory.max": "max",
+        "memory.swap.max": "max",
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup/user.slice",
+        "pids.current": "371",
+        "pids.max": "max",
+        "version": 2
+      },
+      {
+        "controllers": "",
+        "cpu.max": null,
+        "cpu.stat": "usage_usec 205697177596\nuser_usec 111364674000\nsystem_usec 94332503595\nnice_usec 220962207\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+        "cpuset.cpus.effective": "0-11",
+        "mapping": "membership_relative_to_mount_root",
+        "membership": "/user.slice/user-0.slice/session-11734.scope",
+        "memory.current": null,
+        "memory.max": null,
+        "memory.swap.max": null,
+        "mount": "/sys/fs/cgroup",
+        "mount_root": "/",
+        "path": "/sys/fs/cgroup",
+        "pids.current": null,
+        "pids.max": null,
+        "version": 2
+      }
+    ]
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "toolchain_trust": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "translated_argv": [
+    "/tmp/fabric-audit-tools/go/bin/go",
+    "test",
+    "-race",
+    "-json",
+    "-count=1",
+    "-timeout=540s",
+    "./internal/fleet"
+  ],
+  "uid": 65534
+}

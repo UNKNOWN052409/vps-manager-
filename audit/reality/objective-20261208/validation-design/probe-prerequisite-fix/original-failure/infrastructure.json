@@ -1,0 +1,159 @@
+{
+  "all_capabilities_exercised": false,
+  "blocker": "sandbox namespace/runtime unavailable; supervisor stderr evidence recorded",
+  "capabilities": {
+    "mtls": {
+      "reason": "client certificate path not exercised",
+      "status": "BLOCKED"
+    },
+    "physical_multi_host": {
+      "reason": "master must orchestrate separate hosts; this runner uses one host",
+      "status": "BLOCKED"
+    },
+    "privileged_lxc_storage": {
+      "reason": "intentionally outside authorized probe scope",
+      "status": "BLOCKED"
+    }
+  },
+  "checks": {
+    "cleanup": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "device_admin_denied": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "disconnect": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "disconnect_process_stopped": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "enrollment": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "enrollment_replay": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "exec_false": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "exec_timeout": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "exec_true": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "health": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "heartbeats": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "http_admin_auth": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "http_no_auth": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "http_wrong_auth": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "isolation": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "manifest": {
+      "observed": "source/binary hashes match supplied manifest",
+      "status": "PASS"
+    },
+    "multi_peer_exec": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "nexus_process": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "sentry_processes": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "timeout_process_stopped": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    },
+    "tls_verification": {
+      "reason": "prerequisite unavailable",
+      "status": "BLOCKED"
+    }
+  },
+  "events": [],
+  "exit_code": 3,
+  "finished_unix": 1796729213.969423,
+  "metadata": {
+    "binaries": {
+      "nexus": {
+        "bytes": 31554070,
+        "path": "/artifacts/nexus",
+        "sha256": "37d21c1413ce08e98e858caaca7c4be40afcfd9204a4e4c0206f488b76b92428"
+      },
+      "sentry": {
+        "bytes": 12502252,
+        "path": "/artifacts/sentry",
+        "sha256": "083be0e3e988f6150abd933dd3cc640b785e52c06f2f90993081e5a3167263f3"
+      }
+    },
+    "build_id": "objective-53ef6c5900b466e42c639a5d64b7957c82c539a386523e8e7bc43c999d8c6b2f",
+    "bwrap_sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+    "helper_sha256": "697f7fbea335dea55acd0593355e25464bc50ce971c503d93a6dd4012ee3d399",
+    "host_id_sha256": "d158154776d4fb917c87cddec09aebc3c1502bf12bba816cb194e69ae59d9d56",
+    "manifest_sha256": "46ff9a0974c6607ac3e22a2756b536001058d6084da28cc8b5adb80420c19513",
+    "parent_netns": "net:[4026532686]",
+    "parent_pidns": "pid:[4026532684]",
+    "provenance_limit": "hash binding to supplied manifest; not independent build attestation",
+    "python_version": "3.14.4",
+    "scope": "one real Nexus and two real Sentry processes on one physical host",
+    "source_files": {
+      "nexus/cmd/server/main.go": "2c9b03918b2966ad248cf5ef5b2643e936b75884244503bc602e54e6b8a14570",
+      "nexus/cmd/server/ws.go": "ed60f378455900c770b02a62d6fec4bc66cc8648f8a424bbc767c4136fad68b9",
+      "nexus/internal/auth/auth.go": "c99f7ce592ef5872d349a2b2ec8e6f644be1707837895aeabb22a691df8668a3",
+      "nexus/internal/auth/device_credentials.go": "dd4b7937bf882632d1ba5d99d0a37ad3982348f47b5f8d3393184df439717451",
+      "nexus/internal/auth/principal.go": "c94d3a9e4b8bab9758bdf21a4fd1f2f08d738d91de1d25f2471b602da0be0d79",
+      "nexus/internal/executor/distributed.go": "9b1074aa4c6af050c6b5c7c3b0e29f4e138880507d5b022809b806d248ca407f",
+      "nexus/internal/fleet/manager.go": "14d6c2524f77ba2c3db55eff80882767057471f41d4e312bc055bcbf9c6e6fcd",
+      "nexus/internal/fleet/registry.go": "b0f5a8a56aa9e9fafb5213b5086b5a1334c15623438f38af7c6d58b3e66e0692",
+      "protocol/message.go": "7b5de8a72873d0a9f326600fbbd24db9257d0905ca8c95c1b8e247874962e28c",
+      "sentry/cmd/agent/main.go": "2f7dce00ad7030f1ea70f003a80dee325cb1e8713019710d45292dcf17096bef",
+      "sentry/cmd/agent/packetpair.go": "fb3208dd155c12e79c90d7e80fe84579a1c8d1da945cc1b31a921e0d1c5ffec9"
+    },
+    "supervisor": {
+      "deadline_or_output_bound_hit": false,
+      "output_overflow": false,
+      "pid": 4,
+      "pid_scope": "host namespace supervisor",
+      "reaped": true,
+      "returncode": 1,
+      "stderr_preview": "bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.\n",
+      "stderr_sha256": "0cbac915c0ef2eecb93813c165d1a26c50c871d181752e5e55460df7989febef"
+    }
+  },
+  "processes": [],
+  "required_checks_passed": false,
+  "schema": 1,
+  "started_unix": 1796729213.7370749,
+  "status": "BLOCKED"
+}

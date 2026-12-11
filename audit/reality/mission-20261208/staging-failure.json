@@ -1,0 +1,12 @@
+{
+  "schema":1,
+  "status":"FAILED_BEFORE_JOB_REGISTRATION",
+  "attempts":1,
+  "operation":"Reconstruct inherited source from native Git archive and dirty patch",
+  "error":"git apply rejected both source paths at their first source hunk",
+  "executed_registered_checks":0,
+  "passing_checks":0,
+  "evidence":"validation/baseline-reconstruct.stderr.log",
+  "correction":"Register a separate fresh staging attempt after recording and normalizing only CRLF pairs in the Git archive source bytes. Preserve archive and normalized hashes. No build or test command is retried; none ran in this attempt.",
+  "next_output":"validation-v2"
+}

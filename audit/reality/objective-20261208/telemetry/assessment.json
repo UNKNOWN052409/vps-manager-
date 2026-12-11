@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "objective": "Bounded independent OMEGAVPS dashboard telemetry repair",
+  "date": "2026-12-08",
+  "repository": "D:\\all project\\vps manager-latest",
+  "work_location": "target_shared_working_tree",
+  "status": "implemented_pending_main_cluster_verification",
+  "write_scope": [
+    "nexus/internal/dashboard/**",
+    "audit/reality/objective-20261208/telemetry/**"
+  ],
+  "preservation": {
+    "baseline": "Existing dirty and untracked working files, not HEAD",
+    "preimages": "preimages.json",
+    "source_hashes": "source-hashes.json",
+    "preimages_captured_before_source_edits": true,
+    "captured_dashboard_files": 10,
+    "edited_existing_dashboard_files": 3,
+    "added_dashboard_files": 2,
+    "other_captured_dashboard_files": 7,
+    "git_reset_clean_commit_or_separate_checkout": false,
+    "broad_formatting": false,
+    "formatting": "gofmt limited to the four edited or added Go files; existing line-ending style retained"
+  },
+  "examined_paths": [
+    "nexus/internal/dashboard/handler.go",
+    "nexus/internal/dashboard/metrics.go",
+    "nexus/internal/dashboard/dashboard.html",
+    "nexus/internal/dashboard/handler_test.go",
+    "nexus/internal/dashboard/metrics_contract_test.go",
+    "nexus/internal/dashboard/registration_contract_test.go",
+    "nexus/internal/dashboard/telemetry.go",
+    "nexus/internal/dashboard/telemetry_reality_test.go",
+    "nexus/internal/fleet/manager.go",
+    "protocol/message.go",
+    "protocol/capacity.go",
+    "sentry/internal/bootstrap/heartbeat.go",
+    "sentry/internal/resource/engine.go",
+    "nexus/cmd/server/peers.go",
+    "nexus/cmd/server/handlers_data.go",
+    "nexus/internal/traceui/static/api-client.js",
+    "nexus/go.mod",
+    "go.work"
+  ],
+  "findings": [
+    {
+      "id": "duplicate-node-observations",
+      "evidence_kind": "source_confirmed_and_new_HTTP_regression_authored_not_executed",
+      "failing_case": "Local ID local reports CPU 20; a peer mirrors local with CPU 99; two peers claim shared with CPU 60 and 1; other reports CPU 80. The baseline appends all five observations: total 5 and CPU average 52.",
+      "repair": "Count each nonempty node ID once. Preserve the local observation when present. Multiple remote claims become one unknown identity conflict instead of choosing by arrival order. Expose observation and conflict counts.",
+      "expected_repaired_behavior": "Three identities, two accepted CPU samples, CPU average 50, two duplicate observations, one conflict; reversing peer order preserves the result.",
+      "paths": ["nexus/internal/dashboard/metrics.go"],
+      "test": "TestTelemetryRealityDeduplicatesAndQuarantinesConflictingPeerIDs"
+    },
+    {
+      "id": "reported-capacity-promoted-to-reservoir",
+      "evidence_kind": "source_confirmed_and_new_HTTP_regression_authored_not_executed",
+      "failing_case": "An ALIVE node reports 4 cores/8 GB and a disconnected RECOVERING node reports 6 cores/12 GB. The baseline /api/mesh reservoir exposes the unverified combined 10 cores/20 GB without distinguishing it from available capacity. Empty inventory is also represented by numeric zero totals.",
+      "repair": "The available-capacity reservoir is null with state unknown. Separate reported_reservoir totals are labeled reported_unverified and scoped to local inventory including inactive nodes. Empty or invalid/overflowing reports stay null. Per-node offerings retain the original capacity envelope, collection timestamp, sources, uncertainty and limitations as unverified reports.",
+      "paths": [
+        "nexus/internal/dashboard/handler.go",
+        "nexus/internal/dashboard/telemetry.go"
+      ],
+      "tests": [
+        "TestTelemetryRealityMeshCapacityIsReportedAndUnverified",
+        "TestTelemetryRealityEmptyReservoirRemainsUnknown"
+      ]
+    },
+    {
+      "id": "disconnect-and-heartbeat-provenance-lost",
+      "evidence_kind": "source_confirmed_and_new_HTTP_regression_authored_not_executed",
+      "failing_case": "Local and peer snapshots omit confirmed_disconnect_at. A peer ALIVE report with a recent CPU 85 sample and a confirmed disconnect is accepted into the ALIVE average alongside a measured zero, producing 42.5 despite the known disconnect. Missing or stale sample availability is already handled by prior code, but its provenance is not explicit in the dashboard.",
+      "repair": "Retain disconnect timestamps through local snapshots, peer wire decoding and node detail. Expose original-sample freshness separately from reported fleet state and connection state. Connection remains unknown absent affirmative disconnect evidence; a fresh sample never proves a connected transport. Exclude confirmed disconnects from ALIVE CPU/RAM averages while preserving recent historical measurements on the node response.",
+      "expected_repaired_behavior": "Five identities in the fixture: one accepted CPU sample with average measured zero, three unknown CPU samples within the reported ALIVE population, three fresh samples, one stale sample, one missing sample, two confirmed disconnects.",
+      "paths": [
+        "nexus/internal/dashboard/handler.go",
+        "nexus/internal/dashboard/metrics.go",
+        "nexus/internal/dashboard/telemetry.go",
+        "nexus/internal/dashboard/dashboard.html"
+      ],
+      "test": "TestTelemetryRealityAPIPreservesUnknownAndDisconnectProvenance"
+    }
+  ],
+  "changes": [
+    {"path": "nexus/internal/dashboard/handler.go", "kind": "modified", "purpose": "Wire provenance, reported offering envelopes and explicit unknown mesh capacity"},
+    {"path": "nexus/internal/dashboard/metrics.go", "kind": "modified_prior_untracked_file", "purpose": "Unique node population, conservative peer conflicts, provenance counters and disconnected-average exclusion"},
+    {"path": "nexus/internal/dashboard/dashboard.html", "kind": "modified", "purpose": "Show sample/connection provenance and duplicate counts; label alive as reported state"},
+    {"path": "nexus/internal/dashboard/telemetry.go", "kind": "added", "purpose": "Conservative provenance and unverified capacity adapters"},
+    {"path": "nexus/internal/dashboard/telemetry_reality_test.go", "kind": "added", "purpose": "Four HTTP behavior regressions using wire JSON rather than repaired implementation types"}
+  ],
+  "verification": {
+    "executed_locally": [
+      {"check": "gofmt on the four edited or added Go files", "result": "completed; parsing/formatting only, no typecheck"},
+      {"check": "git diff --check on modified tracked dashboard inputs", "result": "exit 0; Git emitted only LF/CRLF advisory warnings"},
+      {"check": "SHA256 of captured preimages and preserved baseline files", "result": "recorded in source-hashes.json"},
+      {"check": "Read browser fleet validators", "result": "Additional JSON keys are accepted; no validator change required"}
+    ],
+    "local_tests_builds_or_heavy_checks_run": false,
+    "cluster_commands_run_by_this_worker": false,
+    "test_execution_owner": "main ms-cluster batch",
+    "cluster_requirements": [
+      "Run the commands once in the main ms-offload msc rs batch; do not start duplicate full suites or retry a failed offload",
+      "Synchronize current sources and audit artifacts before the batch; do not use -NoSync until that sync is complete",
+      "Use the repository root workspace toolchain required by go.work (Go 1.26.3), Python 3 and a Linux race-capable Go environment",
+      "Record stdout/stderr, exit status, toolchain and source-hashes.json alongside main batch evidence"
+    ],
+    "focused_commands_from_repository_root": [
+      {
+        "name": "captured_baseline_behavior_replay",
+        "command": "bash audit/reality/objective-20261208/telemetry/cluster-checks.sh baseline",
+        "expected_exit": 1,
+        "success_criterion": "New telemetry tests compile, then fail observable assertions against captured handler.go/metrics.go. Build, dependency or toolchain failures do not establish a failing behavior.",
+        "source_mutation": "None; Go -overlay substitutes captured dirty preimages and an empty package for the added helper"
+      },
+      {
+        "name": "repaired_focused_regressions_and_affected_contracts",
+        "command": "bash audit/reality/objective-20261208/telemetry/cluster-checks.sh repaired",
+        "expected_exit": 0,
+        "success_criterion": "One focused race-enabled Go test run passes the four new HTTP cases and the affected existing metric, mesh and stats contracts",
+        "test_selector": "^Test(TelemetryReality.*|MetricUnknownIsNotKnownZero|LocalPeerAggregationUsesOnePopulationAndUnits|AggregationInvariantUnderLocalPeerPartition|ReportedByteOverflowAndUnknownDetailRate|PeerExplicitUnknownAndLocalExportIsolation|NodeDetailUsesMeasuredDeltaWindow|PeerTrueFlagsCannotInventSampleProvenance|ServeMesh_Empty|MeshGroupsEmpty|MeshOverlay|ServeStats_Empty|ServeStats_NonPrimary|StatsPeerIntegration|MeshStruct)$"
+      }
+    ]
+  },
+  "remaining_risks": [
+    "Neither compilation nor runtime behavior has been verified by this worker. Main must collect the focused cluster results before claiming verified repair.",
+    "The server-owned /api/reservoir and its automation summary still consume raw fleet reservoir data in nexus/cmd/server/handlers_data.go, outside the authorized write scope.",
+    "Node IDs, peer reports, host sample sources and reported capacity are not authenticated by this dashboard. Deduplication assumes globally unique IDs and gives direct local observations precedence. Ambiguous remote identities are conservatively unknown.",
+    "Fleet ALIVE remains a reported state, not connection availability. A missing disconnect timestamp cannot establish a live connection; reconnection/history retention remains a fleet responsibility.",
+    "The /api/mesh reservoir contract intentionally changes to null plus explicit reported_reservoir fields. External mesh consumers need to accept unknown capacity; the dashboard browser does not consume that field.",
+    "Reported capacity totals include inactive local inventory and may be incomplete, stale or exaggerated. They cannot establish allocatable resources, ownership, entitlement or production capacity.",
+    "No live VPS, deployment or production telemetry was inspected. Existing fixtures and preimages are preservation/regression material only and were not reclassified as production evidence.",
+    "This shared dirty working tree can change after source-hashes.json is captured. Main must associate its logs with the synchronized source hashes."
+  ],
+  "evidence_boundary": "Source inspection, preserved working-tree inputs and newly authored regressions only; runtime and production evidence remain absent."
+}

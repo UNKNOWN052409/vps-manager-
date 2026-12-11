@@ -147,18 +147,9 @@ async function runSmokeTests(options = {}) {
       return 'HTTP 200; ' + response.size + ' bytes';
     });
 
-    await check('D', 'Source regression markers (static inspection)', async () => {
-      const code = fileSystem.readFileSync(path.join(baseDir, 'packages/fabric-cell/bin/fabric-cell.js'), 'utf8');
-      const checks = [
-        ['chmod on existing binary', code.includes('try{fs.chmodSync(p,0o755)}catch(e){}')],
-        ['default Cloudflare URL without port 9090', !code.includes('ourproxy.sryze.cc:9090')],
-        ['resolveCore uses port 443 and TLS', code.includes(',p:443,tls:true')],
-        ['tryHealth uses HTTPS for Cloudflare', code.includes('const useTLS=p===443||addr.includes')],
-        ['tryHealth TLS option marker', code.includes('rejectUnauthorized:false')],
-      ];
-      const missing = checks.filter(([, passed]) => !passed).map(([name]) => name);
-      requireCondition(missing.length === 0, 'Missing source markers: ' + missing.join(', '));
-      return 'All five source markers present (runtime behavior not asserted)';
+    await check('D', 'Packaged CLI behavior (offline fixtures)', async () => {
+      const { checkPackagedCLI } = require('./scripts/reality/browser_source_contracts.cjs');
+      return checkPackagedCLI(baseDir);
     });
 
     await check('E', 'Local Core (HTTP)', () => primaryHealth(httpTransport,

@@ -1,0 +1,65 @@
+{
+  "affinity_after": [
+    0,
+    1
+  ],
+  "affinity_before": [
+    0,
+    1
+  ],
+  "argv": [
+    "/usr/local/bin/python3",
+    "-I",
+    "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_cluster.py",
+    "--source",
+    "/tmp/omegavps-reality-c087746e30123b497026",
+    "--plan",
+    "/tmp/omv-539u0f2h/plan.json",
+    "--job",
+    "nexus-vet",
+    "--output",
+    "/tmp/omv-539u0f2h/check",
+    "--toolchain",
+    "/tmp/fabric-audit-tools/go",
+    "--gomod",
+    "/home/ms-terminal/go/pkg/mod",
+    "--node-bin",
+    "/tmp/omega-objective-tools/nodebin"
+  ],
+  "attempts": 1,
+  "cleanup_confirmed": true,
+  "cleanup_scope": "Per-job temporary directory; not a system-wide process audit",
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "driver_output": "{\"id\": \"nexus-vet\", \"status\": \"PASS\", \"exit_code\": 0, \"wall_seconds\": 127.765319, \"source_unchanged\": true, \"log_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}\n{\"schema\": 1, \"id\": \"nexus-vet\", \"status\": \"PASS\", \"runner_exit_code\": 0, \"products\": [], \"attempts\": 1, \"scratch_path\": \"/tmp/om-ycx77lcy\", \"scratch_removed\": true, \"source_manifest_sha256\": \"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e\", \"isolation\": \"COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX\", \"runner_receipt\": \"/tmp/omv-539u0f2h/check/result/nexus-vet.json\", \"runner_receipt_sha256\": \"3e0dbda2d58b6bd8859c9125cc279f6ce5c1cf50b462951f268fa21f93d2d3e6\"}\n",
+  "exit_code": 0,
+  "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "hostname": "studio-unknown1927-unkn-node-281628-4f99-8665f66856-wzdf6",
+  "id": "nexus-vet",
+  "physical_independence": "UNKNOWN",
+  "plan_sha256": "1eedb2991e41172fcddf9e509c5d6b14a2f93531b4a92a808e8a57d7973ac5d4",
+  "prerequisites": {
+    "module_caches": [
+      "/home/ms-terminal/go/pkg/mod"
+    ],
+    "node_bin": "/tmp/omega-objective-tools/nodebin",
+    "toolchain": "/tmp/fabric-audit-tools/go"
+  },
+  "receipt": {
+    "attempts": 1,
+    "id": "nexus-vet",
+    "isolation": "COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX",
+    "products": [],
+    "runner_exit_code": 0,
+    "runner_receipt": "/tmp/omv-539u0f2h/check/result/nexus-vet.json",
+    "runner_receipt_sha256": "3e0dbda2d58b6bd8859c9125cc279f6ce5c1cf50b462951f268fa21f93d2d3e6",
+    "schema": 1,
+    "scratch_path": "/tmp/om-ycx77lcy",
+    "scratch_removed": true,
+    "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "status": "PASS"
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "status": "PASS",
+  "wall_seconds": 128.8408418869949
+}

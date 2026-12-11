@@ -127,7 +127,8 @@ sentry/sentry_agent
 server-test.log
 tmp_*.py
 watchdog-linux
-workload
+# Ignore the root build artifact, while retaining internal/workload source.
+/workload
 
 # ── Secrets — NEVER COMMIT ──
 .cloudflare_token

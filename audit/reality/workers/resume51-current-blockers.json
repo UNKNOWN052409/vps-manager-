@@ -1,0 +1,105 @@
+{
+  "schema": "project-reality-resume51-current-blockers-v1",
+  "task": "R51 source10 recovery and residual integration blockers",
+  "status": "current_source_integration_unverified",
+  "recorded_at_utc": "2026-12-08T07:02:10.829Z",
+  "mission_status": "INCOMPLETE",
+  "source10": {
+    "sealed_packet": {
+      "path": "audit/reality/raw/source10/source10-sealed-final-20261208",
+      "archive_sha256": "868b972d6d4765159ae96bcbcbbc75aa0b9ad1bb2c5df25a1627e43151d29664",
+      "source_closure_sha256": "39b865ae8ceeec8a9962c491d36f5672245b5aff7eb0fcd59606d2d9dcf185c4",
+      "files": 950,
+      "bytes": 39757540
+    },
+    "authorization": {
+      "path": "audit/reality/raw/source10/source10-run-final-20261208/authorization.json",
+      "sha256": "708f4058fc92ded8eb48090fd4ec20c81f22f905136f7348ee74e38d4bc53236",
+      "expected_head": "vps-5a8c6940",
+      "expires_at_utc": "2026-12-08T04:06:48.221Z",
+      "observed_at_utc": "2026-12-08T07:02:10.829Z",
+      "current_authorization_expired": true
+    },
+    "recovery_observations": [
+      {
+        "method": "ms-offload -NoSync -Head read-only prerequisite probe",
+        "outcome": "HEAD_REACHED_PACKET_PRESENT_PINNED_TOOLCHAIN_AND_MODULE_CACHE_MISSING",
+        "observed": {
+          "hostname": "vps-5a8c6940",
+          "uid": 0,
+          "packet_stage_present": true,
+          "usr_bin_bwrap_present": true,
+          "pinned_go_path_present": false,
+          "expected_module_cache_present": false
+        }
+      },
+      {
+        "method": "ms-offload -NoSync -Head; msc rs all --count 20 pinned-Go survey",
+        "outcome": "19_PEERS_HAVE_PINNED_GO_HEAD_JOB_FAILED",
+        "observed": {
+          "peer_count_with_expected_go_sha256": 19,
+          "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+          "head_has_expected_go": false,
+          "module_cache_found_at_probed_paths": false,
+          "scheduler_exit_code": 1
+        },
+        "limitation": "Worker outputs were observed in the task tool result; a separate raw stdout file was not captured."
+      },
+      {
+        "method": "ms-offload -NoSync -Head; msc rs run --project assistant toolchain/cache check",
+        "outcome": "NODE14_HAS_PINNED_GO_BUT_EXPECTED_CACHE_PATH_MISSING",
+        "observed": {
+          "go_version": "go1.26.3 linux/amd64",
+          "go_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+          "pinned_go_path_present": true,
+          "expected_module_cache_path_present": false,
+          "scheduler_exit_code": 1
+        }
+      },
+      {
+        "method": "ms-offload -NoSync -Head; direct SSH read-only check to node-14",
+        "outcome": "SSH_ALIAS_DNS_LOOKUP_FAILED",
+        "observed": {
+          "error": "Could not resolve hostname node-14: Temporary failure in name resolution",
+          "exit_code": 255
+        }
+      }
+    ],
+    "verification_receipts": {
+      "current_source_build": false,
+      "current_source_tests": false,
+      "application_probe": false,
+      "rootless_proof": false,
+      "cleanup_proof": false
+    },
+    "next_prerequisites": [
+      "A fresh unexpired authorization bound to the same sealed packet and intended head.",
+      "Restore the exact pinned Go binary and module cache on the head through a supported, auditable transfer path without changing the runner isolation settings."
+    ]
+  },
+  "storage": {
+    "investigation_report": "audit/reality/workers/resume50-storage-path.json",
+    "investigation_report_sha256": "f10fff1a10101f97a702ad4ff4d28b845bc36c1ae4f266bdaa327876ce84ff31",
+    "verdict": "REPLICATION_NOT_IMPLEMENTED; INTEGRATION_REQUIRED",
+    "additional_security_observation": {
+      "source": "sentry/cmd/agent/main.go:2795-2884",
+      "finding": "The storage server binds to :storagePort and logs that it uses HTTP without TLS. The handler contains no authentication check; PUT writes directly with os.Create, ignores io.Copy errors, and returns 201 without syncing the file or parent directory.",
+      "impact_statement": "If the listener is network-reachable, unauthenticated clients can read, overwrite, or delete storage objects. Network reachability and firewall controls were not tested, so public exposure is not asserted.",
+      "source_modified": false,
+      "runtime_tested": false
+    }
+  },
+  "requirements_audit": {
+    "report": "audit/reality/workers/resume49-requirements.json",
+    "report_sha256": "fb1acec4fd874b8f3b9d953488da99d67c3e4825c5b7936dbb56d1225397bd2b",
+    "status": "read_only_inventory_complete",
+    "mission_completion": false
+  },
+  "scope_and_limits": {
+    "production_source_modified": false,
+    "no_production_readiness_claim": true,
+    "preexisting_workspace_changes_preserved": true,
+    "earlier_source10_blocker": "audit/reality/workers/source10-integration-blocked.json",
+    "earlier_receipt_is_historical": true
+  }
+}

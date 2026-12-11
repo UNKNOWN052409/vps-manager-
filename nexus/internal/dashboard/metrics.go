@@ -11,33 +11,40 @@ import (
 const metricMaxAge = fleet.TelemetryMaxAge
 
 type statsJSON struct {
-	Total               int      `json:"total"`
-	Alive               int      `json:"alive"`
-	Recovering          int      `json:"recovering"`
-	Crashed             int      `json:"crashed"`
-	UserShutdown        int      `json:"user_shutdown"`
-	Overloaded          int      `json:"overloaded"`
-	Unknown             int      `json:"unknown"`
-	Quarantined         int      `json:"quarantined"`
-	CPUAvg              *float64 `json:"cpu_avg"`
-	RAMAvg              *float64 `json:"ram_avg"`
-	CPUSamples          int      `json:"cpu_samples"`
-	RAMSamples          int      `json:"ram_samples"`
-	CPUUnknown          int      `json:"cpu_unknown"`
-	RAMUnknown          int      `json:"ram_unknown"`
-	TrafficTotal        *uint64  `json:"traffic_total"`
-	TrafficSamples      int      `json:"traffic_samples"`
-	TrafficUnknown      int      `json:"traffic_unknown"`
-	TrafficOverflow     bool     `json:"traffic_overflow"`
-	TrafficKind         string   `json:"traffic_kind"`
-	RAMUnit             string   `json:"ram_unit"`
-	DiskUnit            string   `json:"disk_unit"`
-	TrafficScope        string   `json:"traffic_scope"`
-	MetricScope         string   `json:"metric_scope"`
-	MetricMaxAgeSeconds int      `json:"metric_max_age_seconds"`
-	Peers               int      `json:"peers"`
-	IsPrimary           bool     `json:"is_primary"`
-	NexusID             string   `json:"nexus_id"`
+	Total                 int      `json:"total"`
+	Alive                 int      `json:"alive"`
+	Recovering            int      `json:"recovering"`
+	Crashed               int      `json:"crashed"`
+	UserShutdown          int      `json:"user_shutdown"`
+	Overloaded            int      `json:"overloaded"`
+	Unknown               int      `json:"unknown"`
+	Quarantined           int      `json:"quarantined"`
+	CPUAvg                *float64 `json:"cpu_avg"`
+	RAMAvg                *float64 `json:"ram_avg"`
+	CPUSamples            int      `json:"cpu_samples"`
+	RAMSamples            int      `json:"ram_samples"`
+	CPUUnknown            int      `json:"cpu_unknown"`
+	RAMUnknown            int      `json:"ram_unknown"`
+	TrafficTotal          *uint64  `json:"traffic_total"`
+	TrafficSamples        int      `json:"traffic_samples"`
+	TrafficUnknown        int      `json:"traffic_unknown"`
+	TrafficOverflow       bool     `json:"traffic_overflow"`
+	TrafficKind           string   `json:"traffic_kind"`
+	RAMUnit               string   `json:"ram_unit"`
+	DiskUnit              string   `json:"disk_unit"`
+	TrafficScope          string   `json:"traffic_scope"`
+	MetricScope           string   `json:"metric_scope"`
+	MetricMaxAgeSeconds   int      `json:"metric_max_age_seconds"`
+	Peers                 int      `json:"peers"`
+	IsPrimary             bool     `json:"is_primary"`
+	NexusID               string   `json:"nexus_id"`
+	StatusScope           string   `json:"status_scope"`
+	HeartbeatFresh        int      `json:"heartbeat_fresh"`
+	HeartbeatStale        int      `json:"heartbeat_stale"`
+	HeartbeatUnknown      int      `json:"heartbeat_unknown"`
+	Disconnected          int      `json:"disconnected"`
+	DuplicateObservations int      `json:"duplicate_observations"`
+	ConflictingNodes      int      `json:"conflicting_nodes"`
 }
 
 func finiteNonnegative(v float64) bool {
@@ -48,6 +55,7 @@ func finiteNonnegative(v float64) bool {
 func annotateNode(n *nodeJSON, now time.Time) {
 	n.RAMUnit, n.DiskUnit, n.TrafficKind = "MiB", "MiB", "reported_bytes"
 	n.Sample = protocol.CloneHeartbeatSample(n.Sample)
+	annotateProvenance(n, now)
 	sample := fleet.Node{Sample: n.Sample, CPUUsage: n.CPUUsage, RAMUsage: n.RAMUsage, RAMTotal: n.RAMTotal, DiskFree: n.DiskFree, DiskTotal: n.DiskTotal, NetSent: n.NetSent, NetRecv: n.NetRecv, Load1: n.Load1, Load5: n.Load5}
 	n.CPUAvailable = sample.MetricAvailable("cpu", now)
 	n.RAMAvailable = sample.MetricAvailable("ram", now)
@@ -78,6 +86,8 @@ func annotateNode(n *nodeJSON, now time.Time) {
 // nodeSnapshot gives local and peer observations exactly the same interpretation.
 func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 	items := make([]nodeJSON, 0)
+	indices := make(map[string]int)
+	localIDs := make(map[string]bool)
 	if h.Manager != nil {
 		for _, n := range h.Manager.ListNodes() {
 			nj := nodeJSON{
@@ -88,17 +98,13 @@ func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 				NetSent: n.NetSent, NetRecv: n.NetRecv,
 				Load1: n.Load1, Load5: n.Load5, Uptime: n.Uptime,
 				LastSeen: n.LastSeen.Format(time.RFC3339), PeerID: h.NexusID,
-				Sample: protocol.CloneHeartbeatSample(n.Sample),
+				Sample:                protocol.CloneHeartbeatSample(n.Sample),
+				ConfirmedDisconnectAt: disconnectTime(n.ConfirmedDisconnectAt),
+				ObservationCount:      1,
 			}
-			if n.Offering.Type != "" {
-				nj.Offering = &offeringJSON{
-					Type: string(n.Offering.Type), CPUCores: n.Offering.CPUCores,
-					CPUGHz: n.Offering.CPUGHz, RAMGB: n.Offering.RAMGB,
-					GPUs: n.Offering.GPUs, GPUModel: n.Offering.GPUModel,
-					VRAMGB: n.Offering.VRAMGB, DiskGB: n.Offering.DiskGB, BWGB: n.Offering.BWGB,
-				}
-			}
+			nj.Offering = reportedOffering(n.Offering)
 			annotateNode(&nj, now)
+			indices[n.ID], localIDs[n.ID] = len(items), true
 			items = append(items, nj)
 		}
 	}
@@ -108,6 +114,17 @@ func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 			defer h.PeerNodesMu.RUnlock()
 		}
 		for _, p := range *h.PeerNodesPtr {
+			if index, exists := indices[p.ID]; p.ID != "" && exists {
+				count := items[index].ObservationCount + 1
+				if !localIDs[p.ID] {
+					// Multiple remote claims cannot establish an authoritative owner.
+					// Keep one unknown identity rather than choosing by arrival order.
+					items[index] = nodeJSON{ID: p.ID, Status: "UNKNOWN", IdentityConflict: true}
+					annotateNode(&items[index], now)
+				}
+				items[index].ObservationCount = count
+				continue
+			}
 			nj := nodeJSON{
 				ID: p.ID, Group: p.Group, Status: p.Status,
 				Platform: p.Platform, Distro: p.Distro, Arch: p.Arch,
@@ -116,7 +133,9 @@ func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 				NetSent: p.NetSent, NetRecv: p.NetRecv, Uptime: p.Uptime,
 				Load1: p.Load1, Load5: p.Load5,
 				LastSeen: p.LastSeen, PeerID: p.PeerID,
-				Sample: protocol.CloneHeartbeatSample(p.Sample),
+				Sample:                protocol.CloneHeartbeatSample(p.Sample),
+				ConfirmedDisconnectAt: disconnectTimePtr(p.ConfirmedDisconnectAt),
+				ObservationCount:      1,
 			}
 			annotateNode(&nj, now)
 			if p.LoadAvailable != nil && !*p.LoadAvailable {
@@ -136,10 +155,13 @@ func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 				nj.RAMAvailable, nj.RAMUsage, nj.RAMTotal = false, 0, 0
 			}
 			if (p.DiskAvailable != nil && !*p.DiskAvailable) || (p.DiskUnit != "" && p.DiskUnit != "MiB") {
-				nj.DiskAvailable = false
+				nj.DiskAvailable, nj.DiskFree, nj.DiskTotal = false, 0, 0
 			}
 			if (p.TrafficAvailable != nil && !*p.TrafficAvailable) || (p.TrafficKind != "" && p.TrafficKind != "reported_bytes") {
-				nj.TrafficAvailable = false
+				nj.TrafficAvailable, nj.NetSent, nj.NetRecv = false, 0, 0
+			}
+			if p.ID != "" {
+				indices[p.ID] = len(items)
 			}
 			items = append(items, nj)
 		}
@@ -148,7 +170,8 @@ func (h *Handler) nodeSnapshot(now time.Time) []nodeJSON {
 }
 
 func aggregateNodes(nodes []nodeJSON) statsJSON {
-	s := statsJSON{TrafficKind: "reported_bytes", RAMUnit: "MiB", DiskUnit: "MiB", TrafficScope: "recent_reported_samples", MetricScope: "recent_alive_samples", MetricMaxAgeSeconds: int(metricMaxAge.Seconds())}
+	s := statsJSON{TrafficKind: "reported_bytes", RAMUnit: "MiB", DiskUnit: "MiB", TrafficScope: "recent_reported_samples", MetricScope: "recent_alive_samples_excluding_confirmed_disconnects", MetricMaxAgeSeconds: int(metricMaxAge.Seconds())}
+	s.StatusScope = "reported_fleet_state_not_connection_availability"
 	var cpuSum, ramSum float64
 	var traffic uint64
 	addBytes := func(v uint64) {
@@ -160,14 +183,31 @@ func aggregateNodes(nodes []nodeJSON) statsJSON {
 	}
 	for _, n := range nodes {
 		s.Total++
+		if n.ObservationCount > 1 {
+			s.DuplicateObservations += n.ObservationCount - 1
+		}
+		if n.IdentityConflict {
+			s.ConflictingNodes++
+		}
+		switch n.HeartbeatState {
+		case "fresh":
+			s.HeartbeatFresh++
+		case "stale":
+			s.HeartbeatStale++
+		default:
+			s.HeartbeatUnknown++
+		}
+		if n.ConnectionState == "disconnected" {
+			s.Disconnected++
+		}
 		switch n.Status {
 		case "ALIVE":
 			s.Alive++
-			if n.CPUAvailable {
+			if n.CPUAvailable && n.ConnectionState != "disconnected" {
 				cpuSum += n.CPUUsage
 				s.CPUSamples++
 			}
-			if n.RAMAvailable {
+			if n.RAMAvailable && n.ConnectionState != "disconnected" {
 				ramSum += n.RAMUsage
 				s.RAMSamples++
 			}

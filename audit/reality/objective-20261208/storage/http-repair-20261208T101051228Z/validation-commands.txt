@@ -1,0 +1,13 @@
+# Main-owned combined validation; this agent has NOT run these commands.
+# First integrate the SHA256-recorded source overlay into source-interim/repo.
+# The provided head cache path must be available to the selected validation worker.
+cd /root/projects/omega-objective-20261208/source-interim/repo/sentry
+
+# Formatting is pending after the SSH wrapper failed before launching.
+gofmt -l cmd/agent/main.go cmd/agent/storage_http.go cmd/agent/storage_http_test.go internal/storage/manager.go internal/storage/durability.go internal/storage/durability_unix.go internal/storage/durability_windows.go internal/storage/storage_security_test.go internal/storage/http_access.go internal/storage/http_access_test.go
+
+# Run ONCE in main's combined ms-cluster batch; no duplicate package suites.
+GOPROXY=off GOSUMDB=off GOMODCACHE=/tmp/session25-modules-20261208 go test -race -count=1 ./internal/storage ./cmd/agent
+
+# Exact overlay/preimage diff for review; read-only, no patch application:
+# diff -u <HTTP-artifact>/preimages/sentry/cmd/agent/main.go <HTTP-artifact>/source-overlay/sentry/cmd/agent/main.go

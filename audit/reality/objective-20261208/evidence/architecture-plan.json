@@ -1,0 +1,95 @@
+{
+  "condition_orders": [
+    [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    [
+      "H2",
+      "H3",
+      "H1"
+    ],
+    [
+      "H3",
+      "H1",
+      "H2"
+    ]
+  ],
+  "identity_kind": "linux_execution_namespace_v1",
+  "limits": {
+    "cache_bytes_per_worker": 8388608,
+    "chunk_size": 8,
+    "cleanup_seconds": 5.0,
+    "condition_seconds": 90.0,
+    "frame_bytes": 12582912,
+    "input_bytes_per_task": 1048576,
+    "lease_seconds": 15.0,
+    "max_attempts": 3,
+    "max_inflight_tasks": 64,
+    "max_tasks": 256,
+    "processes_per_node": 1,
+    "startup_seconds": 12.0,
+    "worker_idle_seconds": 20.0,
+    "worker_write_seconds": 5.0,
+    "workers": 4
+  },
+  "physical_ownership": "UNKNOWN",
+  "plan_sha256": "7bfe06d3580d78af5193dab9395ffde4169166497aa849de04a0c8d7ced73313",
+  "prune_rule": "Reject any condition with incorrect/missing outputs, unbounded retries, or failed worker cleanup. Prefer H1 unless H2/H3 median verified tasks/second improves by at least 15% on at least two workloads and regresses by no more than 10% on the remaining workload. If neither qualifies, integrate correctness/measurement improvements only. No claim of 100x improvement without measured 100x evidence.",
+  "registration_id": "architecture-01",
+  "registration_sha256": "015e3288f1ca524881f23dcc4c11d500af04eba889b05ce75b2e56f429a67127",
+  "replicates": 3,
+  "schema": 2,
+  "scope": "four registered SSH execution namespaces; physical ownership UNKNOWN",
+  "source_sha256": "983fc6f5fffedc3323aec2ac442bb33622fe99e74f2ecbe1d250f09d6af6e034",
+  "targets": [
+    {
+      "host": "ms-mw-01.tail42abc9.ts.net",
+      "name": "node-01"
+    },
+    {
+      "host": "ms-mw-2.tail42abc9.ts.net",
+      "name": "node-02"
+    },
+    {
+      "host": "ms-mw-3.tail42abc9.ts.net",
+      "name": "node-03"
+    },
+    {
+      "host": "ms-mw-4.tail42abc9.ts.net",
+      "name": "node-04"
+    }
+  ],
+  "transport": "ssh",
+  "workload_order": [
+    "cpu",
+    "rpc",
+    "locality"
+  ],
+  "workloads": [
+    {
+      "id": "cpu",
+      "payload_bytes": 2048,
+      "rounds": 30000,
+      "seed": 104729,
+      "tasks": 96
+    },
+    {
+      "id": "rpc",
+      "payload_bytes": 512,
+      "rounds": 1,
+      "seed": 130363,
+      "tasks": 256
+    },
+    {
+      "hot_partition_tasks": 96,
+      "id": "locality",
+      "partitions": 8,
+      "payload_bytes": 65536,
+      "rounds": 512,
+      "seed": 155921,
+      "tasks": 128
+    }
+  ]
+}

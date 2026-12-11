@@ -1,8 +1,8 @@
 """Execute the real smoke CLI against in-process, offline dependency fixtures.
 
 The master supplies Node in its packet; no Puppeteer or Chrome install is needed.
-The source-marker check reads a copy of the actual packaged CLI, never test text
-that duplicates those markers.
+Check D executes the actual packaged CLI and installer with isolated files and
+request fixtures. These checks are offline regression evidence, not live proof.
 """
 
 import json
@@ -17,6 +17,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SMOKE = ROOT / "browser-test-real.js"
 PACKAGED_CLI = ROOT / "packages" / "fabric-cell" / "bin" / "fabric-cell.js"
+INSTALLER = ROOT / "packages" / "fabric-cell" / "install.js"
+SOURCE_CONTRACT = ROOT / "scripts" / "reality" / "browser_source_contracts.cjs"
 NODE = shutil.which("node") or shutil.which("nodejs")
 
 PRELOAD = r'''
@@ -157,12 +159,15 @@ if (fs.existsSync(path.join(__dirname, 'events.jsonl'))) throw new Error('Import
 
 @unittest.skipUnless(NODE, "Master packet needs a Node runtime")
 class BrowserSmokeContracts(unittest.TestCase):
-    def run_smoke(self, *, config=None, source="current", driver="cli"):
+    def run_smoke(self, *, config=None, source="current", driver="cli", cli_change=None, installer_change=None):
         with tempfile.TemporaryDirectory(prefix="smoke-contract-") as temporary:
             fixture_root = Path(temporary)
             (fixture_root / "browser-test-real.js").write_bytes(SMOKE.read_bytes())
             (fixture_root / "config.json").write_text(json.dumps(config or {}))
             (fixture_root / "preload.cjs").write_text(PRELOAD)
+            helper = fixture_root / "scripts" / "reality" / "browser_source_contracts.cjs"
+            helper.parent.mkdir(parents=True)
+            helper.write_bytes(SOURCE_CONTRACT.read_bytes())
             if (config or {}).get("staleScreenshots"):
                 screenshots = fixture_root / "test-screenshots"
                 screenshots.mkdir()
@@ -171,7 +176,18 @@ class BrowserSmokeContracts(unittest.TestCase):
             if source != "missing":
                 target = fixture_root / "packages" / "fabric-cell" / "bin" / "fabric-cell.js"
                 target.parent.mkdir(parents=True)
-                target.write_bytes(b"" if source == "empty" else PACKAGED_CLI.read_bytes())
+                code = "" if source == "empty" else PACKAGED_CLI.read_text()
+                if cli_change:
+                    before, after = cli_change
+                    self.assertIn(before, code, "Regression fixture no longer matches the shipped CLI")
+                    code = code.replace(before, after, 1)
+                target.write_text(code)
+                installer_code = INSTALLER.read_text()
+                if installer_change:
+                    before, after = installer_change
+                    self.assertIn(before, installer_code, "Regression fixture no longer matches the shipped installer")
+                    installer_code = installer_code.replace(before, after, 1)
+                (target.parent.parent / "install.js").write_text(installer_code)
             entry = fixture_root / "browser-test-real.js"
             if driver != "cli":
                 entry = fixture_root / "driver.cjs"
@@ -213,6 +229,24 @@ class BrowserSmokeContracts(unittest.TestCase):
                 self.assertEqual(sum(event["event"] == "closed" for event in events), 1)
         result, _, _ = self.run_smoke(source="empty")
         self.assert_failed_checks(result, "D")
+
+    def test_packaged_behavior_accepts_formatting_changes(self):
+        result, _, report = self.run_smoke(driver="api", cli_change=("function resolveCore(", "function /* formatting only */ resolveCore("))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Offline fixtures", report["results"][3]["details"])
+        self.assertIn("no live resource proof", report["results"][3]["details"])
+
+    def test_packaged_behavior_rejects_resolution_tls_and_cache_regressions(self):
+        regressions = (
+            {"cli_change": ("?443:9090", "?9090:9090")},
+            {"cli_change": ("opts.rejectUnauthorized=true", "opts.rejectUnauthorized=false")},
+            {"installer_change": ("fs.chmodSync(dest,0o755)", "void 0")},
+        )
+        for regression in regressions:
+            with self.subTest(regression=regression):
+                result, _, report = self.run_smoke(driver="api", **regression)
+                self.assert_failed_checks(result, "D")
+                self.assertEqual([item["passed"] for item in report["results"]], [True, True, True, False, True, True])
 
     def test_all_failures_are_retained_in_structured_report(self):
         config = {"checks": {"A": {"primary": False}, "B": {"status": 404},

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "release-actual-04",
+  "updated_utc": "2026-12-07T18:15:02.306Z",
+  "status": "FROZEN_HANDOFF_READY",
+  "actual_recovered_artifact_count": 9,
+  "expected_artifact_count": 9,
+  "retained_locally": 9,
+  "hash_verified_locally": 9,
+  "artifact_bytes": 98465585,
+  "local_dist": "audit/reality/raw/release04/dist",
+  "retained_source05_archive_sha256": "bb5b60199122cce9a5173d799f8d5d4ec66a613974736e4c6d55142445696362",
+  "source05_manifest_sha256": "6f87f04aabe0c565e52880bce351196e7bd4a5eec6f5678efa62746943e16a83",
+  "independent_format_oracle_sha256": "888b8f335dc5e6ea5bbab583b86e9f61ca0758b84d7475f8fadd2f1a11d84292",
+  "source_scope": "SOURCE05_ONLY_NO_07_OR_CURRENT_SOURCE_ACCEPTANCE",
+  "unsigned": true,
+  "deployment": false,
+  "unmodified_release_script_invoked": false,
+  "matrix_contract_equivalent": true,
+  "original_compile_exit_unknown_count": 9,
+  "full_successful_original_build_receipts": false,
+  "active_build_or_collection_jobs": [],
+  "builds_restarted_in_resumption": 0,
+  "last_collection_operation": {
+    "handle": "55826",
+    "exit_code": 0,
+    "retained_count": 9
+  },
+  "remaining_specific_collection_errors": [],
+  "remaining_recoverable_build_or_collection_work": [],
+  "receipt_limitations": [
+    "Original compiler exits were not captured for all nine retained artifacts; artifact validation does not reconstruct those exits.",
+    "The compressed source archive was not rehashed during recovery; its sealed reference and all copied source maps are retained."
+  ],
+  "historical_build_failure": {
+    "artifact": "nexus-server-windows-amd64.exe",
+    "peer": "node-11",
+    "compile_exit_code": 1,
+    "reason": "GOPROXY=off prevented fetching github.com/ncruces/go-strftime v0.1.9",
+    "failed_receipt_preserved": true,
+    "successor": "Already existing node-09 retry02 artifact recovered and hash verified; original retry compiler exit unknown"
+  },
+  "historical_collection_failures_preserved": {
+    "prior_collector_exit_codes": [
+      2,
+      2,
+      2
+    ],
+    "failed_transfer_attempts": 21,
+    "local_incomplete_copy_bytes": 783360
+  },
+  "drive_milestone": {
+    "status": "SYNCED_AND_MILESTONE_FILES_CHECKED",
+    "active_operation": null,
+    "last_operation": {
+      "handle": "67479",
+      "exit_code": 0
+    },
+    "ms_sync_exit_code": 0,
+    "verification_exit_code": 0,
+    "matching_files": 39,
+    "differences": 0,
+    "drive_path": "gdrive:mscompute-projects/release04-milestone-control/frozen",
+    "all_local_raw_evidence_uploaded": false,
+    "receipt": {
+      "path": "audit/reality/raw/release04/release04-milestone-control/ms-sync-resume01-receipt.json",
+      "sha256": "0a34ba2bbf0209a3b9dddd072830bbb998fed19d1b4c8f157b08c0ae95a96271"
+    },
+    "log_sha256": "4dd0fad08b28b7741e8281835e3b5c3035b28cbbf58c22df27370ed822a8d8f5",
+    "prior_timeout_preserved": {
+      "path": "audit/reality/raw/release04/release04-milestone-control/ms-sync-attempt01-receipt.json",
+      "sha256": "3d4a520c86d349b306f875292bbab2b19fdd4d69eea08b2cf03df71c7016bc5b"
+    },
+    "finished_utc": "2026-12-07T18:10:00.202Z"
+  },
+  "frozen_report": {
+    "path": "audit/reality/raw/release04/handoff-report.json",
+    "sha256": "32ae908194b336f487d61ed93413dc91243f907774cc55f6c68054e75e88e293"
+  },
+  "readable_report": "audit/reality/raw/release04/handoff-report.md",
+  "raw_manifest": {
+    "path": "audit/reality/raw/release04/raw-manifest.json",
+    "sha256": "a7a28a7303578c20c3dc15b36452c50d7627b694b34be25e33d4e4bfb2596eae",
+    "files": 862
+  },
+  "pending_handoff_step": null,
+  "independent_review": "PENDING_DIFFERENT_AGENT_AFTER_FROZEN_HANDOFF",
+  "master_owns_current07_source_closure": true,
+  "seal": "audit/reality/raw/release04/handoff-seal.json",
+  "worker_pointer": "workers/release-actual-04.json",
+  "source_archive_rehashed_during_recovery": false
+}

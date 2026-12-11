@@ -1,0 +1,75 @@
+{
+  "affinity_after": [
+    0,
+    1
+  ],
+  "affinity_before": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "/tmp/omegavps-reality-c087746e30123b497026/scripts/reality/objective_cluster.py",
+    "--source",
+    "/tmp/omegavps-reality-c087746e30123b497026",
+    "--plan",
+    "/var/tmp/omv-05tfcng8/plan.json",
+    "--job",
+    "fleet-race",
+    "--output",
+    "/var/tmp/omv-05tfcng8/check",
+    "--toolchain",
+    "/tmp/fabric-audit-tools/go",
+    "--gomod",
+    "/tmp/session25-modules-20261208",
+    "--node-bin",
+    "/tmp/omega-objective-tools/nodebin"
+  ],
+  "attempts": 1,
+  "cleanup_confirmed": true,
+  "cleanup_scope": "Per-job temporary directory; not a system-wide process audit",
+  "compiler_provenance": "SUPPLIED_CACHE_NOT_INDEPENDENTLY_ATTESTED",
+  "driver_output": "{\"id\": \"fleet-race\", \"status\": \"FAIL\", \"exit_code\": 1, \"wall_seconds\": 115.067006, \"source_unchanged\": true, \"log_sha256\": \"876d2a0e12608a91a2a4d8c98898947e493b3fa7dcb83cb60ccc1e36eccece5d\"}\n{\"schema\": 1, \"id\": \"fleet-race\", \"status\": \"FAIL\", \"runner_exit_code\": 1, \"products\": [], \"attempts\": 1, \"scratch_path\": \"/tmp/om-k3wu5h7s\", \"scratch_removed\": true, \"source_manifest_sha256\": \"69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e\", \"isolation\": \"COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX\", \"runner_receipt\": \"/var/tmp/omv-05tfcng8/check/result/fleet-race.json\", \"runner_receipt_sha256\": \"617a5d4f7376c947642656556c59cb2d4f313b241b8352277ccd30d8a00220a7\"}\n",
+  "exit_code": 1,
+  "go_binary_sha256": "d68b7abbc40d0844f673f6cf06ae3cded225c50437c6454fa37ef178d079fe65",
+  "hostname": "vps-5a8c6940",
+  "id": "fleet-race",
+  "physical_independence": "UNKNOWN",
+  "plan_sha256": "ffa3008fe26d3dd438e1ef5407c157b2b75c15668babc0966d626ac393ecc017",
+  "prerequisites": {
+    "module_caches": [
+      "/tmp/session25-modules-20261208"
+    ],
+    "node_bin": "/tmp/omega-objective-tools/nodebin",
+    "toolchain": "/tmp/fabric-audit-tools/go"
+  },
+  "receipt": {
+    "attempts": 1,
+    "id": "fleet-race",
+    "isolation": "COOPERATIVE_ACCOUNT_ONLY_NOT_A_SECURITY_SANDBOX",
+    "products": [],
+    "runner_exit_code": 1,
+    "runner_receipt": "/var/tmp/omv-05tfcng8/check/result/fleet-race.json",
+    "runner_receipt_sha256": "617a5d4f7376c947642656556c59cb2d4f313b241b8352277ccd30d8a00220a7",
+    "schema": 1,
+    "scratch_path": "/tmp/om-k3wu5h7s",
+    "scratch_removed": true,
+    "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+    "status": "FAIL"
+  },
+  "schema": 1,
+  "source_manifest_sha256": "69691883b88b2e9e0b33e26f7de23d50b159054ca1497c6e8dd9243db41c882e",
+  "status": "FAIL",
+  "wall_seconds": 116.10610006796196
+}

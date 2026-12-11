@@ -1,0 +1,55 @@
+{
+  "checked_utc": "2026-12-08T11:04:22.1451796Z",
+  "preimages": [
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "sha256": "2d5e3268d558f2597843a497f2975d2673440034fd1eccd30316e22fe36ace74",
+      "matches_captured_sha256": true
+    },
+    {
+      "path": "nexus/internal/mount/bridge.go",
+      "sha256": "65a9a97efd3591c30d57e6b72725eeac9fd2d4d5e650f5b1dfbccc73f1a4735a",
+      "matches_captured_sha256": true
+    },
+    {
+      "path": "nexus/cmd/server/ws.go",
+      "sha256": "6af5583ff91b3a0fe620d20ca4ce1f396862bf7e000c8d6602a1de2324bc4270",
+      "matches_captured_sha256": true
+    }
+  ],
+  "ws_non_storage_source_unchanged_normalized_line_endings": true,
+  "storage_file_prefixes": [
+    {
+      "path": "nexus/internal/mount/bridge.go",
+      "preceding_source_unchanged_except_imports": true,
+      "original_imports_preserved": true,
+      "added_imports": [
+        "context",
+        "crypto/tls",
+        "crypto/x509",
+        "errors",
+        "net",
+        "net/url",
+        "strconv",
+        "unicode/utf8"
+      ],
+      "added_imports_within_storage_scope": true
+    },
+    {
+      "path": "nexus/internal/mount/manager.go",
+      "preceding_source_unchanged_except_imports": true,
+      "original_imports_preserved": true,
+      "added_imports": [
+        "bytes",
+        "context",
+        "crypto/x509",
+        "encoding/json",
+        "io",
+        "path/filepath",
+        "strings"
+      ],
+      "added_imports_within_storage_scope": true
+    }
+  ],
+  "note": "Source boundary and SHA256 checks only; no compile, formatting, or tests."
+}

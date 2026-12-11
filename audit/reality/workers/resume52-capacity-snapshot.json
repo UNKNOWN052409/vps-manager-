@@ -1,0 +1,102 @@
+{
+  "schema": "project-reality-resume52-capacity-snapshot-v1",
+  "task": "R52 current head and scheduler capacity snapshot",
+  "recorded_at_utc": "2026-12-08T07:31:44.962Z",
+  "status": "current_scheduler_and_head_limits_observed",
+  "mission_status": "INCOMPLETE",
+  "collection": {
+    "head_command": "ms-offload -NoSync -Head; read-only Python snapshot of affinity, cgroup ancestors, meminfo, pressure, disk, and resource limits",
+    "fleet_command": "ms-offload -NoSync -Head msc rs status --json",
+    "return_codes": {
+      "head_snapshots": 0,
+      "fleet_status": 0
+    }
+  },
+  "fleet_scheduler_view": {
+    "eligible_endpoints": 21,
+    "registered_endpoints": 22,
+    "minimum_memory_filter_mb": 384,
+    "eligible_reported_nproc_sum": 52,
+    "capacity_interpretation": "Scheduler-reported process counts and eligibility only; not proof of physical core count, dedicated CPU ownership, or independent hosts.",
+    "nodes": [
+      {"name":"vps-head","state":"ready","nproc":12,"load1":0.42,"mem_mb":22517},
+      {"name":"node-01","state":"ready","nproc":2,"load1":0.14,"mem_mb":14546},
+      {"name":"node-02","state":"ready","nproc":2,"load1":3.31,"mem_mb":13650},
+      {"name":"node-03","state":"ready","nproc":2,"load1":2.64,"mem_mb":14538},
+      {"name":"node-04","state":"ready","nproc":2,"load1":0.09,"mem_mb":14012},
+      {"name":"node-05","state":"ready","nproc":2,"load1":0.11,"mem_mb":14447},
+      {"name":"node-06","state":"ready","nproc":2,"load1":0.41,"mem_mb":14500},
+      {"name":"node-07","state":"ready","nproc":2,"load1":0.08,"mem_mb":14496},
+      {"name":"node-08","state":"ready","nproc":2,"load1":0.03,"mem_mb":14500},
+      {"name":"node-09","state":"ready","nproc":2,"load1":0.35,"mem_mb":14489},
+      {"name":"node-10","state":"ready","nproc":2,"load1":0.75,"mem_mb":14498},
+      {"name":"node-11","state":"ready","nproc":2,"load1":0.28,"mem_mb":14496},
+      {"name":"node-12","state":"ready","nproc":2,"load1":0.36,"mem_mb":14516},
+      {"name":"node-13","state":"ready","nproc":2,"load1":0.10,"mem_mb":14506},
+      {"name":"node-14","state":"ready","nproc":2,"load1":1.14,"mem_mb":14460},
+      {"name":"node-15","state":"ready","nproc":2,"load1":3.99,"mem_mb":14556},
+      {"name":"node-16","state":"ready","nproc":2,"load1":0.09,"mem_mb":14579},
+      {"name":"node-17","state":"ready","nproc":2,"load1":3.03,"mem_mb":14581},
+      {"name":"node-18","state":"ready","nproc":2,"load1":0.07,"mem_mb":14568},
+      {"name":"node-19","state":"ready","nproc":2,"load1":0.20,"mem_mb":14579},
+      {"name":"node-20","state":"ready","nproc":2,"load1":0.49,"mem_mb":2300},
+      {"name":"node-21","state":"dead","nproc":1,"load1":99.00,"mem_mb":0,"detail":"mshell unexpected error: 'base_url'"}
+    ],
+    "eligible_count_consistency": "vps-head plus node-01 through node-20 are the 21 eligible entries; node-21 is dead."
+  },
+  "head_observed_limits": {
+    "hostname": "vps-5a8c6940",
+    "logical_cpus": 12,
+    "affinity_cpus": 12,
+    "cpuset_cpus_effective": "0-11",
+    "cgroup_path": "0::/user.slice/user-0.slice/session-9075.scope",
+    "cgroup_cpu_max": {
+      "user.slice": "max 100000",
+      "user-0.slice": "max 100000",
+      "session_scope": "no cpu.max file"
+    },
+    "cgroup_memory_max": {
+      "user.slice": "max",
+      "user-0.slice": "max",
+      "session_scope": "no memory.max file"
+    },
+    "cgroup_memory_current_bytes": {
+      "user.slice": 13669036032,
+      "user-0.slice": 13650165760
+    },
+    "cgroup_pids": {
+      "user-0.slice_current": 329,
+      "user-0.slice_max": 77118,
+      "session_scope": "no pids controller files"
+    },
+    "resource_limits": {
+      "rlimit_nproc_soft_hard": [116846,116846],
+      "rlimit_nofile_soft_hard": [65535,65535]
+    },
+    "visible_memory_kb": {
+      "MemTotal": 32859432,
+      "MemAvailable": 23058856,
+      "SwapTotal": 8388604,
+      "SwapFree": 1100352
+    },
+    "cpu_pressure": "some avg10=0.35 avg60=0.33 avg300=0.51; full avg10=0.00 avg60=0.00 avg300=0.00",
+    "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00; full avg10=0.00 avg60=0.00 avg300=0.00",
+    "io_pressure": "some avg10=0.00 avg60=0.00 avg300=0.07; full avg10=0.00 avg60=0.00 avg300=0.07",
+    "cpu_steal_ticks_cumulative": 9329533,
+    "cpu_throttling": "cpu.stat reported nr_throttled=0 and nr_periods=0 at the observed user.slice and user-0.slice paths; this is a cumulative counter snapshot, not a dedicated-capacity guarantee.",
+    "root_filesystem_bytes": {
+      "total": 265399418880,
+      "used": 107586486272,
+      "available": 157796155392
+    }
+  },
+  "limitations": [
+    "The scheduler's mem_mb field semantics are not defined by this status output; values are preserved as reported and are not treated as owned RAM.",
+    "Current peer cgroup, affinity, process, storage, network goodput, and physical-host independence were not remeasured in this snapshot.",
+    "No current provider/API rate-limit data was exposed by the observed tools.",
+    "The head has 12 CPUs in its effective cpuset, but physical CPU identity and dedicated-core entitlement remain unverified.",
+    "The 52 eligible scheduler nproc total is not equivalent to 52 dedicated physical cores or transparent SMP."
+  ],
+  "source_modified": false,
+  "production_readiness_claim": false
+}

@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -22,11 +23,46 @@ func setupStorageTest(t *testing.T, dir string) *agent {
 	if dir == "" {
 		dir = t.TempDir()
 	}
-	return &agent{
-		storageDir: dir,
-		proxyPort:  3128,
-		storagePort: 8081,
+	values := map[string]string{"SENTRY_STORAGE_TOKEN": storageHTTPTestToken}
+	if runtime.GOOS == "windows" {
+		values["SENTRY_STORAGE_UNSAFE_SKIP_DIRECTORY_SYNC"] = "true"
 	}
+	cfg, err := loadStorageHTTPConfig(8081, storageHTTPTestEnv(values))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := newStorageHTTPHandler(dir, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &agent{storageDir: dir, proxyPort: 3128, storagePort: cfg.port}
+	state := &storageHTTPRuntime{config: cfg, handler: handler}
+	if _, loaded := storageHTTPListeners.LoadOrStore(a, state); loaded {
+		t.Fatal("test agent already has a storage listener")
+	}
+	t.Cleanup(func() { storageHTTPListeners.CompareAndDelete(a, state) })
+	return a
+}
+
+type storageHTTPTestAuthTransport struct {
+	base http.RoundTripper
+}
+
+func (t storageHTTPTestAuthTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	request := r.Clone(r.Context())
+	request.Header = r.Header.Clone()
+	if len(request.Header.Values("Authorization")) == 0 {
+		request.Header.Set("Authorization", "Bearer "+storageHTTPTestToken)
+	}
+	base := t.base
+	if base == nil {
+		base = http.DefaultTransport
+	}
+	return base.RoundTrip(request)
+}
+
+func storageHTTPTestClient() *http.Client {
+	return &http.Client{Transport: storageHTTPTestAuthTransport{base: http.DefaultTransport}}
 }
 
 func TestHandleStorageGetFile(t *testing.T) {
@@ -38,7 +74,7 @@ func TestHandleStorageGetFile(t *testing.T) {
 	}
 
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodGet, "/test.txt", nil)
+	req := storageHTTPTestRequest(http.MethodGet, "/test.txt", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -57,7 +93,7 @@ func TestHandleStorageGetFile(t *testing.T) {
 func TestHandleStorageGetNotFound(t *testing.T) {
 	dir := t.TempDir()
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodGet, "/nonexistent.txt", nil)
+	req := storageHTTPTestRequest(http.MethodGet, "/nonexistent.txt", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -74,7 +110,7 @@ func TestHandleStoragePutFile(t *testing.T) {
 	dir := t.TempDir()
 	a := setupStorageTest(t, dir)
 	body := bytes.NewReader([]byte("stored content"))
-	req := httptest.NewRequest(http.MethodPut, "/newfile.txt", body)
+	req := storageHTTPTestRequest(http.MethodPut, "/newfile.txt", body)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -99,7 +135,7 @@ func TestHandleStoragePutInSubdir(t *testing.T) {
 	dir := t.TempDir()
 	a := setupStorageTest(t, dir)
 	body := bytes.NewReader([]byte("nested"))
-	req := httptest.NewRequest(http.MethodPut, "/sub/dir/file.txt", body)
+	req := storageHTTPTestRequest(http.MethodPut, "/sub/dir/file.txt", body)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -122,7 +158,7 @@ func TestHandleStoragePutInSubdir(t *testing.T) {
 func TestHandleStorageMkcol(t *testing.T) {
 	dir := t.TempDir()
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest("MKCOL", "/newdir", nil)
+	req := storageHTTPTestRequest("MKCOL", "/newdir", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -146,7 +182,7 @@ func TestHandleStorageDelete(t *testing.T) {
 	}
 
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodDelete, "/todelete.txt", nil)
+	req := storageHTTPTestRequest(http.MethodDelete, "/todelete.txt", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -169,7 +205,7 @@ func TestHandleStorageDirectoryListing(t *testing.T) {
 	os.MkdirAll(filepath.Join(dir, "subdir"), 0755)
 
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := storageHTTPTestRequest(http.MethodGet, "/", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -208,7 +244,7 @@ func TestHandleStorageDirectoryTraversalPrevention(t *testing.T) {
 	// Actually the simplest: just verify it returns 404 (file not found outside storage)
 	// The security is in the prefix check, not the status code check.
 
-	req := httptest.NewRequest(http.MethodGet, "/../../../etc/passwd", nil)
+	req := storageHTTPTestRequest(http.MethodGet, "/../../../etc/passwd", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -228,7 +264,7 @@ func TestHandleStorageDirectoryTraversalPrevention(t *testing.T) {
 func TestHandleStorageMethodNotAllowed(t *testing.T) {
 	dir := t.TempDir()
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodPost, "/test.txt", nil)
+	req := storageHTTPTestRequest(http.MethodPost, "/test.txt", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -245,7 +281,7 @@ func TestHandleStorageHead(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "test.txt"), []byte("content"), 0644)
 
 	a := setupStorageTest(t, dir)
-	req := httptest.NewRequest(http.MethodHead, "/test.txt", nil)
+	req := storageHTTPTestRequest(http.MethodHead, "/test.txt", nil)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
@@ -263,7 +299,7 @@ func TestHandleStoragePutWithPathClean(t *testing.T) {
 
 	// Path with redundant segments should be cleaned
 	body := bytes.NewReader([]byte("cleaned"))
-	req := httptest.NewRequest(http.MethodPut, "/foo/../bar/file.txt", body)
+	req := storageHTTPTestRequest(http.MethodPut, "/foo/../bar/file.txt", body)
 	w := httptest.NewRecorder()
 	a.handleStorageRequest(w, req)
 
